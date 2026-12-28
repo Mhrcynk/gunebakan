@@ -1,9 +1,6 @@
+import { CaveatBrush_400Regular } from '@expo-google-fonts/caveat-brush/400Regular';
 import { SofiaSans_400Regular } from '@expo-google-fonts/sofia-sans/400Regular';
 import { SofiaSans_500Medium } from '@expo-google-fonts/sofia-sans/500Medium';
-import { SofiaSans_600SemiBold } from '@expo-google-fonts/sofia-sans/600SemiBold';
-import { SofiaSans_700Bold } from '@expo-google-fonts/sofia-sans/700Bold';
-import { SofiaSansExtraCondensed_700Bold_Italic } from '@expo-google-fonts/sofia-sans-extra-condensed/700Bold_Italic';
-import { SofiaSansExtraCondensed_800ExtraBold_Italic } from '@expo-google-fonts/sofia-sans-extra-condensed/800ExtraBold_Italic';
 import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -97,12 +94,9 @@ const HOME_BAR = Platform.OS === 'web' && typeof navigator !== 'undefined' && (n
 export default function Layout() {
   const insets = useSafeAreaInsets();
   const [loaded, failed] = useFonts({
+    CaveatBrush_400Regular,
     SofiaSans_400Regular,
     SofiaSans_500Medium,
-    SofiaSans_600SemiBold,
-    SofiaSans_700Bold,
-    SofiaSansExtraCondensed_700Bold_Italic,
-    SofiaSansExtraCondensed_800ExtraBold_Italic,
   });
   useEffect(() => {
     if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});

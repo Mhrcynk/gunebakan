@@ -1,4 +1,4 @@
-# Zinciri Kırma
+# Güneşi Kaçırma
 
 Haftada kaç gün seçtiysen o kadar parça, bir halka. Alışkanlık edinme ve bırakma uygulaması. Tarayıcıda ve iPhone'da çalışır.
 
@@ -55,4 +55,4 @@ iPhone'da sayfanın önce ana ekrana eklenmesi gerekir. GitHub yoğun olduğunda
 
 - Yay değerleri: [beUI Native](https://github.com/starc007/beui-native), MIT, © 2026 beUI and Saurabh
 - Geçiş süreleri ve yumuşatmalar: [transitions.dev](https://transitions.dev), © 2026 Jakub Antalik
-- Yazı tipi: Sofia Sans, SIL Open Font License
+- Yazı tipleri: Caveat Brush ve Sofia Sans, SIL Open Font License

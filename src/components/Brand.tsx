@@ -1,11 +1,10 @@
-import { ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { color } from '@/theme';
 import { Txt } from './ui';
 
-export const APP_NAME = 'Zinciri Kırma';
+export const APP_NAME = 'Güneşi Kaçırma';
 
 /** Uygulama simgesinin zeminsiz hâli. Kaynağı assets/logo.svg: simge değişirse burası da değişir. */
 const PIECES = [
@@ -20,17 +19,10 @@ export const Logo = ({ size }: { size: number }) => (
   </Svg>
 );
 
-/** Uygulamanın adı ve yanında logosu. children, adın altındaki satır. */
-export function Brand({ width, children }: { width: number; children?: ReactNode }) {
-  const logo = Math.round(Math.min(children ? 76 : 66, width * 0.22));
-  const size = Math.min(60, (width - logo - 12) / 4.15);
-  return (
-    <View style={{ width, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <Logo size={logo} />
-      <View style={{ flex: 1 }}>
-        <Txt kind="display" accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1} style={{ fontSize: size, lineHeight: size * 1.08 }}>{APP_NAME}</Txt>
-        {children}
-      </View>
-    </View>
-  );
-}
+/** Logo ve hemen yanında uygulamanın adı, tek satır */
+export const Brand = ({ size }: { size: number }) => (
+  <View accessible accessibilityRole="header" accessibilityLabel={APP_NAME} style={{ flexDirection: 'row', alignItems: 'center', gap: Math.round(size * 0.3) }}>
+    <Logo size={Math.round(size * 1.12)} />
+    <Txt kind="display" numberOfLines={1} maxFontSizeMultiplier={1} style={{ flexShrink: 1, fontSize: size, lineHeight: Math.round(size * 1.25) }}>{APP_NAME}</Txt>
+  </View>
+);

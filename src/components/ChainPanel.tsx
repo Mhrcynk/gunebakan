@@ -52,11 +52,11 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       <Figure chain={chain} weeks={weeks} today={today} scale={scale} wide {...(infinity ? { selected, onSelect: setPicked } : null)} />
       {!infinity && <Txt kind="title" style={{ position: 'absolute', top: 18 * scale, left: 0, right: 0, textAlign: 'center' }}>{chain.weeks ? durationName(chain.weeks) : year}</Txt>}
       <View pointerEvents="none" style={{ position: 'absolute', left: 95 * scale, width: 220 * scale, top: 150 * scale }}>
-        <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 220 * scale, 40, 2)]}>{chain.name}</Txt>
+        <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 220 * scale, 36, 2)]}>{chain.name}</Txt>
         <Txt kind="note" style={{ textAlign: 'center' }}>{rule}</Txt>
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 150 * scale }}>
-        {!chain.weeks && <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(label, 220 * scale, 40, 2)]}>{label}</Txt>}
+        {!chain.weeks && <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(label, 220 * scale, 36, 2)]}>{label}</Txt>}
         <Txt kind="note" style={{ textAlign: 'center' }}>{under}</Txt>
         {!!goal && <Txt kind="note" style={{ textAlign: 'center' }}>{`her halkayı kapatırsan\n${goal}`}</Txt>}
       </View>
@@ -87,7 +87,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const years = (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <IconButton icon="back" label="Önceki yıl" onPress={() => { setYear(year - 1); setPicked(null); }} style={{ width: 36 }} />
-      <Swap value={String(year)}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ width: 74, textAlign: 'center', fontSize: 34, lineHeight: 40, color: color.sun }}>{t}</Txt>}</Swap>
+      <Swap value={String(year)}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ width: 74, textAlign: 'center', fontSize: 31, lineHeight: 38, color: color.sun }}>{t}</Txt>}</Swap>
       <IconButton icon="next" label="Sonraki yıl" onPress={() => { setYear(year + 1); setPicked(null); }} style={{ width: 36 }} />
     </View>
   );
@@ -100,7 +100,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     const f = Math.min(1, scale * 1.05);
     const words = (y: number, big: string, small: string) => (
       <View pointerEvents="none" style={at(y)}>
-        <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={[{ textAlign: 'center' }, fit(big, 190 * scale, 32 * f, 2)]}>{big}</Txt>
+        <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={[{ textAlign: 'center' }, fit(big, 190 * scale, 29 * f, 2)]}>{big}</Txt>
         <Txt kind="note" style={{ textAlign: 'center', fontSize: 15 * f, lineHeight: 20 * f }}>{small}</Txt>
       </View>
     );
@@ -140,7 +140,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         {!long && (
           <View style={{ flexDirection: 'row', alignItems: 'center', height: 60, paddingLeft: 24, paddingRight: 8 }}>
             <View style={{ flex: 1 }}>
-              <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - 40, 36)}>{chain.name}</Txt>
+              <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - 40, 34)}>{chain.name}</Txt>
               <Txt kind="note" numberOfLines={1}>{`${rule}, ${formatDay(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
             </View>
           </View>
@@ -161,7 +161,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         <View style={{ paddingHorizontal: 24, paddingTop: 10, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
             <View style={{ flex: 1 }}>
-              <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 16, lineHeight: 21 }}>{t}</Txt>}</Swap>
+              <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 19, lineHeight: 24 }}>{t}</Txt>}</Swap>
               <Swap value={statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={1}>{t}</Txt>}</Swap>
             </View>
             {can && <Button small icon={done ? 'check' : undefined} title={done ? 'Bugün tamam' : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} />}

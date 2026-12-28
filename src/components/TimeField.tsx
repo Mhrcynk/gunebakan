@@ -19,7 +19,7 @@ export function TimeField({ value, onChange }: { value: string; onChange: (v: st
     <View style={styles.row}>
       <Txt kind="label" style={{ flex: 1 }}>Hatırlatma saati</Txt>
       {Platform.OS === 'web' ? (
-        createElement('input', { type: 'time', 'aria-label': 'Hatırlatma saati', value, onChange: (e: { target: { value: string } }) => e.target.value && onChange(e.target.value), style: { height: 44, minWidth: 104, padding: '0 10px', border: `2px solid ${color.line}`, borderRadius: 14, background: color.white, color: color.ink, fontFamily: font.bold, fontSize: 18 } })
+        createElement('input', { type: 'time', 'aria-label': 'Hatırlatma saati', value, onChange: (e: { target: { value: string } }) => e.target.value && onChange(e.target.value), style: { height: 44, minWidth: 104, padding: '0 10px', border: `2px solid ${color.line}`, borderRadius: 14, background: color.white, color: color.ink, fontFamily: font.hand, fontSize: 20 } })
       ) : Platform.OS === 'ios' ? (
         <DateTimePicker mode="time" display="compact" locale="tr-TR" value={toDate(value)} onChange={(_, d) => d && onChange(toText(d))} accentColor={color.ink} themeVariant="light" />
       ) : (
@@ -44,5 +44,5 @@ export function TimeField({ value, onChange }: { value: string; onChange: (v: st
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
   box: { minHeight: 48, width: 96, borderWidth: 2, borderColor: color.line, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
-  text: { fontFamily: font.bold, fontSize: 18, color: color.ink, textAlign: 'center' },
+  text: { fontFamily: font.hand, fontSize: 20, color: color.ink, textAlign: 'center' },
 });

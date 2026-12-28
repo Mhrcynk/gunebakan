@@ -14,10 +14,9 @@ export const color = {
 } as const;
 
 export const font = {
-  display: 'SofiaSansExtraCondensed_800ExtraBold_Italic',
-  number: 'SofiaSansExtraCondensed_700Bold_Italic',
+  /** Fırça yazısı: ad, başlıklar, düğmeler, zincir adları ve sayılar. Tek kalınlığı var */
+  hand: 'CaveatBrush_400Regular',
+  /** Okunacak cümleler */
   regular: 'SofiaSans_400Regular',
   medium: 'SofiaSans_500Medium',
-  semibold: 'SofiaSans_600SemiBold',
-  bold: 'SofiaSans_700Bold',
 } as const;

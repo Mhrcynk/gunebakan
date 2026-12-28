@@ -1,4 +1,4 @@
-# Zinciri Kırma
+# Güneşi Kaçırma
 
 Barış Özcan'ın "Zinciri Kırma" yönteminden yola çıkan alışkanlık takip uygulaması. Önce tarayıcı (GitHub Pages) ve iPhone, sonra aynı koddan Android.
 

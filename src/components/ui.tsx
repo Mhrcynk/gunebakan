@@ -9,11 +9,11 @@ export { Chips } from './Chips';
 
 type Kind = 'display' | 'title' | 'body' | 'label' | 'strong' | 'note';
 const kinds: Record<Kind, TextStyle> = {
-  display: { fontFamily: font.display, fontSize: 50, lineHeight: 50 },
-  title: { fontFamily: font.display, fontSize: 40, lineHeight: 41 },
+  display: { fontFamily: font.hand, fontSize: 46, lineHeight: 52 },
+  title: { fontFamily: font.hand, fontSize: 36, lineHeight: 42 },
   body: { fontFamily: font.regular, fontSize: 17, lineHeight: 23 },
-  label: { fontFamily: font.bold, fontSize: 17, lineHeight: 23 },
-  strong: { fontFamily: font.semibold, fontSize: 19, lineHeight: 25 },
+  label: { fontFamily: font.hand, fontSize: 20, lineHeight: 25 },
+  strong: { fontFamily: font.hand, fontSize: 22, lineHeight: 27 },
   note: { fontFamily: font.regular, fontSize: 15, lineHeight: 20, color: color.mute },
 };
 export function Txt({ kind = 'body', style, ...rest }: TextProps & { kind?: Kind }) {
@@ -24,8 +24,8 @@ export function Txt({ kind = 'body', style, ...rest }: TextProps & { kind?: Kind
 /** Başlığı genişliğe sığdırır. adjustsFontSizeToFit tarayıcıda çalışmadığı için harf sayısından hesaplanır. */
 export const fit = (text: string, width: number, size: number, lines = 1): TextStyle => {
   const perLine = lines === 1 ? text.length : Math.max(...text.split(/\s+/).map((w) => w.length), Math.ceil(text.length / lines) + 3);
-  const fontSize = Math.min(size, Math.floor(width / (perLine * 0.36)));
-  return { fontSize, lineHeight: Math.round(fontSize * 1.04) };
+  const fontSize = Math.min(size, Math.floor(width / (perLine * 0.43)));
+  return { fontSize, lineHeight: Math.round(fontSize * 1.15) };
 };
 
 type IconName = keyof typeof ICONS;
@@ -44,7 +44,7 @@ export function Button({ title, onPress, look = 'solid', small, icon, iconAfter,
       hoverStyle={look === 'solid' ? { backgroundColor: '#443B28' } : look === 'danger' ? { backgroundColor: '#FBEAE5' } : { backgroundColor: color.sand }}
     >
       {!iconAfter && mark}
-      <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: look === 'text' && !small ? font.semibold : font.bold, fontSize: small ? 15 : look === 'text' ? 16 : 17, color: tint, textAlign: 'center' }}>
+      <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: font.hand, fontSize: small ? 18 : look === 'text' ? 19 : 21, color: tint, textAlign: 'center' }}>
         {title}
       </Text>
       {iconAfter && mark}

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Zinciri Kırma",
+    "name": "Güneşi Kaçırma",
     "slug": "zincir",
     "scheme": "zincir",
     "version": "1.0.0",
@@ -26,7 +26,7 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
-      "name": "Zinciri Kırma",
+      "name": "Güneşi Kaçırma",
       "lang": "tr"
     },
     "plugins": [
@@ -65,7 +65,7 @@
           "widgets": [
             {
               "name": "ZincirWidget",
-              "displayName": "Zinciri Kırma",
+              "displayName": "Güneşi Kaçırma",
               "description": "Bu haftanın halkası gözünün önünde",
               "ios": {
                 "supportedFamilies": [

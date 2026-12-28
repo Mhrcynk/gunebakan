@@ -22,7 +22,7 @@ export function WeekChain({ chains, week, today, width }: { chains: Chain[]; wee
     <View accessible accessibilityLabel={`Bu hafta: ${days.filter((d) => count(d)).map((d) => formatDayLong(d)).join(', ') || 'henüz işaretli gün yok'}`}>
       <View style={{ flexDirection: 'row', paddingHorizontal: 12 }}>
         {days.map((d, i) => (
-          <Txt key={d} kind="note" maxFontSizeMultiplier={1.1} style={{ width: cell, textAlign: 'center', ...(d === today && { fontFamily: font.bold, color: color.ink }) }}>{DAYS_SHORT[i]}</Txt>
+          <Txt key={d} kind="note" maxFontSizeMultiplier={1.1} style={{ width: cell, textAlign: 'center', ...(d === today && { fontFamily: font.hand, color: color.ink }) }}>{DAYS_SHORT[i]}</Txt>
         ))}
       </View>
       <Svg width={width} height={LANE}>

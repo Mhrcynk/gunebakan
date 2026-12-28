@@ -53,7 +53,7 @@ export function Figure({ chain, weeks, today, scale, wide = false, selected, onS
           );
         })}
         {fixed.months.map((m) => (
-          <SvgText key={m.label} x={m.x} y={m.y} textAnchor="middle" fontFamily={font.display} fontSize={16} fill={color.ink}>
+          <SvgText key={m.label} x={m.x} y={m.y} textAnchor="middle" fontFamily={font.hand} fontSize={15} fill={color.ink}>
             {m.label}
           </SvgText>
         ))}

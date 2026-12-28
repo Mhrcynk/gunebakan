@@ -29,14 +29,14 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle }: Props) {
             accessibilityState={{ checked: marked, disabled: off }}
             accessibilityLabel={`${formatDay(day)} ${DAYS_LONG[i]}`}
           >
-            <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: isToday ? font.bold : font.medium, fontSize: 14, color: off ? color.mute : color.ink }}>
+            <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: isToday ? font.hand : font.medium, fontSize: isToday ? 16 : 14, lineHeight: 18, color: off ? color.mute : color.ink }}>
               {name}
             </Text>
             <Svg width={size} height={size} viewBox="0 0 40 40">
               <Circle cx={20} cy={20} r={isToday ? 18.4 : 19} fill={marked ? color.tint : color.white} stroke={isToday || marked ? color.ink : color.faint} strokeWidth={isToday ? 2.8 : marked ? 2 : 1.6} />
               {marked && <Path d={scribble(20, 20, 16.5, i + dateOf(week))} fill="none" stroke={color.sun} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />}
             </Svg>
-            <Text allowFontScaling={false} style={{ position: 'absolute', bottom: 0, height: size, lineHeight: size, fontFamily: font.bold, fontSize: 16, color: off ? color.mute : color.ink }}>
+            <Text allowFontScaling={false} style={{ position: 'absolute', bottom: 0, height: size, lineHeight: size, fontFamily: font.hand, fontSize: 18, color: off ? color.mute : color.ink }}>
               {dateOf(day)}
             </Text>
           </Press>

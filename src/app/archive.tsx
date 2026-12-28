@@ -17,7 +17,7 @@ export default function Archive() {
       {old.length === 0 && <Txt>Burada henüz zincir yok.</Txt>}
       {old.map((c) => (
         <Press key={c.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/chain/[id]', params: { id: c.id } })} style={{ minHeight: 70, justifyContent: 'center', borderBottomWidth: 1, borderColor: color.line }}>
-          <Txt style={{ fontFamily: font.bold, fontSize: 18 }}>{c.name}</Txt>
+          <Txt style={{ fontFamily: font.hand, fontSize: 20 }}>{c.name}</Txt>
           <Txt kind="note">{c.weeks ? durationName(c.weeks) : 'Yıllık'}, {Object.keys(c.days).length} gün</Txt>
         </Press>
       ))}

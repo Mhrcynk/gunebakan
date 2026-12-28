@@ -87,7 +87,7 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
             <Txt kind="note">Yakında</Txt>
           ) : (
             <>
-              <Animated.View style={[styles.disk, { width: DISK, height: DISK, borderRadius: DISK / 2 }, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.bold, fontSize: (chain.quit ? 17 : 18) * (alone ? 1.3 : 1), lineHeight: alone ? 27 : 20, color: color.ink, textAlign: 'center' }}>{doneLabel(chain).replace(' ', '\n')}</Txt></Animated.View>
+              <Animated.View style={[styles.disk, { width: DISK, height: DISK, borderRadius: DISK / 2 }, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.hand, fontSize: (chain.quit ? 19 : 21) * (alone ? 1.3 : 1), lineHeight: alone ? 30 : 23, color: color.ink, textAlign: 'center' }}>{doneLabel(chain).replace(' ', '\n')}</Txt></Animated.View>
               <Animated.View style={[styles.tick, tick]}>
                 <Svg width={62 * k} height={62 * k} viewBox="0 0 24 24"><Path d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.ink} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
               </Animated.View>
@@ -97,9 +97,9 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
       </Press>
       <Press accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={styles.name}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-          <Txt numberOfLines={2} style={{ fontFamily: font.bold, fontSize: alone ? 21 : width < 185 ? 16.5 : 18, lineHeight: alone ? 27 : 22, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
+          <Txt numberOfLines={2} style={{ fontFamily: font.hand, fontSize: alone ? 25 : width < 185 ? 18.5 : 20, lineHeight: alone ? 30 : 24, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
         </View>
-        <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.bold, color: color.ink }) }}>{t}</Txt>}</Swap>
+        <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.hand, color: color.ink }) }}>{t}</Txt>}</Swap>
       </Press>
     </Tile>
   );

@@ -7,7 +7,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Tür: yapma ya da bırakma (`quit`). Bırakmada düğme "Uzak durdum" der, her gün ve 21.30 seçili gelir, ölçü toplanmaz. Bütün yazı ve bildirimler türe göre değişir (`doneLabel`, `doneToday`).
 - Sıklık: haftada 1-7 gün.
 - 12 haftaya kadar çember, daha uzunu sekiz (PDF'teki sayfa). Halkaya dokununca o hafta altta açılır. Telefon yatırılınca sonsuzluk olur.
-- Ana ekran: logo, yanında "Zinciri Kırma", altında yıl (`Brand`), bu haftanın günleri tek bir zincir gibi (`WeekChain`): günün işinin bir kısmı yapıldıysa yarım, hepsi tamamsa dolu halka (`daySoFar`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Tek zincirin güneşi büyük durur. Yeni zincir düğmesi (artı) sağ üstte, ayarların yanındadır; aşağı konmaz.
+- Ana ekran: üstte tek satırda küçük logo ve "Güneşi Kaçırma" (`Brand`), altında haftanın tarihi ve yıl ("15 – 21 Mart 2027"), hemen altında bu haftanın günleri tek bir zincir gibi (`WeekChain`): günün işinin bir kısmı yapıldıysa yarım, hepsi tamamsa dolu halka (`daySoFar`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Tek zincirin güneşi büyük durur. Yeni zincir düğmesi (artı) sağ üstte, ayarların yanındadır; aşağı konmaz.
 - Logoyla bağ: büyük halkanın parçaları logodaki gibi kalın ve yuvarlaktır, bugünün parçası turuncudur (`hot`). Halka kapanınca parçalar koyulaşır, turuncu güneşin içine geçer.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
 
@@ -34,7 +34,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 Günde en çok bir hatırlatma, özel günlerde bir de özet (20.00). Türler ayrı ayrı kapatılır: günlük (tehlikedeki halka öncelikli), ara verince, haftalık (pazar), aylık (ayın son günü), yıllık (yılın son ve ilk günü), zincir biterken. Aynı güne denk gelen özetlerden en önemlisi gider. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.
 
 ## Karar verilmedi
-- Uygulamanın adı "Zinciri Kırma" (Aralık 2026). Ad ve tasarım Barış Özcan'ın yönteminden geldiği için mağazaya çıkmadan önce izin alınması gerekir.
+- Uygulamanın adı "Güneşi Kaçırma" (Aralık 2026). "Zinciri Kırma" adıyla mağazalarda başka bir uygulama olduğu için değişti. Mağaza ve TÜRKPATENT araması yapılmadı. Tasarım Barış Özcan'ın yönteminden geldiği için mağazaya çıkmadan önce izin alınması gerekir.
 - iPhone uygulamasında Google ile giriş.
 - Ücret.
 

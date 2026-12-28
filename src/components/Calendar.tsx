@@ -68,7 +68,7 @@ export function Calendar({ value, min, max, today, onChange }: Props) {
           return (
             <Pressable key={i} disabled={off} accessibilityRole="button" accessibilityLabel={formatDayLong(day)} accessibilityState={{ selected: on, disabled: off }} onPress={() => onChange(day)} style={styles.cell}>
               <View style={[styles.day, day === today && { borderColor: color.ink }]}>
-                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.bold : font.medium, color: on ? color.white : color.ink, opacity: off ? 0.3 : 1 }}>{i + 1}</Txt>
+                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.hand : font.medium, color: on ? color.white : color.ink, opacity: off ? 0.3 : 1 }}>{i + 1}</Txt>
               </View>
             </Pressable>
           );

@@ -29,7 +29,7 @@ export default function Sunday() {
       <Txt kind="display" accessibilityRole="header">Hafta batıyor</Txt>
       <Txt style={{ color: color.mute, marginTop: 4, marginBottom: 14 }}>{formatWeek(week)}</Txt>
       <WeekRings chains={live} today={today} />
-      <Txt kind="strong" style={{ marginTop: 24, marginBottom: 4, fontSize: 21, lineHeight: 27 }}>
+      <Txt kind="strong" style={{ marginTop: 24, marginBottom: 4, fontSize: 24, lineHeight: 29 }}>
         {chain.name} {n ? `${n} günde kaldı` : 'bu hafta boş kaldı'}, öyle kalsın.
       </Txt>
       <Txt>Yarın yeni halka başlıyor.</Txt>
