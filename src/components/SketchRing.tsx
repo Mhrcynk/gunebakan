@@ -6,6 +6,7 @@ import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
 import { arcsOf, dayStroke, hatchStrokes, Stroke, templatePath } from '@/lib/pencil';
 import { drawingPlan } from '@/lib/drawing';
 import { color, font } from '@/theme';
+import { Burst } from './Burst';
 
 const APath = Animated.createAnimatedComponent(Path);
 const ACircle = Animated.createAnimatedComponent(Circle);
@@ -45,6 +46,8 @@ type Props = {
   days?: number;
   /** Son parça bugünün: logodaki gibi turuncu */
   hot?: boolean;
+  /** Haftanın ışınları olmadan: kapanışta çevresinde yılın ışınları durur */
+  bare?: boolean;
   /** Çizilecek yeni gün. Boşsa halka çizilmiş hâliyle durur. */
   play: Play | null;
   /** Güneşin ufuktan yükseleceği mesafe */
@@ -53,7 +56,7 @@ type Props = {
 };
 
 /** Canlı halka: geçen günler çizili durur, yeni gün kendi kendine çizilir */
-export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: length = 7, play, rise = 0, hot, onDone }: Props) {
+export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: length = 7, play, rise = 0, hot, bare, onDone }: Props) {
   const still = useReducedMotion();
   const active = play && !still && n > 0 ? play : null;
   const [doneKey, setDoneKey] = useState<number | null>(null);
@@ -120,9 +123,10 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
           </Svg>
         </View>
       )}
+      {active && <Burst key={active.key} cx={cx} cy={cy} r={r} big={active.closes} delay={arc * 1000} />}
       <Animated.View style={[{ position: 'absolute', width, height, transformOrigin: [cx, cy, 0] }, pop]}>
         <Svg width={width} height={height}>
-          <Path d={templatePath(cx, cy, r, n, 0, arcs, true, length)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
+          <Path d={templatePath(cx, cy, r, n, 0, arcs, !bare, length)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
           {full && !(running && closes) && hatch.map((h, i) => <Still key={`h${i}`} stroke={h} />)}
           {running && closes && timed.filter((x) => hatch.includes(x.stroke)).map((x, i) => <Drawn key={`a${i}`} item={x} t={t} />)}
           {days.filter((d) => !live.includes(d)).map((d, i) => (

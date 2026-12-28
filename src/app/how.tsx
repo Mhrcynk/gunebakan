@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Ring } from '@/components/Ring';
+import { YearSun } from '@/components/YearSun';
 import { Screen } from '@/components/Screen';
 import { Button, IconButton, Txt } from '@/components/ui';
 
 const STEPS = [
   { n: 1, title: 'Her gün bir parça', body: 'Yaptığın ya da uzak durduğun günü işaretle, halkanın bir parçası çizilsin. Bugünün parçası turuncudur.' },
   { n: 4, title: 'Hedefine varınca halka kapanır', body: 'Dört gün seçtiysen halka dört parçadır, üç gün seçtiysen üç. Tamamlanınca güneş gibi boyanır. Hangi günler olduğu fark etmez. Hafta pazartesi başlar, pazar biter.' },
-  { n: 6, title: 'Fazlası ışın olur', body: 'Haftanın kalan günleri halkanın çevresinde ışındır. Hedefinden fazla her gün bir ışını koyulaştırır.' },
+  { n: 6, title: 'Fazlası haftanın ışını olur', body: 'Haftanın kalan günleri halkanın çevresinde ışındır. Hedefinden fazla her gün bir ışını koyulaştırır.' },
   { n: 2, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. Sonraki pazartesi yeni halka başlar.' },
 ];
 export default function How() {
@@ -25,6 +26,13 @@ export default function How() {
           </View>
         </View>
       ))}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <YearSun size={104} n={10} total={52} />
+        <View style={{ flex: 1 }}>
+          <Txt kind="strong">Kapanan halka yılın ışını olur</Txt>
+          <Txt style={{ marginTop: 2 }}>Her kapanan halka yılın güneşine bir ışın ekler. Boş geçen hafta hiçbirini silmez.</Txt>
+        </View>
+      </View>
       <Txt kind="label" style={{ marginTop: 14 }}>Ana ekranın başındaki günler ne?</Txt>
       <Txt>Bütün zincirlerin bir arada. O günün işinin bir kısmı tamamsa halka yarım, hepsi tamamsa dolu görünür.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Zincirin içindeki sayılar ne?</Txt>

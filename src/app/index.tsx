@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Brand } from '@/components/Brand';
 import { ChainPanel } from '@/components/ChainPanel';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
@@ -37,7 +38,7 @@ function Today() {
   const week = mondayOf(today);
   const live = state.chains.filter((c) => isLive(c, today));
   const active = live.filter((c) => !isWaiting(c, today));
-  // PDF'in başlığı: süren yıl, hiçbiri başlamadıysa ilk zincirin yılı
+  // Adın altındaki yıl: süren yıl, hiçbiri başlamadıysa ilk zincirin yılı
   const year = chainYear(live.length && !active.length ? Math.min(...live.map((c) => toDay(c.start))) : today);
   const tile = Math.floor((width - 24) / 2);
   const add = () => router.push(live.length >= 3 ? '/brake' : '/new');
@@ -89,13 +90,14 @@ function Today() {
   const list = (
     <View style={{ flex: 1, backgroundColor: color.white }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: Math.max(24, insets.bottom + 8) }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
-          <View style={{ flex: 1 }} accessible accessibilityRole="header" accessibilityLabel={`${year}, Zinciri kırma`}>
-            <Txt kind="display" style={{ fontSize: 60, lineHeight: 58, color: color.sun }}>{year}</Txt>
-            <Txt kind="display" style={{ fontSize: 35, lineHeight: 38 }}>Zinciri kırma</Txt>
-          </View>
-          {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
-          <IconButton icon="settings" label="Ayarlar" onPress={() => router.push('/settings')} />
+        <View style={{ paddingHorizontal: 24, marginBottom: 14 }}>
+          <Brand width={width - 48}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: -12, marginTop: -2 }}>
+              <Txt kind="display" maxFontSizeMultiplier={1} style={{ flex: 1, fontSize: 40, lineHeight: 42, color: color.sun }}>{year}</Txt>
+              {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
+              <IconButton icon="settings" label="Ayarlar" onPress={() => router.push('/settings')} />
+            </View>
+          </Brand>
         </View>
         <WeekChain chains={state.chains} week={week} today={today} width={width} />
         {live.length === 0 && !cloud.fetching && (

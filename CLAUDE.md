@@ -1,4 +1,4 @@
-# Zincir
+# Zinciri Kırma
 
 Barış Özcan'ın "Zinciri Kırma" yönteminden yola çıkan alışkanlık takip uygulaması. Önce tarayıcı (GitHub Pages) ve iPhone, sonra aynı koddan Android.
 
@@ -34,11 +34,11 @@ Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının
 
 ## Değişmez kurallar
 
-1. Zincir PDF ile aynıdır: ilk halka ortada, 2027'de 4 Ocak'tan başlayan 52 halka. Pazartesinin tarihi yalnızca zincir çiziminde halkanın içine yazılır; ana ekranda ve diğer tek halkalarda sayı olmaz, parça sayısıyla karışıyor. Uygulama simgesi dört parçalı halkadır (`assets/logo.svg`), halkaların içine konmaz.
+1. Zincir PDF ile aynıdır: ilk halka ortada, 2027'de 4 Ocak'tan başlayan 52 halka. Pazartesinin tarihi yalnızca zincir çiziminde halkanın içine yazılır; ana ekranda ve diğer tek halkalarda sayı olmaz, parça sayısıyla karışıyor. Uygulama simgesi dört parçalı halkadır (`assets/logo.svg`), halkaların içine konmaz. Uygulamanın adı her yerde "Zinciri Kırma"dır, logosu adın yanında durur (`Brand`).
 2. Halka seçilen gün sayısında kapanır (1-7, varsayılan 4). Halka hedef gün sayısı kadar parçaya bölünür (4 gün 4, 3 gün 3, her gün 7 parça); haftanın kalan günleri güneş ışınıdır, parçalar ve ışınlar hep 7 gün eder (`arcsOf`, `src/lib/pencil.ts`). Gün sayısı değişince `past` alanı eski haftaları korur (`withGoal`, `goalOf`).
 3. Yarım hafta yarım kalır. Silinmez, kızarmaz, ceza yoktur.
 4. Tarihten hesaplanabilen hiçbir şey elle yazılmaz. Yıl ve hafta her zaman `src/lib/calendar.ts` üzerinden gelir.
-5. Çizimde kalem ve gülen yüz yok, çizgiler kendi kendine çizilir. Puan, rozet ve seri sayacı yok. Günde en çok bir bildirim.
+5. Çizimde kalem ve gülen yüz yok, çizgiler kendi kendine çizilir. Puan, rozet ve seri sayacı yok; kutlama yalnızca ışık patlaması (`Burst`) ve yılın güneşidir (`YearRays`, `raysOf`), kazanılan ışın geri alınmaz. Günde en çok bir bildirim.
 6. Kum saati ve sonsuzluk çiziminin koordinatları yalnızca `src/lib/layout.ts` içindedir. Zincir ekranı PDF'teki sayfadır: yılın bütün halkaları, boş ışınlar soluk, üst gözde ne yaptığı, alt gözde yılın adı ve yıl sonu hesabı (`aheadOf`). Halkaya dokununca o hafta altta açılır. Yeni özellik eklemeden önce bu sadeliği bozup bozmadığına bakılır.
 
 7. Bir değişiklik uygulamanın her yerine uygulanır. Metin, renk, çizim ya da davranış değişince `.claude/docs/proje/DEGISIKLIK-KONTROLU.md` baştan sona geçilir, geride kalan yer aynı değişiklikte düzeltilir. Kaldırılan söz `eski-sozler.test.ts` listesine eklenir.

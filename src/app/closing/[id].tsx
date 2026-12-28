@@ -5,9 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Enter } from '@/components/motion';
 import { SketchRing } from '@/components/SketchRing';
+import { YearRays } from '@/components/YearSun';
 import { Button, Txt } from '@/components/ui';
 import { dateOf, formatWeek, mondayOf, yearOf } from '@/lib/calendar';
-import { countIn, daysIn, goalOf, totalOf, totalText } from '@/lib/chains';
+import { countIn, daysIn, goalOf, raysOf, totalOf, totalText } from '@/lib/chains';
 import { drawingPlan } from '@/lib/drawing';
 import { arcsOf } from '@/lib/pencil';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
@@ -31,15 +32,20 @@ export default function Closing() {
   }, []);
   if (!chain) return null;
   const week = mondayOf(today);
-  const sky = Math.round(height * 0.6);
+  // Kısa ekranda çizim küçülür, yazılara yer kalır
+  const sky = Math.round(Math.max(180, Math.min(height * 0.6, height - insets.bottom - 325)));
   const r = Math.min(96, sky * 0.2);
   const cy = Math.round(sky * 0.62);
   // Yazılar halka kapandığı anda belirir
-  const at = drawingPlan(index, true, arcsOf(goalOf(chain, week))).arc * 1000;
+  const plan = drawingPlan(index, true, arcsOf(goalOf(chain, week)));
+  const at = plan.arc * 1000;
+  // Güneş dolunca yılın güneşine bir ışın daha
+  const sun = raysOf(chain, yearOf(week));
   return (
     <View style={{ flex: 1, backgroundColor: color.white }}>
       <View style={{ height: sky, backgroundColor: color.sand, overflow: 'hidden', borderBottomWidth: 3, borderColor: color.ink }}>
-        <SketchRing width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} hot play={show} rise={sky - cy + r + 10} onDone={celebrate} />
+        <YearRays width={width} height={sky} cx={width / 2} cy={cy} r={r} n={sun.n} total={sun.total} delay={plan.end * 1000} />
+        <SketchRing bare width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} hot play={show} rise={sky - cy + r + 10} onDone={celebrate} />
       </View>
       <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 18, alignItems: 'center' }}>
         <Enter y={12} slow delay={at}><Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>
@@ -47,6 +53,7 @@ export default function Closing() {
         </Txt></Enter>
         <Enter y={12} slow delay={at + 80}><Txt style={{ textAlign: 'center', marginTop: 6 }}>{chain.name}, {formatWeek(week)}</Txt></Enter>
         <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>Şimdiye kadar {totalText(totalOf(chain, yearOf(week)))}</Txt></Enter>
+        {sun.n > 0 && <Enter y={12} slow delay={plan.end * 1000}><Txt kind="strong" style={{ textAlign: 'center', marginTop: 10 }}>{chain.weeks ? 'Güneşine' : 'Yılın güneşine'} {sun.n}. ışın</Txt></Enter>}
       </View>
       <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>
         <Button title="Tamam" onPress={() => router.back()} />

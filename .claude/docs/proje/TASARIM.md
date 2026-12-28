@@ -13,4 +13,5 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Hareket yalnızca bir dokunuşun sonucunu gösterir. Açılışta kendiliğinden oynayan süs yok.
 - `Press` basış, `Chips` kayan seçim, `Swap` değişen yazı, `Collapse` açılan bölüm, `Shake` eksik alan, `Sheet` alttan açılan sayfa.
 - Ses dosyaları `drawing.ts` içindeki sürelere göre üretildi. Süre değişirse ses de yeniden üretilmeli.
+- `Burst` işaretlemenin, `YearRays` halka kapanışının karşılığıdır; açılışta yalnızca karşılama halkası bir kez çizilir.
 - Hareketi azalt açıksa çizim beklemeden tamamlanmış görünür.

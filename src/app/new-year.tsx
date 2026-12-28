@@ -5,10 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Press } from '@/components/motion';
 import { Screen } from '@/components/Screen';
+import { YearSun } from '@/components/YearSun';
 import { Switch } from '@/components/Switch';
 import { Button, Field, Txt } from '@/components/ui';
 import { chainYear, formatDay, formatDayLong, toDay, weeksOfYear } from '@/lib/calendar';
-import { closedCount } from '@/lib/chains';
+import { raysOf } from '@/lib/chains';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
@@ -39,17 +40,19 @@ export default function NewYear() {
       <Txt kind="label">Hangileri devam etsin?</Txt>
       {chains.filter((c) => chainYear(toDay(c.start)) < year).map((c) => {
         const keep = !drop.includes(c.id);
+        const sun = raysOf(c, past);
         return (
           <Press
             key={c.id}
             accessibilityRole="switch"
             accessibilityState={{ checked: keep }}
             onPress={() => setDrop(keep ? [...drop, c.id] : drop.filter((x) => x !== c.id))}
-            style={{ flexDirection: 'row', alignItems: 'center', minHeight: 66, borderBottomWidth: 1, borderColor: color.line }}
+            style={{ flexDirection: 'row', alignItems: 'center', minHeight: 84, gap: 12, borderBottomWidth: 1, borderColor: color.line }}
           >
+            <YearSun size={68} n={sun.n} total={sun.total} />
             <View style={{ flex: 1 }}>
               <Txt style={{ fontFamily: font.bold, fontSize: 18 }}>{c.name}</Txt>
-              <Txt kind="note">{past}: {closedCount(c, past)} halka kapandı</Txt>
+              <Txt kind="note">{past} güneşi: {sun.n} ışın</Txt>
             </View>
             <Switch on={keep} />
           </Press>

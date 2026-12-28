@@ -149,6 +149,9 @@ export const aheadOf = (c: Chain, today: Day): { done: Total; total: Total; year
 
 export const closedCount = (c: Chain, year: number, until: Day = Infinity) => ringsOf(c, year).filter((w) => w < until && isClosed(c, w)).length;
 
+/** Yılın güneşi: kapanan her halka bir ışın. Boş hafta ışın eklemez, var olanı da silmez. total, zincirin başladığı haftadan yılın sonuna. */
+export const raysOf = (c: Chain, year: number): { n: number; total: number } => ({ n: closedCount(c, year), total: ringsOf(c, year).filter((w) => w >= firstWeek(c)).length });
+
 /** Yılda bir kez: yeni zincir yılı başladıysa ve süren yıllık zincir varsa sorulur */
 export const needsNewYear = (chains: Chain[], seenYear: number | null, today: Day) =>
   seenYear !== null && chainYear(today) > seenYear && chains.some((c) => !c.weeks && !c.archived && chainYear(toDay(c.start)) < chainYear(today));

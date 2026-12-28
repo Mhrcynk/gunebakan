@@ -1,5 +1,5 @@
 import { DAY, toDay, toISO, WEEK } from '../calendar';
-import { aheadOf, Chain, daysIn, daySoFar, Goal, goalOf, isClosed, statusText, totalText, withGoal } from '../chains';
+import { aheadOf, Chain, daysIn, daySoFar, raysOf, Goal, goalOf, isClosed, statusText, totalText, withGoal } from '../chains';
 import { parseMeasure } from '../measure';
 import { arcsOf, ringArt, templatePath } from '../pencil';
 import { emptyState, reduce, restore } from '../../state/model';
@@ -108,5 +108,17 @@ describe('ana ekrandaki günün hâli', () => {
     const later = chain({ id: 'd', start: '2027-03-22' });
     const old = chain({ id: 'e', archived: true });
     expect(daySoFar([a, closed, later, old], d)).toBe(2);
+  });
+});
+
+describe('yılın güneşi', () => {
+  const four = (iso: string) => Object.fromEntries([0, 1, 2, 3].map((i) => [toISO(toDay(iso) + i * DAY), 1 as const]));
+  test('kapanan her halka bir ışın, boş hafta silmez', () => {
+    const c = chain({ days: { ...four('2027-01-04'), '2027-01-11': 1, ...four('2027-01-18') } });
+    expect(raysOf(c, 2027)).toEqual({ n: 2, total: 52 });
+  });
+  test('sonradan başlayan ve süreli zincirin ışını kendi haftası kadardır', () => {
+    expect(raysOf(chain({ start: '2027-12-13' }), 2027).total).toBe(3);
+    expect(raysOf(chain({ start: '2027-03-01', weeks: 4 }), 2027).total).toBe(4);
   });
 });

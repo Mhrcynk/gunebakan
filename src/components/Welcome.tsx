@@ -8,6 +8,7 @@ import { BLANK } from '@/lib/chains';
 import { COLUMN, useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
+import { Brand } from './Brand';
 import { Figure, WIDE } from './Figure';
 import { Enter } from './motion';
 import { SketchRing } from './SketchRing';
@@ -29,7 +30,7 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
       <View style={{ height: sky }}>{!waiting && <SketchRing width={width} height={sky} cx={width / 2} cy={sky * 0.6} r={r} n={4} goal={4} hot play={play} />}</View>
       {!waiting && (
         <Enter y={12} slow style={{ paddingHorizontal: 24 }}>
-          <Txt kind="display" accessibilityRole="header" style={{ fontSize: 76, lineHeight: 74 }}>Zincir</Txt>
+          <Brand width={(split ? COLUMN : width) - 48} />
           <Txt style={{ marginTop: 10, fontSize: 19, lineHeight: 26 }}>Haftada kaç gün, sen seç. Yaptığın ya da uzak durduğun her gün bir parça olur, parçalar halkayı kapatır.</Txt>
           <View style={{ marginTop: 28, gap: 8 }}>
             {google ? (

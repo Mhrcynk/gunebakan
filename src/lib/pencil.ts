@@ -148,3 +148,18 @@ export const ringArt = (cx: number, cy: number, r: number, n: number, goal: numb
     hatch: n >= goal ? hatchStrokes(cx, cy, r, seed) : [],
     pen: penWidth(r),
   }));
+
+/** 0-1 arası, i için hep aynı sayı */
+export const steady = (i: number) => {
+  const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453;
+  return x - Math.floor(x);
+};
+export type Ray = { x1: number; y1: number; x2: number; y2: number; length: number; width: number };
+/** Yılın güneşindeki i. ışın: kazanılan kalın ve uzun, sıradaki ince ve kısa */
+export const yearRay = (cx: number, cy: number, r: number, i: number, total: number, won: boolean): Ray => {
+  const a = (i / total) * Math.PI * 2 - Math.PI / 2 + (won ? (steady(i) - 0.5) * 0.016 : 0);
+  const from = r * 1.34;
+  const length = r * (won ? 0.33 + 0.16 * steady(i + 5) : 0.19);
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  return { x1: cx + c * from, y1: cy + s * from, x2: cx + c * (from + length), y2: cy + s * (from + length), length, width: Math.max(won ? 1.2 : 0.8, r * (won ? 0.066 : 0.032)) };
+};

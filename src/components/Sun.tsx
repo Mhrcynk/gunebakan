@@ -1,13 +1,14 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { Day, formatDay, toDay, toISO } from '@/lib/calendar';
 import { Chain, countIn, doneLabel, doneToday, daysIn, goalOf, isWaiting } from '@/lib/chains';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
-import { Press } from './motion';
+import { Burst } from './Burst';
+import { Press, Swap } from './motion';
 import { RingShape } from './Ring';
 import { Txt } from './ui';
 
@@ -38,6 +39,25 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
   useEffect(() => {
     p.value = still ? (done ? 1 : 0) : withTiming(done ? 1 : 0, TIME.fast);
   }, [done, still, p]);
+  // İşaretlenince ışıklar fırlar, alttaki yazı kısa süre sevinir. Halka kapanıyorsa kutlama kendi ekranındadır.
+  const n = countIn(chain, week);
+  const goal = goalOf(chain, week);
+  const [was, setWas] = useState(done);
+  const [cheer, setCheer] = useState({ key: 0, on: false });
+  if (done !== was) {
+    setWas(done);
+    setCheer((c) => (done && n !== goal ? { key: c.key + 1, on: true } : { ...c, on: false }));
+  }
+  const bump = useSharedValue(1);
+  useEffect(() => {
+    if (!cheer.on) return;
+    if (!still) bump.value = withDelay(560, withSequence(withTiming(1.07, TIME.quick), withTiming(1, TIME.fast)));
+    const t = setTimeout(() => setCheer((c) => ({ ...c, on: false })), 2600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cheer.key, cheer.on]);
+  const jump = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
+  const line = cheer.on ? `Oldu! ${n < goal ? `${goal - n} gün kaldı` : 'Bir ışın daha'}` : sentence(chain, week, today);
   const disk = useAnimatedStyle(() => ({ opacity: 1 - p.value, transform: [{ scale: 1 - 0.35 * p.value }] }));
   const tick = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: 0.6 + 0.4 * p.value }] }));
   // Sonradan eklenen zincir bir kez parlar
@@ -58,9 +78,10 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
         onPress={waiting ? onOpen : onMark}
         style={{ width, height: TALL }}
       >
-        <Svg width={width} height={TALL}>
-          <RingShape cx={width / 2} cy={CY} r={R} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} templateWidth={3.6} dim={waiting} hot={done} />
-        </Svg>
+        {cheer.key > 0 && <Burst key={cheer.key} cx={width / 2} cy={CY} r={R} delay={560} />}
+        <Animated.View style={[{ transformOrigin: [width / 2, CY, 0] }, jump]}><Svg width={width} height={TALL}>
+          <RingShape cx={width / 2} cy={CY} r={R} n={n} goal={goal} days={daysIn(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} templateWidth={3.6} dim={waiting} hot={done} />
+        </Svg></Animated.View>
         <View pointerEvents="none" style={[styles.middle, { left: width / 2 - R, top: CY - R, width: R * 2, height: R * 2 }]}>
           {waiting ? (
             <Txt kind="note">Yakında</Txt>
@@ -78,7 +99,7 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
           <Txt numberOfLines={2} style={{ fontFamily: font.bold, fontSize: alone ? 21 : width < 185 ? 16.5 : 18, lineHeight: alone ? 27 : 22, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
         </View>
-        <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', marginTop: 1 }}>{sentence(chain, week, today)}</Txt>
+        <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.bold, color: color.ink }) }}>{t}</Txt>}</Swap>
       </Press>
     </Tile>
   );

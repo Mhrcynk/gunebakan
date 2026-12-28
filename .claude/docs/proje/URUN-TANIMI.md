@@ -7,9 +7,14 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Tür: yapma ya da bırakma (`quit`). Bırakmada düğme "Uzak durdum" der, her gün ve 21.30 seçili gelir, ölçü toplanmaz. Bütün yazı ve bildirimler türe göre değişir (`doneLabel`, `doneToday`).
 - Sıklık: haftada 1-7 gün.
 - 12 haftaya kadar çember, daha uzunu sekiz (PDF'teki sayfa). Halkaya dokununca o hafta altta açılır. Telefon yatırılınca sonsuzluk olur.
-- Ana ekran: PDF'in başlığı (yıl ve "Zinciri kırma"), bu haftanın günleri tek bir zincir gibi (`WeekChain`): günün işinin bir kısmı yapıldıysa yarım, hepsi tamamsa dolu halka (`daySoFar`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Tek zincirin güneşi büyük durur. Yeni zincir düğmesi (artı) sağ üstte, ayarların yanındadır; aşağı konmaz.
+- Ana ekran: logo, yanında "Zinciri Kırma", altında yıl (`Brand`), bu haftanın günleri tek bir zincir gibi (`WeekChain`): günün işinin bir kısmı yapıldıysa yarım, hepsi tamamsa dolu halka (`daySoFar`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Tek zincirin güneşi büyük durur. Yeni zincir düğmesi (artı) sağ üstte, ayarların yanındadır; aşağı konmaz.
 - Logoyla bağ: büyük halkanın parçaları logodaki gibi kalın ve yuvarlaktır, bugünün parçası turuncudur (`hot`). Halka kapanınca parçalar koyulaşır, turuncu güneşin içine geçer.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
+
+## Kutlama
+- Işık patlaması: gün işaretlenince güneşten 12, halka kapanınca 26 ışık fırlar; ana ekranda kısa süre "Oldu! 1 gün kaldı" yazar.
+- Yılın güneşi: kapanan her halka bir ışın. Kapanış ekranında haftanın halkasını sarar, son ışın turuncu çizilir. Yıl dönümünde her zincirin güneşi görünür. Süreli zincirde ışın sayısı hafta sayısıdır.
+- Kazanılan geri alınmaz: boş hafta ışın eklemez, silmez de. Yapma ve bırakma zincirinde aynıdır.
 
 ## Destekler
 - Yalnızca hatırlatma saati sorulur.
@@ -29,8 +34,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 Günde en çok bir hatırlatma, özel günlerde bir de özet (20.00). Türler ayrı ayrı kapatılır: günlük (tehlikedeki halka öncelikli), ara verince, haftalık (pazar), aylık (ayın son günü), yıllık (yılın son ve ilk günü), zincir biterken. Aynı güne denk gelen özetlerden en önemlisi gider. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.
 
 ## Karar verilmedi
-- Mağazadaki ad. "Zincir" çalışma adı.
-- Yöntemin adı ve tasarımı için Barış Özcan'dan izin.
+- Uygulamanın adı "Zinciri Kırma" (Aralık 2026). Ad ve tasarım Barış Özcan'ın yönteminden geldiği için mağazaya çıkmadan önce izin alınması gerekir.
 - iPhone uygulamasında Google ile giriş.
 - Ücret.
 

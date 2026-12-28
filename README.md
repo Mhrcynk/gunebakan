@@ -1,4 +1,4 @@
-# Zincir
+# Zinciri Kırma
 
 Haftada kaç gün seçtiysen o kadar parça, bir halka. Alışkanlık edinme ve bırakma uygulaması. Tarayıcıda ve iPhone'da çalışır.
 
@@ -25,8 +25,8 @@ Gerekenler: Mac, Xcode (App Store, güncel sürüm), Node.js 22 ya da yenisi, ka
 1. Zip'i aç, Terminal'de klasöre gir: `cd zincir`
 2. `npm install`
 3. `npx expo prebuild --platform ios`
-4. `open ios/Zincir.xcworkspace`
-5. Xcode'da solda en üstteki Zincir'e tıkla. Signing & Capabilities bölümünde hem **Zincir** hem **ExpoWidgetsTarget** için Team olarak kendi Apple hesabını seç.
+4. `open ios/*.xcworkspace`
+5. Xcode'da solda en üstteki projeye tıkla. Signing & Capabilities bölümünde hem uygulamanın kendisi hem **ExpoWidgetsTarget** için Team olarak kendi Apple hesabını seç.
 6. iPhone'u bağla. Telefonda Ayarlar, Gizlilik ve Güvenlik, Geliştirici Modu açık olmalı.
 7. `npx expo run:ios --device --configuration Release`
 

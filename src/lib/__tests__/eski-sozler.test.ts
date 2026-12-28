@@ -3,7 +3,7 @@ const { readdirSync, readFileSync } = jest.requireActual('fs') as { readdirSync:
 const join = (a: string, b: string) => `${a}/${b}`;
 
 /** Kaldırılan sözler. Bir şey uygulamadan kalkınca buraya eklenir ki hiçbir ekranda kalmasın. */
-const GONE = [/haftada dört gün/i, /neyin ardından\?/i, /en azı/i, /küçük hali\b.*>/i, /'#(5F5644|FBE6C8|F9D9AE|F6D9B5)'/];
+const GONE = [/haftada dört gün/i, />Zincir</, /Zincir'i (açmak|oradan)/, /name": "Zincir"/, /neyin ardından\?/i, /en azı/i, /küçük hali\b.*>/i, /'#(5F5644|FBE6C8|F9D9AE|F6D9B5)'/];
 
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.name === '__tests__' ? [] : f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));

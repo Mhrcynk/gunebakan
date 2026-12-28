@@ -20,6 +20,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 ## Uygulamanın dışı
 - Bildirim metinleri ve düğmeleri: `reminders.ts`, `dispatch.ts`, `notifications.ts`, `public/sw.js`
 - iPhone widget'ı: `widgets/ZincirWidget.tsx`, `widgetData.ts`
+- Ad ve logo: `Brand.tsx`, `app.json`
 - Simge, açılış resmi, `manifest.json`, `index.html`
 - `README.md`, `CLAUDE.md`, `.claude/docs`
 
