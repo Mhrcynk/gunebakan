@@ -4,6 +4,7 @@ import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
 import { arcsOf, dayStroke, ringArt, Stroke } from '@/lib/pencil';
 import { color, font } from '@/theme';
+import { ChainMark } from './ChainMark';
 
 const APath = Animated.createAnimatedComponent(Path);
 /** Yeni eklenen gün kendi kendine karalanır */
@@ -16,7 +17,7 @@ function Fresh({ stroke, delay = 0, duration }: { stroke: Stroke; delay?: number
   return <APath d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
 }
 
-type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Yalnızca parçalar görünür, ışın izi yok */ clean?: boolean };
+type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; /** Yalnızca takvimde yazar; başka yerde zincir işareti durur, çünkü sayı parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Yalnızca parçalar görünür, ışın izi yok */ clean?: boolean };
 
 /** Bir haftanın halkası: hedef kadar parça, artan günler ışın, ortada pazartesinin tarihi */
 export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, clean }: ShapeProps) {
@@ -48,7 +49,9 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
       {track !== '' && <Path d={track} fill="none" stroke={dim ? color.faint : color.template} strokeWidth={templateWidth ?? (r < 16 ? 1.6 : 2.6)} strokeLinecap="round" />}
       {before.ink !== '' && <Path d={before.ink} fill="none" stroke={color.ink} strokeOpacity={0.92} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
       {live && <Fresh key={`d${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal))} duration={650} />}
-      {num !== undefined && (
+      {num === undefined ? (
+        <ChainMark cx={cx} cy={cy} r={r} tint={n >= goal ? color.ink : color.template} />
+      ) : (
         <SvgText x={cx - r * 0.03} y={cy + size * 0.34} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={dim ? color.mute : color.ink}>
           {num}
         </SvgText>

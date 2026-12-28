@@ -6,6 +6,7 @@ import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
 import { arcsOf, dayStroke, hatchStrokes, Stroke, templatePath } from '@/lib/pencil';
 import { drawingPlan } from '@/lib/drawing';
 import { color, font } from '@/theme';
+import { ChainMark } from './ChainMark';
 
 const APath = Animated.createAnimatedComponent(Path);
 const ACircle = Animated.createAnimatedComponent(Circle);
@@ -119,7 +120,9 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, play, rise 
             <Still key={`d${i}`} stroke={d} />
           ))}
           {running && timed.filter((x) => !hatch.includes(x.stroke)).map((x, i) => <Drawn key={`l${i}`} item={x} t={t} />)}
-          {num !== undefined && (
+          {num === undefined ? (
+            <ChainMark cx={cx} cy={cy} r={r} tint={full && !(running && closes) ? color.ink : color.template} />
+          ) : (
             <SvgText x={cx - r * 0.03} y={cy + size * 0.35} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={color.ink}>
               {num}
             </SvgText>

@@ -18,7 +18,7 @@
     "android": {
       "package": "com.mhrcynk.zincir",
       "adaptiveIcon": {
-        "backgroundColor": "#F9D9AE",
+        "backgroundColor": "#FCEFDD",
         "foregroundImage": "./assets/android-icon-foreground.png"
       }
     },
@@ -41,7 +41,7 @@
         {
           "image": "./assets/splash.png",
           "imageWidth": 180,
-          "backgroundColor": "#FBE6C8"
+          "backgroundColor": "#FCEFDD"
         }
       ],
       [
