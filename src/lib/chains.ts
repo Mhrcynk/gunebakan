@@ -65,6 +65,12 @@ export const isClosed = (c: Chain, week: Day) => countIn(c, week) >= goalOf(c, w
 
 export const isFinished = (c: Chain, today: Day) => !c.archived && endOf(c) <= mondayOf(today);
 export const isLive = (c: Chain, today: Day) => !c.archived && endOf(c) > mondayOf(today);
+/** O günün hâli: 0 boş, 1 bir kısmı yapıldı, 2 hepsi tamam. O haftaki halkası zaten kapanan zincir gün beklemez. */
+export const daySoFar = (chains: Chain[], day: Day): 0 | 1 | 2 => {
+  const own = chains.filter((c) => !c.archived && toDay(c.start) <= day && endOf(c) > day);
+  if (!own.some((c) => c.days[toISO(day)])) return 0;
+  return own.every((c) => c.days[toISO(day)] || isClosed(c, mondayOf(day))) ? 2 : 1;
+};
 export const isWaiting = (c: Chain, today: Day) => toDay(c.start) > today;
 
 /** Gün seçilmediyse varsayılan: yıllık zincir perşembeye kadar hemen, sonrasında pazartesi. Süreli zincir pazartesi. */

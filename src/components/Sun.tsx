@@ -9,11 +9,9 @@ import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 import { RingShape } from './Ring';
-import { Icon, Txt } from './ui';
+import { Txt } from './ui';
 
-const R = 62;
-const TALL = 164;
-const CY = 96;
+const sizes = (k: number) => ({ R: 62 * k, TALL: 164 * k, CY: 96 * k, DISK: 84 * k });
 
 const sentence = (c: Chain, week: Day, today: Day) => {
   if (isWaiting(c, today)) return `${formatDay(toDay(c.start))} günü başlıyor`;
@@ -27,11 +25,13 @@ const sentence = (c: Chain, week: Day, today: Day) => {
 
 const Tile = ({ width, children }: { width: number; children: ReactNode }) => <View style={{ width, alignItems: 'center', paddingBottom: 26 }}>{children}</View>;
 
-type Props = { chain: Chain; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; onSeen: () => void; onMark: () => void; onOpen: () => void };
+type Props = { chain: Chain; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Tek zincir büyük durur */ alone?: boolean; onSeen: () => void; onMark: () => void; onOpen: () => void };
 
 /** Ana ekranda bir zincir: bu haftanın güneşi. İçine basınca bugün işaretlenir, adına basınca zincir açılır. */
-export function Sun({ chain, week, today, width, on, fresh, onSeen, onMark, onOpen }: Props) {
+export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMark, onOpen }: Props) {
   const still = useReducedMotion();
+  const k = alone ? 1.55 : 1;
+  const { R, TALL, CY, DISK } = sizes(k);
   const done = !!chain.days[toISO(today)];
   const waiting = isWaiting(chain, today);
   const p = useSharedValue(done ? 1 : 0);
@@ -59,16 +59,16 @@ export function Sun({ chain, week, today, width, on, fresh, onSeen, onMark, onOp
         style={{ width, height: TALL }}
       >
         <Svg width={width} height={TALL}>
-          <RingShape cx={width / 2} cy={CY} r={R} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} templateWidth={3.2} dim={waiting} />
+          <RingShape cx={width / 2} cy={CY} r={R} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} templateWidth={3.6} dim={waiting} hot={done} />
         </Svg>
-        <View pointerEvents="none" style={[styles.middle, { left: width / 2 - R }]}>
+        <View pointerEvents="none" style={[styles.middle, { left: width / 2 - R, top: CY - R, width: R * 2, height: R * 2 }]}>
           {waiting ? (
             <Txt kind="note">Yakında</Txt>
           ) : (
             <>
-              <Animated.View style={[styles.disk, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.bold, fontSize: chain.quit ? 17 : 18, lineHeight: 20, color: color.white, textAlign: 'center' }}>{doneLabel(chain).replace(' ', '\n')}</Txt></Animated.View>
+              <Animated.View style={[styles.disk, { width: DISK, height: DISK, borderRadius: DISK / 2 }, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.bold, fontSize: (chain.quit ? 17 : 18) * (alone ? 1.3 : 1), lineHeight: alone ? 27 : 20, color: color.ink, textAlign: 'center' }}>{doneLabel(chain).replace(' ', '\n')}</Txt></Animated.View>
               <Animated.View style={[styles.tick, tick]}>
-                <Svg width={62} height={62} viewBox="0 0 24 24"><Path d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.ink} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+                <Svg width={62 * k} height={62 * k} viewBox="0 0 24 24"><Path d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.ink} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
               </Animated.View>
             </>
           )}
@@ -76,8 +76,7 @@ export function Sun({ chain, week, today, width, on, fresh, onSeen, onMark, onOp
       </Press>
       <Press accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={styles.name}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-          <Txt numberOfLines={2} style={{ fontFamily: font.bold, fontSize: width < 185 ? 16.5 : 18, lineHeight: 22, textAlign: 'center', flexShrink: 1 }}>{chain.name}</Txt>
-          <Icon name="next" size={16} />
+          <Txt numberOfLines={2} style={{ fontFamily: font.bold, fontSize: alone ? 21 : width < 185 ? 16.5 : 18, lineHeight: alone ? 27 : 22, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
         </View>
         <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', marginTop: 1 }}>{sentence(chain, week, today)}</Txt>
       </Press>
@@ -85,23 +84,9 @@ export function Sun({ chain, week, today, width, on, fresh, onSeen, onMark, onOp
   );
 }
 
-/** Sıradaki güneşin yeri */
-export function NewSun({ width, onPress }: { width: number; onPress: () => void }) {
-  return (
-    <Tile width={width}>
-      <Press to={0.95} accessibilityRole="button" accessibilityLabel="Yeni zincir ekle" onPress={onPress} style={{ width, alignItems: 'center' }}>
-        <Svg width={width} height={TALL}>
-          <Path d={`M${width / 2} ${CY - 48}a48 48 0 1 1 -0.1 0`} fill="none" stroke={color.template} strokeWidth={2.8} strokeLinecap="round" strokeDasharray={[1, 9]} />
-          <Path d={`M${width / 2 - 12} ${CY}h24M${width / 2} ${CY - 12}v24`} stroke={color.ink} strokeWidth={3.2} strokeLinecap="round" />
-        </Svg>
-        <Txt style={{ fontFamily: font.bold, fontSize: 18, lineHeight: 22, minHeight: 44, paddingTop: 4 }}>Yeni zincir</Txt>
-      </Press>
-    </Tile>
-  );
-}
 const styles = StyleSheet.create({
-  middle: { position: 'absolute', top: CY - R, width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center' },
-  disk: { width: 84, height: 84, borderRadius: 42, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' },
+  middle: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  disk: { backgroundColor: color.tint, alignItems: 'center', justifyContent: 'center' },
   tick: { position: 'absolute' },
   name: { minHeight: 46, paddingHorizontal: 2, paddingTop: 4, alignSelf: 'stretch' },
 });

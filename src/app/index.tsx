@@ -7,7 +7,7 @@ import { ChainPanel } from '@/components/ChainPanel';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
-import { NewSun, Sun } from '@/components/Sun';
+import { Sun } from '@/components/Sun';
 import { Button, IconButton, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
@@ -94,12 +94,13 @@ function Today() {
             <Txt kind="display" style={{ fontSize: 60, lineHeight: 58, color: color.sun }}>{year}</Txt>
             <Txt kind="display" style={{ fontSize: 35, lineHeight: 38 }}>Zinciri kırma</Txt>
           </View>
+          {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
           <IconButton icon="settings" label="Ayarlar" onPress={() => router.push('/settings')} />
         </View>
         <WeekChain chains={state.chains} week={week} today={today} width={width} />
         {live.length === 0 && !cloud.fetching && (
           <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
-            <Ring size={150} n={3} goal={4} />
+            <Ring size={168} n={3} goal={4} hot />
             <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>İlk halkana başla</Txt>
             <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak istediğin tek bir şey seç. Haftada kaç gün yapacağına sen karar ver, o kadar yapınca halka kapanır.</Txt>
             <Button title="Yeni zincir ekle" icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
@@ -115,7 +116,8 @@ function Today() {
                 chain={c}
                 week={week}
                 today={today}
-                width={tile}
+                width={live.length === 1 ? width - 24 : tile}
+                alone={live.length === 1}
                 on={split && c.id === shown?.id}
                 fresh={!known.current.has(c.id)}
                 onSeen={() => {
@@ -126,7 +128,6 @@ function Today() {
                 onOpen={() => enter(c)}
               />
             ))}
-            <NewSun width={tile} onPress={add} />
           </View>
         )}
         {(saveFailed || !!cloud.error) && (

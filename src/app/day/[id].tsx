@@ -60,7 +60,7 @@ export default function DaySheet() {
       onClosed={leave}
       head={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <SketchRing width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} days={daysIn(chain, week)} play={play} />
+          <SketchRing width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} days={daysIn(chain, week)} hot={!!chain.days[toISO(today)]} play={play} />
           <View style={{ flex: 1 }}>
             <Swap value={title}>{(t) => <Txt kind="title" accessibilityRole="header">{t}</Txt>}</Swap>
             <Swap value={body}>{(t) => <Txt style={{ marginTop: 4 }}>{t}</Txt>}</Swap>

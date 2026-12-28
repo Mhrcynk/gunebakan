@@ -37,6 +37,8 @@ type Props = {
   num?: number;
   /** Yarıda başlayan ilk haftada yediden az */
   days?: number;
+  /** Son parça bugünün: logodaki gibi turuncu */
+  hot?: boolean;
   /** Çizilecek yeni gün. Boşsa halka çizilmiş hâliyle durur. */
   play: Play | null;
   /** Güneşin ufuktan yükseleceği mesafe */
@@ -45,7 +47,7 @@ type Props = {
 };
 
 /** Canlı halka: geçen günler çizili durur, yeni gün kendi kendine çizilir */
-export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: length = 7, play, rise = 0, onDone }: Props) {
+export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: length = 7, play, rise = 0, hot, onDone }: Props) {
   const still = useReducedMotion();
   const active = play && !still && n > 0 ? play : null;
   const [doneKey, setDoneKey] = useState<number | null>(null);
@@ -56,8 +58,8 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
   const t = useSharedValue(running ? 0 : plan.total);
 
   const { days, hatch } = useMemo(
-    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5, arcs, length)), hatch: hatchStrokes(cx, cy, r, 5) }),
-    [cx, cy, r, n, arcs, length],
+    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5, arcs, length)).map((d, i) => (hot && n < goal && i === n - 1 ? { ...d, color: color.sun, opacity: 1 } : d)), hatch: hatchStrokes(cx, cy, r, 5) }),
+    [cx, cy, r, n, arcs, length, hot, goal],
   );
   const timed = useMemo<Timed[]>(() => {
     if (!active) return [];
