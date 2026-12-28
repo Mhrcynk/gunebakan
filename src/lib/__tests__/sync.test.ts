@@ -55,11 +55,11 @@ test('çevrimdışı işaret bağlanınca gider, ötekinin işaretini silmez', (
   const b = w.device().login();
   b.online = false;
   b.act(mark('2027-03-17'));
-  a.act(mark('2027-03-18')).act({ type: 'note', id: 'a', day: '2027-03-18', text: 'iyi' });
+  a.act(mark('2027-03-18')).act({ type: 'next', id: 'a', day: '2027-03-18', text: 'iyi' });
   b.connect();
   expect(a.days()).toEqual(['2027-03-17', '2027-03-18']);
   expect(b.days()).toEqual(['2027-03-17', '2027-03-18']);
-  expect(b.s.app.chains[0].notes).toEqual({ '2027-03-18': 'iyi' });
+  expect(b.s.app.chains[0].next).toEqual({ '2027-03-18': 'iyi' });
 });
 test('boş zincir buluttaki dolu zinciri silmez', () => {
   const w = world();

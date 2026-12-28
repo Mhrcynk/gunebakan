@@ -37,6 +37,10 @@ export default function How() {
       <Txt>Bütün zincirlerin bir arada. O günün işinin bir kısmı tamamsa halka yarım, hepsi tamamsa dolu görünür.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Zincirin içindeki sayılar ne?</Txt>
       <Txt>O haftanın pazartesi günü. İlk halkada 4 yazıyorsa hafta 4 Ocak'ta başlar.</Txt>
+      <Txt kind="label" style={{ marginTop: 14 }}>Yarına bir satır ne işe yarar?</Txt>
+      <Txt>Günü işaretleyince yarınki kendine bir satır bırakabilirsin: kaldığın yer, işe yarayan bir şey. Yarın güneşin altında çıkar, o günü yapınca kaybolur.</Txt>
+      <Txt kind="label" style={{ marginTop: 14 }}>Defterde ne var?</Txt>
+      <Txt>Halkan kapandığı gün o haftadan aklında kalanı sorarız. Cümlelerin zincirin içinde, Defter'de birikir. İkisini de boş geçebilirsin.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Bir şeyi bırakıyorsan</Txt>
       <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Kaç günde kapanacağını sen seçersin</Txt>

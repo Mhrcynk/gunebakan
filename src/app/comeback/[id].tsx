@@ -2,11 +2,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import Svg, { Path } from 'react-native-svg';
 
+import { OwnLine } from '@/components/OwnLine';
 import { RingShape } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Txt } from '@/components/ui';
 import { dateOf, formatDayLong, mondayOf, WEEK, weekday } from '@/lib/calendar';
-import { countIn, doneToday, daysIn, goalOf, lastDay } from '@/lib/chains';
+import { countIn, doneToday, daysIn, goalOf, lastDay, lineFor } from '@/lib/chains';
 import { useChain, useStore } from '@/state/store';
 import { color } from '@/theme';
 
@@ -52,6 +53,7 @@ export default function Comeback() {
         {chain.name} için son işaretin {formatDayLong(last)}. {half ? 'O hafta yarım kaldı, öyle kalsın. ' : ''}
         {hope}
       </Txt>
+      <OwnLine text={lineFor(chain, today)} style={{ marginTop: 20 }} />
       {!!chain.why && (
         <Card style={{ marginTop: 20 }}>
           <Txt kind="note" style={{ color: color.mute }}>Başlarken kendine yazmıştın</Txt>

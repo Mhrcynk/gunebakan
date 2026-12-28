@@ -1,6 +1,8 @@
 export const color = {
   ink: '#2A2418',
   sun: '#DD8B3F',
+  /** Kendi yazdığın satır: turuncunun beyazda okunan koyusu */
+  own: '#A85F1B',
   tint: '#F8D3A2',
   sand: '#FCEFDD',
   template: '#A79B80',

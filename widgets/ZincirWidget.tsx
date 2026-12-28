@@ -100,7 +100,7 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
       <VStack>
         {ring(r, 66)}
         <Text modifiers={[font({ size: 16, weight: 'bold' }), foregroundStyle(INK), lineLimit(1)]}>{r.name}</Text>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(MUTE)]}>{r.marked ? 'Bugün tamam' : left(r)}</Text>
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(MUTE), lineLimit(1)]}>{r.marked ? 'Bugün tamam' : r.line || left(r)}</Text>
       </VStack>
     </Button>
   );

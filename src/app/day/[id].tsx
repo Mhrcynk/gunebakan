@@ -6,10 +6,12 @@ import { Swap } from '@/components/motion';
 import { Sheet } from '@/components/Sheet';
 import { Play, SketchRing } from '@/components/SketchRing';
 import { Button, Field, Txt } from '@/components/ui';
+import { OwnLine } from '@/components/OwnLine';
 import { WeekStrip } from '@/components/WeekStrip';
-import { mondayOf, toISO, yearOf } from '@/lib/calendar';
-import { countIn, doneToday, daysIn, goalOf, totalOf, totalText } from '@/lib/chains';
+import { DAY, mondayOf, toISO, yearOf } from '@/lib/calendar';
+import { closesOn, countIn, doneToday, daysIn, endOf, goalOf, lineFor, totalOf, totalText } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
+import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
 import { useChain, useStore } from '@/state/store';
 
@@ -20,7 +22,8 @@ export default function DaySheet() {
   const key = useRef(1);
   const [play, setPlay] = useState<Play | null>(first ? { key: 1, index: Number(first), closes: false } : null);
   const iso = toISO(today);
-  const [note, setNote] = useState(chain?.notes[iso] ?? '');
+  const [next, setNext] = useState(chain?.next[iso] ?? '');
+  const [line, setLine] = useState(chain?.lines[toISO(mondayOf(today))] ?? '');
 
   useEffect(() => {
     if (play) playDrawing(play.index, play.closes, state.sound, chain ? arcsOf(goalOf(chain, mondayOf(today))) : 4);
@@ -51,7 +54,8 @@ export default function DaySheet() {
     setPlay({ key: ++key.current, index: r.index, closes: r.closes });
   };
   const leave = () => {
-    if (note.trim() !== (chain.notes[iso] ?? '')) dispatch({ type: 'note', id: chain.id, day: iso, text: note });
+    if (next.trim() !== (chain.next[iso] ?? '')) dispatch({ type: 'next', id: chain.id, day: iso, text: next });
+    if (line.trim() !== (chain.lines[toISO(week)] ?? '')) dispatch({ type: 'line', id: chain.id, week: toISO(week), text: line });
     router.back();
   };
 
@@ -71,7 +75,13 @@ export default function DaySheet() {
       {(close) => (
         <>
           <WeekStrip chain={chain} week={week} today={today} onToggle={toggle} />
-          <Field label="Bugünden bir satır" value={note} onChangeText={setNote} maxLength={140} placeholder="Bugün nasıl geçti?" style={{ marginTop: 18 }} />
+          {closesOn(chain, today) ? (
+            <Field key="line" label={ASK.line.label} value={line} onChangeText={setLine} maxLength={LINE_MAX} placeholder={ASK.line.hint} style={{ marginTop: 18 }} />
+          ) : marked && endOf(chain) > today + DAY ? (
+            <Field key="next" label={ASK.next.label} value={next} onChangeText={setNext} maxLength={NEXT_MAX} placeholder={ASK.next.hint(chain)} style={{ marginTop: 18 }} />
+          ) : (
+            <OwnLine text={lineFor(chain, today)} style={{ marginTop: 18 }} />
+          )}
           {marked ? (
             <>
               <Button title="Tamam" onPress={close} style={{ marginTop: 20 }} />

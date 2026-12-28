@@ -40,3 +40,6 @@ Günde en çok bir hatırlatma, özel günlerde bir de özet (20.00). Türler ay
 
 ## Öneri yok
 Uygulama konu, örnek ya da ipucu önermez (Aralık 2026'da kullanıcı isteğiyle kaldırıldı). Yıl sonu hesabı (`aheadOf`) zincirin içinde, alt gözde yazar: kullanıcının kendi hedefinden, her halka kapanırsa birikecek emek.
+- Not iki türlüdür ve hep işe yarayacağı anda geri gelir (29 Aralık 2026, kullanıcı seçti). Aynı anda iki soru çıkmaz (`closesOn`), ikisi de boş geçilebilir. Serbest not alanı eklenmez.
+  - Yarına bir satır (`next`, `lineFor`): gün işaretlenince bırakılır, bir sonraki işarete kadar güneşin altında, hatırlatmada, dönüş ekranında ve widget'ta durur.
+  - Haftanın cümlesi (`lines`): yalnızca halkayı kapatan gün sorulur. Defterde (`book.tsx`) birikir; defter zincir ekranından, bitişte ve yeni yılda açılır.

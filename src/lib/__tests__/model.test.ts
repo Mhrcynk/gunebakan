@@ -11,9 +11,9 @@ test('yeni zincir', () => {
 });
 test('işaret, not ve geri alma', () => {
   let s = reduce(one(), { type: 'mark', id: 'a', day: '2027-03-18', mark: 1 });
-  s = reduce(s, { type: 'note', id: 'a', day: '2027-03-18', text: ' iyi geldi ' });
+  s = reduce(s, { type: 'line', id: 'a', week: '2027-03-15', text: ' iyi geldi ' });
   expect(s.chains[0].days).toEqual({ '2027-03-18': 1 });
-  expect(s.chains[0].notes).toEqual({ '2027-03-18': 'iyi geldi' });
+  expect(s.chains[0].lines).toEqual({ '2027-03-15': 'iyi geldi' });
   expect(reduce(s, { type: 'mark', id: 'a', day: '2027-03-18', mark: null }).chains[0].days).toEqual({});
 });
 test('widget işareti var olanı ezmez, silinen zinciri yok sayar', () => {

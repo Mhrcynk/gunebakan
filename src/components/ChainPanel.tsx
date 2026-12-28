@@ -4,16 +4,16 @@ import { View } from 'react-native';
 import { EdgeInsets } from 'react-native-safe-area-context';
 
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
-import { Enter, Swap } from './motion';
+import { Enter, Press, Swap } from './motion';
 import { Button, fit, IconButton, Txt } from './ui';
 import { WeekStrip } from './WeekStrip';
-import { chainYear, DAY, Day, DAYS_SHORT, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
-import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
+import { chainYear, DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
+import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
-import { color } from '@/theme';
+import { color, font } from '@/theme';
 
 /** Zincirin içi. PDF'teki sayfa: yılın bütün halkaları, gözlerin içinde ne yaptığı ve yılın adı. Yan çevrilince sonsuzluk olur. Süreli zincirde çember. */
 type Props = { chain: Chain; width: number; height: number; insets: EdgeInsets; /** Yan çevrilmiş telefon: yalnızca şekil */ bare?: boolean; onClose?: () => void };
@@ -74,10 +74,9 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
 
   const done = !!chain.days[toISO(today)];
   const can = isLive(chain, today) && !isWaiting(chain, today);
-  const note = Array.from({ length: 7 }, (_, i) => selected + i * DAY)
-    .map((d, i) => (chain.notes[toISO(d)] ? `${DAYS_SHORT[i]}: ${chain.notes[toISO(d)]}` : ''))
-    .filter(Boolean)
-    .pop();
+  const pages = pagesOf(chain, year);
+  const page = pages.find((p) => p.week === selected);
+  const note = page && (page.line || page.old[page.old.length - 1]);
   const long = kind === 'eight';
   const column = Math.min(width, COLUMN);
   const top = long ? 52 : 118;
@@ -120,7 +119,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={setPicked} crop />
         {kind === 'circle' && (
           <View pointerEvents="none" style={{ position: 'absolute', left: 133 * scale, width: 124 * scale, top: (294 - CROP.top) * scale }}>
-            <Txt kind="title" style={{ textAlign: 'center' }}>{total.days} gün</Txt>
+            <Txt kind="title" numberOfLines={1} style={[{ textAlign: 'center' }, fit(`${total.days} gün`, 124 * scale, 36)]}>{total.days} gün</Txt>
             {total.amount && <Txt kind="note" style={{ textAlign: 'center' }}>{totalText(total)}</Txt>}
             {!!goal && <Txt kind="note" style={{ textAlign: 'center' }}>hedef {goal}</Txt>}
           </View>
@@ -173,7 +172,14 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             size={36}
             onToggle={chain.archived ? undefined : (day, marked) => (marked ? dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null }) : markDay(chain.id, 1, day))}
           />
-          <Txt kind="note" numberOfLines={1} style={{ marginTop: 4 }}>{note || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun bir gün varsa üstüne dokun.')}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
+          <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{note || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun bir gün varsa üstüne dokun.')}</Txt>
+          {pages.length > 0 && (
+            <Press accessibilityRole="button" accessibilityLabel={`${chain.name} defterini aç`} hitSlop={{ top: 10, bottom: 14, left: 12, right: 20 }} onPress={() => router.push({ pathname: '/book', params: { id: chain.id, year: String(year) } })}>
+              <Txt style={{ fontFamily: font.hand, fontSize: 19, lineHeight: 22 }}>{'Defter\u00A0›'}</Txt>
+            </Press>
+          )}
+          </View>
         </View>
       </View>
     </View>

@@ -15,6 +15,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 
 ## Ara sıra çıkanlar
 - Dönüş (`comeback`), pazar (`sunday`), bitiş (`finish`), yeni yıl (`new-year`), dördüncü zincir (`brake`)
+- Defter (`book`)
 - Ayarlar, Bildirimler, Biten zincirler
 
 ## Uygulamanın dışı

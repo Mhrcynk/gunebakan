@@ -18,7 +18,8 @@ export type Draft = { name: string; quit?: boolean; time: string; why: string; t
 export type Action =
   | { type: 'add'; id: string; draft: Draft; today: Day }
   | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
-  | { type: 'note'; id: string; day: ISODate; text: string }
+  | { type: 'next'; id: string; day: ISODate; text: string }
+  | { type: 'line'; id: string; week: ISODate; text: string }
   | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'quit' | 'time' | 'why' | 'titles' | 'start'>> }
   | { type: 'goal'; id: string; goal: Goal; today: Day }
   | { type: 'extend'; id: string; weeks: number | null }
@@ -56,14 +57,18 @@ export const reduce = (s: AppState, a: Action): AppState => {
         weeks: d.weeks,
         days: {},
         notes: {},
+        next: {},
+        lines: {},
         archived: false,
       };
       return { ...s, chains: [...s.chains, chain] };
     }
     case 'mark':
       return edit(s, a.id, (c) => ({ ...c, days: a.mark ? { ...c.days, [a.day]: a.mark } : without(c.days, a.day) }));
-    case 'note':
-      return edit(s, a.id, (c) => ({ ...c, notes: a.text.trim() ? { ...c.notes, [a.day]: a.text.trim() } : without(c.notes, a.day) }));
+    case 'next':
+      return edit(s, a.id, (c) => ({ ...c, next: a.text.trim() ? { [a.day]: a.text.trim() } : without(c.next, a.day) }));
+    case 'line':
+      return edit(s, a.id, (c) => ({ ...c, lines: a.text.trim() ? { ...c.lines, [a.week]: a.text.trim() } : without(c.lines, a.week) }));
     case 'update':
       return edit(s, a.id, (c) => ({ ...c, ...a.patch }));
     case 'goal':
@@ -107,7 +112,7 @@ export const reduce = (s: AppState, a: Action): AppState => {
 /** Eski kayıtta "küçük hali" ve "neyin ardından" vardı. Küçük hali de günden sayılırdı, öyle kalır. */
 const tidy = (c: Chain): Chain => {
   const { tiny: _tiny, cue: _cue, quit, ...rest } = c as Chain & { tiny?: string; cue?: string };
-  return { ...rest, ...(quit ? { quit } : null), days: Object.fromEntries(Object.keys(c.days ?? {}).map((k) => [k, 1])), notes: c.notes ?? {}, titles: c.titles ?? {} };
+  return { ...rest, ...(quit ? { quit } : null), days: Object.fromEntries(Object.keys(c.days ?? {}).map((k) => [k, 1])), notes: c.notes ?? {}, next: c.next ?? {}, lines: c.lines ?? {}, titles: c.titles ?? {} };
 };
 
 /** Kayıt bozuksa ya da alan eksikse uygulama açılmaya devam eder */

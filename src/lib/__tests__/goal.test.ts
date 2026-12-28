@@ -8,7 +8,7 @@ import { apply, diff, fromTree, toTree } from '../cloudDoc';
 const today = toDay('2027-03-18');
 const chain = (over: Partial<Chain> = {}): Chain => ({
   id: 'a', name: '10 sayfa kitap', time: '08:40', why: '', titles: {}, goal: 4,
-  start: '2027-01-04', weeks: null, days: {}, notes: {}, archived: false, ...over,
+  start: '2027-01-04', weeks: null, days: {}, notes: {}, next: {}, lines: {}, archived: false, ...over,
 });
 /** Bu haftadan geriye doğru haftalık gün sayıları */
 const past = (...counts: number[]) => {

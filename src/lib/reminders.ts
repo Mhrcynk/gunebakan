@@ -1,5 +1,5 @@
 import { atLocalTime, chainYear, DAY, Day, monthOf, MONTHS, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear } from './calendar';
-import { Chain, countIn, endOf, goalOf, isClosed, lastDay } from './chains';
+import { Chain, countIn, endOf, goalOf, isClosed, lastDay, lineFor } from './chains';
 
 export type Kind = 'day' | 'risk' | 'comeback' | 'finish' | 'weekly' | 'monthly' | 'yearly';
 /** Günde en çok bir hatırlatma (daily), özel günlerde bir de özet (summary) */
@@ -38,6 +38,7 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
     const last = lastDay(pick.c, day);
     const away = last !== null && day - last > 5 * DAY;
     const kind = away ? 'comeback' : urgent ? 'risk' : 'day';
+    const own = lineFor(pick.c, day);
     if (!(kind === 'comeback' ? notify.comeback : notify.daily)) continue;
     out.push({
       chainId: pick.c.id,
@@ -47,8 +48,10 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
       kind,
       ...(pick.c.quit ? { quit: true } : null),
       title: kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${pick.need} gün kaldı` : pick.c.quit ? 'Bugün uzak durabildin mi?' : 'Bugün yaptın mı?',
-      body:
-        kind === 'comeback'
+      // Kendine bıraktığın satır varsa en iyi hatırlatma odur
+      body: own
+        ? `${pick.c.name}: ${own}`
+        : kind === 'comeback'
           ? `${pick.c.name}. Bugün yeniden başlayabilirsin.`
           : kind === 'risk'
             ? `${pick.c.name}. ${daysLeft === pick.need ? 'Bugün dahil her gün gerekli.' : 'Bir gün payın var.'}`

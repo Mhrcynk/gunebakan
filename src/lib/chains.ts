@@ -1,4 +1,4 @@
-import { chainYear, DAY, Day, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
+import { chainYear, DAY, Day, DAYS_SHORT, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
 import { formatAmount, Measure, parseMeasure } from './measure';
 
 /** Halkanın haftada kaç günde kapandığı. 7: her gün */
@@ -21,12 +21,17 @@ export type Chain = {
   /** Süreli zincirde hafta sayısı, yıllık zincirde null */
   weeks: number | null;
   days: Record<ISODate, Mark>;
+  /** Eskiden yazılan günlük satırlar. Artık yazılmaz, defterde okunur */
   notes: Record<ISODate, string>;
+  /** Yarına bir satır: yazıldığı gün -> metin. Tek satır tutulur */
+  next: Record<ISODate, string>;
+  /** Haftanın cümlesi: pazartesi -> metin */
+  lines: Record<ISODate, string>;
   archived: boolean;
 };
 
 /** Boş yılı göstermek için */
-export const BLANK: Chain = { id: '', name: '', time: '', why: '', titles: {}, goal: 4, start: '2000-01-03', weeks: null, days: {}, notes: {}, archived: false };
+export const BLANK: Chain = { id: '', name: '', time: '', why: '', titles: {}, goal: 4, start: '2000-01-03', weeks: null, days: {}, notes: {}, next: {}, lines: {}, archived: false };
 
 export const MAX_WEEKS = 51;
 export const firstWeek = (c: Chain) => mondayOf(toDay(c.start));
@@ -62,6 +67,29 @@ export const countIn = (c: Chain, week: Day): number => {
   return n;
 };
 export const isClosed = (c: Chain, week: Day) => countIn(c, week) >= goalOf(c, week);
+
+/** Bu gün işaretlenince halka kapandı mı? Haftanın cümlesi yalnızca o gün sorulur. */
+export const closesOn = (c: Chain, day: Day): boolean => {
+  if (!c.days[toISO(day)]) return false;
+  let n = 0;
+  for (let d = mondayOf(day); d <= day; d += DAY) if (c.days[toISO(d)]) n++;
+  return n === goalOf(c, mondayOf(day));
+};
+/** Kendine bıraktığın satır: ertesi gün çıkar, bir sonraki işarete kadar bekler */
+export const lineFor = (c: Chain, day: Day): string => {
+  const from = Object.keys(c.next).filter((k) => toDay(k) < day).sort().pop();
+  if (!from) return '';
+  return Object.keys(c.days).some((k) => k > from && toDay(k) <= day) ? '' : c.next[from];
+};
+export type Page = { week: Day; line: string; old: string[] };
+/** Defterin sayfaları, en yenisi üstte */
+export const pagesOf = (c: Chain, year: number): Page[] => {
+  const notes = Object.keys(c.notes).sort();
+  return [...new Set([...Object.keys(c.lines), ...notes].map((k) => mondayOf(toDay(k))))]
+    .filter((w) => !!c.weeks || chainYear(w) === year)
+    .sort((a, b) => b - a)
+    .map((week) => ({ week, line: c.lines[toISO(week)] ?? '', old: notes.filter((k) => mondayOf(toDay(k)) === week).map((k) => `${DAYS_SHORT[weekday(toDay(k))]}: ${c.notes[k]}`) }));
+};
 
 export const isFinished = (c: Chain, today: Day) => !c.archived && endOf(c) <= mondayOf(today);
 export const isLive = (c: Chain, today: Day) => !c.archived && endOf(c) > mondayOf(today);

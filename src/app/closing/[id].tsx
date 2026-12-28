@@ -1,17 +1,18 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Enter } from '@/components/motion';
 import { SketchRing } from '@/components/SketchRing';
 import { YearRays } from '@/components/YearSun';
-import { Button, Txt } from '@/components/ui';
-import { dateOf, formatWeek, mondayOf, yearOf } from '@/lib/calendar';
+import { Button, Field, Txt } from '@/components/ui';
+import { dateOf, formatWeek, mondayOf, toISO, yearOf } from '@/lib/calendar';
 import { countIn, daysIn, goalOf, raysOf, totalOf, totalText } from '@/lib/chains';
 import { drawingPlan } from '@/lib/drawing';
 import { arcsOf } from '@/lib/pencil';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
+import { ASK, LINE_MAX } from '@/lib/words';
 import { useChain, useStore } from '@/state/store';
 import { COLUMN, useStage } from '@/lib/stage';
 import { color } from '@/theme';
@@ -19,8 +20,9 @@ import { color } from '@/theme';
 /** Haftanın en güzel anı: son çizgi, doğan güneş ve tarama */
 export default function Closing() {
   const { id, play, comeback } = useLocalSearchParams<{ id: string; play?: string; comeback?: string }>();
-  const { state, today } = useStore();
+  const { state, today, dispatch } = useStore();
   const chain = useChain(id);
+  const [line, setLine] = useState(chain?.lines[toISO(mondayOf(today))] ?? '');
   const insets = useSafeAreaInsets();
   const { full: width, height } = useStage();
   const index = Number(play ?? 3);
@@ -33,7 +35,7 @@ export default function Closing() {
   if (!chain) return null;
   const week = mondayOf(today);
   // Kısa ekranda çizim küçülür, yazılara yer kalır
-  const sky = Math.round(Math.max(180, Math.min(height * 0.6, height - insets.bottom - 325)));
+  const sky = Math.round(Math.max(180, Math.min(height * 0.6, height - insets.bottom - 345)));
   const r = Math.min(96, sky * 0.2);
   const cy = Math.round(sky * 0.62);
   // Yazılar halka kapandığı anda belirir
@@ -41,8 +43,11 @@ export default function Closing() {
   const at = plan.arc * 1000;
   // Güneş dolunca yılın güneşine bir ışın daha
   const sun = raysOf(chain, yearOf(week));
+  const keep = () => {
+    if (line.trim() !== (chain.lines[toISO(week)] ?? '')) dispatch({ type: 'line', id: chain.id, week: toISO(week), text: line });
+  };
   return (
-    <View style={{ flex: 1, backgroundColor: color.white }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'position' : undefined} contentContainerStyle={{ flex: 1 }} style={{ flex: 1, backgroundColor: color.white }}>
       <View style={{ height: sky, backgroundColor: color.sand, overflow: 'hidden', borderBottomWidth: 3, borderColor: color.ink }}>
         <YearRays width={width} height={sky} cx={width / 2} cy={cy} r={r} n={sun.n} total={sun.total} delay={plan.end * 1000} />
         <SketchRing bare width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} hot play={show} rise={sky - cy + r + 10} onDone={celebrate} />
@@ -56,9 +61,9 @@ export default function Closing() {
         {sun.n > 0 && <Enter y={12} slow delay={plan.end * 1000}><Txt kind="strong" style={{ textAlign: 'center', marginTop: 10 }}>{chain.weeks ? 'Güneşine' : 'Yılın güneşine'} {sun.n}. ışın</Txt></Enter>}
       </View>
       <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>
-        <Button title="Tamam" onPress={() => router.back()} />
-        <Button title="Bugünden bir satır yaz" look="text" onPress={() => router.replace({ pathname: '/day/[id]', params: { id: chain.id } })} />
+        <Enter y={12} slow delay={plan.end * 1000}><Field label={ASK.line.label} value={line} onChangeText={setLine} onBlur={keep} maxLength={LINE_MAX} placeholder={ASK.line.hint} /></Enter>
+        <Button title="Tamam" onPress={() => (keep(), router.back())} style={{ marginTop: 16 }} />
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }

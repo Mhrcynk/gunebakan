@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CROP, Figure, FIGURE } from '@/components/Figure';
 import { Screen } from '@/components/Screen';
-import { Button, Txt } from '@/components/ui';
+import { Button, fit, Txt } from '@/components/ui';
 import { mondayOf, WEEK, yearOf } from '@/lib/calendar';
-import { closedCount, durationName, firstWeek, MAX_WEEKS, ringsOf, totalOf, totalText } from '@/lib/chains';
+import { closedCount, durationName, firstWeek, MAX_WEEKS, pagesOf, ringsOf, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { newId, useChain, useStore } from '@/state/store';
 import { useStage } from '@/lib/stage';
@@ -56,12 +56,13 @@ export default function Finish() {
       <Txt style={{ marginTop: 8 }}>
         {chain.name} zincirin tamamlandı. {n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : `${n} halkadan ${closed} tanesi kapandı.`}
       </Txt>
+      {pagesOf(chain, yearOf(today)).length > 0 && <Button small title="Defterini oku" look="outline" onPress={() => router.push({ pathname: '/book', params: { id: chain.id } })} style={{ alignSelf: 'flex-start', marginTop: 12 }} />}
       <View style={{ alignItems: 'center', marginHorizontal: -24, marginTop: 8 }}>
         <View>
           <Figure chain={chain} weeks={weeks} today={today} scale={scale} crop={crop} />
           {kind === 'circle' && (
             <View pointerEvents="none" style={{ position: 'absolute', left: 133 * scale, width: 124 * scale, top: (296 - CROP.top) * scale }}>
-              <Txt kind="title" style={{ textAlign: 'center' }}>{total.days} gün</Txt>
+              <Txt kind="title" numberOfLines={1} style={[{ textAlign: 'center' }, fit(`${total.days} gün`, 124 * scale, 36)]}>{total.days} gün</Txt>
               {total.amount && <Txt kind="note" style={{ textAlign: 'center' }}>{totalText(total)}</Txt>}
             </View>
           )}

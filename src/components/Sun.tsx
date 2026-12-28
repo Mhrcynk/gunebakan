@@ -3,12 +3,12 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { Day, formatDay, toDay, toISO } from '@/lib/calendar';
-import { Chain, countIn, doneLabel, doneToday, daysIn, goalOf, isWaiting } from '@/lib/chains';
+import { DAY, Day, formatDay, toDay, toISO } from '@/lib/calendar';
+import { Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isWaiting, lineFor } from '@/lib/chains';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { Burst } from './Burst';
-import { Press, Swap } from './motion';
+import { Enter, Press, Swap } from './motion';
 import { RingShape } from './Ring';
 import { Txt } from './ui';
 
@@ -57,7 +57,11 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cheer.key, cheer.on]);
   const jump = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
-  const line = cheer.on ? `Oldu! ${n < goal ? `${goal - n} gün kaldı` : 'Bir ışın daha'}` : sentence(chain, week, today);
+  // Kendine bıraktığın satır bugün yapılana kadar güneşin altında durur
+  const own = done ? '' : lineFor(chain, today);
+  // Az önce işaretlendiyse yarına satır bırakılabilir. Sorulan yalnızca o an, sürekli durmaz.
+  const ask = done && cheer.key > 0 && !cheer.on && !chain.next[toISO(today)] && !closesOn(chain, today) && endOf(chain) > today + DAY;
+  const line = cheer.on ? `Oldu! ${n < goal ? `${goal - n} gün kaldı` : 'Bir ışın daha'}` : own || sentence(chain, week, today);
   const disk = useAnimatedStyle(() => ({ opacity: 1 - p.value, transform: [{ scale: 1 - 0.35 * p.value }] }));
   const tick = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: 0.6 + 0.4 * p.value }] }));
   // Sonradan eklenen zincir bir kez parlar
@@ -95,12 +99,17 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
           )}
         </View>
       </Press>
-      <Press accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={styles.name}>
+      <Press accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={[styles.name, ask && { minHeight: 0 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
           <Txt numberOfLines={2} style={{ fontFamily: font.hand, fontSize: alone ? 25 : width < 185 ? 18.5 : 20, lineHeight: alone ? 30 : 24, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
         </View>
-        <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.hand, color: color.ink }) }}>{t}</Txt>}</Swap>
+        {!ask && <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={t === own ? 3 : 1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.hand, color: color.ink }), ...(!!own && t === own && { fontFamily: font.hand, fontSize: alone ? 21 : 18, lineHeight: alone ? 25 : 21, color: color.own }) }}>{t}</Txt>}</Swap>}
       </Press>
+      {ask && (
+        <Press accessibilityRole="button" accessibilityLabel={`${chain.name}: yarına bir satır bırak`} onPress={onMark} hitSlop={{ top: 4, bottom: 16, left: 12, right: 12 }}>
+          <Enter y={6}><Txt numberOfLines={1} style={{ fontFamily: font.hand, fontSize: alone ? 21 : 18, lineHeight: alone ? 25 : 21, textAlign: 'center', color: color.own }}>Yarına bir satır bırak</Txt></Enter>
+        </Press>
+      )}
     </Tile>
   );
 }

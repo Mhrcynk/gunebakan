@@ -12,7 +12,7 @@ const LATE = 90 * 60_000;
 export const chainsOf = (a: Account): Chain[] =>
   Object.values(a.chains ?? {})
     .filter((c): c is Partial<Chain> & { id: string; name: string; start: string } => !!c?.id && !!c.name && !!c.start)
-    .map((c) => ({ time: '20:00', why: '', titles: {}, goal: 4, weeks: null, days: {}, notes: {}, archived: false, ...c }) as Chain);
+    .map((c) => ({ time: '20:00', why: '', titles: {}, goal: 4, weeks: null, days: {}, notes: {}, next: {}, lines: {}, archived: false, ...c }) as Chain);
 
 export const keyOf = (r: Reminder) => `${r.day}-${r.slot}`;
 /** Şimdiden "ahead" sonrasına kadar gönderilecekler. Görev geç başladıysa en çok 90 dakika öncesi yakalanır. */
