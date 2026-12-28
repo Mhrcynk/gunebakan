@@ -1,25 +1,88 @@
 {
   "expo": {
-    "name": "zincir",
+    "name": "Zincir",
     "slug": "zincir",
+    "scheme": "zincir",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.mhrcynk.zincir",
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "tr",
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "com.mhrcynk.zincir",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+        "backgroundColor": "#F9D9AE",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "Zincir",
+      "lang": "tr"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "root": "./src/app"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 180,
+          "backgroundColor": "#FBE6C8"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "enableBackgroundPlayback": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      "./plugins/without-push",
+      "expo-notifications",
+      "expo-font",
+      "expo-screen-orientation",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "com.mhrcynk.zincir.widget",
+          "groupIdentifier": "group.com.mhrcynk.zincir",
+          "widgets": [
+            {
+              "name": "ZincirWidget",
+              "displayName": "Zincir",
+              "description": "Bu haftanın halkası gözünün önünde",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular"
+                ],
+                "initialLayout": "./widgets/ZincirWidget.tsx"
+              }
+            }
+          ]
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "baseUrl": "/zincir"
     }
   }
 }

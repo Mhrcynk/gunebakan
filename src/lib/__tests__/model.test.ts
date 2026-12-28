@@ -1,0 +1,38 @@
+import { emptyState, reduce, restore, AppState, Draft } from '@/state/model';
+import { toDay } from '../calendar';
+
+const today = toDay('2027-03-18');
+const draft: Draft = { name: ' 10 sayfa kitap ', tiny: '1 sayfa', cue: 'Kahveden sonra', time: '08:40', why: 'x', title: 'Okuma yılı', goal: 4, weeks: null };
+const one = (over: Partial<Draft> = {}): AppState => reduce(emptyState(today), { type: 'add', id: 'a', draft: { ...draft, ...over }, today });
+
+test('yeni zincir', () => {
+  expect(one().chains[0]).toMatchObject({ name: '10 sayfa kitap', start: '2027-03-18', titles: { '2027': 'Okuma yılı' } });
+  expect(one({ weeks: 4 }).chains[0]).toMatchObject({ start: '2027-03-22', weeks: 4, titles: {} });
+});
+test('işaret, not ve geri alma', () => {
+  let s = reduce(one(), { type: 'mark', id: 'a', day: '2027-03-18', mark: 2 });
+  s = reduce(s, { type: 'note', id: 'a', day: '2027-03-18', text: ' iyi geldi ' });
+  expect(s.chains[0].days).toEqual({ '2027-03-18': 2 });
+  expect(s.chains[0].notes).toEqual({ '2027-03-18': 'iyi geldi' });
+  expect(reduce(s, { type: 'mark', id: 'a', day: '2027-03-18', mark: null }).chains[0].days).toEqual({});
+});
+test('widget işareti var olanı ezmez, silinen zinciri yok sayar', () => {
+  const s = reduce(one(), { type: 'mark', id: 'a', day: '2027-03-18', mark: 2 });
+  const m = reduce(s, { type: 'merge', marks: [{ id: 'a', day: '2027-03-18' }, { id: 'a', day: '2027-03-17' }, { id: 'yok', day: '2027-03-17' }] });
+  expect(m.chains[0].days).toEqual({ '2027-03-18': 2, '2027-03-17': 1 });
+});
+test('yeni yıl: seçilmeyen arşivlenir, süreli zincire dokunulmaz', () => {
+  let s = one();
+  s = reduce(s, { type: 'add', id: 'b', draft, today });
+  s = reduce(s, { type: 'add', id: 'c', draft: { ...draft, weeks: 4 }, today });
+  const n = reduce(s, { type: 'newYear', year: 2028, keep: ['a'], title: 'Derinleşme yılı' });
+  expect(n.chains.map((c) => c.archived)).toEqual([false, true, false]);
+  expect(n.chains[0].titles).toEqual({ '2027': 'Okuma yılı', '2028': 'Derinleşme yılı' });
+  expect(n.seen.year).toBe(2028);
+});
+test('kayıt geri yüklenir, bozuk kayıt uygulamayı kilitlemez', () => {
+  const s = one();
+  expect(restore(JSON.stringify(s), today)).toEqual(s);
+  expect(restore('{bozuk', today)).toEqual(emptyState(today));
+  expect(restore(null, today).chains).toEqual([]);
+});

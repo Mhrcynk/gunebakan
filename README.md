@@ -1,0 +1,42 @@
+# Zincir
+
+Haftada dört gün, bir halka. Alışkanlık takip uygulaması. Tarayıcıda ve iPhone'da çalışır.
+
+Çizim, Barış Özcan'ın "Zinciri Kırma" yönteminden esinlenir. Onunla resmi bir bağı yoktur.
+
+## Tarayıcıda yayınlama
+
+`main` dalına gönderilen her değişiklik kendiliğinden yayınlanır. Bir kez: depoda Settings, Pages, Source: **GitHub Actions**.
+Depo adı `zincir` değilse `app.json` içindeki `baseUrl` ile `public` klasöründeki `/zincir/` adresleri değişmeli.
+
+## Google'a kaydetme
+
+1. console.firebase.google.com: yeni proje aç, Google Analytics gerekmez.
+2. Authentication, Sign-in method: Google'ı aç. Settings, Authorized domains: `mhrcynk.github.io` ekle.
+3. Firestore Database: Avrupa'da, production mode ile oluştur. Rules sekmesine `firestore.rules` içeriğini yapıştırıp yayımla.
+4. Project settings, Your apps: web uygulaması ekle. Verdiği `firebaseConfig` değerlerini `src/lib/cloudConfig.ts` içine yaz.
+
+Ayar boşken uygulama yalnızca o tarayıcıya kaydeder.
+
+## iPhone'a kurma
+
+Gerekenler: Mac, Xcode (App Store, güncel sürüm), Node.js 22 ya da yenisi, kablo. Ücretsiz Apple hesabı yeter, bu durumda uygulama 7 günde bir yeniden kurulmalıdır.
+
+1. Zip'i aç, Terminal'de klasöre gir: `cd zincir`
+2. `npm install`
+3. `npx expo prebuild --platform ios`
+4. `open ios/Zincir.xcworkspace`
+5. Xcode'da solda en üstteki Zincir'e tıkla. Signing & Capabilities bölümünde hem **Zincir** hem **ExpoWidgetsTarget** için Team olarak kendi Apple hesabını seç.
+6. iPhone'u bağla. Telefonda Ayarlar, Gizlilik ve Güvenlik, Geliştirici Modu açık olmalı.
+7. `npx expo run:ios --device --configuration Release`
+
+"Bundle identifier" başkasında kayıtlı derse `app.json` içindeki `com.mhrcynk.zincir` geçen her yeri kendine özgü bir adla değiştirip 3. adımdan devam et.
+
+Bilgisayarda hızlı bakmak için: `npm run web`. Tarayıcıda bildirim, titreşim ve widget yoktur.
+
+## Telefonda denenecekler
+
+- Gün ekle: çizim, ses ve titreşim aynı anda mı?
+- Bildirimdeki "Yaptım" uygulamayı açmadan işaretliyor mu?
+- Widget'a dokununca gün işaretleniyor, uygulama açılınca orada da görünüyor mu?
+- Zincir ekranında telefonu yatırınca sonsuzluk oluyor mu?

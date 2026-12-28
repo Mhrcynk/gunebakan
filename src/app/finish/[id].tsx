@@ -1,0 +1,72 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useMemo } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { CROP, Figure, FIGURE } from '@/components/Figure';
+import { Screen } from '@/components/Screen';
+import { Button, Txt } from '@/components/ui';
+import { mondayOf, WEEK, yearOf } from '@/lib/calendar';
+import { closedCount, durationName, firstWeek, MAX_WEEKS, ringsOf, totalOf, totalText } from '@/lib/chains';
+import { layoutFor } from '@/lib/layout';
+import { newId, useChain, useStore } from '@/state/store';
+import { useStage } from '@/lib/stage';
+
+export default function Finish() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { today, dispatch } = useStore();
+  const chain = useChain(id);
+  const { width, height } = useStage();
+  const insets = useSafeAreaInsets();
+  const year = yearOf(today);
+  const weeks = useMemo(() => (chain ? ringsOf(chain, year) : []), [chain, year]);
+  if (!chain) return null;
+  const n = weeks.length;
+  const closed = closedCount(chain, year);
+  const total = totalOf(chain, year);
+  const kind = layoutFor(n).kind;
+  const crop = kind !== 'eight';
+  const room = height - insets.top - insets.bottom - 390;
+  const scale = Math.min(width / FIGURE.width, Math.max(0.55, room / (crop ? CROP.height : FIGURE.height)));
+  // Bitişten günler sonra uzatılırsa aradaki haftalar da zincirde yerini alır, ek süre bugünden sayılır
+  const passed = Math.max(n, Math.round((mondayOf(today) - firstWeek(chain)) / WEEK));
+  const more = n === 1 ? 4 : n;
+  const goOn = () => {
+    if (passed + more <= MAX_WEEKS) return dispatch({ type: 'extend', id: chain.id, weeks: passed + more });
+    // Bir şekle sığmayacak kadar uzadıysa eskisi saklanır, aynısı yeniden başlar
+    const { name, tiny, cue, time, why, goal } = chain;
+    dispatch({ type: 'archive', id: chain.id });
+    dispatch({ type: 'add', id: newId(), draft: { name, tiny, cue, time, why, goal, title: '', weeks: more }, today });
+  };
+  const leave = (act: () => void) => () => {
+    act();
+    router.dismissTo('/');
+  };
+  return (
+    <Screen
+      footer={
+        <>
+          <Button title={n === 1 ? 'Bir ay sürdür' : `${durationName(more)} daha devam et`} onPress={leave(goOn)} />
+          <Button title="Bütün yıla uzat" look="outline" onPress={leave(() => dispatch({ type: 'extend', id: chain.id, weeks: null }))} />
+          <Button title="Burada bitsin" look="text" onPress={leave(() => dispatch({ type: 'archive', id: chain.id }))} />
+        </>
+      }
+    >
+      <Txt kind="display" accessibilityRole="header">Sonuna geldin</Txt>
+      <Txt style={{ marginTop: 8 }}>
+        {chain.name} zincirin tamamlandı. {n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : `${n} halkadan ${closed} tanesi kapandı.`}
+      </Txt>
+      <View style={{ alignItems: 'center', marginHorizontal: -24, marginTop: 8 }}>
+        <View>
+          <Figure chain={chain} weeks={weeks} today={today} scale={scale} crop={crop} />
+          {kind === 'circle' && (
+            <View pointerEvents="none" style={{ position: 'absolute', left: 133 * scale, width: 124 * scale, top: (296 - CROP.top) * scale }}>
+              <Txt kind="title" style={{ textAlign: 'center' }}>{total.days} gün</Txt>
+              {total.amount && <Txt kind="note" style={{ textAlign: 'center' }}>{totalText(total)}</Txt>}
+            </View>
+          )}
+        </View>
+      </View>
+    </Screen>
+  );
+}

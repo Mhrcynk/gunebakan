@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Haftada dört gün, bir halka." />
+    <meta name="theme-color" content="#FBE6C8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Zincir" />
+    <link rel="manifest" href="/zincir/manifest.json" />
+    <link rel="apple-touch-icon" href="/zincir/icon-180.png" />
+    <style id="expo-reset">
+      html, body { height: 100%; }
+      body { overflow: hidden; background: #fff; }
+      #root { display: flex; height: 100%; flex: 1; }
+      textarea, input { outline: none; }
+      :focus-visible { outline: 3px solid #C2712A; outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <noscript>Zincir'i açmak için tarayıcıda JavaScript açık olmalı.</noscript>
+    <div id="root"></div>
+    <script>
+      // İnternet yokken de açılsın
+      if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/zincir/sw.js').catch(function () {});
+    </script>
+  </body>
+</html>

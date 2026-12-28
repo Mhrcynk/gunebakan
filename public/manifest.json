@@ -1,0 +1,15 @@
+{
+  "name": "Zincir",
+  "short_name": "Zincir",
+  "description": "Haftada dört gün, bir halka.",
+  "lang": "tr",
+  "start_url": "/zincir/",
+  "scope": "/zincir/",
+  "display": "standalone",
+  "background_color": "#FBE6C8",
+  "theme_color": "#FBE6C8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

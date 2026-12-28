@@ -1,0 +1,8 @@
+# Belgeler
+
+- proje/URUN-TANIMI.md: ne yapar, kurallar, ekranlar
+- proje/MIMARI.md: dosyalar ve akış
+- proje/VERI.md: kayıt biçimi
+- proje/TASARIM.md: renk, yazı, çizim ve ses
+- proje/PERFORMANS.md: dikkat edilecekler
+- yigin/react-native-expo.md: Expo'ya özgü notlar

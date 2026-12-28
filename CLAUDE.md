@@ -1,0 +1,46 @@
+# Zincir
+
+Barış Özcan'ın "Zinciri Kırma" yönteminden yola çıkan alışkanlık takip uygulaması. Önce tarayıcı (GitHub Pages) ve iPhone, sonra aynı koddan Android.
+
+## Çalışma anlaşması
+
+- Yanıtlar Türkçe ve sade. Kod adları İngilizce, uygulama metinleri ve yorumlar Türkçe.
+- Büyük değişiklikten önce kısa plan. Emin olunmayan yerde uydurma yok, "karar verilmedi" yazılır.
+- Çalıştırılmayan şey için "çalışıyor" denmez.
+- Davranış değişirse `.claude/docs` altındaki ilgili belge de aynı değişiklikte güncellenir.
+- Expo sık değişir. Bir Expo parçasına dokunmadan önce package.json'daki sürümün belgesine bakılır (AGENTS.md).
+
+## Veri ve gizlilik
+
+Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının kendi belgesine (Firestore) de yazılır, kuralı `firestore.rules`. İzleme yok. Depoya anahtar ya da kişisel kayıt konmaz; `cloudConfig.ts` gizli değildir. Test verisinde gerçek kişi bilgisi kullanılmaz.
+
+## Teknoloji
+
+| Konu | Seçim |
+| --- | --- |
+| Çatı | Expo SDK 58, React Native 0.88, TypeScript |
+| Gezinme | expo-router, ekranlar `src/app` |
+| Çizim ve hareket | react-native-svg, react-native-reanimated |
+| Kayıt | AsyncStorage, `zincir/v1`; tarayıcıda Firebase Auth ve Firestore |
+| Ses, titreşim, bildirim, widget | expo-audio, expo-haptics, expo-notifications, expo-widgets |
+
+## Komutlar
+
+- `npm test`: mantık testleri
+- `npm run typecheck`: tür kontrolü
+- `npm run web`: tarayıcıda açar
+- `npm run build:web`: yayın dosyalarını üretir (`main` dalına gönderince GitHub kendisi yayınlar)
+- `npx expo run:ios --device`: bağlı iPhone'a kurar
+
+## Değişmez kurallar
+
+1. Zincir PDF ile aynıdır: ilk halka ortada, halkanın içinde pazartesinin tarihi, 2027'de 4 Ocak'tan başlayan 52 halka.
+2. İlk dört gün halkanın dört yayıdır. Dördüncü günde halka kapanır ve boyanır. Beş, altı ve yedinci gün ışındır.
+3. Yarım hafta yarım kalır. Silinmez, kızarmaz, ceza yoktur.
+4. Tarihten hesaplanabilen hiçbir şey elle yazılmaz. Yıl ve hafta her zaman `src/lib/calendar.ts` üzerinden gelir.
+5. Çizimde kalem ve gülen yüz yok, çizgiler kendi kendine çizilir. Puan, rozet ve seri sayacı yok. Günde en çok bir bildirim.
+6. Kum saati ve sonsuzluk çiziminin koordinatları yalnızca `src/lib/layout.ts` içindedir.
+
+## Belgeler
+
+Dizin: `.claude/docs/README.md`

@@ -1,0 +1,134 @@
+/**
+ * Kurşun kalem çizimi. Aynı tohum hep aynı çizgiyi verir: her yay biraz farklıdır ama ekran yenilenince değişmez.
+ * Boş yerler basılı takvim gibi düz (template), yapılan günler kalemle çizilir.
+ */
+export type Point = [number, number];
+export type Stroke = { d: string; length: number; width: number; color: string; opacity: number };
+
+const INK = '#2A2418';
+const SUN = '#DD8B3F';
+const DEEP = '#C2712A';
+
+const rng = (seed: number) => () => {
+  seed |= 0;
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+type Rnd = () => number;
+const wave = (r: Rnd) => {
+  const p = [r() * 6.3, r() * 6.3, r() * 6.3];
+  return (x: number) => 0.55 * Math.sin(x * 1.7 + p[0]) + 0.3 * Math.sin(x * 3.9 + p[1]) + 0.15 * Math.sin(x * 9.1 + p[2]);
+};
+const round = (n: number) => Math.round(n * 10) / 10;
+
+const stroke = (pts: Point[], width: number, color: string, opacity = 1): Stroke => {
+  let length = 0;
+  let d = '';
+  pts.forEach(([x, y], i) => {
+    if (i) length += Math.hypot(x - pts[i - 1][0], y - pts[i - 1][1]);
+    d += `${i ? 'L' : 'M'}${round(x)} ${round(y)}`;
+  });
+  return { d, length, width, color, opacity };
+};
+
+const polar = (cx: number, cy: number, r: number, deg: number): Point => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+};
+const arc = (cx: number, cy: number, r: number, k: number, over: number, amp: number, off: number, rnd: Rnd): Point[] => {
+  const n = wave(rnd);
+  const from = k * 90 - over * (0.4 + rnd());
+  const to = k * 90 + 90 + over * (0.4 + rnd());
+  const steps = r < 16 ? 9 : 20;
+  return Array.from({ length: steps + 1 }, (_, i) => polar(cx, cy, r + off + amp * n((i * 6) / steps), from + ((to - from) * i) / steps));
+};
+const zigzag = (cx: number, cy: number, r: number, gap: number, deg: number, jitter: number, rnd: Rnd): Point[] => {
+  const c = Math.cos((deg * Math.PI) / 180);
+  const s = Math.sin((deg * Math.PI) / 180);
+  const n = wave(rnd);
+  const out: Point[] = [];
+  const steps = r < 20 ? 3 : 8;
+  let side = 1;
+  for (let y = -r + gap * 0.35; y < r; y += gap * (0.85 + 0.3 * rnd())) {
+    const h = Math.sqrt(Math.max(0, r * r - y * y)) + jitter * (rnd() - 0.6);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const x = side * h * (2 * t - 1);
+      const yy = y + gap * 0.5 * t + jitter * 0.35 * n(y / 9 + t * 2);
+      out.push([cx + x * c - yy * s, cy + x * s + yy * c]);
+    }
+    side = -side;
+  }
+  return out;
+};
+
+export const penWidth = (r: number) => (r < 16 ? 1.25 : r < 30 ? 1.8 : r < 50 ? 2.2 : 3.4);
+const rayFrom = (r: number) => r + 22 * Math.max(r / 92, 0.18);
+const rayTo = (r: number) => r + 40 * Math.max(r / 92, 0.23);
+const RAYS = [-38, 0, 38];
+
+/** Bir günün çizgisi: 0-3 yay, 4-6 ışın. dir, ışınların baktığı yön (0 yukarı). */
+export const dayStroke = (cx: number, cy: number, r: number, k: number, dir: number, seed: number): Stroke => {
+  const s = r / 92;
+  const rnd = rng(seed * 97 + k * 13 + 6);
+  const off = Math.max(0.55, 2.8 * s);
+  const amp = Math.max(0.35, 1.9 * s);
+  if (k < 4) {
+    const pts = arc(cx, cy, r, k, 5, amp, 0, rnd).concat(arc(cx, cy, r, k, 7, amp, off, rnd).reverse(), arc(cx, cy, r, k, 6, amp, -off, rnd));
+    return stroke(pts, penWidth(r), INK, 0.92);
+  }
+  const a = ((dir + RAYS[k - 4] - 90) * Math.PI) / 180;
+  const pts: Point[] = [];
+  [0, off, -off].forEach((f, j) => {
+    const n = wave(rnd);
+    const row = Array.from({ length: 6 }, (_, i): Point => {
+      const R = rayFrom(r) + ((rayTo(r) - rayFrom(r)) * i) / 5;
+      const x = f + amp * 0.6 * n(i / 2);
+      return [cx + R * Math.cos(a) - x * Math.sin(a), cy + R * Math.sin(a) + x * Math.cos(a)];
+    });
+    pts.push(...(j === 1 ? row.reverse() : row));
+  });
+  return stroke(pts, penWidth(r), INK, 0.92);
+};
+
+/** Halkanın içini tarayan iki katman */
+export const hatchStrokes = (cx: number, cy: number, r: number, seed: number): Stroke[] => {
+  const s = r / 92;
+  const m = r < 16 ? 0.4 : Math.max(s, 0.5);
+  const rnd = rng(seed * 31 + 7);
+  return [
+    stroke(zigzag(cx, cy, r - 4 * s - 0.8, 9 * m, -42, 7 * s, rnd), Math.max(1.5, 4.2 * m), SUN),
+    stroke(zigzag(cx, cy, r - 9 * s - 0.8, 17 * m, 28, 6 * s, rnd), 2.6 * m, DEEP, 0.6),
+  ];
+};
+
+/** Gün kutusunun küçük karalaması */
+export const scribble = (cx: number, cy: number, r: number, seed: number): string => zigzagCached(cx, cy, r, seed);
+const memo = new Map<string, unknown>();
+const cached = <T,>(key: string, make: () => T): T => {
+  if (!memo.has(key)) memo.set(key, make());
+  return memo.get(key) as T;
+};
+const zigzagCached = (cx: number, cy: number, r: number, seed: number) =>
+  cached(`z${cx},${cy},${r},${seed}`, () => stroke(zigzag(cx, cy, r, 4.6, -42, 1.6, rng(seed * 41 + 3)), 1, SUN).d);
+
+const p2 = ([x, y]: Point) => `${round(x)} ${round(y)}`;
+/** Basılı şablon: henüz yapılmamış günlerin ince yayları ve ışınları */
+export const templatePath = (cx: number, cy: number, r: number, n: number, dir: number, from = rayFrom(r), to = rayTo(r)): string => {
+  let d = '';
+  for (let i = Math.min(n, 4); i < 4; i++) d += `M${p2(polar(cx, cy, r, i * 90 + 7))}A${r} ${r} 0 0 1 ${p2(polar(cx, cy, r, i * 90 + 83))}`;
+  for (let i = Math.max(0, n - 4); i < 3; i++) d += `M${p2(polar(cx, cy, from, dir + RAYS[i]))}L${p2(polar(cx, cy, to, dir + RAYS[i]))}`;
+  return d;
+};
+
+export type RingArt = { template: string; ink: string; hatch: Stroke[]; pen: number };
+/** Durağan halka: çizilmiş hâli */
+export const ringArt = (cx: number, cy: number, r: number, n: number, goal: number, dir: number, seed: number): RingArt =>
+  cached(['r', cx, cy, r, n, goal, Math.round(dir), seed].join('|'), () => ({
+    template: templatePath(cx, cy, r, n, dir),
+    ink: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, dir, seed).d).join(''),
+    hatch: n >= goal ? hatchStrokes(cx, cy, r, seed) : [],
+    pen: penWidth(r),
+  }));

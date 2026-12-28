@@ -1,0 +1,188 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { AppState as Lifecycle } from 'react-native';
+
+import { Day, localToday, toISO } from '@/lib/calendar';
+import { goalOf, isComeback, countIn, Mark } from '@/lib/chains';
+import { mondayOf } from '@/lib/calendar';
+import { openCloud, type Cloud } from '@/lib/cloud';
+import { emptyState, Action, AppState, restore } from './model';
+import { pending, reduceSynced, Synced, SyncAction } from './sync';
+
+const KEY = 'zincir/v1';
+/** Buluttaki kaydın bu cihazda bilinen son hâli */
+const CLOUD_KEY = 'zincir/v1/bulut';
+
+export type CloudState = { status: 'none' | 'out' | 'in'; email: string; error: string; signIn: () => void; signOut: () => void };
+type Store = {
+  cloud: CloudState;
+  state: AppState;
+  dispatch: (a: Action) => void;
+  ready: boolean;
+  /** Kayıt okunamadıysa ya da yazılamadıysa true */
+  saveFailed: boolean;
+  today: Day;
+  /** Günü işaretler; halkayı kapattı mı ve geri dönüş mü, onu söyler */
+  markDay: (id: string, mark: Mark, day?: Day) => { closes: boolean; comeback: boolean; index: number };
+};
+const Context = createContext<Store | null>(null);
+
+/** Uygulama açıkken gece yarısı geçerse ya da arka plandan dönülürse gün yenilenir */
+const useToday = (): Day => {
+  const [today, setToday] = useState(() => localToday());
+  useEffect(() => {
+    const check = () => setToday(localToday());
+    const timer = setInterval(check, 30_000);
+    const sub = Lifecycle.addEventListener('change', (next) => next === 'active' && check());
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, []);
+  return today;
+};
+
+const readCloud = (raw: string | null): Pick<Synced, 'uid' | 'base'> => {
+  try {
+    const p = JSON.parse(raw ?? 'null') as Partial<Synced> | null;
+    return { uid: p?.uid ?? null, base: p?.base ?? null };
+  } catch {
+    return { uid: null, base: null };
+  }
+};
+
+const WHY: Record<string, string> = {
+  'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
+  'auth/unauthorized-domain': "Bu adres Firebase'de izinli değil. Authentication ayarlarındaki alan adlarına ekle.",
+  'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',
+  'permission-denied': "Google kaydı izin vermedi. firestore.rules dosyasındaki kuralları Firebase'de yayımla. Kayıtların bu cihazda duruyor.",
+};
+const explain = (e: unknown) => {
+  const code = typeof e === 'string' ? e : ((e as { code?: string })?.code ?? '');
+  // Pencereyi kendisi kapattıysa hata göstermeye gerek yok
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return '';
+  return WHY[code] ?? `Google'a bağlanılamadı. Kayıtların bu cihazda duruyor.${code ? ` (${code})` : ''}`;
+};
+
+function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean): CloudState {
+  const cloud = useRef<Cloud | null>(null);
+  const [account, setAccount] = useState<{ uid: string; email: string } | null>(null);
+  const [status, setStatus] = useState<CloudState['status']>('none');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!ready) return;
+    let stop = () => {};
+    let gone = false;
+    openCloud()
+      .then((c) => {
+        if (!c || gone) return;
+        cloud.current = c;
+        stop = c.onAccount((a) => {
+          if (a) act({ type: 'account', uid: a.uid, today: localToday() });
+          setAccount(a);
+          setStatus(a ? 'in' : 'out');
+          setError('');
+        });
+      })
+      .catch((e) => console.warn('Google kaydı açılamadı', e));
+    return () => {
+      gone = true;
+      stop();
+    };
+  }, [ready, act]);
+
+  const uid = account?.uid;
+  useEffect(() => {
+    if (!uid || !cloud.current) return;
+    return cloud.current.watch(
+      uid,
+      (tree) => act({ type: 'remote', tree, today: localToday() }),
+      (code) => setError(explain(code)),
+    );
+  }, [uid, act]);
+
+  useEffect(() => {
+    if (!uid || synced.uid !== uid) return;
+    const patch = pending(synced);
+    if (!patch) return;
+    cloud.current?.send(uid, patch).then(() => setError(''), (e) => setError(explain(e)));
+    act({ type: 'sent', patch });
+  }, [uid, synced, act]);
+
+  return useMemo(
+    () => ({
+      status,
+      email: account?.email ?? '',
+      error,
+      signIn: () => {
+        setError('');
+        cloud.current?.signIn().catch((e) => setError(explain(e)));
+      },
+      signOut: () => {
+        cloud.current?.signOut().then(() => act({ type: 'signedOut', today: localToday() }), (e) => setError(explain(e)));
+      },
+    }),
+    [status, account, error, act],
+  );
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const today = useToday();
+  const [synced, act] = useReducer(reduceSynced, today, (d): Synced => ({ app: emptyState(d), uid: null, base: null }));
+  const state = synced.app;
+  const dispatch = act as (a: Action) => void;
+  const [ready, setReady] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const latest = useRef(state);
+  latest.current = state;
+
+  useEffect(() => {
+    Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem(CLOUD_KEY)])
+      .then(([raw, cloudRaw]) => {
+        const loaded = restore(raw, localToday());
+        // Kayıt çözülemediyse üstüne yazmadan önce bir kopyası saklanır
+        if (raw?.includes('"id"') && !loaded.chains.length) AsyncStorage.setItem(`${KEY}/yedek`, raw).catch(() => {});
+        act({ type: 'load', state: { app: loaded, ...readCloud(loaded.chains.length || !raw ? cloudRaw : null) } });
+        setReady(true);
+      })
+      .catch(() => {
+        // Okunamayan kaydın üstüne boş kayıt yazmamak için hazır sayma
+        setSaveFailed(true);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    Promise.all([AsyncStorage.setItem(KEY, JSON.stringify(state)), AsyncStorage.setItem(CLOUD_KEY, JSON.stringify({ uid: synced.uid, base: synced.base }))])
+      .then(() => setSaveFailed(false))
+      .catch(() => setSaveFailed(true));
+  }, [state, synced.uid, synced.base, ready]);
+
+  const markDay = useCallback<Store['markDay']>(
+    (id, mark, day = today) => {
+      const c = latest.current.chains.find((x) => x.id === id);
+      if (!c) return { closes: false, comeback: false, index: 0 };
+      const week = mondayOf(day);
+      const n = countIn(c, week);
+      const already = !!c.days[toISO(day)];
+      const result = { closes: !already && n + 1 === goalOf(c, week), comeback: !already && isComeback(c, day), index: already ? n - 1 : n };
+      dispatch({ type: 'mark', id, day: toISO(day), mark });
+      return result;
+    },
+    [today, dispatch],
+  );
+
+  const cloud = useCloud(synced, act, ready);
+
+  const value = useMemo(() => ({ cloud, state, dispatch, ready, saveFailed, today, markDay }), [cloud, state, dispatch, ready, saveFailed, today, markDay]);
+  return <Context.Provider value={value}>{children}</Context.Provider>;
+}
+
+export const useStore = (): Store => {
+  const store = useContext(Context);
+  if (!store) throw new Error('StoreProvider eksik');
+  return store;
+};
+export const useChain = (id: string | undefined) => useStore().state.chains.find((c) => c.id === id);
+export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
