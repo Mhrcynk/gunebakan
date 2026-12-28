@@ -6,7 +6,7 @@ import Svg, { Circle, Rect } from 'react-native-svg';
 
 import { Screen } from '@/components/Screen';
 import { Button, Field, Txt } from '@/components/ui';
-import { chainYear, formatDay, formatDayLong, weeksOfYear } from '@/lib/calendar';
+import { chainYear, formatDay, formatDayLong, toDay, weeksOfYear } from '@/lib/calendar';
 import { closedCount } from '@/lib/chains';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -36,7 +36,7 @@ export default function NewYear() {
       footer={<Button title={`${year} zincirine başla`} onPress={start} />}
     >
       <Txt kind="label">Hangileri devam etsin?</Txt>
-      {chains.map((c) => {
+      {chains.filter((c) => chainYear(toDay(c.start)) < year).map((c) => {
         const keep = !drop.includes(c.id);
         return (
           <Pressable

@@ -7,7 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { CloudRow } from '@/components/CloudRow';
 import { Horizon, skyColor } from '@/components/Horizon';
 import { Ring } from '@/components/Ring';
-import { Button, Txt } from '@/components/ui';
+import { Button, fit, Txt } from '@/components/ui';
 import { chainYear, DAY, Day, dateOf, DAYS_SHORT, formatDayLong, mondayOf, toDay, toISO, weeksOfYear } from '@/lib/calendar';
 import { Chain, countIn, firstWeek, goalOf, isLive, isWaiting, nextMoment, subtitle } from '@/lib/chains';
 import { askPermission, hasPermission } from '@/lib/notifications';
@@ -95,7 +95,7 @@ export default function Today() {
     <View style={{ flex: 1, backgroundColor: color.white }}>
       <View style={{ backgroundColor: skyColor(level), paddingTop: insets.top + 8 }}>
         <View style={{ paddingHorizontal: 24, minHeight: 92 }}>
-          <Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{ marginRight: 48 }}>
+          <Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={[{ marginRight: 48 }, fit(formatDayLong(today), width - 96, 50)]}>
             {formatDayLong(today)}
           </Txt>
           <Txt style={{ marginTop: 2 }}>

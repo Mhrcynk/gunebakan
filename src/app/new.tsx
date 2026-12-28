@@ -3,18 +3,20 @@ import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Calendar } from '@/components/Calendar';
 import { MiniShape } from '@/components/MiniShape';
 import { Screen } from '@/components/Screen';
 import { TimeField } from '@/components/TimeField';
 import { Button, Chips, Field, IconButton, Txt } from '@/components/ui';
-import { chainYear, DAY, formatDayLong, mondayOf, WEEK, weeksOfYear } from '@/lib/calendar';
-import { durationName, Goal, MAX_WEEKS, startFor } from '@/lib/chains';
+import { chainYear, DAY, Day, formatDay, formatDayLong, mondayOf, WEEK, weeksOfYear } from '@/lib/calendar';
+import { durationName, Goal, MAX_WEEKS, startFor, startLimits } from '@/lib/chains';
 import { CUES, timeFor } from '@/lib/cues';
 import { askPermission } from '@/lib/notifications';
 import { Draft } from '@/state/model';
 import { newId, useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
+type Begin = 'today' | 'monday' | 'pick';
 type Length = 1 | 4 | 0 | -1; // -1: süreyi seç, 0: bütün yıl
 
 export default function NewChain() {
@@ -23,6 +25,9 @@ export default function NewChain() {
   const [step, setStep] = useState<1 | 2>(1);
   const [length, setLength] = useState<Length>(4);
   const [custom, setCustom] = useState(6);
+  // Dokunulmadıysa süreye göre önerilen gün
+  const [begin, setBegin] = useState<Begin | null>(null);
+  const [day, setDay] = useState<Day>(today);
   const [missing, setMissing] = useState(false);
   const [d, setD] = useState<Omit<Draft, 'weeks'>>({ name: '', tiny: '', cue: CUES[0].value, time: CUES[0].time, why: '', title: '', goal: 4 });
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
@@ -37,12 +42,16 @@ export default function NewChain() {
   }, [step]);
 
   const weeks = length === 0 ? null : length === -1 ? custom : length;
-  const start = startFor(today, weeks);
+  const monday = mondayOf(today) + WEEK;
+  const limits = startLimits(today, weeks);
+  const chosen: Begin = begin ?? (startFor(today, weeks) === today ? 'today' : 'monday');
+  const start = chosen === 'today' ? today : chosen === 'monday' ? monday : Math.min(limits.max, Math.max(limits.min, day));
+  const past = start < today;
   const end = weeks ? mondayOf(start) + weeks * WEEK - DAY : null;
   const name = d.name.trim();
 
   const save = () => {
-    dispatch({ type: 'add', id: newId(), draft: { ...d, weeks }, today });
+    dispatch({ type: 'add', id: newId(), draft: { ...d, weeks, start }, today });
     router.dismissTo('/');
     // İzin, ne işe yarayacağı belli olduktan sonra istenir
     askPermission().catch(() => {});
@@ -88,7 +97,14 @@ export default function NewChain() {
             <IconButton icon="plus" label="Bir hafta artır" onPress={() => setCustom(Math.min(MAX_WEEKS, custom + 1))} />
           </View>
         )}
-        <Txt kind="note" style={{ marginTop: 10 }}>{end ? `${formatDayLong(start)} başlar, ${formatDayLong(end)} biter.` : `${formatDayLong(start)} başlar, yıl boyunca sürer.`}</Txt>
+        <Txt kind="label" style={styles.gap}>Ne zaman başlasın?</Txt>
+        <Chips<Begin>
+          value={chosen}
+          onChange={(b) => (b === 'pick' && begin !== 'pick' && setDay(start), setBegin(b))}
+          options={[{ value: 'today', label: 'Bugün' }, { value: 'monday', label: `${formatDay(monday)} Pazartesi` }, { value: 'pick', label: 'Başka bir gün seç' }]}
+        />
+        {chosen === 'pick' && <Calendar value={start} min={limits.min} max={limits.max} today={today} onChange={setDay} />}
+        <Txt kind="note" style={{ marginTop: 10 }}>{end ? `${formatDayLong(start)} başlar, ${formatDayLong(end)} biter.` : `${formatDayLong(start)} başlar, yıl boyunca sürer.`}{past ? ' Geçen günleri zincir ekranından işaretleyebilirsin.' : ''}</Txt>
         <Txt kind="label" style={styles.gap}>Ne sıklıkta?</Txt>
         <Chips<Goal> value={d.goal} onChange={(goal) => set({ goal })} options={[{ value: 4, label: 'Haftada 4 gün' }, { value: 7, label: 'Her gün' }]} />
         <Txt kind="note" style={{ marginTop: 10 }}>Bırakmak istediğin bir şey için her günü seç.</Txt>

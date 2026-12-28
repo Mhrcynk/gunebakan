@@ -5,7 +5,7 @@ import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Figure, FIGURE, WIDE } from '@/components/Figure';
-import { IconButton, Txt } from '@/components/ui';
+import { fit, IconButton, Txt } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
 import { chainYear, DAY, Day, DAYS_SHORT, formatDayLong, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
 import { durationName, endOf, lastDayOf, ringsOf, statusText, titleOf, totalOf, totalText } from '@/lib/chains';
@@ -22,7 +22,7 @@ export default function ChainYear() {
   const insets = useSafeAreaInsets();
   const { width, height, desk, full } = useStage();
   const [year, setYear] = useState(() => {
-    if (!chain?.archived) return chainYear(today);
+    if (!chain?.archived) return chainYear(Math.max(today, chain ? toDay(chain.start) : 0));
     const last = Object.keys(chain.days).sort().pop();
     return chainYear(last ? toDay(last) : today);
   });
@@ -46,6 +46,8 @@ export default function ChainYear() {
   const kind = layoutFor(weeks.length).kind;
   const rule = chain.goal === 7 ? 'Her gün' : 'Haftada en az 4 gün';
   const days = `${total.days} gün${total.amount ? `, ${totalText(total)}` : ''}`;
+  const range = formatRangeShort(weeks[0], weeks[weeks.length - 1] + WEEK - DAY);
+  const label = chain.weeks ? durationName(chain.weeks) : titleOf(chain, year);
   const landscape = !desk && width > height;
   const infinity = desk && kind === 'eight' && full > height;
 
@@ -55,11 +57,11 @@ export default function ChainYear() {
       <Figure chain={chain} weeks={weeks} today={today} scale={scale} wide {...(infinity ? { selected, onSelect: setPicked } : null)} />
       {!infinity && <Txt kind="title" style={{ position: 'absolute', top: 18 * scale, left: 0, right: 0, textAlign: 'center' }}>{chain.weeks ? durationName(chain.weeks) : year}</Txt>}
       <View pointerEvents="none" style={{ position: 'absolute', left: 95 * scale, width: 220 * scale, top: 150 * scale }}>
-        <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={{ textAlign: 'center' }}>{chain.name}</Txt>
+        <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 220 * scale, 40, 2)]}>{chain.name}</Txt>
         <Txt kind="note" style={{ textAlign: 'center' }}>{rule}</Txt>
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 150 * scale }}>
-        {!chain.weeks && <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={{ textAlign: 'center' }}>{titleOf(chain, year)}</Txt>}
+        {!chain.weeks && <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(titleOf(chain, year), 220 * scale, 40, 2)]}>{titleOf(chain, year)}</Txt>}
         <Txt kind="note" style={{ textAlign: 'center' }}>{total.days ? days : `${weeks.length} halka hazır`}</Txt>
       </View>
     </View>
@@ -88,7 +90,7 @@ export default function ChainYear() {
         <IconButton icon="close" label="Kapat" onPress={() => router.back()} />
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
           {chain.weeks ? (
-            <Txt kind="title" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>{formatRangeShort(weeks[0], weeks[weeks.length - 1] + WEEK - DAY)}</Txt>
+            <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(range, width - 128, 40)}>{range}</Txt>
           ) : (
             <>
               <IconButton icon="back" label="Önceki yıl" onPress={() => { setYear(year - 1); setPicked(null); }} />
@@ -105,18 +107,18 @@ export default function ChainYear() {
           {kind === 'eight' ? (
             <>
               <View pointerEvents="none" style={at(105, 180, 112)}>
-                <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={{ textAlign: 'center', fontSize: 32 * f, lineHeight: 34 * f }}>{chain.name}</Txt>
+                <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={[{ textAlign: 'center' }, fit(chain.name, 180 * scale, 32 * f, 2)]}>{chain.name}</Txt>
                 <Txt kind="note" style={{ textAlign: 'center', fontSize: 15 * f, lineHeight: 20 * f }}>{rule}</Txt>
               </View>
               <View pointerEvents="none" style={at(105, 180, 462)}>
-                <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={{ textAlign: 'center', fontSize: 32 * f, lineHeight: 34 * f }}>{chain.weeks ? durationName(chain.weeks) : titleOf(chain, year)}</Txt>
+                <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={[{ textAlign: 'center' }, fit(label, 180 * scale, 32 * f, 2)]}>{label}</Txt>
                 <Txt kind="note" style={{ textAlign: 'center', fontSize: 15 * f, lineHeight: 20 * f }}>{total.days ? days : `${weeks.length} halka hazır`}</Txt>
               </View>
             </>
           ) : (
             <>
               <View pointerEvents="none" style={at(24, 342, 20)}>
-                <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={{ textAlign: 'center' }}>{chain.name}</Txt>
+                <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 342 * scale, 40, 2)]}>{chain.name}</Txt>
                 <Txt kind="note" style={{ textAlign: 'center' }}>{rule}, {durationName(chain.weeks).toLocaleLowerCase('tr')}</Txt>
               </View>
               {kind === 'circle' && (

@@ -1,5 +1,5 @@
 import { chainYear, dateOf, formatWeek, mondayOf, toDay, toISO, weeksOfYear, DAY } from '../calendar';
-import { Chain, countIn, durationName, endOf, goalOf, isComeback, isFinished, isLive, nextMoment, ringsOf, startFor, statusText, totalOf, totalText } from '../chains';
+import { Chain, countIn, durationName, endOf, goalOf, isComeback, isFinished, isLive, nextMoment, ringsOf, startFor, startLimits, statusText, totalOf, totalText } from '../chains';
 import { layoutFor, monthLabels } from '../layout';
 import { parseMeasure, shortName } from '../measure';
 import { ringArt } from '../pencil';
@@ -103,6 +103,16 @@ describe('özel anlar', () => {
     const c = chain({ days: mark('2028-01-01') });
     expect(nextMoment([c], NONE, at('2028-01-02', 9), toDay('2028-01-02'))).toBeNull();
     expect(nextMoment([c], NONE, at('2028-01-03'), toDay('2028-01-03'))).toEqual({ kind: 'newYear' });
+  });
+  test('yeni yılda başlayacak zincir için yeni yıl sorusu çıkmaz', () => {
+    const c = chain({ start: '2028-01-03' });
+    expect(nextMoment([c], NONE, at('2028-01-03'), toDay('2028-01-03'))).toBeNull();
+  });
+  test('en erken seçilen süreli zincir hâlâ sürüyor', () => {
+    for (const weeks of [1, 4, 6]) {
+      const c = chain({ weeks, start: toISO(startLimits(today, weeks).min) });
+      expect(isLive(c, today)).toBe(true);
+    }
   });
   test('pazar akşamı yarım kalan zinciri sorar, sabah sormaz', () => {
     const c = chain({ days: mark('2027-03-19', '2027-03-20') });

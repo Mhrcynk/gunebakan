@@ -51,7 +51,10 @@ const readCloud = (raw: string | null): Pick<Synced, 'uid' | 'base'> => {
   }
 };
 
+const NOT_OPEN = "Firebase'de Google ile giriş açık değil. Authentication, Sign-in method bölümünde Google'ı aç.";
 const WHY: Record<string, string> = {
+  'auth/operation-not-allowed': NOT_OPEN,
+  'auth/configuration-not-found': NOT_OPEN,
   'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
   'auth/unauthorized-domain': "Bu adres Firebase'de izinli değil. Authentication ayarlarındaki alan adlarına ekle.",
   'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',

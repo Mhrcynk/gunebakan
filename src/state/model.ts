@@ -10,13 +10,13 @@ export const emptyState = (today: Day): AppState => ({
   reminders: true,
 });
 
-export type Draft = { name: string; tiny: string; cue: string; time: string; why: string; title: string; goal: Goal; weeks: number | null };
+export type Draft = { name: string; tiny: string; cue: string; time: string; why: string; title: string; goal: Goal; weeks: number | null; /** Boşsa startFor önerisi */ start?: Day };
 
 export type Action =
   | { type: 'add'; id: string; draft: Draft; today: Day }
   | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
   | { type: 'note'; id: string; day: ISODate; text: string }
-  | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'tiny' | 'cue' | 'time' | 'why' | 'titles'>> }
+  | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'tiny' | 'cue' | 'time' | 'why' | 'titles' | 'start'>> }
   | { type: 'extend'; id: string; weeks: number | null }
   | { type: 'archive'; id: string }
   | { type: 'remove'; id: string }
@@ -37,7 +37,7 @@ export const reduce = (s: AppState, a: Action): AppState => {
   switch (a.type) {
     case 'add': {
       const d = a.draft;
-      const start = startFor(a.today, d.weeks);
+      const start = d.start ?? startFor(a.today, d.weeks);
       const chain: Chain = {
         id: a.id,
         name: d.name.trim(),

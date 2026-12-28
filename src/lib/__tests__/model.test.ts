@@ -36,3 +36,9 @@ test('kayıt geri yüklenir, bozuk kayıt uygulamayı kilitlemez', () => {
   expect(restore('{bozuk', today)).toEqual(emptyState(today));
   expect(restore(null, today).chains).toEqual([]);
 });
+
+test('başlangıç günü seçilebilir: geçmiş, hafta ortası, gelecek', () => {
+  expect(one({ start: toDay('2027-01-04') }).chains[0]).toMatchObject({ start: '2027-01-04' });
+  expect(one({ weeks: 4, start: toDay('2027-03-18') }).chains[0]).toMatchObject({ start: '2027-03-18', weeks: 4 });
+  expect(one({ start: toDay('2028-01-03') }).chains[0]).toMatchObject({ start: '2028-01-03', titles: { '2028': 'Okuma yılı' } });
+});

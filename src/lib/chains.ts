@@ -44,12 +44,18 @@ export const isFinished = (c: Chain, today: Day) => !c.archived && endOf(c) <= m
 export const isLive = (c: Chain, today: Day) => !c.archived && endOf(c) > mondayOf(today);
 export const isWaiting = (c: Chain, today: Day) => toDay(c.start) > today;
 
-/** Yıllık zincir perşembeye kadar hemen, sonrasında pazartesi başlar. Süreli zincir hep pazartesi başlar. */
+/** Gün seçilmediyse öneri: yıllık zincir perşembeye kadar hemen, sonrasında pazartesi. Süreli zincir pazartesi. */
 export const startFor = (today: Day, weeks: number | null): Day => {
   const d = weekday(today);
   if (d === 0) return today;
   return weeks || d > 3 ? mondayOf(today) + WEEK : today;
 };
+
+/** Seçilebilecek başlangıç günleri. Süreli zincir, seçildiği anda bitmiş olacak kadar geriden başlamaz. */
+export const startLimits = (today: Day, weeks: number | null): { min: Day; max: Day } => ({
+  min: weeks ? mondayOf(today) - (weeks - 1) * WEEK : today - 52 * WEEK,
+  max: today + 52 * WEEK,
+});
 
 export const durationName = (weeks: number | null) => (!weeks ? 'Bütün yıl' : weeks === 1 ? '1 hafta' : weeks === 4 ? '1 ay' : `${weeks} hafta`);
 
@@ -94,7 +100,7 @@ export const closedCount = (c: Chain, year: number, until: Day = Infinity) => ri
 
 /** Yılda bir kez: yeni zincir yılı başladıysa ve süren yıllık zincir varsa sorulur */
 export const needsNewYear = (chains: Chain[], seenYear: number | null, today: Day) =>
-  seenYear !== null && chainYear(today) > seenYear && chains.some((c) => !c.weeks && !c.archived);
+  seenYear !== null && chainYear(today) > seenYear && chains.some((c) => !c.weeks && !c.archived && chainYear(toDay(c.start)) < chainYear(today));
 
 export type Moment =
   | { kind: 'newYear' }

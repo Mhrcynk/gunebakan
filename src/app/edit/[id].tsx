@@ -1,37 +1,41 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Calendar } from '@/components/Calendar';
 import { Screen } from '@/components/Screen';
 import { TimeField } from '@/components/TimeField';
 import { Button, Chips, Field, IconButton, Txt } from '@/components/ui';
-import { chainYear } from '@/lib/calendar';
+import { chainYear, Day, formatDayLong, toDay, toISO } from '@/lib/calendar';
+import { startLimits } from '@/lib/chains';
 import { CUES, timeFor } from '@/lib/cues';
 import { useChain, useStore } from '@/state/store';
+import { color, font } from '@/theme';
 
 export default function Edit() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { today, dispatch } = useStore();
-  const year = String(chainYear(today));
   const chain = useChain(id);
+  const [start, setStart] = useState<Day>(chain ? toDay(chain.start) : today);
+  const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const year = String(chainYear(Math.max(today, start)));
   const [d, setD] = useState({ name: chain?.name ?? '', tiny: chain?.tiny ?? '', cue: chain?.cue ?? '', time: chain?.time ?? '08:40', why: chain?.why ?? '' });
   const [title, setTitle] = useState(chain?.titles[year] ?? '');
   if (!chain) return null;
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
+  // İşaretli bir gün zincirin dışında kalmasın
+  const marked = Object.keys(chain.days).sort()[0];
+  const limits = startLimits(today, chain.weeks);
+  const min = Math.min(limits.min, toDay(chain.start));
+  const max = marked ? Math.max(toDay(marked), toDay(chain.start)) : limits.max;
   const save = () => {
-    dispatch({ type: 'update', id: chain.id, patch: { ...d, name: d.name.trim() || chain.name, tiny: d.tiny.trim(), why: d.why.trim(), titles: { ...chain.titles, [year]: title.trim() } } });
+    dispatch({ type: 'update', id: chain.id, patch: { ...d, name: d.name.trim() || chain.name, tiny: d.tiny.trim(), why: d.why.trim(), start: toISO(start), titles: { ...chain.titles, [year]: title.trim() } } });
     router.back();
   };
   const remove = () => {
-    const go = () => {
-      router.dismissTo('/');
-      dispatch({ type: 'remove', id: chain.id });
-    };
-    if (Platform.OS === 'web') return go();
-    Alert.alert(`${chain.name} silinsin mi?`, 'Bütün günleri ve notları silinir. Geri alınamaz.', [
-      { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Sil', style: 'destructive', onPress: go },
-    ]);
+    router.dismissTo('/');
+    dispatch({ type: 'remove', id: chain.id });
   };
   return (
     <Screen
@@ -48,6 +52,13 @@ export default function Edit() {
       <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 18 }}>Zinciri düzenle</Txt>
       <Field label="Ne yapıyorsun?" value={d.name} onChangeText={(name) => set({ name })} maxLength={40} />
       <Field label="Zor günde en azı" value={d.tiny} onChangeText={(tiny) => set({ tiny })} maxLength={24} placeholder="1 sayfa" style={{ marginTop: 18 }} />
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>
+        <Txt kind="label" style={{ flex: 1 }}>Başlangıç</Txt>
+        <Txt style={{ fontFamily: font.semibold }}>{formatDayLong(start)}</Txt>
+        <Txt style={{ fontFamily: font.bold, marginLeft: 14 }}>{open ? 'Kapat' : 'Değiştir'}</Txt>
+      </Pressable>
+      {open && <Calendar value={start} min={min} max={max} today={today} onChange={setStart} />}
+      {open && !!marked && <Txt kind="note" style={{ marginTop: 8, color: color.mute }}>İlk işaretli günün {formatDayLong(toDay(marked))}. Zincir en geç o gün başlayabilir.</Txt>}
       <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>Neyin ardından?</Txt>
       <Chips value={d.cue} onChange={(cue) => set({ cue, time: timeFor(cue) ?? d.time })} options={CUES} />
       <View style={{ marginTop: 12 }}>
@@ -55,7 +66,16 @@ export default function Edit() {
       </View>
       <Field label="Zorlandığında okuman için cümlen" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline style={{ marginTop: 16 }} />
       {!chain.weeks && <Field label={`${year} yılının adı`} value={title} onChangeText={setTitle} maxLength={24} placeholder="Okuma yılı" style={{ marginTop: 18 }} />}
-      <Button title="Zinciri sil" look="text" onPress={remove} style={{ marginTop: 18, alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+      {asking ? (
+        <View style={{ marginTop: 22, gap: 8 }}>
+          <Txt kind="label">{chain.name} silinsin mi?</Txt>
+          <Txt kind="note">Bütün günleri ve notları silinir, geri alınamaz.</Txt>
+          <Button title="Evet, sil" look="outline" onPress={remove} />
+          <Button title="Vazgeç" look="text" onPress={() => setAsking(false)} />
+        </View>
+      ) : (
+        <Button title="Zinciri sil" look="text" onPress={() => setAsking(true)} style={{ marginTop: 18, alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+      )}
     </Screen>
   );
 }

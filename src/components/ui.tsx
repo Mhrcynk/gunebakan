@@ -18,6 +18,13 @@ export function Txt({ kind = 'body', style, ...rest }: TextProps & { kind?: Kind
   return <Text maxFontSizeMultiplier={kind === 'display' || kind === 'title' ? 1.15 : 1.35} style={[{ color: color.ink }, kinds[kind], style]} {...rest} />;
 }
 
+/** Başlığı genişliğe sığdırır. adjustsFontSizeToFit tarayıcıda çalışmadığı için harf sayısından hesaplanır. */
+export const fit = (text: string, width: number, size: number, lines = 1): TextStyle => {
+  const perLine = lines === 1 ? text.length : Math.max(...text.split(/\s+/).map((w) => w.length), Math.ceil(text.length / lines) + 3);
+  const fontSize = Math.min(size, Math.floor(width / (perLine * 0.36)));
+  return { fontSize, lineHeight: Math.round(fontSize * 1.04) };
+};
+
 type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text'; style?: StyleProp<ViewStyle>; disabled?: boolean };
 export function Button({ title, onPress, look = 'solid', style, disabled }: ButtonProps) {
   return (
