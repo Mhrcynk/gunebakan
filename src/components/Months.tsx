@@ -52,7 +52,7 @@ export function Months({ chain, weeks, today, width, height, selected, onSelect 
             <Svg width={width} height={lane}>
               {links.map((l, i) => !!l.d && <Path key={i} d={l.d} stroke={l.past ? color.ink : color.faint} strokeWidth={l.past ? 2.8 : 2} strokeLinecap="round" />)}
               {row.weeks.map((w, i) => (
-                <RingShape key={w} clean cx={x(i)} cy={cy} r={r} n={countIn(chain, w)} goal={goalOf(chain, w)} num={dateOf(w)} seed={weeks.indexOf(w) + 11} dim={!lived(w)} halo={w === selected} />
+                <RingShape key={w} cx={x(i)} cy={cy} r={r} n={countIn(chain, w)} goal={goalOf(chain, w)} num={dateOf(w)} seed={weeks.indexOf(w) + 11} dim={!lived(w)} halo={w === selected} />
               ))}
             </Svg>
             {row.weeks.map((w, i) => (

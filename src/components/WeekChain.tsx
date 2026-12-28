@@ -31,7 +31,7 @@ export function WeekChain({ chains, week, today, width }: { chains: Chain[]; wee
         ))}
         <Path d={`M${x(6) + edge(6)} ${cy}H${width}`} stroke={color.faint} strokeWidth={2} strokeLinecap="round" />
         {days.map((d, i) => (
-          <RingShape key={d} clean cx={x(i)} cy={cy} r={radius(d)} n={count(d) ? 1 : 0} goal={1} num={dateOf(d)} seed={i + 21} dim={d > today} halo={d === today} />
+          <RingShape key={d} dots="none" cx={x(i)} cy={cy} r={radius(d)} n={count(d) ? 1 : 0} goal={1} num={dateOf(d)} seed={i + 21} dim={d > today} halo={d === today} />
         ))}
       </Svg>
     </View>

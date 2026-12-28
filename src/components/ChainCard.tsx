@@ -15,7 +15,7 @@ const sentence = (c: Chain, week: Day, today: Day) => {
   if (isWaiting(c, today)) return `${formatDay(toDay(c.start))} günü başlıyor`;
   const n = countIn(c, week);
   const left = goalOf(c, week) - n;
-  if (left <= 0) return `${n} gün, halka kapandı`;
+  if (left <= 0) return n === 7 ? 'Haftanın her günü' : left < 0 ? `Kapandı, ${-left} gün fazla` : `${n} gün, halka kapandı`;
   return n ? `${n} gün oldu, ${left} kaldı` : `${left} gün yap, halka kapansın`;
 };
 
@@ -35,7 +35,7 @@ export function ChainCard({ chain, week, today, on, fresh, first, onSeen, onMark
       {!first && <View style={styles.line} />}
       <Animated.View style={[styles.row, back]}>
         <Press accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={styles.enter}>
-          <Ring clean size={88} n={countIn(chain, week)} goal={goalOf(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} />
+          <Ring size={88} n={countIn(chain, week)} goal={goalOf(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} />
           <View style={{ flex: 1 }}>
             <Txt numberOfLines={2} style={{ fontFamily: font.bold, fontSize: 19, lineHeight: 23 }}>{chain.name}</Txt>
             <Txt kind="note" style={{ marginTop: 2 }}>{sentence(chain, week, today)}</Txt>

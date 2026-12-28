@@ -74,14 +74,21 @@ describe('halka 1-7 günde kapanır', () => {
       const week = toDay('2027-03-08');
       expect(isClosed(c, week)).toBe(true);
       expect(isClosed(chain({ goal, days: past(goal - 1) }), week)).toBe(false);
-      expect(statusText(chain({ goal, days: past(goal + 1) }), week, today)).toBe('Halka kapandı, 1 ışın');
+      expect(statusText(chain({ goal, days: past(goal + 1) }), week, today)).toBe('Halka kapandı, 1 gün fazladan');
+      expect(statusText(chain({ goal, days: past(7) }), week, today)).toBe('Haftanın her günü tamam');
     }
   });
-  test('çizim gün sayısı kadar yaya bölünür, artanlar ışındır', () => {
+  test('çizim gün sayısı kadar yaya bölünür, kalan günler noktadır', () => {
     for (const goal of [1, 2, 3, 4, 7]) {
       const arcs = arcsOf(goal);
-      expect((templatePath(50, 50, 26, 0, 0, arcs).match(/A/g) ?? []).length).toBe(arcs);
-      expect((templatePath(50, 50, 26, 0, 0, arcs).match(/M/g) ?? []).length).toBe(7);
+      expect((templatePath(50, 50, 26, 0, arcs).match(/A/g) ?? []).length).toBe(arcs);
+      // Parçalar ve noktalar birlikte hep yedi gündür
+      for (const n of [0, goal, 7]) {
+        const art = ringArt(50, 50, 26, n, goal, 0, 5);
+        expect(art.slots.length + art.dots.length).toBe(7 - arcs);
+        expect(art.dots).toHaveLength(Math.max(0, n - arcs));
+        expect(art.dots.map((d) => d.d).join('')).not.toContain('NaN');
+      }
       expect(ringArt(50, 50, 26, goal, goal, 0, 5).hatch).toHaveLength(2);
       expect(ringArt(50, 50, 26, 7, goal, 0, 5).ink).not.toContain('NaN');
     }

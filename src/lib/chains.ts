@@ -161,7 +161,7 @@ export const statusText = (c: Chain, week: Day, today: Day): string => {
   const current = mondayOf(today);
   if (week > current) return 'Henüz gelmedi';
   if (week < firstWeek(c)) return 'Zincir başlamamıştı';
-  if (n >= goal) return n > goal ? `Halka kapandı, ${n - goal} ışın` : 'Halka kapandı';
+  if (n >= goal) return n === 7 && goal < 7 ? 'Haftanın her günü tamam' : n > goal ? `Halka kapandı, ${n - goal} gün fazladan` : 'Halka kapandı';
   if (week === current) return n ? `${n} gün oldu, ${goal - n} gün daha` : `Bu hafta ${goal} gün`;
   return n ? `${n} günde yarım kaldı` : 'Boş kaldı';
 };

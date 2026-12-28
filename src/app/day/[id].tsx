@@ -36,7 +36,7 @@ export default function DaySheet() {
   const left = goal - n;
   const marked = chain.days[iso];
   const back = comeback === '1' && !!marked;
-  const title = !marked ? (n ? `Bu hafta ${n} gün` : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? 'Bir ışın daha' : 'Halka kapandı') : `${n}. gün tamam`;
+  const title = !marked ? (n ? `Bu hafta ${n} gün` : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? 'Haftanın her günü' : 'Bir nokta daha') : 'Halka kapandı') : `${n}. gün tamam`;
   const body = back
     ? `Zor olan buydu. ${left > 0 ? `Bu halkaya ${left} gün kaldı.` : 'Üstelik halka da kapandı.'}`
     : n >= goal

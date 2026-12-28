@@ -8,7 +8,8 @@ import { Ring } from './Ring';
 import { Txt } from './ui';
 
 const WORD = ['', 'tek', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi'];
-const explain = (g: Goal) => (g === 7 ? 'Halka yedi parça, her gün biri koyulaşır.' : g === 1 ? 'Halka tek parça, fazla günler ışın olur.' : `Halka ${WORD[g]} parça, fazla günler ışın olur.`);
+const LEFT = ['', 'altı', 'beş', 'dört', 'üç', 'iki', 'bir'];
+const explain = (g: Goal) => (g === 7 ? 'Halka yedi parça, her gün biri koyulaşır.' : `Halka ${WORD[g]} parça, haftanın kalan ${LEFT[g]} günü üstünde nokta.`);
 
 /** Halka haftada kaç günde kapansın? Seçilen sayının halkası yanında görünür. */
 export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goal) => void }) {
