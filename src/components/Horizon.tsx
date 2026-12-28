@@ -5,9 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Day, mondayOf } from '@/lib/calendar';
 import { Chain, countIn, goalOf } from '@/lib/chains';
-import { shortName } from '@/lib/measure';
-import { color, font } from '@/theme';
-import { Text } from 'react-native';
+import { color } from '@/theme';
 
 function Sun({ size, level }: { size: number; level: number }) {
   const still = useReducedMotion();
@@ -42,13 +40,6 @@ export function Horizon({ chains, today, width }: { chains: Chain[]; today: Day;
       <Svg width={width} height={3}>
         <Path d={`M0 1.5H${width}`} stroke={color.ink} strokeWidth={3} />
       </Svg>
-      <View style={[styles.names]}>
-        {chains.map((c) => (
-          <Text key={c.id} numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.name}>
-            {shortName(c.name)}
-          </Text>
-        ))}
-      </View>
     </View>
   );
 }
@@ -57,8 +48,6 @@ export const skyColor = (level: number) => {
   return `rgb(${mix(246, 252)},${mix(243, 222)},${mix(236, 178)})`;
 };
 const styles = StyleSheet.create({
-  sky: { flexDirection: 'row', height: 74, overflow: 'hidden', alignItems: 'flex-end' },
+  sky: { flexDirection: 'row', height: 66, overflow: 'hidden', alignItems: 'flex-end' },
   slot: { flex: 1, alignItems: 'center' },
-  names: { flexDirection: 'row', backgroundColor: color.white, paddingTop: 6 },
-  name: { flex: 1, textAlign: 'center', fontFamily: font.semibold, fontSize: 14, color: color.mute },
 });

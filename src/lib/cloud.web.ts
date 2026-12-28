@@ -1,6 +1,6 @@
 import type { Cloud } from './cloud';
 import { cloudConfig } from './cloudConfig';
-import { GONE, Tree } from './cloudDoc';
+import { GONE, ownPart, Tree } from './cloudDoc';
 
 export const openCloud = async (): Promise<Cloud | null> => {
   if (!cloudConfig) return null;
@@ -21,15 +21,24 @@ export const openCloud = async (): Promise<Cloud | null> => {
       await auth.signInWithPopup(user, google);
     },
     signOut: () => auth.signOut(user),
-    watch: (uid, onTree, onError) =>
+    watch: (uid, onTree, onError, onExtra) =>
       fs.onSnapshot(
         doc(uid),
         (snap) => {
           // Çevrimdışıyken "kayıt yok" cevabı yalnızca bilinmiyor demektir
-          if (snap.exists()) onTree(snap.data() as Tree);
-          else if (!snap.metadata.fromCache) onTree({});
+          if (snap.exists()) {
+            const all = snap.data() as Tree & { anahtar?: string; cihazlar?: Record<string, unknown> };
+            onExtra({ key: all.anahtar ?? '', devices: Object.keys(all.cihazlar ?? {}) });
+            onTree(ownPart(all));
+          }          else if (!snap.metadata.fromCache) onTree({});
         },
         (e) => onError(e.code),
+      ),
+    saveDevice: (uid, device, sub) =>
+      fs.setDoc(
+        doc(uid),
+        { cihazlar: { [device]: sub === null ? fs.deleteField() : { abone: sub, dilim: Intl.DateTimeFormat().resolvedOptions().timeZone } } },
+        { merge: true },
       ),
     send: (uid, patch) => fs.setDoc(doc(uid), encode(patch), { merge: true }),
   };

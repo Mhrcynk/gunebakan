@@ -16,6 +16,16 @@ Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden ç
 - Pazar 17.00'den sonra, artık kapanamayacak halka için "Ne zorladı?".
 - Üç zincirden sonra yenisi eklenirken bir kez sorulur, engellenmez.
 
+## Ekranlar
+- Karşılama: ne olduğu ve giriş. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
+- Bugün: her zincir bir kart, kartta tek iş ("Bugün yaptım") ve "Zincire gir".
+- Zincir: yılın şekli, haftanın günleri, "Bugün yaptım", "Düzenle".
+- Yeni zincir: dört adım, her adımda tek soru. Sağ üstteki halka her adımda bir yay kazanır.
+- Ayarlar: hesap, bildirimler, ses, biten zincirler, nasıl çalışır.
+
+## Bildirimler
+Günde en çok bir hatırlatma, özel günlerde bir de özet (20.00). Türler ayrı ayrı kapatılır: günlük (tehlikedeki halka öncelikli), ara verince, haftalık (pazar), aylık (ayın son günü), yıllık (yılın son ve ilk günü), zincir biterken. Aynı güne denk gelen özetlerden en önemlisi gider. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.
+
 ## Karar verilmedi
 - Mağazadaki ad. "Zincir" çalışma adı.
 - Yöntemin adı ve tasarımı için Barış Özcan'dan izin.

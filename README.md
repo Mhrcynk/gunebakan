@@ -41,6 +41,16 @@ Bilgisayarda hızlı bakmak için: `npm run web`. Tarayıcıda bildirim, titreş
 - Widget'a dokununca gün işaretleniyor, uygulama açılınca orada da görünüyor mu?
 - Zincir ekranında telefonu yatırınca sonsuzluk oluyor mu?
 
+## Tarayıcı bildirimleri
+
+Gönderen: `.github/workflows/bildirim.yml`. Bir kez kurulur:
+
+1. Firebase, Project settings, Service accounts: **Generate new private key**. İnen dosya şifre gibidir, kimseyle paylaşılmaz.
+2. GitHub deposunda Settings, Secrets and variables, Actions, **New repository secret**. Ad: `FIREBASE_SERVICE_ACCOUNT`, değer: dosyanın içeriğinin tamamı. Sonra dosyayı bilgisayardan sil.
+3. Actions, Bildirim gönder, **Run workflow**. Bittikten sonra uygulamada Ayarlar, Bildirimler'den aç.
+
+iPhone'da sayfanın önce ana ekrana eklenmesi gerekir. GitHub yoğun olduğunda görev, dolayısıyla bildirim gecikebilir.
+
 ## Kaynaklar
 
 - Yay değerleri: [beUI Native](https://github.com/starc007/beui-native), MIT, © 2026 beUI and Saurabh

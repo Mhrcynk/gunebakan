@@ -1,6 +1,6 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { createElement, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { color, font } from '@/theme';
 import { Txt } from './ui';
@@ -19,7 +19,7 @@ export function TimeField({ value, onChange }: { value: string; onChange: (v: st
     <View style={styles.row}>
       <Txt kind="label" style={{ flex: 1 }}>Hatırlatma saati</Txt>
       {Platform.OS === 'web' ? (
-        <TextInput accessibilityLabel="Hatırlatma saati" value={value} onChangeText={(v) => /^\d{2}:\d{2}$/.test(v) && onChange(v)} style={[styles.box, styles.text]} />
+        createElement('input', { type: 'time', 'aria-label': 'Hatırlatma saati', value, onChange: (e: { target: { value: string } }) => e.target.value && onChange(e.target.value), style: { height: 44, minWidth: 104, padding: '0 10px', border: `2px solid ${color.line}`, borderRadius: 14, background: color.white, color: color.ink, fontFamily: font.bold, fontSize: 18 } })
       ) : Platform.OS === 'ios' ? (
         <DateTimePicker mode="time" display="compact" locale="tr-TR" value={toDate(value)} onChange={(_, d) => d && onChange(toText(d))} accentColor={color.ink} themeVariant="light" />
       ) : (

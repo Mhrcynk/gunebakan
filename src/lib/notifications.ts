@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 import { Chain } from './chains';
 import { Day, ISODate } from './calendar';
-import { planReminders } from './reminders';
+import { Notify, planAll } from './reminders';
 
 const CATEGORY = 'zincir';
 const DONE = 'done';
@@ -28,7 +28,7 @@ export const hasPermission = async () => supported && (await Notifications.getPe
 
 let queue: Promise<void> = Promise.resolve();
 /** Önümüzdeki iki haftanın hatırlatmalarını baştan kurar. Art arda çağrılar sıraya girer. */
-export const syncReminders = (chains: Chain[], today: Day, enabled: boolean): Promise<void> => {
+export const syncReminders = (chains: Chain[], today: Day, enabled: boolean, notify: Notify): Promise<void> => {
   if (!supported) return Promise.resolve();
   queue = queue
     .then(async () => {
@@ -41,10 +41,10 @@ export const syncReminders = (chains: Chain[], today: Day, enabled: boolean): Pr
         { identifier: DONE, buttonTitle: 'Yaptım', options: { opensAppToForeground: false } },
         { identifier: SMALL, buttonTitle: 'Küçük halini yaptım', options: { opensAppToForeground: false } },
       ]);
-      for (const r of planReminders(chains, new Date(), today)) {
+      for (const r of planAll(chains, new Date(), today, notify).slice(0, 60)) {
         await Notifications.scheduleNotificationAsync({
-          identifier: `zincir.${r.day}`,
-          content: { title: r.title, body: r.body, sound: true, categoryIdentifier: CATEGORY, data: { chainId: r.chainId, day: r.day } },
+          identifier: `zincir.${r.day}.${r.slot}`,
+          content: { title: r.title, body: r.body, sound: true, ...(r.slot === 'daily' ? { categoryIdentifier: CATEGORY } : null), data: { chainId: r.chainId, day: r.day } },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: 'hatirlatma' },
         });
       }
@@ -59,8 +59,8 @@ export const onReminderTap = (handle: (tap: ReminderTap) => void): (() => void) 
   if (!supported) return () => {};
   const read = (r: Notifications.NotificationResponse) => {
     const data = r.notification.request.content.data as { chainId?: string; day?: string } | undefined;
-    if (!data?.chainId || !data.day) return;
-    handle({ chainId: data.chainId, day: data.day, mark: r.actionIdentifier === DONE ? 1 : r.actionIdentifier === SMALL ? 2 : null });
+    if (!data?.day) return;
+    handle({ chainId: data.chainId ?? '', day: data.day, mark: r.actionIdentifier === DONE ? 1 : r.actionIdentifier === SMALL ? 2 : null });
     Notifications.dismissNotificationAsync(r.notification.request.identifier).catch(() => {});
     Notifications.clearLastNotificationResponse();
   };

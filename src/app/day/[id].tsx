@@ -35,7 +35,7 @@ export default function DaySheet() {
   const left = goal - n;
   const marked = chain.days[iso];
   const back = comeback === '1' && !!marked;
-  const title = back ? 'Geri döndün' : n >= goal ? (n > 4 && goal === 4 ? 'Bir ışın daha' : 'Halka kapandı') : n ? `${n}. gün tamam` : 'Henüz gün yok';
+  const title = !marked ? (n ? `Bu hafta ${n} gün` : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > 4 && goal === 4 ? 'Bir ışın daha' : 'Halka kapandı') : `${n}. gün tamam`;
   const body = back
     ? `Zor olan buydu. ${left > 0 ? `Bu halkaya ${left} gün kaldı.` : 'Üstelik halka da kapandı.'}`
     : n >= goal
@@ -83,7 +83,14 @@ export default function DaySheet() {
             </View>
           </Collapse>
           <Field label="Bugünden bir satır" value={note} onChangeText={setNote} maxLength={140} placeholder="Yağmurda yürüdüm, iyi geldi" style={{ marginTop: 18 }} />
-          <Button title="Tamam" onPress={close} style={{ marginTop: 20 }} />
+          {marked ? (
+            <>
+              <Button title="Tamam" onPress={close} style={{ marginTop: 20 }} />
+              <Button title="Bugünü geri al" icon="undo" look="text" onPress={() => toggle(today, true)} style={{ marginTop: 4 }} />
+            </>
+          ) : (
+            <Button title="Bugün yaptım" onPress={() => toggle(today, false)} style={{ marginTop: 20 }} />
+          )}
         </>
       )}
     </Sheet>

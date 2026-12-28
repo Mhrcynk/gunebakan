@@ -52,11 +52,11 @@ function Sync() {
   useEffect(() => {
     // Art arda gelen değişiklikleri tek seferde işle; widget işaretleri alınmadan üstüne yazma
     const timer = setTimeout(() => {
-      syncReminders(state.chains, today, state.reminders);
+      syncReminders(state.chains, today, state.reminders, state.notify);
       if (merged.current) syncWidget(state.chains, today);
     }, 600);
     return () => clearTimeout(timer);
-  }, [state.chains, state.reminders, today]);
+  }, [state.chains, state.reminders, state.notify, today]);
   return null;
 }
 

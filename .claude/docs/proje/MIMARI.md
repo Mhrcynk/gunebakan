@@ -6,6 +6,8 @@
 
 `src/state/sync.ts` buluttaki kayıtla birleştirmeyi yapar, `src/lib/cloudDoc.ts` farkı hesaplar. İkisi de testlidir. `src/lib/cloud.web.ts` yalnızca Firebase'e bağlanır; iPhone'daki karşılığı (`cloud.ts`) henüz boş.
 
+Bildirimlerin ne zaman ve ne yazacağı tek yerdedir: `src/lib/reminders.ts`. iPhone'da telefon kurar (`notifications.ts`). Tarayıcıda `bildirim/gonder.ts` gönderir: GitHub Actions 20 dakikada bir çalışır, sırası gelen bildirimin saatini bekler. Karar kısmı `src/lib/dispatch.ts`, testlidir.
+
 ## Akış
 Dokunma, `markDay`, model, kayıt. Ardından `_layout.tsx` içindeki `Sync` bildirimleri ve widget'ı tazeler.
 Widget'tan işaretlenen gün widget'ın kendi zaman çizelgesinde bekler, uygulama öne gelince `merge` ile alınır.

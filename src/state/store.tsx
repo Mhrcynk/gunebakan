@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { AppState as Lifecycle } from 'react-native';
+import { AppState as Lifecycle, Platform } from 'react-native';
 
 import { Day, localToday, toISO } from '@/lib/calendar';
 import { goalOf, isComeback, countIn, Mark } from '@/lib/chains';
 import { mondayOf } from '@/lib/calendar';
-import { openCloud, type Cloud } from '@/lib/cloud';
+import { openCloud, type Cloud, type PushInfo } from '@/lib/cloud';
+import { cloudConfig } from '@/lib/cloudConfig';
 import { emptyState, Action, AppState, restore } from './model';
 import { pending, reduceSynced, Synced, SyncAction } from './sync';
 
@@ -13,7 +14,20 @@ const KEY = 'zincir/v1';
 /** Buluttaki kaydın bu cihazda bilinen son hâli */
 const CLOUD_KEY = 'zincir/v1/bulut';
 
-export type CloudState = { status: 'none' | 'out' | 'in'; email: string; error: string; signIn: () => void; signOut: () => void };
+export type CloudState = {
+  /** loading: hesabın açık olup olmadığı henüz bilinmiyor */
+  status: 'none' | 'loading' | 'out' | 'in';
+  /** Giriş yapıldı ama zincirler daha gelmedi */
+  fetching: boolean;
+  email: string;
+  error: string;
+  signIn: () => void;
+  signOut: () => void;
+  /** Bildirim göndericisinin açık anahtarı, gönderici hiç çalışmadıysa boş */
+  pushKey: string;
+  devices: string[];
+  saveDevice: (device: string, sub: string | null) => Promise<void>;
+};
 type Store = {
   cloud: CloudState;
   state: AppState;
@@ -70,7 +84,8 @@ const explain = (e: unknown) => {
 function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean): CloudState {
   const cloud = useRef<Cloud | null>(null);
   const [account, setAccount] = useState<{ uid: string; email: string } | null>(null);
-  const [status, setStatus] = useState<CloudState['status']>('none');
+  const [status, setStatus] = useState<CloudState['status']>(Platform.OS === 'web' && cloudConfig ? 'loading' : 'none');
+  const [extra, setExtra] = useState<PushInfo>({ key: '', devices: [] });
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -79,7 +94,8 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
     let gone = false;
     openCloud()
       .then((c) => {
-        if (!c || gone) return;
+        if (gone) return;
+        if (!c) return setStatus('none');
         cloud.current = c;
         stop = c.onAccount((a) => {
           if (a) act({ type: 'account', uid: a.uid, today: localToday() });
@@ -88,7 +104,10 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
           setError('');
         });
       })
-      .catch((e) => console.warn('Google kaydı açılamadı', e));
+      .catch((e) => {
+        console.warn('Google kaydı açılamadı', e);
+        setStatus('none');
+      });
     return () => {
       gone = true;
       stop();
@@ -102,6 +121,7 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
       uid,
       (tree) => act({ type: 'remote', tree, today: localToday() }),
       (code) => setError(explain(code)),
+      setExtra,
     );
   }, [uid, act]);
 
@@ -116,6 +136,12 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
   return useMemo(
     () => ({
       status,
+      fetching: status === 'in' && !synced.base && !error,
+      pushKey: extra.key,
+      devices: extra.devices,
+      saveDevice: async (device, sub) => {
+        if (uid) await cloud.current?.saveDevice(uid, device, sub);
+      },
       email: account?.email ?? '',
       error,
       signIn: () => {
@@ -126,7 +152,7 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
         cloud.current?.signOut().then(() => act({ type: 'signedOut', today: localToday() }), (e) => setError(explain(e)));
       },
     }),
-    [status, account, error, act],
+    [status, account, uid, error, act, extra, synced.base],
   );
 }
 

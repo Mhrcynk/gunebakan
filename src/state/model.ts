@@ -1,13 +1,16 @@
 import { chainYear, Day, ISODate, mondayOf, toISO } from '@/lib/calendar';
+import { ALL_ON, Notify } from '@/lib/reminders';
 import { Chain, Goal, Mark, Seen, startFor } from '@/lib/chains';
 
-export type AppState = { version: 1; chains: Chain[]; seen: Seen; sound: boolean; reminders: boolean };
+export type AppState = { version: 1; chains: Chain[]; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Karşılama ekranı geçildi */ entered: boolean };
 export const emptyState = (today: Day): AppState => ({
   version: 1,
   chains: [],
   seen: { year: chainYear(today), sunday: null, comeback: {} },
   sound: true,
   reminders: true,
+  notify: ALL_ON,
+  entered: false,
 });
 
 export type Draft = { name: string; tiny: string; cue: string; time: string; why: string; title: string; goal: Goal; weeks: number | null; /** Boşsa startFor önerisi */ start?: Day };
@@ -25,6 +28,8 @@ export type Action =
   | { type: 'sawComeback'; id: string; today: Day }
   | { type: 'sound'; on: boolean }
   | { type: 'reminders'; on: boolean }
+  | { type: 'notify'; kind: keyof Notify; on: boolean }
+  | { type: 'enter' }
   | { type: 'merge'; marks: { id: string; day: ISODate }[] };
 
 const edit = (s: AppState, id: string, change: (c: Chain) => Chain): AppState => ({ ...s, chains: s.chains.map((c) => (c.id === id ? change(c) : c)) });
@@ -85,6 +90,10 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return { ...s, sound: a.on };
     case 'reminders':
       return { ...s, reminders: a.on };
+    case 'notify':
+      return { ...s, notify: { ...s.notify, [a.kind]: a.on } };
+    case 'enter':
+      return { ...s, entered: true };
     case 'merge': {
       // Widget ve bildirimden gelen işaretler. Var olan işaretin üstüne yazılmaz.
       const fresh = a.marks.filter((m) => s.chains.some((c) => c.id === m.id && !c.days[m.day]));
@@ -102,7 +111,7 @@ export const restore = (raw: string | null, today: Day): AppState => {
     if (p.version !== 1 || !Array.isArray(p.chains)) return base;
     // Zincir yokken yıl değiştiyse soru sorma
     const year = p.chains.some((c) => !c.weeks && !c.archived) ? (p.seen?.year ?? base.seen.year) : base.seen.year;
-    return { ...base, ...p, seen: { ...base.seen, ...p.seen, year }, chains: p.chains.map((c) => ({ ...c, days: c.days ?? {}, notes: c.notes ?? {}, titles: c.titles ?? {} })) };
+    return { ...base, ...p, notify: { ...base.notify, ...p.notify }, seen: { ...base.seen, ...p.seen, year }, chains: p.chains.map((c) => ({ ...c, days: c.days ?? {}, notes: c.notes ?? {}, titles: c.titles ?? {} })) };
   } catch {
     return base;
   }

@@ -24,3 +24,39 @@ self.addEventListener('fetch', (e) => {
   };
   e.respondWith(load());
 });
+
+// Bildirimler
+self.addEventListener('push', (e) => {
+  let d = {};
+  try {
+    d = e.data.json();
+  } catch (err) {
+    // İçerik okunamasa da tarayıcı bir bildirim gösterilmesini bekler
+  }
+  e.waitUntil(
+    self.registration.showNotification(d.title || 'Zincir', {
+      body: d.body || 'Bugünü işaretledin mi?',
+      tag: d.tag,
+      icon: '/zincir/icon-192.png',
+      badge: '/zincir/icon-192.png',
+      lang: 'tr',
+      data: { url: d.url || '/zincir/', actions: d.actions || [] },
+      actions: (d.actions || []).map((a) => ({ action: a.action, title: a.title })),
+    }),
+  );
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const data = e.notification.data || {};
+  const act = (data.actions || []).find((a) => a.action === e.action);
+  const url = new URL((act && act.url) || data.url || '/zincir/', self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (all) => {
+      const open = all.find((c) => new URL(c.url).pathname.startsWith('/zincir/'));
+      if (!open) return self.clients.openWindow(url.href);
+      await open.focus();
+      return open.navigate(url.href);
+    }),
+  );
+});

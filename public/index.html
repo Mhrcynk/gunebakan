@@ -24,7 +24,7 @@
     <div id="root"></div>
     <script>
       // İnternet yokken de açılsın
-      if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/zincir/sw.js').catch(function () {});
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/zincir/sw.js').catch(function () {});
     </script>
   </body>
 </html>

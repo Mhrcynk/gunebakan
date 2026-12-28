@@ -22,6 +22,9 @@ export type Chain = {
   archived: boolean;
 };
 
+/** Boş yılı göstermek için */
+export const BLANK: Chain = { id: '', name: '', tiny: '', cue: '', time: '', why: '', titles: {}, goal: 4, start: '2000-01-03', weeks: null, days: {}, notes: {}, archived: false };
+
 export const MAX_WEEKS = 51;
 export const firstWeek = (c: Chain) => mondayOf(toDay(c.start));
 /** Zincirin bittiği an: son halkadan sonraki pazartesi */

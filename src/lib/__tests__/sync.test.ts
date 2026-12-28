@@ -2,7 +2,7 @@ import { emptyState } from '@/state/model';
 import { pending, reduceSynced, Synced, SyncAction } from '@/state/sync';
 import type { Action, Draft } from '@/state/model';
 import { toDay } from '../calendar';
-import { apply, Tree } from '../cloudDoc';
+import { apply, ownPart, Tree } from '../cloudDoc';
 
 const today = toDay('2027-03-18');
 const draft: Draft = { name: '10 sayfa kitap', tiny: '', cue: 'Kahveden sonra', time: '08:40', why: '', title: '', goal: 4, weeks: null };
@@ -92,4 +92,9 @@ test('değişiklik yoksa gönderilecek bir şey de yok, kayıt aynı nesne kalı
   a.pull();
   expect(a.s.app).toBe(before.app);
   expect(JSON.stringify(w.doc())).not.toContain('reminders');
+});
+
+test('buluttaki bildirim alanları eşitlemede silinmez', () => {
+  const doc = { chains: {}, sound: true, anahtar: 'k', cihazlar: { c1: {} } } as Tree;
+  expect(ownPart(doc)).toEqual({ chains: {}, sound: true });
 });

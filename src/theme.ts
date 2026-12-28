@@ -6,6 +6,7 @@ export const color = {
   sky: '#FBE6C8',
   dawn: '#F9D9AE',
   template: '#A79B80',
+  danger: '#A3341A',
   line: '#E4DFD3',
   faint: '#CFC7B5',
   mute: '#6B6250',
