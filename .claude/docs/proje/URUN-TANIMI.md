@@ -5,7 +5,8 @@ Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden ç
 ## Zincir
 - Süre: 1 hafta, 1 ay (4 halka), seçilen hafta sayısı (2-51) ya da bütün yıl. Başlangıç günü seçilir: bugün, gelecek pazartesi ya da takvimden bir gün. Süreli zincir, başladığı haftayı ilk halka sayar ve pazar biter.
 - Sıklık: haftada 4 gün ya da her gün.
-- 12 haftaya kadar çember, daha uzunu sekiz. Telefon yatırılınca sonsuzluk olur.
+- 12 haftaya kadar çember. Daha uzunu iki görünümlü: Aylar (her ay bir satır, büyük halkalar, açılış görünümü) ve Bütün yıl (sekiz). Sekizde halkaya dokununca o ay açılır. Telefon yatırılınca sonsuzluk olur.
+- Ana ekranda tek güneş vardır; bütün zincirlerin bu haftaki emeğiyle yükselir. Her zincir bir satırdır: halka ve ad zincire girer, sağdaki düğme bugünü işaretler.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
 
 ## Destekler

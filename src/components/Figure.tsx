@@ -23,13 +23,15 @@ export function Figure({ chain, weeks, today, scale, wide = false, selected, onS
   const fixed = useMemo(() => ({ links: linksOf(l, cx, cy), arrow: arrowOf(l, cx, cy), months: monthLabels(l, weeks, cx, cy, wide) }), [l, weeks, cx, cy, wide]);
   const current = mondayOf(today);
   const k = Math.min(1.7, l.radius / 12.5);
+  // Halkalar üst üste binmesin diye boş olanlar ince çember, ışın izi yok
+  const clean = l.kind !== 'one';
   const top = crop ? CROP.top : 0;
   const height = crop ? CROP.height : box.height;
   const hit = Math.max(17, l.radius);
   return (
     <View style={{ width: box.width * scale, height: height * scale }}>
       <Svg width={box.width * scale} height={height * scale} viewBox={`0 ${top} ${box.width} ${height}`}>
-        {fixed.links !== '' && <Path d={fixed.links} stroke={color.template} strokeWidth={2.4} strokeLinecap="round" />}
+        {fixed.links !== '' && <Path d={fixed.links} stroke={clean ? color.faint : color.template} strokeWidth={l.kind === 'eight' ? 1.8 : 2.4} strokeLinecap="round" />}
         {fixed.arrow !== '' && <Path d={fixed.arrow} fill={color.ink} />}
         {weeks.map((w, i) => {
           const s = l.spots[i];
@@ -38,7 +40,8 @@ export function Figure({ chain, weeks, today, scale, wide = false, selected, onS
               key={w}
               cx={Math.round((cx + s.x) * 10) / 10}
               cy={Math.round((cy + s.y) * 10) / 10}
-              r={l.radius}
+              r={l.kind === 'eight' ? l.radius * (w === (selected ?? current) ? 1.2 : 0.96) : l.radius}
+              clean={clean}
               n={countIn(chain, w)}
               goal={goalOf(chain, w)}
               num={dateOf(w)}

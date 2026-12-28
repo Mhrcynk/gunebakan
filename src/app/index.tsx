@@ -101,9 +101,9 @@ function Today() {
             <Button small icon="settings" title="Ayarlar" look="text" onPress={() => router.push('/settings')} style={{ marginRight: -8 }} />
           </View>
         </View>
-        <Horizon chains={active} today={today} width={width} />
+        <Horizon level={level} width={width} sky={height < 740 ? 58 : 92} />
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12 }}>
         {live.length === 0 && !cloud.fetching && (
           <View style={{ paddingTop: 16, paddingHorizontal: 8, alignItems: 'center' }}>
             <Ring size={150} n={3} goal={4} num={dateOf(week)} />
@@ -113,9 +113,10 @@ function Today() {
           </View>
         )}
         {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>Zincirlerin geliyor…</Txt>}
-        {live.map((c) => (
+        {live.map((c, i) => (
           <ChainCard
             key={c.id}
+            first={i === 0}
             chain={c}
             week={week}
             today={today}

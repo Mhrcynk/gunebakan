@@ -39,7 +39,7 @@ Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının
 3. Yarım hafta yarım kalır. Silinmez, kızarmaz, ceza yoktur.
 4. Tarihten hesaplanabilen hiçbir şey elle yazılmaz. Yıl ve hafta her zaman `src/lib/calendar.ts` üzerinden gelir.
 5. Çizimde kalem ve gülen yüz yok, çizgiler kendi kendine çizilir. Puan, rozet ve seri sayacı yok. Günde en çok bir bildirim.
-6. Kum saati ve sonsuzluk çiziminin koordinatları yalnızca `src/lib/layout.ts` içindedir.
+6. Kum saati ve sonsuzluk çiziminin koordinatları yalnızca `src/lib/layout.ts` içindedir. Zincir ekranı uzun zincirde **Aylar** ile açılır (`src/lib/months.ts`, her ay bir satır); sekiz "Bütün yıl" görünümündedir. Boş halkalar ince çemberdir, ışın izi basılmaz.
 
 ## Belgeler
 

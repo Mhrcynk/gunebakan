@@ -1,3 +1,4 @@
+import { monthRows, rowOf } from '../months';
 import { chainYear, dateOf, formatWeek, mondayOf, toDay, toISO, weeksOfYear, DAY } from '../calendar';
 import { Chain, countIn, durationName, endOf, goalOf, isComeback, isFinished, isLive, nextMoment, ringsOf, startFor, startLimits, statusText, totalOf, totalText } from '../chains';
 import { layoutFor, monthLabels } from '../layout';
@@ -173,4 +174,20 @@ describe('çizim', () => {
     expect(ringArt(50, 50, 26, 5, 4, 0, 5).ink).not.toContain('NaN');
   });
   test('bugünün haftası', () => expect(toISO(mondayOf(toDay('2027-03-21')))).toBe('2027-03-15'));
+});
+
+describe('aylar görünümü', () => {
+  const weeks = weeksOfYear(2027);
+  const rows = monthRows(weeks);
+  it('52 haftayı eksiksiz ve sırasıyla on iki aya böler', () => {
+    expect(rows.map((r) => r.label)[0]).toBe('Ocak');
+    expect(rows).toHaveLength(12);
+    expect(rows.flatMap((r) => r.weeks)).toEqual(weeks);
+    expect(Math.max(...rows.map((r) => r.weeks.length))).toBeLessThanOrEqual(5);
+  });
+  it('yıl geçişinde aynı adlı ayları karıştırmaz', () => {
+    const cross = Array.from({ length: 51 }, (_, i) => Date.UTC(2027, 2, 1) + i * 7 * 86_400_000);
+    expect(monthRows(cross).flatMap((r) => r.weeks)).toEqual(cross);
+    expect(rowOf(monthRows(cross), cross[50])).toBe(monthRows(cross).length - 1);
+  });
 });
