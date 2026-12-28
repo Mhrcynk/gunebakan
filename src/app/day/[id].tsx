@@ -2,13 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { Amount } from '@/components/Amount';
 import { Collapse, Press, Swap } from '@/components/motion';
 import { Sheet } from '@/components/Sheet';
 import { Play, SketchRing } from '@/components/SketchRing';
 import { Button, Field, Txt } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
-import { dateOf, mondayOf, toISO, yearOf } from '@/lib/calendar';
-import { countIn, goalOf, totalOf, totalText } from '@/lib/chains';
+import { Day, formatDayLong, mondayOf, toISO, yearOf } from '@/lib/calendar';
+import { amountOn, countIn, goalOf, totalOf, totalText } from '@/lib/chains';
+import { formatAmount, parseMeasure } from '@/lib/measure';
 import { arcsOf } from '@/lib/pencil';
 import { playDrawing, stopDrawing } from '@/lib/sound';
 import { useChain, useStore } from '@/state/store';
@@ -21,6 +23,8 @@ export default function DaySheet() {
   const key = useRef(1);
   const [play, setPlay] = useState<Play | null>(first ? { key: 1, index: Number(first), closes: false } : null);
   const iso = toISO(today);
+  // Miktarı yazılan gün: bugün ya da az önce işaretlenen eski gün
+  const [at, setAt] = useState<Day>(today);
   const [note, setNote] = useState(chain?.notes[iso] ?? '');
 
   useEffect(() => {
@@ -35,6 +39,10 @@ export default function DaySheet() {
   const goal = goalOf(chain, week);
   const left = goal - n;
   const marked = chain.days[iso];
+  const atIso = toISO(at);
+  const how = chain.days[atIso];
+  const full = parseMeasure(chain.name);
+  const exact = chain.amounts?.[atIso];
   const back = comeback === '1' && !!marked;
   const title = !marked ? (n ? `Bu hafta ${n} gün` : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? 'Haftanın her günü' : 'Bir nokta daha') : 'Halka kapandı') : `${n}. gün tamam`;
   const body = back
@@ -46,9 +54,11 @@ export default function DaySheet() {
   const toggle = (day: number, was: boolean) => {
     if (was) {
       setPlay(null);
+      setAt(today);
       return dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null });
     }
     const r = markDay(chain.id, 1, day);
+    setAt(day);
     setPlay({ key: ++key.current, index: r.index, closes: r.closes });
   };
   const leave = () => {
@@ -72,16 +82,17 @@ export default function DaySheet() {
       {(close) => (
         <>
           <WeekStrip chain={chain} week={week} today={today} onToggle={toggle} />
-          <Collapse open={!!marked && !!chain.tiny}>
-            <Txt kind="label" style={{ paddingTop: 18, marginBottom: 10 }}>Bugün ne kadar yaptın?</Txt>
-            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10 }}>
-              {([[1, 'Tamamını', ''], [2, 'Küçük halini', chain.tiny]] as const).map(([value, label, hint]) => (
-                <Press key={value} accessibilityRole="radio" accessibilityState={{ checked: marked === value }} onPress={() => dispatch({ type: 'mark', id: chain.id, day: iso, mark: value })} style={[styles.choice, marked === value && { borderColor: color.ink, backgroundColor: color.sand }]} hoverStyle={{ borderColor: color.template }}>
-                  <Txt style={{ fontFamily: font.bold, textAlign: 'center' }}>{label}</Txt>
-                  {!!hint && <Txt kind="note" style={{ textAlign: 'center' }}>{hint}</Txt>}
+          <Collapse open={!!how && (!!full || !!chain.tiny)}>
+            <Txt kind="label" style={{ paddingTop: 18, marginBottom: 10 }}>{at === today ? 'Bugün' : formatDayLong(at)} ne kadar yaptın?</Txt>
+            {!!full && <Amount key={at} value={amountOn(chain, atIso) || full.amount} full={full} onChange={(amount) => dispatch({ type: 'amount', id: chain.id, day: atIso, amount })} />}
+            {!!chain.tiny && <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10, marginTop: full ? 12 : 0 }}>
+              {([[1, 'Tamamını', full ? formatAmount(full) : ''], [2, 'Küçük halini', chain.tiny]] as const).map(([value, label, hint]) => (
+                <Press key={value} accessibilityRole="radio" accessibilityState={{ checked: how === value && !exact }} onPress={() => dispatch({ type: 'mark', id: chain.id, day: atIso, mark: value })} style={[styles.choice, !!full && styles.slim, how === value && !exact && { borderColor: color.ink, backgroundColor: color.sand }]} hoverStyle={{ borderColor: color.template }}>
+                  <Txt numberOfLines={full ? 1 : undefined} style={[{ fontFamily: font.bold, textAlign: 'center' }, !!full && { fontSize: 15 }]}>{full ? (value === 1 ? 'Tamamı' : 'Küçük hali') : label}</Txt>
+                  {!!hint && <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', flexShrink: 1 }}>{hint}</Txt>}
                 </Press>
               ))}
-            </View>
+            </View>}
           </Collapse>
           <Field label="Bugünden bir satır" value={note} onChangeText={setNote} maxLength={140} placeholder="Yağmurda yürüdüm, iyi geldi" style={{ marginTop: 18 }} />
           {marked ? (
@@ -99,4 +110,5 @@ export default function DaySheet() {
 }
 const styles = StyleSheet.create({
   choice: { flex: 1, minHeight: 60, borderWidth: 2, borderColor: color.line, borderRadius: 16, justifyContent: 'center', padding: 8 },
+  slim: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 23, padding: 6 },
 });

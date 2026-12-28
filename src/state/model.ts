@@ -1,6 +1,7 @@
 import { chainYear, Day, ISODate, mondayOf, toISO } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
-import { Chain, Goal, Mark, Seen, startFor, withGoal } from '@/lib/chains';
+import { amountOn, Chain, Goal, Mark, Seen, startFor, withGoal } from '@/lib/chains';
+import { parseMeasure } from '@/lib/measure';
 
 export type AppState = { version: 1; chains: Chain[]; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Karşılama ekranı geçildi */ entered: boolean };
 export const emptyState = (today: Day): AppState => ({
@@ -18,6 +19,7 @@ export type Draft = { name: string; tiny: string; cue: string; time: string; why
 export type Action =
   | { type: 'add'; id: string; draft: Draft; today: Day }
   | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
+  | { type: 'amount'; id: string; day: ISODate; amount: number }
   | { type: 'note'; id: string; day: ISODate; text: string }
   | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'tiny' | 'cue' | 'time' | 'why' | 'titles' | 'start'>> }
   | { type: 'goal'; id: string; goal: Goal; today: Day }
@@ -37,6 +39,29 @@ const edit = (s: AppState, id: string, change: (c: Chain) => Chain): AppState =>
 const without = <T,>(map: Record<string, T>, key: string) => {
   const { [key]: _gone, ...rest } = map;
   return rest;
+};
+
+const setAmount = (c: Chain, day: ISODate, amount: number | null): Chain => {
+  if (amount === null && !c.amounts?.[day]) return c;
+  const amounts = amount === null ? without(c.amounts ?? {}, day) : { ...c.amounts, [day]: amount };
+  const { amounts: _old, ...rest } = c;
+  return Object.keys(amounts).length ? { ...rest, amounts } : rest;
+};
+/** Miktar tamına ya da küçük haline eşitse ayrıca yazılmaz */
+const withAmount = (c: Chain, day: ISODate, amount: number): Chain => {
+  const full = parseMeasure(c.name);
+  if (!full || !(amount > 0)) return c;
+  const small = parseMeasure(c.tiny);
+  const tiny = !!small && small.unit === full.unit && small.amount === amount;
+  return setAmount({ ...c, days: { ...c.days, [day]: tiny ? 2 : 1 } }, day, tiny || amount === full.amount ? null : amount);
+};
+/** Ölçü değişince (10 sayfadan 20 sayfaya) geçmiş günler yapıldığı gibi kalır */
+const remeasure = (old: Chain, next: Chain): Chain => {
+  const a = parseMeasure(old.name);
+  const b = parseMeasure(next.name);
+  if (!a || !b) return next;
+  if (a.unit !== b.unit) return Object.keys(next.amounts ?? {}).reduce((c, day) => setAmount(c, day, null), next);
+  return Object.keys(old.days).reduce((c, day) => (amountOn(old, day) !== amountOn(next, day) && amountOn(old, day) > 0 ? setAmount(c, day, amountOn(old, day)) : c), next);
 };
 
 export const reduce = (s: AppState, a: Action): AppState => {
@@ -62,11 +87,13 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return { ...s, chains: [...s.chains, chain] };
     }
     case 'mark':
-      return edit(s, a.id, (c) => ({ ...c, days: a.mark ? { ...c.days, [a.day]: a.mark } : without(c.days, a.day) }));
+      return edit(s, a.id, (c) => setAmount({ ...c, days: a.mark ? { ...c.days, [a.day]: a.mark } : without(c.days, a.day) }, a.day, null));
+    case 'amount':
+      return edit(s, a.id, (c) => withAmount(c, a.day, a.amount));
     case 'note':
       return edit(s, a.id, (c) => ({ ...c, notes: a.text.trim() ? { ...c.notes, [a.day]: a.text.trim() } : without(c.notes, a.day) }));
     case 'update':
-      return edit(s, a.id, (c) => ({ ...c, ...a.patch }));
+      return edit(s, a.id, (c) => remeasure(c, { ...c, ...a.patch }));
     case 'goal':
       return edit(s, a.id, (c) => withGoal(c, a.goal, a.today));
     case 'extend':

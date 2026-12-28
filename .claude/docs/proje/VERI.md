@@ -2,7 +2,7 @@
 
 Anahtar `zincir/v1`, tek JSON. `days` içinde 1 tamamı, 2 küçük hali demektir. Tarihler `YYYY-MM-DD`.
 
-- `chains[]`: id, name, tiny, cue, time, why, titles (yıl → ad), goal (4 ya da 7), start, weeks (null: yıllık), days, notes, archived
+- `chains[]`: id, name, tiny, cue, time, why, titles (yıl → ad), goal (1-7), past, start, weeks (null: yıllık), days, amounts (hedeften farklı yapılan miktar, gün → sayı, adın biriminde), notes, archived
 - `seen`: hangi yılın, pazarın ve dönüşün gösterildiği
 - `sound`, `reminders`
 

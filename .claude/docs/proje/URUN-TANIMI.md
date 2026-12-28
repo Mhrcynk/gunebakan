@@ -11,6 +11,7 @@ Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden ç
 
 ## Destekler
 - Küçük hali de günden sayılır.
+- Adında ölçü varsa o gün gerçekte yapılan miktar yazılabilir (`Amount`). Fazlası toplama eklenir, halkada yine bir gün sayılır. Hedef ölçüsü sonradan değişirse eski günler yapıldığı gibi kalır.
 - "Neyin ardından" ve saat: hatırlatma buradan kurulur.
 - Kendi cümlesi, ara verince gösterilir.
 - Dönüş ekranı 5 günden uzun arada, günde en çok bir kez; aynı zincir için bir hafta geçmeden yeniden çıkmaz.
