@@ -3,23 +3,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ChainCard } from '@/components/ChainCard';
 import { ChainPanel } from '@/components/ChainPanel';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
-import { Swap } from '@/components/motion';
 import { Ring } from '@/components/Ring';
-import { Button, fit, Txt } from '@/components/ui';
+import { NewSun, Sun } from '@/components/Sun';
+import { Button, IconButton, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
-import { chainYear, DAY, formatDayLong, mondayOf, toDay, toISO, weeksOfYear } from '@/lib/calendar';
+import { chainYear, mondayOf, toDay, toISO, weeksOfYear } from '@/lib/calendar';
 import { BLANK, Chain, isLive, isWaiting, nextMoment } from '@/lib/chains';
 import { COLUMN, useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { color } from '@/theme';
-
-const WORD = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz'];
 
 /** Kapıda kim var: girmemişse karşılama, girmişse bugün */
 export default function Home() {
@@ -33,16 +30,17 @@ function Today() {
   const { state, today, markDay, saveFailed, cloud } = useStore();
   const insets = useSafeAreaInsets();
   const { width, height, split, full } = useStage();
-  const mark = useMark();
+  const mark = useMark(true);
   const [open, setOpen] = useState<string | null>(null);
   // Sonradan eklenen zincir bir kez parlar, bilgisayarda sağda açılır
   const known = useRef(new Set(state.chains.map((c) => c.id)));
   const week = mondayOf(today);
   const live = state.chains.filter((c) => isLive(c, today));
   const active = live.filter((c) => !isWaiting(c, today));
-  const todo = active.filter((c) => !c.days[toISO(today)]).length;
-  // Hiçbiri başlamadıysa en yakın başlangıca kalan gün
-  const wait = live.length && !active.length ? Math.round((Math.min(...live.map((c) => toDay(c.start))) - today) / DAY) : 0;
+  // PDF'in başlığı: süren yıl, hiçbiri başlamadıysa ilk zincirin yılı
+  const year = chainYear(live.length && !active.length ? Math.min(...live.map((c) => toDay(c.start))) : today);
+  const tile = Math.floor((width - 24) / 2);
+  const add = () => router.push(live.length >= 3 ? '/brake' : '/new');
 
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
 
@@ -89,48 +87,51 @@ function Today() {
   );
 
   const shown = live.find((c) => c.id === open) ?? live[0];
-  const line = !live.length ? 'Bugün güzel bir başlangıç' : wait ? (wait === 1 ? 'İlk halkan yarın başlıyor' : `İlk halkana ${wait} gün var`) : todo ? `${WORD[todo] ?? todo} zincir seni bekliyor` : 'Bugünlük hepsi tamam';
   const list = (
     <View style={{ flex: 1, backgroundColor: color.white }}>
-      <View style={{ paddingTop: insets.top + 6, paddingBottom: 6 }}>
-        <View style={{ paddingHorizontal: 24, paddingBottom: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-            <Txt style={{ flex: 1, color: color.mute }}>{formatDayLong(today)}</Txt>
-            <Button small icon="settings" title="Ayarlar" look="text" onPress={() => router.push('/settings')} style={{ marginRight: -8 }} />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: Math.max(24, insets.bottom + 8) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
+          <View style={{ flex: 1 }} accessible accessibilityRole="header" accessibilityLabel={`${year}, Zinciri kırma`}>
+            <Txt kind="display" style={{ fontSize: 60, lineHeight: 58, color: color.sun }}>{year}</Txt>
+            <Txt kind="display" style={{ fontSize: 35, lineHeight: 38 }}>Zinciri kırma</Txt>
           </View>
-          <Swap value={line}>{(t) => <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={[fit(t, width - 48, 46), { lineHeight: 58 }]}>{t}</Txt>}</Swap>
+          <IconButton icon="settings" label="Ayarlar" onPress={() => router.push('/settings')} />
         </View>
         <WeekChain chains={state.chains} week={week} today={today} width={width} />
-      </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: Math.max(24, insets.bottom + 8) }}>
         {live.length === 0 && !cloud.fetching && (
-          <View style={{ paddingTop: 16, paddingHorizontal: 8, alignItems: 'center' }}>
+          <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
             <Ring size={150} n={3} goal={4} />
             <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>İlk halkana başla</Txt>
             <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak istediğin tek bir şey seç. Haftada kaç gün yapacağına sen karar ver, o kadar yapınca halka kapanır.</Txt>
-            <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} style={{ marginTop: 8 }} />
+            <Button title="Yeni zincir ekle" icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
+            <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} style={{ marginTop: 6 }} />
           </View>
         )}
         {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>Zincirlerin geliyor…</Txt>}
-        {live.map((c) => (
-          <ChainCard
-            key={c.id}
-            chain={c}
-            week={week}
-            today={today}
-            on={split && c.id === shown?.id}
-            fresh={!known.current.has(c.id)}
-            onSeen={() => {
-              if (!known.current.has(c.id)) setOpen(c.id);
-              known.current.add(c.id);
-            }}
-            onMark={() => (setOpen(c.id), mark(c))}
-            onOpen={() => enter(c)}
-          />
-        ))}
-        <Button title="Yeni zincir ekle" icon="plus" look={live.length ? 'outline' : 'solid'} onPress={() => router.push(live.length >= 3 ? '/brake' : '/new')} style={{ marginTop: 14, marginHorizontal: 8 }} />
+        {live.length > 0 && (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingTop: 18 }}>
+            {live.map((c) => (
+              <Sun
+                key={c.id}
+                chain={c}
+                week={week}
+                today={today}
+                width={tile}
+                on={split && c.id === shown?.id}
+                fresh={!known.current.has(c.id)}
+                onSeen={() => {
+                  if (!known.current.has(c.id)) setOpen(c.id);
+                  known.current.add(c.id);
+                }}
+                onMark={() => (setOpen(c.id), mark(c))}
+                onOpen={() => enter(c)}
+              />
+            ))}
+            <NewSun width={tile} onPress={add} />
+          </View>
+        )}
         {(saveFailed || !!cloud.error) && (
-          <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, margin: 8 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
+          <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: 24 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
         )}
       </ScrollView>
     </View>

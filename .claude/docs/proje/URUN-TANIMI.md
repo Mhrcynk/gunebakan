@@ -6,7 +6,7 @@ Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden ç
 - Süre: 1 hafta, 1 ay (4 halka), seçilen hafta sayısı (2-51) ya da bütün yıl. Başlangıç günü seçilir: bugün, gelecek pazartesi ya da takvimden bir gün. Süreli zincir, başladığı haftayı ilk halka sayar ve pazar biter.
 - Sıklık: haftada 1-7 gün.
 - 12 haftaya kadar çember, daha uzunu sekiz (PDF'teki sayfa). Halkaya dokununca o hafta altta açılır. Telefon yatırılınca sonsuzluk olur.
-- Ana ekranın başında bu haftanın günleri tek bir zincir gibi dizilir (`WeekChain`); bir şey yapılan gün karalanır. Yeni zincir düğmesi listenin hemen altındadır, ekranın dibinde değil. Her zincir bir satırdır: halka ve ad zincire girer, sağdaki düğme bugünü işaretler.
+- Ana ekran: PDF'in başlığı (yıl ve "Zinciri kırma"), bu haftanın günleri tek bir zincir gibi (`WeekChain`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Son yer yeni zincir içindir.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
 
 ## Destekler
@@ -19,7 +19,7 @@ Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden ç
 
 ## Ekranlar
 - Karşılama: ne olduğu ve giriş. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
-- Bugün: her zincir bir kart, kartta tek iş ("Bugün yaptım") ve "Zincire gir".
+- Bugün: başlık, hafta, güneşler. Kart, satır ve ayrı düğme yok.
 - Zincir: yılın şekli, haftanın günleri, "Bugün yaptım", "Düzenle".
 - Yeni zincir: dört adım, her adımda tek soru. Sağ üstteki halka her adımda bir yay kazanır.
 - Ayarlar: hesap, bildirimler, ses, biten zincirler, nasıl çalışır.
