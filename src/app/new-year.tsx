@@ -33,7 +33,7 @@ export default function NewYear() {
       top={
         <View style={{ backgroundColor: color.sand, paddingTop: insets.top + 14, paddingHorizontal: 24, paddingBottom: 18 }}>
           <Txt>{formatDayLong(today)}</Txt>
-          <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(`${year} zinciri hazır`, width - 48, 50)}>{year} zinciri hazır</Txt>
+          <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(`${year} zinciri hazır`, width - 48, 38)}>{year} zinciri hazır</Txt>
           <Txt style={{ marginTop: 6 }}>{weeks.length} halka kendiliğinden dizildi. İlki {formatDay(weeks[0])}, sonuncusu {formatDay(weeks[weeks.length - 1])} haftası.</Txt>
         </View>
       }
@@ -53,7 +53,7 @@ export default function NewYear() {
           >
             <YearSun size={68} n={sun.n} total={sun.total} />
             <View style={{ flex: 1 }}>
-              <Txt style={{ fontFamily: font.hand, fontSize: 20 }}>{c.name}</Txt>
+              <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{c.name}</Txt>
               <Txt kind="note">{past} güneşi: {sun.n} ışın</Txt>
             </View>
             <Switch on={keep} />

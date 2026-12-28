@@ -53,9 +53,9 @@ export default function Edit() {
       {goal !== chain.goal && <Txt kind="note" style={{ marginTop: 6 }}>Bu haftadan geçerli olur, eski halkaların değişmez.</Txt>}
       <Press accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>
         <Txt kind="label" style={{ flex: 1 }}>Başlangıç</Txt>
-        <Swap value={formatDayLong(start)}>{(t) => <Txt style={{ fontFamily: font.hand }}>{t}</Txt>}</Swap>
+        <Swap value={formatDayLong(start)}>{(t) => <Txt style={{ fontFamily: font.heavy }}>{t}</Txt>}</Swap>
         <View style={{ marginLeft: 12, minHeight: 36, borderRadius: 18, borderWidth: 2, borderColor: color.ink, paddingHorizontal: 14, justifyContent: 'center' }}>
-          <Txt style={{ fontFamily: font.hand, fontSize: 17 }}>{open ? 'Kapat' : 'Değiştir'}</Txt>
+          <Txt style={{ fontFamily: font.heavy, fontSize: 13.5 }}>{open ? 'Kapat' : 'Değiştir'}</Txt>
         </View>
       </Press>
       <Collapse open={open}>

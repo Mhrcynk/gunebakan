@@ -49,7 +49,7 @@ export default function Comeback() {
         ))}
       </Svg>
       <Txt kind="display" accessibilityRole="header" style={{ marginTop: 22 }}>Sıradaki halka seni bekliyor</Txt>
-      <Txt style={{ marginTop: 10, fontSize: 18, lineHeight: 25 }}>
+      <Txt style={{ marginTop: 10, fontSize: 17, lineHeight: 25 }}>
         {chain.name} için son işaretin {formatDayLong(last)}. {half ? 'O hafta yarım kaldı, öyle kalsın. ' : ''}
         {hope}
       </Txt>

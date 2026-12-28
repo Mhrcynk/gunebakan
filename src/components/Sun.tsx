@@ -91,7 +91,7 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
             <Txt kind="note">Yakında</Txt>
           ) : (
             <>
-              <Animated.View style={[styles.disk, { width: DISK, height: DISK, borderRadius: DISK / 2 }, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.hand, fontSize: (chain.quit ? 19 : 21) * (alone ? 1.3 : 1), lineHeight: alone ? 30 : 23, color: color.ink, textAlign: 'center' }}>{doneLabel(chain).replace(' ', '\n')}</Txt></Animated.View>
+              <Animated.View style={[styles.disk, { width: DISK, height: DISK, borderRadius: DISK / 2 }, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: (chain.quit ? 15.5 : 17) * (alone ? 1.3 : 1), lineHeight: alone ? 28 : 21, color: color.ink, textAlign: 'center' }}>{doneLabel(chain).replace(' ', '\n')}</Txt></Animated.View>
               <Animated.View style={[styles.tick, tick]}>
                 <Svg width={62 * k} height={62 * k} viewBox="0 0 24 24"><Path d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.ink} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
               </Animated.View>
@@ -101,13 +101,13 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
       </Press>
       <Press accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={[styles.name, ask && { minHeight: 0 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-          <Txt numberOfLines={2} style={{ fontFamily: font.hand, fontSize: alone ? 25 : width < 185 ? 18.5 : 20, lineHeight: alone ? 30 : 24, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
+          <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: alone ? 20 : width < 160 ? 14 : 15.5, lineHeight: alone ? 28 : 23, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
         </View>
-        {!ask && <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={t === own ? 3 : 1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.hand, color: color.ink }), ...(!!own && t === own && { fontFamily: font.hand, fontSize: alone ? 21 : 18, lineHeight: alone ? 25 : 21, color: color.own }) }}>{t}</Txt>}</Swap>}
+        {!ask && <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={t === own ? 3 : 1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.heavy, color: color.ink }), ...(!!own && t === own && { fontFamily: font.heavy, fontSize: alone ? 16.5 : 14, lineHeight: alone ? 23 : 20, color: color.own }) }}>{t}</Txt>}</Swap>}
       </Press>
       {ask && (
         <Press accessibilityRole="button" accessibilityLabel={`${chain.name}: yarına bir satır bırak`} onPress={onMark} hitSlop={{ top: 4, bottom: 16, left: 12, right: 12 }}>
-          <Enter y={6}><Txt numberOfLines={1} style={{ fontFamily: font.hand, fontSize: alone ? 21 : 18, lineHeight: alone ? 25 : 21, textAlign: 'center', color: color.own }}>Yarına bir satır bırak</Txt></Enter>
+          <Enter y={6}><Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: alone ? 16.5 : width < 160 ? 13 : 14, lineHeight: alone ? 23 : 20, textAlign: 'center', color: color.own }}>Yarına bir satır bırak</Txt></Enter>
         </Press>
       )}
     </Tile>

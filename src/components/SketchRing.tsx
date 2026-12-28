@@ -113,7 +113,7 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
   });
 
   const live = running ? timed.map((x) => x.stroke) : [];
-  const size = r;
+  const size = r * 0.84;
   return (
     <View style={{ width, height }}>
       {full && (
@@ -135,7 +135,7 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
           {running && timed.filter((x) => !hatch.includes(x.stroke)).map((x, i) => <Drawn key={`l${i}`} item={x} t={t} tint={hot && closes ? color.sun : undefined} />)}
           {running && closes && hot && <Turn item={timed[0]} t={t} />}
           {num !== undefined && (
-            <SvgText x={cx} y={cy + size * 0.325} textAnchor="middle" fontFamily={font.hand} fontSize={size} fill={color.ink}>
+            <SvgText x={cx} y={cy + size * 0.353} textAnchor="middle" fontFamily={font.heavy} fontSize={size} fill={color.ink}>
               {num}
             </SvgText>
           )}

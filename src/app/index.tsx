@@ -89,14 +89,14 @@ function Today() {
     <View style={{ flex: 1, backgroundColor: color.white }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: Math.max(24, insets.bottom + 8) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
-          <View style={{ flex: 1 }}><Brand size={Math.min(28, (width - 136) / 7.1)} /></View>
+          <View style={{ flex: 1 }}><Brand size={Math.min(22.5, (width - 136) / 9.4)} /></View>
           {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
           <IconButton icon="settings" label="Ayarlar" onPress={() => router.push('/settings')} />
         </View>
         {/* Alttaki yedi günün tarihi. Yıl, haftanın bittiği günün yılıdır: 28 Aralık – 3 Ocak 2027 */}
         <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 24, marginBottom: 8, gap: 7 }}>
-          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 23, lineHeight: 28 }}>{formatWeek(week)}</Txt>
-          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 23, lineHeight: 28, color: color.sun }}>{yearOf(week + 6 * DAY)}</Txt>
+          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26 }}>{formatWeek(week)}</Txt>
+          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26, color: color.sun }}>{yearOf(week + 6 * DAY)}</Txt>
         </View>
         <WeekChain chains={state.chains} week={week} today={today} width={width} />
         {live.length === 0 && !cloud.fetching && (

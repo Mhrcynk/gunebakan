@@ -30,8 +30,8 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
       <View style={{ height: sky }}>{!waiting && <SketchRing width={width} height={sky} cx={width / 2} cy={sky * 0.6} r={r} n={4} goal={4} hot play={play} />}</View>
       {!waiting && (
         <Enter y={12} slow style={{ paddingHorizontal: 24 }}>
-          <Brand size={Math.min(44, width * 0.11)} />
-          <Txt style={{ marginTop: 10, fontSize: 19, lineHeight: 26 }}>Haftada kaç gün, sen seç. Yaptığın ya da uzak durduğun her gün bir parça olur, parçalar halkayı kapatır.</Txt>
+          <Brand size={Math.min(34, width * 0.086)} />
+          <Txt style={{ marginTop: 10, fontSize: 17.5, lineHeight: 25 }}>Haftada kaç gün, sen seç. Yaptığın ya da uzak durduğun her gün bir parça olur, parçalar halkayı kapatır.</Txt>
           <View style={{ marginTop: 28, gap: 8 }}>
             {google ? (
               <>

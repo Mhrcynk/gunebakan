@@ -21,8 +21,8 @@ export const Logo = ({ size }: { size: number }) => (
 
 /** Logo ve hemen yanında uygulamanın adı, tek satır */
 export const Brand = ({ size }: { size: number }) => (
-  <View accessible accessibilityRole="header" accessibilityLabel={APP_NAME} style={{ flexDirection: 'row', alignItems: 'center', gap: Math.round(size * 0.3) }}>
-    <Logo size={Math.round(size * 1.12)} />
-    <Txt kind="display" numberOfLines={1} maxFontSizeMultiplier={1} style={{ flexShrink: 1, fontSize: size, lineHeight: Math.round(size * 1.25) }}>{APP_NAME}</Txt>
+  <View accessible accessibilityRole="header" accessibilityLabel={APP_NAME} style={{ flexDirection: 'row', alignItems: 'center', gap: Math.round(size * 0.38) }}>
+    <Logo size={Math.round(size * 1.42)} />
+    <Txt kind="display" numberOfLines={1} maxFontSizeMultiplier={1} style={{ flexShrink: 1, fontSize: size, lineHeight: Math.round(size * 1.32) }}>{APP_NAME}</Txt>
   </View>
 );

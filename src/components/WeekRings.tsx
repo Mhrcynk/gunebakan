@@ -15,7 +15,7 @@ export function WeekRings({ chains, today }: { chains: Chain[]; today: Day }) {
       {chains.map((c, i) => (
         <View key={c.id} accessible accessibilityLabel={`${c.name}, ${countIn(c, week)} gün`} style={{ width: 80, alignItems: 'center' }}>
           <Ring size={80} n={countIn(c, week)} goal={goalOf(c, week)} days={daysIn(c, week)} seed={i + 3} hot={!!c.days[toISO(today)]} />
-          <Txt numberOfLines={1} style={{ fontFamily: font.hand, fontSize: 17 }}>{shortName(c.name)}</Txt>
+          <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 13.5 }}>{shortName(c.name)}</Txt>
           <Txt kind="note">{countIn(c, week)} gün</Txt>
         </View>
       ))}

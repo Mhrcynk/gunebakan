@@ -15,10 +15,10 @@ export const color = {
   white: '#FFFFFF',
 } as const;
 
+/** Tek yazı ailesi: düz, okunaklı, uçları logodaki parçalar gibi yuvarlak */
 export const font = {
-  /** Fırça yazısı: ad, başlıklar, düğmeler, zincir adları ve sayılar. Tek kalınlığı var */
-  hand: 'CaveatBrush_400Regular',
+  /** Ad, başlıklar, düğmeler, zincir adları ve sayılar: logonun kalınlığında */
+  heavy: 'Nunito_900Black',
   /** Okunacak cümleler */
-  regular: 'SofiaSans_400Regular',
-  medium: 'SofiaSans_500Medium',
+  regular: 'Nunito_600SemiBold',
 } as const;

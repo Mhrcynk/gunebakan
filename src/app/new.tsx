@@ -72,7 +72,7 @@ export default function NewChain() {
     <Screen footer={<Button title={step === 2 ? 'Zinciri başlat' : 'Devam'} onPress={next} />}>
       <IconButton icon={step === 1 ? 'close' : 'back'} label={step === 1 ? 'Vazgeç' : 'Önceki ekrana dön'} onPress={() => (step === 1 ? router.back() : go(1))} style={{ marginLeft: -14 }} />
       <Enter key={step} x={dir * 20}>
-        <Txt kind="display" accessibilityRole="header" numberOfLines={2} style={{ fontSize: 42, lineHeight: 48, marginBottom: 14 }}>{step === 1 ? 'Yeni zincir' : name}</Txt>
+        <Txt kind="display" accessibilityRole="header" numberOfLines={2} style={{ fontSize: 34, lineHeight: 42, marginBottom: 14 }}>{step === 1 ? 'Yeni zincir' : name}</Txt>
         {step === 1 ? (
           <>
             <Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => turn(v === 'quit')} options={[{ value: 'do', label: 'Yapacağım' }, { value: 'quit', label: 'Bırakacağım' }]} />
@@ -131,6 +131,6 @@ export default function NewChain() {
 }
 const styles = StyleSheet.create({
   gap: { marginTop: 24, marginBottom: 10 },
-  input: { minHeight: 52, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.hand, fontSize: 28, color: color.ink, paddingVertical: 8 },
+  input: { minHeight: 52, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.heavy, fontSize: 22.5, color: color.ink, paddingVertical: 8 },
   stepper: { marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: color.sand, borderRadius: 14, paddingHorizontal: 4, minHeight: 52 },
 });

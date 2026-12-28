@@ -13,7 +13,7 @@ export function Row({ title, note, onPress, on, right, disabled }: Props) {
   const body = (
     <>
       <View style={{ flex: 1, paddingRight: 14 }}>
-        <Txt style={{ fontFamily: font.hand, fontSize: 20 }}>{title}</Txt>
+        <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{title}</Txt>
         {!!note && <Txt kind="note">{note}</Txt>}
       </View>
       {right ??

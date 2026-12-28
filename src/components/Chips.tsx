@@ -14,7 +14,7 @@ function Label({ text, on }: { text: string; on: boolean }) {
   }, [on, p]);
   const tint = useAnimatedStyle(() => ({ color: interpolateColor(p.value, [0, 1], [color.ink, color.white]) }));
   return (
-    <Animated.Text maxFontSizeMultiplier={1.2} style={[{ fontFamily: font.hand, fontSize: 18, textAlign: 'center' }, tint]}>
+    <Animated.Text maxFontSizeMultiplier={1.2} style={[{ fontFamily: font.heavy, fontSize: 14.5, textAlign: 'center' }, tint]}>
       {text}
     </Animated.Text>
   );

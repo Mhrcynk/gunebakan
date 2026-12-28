@@ -36,7 +36,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
   // Halka kapanınca turuncu içeri geçer, bütün parçalar koyulaşır
   const last = hot && n > 0 && n < goal ? { ...dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days), color: color.sun, opacity: 1 } : null;
   const ink = last && !live ? ringArt(cx, cy, r, n - 1, goal, dir, seed, days).ink : before.ink;
-  const size = r * (r < 16 ? 1.1 : 1);
+  const size = r * (r < 16 ? 0.92 : 0.84);
   return (
     <G>
       {halo && <Circle cx={cx} cy={cy} r={r + Math.max(4, r * 0.14)} fill={color.tint} />}
@@ -54,7 +54,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
       {live && <Fresh key={`d${n}`} stroke={last ?? dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} tint={hot && closes ? color.sun : undefined} duration={650} />}
       {closes && hot && <Fresh key={`k${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} delay={900} duration={500} />}
       {num !== undefined && (
-        <SvgText x={cx} y={cy + size * 0.325} textAnchor="middle" fontFamily={font.hand} fontSize={size} fill={dim ? color.mute : color.ink}>
+        <SvgText x={cx} y={cy + size * 0.353} textAnchor="middle" fontFamily={font.heavy} fontSize={size} fill={dim ? color.mute : color.ink}>
           {num}
         </SvgText>
       )}

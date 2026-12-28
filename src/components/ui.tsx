@@ -9,12 +9,12 @@ export { Chips } from './Chips';
 
 type Kind = 'display' | 'title' | 'body' | 'label' | 'strong' | 'note';
 const kinds: Record<Kind, TextStyle> = {
-  display: { fontFamily: font.hand, fontSize: 46, lineHeight: 52 },
-  title: { fontFamily: font.hand, fontSize: 36, lineHeight: 42 },
-  body: { fontFamily: font.regular, fontSize: 17, lineHeight: 23 },
-  label: { fontFamily: font.hand, fontSize: 20, lineHeight: 25 },
-  strong: { fontFamily: font.hand, fontSize: 22, lineHeight: 27 },
-  note: { fontFamily: font.regular, fontSize: 15, lineHeight: 20, color: color.mute },
+  display: { fontFamily: font.heavy, fontSize: 37, lineHeight: 45 },
+  title: { fontFamily: font.heavy, fontSize: 29, lineHeight: 36 },
+  body: { fontFamily: font.regular, fontSize: 16, lineHeight: 23 },
+  label: { fontFamily: font.heavy, fontSize: 16, lineHeight: 23 },
+  strong: { fontFamily: font.heavy, fontSize: 17.5, lineHeight: 24 },
+  note: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: color.mute },
 };
 export function Txt({ kind = 'body', style, ...rest }: TextProps & { kind?: Kind }) {
   // Büyük yazı ayarına uyar, ama düzen kırılmasın diye üst sınırı var
@@ -24,8 +24,8 @@ export function Txt({ kind = 'body', style, ...rest }: TextProps & { kind?: Kind
 /** Başlığı genişliğe sığdırır. adjustsFontSizeToFit tarayıcıda çalışmadığı için harf sayısından hesaplanır. */
 export const fit = (text: string, width: number, size: number, lines = 1): TextStyle => {
   const perLine = lines === 1 ? text.length : Math.max(...text.split(/\s+/).map((w) => w.length), Math.ceil(text.length / lines) + 3);
-  const fontSize = Math.min(size, Math.floor(width / (perLine * 0.43)));
-  return { fontSize, lineHeight: Math.round(fontSize * 1.15) };
+  const fontSize = Math.min(size, Math.floor(width / (perLine * 0.58)));
+  return { fontSize, lineHeight: Math.round(fontSize * 1.22) };
 };
 
 type IconName = keyof typeof ICONS;
@@ -44,7 +44,7 @@ export function Button({ title, onPress, look = 'solid', small, icon, iconAfter,
       hoverStyle={look === 'solid' ? { backgroundColor: '#443B28' } : look === 'danger' ? { backgroundColor: '#FBEAE5' } : { backgroundColor: color.sand }}
     >
       {!iconAfter && mark}
-      <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: font.hand, fontSize: small ? 18 : look === 'text' ? 19 : 21, color: tint, textAlign: 'center' }}>
+      <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: font.heavy, fontSize: small ? 14.5 : look === 'text' ? 15.5 : 17, color: tint, textAlign: 'center' }}>
         {title}
       </Text>
       {iconAfter && mark}
@@ -101,6 +101,6 @@ const styles = StyleSheet.create({
   text: { minHeight: 46, borderRadius: 23 },
   small: { minHeight: 42, borderRadius: 21, paddingHorizontal: 15, paddingVertical: 6, gap: 5 },
   icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  input: { minHeight: 46, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.regular, fontSize: 19, color: color.ink, paddingVertical: 8 },
+  input: { minHeight: 46, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.regular, fontSize: 17.5, color: color.ink, paddingVertical: 8 },
   card: { backgroundColor: color.sand, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 18 },
 });
