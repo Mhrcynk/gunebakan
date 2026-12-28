@@ -12,6 +12,8 @@ export type Idea = { name: string; tiny: string; goal: Goal };
 export type Topic = { id: string; label: string; keys: string[]; ideas: Idea[]; tiny: string[]; why: string; title: string; cue: string; goal: Goal; /** Bu konuda artırırken aşılmayacak gün sayısı */ most: Goal; /** Bırakma konusu: küçük hali yoktur, gün sayısı azaltmak önerilmez */ quit?: boolean; tips: Tip[] };
 
 export const TOPICS = data.topics as Topic[];
+/** Öne çıkan konular, sırasıyla. Haftalık taramada güncellenir. */
+export const FEATURED = data.featured.map((id) => TOPICS.find((t) => t.id === id)).filter((t): t is Topic => !!t);
 export const GENERAL = data.general as Tip[];
 export const UPDATED = data.updated;
 
@@ -42,13 +44,14 @@ export const topicOf = (name: string): Topic | null => {
 
 const LANGUAGES = ['İngilizce', 'İspanyolca', 'Almanca', 'Fransızca', 'İtalyanca', 'Japonca', 'Rusça', 'Arapça', 'Korece', 'Çince', 'Yunanca'];
 const INSTRUMENTS = ['bas gitar', 'gitar', 'piyano', 'keman', 'bağlama', 'davul', 'ukulele', 'ney', 'saz'];
+const CODES = ['Python', 'JavaScript', 'SQL'];
 const pick = (list: string[], name: string, other: string) => list.find((l) => plain(name).includes(` ${plain(l).trim()}`)) ?? other;
 const capital = (s: string) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
 
 /** Konunun ölçülü örnekleri. Dil ve enstrüman adı kullanıcının yazdığından gelir. */
 export const ideasFor = (name: string, topic: Topic | null): Idea[] => {
   const own = name.trim();
-  if (topic) return topic.ideas.map((i) => ({ ...i, name: i.name.replace('{dil}', pick(LANGUAGES, own, 'dil çalışması')).replace('{enstruman}', pick(INSTRUMENTS, own, 'müzik çalışması')) }));
+  if (topic) return topic.ideas.map((i) => ({ ...i, name: i.name.replace('{dil}', pick(LANGUAGES, own, 'dil çalışması')).replace('{kod}', pick(CODES, own, 'kodlama')).replace('{enstruman}', pick(INSTRUMENTS, own, 'müzik çalışması')) }));
   // Tanımadığımız konuda yalnızca kendi yazdığına ölçü eklenir
   if (own.length < 3 || parseMeasure(own)) return [];
   const small = own.charAt(0).toLocaleLowerCase('tr') + own.slice(1);

@@ -20,7 +20,7 @@ export function Horizon({ level, width, sky = 92 }: { level: number; width: numb
   const rise = useAnimatedStyle(() => ({ transform: [{ translateY: sky - 20 - p.value * (sky - 28) }] }), [sky]);
   const art = useMemo(() => {
     const c = SIZE / 2;
-    return [...hatchStrokes(c, c, R, 5), ...[0, 1, 2, 3].map((k) => dayStroke(c, c, R, k, 0, 5))];
+    return [...hatchStrokes(c, c, R, 5), dayStroke(c, c, R, 0, 0, 5, 1)];
   }, []);
   return (
     <View accessible accessibilityLabel={`Bu haftanın yüzde ${Math.round(level * 100)} kadarı tamam`}>

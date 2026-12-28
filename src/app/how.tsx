@@ -6,8 +6,8 @@ import { Screen } from '@/components/Screen';
 import { Button, IconButton, Txt } from '@/components/ui';
 
 const STEPS = [
-  { n: 1, title: 'Yaptığın her gün bir yay', body: 'Bugün yaptıysan işaretle, halkaya bir çizgi eklensin.' },
-  { n: 4, title: 'Hedefine varınca halka kapanır', body: 'Dört gün seçtiysen dört yay. Hangi günler olduğu fark etmez. Hafta pazartesi başlar, pazar biter.' },
+  { n: 1, title: 'Yaptığın her gün bir parça', body: 'Bugün yaptıysan işaretle, halkanın bir parçası karalansın.' },
+  { n: 4, title: 'Hedefine varınca halka kapanır', body: 'Dört gün seçtiysen halka dört parçadır, üç gün seçtiysen üç. Hangi günler olduğu fark etmez. Hafta pazartesi başlar, pazar biter.' },
   { n: 6, title: 'Fazlası ışın olur', body: 'Hedefinden fazla yaptığın her gün halkanın çevresine bir ışın ekler.' },
   { n: 2, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. Sonraki pazartesi yeni halka başlar.' },
 ];

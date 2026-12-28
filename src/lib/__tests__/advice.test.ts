@@ -1,6 +1,7 @@
+import data from '../../data/oneriler.json';
 import { DAY, toDay, toISO, WEEK } from '../calendar';
 import { Chain, Goal, goalOf, isClosed, statusText, withGoal } from '../chains';
-import { GENERAL, ideasFor, stepFor, tiniesFor, topicOf, TOPICS, weeklyPick } from '../advice';
+import { FEATURED, GENERAL, ideasFor, stepFor, tiniesFor, topicOf, TOPICS, weeklyPick } from '../advice';
 import { parseMeasure } from '../measure';
 import { arcsOf, ringArt, templatePath } from '../pencil';
 import { emptyState, reduce, restore } from '../../state/model';
@@ -22,7 +23,7 @@ describe('konu bulma', () => {
   test.each([
     ['fitness', 'guc'], ['Fitnes', 'guc'], ['3 set şınav', 'guc'], ['sınav çalışması', 'ders'], ['10 sayfa kitap', 'okuma'], ['1 sayfa yazı', 'yazi'], ['5 sayfa Kuran', 'inanc'],
     ['Yarım saat yürüyüş', 'yuruyus'], ['yuruyus', 'yuruyus'], ['20 dakika İngilizce', 'dil'], ['İngilizce konuşma', 'dil'], ['Sosyal medyasız gün', 'ekran'], ['Sigarasız gün', 'sigara'],
-    ['2 litre su', 'su'], ['gitar', 'muzik'], ['5 km koşu', 'kosu'], ['kodlama', 'is'], ['Odaklı çalışma', 'is'], ['annemi ara', 'insan'], ['ilaç', 'ilac'], ['Matematik 20 soru', 'ders'],
+    ['2 litre su', 'su'], ['gitar', 'muzik'], ['5 km koşu', 'kosu'], ['kodlama', 'kod'], ['25 dakika Python', 'kod'], ['yapay zekâ', 'yapayzeka'], ['Yapay Zeka öğrenmek', 'yapayzeka'], ['ChatGPT', 'yapayzeka'], ['derin öğrenme', 'yapayzeka'], ['halı saha', 'futbol'], ['makale oku', 'okuma'], ['Odaklı çalışma', 'is'], ['annemi ara', 'insan'], ['ilaç', 'ilac'], ['Matematik 20 soru', 'ders'],
   ])('%s: %s', (name, id) => expect(topicOf(name)?.id).toBe(id));
   test.each(['satranç', 'okul servisi', 'araba yıkama', 'x', ''])('%s için konu uydurmaz', (name) => expect(topicOf(name)).toBeNull());
 });
@@ -48,6 +49,13 @@ describe('öneriler', () => {
     expect(parseMeasure('1.5 saat ders')).toEqual({ amount: 90, unit: 'dakika' });
     expect(tiniesFor('3 km koşu', topicOf('3 km koşu'))[0]).toBe('1 km');
     expect(tiniesFor('Sigarasız gün', topicOf('Sigarasız gün'))).toEqual([]);
+  });
+  test('öne çıkanlar 6-10 farklı ve var olan konudur', () => {
+    expect(FEATURED.length).toBe(data.featured.length);
+    expect(new Set(data.featured).size).toBe(data.featured.length);
+    expect(FEATURED.length).toBeGreaterThanOrEqual(6);
+    expect(FEATURED.length).toBeLessThanOrEqual(10);
+    expect(new Set(TOPICS.map((t) => t.label)).size).toBe(TOPICS.length);
   });
   test('veri alan sınırlarına uyar, kaynaklar açılabilir', () => {
     const tips = [...TOPICS.flatMap((t) => t.tips), ...GENERAL];

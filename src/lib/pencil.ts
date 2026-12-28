@@ -40,8 +40,10 @@ const polar = (cx: number, cy: number, r: number, deg: number): Point => {
 const arc = (cx: number, cy: number, r: number, k: number, arcs: number, over: number, amp: number, off: number, rnd: Rnd): Point[] => {
   const n = wave(rnd);
   const span = 360 / arcs;
-  const from = k * span - over * (0.4 + rnd());
-  const to = k * span + span + over * (0.4 + rnd());
+  // Tek parça kendi ucuyla birleşir, çok parçada aralık kalır
+  const reach = arcs === 1 ? over : over * 0.2 - gapOf(r, span);
+  const from = k * span - reach * (0.9 + 0.2 * rnd());
+  const to = k * span + span + reach * (0.9 + 0.2 * rnd());
   const steps = Math.round(((r < 16 ? 9 : 20) * 4) / arcs);
   return Array.from({ length: steps + 1 }, (_, i) => polar(cx, cy, r + off + amp * n((i * 24) / arcs / steps), from + ((to - from) * i) / steps));
 };
@@ -65,12 +67,14 @@ const zigzag = (cx: number, cy: number, r: number, gap: number, deg: number, jit
   return out;
 };
 
-export const penWidth = (r: number) => (r < 16 ? 1.25 : r < 30 ? 1.8 : r < 50 ? 2.2 : 3.4);
+export const penWidth = (r: number) => (r < 16 ? 1.4 : r < 30 ? 2.3 : r < 50 ? 2.8 : 3.8);
 const rayFrom = (r: number) => r + 22 * Math.max(r / 92, 0.18);
 const rayTo = (r: number) => r + 40 * Math.max(r / 92, 0.23);
 
-/** Halka kaç yaydan oluşur: hedef kadar, en çok dört */
-export const arcsOf = (goal: number) => Math.max(1, Math.min(4, goal));
+/** Halka hedef gün sayısı kadar parçaya bölünür: 4 gün 4 parça, 3 gün 3 parça */
+export const arcsOf = (goal: number) => Math.max(1, Math.min(7, goal));
+/** Parçalar tek tek sayılabilsin diye aralarında kalan boşluğun yarısı, derece */
+const gapOf = (r: number, span: number) => Math.min(Math.max(5.5, 230 / r), span * 0.2);
 /** Yaylardan artan günlerin ışın açıları, yukarının iki yanına eşit dağılır */
 const rayAt = (arcs: number, i: number) => (i - (6 - arcs) / 2) * 38;
 
@@ -121,19 +125,23 @@ const zigzagCached = (cx: number, cy: number, r: number, seed: number) =>
 
 const p2 = ([x, y]: Point) => `${round(x)} ${round(y)}`;
 /** Basılı şablon: henüz yapılmamış günlerin ince yayları ve ışınları */
-export const templatePath = (cx: number, cy: number, r: number, n: number, dir: number, arcs = 4, from = rayFrom(r), to = rayTo(r)): string => {
+export const templatePath = (cx: number, cy: number, r: number, n: number, dir: number, arcs = 4, rays = true): string => {
+  const from = rayFrom(r);
+  const to = rayTo(r);
   let d = '';
   const span = 360 / arcs;
-  for (let i = Math.min(n, arcs); i < arcs; i++) d += `M${p2(polar(cx, cy, r, i * span + 7))}A${r} ${r} 0 ${span > 194 ? 1 : 0} 1 ${p2(polar(cx, cy, r, i * span + span - 7))}`;
-  for (let i = Math.max(0, n - arcs); i < 7 - arcs; i++) d += `M${p2(polar(cx, cy, from, dir + rayAt(arcs, i)))}L${p2(polar(cx, cy, to, dir + rayAt(arcs, i)))}`;
+  const gap = Math.min(gapOf(r, span) + 50 / r, span * 0.3);
+  for (let i = Math.min(n, arcs); i < arcs; i++) d += `M${p2(polar(cx, cy, r, i * span + gap))}A${r} ${r} 0 ${span - 2 * gap > 180 ? 1 : 0} 1 ${p2(polar(cx, cy, r, i * span + span - gap))}`;
+  if (rays) for (let i = Math.max(0, n - arcs); i < 7 - arcs; i++) d += `M${p2(polar(cx, cy, from, dir + rayAt(arcs, i)))}L${p2(polar(cx, cy, to, dir + rayAt(arcs, i)))}`;
   return d;
 };
 
-export type RingArt = { template: string; ink: string; hatch: Stroke[]; pen: number };
+export type RingArt = { template: string; /** Işın izleri olmadan */ track: string; ink: string; hatch: Stroke[]; pen: number };
 /** Durağan halka: çizilmiş hâli */
 export const ringArt = (cx: number, cy: number, r: number, n: number, goal: number, dir: number, seed: number): RingArt =>
   cached(['r', cx, cy, r, n, goal, Math.round(dir), seed].join('|'), () => ({
     template: templatePath(cx, cy, r, n, dir, arcsOf(goal)),
+    track: templatePath(cx, cy, r, n, dir, arcsOf(goal), false),
     ink: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, dir, seed, arcsOf(goal)).d).join(''),
     hatch: n >= goal ? hatchStrokes(cx, cy, r, seed) : [],
     pen: penWidth(r),

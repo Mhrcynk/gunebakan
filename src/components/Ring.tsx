@@ -1,24 +1,53 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
+import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
-import { arcsOf, ringArt } from '@/lib/pencil';
+import { arcsOf, dayStroke, ringArt, Stroke } from '@/lib/pencil';
 import { color, font } from '@/theme';
 
-type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; num: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Boş yerler ince tek çember, ışın izi yok */ clean?: boolean };
+const APath = Animated.createAnimatedComponent(Path);
+/** Yeni eklenen gün kendi kendine karalanır */
+function Fresh({ stroke, delay = 0, duration }: { stroke: Stroke; delay?: number; duration: number }) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withDelay(delay, withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }));
+  }, [p, delay, duration]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: stroke.length * (1 - p.value), strokeOpacity: p.value > 0 ? stroke.opacity : 0 }));
+  return <APath d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
+}
 
-/** Bir haftanın halkası: dört yay, üç ışın, ortada pazartesinin tarihi */
+type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; num: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Yalnızca parçalar görünür, ışın izi yok */ clean?: boolean };
+
+/** Bir haftanın halkası: hedef kadar parça, artan günler ışın, ortada pazartesinin tarihi */
 export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, clean }: ShapeProps) {
+  const still = useReducedMotion();
+  // Gün sayısı ekrandayken arttıysa son gün çizilerek gelir
+  const [seen, setSeen] = useState(n);
+  const [fresh, setFresh] = useState(false);
+  if (n !== seen) {
+    setSeen(n);
+    setFresh(n === seen + 1 && !still);
+  }
+  const live = fresh && n > 0;
   const art = ringArt(cx, cy, r, n, goal, dir, seed);
+  const before = live ? ringArt(cx, cy, r, n - 1, goal, dir, seed) : art;
+  const closes = live && n === goal;
   const size = r * (r < 16 ? 1.2 : 1.1);
+  const track = clean ? art.track : art.template;
   return (
     <G>
       {halo && <Circle cx={cx} cy={cy} r={r + Math.max(4, r * 0.14)} fill="#F6D9B5" />}
-      <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.tint : color.white} stroke={clean && n < arcsOf(goal) ? color.faint : 'none'} strokeWidth={r < 16 ? 1.3 : 2} />
-      {art.hatch.map((h, i) => (
-        <Path key={i} d={h.d} fill="none" stroke={h.color} strokeWidth={h.width} strokeOpacity={h.opacity} strokeLinecap="round" strokeLinejoin="round" />
-      ))}
-      {!clean && art.template !== '' && <Path d={art.template} fill="none" stroke={color.template} strokeWidth={templateWidth ?? (r < 16 ? 1.5 : 2.4)} strokeLinecap="round" />}
-      {art.ink !== '' && <Path d={art.ink} fill="none" stroke={color.ink} strokeOpacity={0.92} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
+      <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.tint : color.white} />
+      {art.hatch.map((h, i) =>
+        closes ? (
+          <Fresh key={`f${n}-${i}`} stroke={h} delay={i ? 1500 : 650} duration={i ? 600 : 850} />
+        ) : (
+          <Path key={i} d={h.d} fill="none" stroke={h.color} strokeWidth={h.width} strokeOpacity={h.opacity} strokeLinecap="round" strokeLinejoin="round" />
+        ),
+      )}
+      {track !== '' && <Path d={track} fill="none" stroke={dim ? color.faint : color.template} strokeWidth={templateWidth ?? (r < 16 ? 1.6 : 2.6)} strokeLinecap="round" />}
+      {before.ink !== '' && <Path d={before.ink} fill="none" stroke={color.ink} strokeOpacity={0.92} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
+      {live && <Fresh key={`d${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal))} duration={650} />}
       <SvgText x={cx - r * 0.03} y={cy + size * 0.34} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={dim ? color.mute : color.ink}>
         {num}
       </SvgText>

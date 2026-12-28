@@ -13,7 +13,7 @@ import { Screen } from '@/components/Screen';
 import { TimeField } from '@/components/TimeField';
 import { TipLine } from '@/components/TipLine';
 import { Button, Card, Chips, Field, IconButton, Txt } from '@/components/ui';
-import { goalText, ideasFor, tiniesFor, topicOf, TOPICS } from '@/lib/advice';
+import { FEATURED, goalText, ideasFor, tiniesFor, topicOf, TOPICS } from '@/lib/advice';
 import { chainYear, DAY, Day, formatDay, formatDayLong, mondayOf, WEEK, weeksOfYear } from '@/lib/calendar';
 import { MAX_WEEKS, startFor, startLimits } from '@/lib/chains';
 import { CUES, timeFor } from '@/lib/cues';
@@ -24,8 +24,6 @@ import { color, font } from '@/theme';
 
 type Begin = 'today' | 'monday' | 'pick';
 type Length = 1 | 4 | 0 | -1; // -1: süreyi seç, 0: bütün yıl
-/** Boş ekranda gösterilen konular. Gerisi yazınca bulunur. */
-const START = ['guc', 'yuruyus', 'okuma', 'dil', 'zihin', 'uyku', 'besin', 'ekran', 'ders', 'yazi'];
 const TITLES = ['', 'Neyi yapmak istiyorsun?', 'Ne kadar sürsün?', 'Ne zaman yapacaksın?', 'Zor günler için hazırlan'];
 
 /** Her adımda tek soru. Sağ üstteki halka her adımda bir yay kazanır, dördüncüde kapanır. */
@@ -46,6 +44,8 @@ export default function NewChain() {
   const [own, setOwn] = useState({ goal: false, cue: false, tiny: false });
   const [field, setChosen] = useState<string | null>(null);
   const topic = topicOf(d.name) ?? TOPICS.find((t) => t.id === field) ?? null;
+  const [all, setAll] = useState(false);
+  const choose = (label: string) => setChosen(TOPICS.find((t) => t.label === label)!.id);
   const ideas = ideasFor(d.name, topic);
   const tinies = tiniesFor(d.name, topic);
   const go = (to: number) => {
@@ -124,8 +124,13 @@ export default function NewChain() {
             </Shake>
             {!name && (
               <>
-                <Txt kind="label" style={styles.gap}>Ya da bir konu seç</Txt>
-                <Picks label="Konular" options={START.map((id) => TOPICS.find((t) => t.id === id)!.label)} value={topic?.label ?? ''} onPick={(l) => setChosen(TOPICS.find((t) => t.label === l)!.id)} />
+                <Txt kind="label" style={styles.gap}>Şu sıralar öne çıkanlar</Txt>
+                <Picks label="Öne çıkan konular" options={FEATURED.map((t) => t.label)} value={topic?.label ?? ''} onPick={choose} />
+                <Collapse open={all}>
+                  <Txt kind="label" style={{ paddingTop: 20, paddingBottom: 10 }}>Diğer konular</Txt>
+                  <Picks label="Diğer konular" options={TOPICS.filter((t) => !FEATURED.includes(t)).map((t) => t.label)} value={topic?.label ?? ''} onPick={choose} />
+                </Collapse>
+                {!all && <Button small icon="next" iconAfter title="Diğer konular" look="text" onPress={() => setAll(true)} style={{ alignSelf: 'flex-start', marginLeft: -8, marginTop: 6 }} />}
               </>
             )}
             {ideas.length > 0 && (

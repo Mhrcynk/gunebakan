@@ -1,5 +1,17 @@
 {
  "updated": "2026-12-28",
+ "featured": [
+  "yapayzeka",
+  "guc",
+  "esneme",
+  "uyku",
+  "zihin",
+  "futbol",
+  "para",
+  "kod",
+  "ekran",
+  "sanat"
+ ],
  "topics": [
   {
    "id": "guc",
@@ -1142,11 +1154,6 @@
    "label": "İş ve proje",
    "keys": [
     "proje",
-    "kod",
-    "kodla",
-    "yazilim",
-    "program",
-    "python",
     "uygulama yap",
     "girisim",
     "portfolyo",
@@ -1165,9 +1172,9 @@
      "goal": 4
     },
     {
-     "name": "25 dakika kod",
-     "tiny": "1 satır",
-     "goal": 4
+     "name": "En önemli tek iş",
+     "tiny": "10 dakika",
+     "goal": 5
     },
     {
      "name": "Haftalık planlama",
@@ -1182,7 +1189,6 @@
    ],
    "tiny": [
     "10 dakika",
-    "1 satır",
     "3 madde"
    ],
    "why": "Kendi işim her hafta biraz ilerlesin",
@@ -1294,6 +1300,191 @@
    "tips": [
     {
      "text": "Zaten her gün yaptığın bir vaktin hemen ardına ekle."
+    }
+   ]
+  },
+  {
+   "id": "yapayzeka",
+   "label": "Yapay zekâ",
+   "keys": [
+    "yapay zeka",
+    "yapay",
+    "=ai",
+    "=yz",
+    "chatgpt",
+    "=gpt",
+    "gemini",
+    "claude",
+    "copilot",
+    "prompt",
+    "=llm",
+    "makine ogren",
+    "derin ogren",
+    "midjourney",
+    "yapay zeka ajan"
+   ],
+   "ideas": [
+    {
+     "name": "20 dakika yapay zekâ dersi",
+     "tiny": "5 dakika",
+     "goal": 3
+    },
+    {
+     "name": "Bir işi yapay zekâyla dene",
+     "tiny": "Tek soru",
+     "goal": 4
+    },
+    {
+     "name": "Bir komutu üç kez iyileştir",
+     "tiny": "Bir deneme",
+     "goal": 3
+    },
+    {
+     "name": "Haftada bir yeni araç",
+     "tiny": "5 dakika",
+     "goal": 1
+    }
+   ],
+   "tiny": [
+    "5 dakika",
+    "Tek soru",
+    "Bir deneme"
+   ],
+   "why": "İşimde yapay zekâyı rahat kullanayım",
+   "title": "Yapay zekâ yılı",
+   "cue": "Kahveden sonra",
+   "goal": 3,
+   "most": 6,
+   "tips": [
+    {
+     "text": "Yalnızca kullanmayı değil, güvenli kullanmayı da öğren. Türkiye'de kayıtları en hızlı artan yapay zekâ eğitimleri güvenlik konusunda.",
+     "source": "CHIP, Coursera 2026 beceriler raporu",
+     "url": "https://chip.com.tr/haber/turkiye-yapay-zeka-ve-insan-becerileri-endeksinde-dunyada-41inci-sirada_184557.html"
+    },
+    {
+     "text": "Önemli bir yanıtı kullanmadan önce asıl kaynağından doğrula."
+    },
+    {
+     "text": "İş yerine ya da başkalarına ait özel bilgileri bu araçlara yazma."
+    },
+    {
+     "text": "Her hafta gerçek bir işini seç ve onun üzerinde çalış. Araç listesi ezberlemekten daha çok öğretir."
+    }
+   ]
+  },
+  {
+   "id": "kod",
+   "label": "Kodlama",
+   "keys": [
+    "kodla",
+    "=kod",
+    "kod yaz",
+    "kod sorusu",
+    "python",
+    "javascript",
+    "yazilim",
+    "program",
+    "sql",
+    "leetcode",
+    "web sitesi yap"
+   ],
+   "ideas": [
+    {
+     "name": "25 dakika {kod}",
+     "tiny": "1 satır",
+     "goal": 4
+    },
+    {
+     "name": "Bir kodlama sorusu",
+     "tiny": "Soruyu oku",
+     "goal": 4
+    },
+    {
+     "name": "Haftada bir küçük proje",
+     "tiny": "10 dakika",
+     "goal": 1
+    }
+   ],
+   "tiny": [
+    "1 satır",
+    "Soruyu oku",
+    "10 dakika"
+   ],
+   "why": "Kendi küçük uygulamamı yapayım",
+   "title": "Kodlama yılı",
+   "cue": "Yemekten sonra",
+   "goal": 4,
+   "most": 6,
+   "tips": [
+    {
+     "text": "Aynı süreyi günlere yay. Kısa ve aralıklı çalışma tek uzun oturumdan daha kalıcı.",
+     "source": "Carnegie Mellon Üniversitesi",
+     "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/"
+    },
+    {
+     "text": "Çözüme bakmadan önce kendin yazmayı dene. Hatırlamaya çalışmak öğretir.",
+     "source": "Carnegie Mellon Üniversitesi",
+     "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/"
+    },
+    {
+     "text": "Bırakırken bir sonraki adımı koda not olarak yaz."
+    }
+   ]
+  },
+  {
+   "id": "futbol",
+   "label": "Futbol ve maç",
+   "keys": [
+    "futbol",
+    "hali saha",
+    "basketbol",
+    "voleybol",
+    "tenis",
+    "padel",
+    "mac yap",
+    "=mac",
+    "badminton",
+    "masa tenisi"
+   ],
+   "ideas": [
+    {
+     "name": "Haftalık halı saha",
+     "tiny": "20 dakika top",
+     "goal": 1
+    },
+    {
+     "name": "20 dakika top çalışması",
+     "tiny": "5 dakika",
+     "goal": 3
+    },
+    {
+     "name": "Haftada bir tenis ya da padel",
+     "tiny": "15 dakika",
+     "goal": 1
+    },
+    {
+     "name": "Maç için 20 dakika koşu",
+     "tiny": "5 dakika",
+     "goal": 2
+    }
+   ],
+   "tiny": [
+    "5 dakika",
+    "20 dakika top"
+   ],
+   "why": "Son düdüğe kadar koşabileyim",
+   "title": "Saha yılı",
+   "cue": "İşten dönünce",
+   "goal": 1,
+   "most": 4,
+   "tips": [
+    {
+     "text": "Maçın yanına haftada iki gün kas çalışması ekle. Yetişkinler için temel öneri bu.",
+     "source": "Dünya Sağlık Örgütü, hareket önerileri",
+     "url": "https://who.int/initiatives/behealthy/physical-activity"
+    },
+    {
+     "text": "Uzun aradan sonra ilk maçta tempoyu düşük tut, süreyi hafta hafta artır."
     }
    ]
   },

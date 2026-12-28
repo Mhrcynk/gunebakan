@@ -35,6 +35,7 @@ Günde en çok bir hatırlatma, özel günlerde bir de özet (20.00). Türler ay
 
 ## Öneriler
 - İçerik `src/data/oneriler.json`: konular, anahtar kelimeler, örnekler, ipuçları, kaynaklar ve güncelleme tarihi (`updated`). Kurallar `src/lib/advice.ts`.
+- `featured`: yeni zincir ekranında ilk görünen 6-10 konu. Güncel ilgi verilerine göre haftalık taramada yenilenir, gerisi "Diğer konular"dadır.
 - Konu, yazılan addan bulunur. Bulunamazsa alakasız örnek gösterilmez, yalnızca kullanıcının sözüne ölçü eklenir.
 - Kaynağı olan her ipucu yayının adını ve adresini taşır. Kaynağı açılıp okunmamış bilgi eklenmez; emin olunmayan ipucu kaynaksız ve iddiasız yazılır.
 - Sağlık konularında kilo, kalori, oruç ve ilaç dozu önerilmez. Bırakma konularında (`quit`) küçük hal ve gün azaltma önerilmez.

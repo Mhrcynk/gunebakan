@@ -2,14 +2,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { goalText } from '@/lib/advice';
 import { Goal, GOALS } from '@/lib/chains';
-import { arcsOf } from '@/lib/pencil';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 import { Ring } from './Ring';
 import { Txt } from './ui';
 
 const WORD = ['', 'tek', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi'];
-const explain = (g: Goal) => (g === 7 ? 'Halka yedi günün tamamında kapanır.' : g === 1 ? 'Tek günde kapanır, fazlası ışın olur.' : g <= 4 ? `${WORD[g].charAt(0).toLocaleUpperCase('tr') + WORD[g].slice(1)} yayda kapanır, fazlası ışın olur.` : `Dört yay, ${WORD[g - arcsOf(g)]} ışınla kapanır.`);
+const explain = (g: Goal) => (g === 7 ? 'Halka yedi parça, her gün biri koyulaşır.' : g === 1 ? 'Halka tek parça, fazla günler ışın olur.' : `Halka ${WORD[g]} parça, fazla günler ışın olur.`);
 
 /** Halka haftada kaç günde kapansın? Seçilen sayının halkası yanında görünür. */
 export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goal) => void }) {
@@ -25,7 +24,7 @@ export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goa
         ))}
       </View>
       <View style={styles.show}>
-        <Ring size={92} n={value} goal={value} num={value} seed={value + 3} />
+        <Ring size={92} n={value - 1} goal={value} num={value} seed={value + 3} />
         <View style={{ flex: 1 }}>
           <Txt kind="strong">{goalText(value)}</Txt>
           <Txt kind="note" style={{ marginTop: 2 }}>{explain(value)}</Txt>
