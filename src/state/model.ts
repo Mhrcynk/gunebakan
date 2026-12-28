@@ -13,7 +13,7 @@ export const emptyState = (today: Day): AppState => ({
   entered: false,
 });
 
-export type Draft = { name: string; tiny: string; cue: string; time: string; why: string; title: string; goal: Goal; weeks: number | null; /** Boşsa startFor önerisi */ start?: Day };
+export type Draft = { name: string; tiny: string; cue: string; time: string; why: string; title: string; goal: Goal; weeks: number | null; /** Boşsa startFor */ start?: Day };
 
 export type Action =
   | { type: 'add'; id: string; draft: Draft; today: Day }

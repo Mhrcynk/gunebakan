@@ -66,7 +66,7 @@ export const isFinished = (c: Chain, today: Day) => !c.archived && endOf(c) <= m
 export const isLive = (c: Chain, today: Day) => !c.archived && endOf(c) > mondayOf(today);
 export const isWaiting = (c: Chain, today: Day) => toDay(c.start) > today;
 
-/** Gün seçilmediyse öneri: yıllık zincir perşembeye kadar hemen, sonrasında pazartesi. Süreli zincir pazartesi. */
+/** Gün seçilmediyse varsayılan: yıllık zincir perşembeye kadar hemen, sonrasında pazartesi. Süreli zincir pazartesi. */
 export const startFor = (today: Day, weeks: number | null): Day => {
   const d = weekday(today);
   if (d === 0) return today;
@@ -116,7 +116,32 @@ export const totalOf = (c: Chain, year: number): Total => {
   }
   return { days, amount: full && amount > 0 ? { amount, unit: full.unit } : null };
 };
+export const goalText = (goal: number) => (goal === 7 ? 'Her gün' : `Haftada ${goal} gün`);
 export const totalText = (t: Total) => (t.amount ? formatAmount(t.amount) : `${t.days} gün`);
+
+/**
+ * Bundan sonraki her halka kapanırsa zincirin sonunda birikecek emek. Yapılanlar olduğu gibi sayılır, kalan haftalara hedef kadar gün eklenir.
+ * Bütün yıl süren zincirde year doludur, süreli zincirde end son gündür.
+ */
+export const aheadOf = (c: Chain, today: Day): { done: Total; total: Total; year: number | null; end: Day } => {
+  const year = chainYear(Math.max(today, toDay(c.start)));
+  const current = mondayOf(today);
+  const done = totalOf(c, year);
+  const rings = ringsOf(c, year);
+  let days = 0;
+  for (const w of rings) {
+    if (w < current || w < firstWeek(c)) continue;
+    const free = w === current ? 7 - weekday(today) - (c.days[toISO(today)] ? 1 : 0) : 7;
+    days += Math.max(0, Math.min(free, goalOf(c, w) - countIn(c, w)));
+  }
+  const full = parseMeasure(c.name);
+  return {
+    done,
+    total: { days: done.days + days, amount: full ? { amount: (done.amount?.amount ?? 0) + days * full.amount, unit: full.unit } : null },
+    year: c.weeks ? null : year,
+    end: rings[rings.length - 1] + WEEK - DAY,
+  };
+};
 
 export const closedCount = (c: Chain, year: number, until: Day = Infinity) => ringsOf(c, year).filter((w) => w < until && isClosed(c, w)).length;
 

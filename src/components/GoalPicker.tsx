@@ -1,7 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { goalText } from '@/lib/advice';
-import { Goal, GOALS } from '@/lib/chains';
+import { Goal, GOALS, goalText } from '@/lib/chains';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 import { Ring } from './Ring';

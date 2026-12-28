@@ -4,7 +4,7 @@ Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden ç
 
 ## Zincir
 - Süre: 1 hafta, 1 ay (4 halka), seçilen hafta sayısı (2-51) ya da bütün yıl. Başlangıç günü seçilir: bugün, gelecek pazartesi ya da takvimden bir gün. Süreli zincir, başladığı haftayı ilk halka sayar ve pazar biter.
-- Sıklık: haftada 4 gün ya da her gün.
+- Sıklık: haftada 1-7 gün.
 - 12 haftaya kadar çember. Daha uzunu iki görünümlü: Aylar (her ay bir satır, büyük halkalar, açılış görünümü) ve Bütün yıl (sekiz). Sekizde halkaya dokununca o ay açılır. Telefon yatırılınca sonsuzluk olur.
 - Ana ekranın başında bu haftanın günleri tek bir zincir gibi dizilir (`WeekChain`); bir şey yapılan gün karalanır. Yeni zincir düğmesi listenin hemen altındadır, ekranın dibinde değil. Her zincir bir satırdır: halka ve ad zincire girer, sağdaki düğme bugünü işaretler.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
@@ -14,7 +14,7 @@ Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden ç
 - "Neyin ardından" ve saat: hatırlatma buradan kurulur.
 - Kendi cümlesi, ara verince gösterilir.
 - Dönüş ekranı 5 günden uzun arada, günde en çok bir kez; aynı zincir için bir hafta geçmeden yeniden çıkmaz.
-- Pazar 17.00'den sonra, artık kapanamayacak halka için "Ne zorladı?".
+- Pazar 17.00'den sonra, artık kapanamayacak halka için haftanın özeti: yarım kalan öyle kalır, yarın yenisi başlar.
 - Üç zincirden sonra yenisi eklenirken bir kez sorulur, engellenmez.
 
 ## Ekranlar
@@ -33,10 +33,5 @@ Günde en çok bir hatırlatma, özel günlerde bir de özet (20.00). Türler ay
 - iPhone uygulamasında Google ile giriş.
 - Ücret.
 
-## Öneriler
-- İçerik `src/data/oneriler.json`: konular, anahtar kelimeler, örnekler, ipuçları, kaynaklar ve güncelleme tarihi (`updated`). Kurallar `src/lib/advice.ts`.
-- `featured`: yeni zincir ekranında ilk görünen 6-10 konu. Güncel ilgi verilerine göre haftalık taramada yenilenir, gerisi "Diğer konular"dadır.
-- Konu, yazılan addan bulunur. Bulunamazsa alakasız örnek gösterilmez, yalnızca kullanıcının sözüne ölçü eklenir.
-- Kaynağı olan her ipucu yayının adını ve adresini taşır. Kaynağı açılıp okunmamış bilgi eklenmez; emin olunmayan ipucu kaynaksız ve iddiasız yazılır.
-- Sağlık konularında kilo, kalori, oruç ve ilaç dozu önerilmez. Bırakma konularında (`quit`) küçük hal ve gün azaltma önerilmez.
-- Gidişe göre öneri: son üç dört tam haftada en çok bir halka kapandıysa gün azaltmayı, dördü de fazlasıyla kapandıysa artırmayı önerir.
+## Öneri yok
+Uygulama konu, örnek ya da ipucu önermez (Aralık 2026'da kullanıcı isteğiyle kaldırıldı). Ana ekranın altında "Her halkayı kapatırsan" durur (`Ahead`, `aheadOf`): kullanıcının kendi hedefinden, zincirin sonunda birikecek emek ve şimdiye kadarki kısmı.

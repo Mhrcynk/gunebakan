@@ -3,16 +3,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Ahead } from '@/components/Ahead';
 import { ChainCard } from '@/components/ChainCard';
 import { ChainPanel } from '@/components/ChainPanel';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Swap } from '@/components/motion';
 import { Ring } from '@/components/Ring';
-import { Button, Card, fit, Txt } from '@/components/ui';
+import { Button, fit, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
-import { weeklyPick } from '@/lib/advice';
 import { chainYear, DAY, formatDayLong, mondayOf, toDay, toISO, weeksOfYear } from '@/lib/calendar';
 import { BLANK, Chain, isLive, isWaiting, nextMoment } from '@/lib/chains';
 import { COLUMN, useStage } from '@/lib/stage';
@@ -89,7 +89,6 @@ function Today() {
     }, [state.chains, state.seen, today, wake]),
   );
 
-  const advice = weeklyPick(state.chains, today);
   const shown = live.find((c) => c.id === open) ?? live[0];
   const line = !live.length ? 'Bugün güzel bir başlangıç' : wait ? (wait === 1 ? 'İlk halkan yarın başlıyor' : `İlk halkana ${wait} gün var`) : todo ? `${WORD[todo] ?? todo} zincir seni bekliyor` : 'Bugünlük hepsi tamam';
   const list = (
@@ -132,13 +131,7 @@ function Today() {
           />
         ))}
         <Button title="Yeni zincir ekle" icon="plus" look={live.length ? 'outline' : 'solid'} onPress={() => router.push(live.length >= 3 ? '/brake' : '/new')} style={{ marginTop: 14, marginHorizontal: 8 }} />
-        {advice && (
-          <Card style={{ marginTop: 20, marginHorizontal: 8 }}>
-            <Txt kind="note">{advice.chain.name} için öneri</Txt>
-            <Txt style={{ marginTop: 4 }}>{advice.tip.text}</Txt>
-            <Button small icon="next" iconAfter title={advice.step ? 'Gün sayısını değiştir' : 'Bütün öneriler'} look="text" onPress={() => router.push({ pathname: '/tips/[id]', params: { id: advice.chain.id } })} style={{ alignSelf: 'flex-start', marginLeft: -8, marginTop: 4 }} />
-          </Card>
-        )}
+        {live.length > 0 && <Ahead chains={live} today={today} />}
         {(saveFailed || !!cloud.error) && (
           <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, margin: 8 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
         )}

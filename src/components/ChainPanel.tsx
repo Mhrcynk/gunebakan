@@ -144,12 +144,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           <View style={{ flexDirection: 'row', alignItems: 'center', height: 60, paddingLeft: 24, paddingRight: 8 }}>
             <View style={{ flex: 1 }}>
               <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - (long ? 180 : 40), 36)}>{chain.name}</Txt>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <Txt kind="note" numberOfLines={1} style={{ flexShrink: 1 }}>{long ? rule : `${rule}, ${formatDay(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
-                <Press accessibilityRole="button" hitSlop={12} onPress={() => router.push({ pathname: '/tips/[id]', params: { id: chain.id } })}>
-                  <Txt kind="note" style={{ fontFamily: font.bold, color: color.ink, textDecorationLine: 'underline' }}>Öneriler</Txt>
-                </Press>
-              </View>
+              <Txt kind="note" numberOfLines={1}>{long ? rule : `${rule}, ${formatDay(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
             </View>
             {long && years}
           </View>

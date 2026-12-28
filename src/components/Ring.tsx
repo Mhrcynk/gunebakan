@@ -62,10 +62,10 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
 });
 
 /** Tek başına duran halka */
-export function Ring({ size, n, goal, num, seed = 5 }: { size: number; n: number; goal: number; num?: number; seed?: number }) {
+export function Ring({ size, n, goal, num, seed = 5, dots }: { size: number; n: number; goal: number; num?: number; seed?: number; dots?: ShapeProps['dots'] }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 80 80">
-      <RingShape cx={40} cy={44} r={28} n={n} goal={goal} num={num} seed={seed} />
+      <RingShape cx={40} cy={44} r={28} n={n} goal={goal} num={num} seed={seed} dots={dots} />
     </Svg>
   );
 }
