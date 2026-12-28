@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { chainYear, Day, weeksOfYear } from '@/lib/calendar';
@@ -21,10 +21,11 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
   // Halka bir kez kendi kendine çizilir: uygulamanın yaptığı iş budur
   const [play] = useState({ key: 1, index: 3, closes: true });
   const google = cloud.status === 'out';
-  const sky = Math.max(200, height * 0.42);
+  // Kısa ekranda (tarayıcı çubukları açıkken) çizim küçülür ki düğmeler görünsün; yine sığmazsa sayfa kayar
+  const sky = Math.max(140, Math.min(height * 0.42, height - insets.top - 450));
   const r = Math.min(88, sky * 0.27);
   const left = (
-    <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: Math.max(18, insets.bottom), justifyContent: 'space-between' }}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top, paddingBottom: Math.max(18, insets.bottom), justifyContent: 'space-between' }}>
       <View style={{ height: sky }}>{!waiting && <SketchRing width={width} height={sky} cx={width / 2} cy={sky * 0.6} r={r} n={4} goal={4} hot play={play} />}</View>
       {!waiting && (
         <Enter y={12} slow style={{ paddingHorizontal: 24 }}>
@@ -45,7 +46,7 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
           {google && <Txt kind="note" style={{ marginTop: 6, textAlign: 'center', color: color.mute }}>Giriş yapınca zincirlerin telefonda da bilgisayarda da açılır. Girişsiz kayıtlar yalnızca bu cihazda durur.</Txt>}
         </Enter>
       )}
-    </View>
+    </ScrollView>
   );
   return (
     <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: color.sand }}>

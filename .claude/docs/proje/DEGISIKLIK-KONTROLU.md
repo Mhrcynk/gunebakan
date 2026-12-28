@@ -26,5 +26,5 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 ## Sorular
 1. Hem yapma hem bırakma zincirinde doğru mu?
 2. Haftada 1, 4 ve 7 günde doğru mu? Hafta ortasında başlayanda?
-3. Tek zincirde ve dört zincirde, küçük telefonda (320), bilgisayarda düzgün mü?
+3. Tek zincirde ve dört zincirde, küçük telefonda (320), tarayıcı çubukları açıkken (375x553), bilgisayarda düzgün mü?
 4. Logo ile aynı dilde mi?
