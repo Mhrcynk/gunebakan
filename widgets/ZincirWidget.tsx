@@ -12,38 +12,44 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
   const TAN = '#A79B80';
   const MUTE = '#6B6250';
 
-  const ring = (r: WidgetRing, size: number) => {
-    const line = Math.max(4, size * 0.09);
+  // Parçalar: hedef kadar yay. Yapılan koyu, bugünün parçası turuncu; halka kapanınca hepsi koyulaşır.
+  const pieces = (r: WidgetRing, size: number, line: number, colors: { ink: string; today: string; empty: string }) => {
+    const span = 360 / r.goal;
     const around = Math.PI * (size - line);
-    const arcs = Math.min(4, r.n);
+    const length = r.goal === 1 ? around : around / r.goal - line * 1.7;
     const closed = r.n >= r.goal;
-    const rays = [-38, 0, 38];
+    return Array.from({ length: r.goal }, (_, i) => {
+      const done = i < r.n;
+      const content = !done ? colors.empty : r.marked && !closed && i === r.n - 1 ? colors.today : colors.ink;
+      return (
+        <Circle
+          key={i}
+          modifiers={[
+            foregroundStyle('#00000000'),
+            strokeBorder({ content, shape: 'circle', style: { lineWidth: line, lineCap: 'round', dash: r.goal === 1 ? [] : [length, around * 2] } }),
+            frame({ width: size, height: size }),
+            rotationEffect(-90 + i * span + (r.goal === 1 ? 0 : ((line * 0.85) / around) * 360)),
+          ]}
+        />
+      );
+    });
+  };
+  const ring = (r: WidgetRing, size: number) => {
+    const extra = Math.max(0, r.days - r.goal);
     return (
       <ZStack modifiers={[frame({ width: size * 1.5, height: size * 1.42 })]}>
-        {rays.map((deg, i) => (
-          <ZStack key={deg} modifiers={[frame({ width: size, height: size * 1.36 }), rotationEffect(deg), offset({ y: size * 0.1 })]}>
+        {Array.from({ length: extra }, (_, i) => (
+          <ZStack key={i} modifiers={[frame({ width: size, height: size * 1.36 }), rotationEffect((i - (extra - 1) / 2) * 38), offset({ y: size * 0.1 })]}>
             <VStack>
-              <VStack modifiers={[frame({ width: 3, height: size * 0.11 }), background(r.n > 4 + i ? INK : TAN)]}>
+              <VStack modifiers={[frame({ width: 3, height: size * 0.11 }), background(r.n > r.goal + i ? INK : TAN)]}>
                 <Text> </Text>
               </VStack>
               <Spacer />
             </VStack>
           </ZStack>
         ))}
-        <Circle modifiers={[foregroundStyle(closed ? SUN : '#FFFFFF'), frame({ width: size, height: size }), offset({ y: size * 0.1 })]} />
-        <Circle modifiers={[foregroundStyle('#00000000'), strokeBorder({ content: TAN, shape: 'circle', style: { lineWidth: line * 0.45 } }), frame({ width: size, height: size }), offset({ y: size * 0.1 })]} />
-        {arcs > 0 ? (
-          <Circle
-            modifiers={[
-              foregroundStyle('#00000000'),
-              strokeBorder({ content: INK, shape: 'circle', style: { lineWidth: line, lineCap: 'round', dash: arcs === 4 ? [] : [(around * arcs) / 4, around * 2] } }),
-              frame({ width: size, height: size }),
-              rotationEffect(-90),
-              offset({ y: size * 0.1 }),
-            ]}
-          />
-        ) : null}
-        <Text modifiers={[font({ size: size * 0.42, weight: 'heavy' }), italic(), foregroundStyle(INK), offset({ y: size * 0.1 })]}>{String(props.monday)}</Text>
+        <Circle modifiers={[foregroundStyle(r.n >= r.goal ? SUN : '#FFFFFF'), frame({ width: size, height: size }), offset({ y: size * 0.1 })]} />
+        <ZStack modifiers={[frame({ width: size, height: size }), offset({ y: size * 0.1 })]}>{pieces(r, size, Math.max(4, size * 0.11), { ink: INK, today: SUN, empty: '#DDD5C4' })}</ZStack>
       </ZStack>
     );
   };
@@ -66,11 +72,7 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
     const r = rings[0];
     return (
       <ZStack modifiers={[containerBackground('#00000000', 'widget')]}>
-        <Circle modifiers={[foregroundStyle('#00000000'), strokeBorder({ shape: 'circle', style: { lineWidth: 2 } })]} />
-        {r.n > 0 ? (
-          <Circle modifiers={[foregroundStyle('#00000000'), strokeBorder({ shape: 'circle', style: { lineWidth: 6, dash: r.n >= 4 ? [] : [(Math.PI * 52 * r.n) / 4, 400] } }), rotationEffect(-90)]} />
-        ) : null}
-        <Text modifiers={[font({ size: 18, weight: 'heavy' })]}>{String(props.monday)}</Text>
+        {pieces(r, 52, 6, { ink: '#FFFFFF', today: '#FFFFFF', empty: '#FFFFFF44' })}
       </ZStack>
     );
   }
@@ -104,4 +106,4 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
   );
 };
 
-export default createWidget<WidgetProps>('ZincirWidget', ZincirWidget, { day: '', title: '', monday: 0, rings: [], marks: [] });
+export default createWidget<WidgetProps>('ZincirWidget', ZincirWidget, { day: '', title: '', rings: [], marks: [] });

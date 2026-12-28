@@ -1,9 +1,9 @@
-import { DAY, Day, DAYS_LONG, dateOf, formatDay, mondayOf, toDay, toISO, weekday } from './calendar';
-import { Chain, countIn, endOf, goalOf } from './chains';
+import { DAY, Day, DAYS_LONG, formatDay, mondayOf, toDay, toISO, weekday } from './calendar';
+import { Chain, countIn, daysIn, endOf, goalOf } from './chains';
 import { shortName } from './measure';
 
-export type WidgetRing = { id: string; name: string; n: number; goal: number; marked: boolean };
-export type WidgetProps = { day: string; title: string; monday: number; rings: WidgetRing[]; /** Widget'tan işaretlenenler: "zincir|gün" */ marks: string[] };
+export type WidgetRing = { id: string; name: string; n: number; goal: number; /** O hafta işaretlenebilecek gün */ days: number; marked: boolean };
+export type WidgetProps = { day: string; title: string; rings: WidgetRing[]; /** Widget'tan işaretlenenler: "zincir|gün" */ marks: string[] };
 
 /** Bugünden sonraki pazartesiye kadar her gün için widget içeriği. En çok ihtiyacı olan zincir öne gelir. */
 export const widgetTimeline = (chains: Chain[], today: Day): { day: Day; props: WidgetProps }[] =>
@@ -12,10 +12,10 @@ export const widgetTimeline = (chains: Chain[], today: Day): { day: Day; props: 
     const week = mondayOf(day);
     const rings = chains
       .filter((c) => !c.archived && toDay(c.start) <= day && endOf(c) > day)
-      .map((c) => ({ id: c.id, name: shortName(c.name), n: countIn(c, week), goal: goalOf(c, week), marked: !!c.days[toISO(day)] }))
+      .map((c) => ({ id: c.id, name: shortName(c.name), n: countIn(c, week), goal: goalOf(c, week), days: daysIn(c, week), marked: !!c.days[toISO(day)] }))
       .sort((a, b) => Number(a.marked) - Number(b.marked) || Number(a.n >= a.goal) - Number(b.n >= b.goal) || a.goal - a.n - (b.goal - b.n))
       .slice(0, 4);
-    return { day, props: { day: toISO(day), title: `${formatDay(day)} ${DAYS_LONG[weekday(day)]}`, monday: dateOf(week), rings, marks: [] } };
+    return { day, props: { day: toISO(day), title: `${formatDay(day)} ${DAYS_LONG[weekday(day)]}`, rings, marks: [] } };
   });
 
 export const readMarks = (all: string[]): { id: string; day: string }[] =>

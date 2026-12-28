@@ -54,7 +54,7 @@ export default function Comeback() {
       </Txt>
       {!!chain.why && (
         <Card style={{ marginTop: 20 }}>
-          <Txt kind="note" style={{ color: '#5F5644' }}>Başlarken kendine yazmıştın</Txt>
+          <Txt kind="note" style={{ color: color.mute }}>Başlarken kendine yazmıştın</Txt>
           <Txt kind="strong" style={{ marginTop: 4 }}>{chain.why}</Txt>
         </Card>
       )}

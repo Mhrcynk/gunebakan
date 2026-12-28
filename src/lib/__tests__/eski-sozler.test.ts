@@ -1,0 +1,15 @@
+type Entry = { name: string; isDirectory: () => boolean };
+const { readdirSync, readFileSync } = jest.requireActual('fs') as { readdirSync: (d: string, o: { withFileTypes: true }) => Entry[]; readFileSync: (f: string, e: 'utf8') => string };
+const join = (a: string, b: string) => `${a}/${b}`;
+
+/** Kaldırılan sözler. Bir şey uygulamadan kalkınca buraya eklenir ki hiçbir ekranda kalmasın. */
+const GONE = [/haftada dört gün/i, /neyin ardından\?/i, /en azı/i, /küçük hali\b.*>/i, /'#(5F5644|FBE6C8|F9D9AE|F6D9B5)'/];
+
+const files = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.name === '__tests__' ? [] : f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));
+
+test('kaldırılan sözler ve renkler hiçbir ekranda kalmaz', () => {
+  const all = [...files('src'), ...files('widgets'), 'public/index.html', 'public/manifest.json', 'public/sw.js', 'README.md'];
+  const left = all.flatMap((f) => GONE.filter((g) => g.test(readFileSync(f, 'utf8'))).map((g) => `${f}: ${g}`));
+  expect(left).toEqual([]);
+});

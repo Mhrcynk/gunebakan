@@ -6,9 +6,9 @@ import { Screen } from '@/components/Screen';
 import { Button, IconButton, Txt } from '@/components/ui';
 
 const STEPS = [
-  { n: 1, title: 'Yaptığın her gün bir parça', body: 'Bugün yaptıysan işaretle, halkanın bir parçası karalansın.' },
-  { n: 4, title: 'Hedefine varınca halka kapanır', body: 'Dört gün seçtiysen halka dört parçadır, üç gün seçtiysen üç. Hangi günler olduğu fark etmez. Hafta pazartesi başlar, pazar biter.' },
-  { n: 6, title: 'Fazlası ışın olur', body: 'Haftanın kalan günleri halkanın çevresinde ışındır. Hedefinden fazla yaptığın her gün bir ışını koyulaştırır.' },
+  { n: 1, title: 'Her gün bir parça', body: 'Yaptığın ya da uzak durduğun günü işaretle, halkanın bir parçası çizilsin. Bugünün parçası turuncudur.' },
+  { n: 4, title: 'Hedefine varınca halka kapanır', body: 'Dört gün seçtiysen halka dört parçadır, üç gün seçtiysen üç. Tamamlanınca güneş gibi boyanır. Hangi günler olduğu fark etmez. Hafta pazartesi başlar, pazar biter.' },
+  { n: 6, title: 'Fazlası ışın olur', body: 'Haftanın kalan günleri halkanın çevresinde ışındır. Hedefinden fazla her gün bir ışını koyulaştırır.' },
   { n: 2, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. Sonraki pazartesi yeni halka başlar.' },
 ];
 export default function How() {
@@ -18,15 +18,17 @@ export default function How() {
       <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 10 }}>Nasıl çalışır?</Txt>
       {STEPS.map((s, i) => (
         <View key={s.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-          <Ring size={104} n={s.n} goal={4} seed={i + 3} />
+          <Ring size={104} n={s.n} goal={4} seed={i + 3} hot={i === 0} />
           <View style={{ flex: 1 }}>
             <Txt kind="strong">{s.title}</Txt>
             <Txt style={{ marginTop: 2 }}>{s.body}</Txt>
           </View>
         </View>
       ))}
+      <Txt kind="label" style={{ marginTop: 14 }}>Ana ekranın başındaki günler ne?</Txt>
+      <Txt>Bütün zincirlerin bir arada. O günün işinin bir kısmı tamamsa halka yarım, hepsi tamamsa dolu görünür.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Zincirin içindeki sayılar ne?</Txt>
-      <Txt>O haftanın pazartesi günü. Ocak satırında 4 yazıyorsa hafta 4 Ocak'ta başlar.</Txt>
+      <Txt>O haftanın pazartesi günü. İlk halkada 4 yazıyorsa hafta 4 Ocak'ta başlar.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Bir şeyi bırakıyorsan</Txt>
       <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Kaç günde kapanacağını sen seçersin</Txt>

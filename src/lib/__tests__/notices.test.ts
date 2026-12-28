@@ -71,7 +71,7 @@ describe('gönderici', () => {
 test('bırakma zinciri kendi diliyle hatırlatılır', () => {
   const c = chain({ name: 'Sigara', quit: true, goal: 7, time: '21:30', days: mark('2027-03-15', '2027-03-16', '2027-03-17') });
   const all = planReminders([c], at('2027-03-18'), toDay('2027-03-18'));
-  expect(all[0]).toMatchObject({ kind: 'day', quit: true, title: 'Bugün uzak durabildin mi?', body: 'Sigara. İşaretle, halkan büyüsün.' });
+  expect(all[0]).toMatchObject({ kind: 'day', quit: true, title: 'Bugün uzak durabildin mi?', body: 'Sigara. İşaretle, halkana bir parça eklensin.' });
   expect(payloadOf(all[0], '/').actions[0].title).toBe('Uzak durdum');
   expect(JSON.stringify(all)).not.toMatch(/yaptın|kahve|yemek|azı/i);
   expect(planReminders([chain({ goal: 1 })], at('2027-03-18', 7), toDay('2027-03-18')).find((x) => x.kind === 'day')).toMatchObject({ title: 'Bugün yaptın mı?' });

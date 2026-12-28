@@ -3,8 +3,6 @@ export const color = {
   sun: '#DD8B3F',
   tint: '#F8D3A2',
   sand: '#FCEFDD',
-  sky: '#FCEFDD',
-  dawn: '#FCEFDD',
   template: '#A79B80',
   danger: '#A3341A',
   line: '#E4DFD3',

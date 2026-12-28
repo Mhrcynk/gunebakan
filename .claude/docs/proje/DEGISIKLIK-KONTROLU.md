@@ -1,0 +1,30 @@
+# Değişiklik kontrolü
+
+Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine uygulanır. Bir metin, renk, çizim ya da davranış değişince bu liste geçilir.
+
+## İlk görülenler
+- Karşılama (`Welcome`): cümle ve çizilen halka
+- Boş ana ekran (`index.tsx`, "İlk halkana başla")
+- Nasıl çalışır (`how.tsx`)
+- Yeni zincir ve Düzenle (`new.tsx`, `edit`), gün seçici (`GoalPicker`)
+
+## Her gün görülenler
+- Ana ekran: hafta şeridi (`WeekChain`), güneşler (`Sun`)
+- Gün sayfası (`day`), halka kapanışı (`closing`)
+- Zincir ekranı (`ChainPanel`, `Figure`, `WeekStrip`)
+
+## Ara sıra çıkanlar
+- Dönüş (`comeback`), pazar (`sunday`), bitiş (`finish`), yeni yıl (`new-year`), dördüncü zincir (`brake`)
+- Ayarlar, Bildirimler, Biten zincirler
+
+## Uygulamanın dışı
+- Bildirim metinleri ve düğmeleri: `reminders.ts`, `dispatch.ts`, `notifications.ts`, `public/sw.js`
+- iPhone widget'ı: `widgets/ZincirWidget.tsx`, `widgetData.ts`
+- Simge, açılış resmi, `manifest.json`, `index.html`
+- `README.md`, `CLAUDE.md`, `.claude/docs`
+
+## Sorular
+1. Hem yapma hem bırakma zincirinde doğru mu?
+2. Haftada 1, 4 ve 7 günde doğru mu? Hafta ortasında başlayanda?
+3. Tek zincirde ve dört zincirde, küçük telefonda (320), bilgisayarda düzgün mü?
+4. Logo ile aynı dilde mi?

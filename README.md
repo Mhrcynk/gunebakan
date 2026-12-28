@@ -1,6 +1,6 @@
 # Zincir
 
-Haftada dört gün, bir halka. Alışkanlık takip uygulaması. Tarayıcıda ve iPhone'da çalışır.
+Haftada kaç gün seçtiysen o kadar parça, bir halka. Alışkanlık edinme ve bırakma uygulaması. Tarayıcıda ve iPhone'da çalışır.
 
 Çizim, Barış Özcan'ın "Zinciri Kırma" yönteminden esinlenir. Onunla resmi bir bağı yoktur.
 
@@ -32,12 +32,12 @@ Gerekenler: Mac, Xcode (App Store, güncel sürüm), Node.js 22 ya da yenisi, ka
 
 "Bundle identifier" başkasında kayıtlı derse `app.json` içindeki `com.mhrcynk.zincir` geçen her yeri kendine özgü bir adla değiştirip 3. adımdan devam et.
 
-Bilgisayarda hızlı bakmak için: `npm run web`. Tarayıcıda bildirim, titreşim ve widget yoktur.
+Bilgisayarda hızlı bakmak için: `npm run web`. Tarayıcıda titreşim ve widget yoktur, bildirim aşağıdaki kurulumla gelir.
 
 ## Telefonda denenecekler
 
 - Gün ekle: çizim, ses ve titreşim aynı anda mı?
-- Bildirimdeki "Yaptım" uygulamayı açmadan işaretliyor mu?
+- Bildirimdeki "Yaptım" ya da "Uzak durdum" uygulamayı açmadan işaretliyor mu?
 - Widget'a dokununca gün işaretleniyor, uygulama açılınca orada da görünüyor mu?
 - Zincir ekranında telefonu yatırınca sonsuzluk oluyor mu?
 

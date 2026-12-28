@@ -25,11 +25,11 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
   const r = Math.min(88, sky * 0.27);
   const left = (
     <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: Math.max(18, insets.bottom), justifyContent: 'space-between' }}>
-      <View style={{ height: sky }}>{!waiting && <SketchRing width={width} height={sky} cx={width / 2} cy={sky * 0.6} r={r} n={4} goal={4} play={play} />}</View>
+      <View style={{ height: sky }}>{!waiting && <SketchRing width={width} height={sky} cx={width / 2} cy={sky * 0.6} r={r} n={4} goal={4} hot play={play} />}</View>
       {!waiting && (
         <Enter y={12} slow style={{ paddingHorizontal: 24 }}>
           <Txt kind="display" accessibilityRole="header" style={{ fontSize: 76, lineHeight: 74 }}>Zincir</Txt>
-          <Txt style={{ marginTop: 10, fontSize: 19, lineHeight: 26 }}>Haftada dört gün yap, bir halka kapansın. Halkalar birleşip yılının zincirini oluştursun.</Txt>
+          <Txt style={{ marginTop: 10, fontSize: 19, lineHeight: 26 }}>Haftada kaç gün, sen seç. Yaptığın ya da uzak durduğun her gün bir parça olur, parçalar halkayı kapatır.</Txt>
           <View style={{ marginTop: 28, gap: 8 }}>
             {google ? (
               <>
@@ -42,13 +42,13 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
             <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} />
           </View>
           {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 6 }}>{cloud.error}</Txt>}
-          {google && <Txt kind="note" style={{ marginTop: 6, textAlign: 'center', color: '#5F5644' }}>Giriş yapınca zincirlerin telefonda da bilgisayarda da açılır. Girişsiz kayıtlar yalnızca bu cihazda durur.</Txt>}
+          {google && <Txt kind="note" style={{ marginTop: 6, textAlign: 'center', color: color.mute }}>Giriş yapınca zincirlerin telefonda da bilgisayarda da açılır. Girişsiz kayıtlar yalnızca bu cihazda durur.</Txt>}
         </Enter>
       )}
     </View>
   );
   return (
-    <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: color.sky }}>
+    <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: color.sand }}>
       <View style={{ width: split ? COLUMN : width }}>{left}</View>
       {split && (
         <View style={styles.year}>

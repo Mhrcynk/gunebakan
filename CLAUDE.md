@@ -41,6 +41,8 @@ Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının
 5. Çizimde kalem ve gülen yüz yok, çizgiler kendi kendine çizilir. Puan, rozet ve seri sayacı yok. Günde en çok bir bildirim.
 6. Kum saati ve sonsuzluk çiziminin koordinatları yalnızca `src/lib/layout.ts` içindedir. Zincir ekranı PDF'teki sayfadır: yılın bütün halkaları, boş ışınlar soluk, üst gözde ne yaptığı, alt gözde yılın adı ve yıl sonu hesabı (`aheadOf`). Halkaya dokununca o hafta altta açılır. Yeni özellik eklemeden önce bu sadeliği bozup bozmadığına bakılır.
 
+7. Bir değişiklik uygulamanın her yerine uygulanır. Metin, renk, çizim ya da davranış değişince `.claude/docs/proje/DEGISIKLIK-KONTROLU.md` baştan sona geçilir, geride kalan yer aynı değişiklikte düzeltilir. Kaldırılan söz `eski-sozler.test.ts` listesine eklenir.
+
 ## Belgeler
 
 Dizin: `.claude/docs/README.md`

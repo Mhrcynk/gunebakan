@@ -28,7 +28,7 @@ export default function NewYear() {
   return (
     <Screen
       top={
-        <View style={{ backgroundColor: color.dawn, paddingTop: insets.top + 14, paddingHorizontal: 24, paddingBottom: 18 }}>
+        <View style={{ backgroundColor: color.sand, paddingTop: insets.top + 14, paddingHorizontal: 24, paddingBottom: 18 }}>
           <Txt>{formatDayLong(today)}</Txt>
           <Txt kind="display" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 60, lineHeight: 62 }}>{year} zinciri hazır</Txt>
           <Txt style={{ marginTop: 6 }}>{weeks.length} halka kendiliğinden dizildi. İlki {formatDay(weeks[0])}, sonuncusu {formatDay(weeks[weeks.length - 1])} haftası.</Txt>

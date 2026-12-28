@@ -12,14 +12,20 @@ const ACircle = Animated.createAnimatedComponent(Circle);
 
 type Timed = { stroke: Stroke; from: number; to: number };
 
-function Drawn({ item, t }: { item: Timed; t: SharedValue<number> }) {
+function Drawn({ item, t, tint }: { item: Timed; t: SharedValue<number>; tint?: string }) {
   const { stroke, from, to } = item;
   const { length } = stroke;
   const props = useAnimatedProps(() => {
     const p = Math.min(1, Math.max(0, (t.value - from) / Math.max(0.001, to - from)));
     return { strokeDashoffset: length * (1 - p), strokeOpacity: p > 0 ? stroke.opacity : 0 };
   });
-  return <APath d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[length, length + 20]} animatedProps={props} />;
+  return <APath d={stroke.d} fill="none" stroke={tint ?? stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[length, length + 20]} animatedProps={props} />;
+}
+/** Halka kapanınca turuncu parça koyulaşır, turuncu içeri geçer */
+function Turn({ item, t }: { item: Timed; t: SharedValue<number> }) {
+  const { stroke, to } = item;
+  const props = useAnimatedProps(() => ({ strokeOpacity: Math.min(1, Math.max(0, (t.value - to - 0.35) / 0.7)) }));
+  return <APath d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" animatedProps={props} />;
 }
 const Still = ({ stroke }: { stroke: Stroke }) => (
   <Path d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeOpacity={stroke.opacity} strokeLinecap="round" strokeLinejoin="round" />
@@ -122,7 +128,8 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
           {days.filter((d) => !live.includes(d)).map((d, i) => (
             <Still key={`d${i}`} stroke={d} />
           ))}
-          {running && timed.filter((x) => !hatch.includes(x.stroke)).map((x, i) => <Drawn key={`l${i}`} item={x} t={t} />)}
+          {running && timed.filter((x) => !hatch.includes(x.stroke)).map((x, i) => <Drawn key={`l${i}`} item={x} t={t} tint={hot && closes ? color.sun : undefined} />)}
+          {running && closes && hot && <Turn item={timed[0]} t={t} />}
           {num !== undefined && (
             <SvgText x={cx - r * 0.03} y={cy + size * 0.35} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={color.ink}>
               {num}

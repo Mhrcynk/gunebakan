@@ -7,13 +7,13 @@ import { color, font } from '@/theme';
 
 const APath = Animated.createAnimatedComponent(Path);
 /** Yeni eklenen gün kendi kendine karalanır */
-function Fresh({ stroke, delay = 0, duration }: { stroke: Stroke; delay?: number; duration: number }) {
+function Fresh({ stroke, tint, delay = 0, duration }: { stroke: Stroke; tint?: string; delay?: number; duration: number }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withDelay(delay, withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }));
   }, [p, delay, duration]);
   const props = useAnimatedProps(() => ({ strokeDashoffset: stroke.length * (1 - p.value), strokeOpacity: p.value > 0 ? stroke.opacity : 0 }));
-  return <APath d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
+  return <APath d={stroke.d} fill="none" stroke={tint ?? stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
 }
 
 type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean; /** Yarıda başlayan ilk haftada yediden az */ days?: number; /** Son parça bugünün: logodaki gibi turuncu */ hot?: boolean };
@@ -39,7 +39,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
   const size = r * (r < 16 ? 1.2 : 1.1);
   return (
     <G>
-      {halo && <Circle cx={cx} cy={cy} r={r + Math.max(4, r * 0.14)} fill="#F6D9B5" />}
+      {halo && <Circle cx={cx} cy={cy} r={r + Math.max(4, r * 0.14)} fill={color.tint} />}
       <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.tint : color.white} />
       {art.hatch.map((h, i) =>
         closes ? (
@@ -49,9 +49,10 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
         ),
       )}
       {track !== '' && <Path d={track} fill="none" stroke={dim ? color.faint : color.template} strokeWidth={templateWidth ?? (r < 16 ? 1.6 : 2.6)} strokeLinecap="round" />}
-      {ink !== '' && <Path d={ink} fill="none" stroke={color.ink} strokeOpacity={r < 50 ? 0.92 : 1} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
+      {ink !== '' && <Path d={ink} fill="none" stroke={color.ink} strokeOpacity={r < 34 ? 0.92 : 1} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
       {last && !live && <Path d={last.d} fill="none" stroke={last.color} strokeWidth={last.width} strokeLinecap="round" strokeLinejoin="round" />}
-      {live && <Fresh key={`d${n}`} stroke={last ?? dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} duration={650} />}
+      {live && <Fresh key={`d${n}`} stroke={last ?? dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} tint={hot && closes ? color.sun : undefined} duration={650} />}
+      {closes && hot && <Fresh key={`k${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} delay={900} duration={500} />}
       {num !== undefined && (
         <SvgText x={cx - r * 0.03} y={cy + size * 0.34} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={dim ? color.mute : color.ink}>
           {num}
@@ -64,7 +65,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
 /** Tek başına duran halka */
 export function Ring({ size, n, goal, num, seed = 5, bare, days, hot }: { size: number; n: number; goal: number; num?: number; seed?: number; bare?: boolean; days?: number; hot?: boolean }) {
   // Büyük halka kendi ölçüsünde çizilir ki logodaki gibi kalın olsun
-  const box = size < 140 ? 80 : size;
+  const box = size < 100 ? 80 : size;
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${box} ${box}`}>
       <RingShape cx={box / 2} cy={box * 0.5625} r={box * 0.3375} n={n} goal={goal} num={num} seed={seed} bare={bare} days={days} hot={hot} />

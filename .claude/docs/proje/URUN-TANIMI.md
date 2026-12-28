@@ -1,6 +1,6 @@
 # Ürün tanımı
 
-Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden çok zincir ayrı ayrı izlenir.
+Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç gün olacağını kişi seçer. Birden çok zincir ayrı ayrı izlenir.
 
 ## Zincir
 - Süre: 1 hafta, 1 ay (4 halka), seçilen hafta sayısı (2-51) ya da bütün yıl. Başlangıç günü seçilir: bugün, gelecek pazartesi ya da takvimden bir gün. Süreli zincir, başladığı haftayı ilk halka sayar ve pazar biter.

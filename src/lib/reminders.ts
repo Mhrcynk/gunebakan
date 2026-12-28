@@ -52,7 +52,7 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
           ? `${pick.c.name}. Bugün yeniden başlayabilirsin.`
           : kind === 'risk'
             ? `${pick.c.name}. ${daysLeft === pick.need ? 'Bugün dahil her gün gerekli.' : 'Bir gün payın var.'}`
-            : `${pick.c.name}. İşaretle, halkan büyüsün.`,
+            : `${pick.c.name}. İşaretle, halkana bir parça eklensin.`,
     });
   }
   return out;

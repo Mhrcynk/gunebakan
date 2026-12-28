@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Path, Text as SvgText } from 'react-native-svg';
 
-import { dateOf, Day, formatWeek, mondayOf } from '@/lib/calendar';
+import { dateOf, Day, formatWeek, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, countIn, daysIn, goalOf } from '@/lib/chains';
 import { arrowOf, layoutFor, linksOf, monthLabels } from '@/lib/layout';
 import { color, font } from '@/theme';
@@ -46,6 +46,7 @@ export function Figure({ chain, weeks, today, scale, wide = false, selected, onS
               dir={(Math.atan2(s.ny, s.nx) * 180) / Math.PI + 90}
               seed={i + 11}
               dim={w > current}
+              hot={w === current && !!chain.days[toISO(today)]}
               halo={weeks.length > 1 && w === (selected ?? (wide ? current : null))}
               templateWidth={1.5 * k}
             />

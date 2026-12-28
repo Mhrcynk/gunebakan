@@ -102,7 +102,7 @@ function Today() {
           <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
             <Ring size={168} n={3} goal={4} hot />
             <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>İlk halkana başla</Txt>
-            <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak istediğin tek bir şey seç. Haftada kaç gün yapacağına sen karar ver, o kadar yapınca halka kapanır.</Txt>
+            <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.</Txt>
             <Button title="Yeni zincir ekle" icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
             <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} style={{ marginTop: 6 }} />
           </View>

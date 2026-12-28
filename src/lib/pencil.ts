@@ -67,16 +67,16 @@ const zigzag = (cx: number, cy: number, r: number, gap: number, deg: number, jit
   return out;
 };
 
-export const penWidth = (r: number) => (r < 16 ? 1.4 : r < 30 ? 2.3 : r < 50 ? 2.8 : r * 0.13);
+export const penWidth = (r: number) => (r < 16 ? 1.4 : r < 34 ? 2.3 : r * 0.13);
 /** Büyük halkanın parçası logodaki gibi kalın ve yuvarlak uçludur */
-const spread = (r: number) => (r < 50 ? Math.max(0.55, 2.8 * (r / 92)) : r * 0.026);
+const spread = (r: number) => (r < 34 ? Math.max(0.55, 2.8 * (r / 92)) : r * 0.026);
 const rayFrom = (r: number) => r + 22 * Math.max(r / 92, 0.18);
 const rayTo = (r: number) => r + 40 * Math.max(r / 92, 0.23);
 
 /** Halka hedef gün sayısı kadar parçaya bölünür: 4 gün 4 parça, 3 gün 3 parça */
 export const arcsOf = (goal: number) => Math.max(1, Math.min(7, goal));
 /** Parçalar tek tek sayılabilsin diye aralarında kalan boşluğun yarısı, derece */
-const gapOf = (r: number, span: number) => Math.min(Math.max(r < 50 ? 5.5 : 8.5, 230 / r), span * 0.2);
+const gapOf = (r: number, span: number) => Math.min(Math.max(r < 34 ? 5.5 : 8.5, 230 / r), span * 0.2);
 /** Yaylardan artan günlerin ışın açıları, yukarının iki yanına eşit dağılır */
 const rayAt = (arcs: number, i: number, days: number) => (i - (days - 1 - arcs) / 2) * 38;
 
@@ -88,7 +88,7 @@ export const dayStroke = (cx: number, cy: number, r: number, k: number, dir: num
   const amp = Math.max(0.35, 1.9 * s);
   if (k < arcs) {
     const pts = arc(cx, cy, r, k, arcs, 5, amp, 0, rnd).concat(arc(cx, cy, r, k, arcs, 7, amp, off, rnd).reverse(), arc(cx, cy, r, k, arcs, 6, amp, -off, rnd));
-    return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), INK, r < 50 ? 0.92 : 1);
+    return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), INK, r < 34 ? 0.92 : 1);
   }
   const a = ((dir + rayAt(arcs, k - arcs, days) - 90) * Math.PI) / 180;
   const pts: Point[] = [];
@@ -101,7 +101,7 @@ export const dayStroke = (cx: number, cy: number, r: number, k: number, dir: num
     });
     pts.push(...(j === 1 ? row.reverse() : row));
   });
-  return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), INK, r < 50 ? 0.92 : 1);
+  return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), INK, r < 34 ? 0.92 : 1);
 };
 
 /** Halkanın içini tarayan iki katman */

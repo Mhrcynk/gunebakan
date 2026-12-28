@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Txt } from '@/components/ui';
 import { WeekRings } from '@/components/WeekRings';
-import { formatDayLong, mondayOf } from '@/lib/calendar';
+import { formatDayLong } from '@/lib/calendar';
 import { endOf, isLive, lastDayOf } from '@/lib/chains';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
@@ -26,7 +26,7 @@ export default function Brake() {
     >
       <Txt kind="display" accessibilityRole="header">Önce bunlar otursun mu?</Txt>
       <Txt style={{ marginTop: 10, marginBottom: 20 }}>{WORD[live.length] ?? live.length} zincirin var. Hepsini birden taşımak zor olabilir.</Txt>
-      <WeekRings chains={live} week={mondayOf(today)} />
+      <WeekRings chains={live} today={today} />
       {soon && (
         <Card style={{ marginTop: 24 }}>
           <Txt kind="strong">{soon.name} {formatDayLong(lastDayOf(soon))} bitiyor.</Txt>
