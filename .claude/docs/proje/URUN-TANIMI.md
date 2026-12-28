@@ -32,3 +32,10 @@ Günde en çok bir hatırlatma, özel günlerde bir de özet (20.00). Türler ay
 - Yöntemin adı ve tasarımı için Barış Özcan'dan izin.
 - iPhone uygulamasında Google ile giriş.
 - Ücret.
+
+## Öneriler
+- İçerik `src/data/oneriler.json`: konular, anahtar kelimeler, örnekler, ipuçları, kaynaklar ve güncelleme tarihi (`updated`). Kurallar `src/lib/advice.ts`.
+- Konu, yazılan addan bulunur. Bulunamazsa alakasız örnek gösterilmez, yalnızca kullanıcının sözüne ölçü eklenir.
+- Kaynağı olan her ipucu yayının adını ve adresini taşır. Kaynağı açılıp okunmamış bilgi eklenmez; emin olunmayan ipucu kaynaksız ve iddiasız yazılır.
+- Sağlık konularında kilo, kalori, oruç ve ilaç dozu önerilmez. Bırakma konularında (`quit`) küçük hal ve gün azaltma önerilmez.
+- Gidişe göre öneri: son üç dört tam haftada en çok bir halka kapandıysa gün azaltmayı, dördü de fazlasıyla kapandıysa artırmayı önerir.

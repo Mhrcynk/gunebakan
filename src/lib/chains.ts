@@ -1,7 +1,9 @@
 import { chainYear, DAY, Day, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
 import { formatAmount, Measure, parseMeasure } from './measure';
 
-export type Goal = 4 | 7;
+/** Halkanın haftada kaç günde kapandığı. 7: her gün */
+export type Goal = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export const GOALS: Goal[] = [1, 2, 3, 4, 5, 6, 7];
 /** 1: tamamı, 2: küçük hali. İkisi de günden sayılır. */
 export type Mark = 1 | 2;
 
@@ -14,6 +16,8 @@ export type Chain = {
   why: string;
   titles: Record<string, string>; // yılın adı, yıl -> ad
   goal: Goal;
+  /** Gün sayısı değiştiyse: o pazartesiden önceki haftalarda geçerli olan sayı */
+  past?: Record<ISODate, Goal>;
   start: ISODate;
   /** Süreli zincirde hafta sayısı, yıllık zincirde null */
   weeks: number | null;
@@ -34,7 +38,22 @@ export const ringsOf = (c: Chain, year: number): Day[] =>
   c.weeks ? Array.from({ length: c.weeks }, (_, i) => firstWeek(c) + i * WEEK) : weeksOfYear(year);
 
 /** İlk hafta yarıda başladıysa hedef, kalan günü aşmaz */
-export const goalOf = (c: Chain, week: Day): number => (firstWeek(c) === week ? Math.min(c.goal, 7 - weekday(toDay(c.start))) : c.goal);
+export const goalOf = (c: Chain, week: Day): number => {
+  let goal: number = c.goal;
+  let until = Infinity;
+  for (const key in c.past) {
+    const t = toDay(key);
+    if (t > week && t < until) [until, goal] = [t, c.past[key]];
+  }
+  return firstWeek(c) === week ? Math.min(goal, 7 - weekday(toDay(c.start))) : goal;
+};
+/** Yeni gün sayısı bu haftadan geçerlidir, kapanmış eski halkalar değişmez */
+export const withGoal = (c: Chain, goal: Goal, today: Day): Chain => {
+  if (goal === c.goal) return c;
+  const week = toISO(mondayOf(today));
+  const past = firstWeek(c) >= mondayOf(today) || c.past?.[week] ? c.past : { ...c.past, [week]: c.goal };
+  return { ...c, goal, ...(past ? { past } : null) };
+};
 
 export const countIn = (c: Chain, week: Day): number => {
   let n = 0;
@@ -142,7 +161,7 @@ export const statusText = (c: Chain, week: Day, today: Day): string => {
   const current = mondayOf(today);
   if (week > current) return 'Henüz gelmedi';
   if (week < firstWeek(c)) return 'Zincir başlamamıştı';
-  if (n >= goal) return n > 4 && goal === 4 ? `Halka kapandı, ${n - 4} ışın` : 'Halka kapandı';
+  if (n >= goal) return n > goal && goal <= 4 ? `Halka kapandı, ${n - goal} ışın` : 'Halka kapandı';
   if (week === current) return n ? `${n} gün oldu, ${goal - n} gün daha` : `Bu hafta ${goal} gün`;
   return n ? `${n} günde yarım kaldı` : 'Boş kaldı';
 };

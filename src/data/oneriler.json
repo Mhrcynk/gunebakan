@@ -1,0 +1,1363 @@
+{
+ "updated": "2026-12-28",
+ "topics": [
+  {
+   "id": "guc",
+   "label": "Fitness",
+   "keys": [
+    "fitness",
+    "fitnes",
+    "spor",
+    "gym",
+    "antrenman",
+    "agirlik",
+    "kas",
+    "guc",
+    "crossfit",
+    "squat",
+    "~şınav",
+    "mekik",
+    "plank",
+    "barfiks",
+    "dambil",
+    "kettlebell",
+    "idman",
+    "egzersiz",
+    "workout",
+    "=pt",
+    "-set",
+    "bacak",
+    "gogus",
+    "sirt calis"
+   ],
+   "ideas": [
+    {
+     "name": "Tüm vücut antrenmanı",
+     "tiny": "10 squat",
+     "goal": 2
+    },
+    {
+     "name": "30 dakika ağırlık",
+     "tiny": "1 set",
+     "goal": 3
+    },
+    {
+     "name": "15 dakika evde güç",
+     "tiny": "10 squat",
+     "goal": 3
+    },
+    {
+     "name": "3 set şınav",
+     "tiny": "5 şınav",
+     "goal": 3
+    }
+   ],
+   "tiny": [
+    "10 squat",
+    "1 set",
+    "Eşofmanını giy"
+   ],
+   "why": "Merdiven çıkarken nefesim kesilmesin",
+   "title": "Güç yılı",
+   "cue": "İşten dönünce",
+   "goal": 2,
+   "most": 4,
+   "tips": [
+    {
+     "text": "Bütün büyük kas gruplarını haftada en az iki gün çalıştırmak, karmaşık bir program aramaktan daha önemli.",
+     "source": "ACSM güç antrenmanı rehberi, 2026",
+     "url": "https://acsm.org/resistance-training-guidelines-update-2026/"
+    },
+    {
+     "text": "Salon şart değil. Direnç lastiği ve kendi vücut ağırlığınla da güç kazanılıyor.",
+     "source": "ACSM güç antrenmanı rehberi, 2026",
+     "url": "https://acsm.org/resistance-training-guidelines-update-2026/"
+    },
+    {
+     "text": "Güçlenmek istiyorsan bir harekette iki üç set yeterli.",
+     "source": "ACSM güç antrenmanı rehberi, 2026",
+     "url": "https://acsm.org/resistance-training-guidelines-update-2026/"
+    },
+    {
+     "text": "2027 eğilimlerinde güç antrenmanı ilk beşte. Uzmanların vurgusu karmaşıklık değil, düzen.",
+     "source": "ACSM 2027 fitness eğilimleri",
+     "url": "https://acsm.org/2027-fitness-trends/"
+    }
+   ]
+  },
+  {
+   "id": "kosu",
+   "label": "Koşu",
+   "keys": [
+    "kosu",
+    "kos",
+    "kosmak",
+    "jog",
+    "maraton",
+    "5k",
+    "10k",
+    "kardiyo",
+    "cardio",
+    "bisiklet",
+    "yuzme",
+    "yuzmek",
+    "ip atla",
+    "hiit",
+    "kurek"
+   ],
+   "ideas": [
+    {
+     "name": "20 dakika hafif koşu",
+     "tiny": "5 dakika",
+     "goal": 3
+    },
+    {
+     "name": "3 km koşu",
+     "tiny": "1 km",
+     "goal": 3
+    },
+    {
+     "name": "30 dakika bisiklet",
+     "tiny": "10 dakika",
+     "goal": 3
+    },
+    {
+     "name": "Koş yürü 25 dakika",
+     "tiny": "10 dakika yürüyüş",
+     "goal": 3
+    }
+   ],
+   "tiny": [
+    "5 dakika",
+    "Ayakkabını giy",
+    "1 km"
+   ],
+   "why": "Bir 5 km yarışını bitirmek istiyorum",
+   "title": "Koşu yılı",
+   "cue": "İşten dönünce",
+   "goal": 3,
+   "most": 5,
+   "tips": [
+    {
+     "text": "Bir koşuyu, son 30 günün en uzun koşusundan yüzde 10 fazla uzatmak sakatlık riskini artırıyor.",
+     "source": "British Journal of Sports Medicine, 2025",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110"
+    },
+    {
+     "text": "Hedef haftada 150 ila 300 dakika orta tempolu hareket. Bunu güne istediğin gibi bölebilirsin.",
+     "source": "Dünya Sağlık Örgütü, hareket önerileri",
+     "url": "https://who.int/initiatives/behealthy/physical-activity"
+    },
+    {
+     "text": "Koşunun yanına haftada iki gün kas çalışması ekle.",
+     "source": "Dünya Sağlık Örgütü, hareket önerileri",
+     "url": "https://who.int/initiatives/behealthy/physical-activity"
+    }
+   ]
+  },
+  {
+   "id": "yuruyus",
+   "label": "Yürüyüş",
+   "keys": [
+    "yuru",
+    "yuruyus",
+    "adim",
+    "doga yuruyus",
+    "merdiven",
+    "tempolu",
+    "-hareket"
+   ],
+   "ideas": [
+    {
+     "name": "Yarım saat yürüyüş",
+     "tiny": "5 dakika",
+     "goal": 4
+    },
+    {
+     "name": "7.000 adım",
+     "tiny": "2.000 adım",
+     "goal": 5
+    },
+    {
+     "name": "Yemekten sonra 10 dakika yürüyüş",
+     "tiny": "5 dakika",
+     "goal": 5
+    },
+    {
+     "name": "Bir durak önce in",
+     "tiny": "Bir kat merdiven",
+     "goal": 4
+    }
+   ],
+   "tiny": [
+    "5 dakika",
+    "2.000 adım",
+    "Bir kat merdiven"
+   ],
+   "why": "Akşam eve kafam boşalmış döneyim",
+   "title": "Hareket yılı",
+   "cue": "Yemekten sonra",
+   "goal": 4,
+   "most": 7,
+   "tips": [
+    {
+     "text": "10 bin adım şart değil. Sağlığa katkısı 5 ila 7 bin adımdan sonra yavaşlıyor.",
+     "source": "The Lancet Public Health, 2025",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/40713949/"
+    },
+    {
+     "text": "Az yürüyorsan 2 binden 4 bin adıma çıkmak bile işe yarıyor.",
+     "source": "The Lancet Public Health, 2025",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/40713949/"
+    },
+    {
+     "text": "Haftada 150 dakika tempolu yürüyüş, yetişkinler için temel hedef.",
+     "source": "Dünya Sağlık Örgütü, hareket önerileri",
+     "url": "https://who.int/initiatives/behealthy/physical-activity"
+    }
+   ]
+  },
+  {
+   "id": "esneme",
+   "label": "Yoga ve esneme",
+   "keys": [
+    "yoga",
+    "pilates",
+    "esne",
+    "esneme",
+    "esnek",
+    "stretch",
+    "mobilite",
+    "durus",
+    "core",
+    "barre",
+    "tai chi"
+   ],
+   "ideas": [
+    {
+     "name": "15 dakika yoga",
+     "tiny": "3 hareket",
+     "goal": 3
+    },
+    {
+     "name": "10 dakika esneme",
+     "tiny": "2 dakika",
+     "goal": 5
+    },
+    {
+     "name": "20 dakika pilates",
+     "tiny": "5 dakika",
+     "goal": 3
+    },
+    {
+     "name": "Sabah 5 dakika mobilite",
+     "tiny": "1 hareket",
+     "goal": 5
+    }
+   ],
+   "tiny": [
+    "2 dakika",
+    "3 hareket",
+    "Matı ser"
+   ],
+   "why": "Masa başından tutuk kalkmak istemiyorum",
+   "title": "Denge yılı",
+   "cue": "Kahveden sonra",
+   "goal": 3,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Denge, akış ve merkez gücü çalışmaları 2027 eğilimlerinde üçüncü sırada: yoga, pilates, mobilite.",
+     "source": "ACSM 2027 fitness eğilimleri",
+     "url": "https://acsm.org/2027-fitness-trends/"
+    },
+    {
+     "text": "Bir çalışmada sabah esneyenlerin alışkanlığı, akşam esneyenlerden daha çabuk oturmuş.",
+     "source": "Güney Avustralya Üniversitesi, 2024",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/39685110/"
+    }
+   ]
+  },
+  {
+   "id": "okuma",
+   "label": "Okuma",
+   "keys": [
+    "kitap",
+    "=oku",
+    "okuma",
+    "okuy",
+    "-sayfa",
+    "roman",
+    "makale",
+    "dergi",
+    "e-kitap",
+    "sesli kitap"
+   ],
+   "ideas": [
+    {
+     "name": "10 sayfa kitap",
+     "tiny": "1 sayfa",
+     "goal": 4
+    },
+    {
+     "name": "Yatmadan 15 dakika kitap",
+     "tiny": "1 sayfa",
+     "goal": 5
+    },
+    {
+     "name": "Haftada bir uzun makale",
+     "tiny": "1 paragraf",
+     "goal": 1
+    },
+    {
+     "name": "20 dakika sesli kitap",
+     "tiny": "5 dakika",
+     "goal": 4
+    }
+   ],
+   "tiny": [
+    "1 sayfa",
+    "1 paragraf",
+    "5 dakika"
+   ],
+   "why": "Telefonsuz bir yarım saatim olsun",
+   "title": "Okuma yılı",
+   "cue": "Yatmadan önce",
+   "goal": 4,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Yatmadan önceki yarım saat telefonu bırakıp kitap aç. Uzmanlar uykudan 30 ila 60 dakika önce ekranı kapatmayı öneriyor.",
+     "source": "Amerikan Uyku Tıbbı Akademisi",
+     "url": "https://aasm.org/?p=51089"
+    },
+    {
+     "text": "Kitabı gözünün önünde bir yere koy, telefonu başka odaya."
+    },
+    {
+     "text": "Bitiremediğin kitabı bırakabilirsin. Zincir kitabı değil, okuduğun günü sayar."
+    }
+   ]
+  },
+  {
+   "id": "dil",
+   "label": "Yabancı dil",
+   "keys": [
+    "ingilizce",
+    "ispanyolca",
+    "almanca",
+    "fransizca",
+    "italyanca",
+    "japonca",
+    "rusca",
+    "arapca",
+    "korece",
+    "cince",
+    "yunanca",
+    "yabanci dil",
+    "=dil",
+    "=dili",
+    "konusma",
+    "-kelime",
+    "duolingo",
+    "gramer",
+    "ielts",
+    "toefl",
+    "yds",
+    "yokdil"
+   ],
+   "ideas": [
+    {
+     "name": "20 dakika {dil}",
+     "tiny": "1 kelime",
+     "goal": 4
+    },
+    {
+     "name": "10 yeni kelime",
+     "tiny": "2 kelime",
+     "goal": 5
+    },
+    {
+     "name": "10 dakika sesli konuşma",
+     "tiny": "3 cümle",
+     "goal": 3
+    },
+    {
+     "name": "Bir bölüm dizi, altyazısız",
+     "tiny": "5 dakika",
+     "goal": 2
+    }
+   ],
+   "tiny": [
+    "1 kelime",
+    "3 cümle",
+    "5 dakika"
+   ],
+   "why": "Tatilde çeviri açmadan konuşayım",
+   "title": "Dil yılı",
+   "cue": "Kahveden sonra",
+   "goal": 4,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Aynı süreyi günlere yaymak, tek oturuşta çalışmaktan daha kalıcı. Kısa ama sık çalış.",
+     "source": "Carnegie Mellon Üniversitesi",
+     "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/"
+    },
+    {
+     "text": "Kelimeyi yeniden okumak yerine kapatıp hatırlamayı dene. Birkaç gün sonra tekrar sor.",
+     "source": "Carnegie Mellon Üniversitesi",
+     "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/"
+    },
+    {
+     "text": "Haftanın bir gününü yalnızca konuşmaya ayır, yanlış yapmak serbest."
+    }
+   ]
+  },
+  {
+   "id": "ders",
+   "label": "Ders ve öğrenme",
+   "keys": [
+    "ders",
+    "-calis",
+    "sinav",
+    "tyt",
+    "ayt",
+    "lgs",
+    "kpss",
+    "ales",
+    "universite",
+    "tez",
+    "odev",
+    "-soru",
+    "matematik",
+    "fizik",
+    "kimya",
+    "kurs",
+    "ogren",
+    "sertifika"
+   ],
+   "ideas": [
+    {
+     "name": "40 dakika ders",
+     "tiny": "5 dakika",
+     "goal": 5
+    },
+    {
+     "name": "20 soru",
+     "tiny": "3 soru",
+     "goal": 5
+    },
+    {
+     "name": "25 dakika odaklı çalışma",
+     "tiny": "5 dakika",
+     "goal": 4
+    },
+    {
+     "name": "Haftalık konu tekrarı",
+     "tiny": "1 başlık",
+     "goal": 1
+    }
+   ],
+   "tiny": [
+    "5 dakika",
+    "3 soru",
+    "1 başlık"
+   ],
+   "why": "Sınav haftasını sakin geçirmek istiyorum",
+   "title": "Öğrenme yılı",
+   "cue": "Yemekten sonra",
+   "goal": 5,
+   "most": 6,
+   "tips": [
+    {
+     "text": "Konuyu günlere böl. Aralıklı tekrar, öğrenme araştırmalarının en sağlam bulgularından.",
+     "source": "Carnegie Mellon Üniversitesi",
+     "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/"
+    },
+    {
+     "text": "Notu tekrar okumak yerine kendine soru sor. Hatırlamaya çalışmak öğretir.",
+     "source": "Carnegie Mellon Üniversitesi",
+     "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/"
+    },
+    {
+     "text": "Çalışırken telefonu başka odaya bırak. Bildirim sesi bile dikkati dağıtıyor.",
+     "source": "PNAS Nexus, 2025",
+     "url": "https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017"
+    }
+   ]
+  },
+  {
+   "id": "yazi",
+   "label": "Yazı ve günlük",
+   "keys": [
+    "yazi",
+    "yaz",
+    "gunluk",
+    "journal",
+    "blog",
+    "hikaye",
+    "siir",
+    "sukur",
+    "not al",
+    "senaryo",
+    "roman yaz"
+   ],
+   "ideas": [
+    {
+     "name": "1 sayfa yazı",
+     "tiny": "3 cümle",
+     "goal": 4
+    },
+    {
+     "name": "5 dakika günlük",
+     "tiny": "1 cümle",
+     "goal": 5
+    },
+    {
+     "name": "Günün üç iyi şeyi",
+     "tiny": "1 madde",
+     "goal": 7
+    },
+    {
+     "name": "Haftada bir blog yazısı",
+     "tiny": "1 paragraf",
+     "goal": 1
+    }
+   ],
+   "tiny": [
+    "1 cümle",
+    "3 cümle",
+    "1 paragraf"
+   ],
+   "why": "Aklımdakiler kâğıda dökülsün",
+   "title": "Yazma yılı",
+   "cue": "Yatmadan önce",
+   "goal": 4,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Yazıyı düzeltmeyi başka güne bırak. Bugünün işi yalnızca yazmak."
+    },
+    {
+     "text": "Son cümleni yarım bırak. Ertesi gün başlamak kolaylaşır."
+    }
+   ]
+  },
+  {
+   "id": "zihin",
+   "label": "Meditasyon",
+   "keys": [
+    "meditasyon",
+    "meditas",
+    "nefes",
+    "mindful",
+    "farkindalik",
+    "sakin",
+    "stres",
+    "gevse",
+    "zihin"
+   ],
+   "ideas": [
+    {
+     "name": "10 dakika meditasyon",
+     "tiny": "3 nefes",
+     "goal": 5
+    },
+    {
+     "name": "5 dakika nefes çalışması",
+     "tiny": "3 nefes",
+     "goal": 5
+    },
+    {
+     "name": "10 dakika sessiz oturma",
+     "tiny": "1 dakika",
+     "goal": 4
+    },
+    {
+     "name": "Telefonsuz çay molası",
+     "tiny": "Üç yudum",
+     "goal": 5
+    }
+   ],
+   "tiny": [
+    "3 nefes",
+    "1 dakika"
+   ],
+   "why": "Günün gürültüsü biraz dursun",
+   "title": "Sakinlik yılı",
+   "cue": "Kahveden sonra",
+   "goal": 5,
+   "most": 7,
+   "tips": [
+    {
+     "text": "1.247 kişiyle yapılan denemede günde 10 dakika, bir ayda iyi oluşu artırdı.",
+     "source": "Bath Üniversitesi, 2024",
+     "url": "https://www.bath.ac.uk/announcements/just-10-minutes-of-mindfulness-daily-boosts-wellbeing-and-fights-depression/"
+    },
+    {
+     "text": "Zor bir dönemden geçiyorsan bu alışkanlık desteğin yerine geçmez. Bir uzmanla konuşmak iyi gelir."
+    }
+   ]
+  },
+  {
+   "id": "uyku",
+   "label": "Uyku",
+   "keys": [
+    "uyku",
+    "uyu",
+    "erken kalk",
+    "erken yat",
+    "yatma saati",
+    "sabah 6",
+    "sabah 7",
+    "alarm"
+   ],
+   "ideas": [
+    {
+     "name": "Aynı saatte kalk",
+     "tiny": "15 dakika payla",
+     "goal": 6
+    },
+    {
+     "name": "23.30'da yatakta ol",
+     "tiny": "Işığı kıs",
+     "goal": 5
+    },
+    {
+     "name": "Yatmadan 30 dakika ekransız",
+     "tiny": "10 dakika",
+     "goal": 5
+    },
+    {
+     "name": "Yatak odasında telefonsuz gece",
+     "tiny": "Telefonu uzağa koy",
+     "goal": 5
+    }
+   ],
+   "tiny": [
+    "Işığı kıs",
+    "10 dakika",
+    "Telefonu uzağa koy"
+   ],
+   "why": "Sabah alarmı ertelemeden kalkayım",
+   "title": "Dinlenme yılı",
+   "cue": "Yatmadan önce",
+   "goal": 5,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Yetişkinler için öneri düzenli olarak en az 7 saat uyku.",
+     "source": "Amerikan Uyku Tıbbı Akademisi",
+     "url": "https://aasm.org/survey-finds-many-adults-struggle-with-sleep-nearly-half-report-sleeping-better-with-sleep-aids/"
+    },
+    {
+     "text": "Yatış saatinden önce kalkış saatini sabitle. Hafta sonu da aynı kalsın.",
+     "source": "Amerikan Uyku Tıbbı Akademisi",
+     "url": "https://aasm.org/survey-finds-many-adults-struggle-with-sleep-nearly-half-report-sleeping-better-with-sleep-aids/"
+    },
+    {
+     "text": "Akşam parlak ışığı azalt, odayı serin ve sessiz tut.",
+     "source": "Amerikan Uyku Tıbbı Akademisi",
+     "url": "https://aasm.org/survey-finds-many-adults-struggle-with-sleep-nearly-half-report-sleeping-better-with-sleep-aids/"
+    }
+   ]
+  },
+  {
+   "id": "besin",
+   "label": "Beslenme",
+   "keys": [
+    "beslen",
+    "sebze",
+    "meyve",
+    "salata",
+    "diyet",
+    "saglikli ye",
+    "seker",
+    "tatli",
+    "fast food",
+    "abur cubur",
+    "kahvalti",
+    "yemek yap",
+    "protein",
+    "kilo",
+    "paketli"
+   ],
+   "ideas": [
+    {
+     "name": "Bir öğünde sebze",
+     "tiny": "Bir havuç",
+     "goal": 5
+    },
+    {
+     "name": "Evde yemek",
+     "tiny": "Basit bir çorba",
+     "goal": 4
+    },
+    {
+     "name": "Bir porsiyon meyve",
+     "tiny": "Yarım elma",
+     "goal": 6
+    },
+    {
+     "name": "Haftada iki gün bakliyat",
+     "tiny": "Bir kase çorba",
+     "goal": 2
+    }
+   ],
+   "tiny": [
+    "Bir havuç",
+    "Yarım elma",
+    "Bir kase çorba"
+   ],
+   "why": "Kendime iyi bakmak istiyorum",
+   "title": "İyi beslenme yılı",
+   "cue": "Yemekten sonra",
+   "goal": 5,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Hedef günde en az 400 gram sebze ve meyve. Hepsini tek öğüne sıkıştırma, öğünlere dağıt.",
+     "source": "Dünya Sağlık Örgütü, Ocak 2026",
+     "url": "https://www.who.int/en/news-room/fact-sheets/detail/healthy-diet"
+    },
+    {
+     "text": "Donmuş ya da konserve sebze de olur. Şeker eklenmemiş, tuzu az olanı seç.",
+     "source": "Dünya Sağlık Örgütü, Ocak 2026",
+     "url": "https://www.who.int/en/news-room/fact-sheets/detail/healthy-diet"
+    },
+    {
+     "text": "Bir şeyi yasaklamak yerine tabağa bir şey eklemekle başla."
+    }
+   ]
+  },
+  {
+   "id": "su",
+   "label": "Su",
+   "keys": [
+    "=su",
+    "su ic",
+    "-bardak",
+    "-litre"
+   ],
+   "ideas": [
+    {
+     "name": "6 bardak su",
+     "tiny": "1 bardak",
+     "goal": 6
+    },
+    {
+     "name": "Uyanınca 1 bardak su",
+     "tiny": "Yarım bardak",
+     "goal": 7
+    },
+    {
+     "name": "Her öğünde su",
+     "tiny": "1 bardak",
+     "goal": 5
+    }
+   ],
+   "tiny": [
+    "1 bardak",
+    "Yarım bardak"
+   ],
+   "why": "Öğleden sonra başım ağrımasın",
+   "title": "Su yılı",
+   "cue": "Kahveden sonra",
+   "goal": 6,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Bardağı masanda görünür bir yerde tut, boşalınca hemen doldur."
+    },
+    {
+     "text": "Var olan bir ana bağla: kahveden önce bir bardak su."
+    }
+   ]
+  },
+  {
+   "id": "ekran",
+   "label": "Ekran süresi",
+   "keys": [
+    "telefon",
+    "ekran",
+    "sosyal medya",
+    "instagram",
+    "tiktok",
+    "youtube",
+    "twitter",
+    "dijital",
+    "oyun oyna",
+    "internet",
+    "netflix",
+    "bildirim",
+    "dizi"
+   ],
+   "ideas": [
+    {
+     "name": "Sosyal medyasız gün",
+     "tiny": "Akşam 8'den sonra",
+     "goal": 5
+    },
+    {
+     "name": "Sabah ilk saat telefonsuz",
+     "tiny": "İlk 10 dakika",
+     "goal": 5
+    },
+    {
+     "name": "Yemekte telefonsuz",
+     "tiny": "Bir öğün",
+     "goal": 6
+    },
+    {
+     "name": "Haftada bir çevrimdışı gün",
+     "tiny": "Yarım gün",
+     "goal": 1
+    }
+   ],
+   "tiny": [
+    "İlk 10 dakika",
+    "Bir öğün",
+    "Yarım gün"
+   ],
+   "why": "Akşamım bana kalsın",
+   "title": "Az ekran yılı",
+   "cue": "Yemekten sonra",
+   "goal": 5,
+   "most": 7,
+   "tips": [
+    {
+     "text": "İki hafta telefonda internetsiz kalanların yüzde 91'i ruh hâli, iyi oluş ya da dikkatte gelişme gördü.",
+     "source": "PNAS Nexus, 2025",
+     "url": "https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017"
+    },
+    {
+     "text": "Boşalan süreye ne koyacağını önceden seç: yürüyüş, kitap, bir arkadaş."
+    },
+    {
+     "text": "Uygulamayı silmeden önce ana ekrandan kaldırmayı dene."
+    }
+   ]
+  },
+  {
+   "id": "sigara",
+   "label": "Sigara",
+   "keys": [
+    "sigara",
+    "sigarasiz",
+    "nikotin",
+    "tutun",
+    "elektronik sigara",
+    "vape",
+    "nargile"
+   ],
+   "ideas": [
+    {
+     "name": "Sigarasız gün",
+     "tiny": "",
+     "goal": 7
+    },
+    {
+     "name": "Kahve yanında sigarasız",
+     "tiny": "",
+     "goal": 7
+    },
+    {
+     "name": "Evde sigarasız gün",
+     "tiny": "",
+     "goal": 7
+    }
+   ],
+   "tiny": [],
+   "why": "Merdiveni nefesim kesilmeden çıkayım",
+   "title": "Nefes yılı",
+   "cue": "Kahveden sonra",
+   "goal": 7,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Yalnız bırakmak zorunda değilsin. ALO 171 sigara bırakma hattı 7 gün 24 saat açık.",
+     "source": "Sağlık Bakanlığı, ALO 171",
+     "url": "https://www.saglik.gov.tr/TR-102259/hayatiniz-duman-altinda-kalmasin.html"
+    },
+    {
+     "text": "Profesyonel destek ve kanıtlanmış tedaviler başarı şansını artırıyor. Sigara bırakma polikliniği randevusu al.",
+     "source": "Sağlık Bakanlığı, ALO 171",
+     "url": "https://www.saglik.gov.tr/TR-102259/hayatiniz-duman-altinda-kalmasin.html"
+    },
+    {
+     "text": "Canın çektiğinde beş dakika ertele, bir bardak su iç, yerinden kalk."
+    }
+   ],
+   "quit": true
+  },
+  {
+   "id": "alkol",
+   "label": "Alkol",
+   "keys": [
+    "alkol",
+    "alkolsuz",
+    "icki",
+    "ickisiz",
+    "bira",
+    "sarap",
+    "raki"
+   ],
+   "ideas": [
+    {
+     "name": "Alkolsüz gün",
+     "tiny": "",
+     "goal": 5
+    },
+    {
+     "name": "Hafta içi alkolsüz",
+     "tiny": "",
+     "goal": 5
+    }
+   ],
+   "tiny": [],
+   "why": "Sabahları dinç uyanayım",
+   "title": "Berrak yıl",
+   "cue": "Yemekten sonra",
+   "goal": 5,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Her gün içiyorsan birden kesmek tehlikeli olabilir. Önce doktoruna danış."
+    }
+   ],
+   "quit": true
+  },
+  {
+   "id": "muzik",
+   "label": "Müzik",
+   "keys": [
+    "gitar",
+    "piyano",
+    "muzik",
+    "keman",
+    "baglama",
+    "saz",
+    "davul",
+    "sarki",
+    "=ney",
+    "enstruman",
+    "ukulele",
+    "bas gitar",
+    "solfej",
+    "vokal"
+   ],
+   "ideas": [
+    {
+     "name": "20 dakika {enstruman}",
+     "tiny": "1 parça",
+     "goal": 4
+    },
+    {
+     "name": "10 dakika gam",
+     "tiny": "2 dakika",
+     "goal": 5
+    },
+    {
+     "name": "Bir parçayı baştan sona çal",
+     "tiny": "İlk 4 ölçü",
+     "goal": 3
+    }
+   ],
+   "tiny": [
+    "İlk 4 ölçü",
+    "2 dakika"
+   ],
+   "why": "Bir şarkıyı baştan sona çalayım",
+   "title": "Müzik yılı",
+   "cue": "İşten dönünce",
+   "goal": 4,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Kısa ve sık çalış. Aralıklı çalışma tek uzun oturumdan daha kalıcı.",
+     "source": "Carnegie Mellon Üniversitesi",
+     "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/spacedopractice/"
+    },
+    {
+     "text": "Enstrümanı kutusundan çıkar, göz önünde bırak."
+    }
+   ]
+  },
+  {
+   "id": "sanat",
+   "label": "Çizim ve el işi",
+   "keys": [
+    "ciz",
+    "cizim",
+    "resim",
+    "boya",
+    "eskiz",
+    "seramik",
+    "orgu",
+    "dikis",
+    "fotograf",
+    "el isi",
+    "suluboya",
+    "tasarla",
+    "kaligrafi"
+   ],
+   "ideas": [
+    {
+     "name": "15 dakika çizim",
+     "tiny": "1 karalama",
+     "goal": 4
+    },
+    {
+     "name": "Günde bir fotoğraf",
+     "tiny": "Bir kare",
+     "goal": 5
+    },
+    {
+     "name": "30 dakika örgü",
+     "tiny": "1 sıra",
+     "goal": 3
+    }
+   ],
+   "tiny": [
+    "1 karalama",
+    "Bir kare",
+    "1 sıra"
+   ],
+   "why": "Elim ekran dışında bir şeye değsin",
+   "title": "Üretme yılı",
+   "cue": "Yemekten sonra",
+   "goal": 4,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Bugünkü çizimi dünküyle değil, dört hafta öncekiyle karşılaştır."
+    },
+    {
+     "text": "Malzemeyi masada açık bırak. Hazırlık ne kadar kısaysa başlamak o kadar kolay."
+    }
+   ]
+  },
+  {
+   "id": "para",
+   "label": "Para",
+   "keys": [
+    "para",
+    "birik",
+    "birikim",
+    "tasarruf",
+    "butce",
+    "harcama",
+    "yatirim",
+    "borc"
+   ],
+   "ideas": [
+    {
+     "name": "Harcamaları not et",
+     "tiny": "Bir harcama",
+     "goal": 5
+    },
+    {
+     "name": "Haftalık bütçe kontrolü",
+     "tiny": "5 dakika",
+     "goal": 1
+    },
+    {
+     "name": "Dışarıdan sipariş vermeme",
+     "tiny": "Bir öğün",
+     "goal": 4
+    }
+   ],
+   "tiny": [
+    "Bir harcama",
+    "5 dakika"
+   ],
+   "why": "Ay sonunu rahat getireyim",
+   "title": "Birikim yılı",
+   "cue": "Yemekten sonra",
+   "goal": 1,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Haftada tek gün, aynı saatte bakmak çoğu bütçe için yeterli bir başlangıç."
+    },
+    {
+     "text": "Önce yalnızca yaz, kısmaya sonra karar ver."
+    }
+   ]
+  },
+  {
+   "id": "ev",
+   "label": "Ev ve düzen",
+   "keys": [
+    "temizlik",
+    "temizle",
+    "topla",
+    "ev isi",
+    "duzen",
+    "bulasik",
+    "camasir",
+    "sadeles",
+    "oda",
+    "dolap",
+    "bitki",
+    "cicek",
+    "bahce"
+   ],
+   "ideas": [
+    {
+     "name": "10 dakika toparlama",
+     "tiny": "5 eşya",
+     "goal": 5
+    },
+    {
+     "name": "Haftada bir çekmece",
+     "tiny": "Bir raf",
+     "goal": 1
+    },
+    {
+     "name": "Mutfağı akşamdan topla",
+     "tiny": "Yalnızca lavabo",
+     "goal": 5
+    }
+   ],
+   "tiny": [
+    "5 eşya",
+    "Bir raf",
+    "2 dakika"
+   ],
+   "why": "Sabah derli toplu bir eve uyanayım",
+   "title": "Sade yıl",
+   "cue": "Yemekten sonra",
+   "goal": 4,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Süre tut. On dakika bitince dur, yarına da istek kalsın."
+    }
+   ]
+  },
+  {
+   "id": "is",
+   "label": "İş ve proje",
+   "keys": [
+    "proje",
+    "kod",
+    "kodla",
+    "yazilim",
+    "program",
+    "python",
+    "uygulama yap",
+    "girisim",
+    "portfolyo",
+    "odak",
+    "derin calis",
+    "toplanti",
+    "e-posta",
+    "mail",
+    "kanal",
+    "video"
+   ],
+   "ideas": [
+    {
+     "name": "45 dakika odaklı çalışma",
+     "tiny": "10 dakika",
+     "goal": 4
+    },
+    {
+     "name": "25 dakika kod",
+     "tiny": "1 satır",
+     "goal": 4
+    },
+    {
+     "name": "Haftalık planlama",
+     "tiny": "3 madde",
+     "goal": 1
+    },
+    {
+     "name": "Haftada bir video",
+     "tiny": "Bir fikir",
+     "goal": 1
+    }
+   ],
+   "tiny": [
+    "10 dakika",
+    "1 satır",
+    "3 madde"
+   ],
+   "why": "Kendi işim her hafta biraz ilerlesin",
+   "title": "Üretim yılı",
+   "cue": "Kahveden sonra",
+   "goal": 4,
+   "most": 6,
+   "tips": [
+    {
+     "text": "Bildirimleri kapat. Bildirim sesini duymak bile dikkat isteyen işi bozuyor.",
+     "source": "PNAS Nexus, 2025",
+     "url": "https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017"
+    },
+    {
+     "text": "Bitirirken yarının ilk adımını tek cümleyle yaz."
+    }
+   ]
+  },
+  {
+   "id": "insan",
+   "label": "Aile ve arkadaşlar",
+   "keys": [
+    "aile",
+    "anne",
+    "baba",
+    "cocuk",
+    "esim",
+    "arkadas",
+    "dost",
+    "=ara",
+    "=aramak",
+    "-mesaj",
+    "sohbet",
+    "bulus",
+    "oyun saati",
+    "gonullu"
+   ],
+   "ideas": [
+    {
+     "name": "Bir yakınını ara",
+     "tiny": "Bir mesaj",
+     "goal": 2
+    },
+    {
+     "name": "Çocukla 20 dakika oyun",
+     "tiny": "5 dakika",
+     "goal": 5
+    },
+    {
+     "name": "Haftada bir buluşma",
+     "tiny": "Bir davet",
+     "goal": 1
+    }
+   ],
+   "tiny": [
+    "Bir mesaj",
+    "5 dakika"
+   ],
+   "why": "Sevdiklerimle bağım kopmasın",
+   "title": "Dostluk yılı",
+   "cue": "Yemekten sonra",
+   "goal": 2,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Aynı günü sabitle: pazar akşamı annemi ararım gibi."
+    }
+   ]
+  },
+  {
+   "id": "inanc",
+   "label": "İbadet",
+   "keys": [
+    "namaz",
+    "kuran",
+    "dua",
+    "ibadet",
+    "zikir",
+    "tefsir",
+    "hadis",
+    "=meal"
+   ],
+   "ideas": [
+    {
+     "name": "1 sayfa Kuran",
+     "tiny": "1 ayet",
+     "goal": 5
+    },
+    {
+     "name": "5 dakika dua",
+     "tiny": "1 dakika",
+     "goal": 7
+    },
+    {
+     "name": "10 dakika meal",
+     "tiny": "1 ayet",
+     "goal": 4
+    }
+   ],
+   "tiny": [
+    "1 ayet",
+    "1 dakika"
+   ],
+   "why": "Güne ara verip huzur bulayım",
+   "title": "Huzur yılı",
+   "cue": "Yatmadan önce",
+   "goal": 5,
+   "most": 7,
+   "tips": [
+    {
+     "text": "Zaten her gün yaptığın bir vaktin hemen ardına ekle."
+    }
+   ]
+  },
+  {
+   "id": "ilac",
+   "label": "İlaç ve bakım",
+   "keys": [
+    "ilac",
+    "vitamin",
+    "=hap",
+    "dis ipi",
+    "dis fircala",
+    "=dis",
+    "cilt",
+    "krem"
+   ],
+   "ideas": [
+    {
+     "name": "İlacımı zamanında aldım",
+     "tiny": "",
+     "goal": 7
+    },
+    {
+     "name": "Diş ipi",
+     "tiny": "Tek diş",
+     "goal": 7
+    },
+    {
+     "name": "Akşam cilt bakımı",
+     "tiny": "Yüzünü yıka",
+     "goal": 7
+    }
+   ],
+   "tiny": [
+    "Tek diş",
+    "Yüzünü yıka"
+   ],
+   "why": "Kendimi ihmal etmeyeyim",
+   "title": "Özen yılı",
+   "cue": "Yatmadan önce",
+   "goal": 7,
+   "most": 7,
+   "tips": [
+    {
+     "text": "İlacın dozunu ve saatini doktorunun ya da eczacının söylediği gibi tut. Kaçırdığın doz için de onlara sor."
+    }
+   ]
+  }
+ ],
+ "general": [
+  {
+   "text": "Bir alışkanlığın oturması çoğunlukla iki ay kadar sürüyor, kişiden kişiye de çok değişiyor. Üçüncü haftada zorlanman normal.",
+   "source": "Güney Avustralya Üniversitesi, 2024",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/39685110/"
+  },
+  {
+   "text": "Yeni alışkanlığı sabahına eklersen tutma şansın artıyor.",
+   "source": "Güney Avustralya Üniversitesi, 2024",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/39685110/"
+  },
+  {
+   "text": "Ne zaman yapacağını önceden seç ve var olan bir ana bağla.",
+   "source": "Güney Avustralya Üniversitesi, 2024",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/39685110/"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 import { chainYear, Day, ISODate, mondayOf, toISO } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
-import { Chain, Goal, Mark, Seen, startFor } from '@/lib/chains';
+import { Chain, Goal, Mark, Seen, startFor, withGoal } from '@/lib/chains';
 
 export type AppState = { version: 1; chains: Chain[]; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Karşılama ekranı geçildi */ entered: boolean };
 export const emptyState = (today: Day): AppState => ({
@@ -20,6 +20,7 @@ export type Action =
   | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
   | { type: 'note'; id: string; day: ISODate; text: string }
   | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'tiny' | 'cue' | 'time' | 'why' | 'titles' | 'start'>> }
+  | { type: 'goal'; id: string; goal: Goal; today: Day }
   | { type: 'extend'; id: string; weeks: number | null }
   | { type: 'archive'; id: string }
   | { type: 'remove'; id: string }
@@ -66,6 +67,8 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return edit(s, a.id, (c) => ({ ...c, notes: a.text.trim() ? { ...c.notes, [a.day]: a.text.trim() } : without(c.notes, a.day) }));
     case 'update':
       return edit(s, a.id, (c) => ({ ...c, ...a.patch }));
+    case 'goal':
+      return edit(s, a.id, (c) => withGoal(c, a.goal, a.today));
     case 'extend':
       return edit(s, a.id, (c) => ({ ...c, weeks: a.weeks, archived: false }));
     case 'archive':

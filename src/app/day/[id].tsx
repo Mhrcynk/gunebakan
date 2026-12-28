@@ -9,6 +9,7 @@ import { Button, Field, Txt } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
 import { dateOf, mondayOf, toISO, yearOf } from '@/lib/calendar';
 import { countIn, goalOf, totalOf, totalText } from '@/lib/chains';
+import { arcsOf } from '@/lib/pencil';
 import { playDrawing, stopDrawing } from '@/lib/sound';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -23,7 +24,7 @@ export default function DaySheet() {
   const [note, setNote] = useState(chain?.notes[iso] ?? '');
 
   useEffect(() => {
-    if (play) playDrawing(play.index, play.closes, state.sound);
+    if (play) playDrawing(play.index, play.closes, state.sound, chain ? arcsOf(goalOf(chain, mondayOf(today))) : 4);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [play?.key]);
   useEffect(() => stopDrawing, []);
@@ -35,7 +36,7 @@ export default function DaySheet() {
   const left = goal - n;
   const marked = chain.days[iso];
   const back = comeback === '1' && !!marked;
-  const title = !marked ? (n ? `Bu hafta ${n} gün` : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > 4 && goal === 4 ? 'Bir ışın daha' : 'Halka kapandı') : `${n}. gün tamam`;
+  const title = !marked ? (n ? `Bu hafta ${n} gün` : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? 'Bir ışın daha' : 'Halka kapandı') : `${n}. gün tamam`;
   const body = back
     ? `Zor olan buydu. ${left > 0 ? `Bu halkaya ${left} gün kaldı.` : 'Üstelik halka da kapandı.'}`
     : n >= goal

@@ -10,8 +10,9 @@ import { Frame } from '@/components/Frame';
 import { Horizon, skyColor } from '@/components/Horizon';
 import { Swap } from '@/components/motion';
 import { Ring } from '@/components/Ring';
-import { Button, fit, Txt } from '@/components/ui';
+import { Button, Card, fit, Txt } from '@/components/ui';
 import { Welcome } from '@/components/Welcome';
+import { weeklyPick } from '@/lib/advice';
 import { chainYear, dateOf, formatDayLong, mondayOf, toDay, toISO, weeksOfYear } from '@/lib/calendar';
 import { BLANK, Chain, countIn, goalOf, isLive, isWaiting, nextMoment } from '@/lib/chains';
 import { COLUMN, useStage } from '@/lib/stage';
@@ -87,6 +88,7 @@ function Today() {
     }, [state.chains, state.seen, today, wake]),
   );
 
+  const advice = weeklyPick(state.chains, today);
   const shown = live.find((c) => c.id === open) ?? live[0];
   const line = !active.length ? (live.length ? 'Zincirin başlamayı bekliyor.' : 'Bugün güzel bir başlangıç.') : todo ? `Bugün ${WORD[todo] ?? todo} zincir seni bekliyor.` : 'Bugünlük hepsi tamam.';
   const list = (
@@ -108,7 +110,7 @@ function Today() {
           <View style={{ paddingTop: 16, paddingHorizontal: 8, alignItems: 'center' }}>
             <Ring size={150} n={3} goal={4} num={dateOf(week)} />
             <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>İlk halkana başla</Txt>
-            <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak istediğin tek bir şey seç. Haftada dört gün yaptığında halka kapanır, güneşin doğar.</Txt>
+            <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak istediğin tek bir şey seç. Haftada kaç gün yapacağına sen karar ver, o kadar yapınca halka kapanır.</Txt>
             <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} style={{ marginTop: 8 }} />
           </View>
         )}
@@ -130,6 +132,13 @@ function Today() {
             onOpen={() => enter(c)}
           />
         ))}
+        {advice && (
+          <Card style={{ marginTop: 14, marginHorizontal: 8 }}>
+            <Txt kind="note">{advice.chain.name} için öneri</Txt>
+            <Txt style={{ marginTop: 4 }}>{advice.tip.text}</Txt>
+            <Button small icon="next" iconAfter title={advice.step ? 'Gün sayısını değiştir' : 'Bütün öneriler'} look="text" onPress={() => router.push({ pathname: '/tips/[id]', params: { id: advice.chain.id } })} style={{ alignSelf: 'flex-start', marginLeft: -8, marginTop: 4 }} />
+          </Card>
+        )}
         {(saveFailed || !!cloud.error) && (
           <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, margin: 8 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
         )}

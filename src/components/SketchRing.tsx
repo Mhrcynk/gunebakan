@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated, { Easing, runOnJS, SharedValue, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
 
-import { dayStroke, hatchStrokes, Stroke, templatePath } from '@/lib/pencil';
+import { arcsOf, dayStroke, hatchStrokes, Stroke, templatePath } from '@/lib/pencil';
 import { drawingPlan } from '@/lib/drawing';
 import { color, font } from '@/theme';
 
@@ -49,12 +49,13 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, play, rise 
   const [doneKey, setDoneKey] = useState<number | null>(null);
   const running = !!active && doneKey !== active.key;
   const full = n >= goal;
-  const plan = drawingPlan(active?.index ?? 0, active?.closes ?? false);
+  const arcs = arcsOf(goal);
+  const plan = drawingPlan(active?.index ?? 0, active?.closes ?? false, arcs);
   const t = useSharedValue(running ? 0 : plan.total);
 
   const { days, hatch } = useMemo(
-    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5)), hatch: hatchStrokes(cx, cy, r, 5) }),
-    [cx, cy, r, n],
+    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5, arcs)), hatch: hatchStrokes(cx, cy, r, 5) }),
+    [cx, cy, r, n, arcs],
   );
   const timed = useMemo<Timed[]>(() => {
     if (!active) return [];
@@ -111,7 +112,7 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, play, rise 
       )}
       <Animated.View style={[{ position: 'absolute', width, height, transformOrigin: [cx, cy, 0] }, pop]}>
         <Svg width={width} height={height}>
-          <Path d={templatePath(cx, cy, r, n, 0)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
+          <Path d={templatePath(cx, cy, r, n, 0, arcs)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
           {full && !(running && closes) && hatch.map((h, i) => <Still key={`h${i}`} stroke={h} />)}
           {running && closes && timed.filter((x) => hatch.includes(x.stroke)).map((x, i) => <Drawn key={`a${i}`} item={x} t={t} />)}
           {days.filter((d) => !live.includes(d)).map((d, i) => (

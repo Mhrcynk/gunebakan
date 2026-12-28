@@ -9,6 +9,7 @@ import { Button, Txt } from '@/components/ui';
 import { dateOf, formatWeek, mondayOf, yearOf } from '@/lib/calendar';
 import { countIn, goalOf, totalOf, totalText } from '@/lib/chains';
 import { drawingPlan } from '@/lib/drawing';
+import { arcsOf } from '@/lib/pencil';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
 import { useChain, useStore } from '@/state/store';
 import { COLUMN, useStage } from '@/lib/stage';
@@ -24,7 +25,7 @@ export default function Closing() {
   const index = Number(play ?? 3);
   const [show] = useState({ key: 1, index, closes: true });
   useEffect(() => {
-    playDrawing(index, true, state.sound);
+    playDrawing(index, true, state.sound, chain ? arcsOf(goalOf(chain, mondayOf(today))) : 4);
     return stopDrawing;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -34,7 +35,7 @@ export default function Closing() {
   const r = Math.min(96, sky * 0.2);
   const cy = Math.round(sky * 0.62);
   // Yazılar halka kapandığı anda belirir
-  const at = drawingPlan(index, true).arc * 1000;
+  const at = drawingPlan(index, true, arcsOf(goalOf(chain, week))).arc * 1000;
   return (
     <View style={{ flex: 1, backgroundColor: color.white }}>
       <View style={{ height: sky, backgroundColor: color.sky, overflow: 'hidden', borderBottomWidth: 3, borderColor: color.ink }}>

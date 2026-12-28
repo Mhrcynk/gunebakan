@@ -4,18 +4,18 @@ import { View } from 'react-native';
 import { EdgeInsets } from 'react-native-safe-area-context';
 
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
-import { Months } from './Months';
-import { Enter, Swap } from './motion';
+import { Enter, Press, Swap } from './motion';
 import { Button, fit, IconButton, Txt } from './ui';
+import { Months } from './Months';
 import { Tabs } from './Tabs';
 import { WeekStrip } from './WeekStrip';
-import { chainYear, DAY, Day, DAYS_SHORT, formatDayLong, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
+import { chainYear, DAY, Day, DAYS_SHORT, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
 import { Chain, closedCount, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
-import { color } from '@/theme';
+import { color, font } from '@/theme';
 
 const VIEWS = [
   { value: 'months' as const, label: 'Aylar' },
@@ -40,7 +40,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const selected = picked !== null && weeks.includes(picked) ? picked : weeks.includes(current) ? current : weeks[weeks.length - 1] < current ? weeks[weeks.length - 1] : weeks[0];
   const total = totalOf(chain, year);
   const kind = layoutFor(weeks.length).kind;
-  const rule = chain.goal === 7 ? 'Her gün' : 'Haftada en az 4 gün';
+  const rule = chain.goal === 7 ? 'Her gün' : `Haftada en az ${chain.goal} gün`;
   const days = `${total.days} gün${total.amount ? `, ${totalText(total)}` : ''}`;
   const range = formatRangeShort(weeks[0], weeks[weeks.length - 1] + WEEK - DAY);
   // Yılın adı yoksa emeğin toplamı öne çıkar
@@ -144,7 +144,12 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           <View style={{ flexDirection: 'row', alignItems: 'center', height: 60, paddingLeft: 24, paddingRight: 8 }}>
             <View style={{ flex: 1 }}>
               <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - (long ? 180 : 40), 36)}>{chain.name}</Txt>
-              <Txt kind="note" numberOfLines={1}>{long ? rule : `${rule}, ${formatDayLong(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Txt kind="note" numberOfLines={1} style={{ flexShrink: 1 }}>{long ? rule : `${rule}, ${formatDay(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
+                <Press accessibilityRole="button" hitSlop={12} onPress={() => router.push({ pathname: '/tips/[id]', params: { id: chain.id } })}>
+                  <Txt kind="note" style={{ fontFamily: font.bold, color: color.ink, textDecorationLine: 'underline' }}>Öneriler</Txt>
+                </Press>
+              </View>
             </View>
             {long && years}
           </View>

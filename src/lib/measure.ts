@@ -10,7 +10,8 @@ const UNITS: Record<string, string> = {
 export const parseMeasure = (text: string): Measure | null => {
   const words = text.trim().toLocaleLowerCase('tr').split(/\s+/);
   for (let i = 0; i < words.length - 1; i++) {
-    const amount = NUMBERS[words[i]] ?? (/^\d+([.,]\d+)?$/.test(words[i]) ? Number(words[i].replace(',', '.')) : NaN);
+    // "7.000 adım" yedi bindir, "1.5 saat" bir buçuk
+    const amount = NUMBERS[words[i]] ?? (/^\d{1,3}(\.\d{3})+$/.test(words[i]) ? Number(words[i].replace(/\./g, '')) : /^\d+([.,]\d+)?$/.test(words[i]) ? Number(words[i].replace(',', '.')) : NaN);
     const unit = UNITS[words[i + 1]];
     if (unit && amount > 0) return unit === 'saat' ? { amount: amount * 60, unit: 'dakika' } : { amount, unit };
   }

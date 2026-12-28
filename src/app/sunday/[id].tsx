@@ -6,6 +6,7 @@ import { Screen } from '@/components/Screen';
 import { Button, Card, Chips, Txt } from '@/components/ui';
 import { WeekRings } from '@/components/WeekRings';
 import { formatWeek, mondayOf, WEEK } from '@/lib/calendar';
+import { topicOf } from '@/lib/advice';
 import { Chain, countIn, isLive, isWaiting } from '@/lib/chains';
 import { useChain, useStore } from '@/state/store';
 import { color } from '@/theme';
@@ -16,7 +17,7 @@ const advice = (reason: Reason, c: Chain): { text: string; change: boolean } => 
     case 'time':
       return c.tiny ? { text: `Zor günde ${c.tiny} yeter, o da günden sayılır. Yine de çok geliyorsa daha küçüğünü yaz.`, change: true } : { text: 'Zor günler için iki dakikalık küçük bir hali olsun. O da günden sayılır.', change: true };
     case 'much':
-      return { text: 'Ölçüyü yarıya indir. Dört hafta kapanınca yeniden büyütürsün.', change: true };
+      return { text: c.goal > 1 && !topicOf(c.name)?.quit ? `Ölçüyü yarıya indir ya da halkayı ${c.goal - 1} günde kapat. Dört hafta kapanınca yeniden büyütürsün.` : 'Ölçüyü yarıya indir. Dört hafta kapanınca yeniden büyütürsün.', change: true };
     case 'forgot':
       return { text: `Şu an "${c.cue}" ve saat ${c.time}. Her gün kesin yaptığın bir ana bağla.`, change: true };
     case 'mood':

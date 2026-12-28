@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
-import { ringArt } from '@/lib/pencil';
+import { arcsOf, ringArt } from '@/lib/pencil';
 import { color, font } from '@/theme';
 
 type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; num: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Boş yerler ince tek çember, ışın izi yok */ clean?: boolean };
@@ -13,7 +13,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
   return (
     <G>
       {halo && <Circle cx={cx} cy={cy} r={r + Math.max(4, r * 0.14)} fill="#F6D9B5" />}
-      <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.tint : color.white} stroke={clean && n < 4 ? color.faint : 'none'} strokeWidth={r < 16 ? 1.3 : 2} />
+      <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.tint : color.white} stroke={clean && n < arcsOf(goal) ? color.faint : 'none'} strokeWidth={r < 16 ? 1.3 : 2} />
       {art.hatch.map((h, i) => (
         <Path key={i} d={h.d} fill="none" stroke={h.color} strokeWidth={h.width} strokeOpacity={h.opacity} strokeLinecap="round" strokeLinejoin="round" />
       ))}

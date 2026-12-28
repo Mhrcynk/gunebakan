@@ -13,12 +13,12 @@ const players: Partial<Record<Name, AudioPlayer>> = {};
 let prepared = false;
 
 /** Kalem sesi telefonun sessiz tuşuna uyar ve çalan müziği kesmez */
-export const playDrawing = (index: number, closes: boolean, sound: boolean) => {
+export const playDrawing = (index: number, closes: boolean, sound: boolean, arcs = 4) => {
   if (Platform.OS !== 'web') {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   }
   if (!sound) return;
-  const name: Name = closes ? (index < 4 ? 'close' : 'closeRay') : index < 4 ? 'day' : 'ray';
+  const name: Name = closes ? (index < arcs ? 'close' : 'closeRay') : index < arcs ? 'day' : 'ray';
   try {
     if (!prepared) {
       prepared = true;

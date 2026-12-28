@@ -35,7 +35,7 @@ Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının
 ## Değişmez kurallar
 
 1. Zincir PDF ile aynıdır: ilk halka ortada, halkanın içinde pazartesinin tarihi, 2027'de 4 Ocak'tan başlayan 52 halka.
-2. İlk dört gün halkanın dört yayıdır. Dördüncü günde halka kapanır ve boyanır. Beş, altı ve yedinci gün ışındır.
+2. Halka seçilen gün sayısında kapanır (1-7, varsayılan 4). Hedef 4'ten küçükse halka o kadar yaya bölünür, değilse dört yaydır; artan günler ışındır (`arcsOf`, `src/lib/pencil.ts`). Gün sayısı değişince `past` alanı eski haftaları korur (`withGoal`, `goalOf`).
 3. Yarım hafta yarım kalır. Silinmez, kızarmaz, ceza yoktur.
 4. Tarihten hesaplanabilen hiçbir şey elle yazılmaz. Yıl ve hafta her zaman `src/lib/calendar.ts` üzerinden gelir.
 5. Çizimde kalem ve gülen yüz yok, çizgiler kendi kendine çizilir. Puan, rozet ve seri sayacı yok. Günde en çok bir bildirim.
