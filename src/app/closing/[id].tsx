@@ -3,13 +3,15 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Enter } from '@/components/motion';
 import { SketchRing } from '@/components/SketchRing';
 import { Button, Txt } from '@/components/ui';
 import { dateOf, formatWeek, mondayOf, yearOf } from '@/lib/calendar';
 import { countIn, goalOf, totalOf, totalText } from '@/lib/chains';
+import { drawingPlan } from '@/lib/drawing';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
 import { useChain, useStore } from '@/state/store';
-import { useStage } from '@/lib/stage';
+import { COLUMN, useStage } from '@/lib/stage';
 import { color } from '@/theme';
 
 /** Haftanın en güzel anı: son çizgi, doğan güneş ve tarama */
@@ -18,7 +20,7 @@ export default function Closing() {
   const { state, today } = useStore();
   const chain = useChain(id);
   const insets = useSafeAreaInsets();
-  const { width, height } = useStage();
+  const { full: width, height } = useStage();
   const index = Number(play ?? 3);
   const [show] = useState({ key: 1, index, closes: true });
   useEffect(() => {
@@ -31,19 +33,21 @@ export default function Closing() {
   const sky = Math.round(height * 0.6);
   const r = Math.min(96, sky * 0.2);
   const cy = Math.round(sky * 0.62);
+  // Yazılar halka kapandığı anda belirir
+  const at = drawingPlan(index, true).arc * 1000;
   return (
     <View style={{ flex: 1, backgroundColor: color.white }}>
       <View style={{ height: sky, backgroundColor: color.sky, overflow: 'hidden', borderBottomWidth: 3, borderColor: color.ink }}>
         <SketchRing width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} num={dateOf(week)} play={show} rise={sky - cy + r + 10} onDone={celebrate} />
       </View>
       <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 18, alignItems: 'center' }}>
-        <Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>
+        <Enter y={12} slow delay={at}><Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>
           {comeback === '1' ? 'Döndün ve kapattın' : 'Halka kapandı'}
-        </Txt>
-        <Txt style={{ textAlign: 'center', marginTop: 6 }}>{chain.name}, {formatWeek(week)}</Txt>
-        <Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>Şimdiye kadar {totalText(totalOf(chain, yearOf(week)))}</Txt>
+        </Txt></Enter>
+        <Enter y={12} slow delay={at + 80}><Txt style={{ textAlign: 'center', marginTop: 6 }}>{chain.name}, {formatWeek(week)}</Txt></Enter>
+        <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>Şimdiye kadar {totalText(totalOf(chain, yearOf(week)))}</Txt></Enter>
       </View>
-      <View style={{ paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>
+      <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>
         <Button title="Tamam" onPress={() => router.back()} />
         <Button title="Bugünden bir satır yaz" look="text" onPress={() => router.replace({ pathname: '/day/[id]', params: { id: chain.id } })} />
       </View>

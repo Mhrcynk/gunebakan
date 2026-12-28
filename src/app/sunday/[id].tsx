@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
+import { Collapse } from '@/components/motion';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Chips, Txt } from '@/components/ui';
 import { WeekRings } from '@/components/WeekRings';
@@ -54,12 +55,12 @@ export default function Sunday() {
         {chain.name} {n ? `${n} günde kaldı` : 'bu hafta boş kaldı'}. Ne zorladı?
       </Txt>
       <Chips<Reason | null> value={reason} onChange={setReason} options={[{ value: 'time', label: 'Vakit yoktu' }, { value: 'much', label: 'Çok geldi' }, { value: 'forgot', label: 'Unuttum' }, { value: 'mood', label: 'İstemedim' }]} />
-      {tip && (
+      <Collapse open={!!tip}>
         <Card style={{ marginTop: 16 }}>
           <Txt kind="note" style={{ color: '#5F5644' }}>{formatWeek(week + WEEK)} için öneri</Txt>
-          <Txt kind="strong" style={{ marginTop: 4 }}>{tip.text}</Txt>
+          <Txt kind="strong" style={{ marginTop: 4 }}>{tip?.text}</Txt>
         </Card>
-      )}
+      </Collapse>
     </Screen>
   );
 }

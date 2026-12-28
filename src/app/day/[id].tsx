@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
+import { Collapse, Press, Swap } from '@/components/motion';
+import { Sheet } from '@/components/Sheet';
 import { Play, SketchRing } from '@/components/SketchRing';
 import { Button, Field, Txt } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
@@ -16,7 +17,6 @@ export default function DaySheet() {
   const { id, play: first, comeback } = useLocalSearchParams<{ id: string; play?: string; comeback?: string }>();
   const { state, today, dispatch, markDay } = useStore();
   const chain = useChain(id);
-  const insets = useSafeAreaInsets();
   const key = useRef(1);
   const [play, setPlay] = useState<Play | null>(first ? { key: 1, index: Number(first), closes: false } : null);
   const iso = toISO(today);
@@ -50,48 +50,45 @@ export default function DaySheet() {
     const r = markDay(chain.id, 1, day);
     setPlay({ key: ++key.current, index: r.index, closes: r.closes });
   };
-  const close = () => {
+  const leave = () => {
     if (note.trim() !== (chain.notes[iso] ?? '')) dispatch({ type: 'note', id: chain.id, day: iso, text: note });
     router.back();
   };
 
   return (
-    <KeyboardAvoidingView style={styles.shade} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Pressable accessibilityLabel="Kapat" onPress={close} style={{ flex: 1, minHeight: 60 }} />
-      <View style={styles.sheet}>
-        <ScrollView bounces={false} keyboardShouldPersistTaps="handled" style={{ overflow: 'visible' }} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 20, paddingBottom: Math.max(18, insets.bottom) }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <SketchRing width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} num={dateOf(week)} play={play} />
-            <View style={{ flex: 1 }}>
-              <Txt kind="title" accessibilityRole="header">{title}</Txt>
-              <Txt style={{ marginTop: 4 }}>{body}</Txt>
+    <Sheet
+      onClosed={leave}
+      head={
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <SketchRing width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} num={dateOf(week)} play={play} />
+          <View style={{ flex: 1 }}>
+            <Swap value={title}>{(t) => <Txt kind="title" accessibilityRole="header">{t}</Txt>}</Swap>
+            <Swap value={body}>{(t) => <Txt style={{ marginTop: 4 }}>{t}</Txt>}</Swap>
+          </View>
+        </View>
+      }
+    >
+      {(close) => (
+        <>
+          <WeekStrip chain={chain} week={week} today={today} onToggle={toggle} />
+          <Collapse open={!!marked && !!chain.tiny}>
+            <Txt kind="label" style={{ paddingTop: 18, marginBottom: 10 }}>Bugün ne kadar yaptın?</Txt>
+            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10 }}>
+              {([[1, 'Tamamını', ''], [2, 'Küçük halini', chain.tiny]] as const).map(([value, label, hint]) => (
+                <Press key={value} accessibilityRole="radio" accessibilityState={{ checked: marked === value }} onPress={() => dispatch({ type: 'mark', id: chain.id, day: iso, mark: value })} style={[styles.choice, marked === value && { borderColor: color.ink, backgroundColor: color.sand }]} hoverStyle={{ borderColor: color.template }}>
+                  <Txt style={{ fontFamily: font.bold, textAlign: 'center' }}>{label}</Txt>
+                  {!!hint && <Txt kind="note" style={{ textAlign: 'center' }}>{hint}</Txt>}
+                </Press>
+              ))}
             </View>
-          </View>
-          <View style={{ marginTop: 14 }}>
-            <WeekStrip chain={chain} week={week} today={today} onToggle={toggle} />
-          </View>
-          {!!marked && !!chain.tiny && (
-            <>
-              <Txt kind="label" style={{ marginTop: 18, marginBottom: 10 }}>Bugün ne kadar yaptın?</Txt>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                {([[1, 'Tamamını', ''], [2, 'Küçük halini', chain.tiny]] as const).map(([value, label, hint]) => (
-                  <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: marked === value }} onPress={() => dispatch({ type: 'mark', id: chain.id, day: iso, mark: value })} style={[styles.choice, marked === value && { borderColor: color.ink }]}>
-                    <Txt style={{ fontFamily: font.bold, textAlign: 'center' }}>{label}</Txt>
-                    {!!hint && <Txt kind="note" style={{ textAlign: 'center' }}>{hint}</Txt>}
-                  </Pressable>
-                ))}
-              </View>
-            </>
-          )}
+          </Collapse>
           <Field label="Bugünden bir satır" value={note} onChangeText={setNote} maxLength={140} placeholder="Yağmurda yürüdüm, iyi geldi" style={{ marginTop: 18 }} />
           <Button title="Tamam" onPress={close} style={{ marginTop: 20 }} />
-        </ScrollView>
-      </View>
-    </KeyboardAvoidingView>
+        </>
+      )}
+    </Sheet>
   );
 }
 const styles = StyleSheet.create({
-  shade: { flex: 1, backgroundColor: 'rgba(42,36,24,0.45)' },
-  sheet: { backgroundColor: color.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '92%', flexShrink: 1 },
   choice: { flex: 1, minHeight: 60, borderWidth: 2, borderColor: color.line, borderRadius: 16, justifyContent: 'center', padding: 8 },
 });

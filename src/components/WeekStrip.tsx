@@ -1,10 +1,11 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { DAY, Day, DAYS_LONG, DAYS_SHORT, dateOf, formatDay, toDay, toISO } from '@/lib/calendar';
 import { Chain } from '@/lib/chains';
 import { scribble } from '@/lib/pencil';
 import { color, font } from '@/theme';
+import { Press } from './motion';
 
 type Props = { chain: Chain; week: Day; today: Day; size?: number; onToggle?: (day: Day, marked: boolean) => void };
 
@@ -18,7 +19,8 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle }: Props) {
         const off = day > today || day < toDay(chain.start);
         const isToday = day === today;
         return (
-          <Pressable
+          <Press
+            to={0.9}
             key={name}
             style={{ flex: 1, alignItems: 'center', gap: 3, minHeight: 58 }}
             disabled={off || !onToggle}
@@ -37,7 +39,7 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle }: Props) {
             <Text allowFontScaling={false} style={{ position: 'absolute', bottom: 0, height: size, lineHeight: size, fontFamily: font.bold, fontSize: 16, color: off ? color.mute : color.ink }}>
               {dateOf(day)}
             </Text>
-          </Pressable>
+          </Press>
         );
       })}
     </View>

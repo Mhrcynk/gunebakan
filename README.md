@@ -40,3 +40,9 @@ Bilgisayarda hızlı bakmak için: `npm run web`. Tarayıcıda bildirim, titreş
 - Bildirimdeki "Yaptım" uygulamayı açmadan işaretliyor mu?
 - Widget'a dokununca gün işaretleniyor, uygulama açılınca orada da görünüyor mu?
 - Zincir ekranında telefonu yatırınca sonsuzluk oluyor mu?
+
+## Kaynaklar
+
+- Yay değerleri: [beUI Native](https://github.com/starc007/beui-native), MIT, © 2026 beUI and Saurabh
+- Geçiş süreleri ve yumuşatmalar: [transitions.dev](https://transitions.dev), © 2026 Jakub Antalik
+- Yazı tipi: Sofia Sans, SIL Open Font License

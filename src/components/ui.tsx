@@ -1,8 +1,11 @@
 import { ReactNode } from 'react';
-import { Pressable, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextProps, TextStyle, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextProps, TextStyle, View, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { color, font } from '@/theme';
+import { Press } from './motion';
+
+export { Chips } from './Chips';
 
 type Kind = 'display' | 'title' | 'body' | 'label' | 'strong' | 'note';
 const kinds: Record<Kind, TextStyle> = {
@@ -28,16 +31,17 @@ export const fit = (text: string, width: number, size: number, lines = 1): TextS
 type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text'; style?: StyleProp<ViewStyle>; disabled?: boolean };
 export function Button({ title, onPress, look = 'solid', style, disabled }: ButtonProps) {
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, styles[look], pressed && { opacity: 0.75 }, disabled && { opacity: 0.4 }, style]}
+      style={[styles.button, styles[look], disabled && { opacity: 0.4 }, style]}
+      hoverStyle={look === 'solid' ? { backgroundColor: '#443B28' } : { backgroundColor: color.sand }}
     >
       <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: look === 'text' ? font.semibold : font.bold, fontSize: look === 'text' ? 16 : 17, color: look === 'solid' ? color.white : color.ink }}>
         {title}
       </Text>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -51,11 +55,11 @@ const ICONS = {
 } as const;
 export function IconButton({ icon, label, onPress, style }: { icon: keyof typeof ICONS; label: string; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} style={({ pressed }) => [styles.icon, pressed && { opacity: 0.5 }, style]}>
+    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, style]} hoverStyle={{ backgroundColor: 'rgba(42,36,24,0.07)' }}>
       <Svg width={24} height={24} viewBox="0 0 24 24">
         <Path d={ICONS[icon]} fill="none" stroke={color.ink} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -68,24 +72,6 @@ export function Field({ label, style, ...rest }: TextInputProps & { label: strin
   );
 }
 
-export type Option<T> = { value: T; label: string };
-export function Chips<T extends string | number | null>({ options, value, onChange }: { options: Option<T>[]; value: T; onChange: (v: T) => void }) {
-  return (
-    <View style={styles.chips} accessibilityRole="radiogroup">
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(o.value)} style={[styles.chip, on && { backgroundColor: color.ink, borderColor: color.ink }]}>
-            <Text maxFontSizeMultiplier={1.2} style={{ fontFamily: font.semibold, fontSize: 16, color: on ? color.white : color.ink }}>
-              {o.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
@@ -94,10 +80,8 @@ const styles = StyleSheet.create({
   button: { minHeight: 54, borderRadius: 28, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 10 },
   solid: { backgroundColor: color.ink },
   outline: { borderWidth: 2, borderColor: color.ink, backgroundColor: color.white },
-  text: { minHeight: 46 },
-  icon: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  text: { minHeight: 46, borderRadius: 23 },
+  icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 46, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.regular, fontSize: 19, color: color.ink, paddingVertical: 8 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { flexGrow: 1, flexBasis: '46%', minHeight: 48, borderRadius: 14, borderWidth: 2, borderColor: color.line, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   card: { backgroundColor: color.sand, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 18 },
 });

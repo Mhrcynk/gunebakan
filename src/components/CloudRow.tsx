@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
+import { Press } from './motion';
 import { Button, Txt } from './ui';
 
 /** Google hesabına kaydetme. Ayar girilmemişse hiç görünmez. */
@@ -32,7 +33,7 @@ export function CloudRow() {
   );
 }
 const Link = ({ title, onPress }: { title: string; onPress: () => void }) => (
-  <Pressable accessibilityRole="button" onPress={onPress} style={{ minHeight: 44, justifyContent: 'center', paddingLeft: 16 }}>
+  <Press accessibilityRole="button" onPress={onPress} style={{ minHeight: 44, justifyContent: 'center', paddingLeft: 16 }}>
     <Txt style={{ fontFamily: font.bold, fontSize: 16 }}>{title}</Txt>
-  </Pressable>
+  </Press>
 );

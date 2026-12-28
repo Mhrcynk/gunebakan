@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Calendar } from '@/components/Calendar';
+import { Collapse, Press, Swap } from '@/components/motion';
 import { Screen } from '@/components/Screen';
 import { TimeField } from '@/components/TimeField';
 import { Button, Chips, Field, IconButton, Txt } from '@/components/ui';
@@ -52,13 +53,15 @@ export default function Edit() {
       <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 18 }}>Zinciri düzenle</Txt>
       <Field label="Ne yapıyorsun?" value={d.name} onChangeText={(name) => set({ name })} maxLength={40} />
       <Field label="Zor günde en azı" value={d.tiny} onChangeText={(tiny) => set({ tiny })} maxLength={24} placeholder="1 sayfa" style={{ marginTop: 18 }} />
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>
+      <Press accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>
         <Txt kind="label" style={{ flex: 1 }}>Başlangıç</Txt>
-        <Txt style={{ fontFamily: font.semibold }}>{formatDayLong(start)}</Txt>
+        <Swap value={formatDayLong(start)}>{(t) => <Txt style={{ fontFamily: font.semibold }}>{t}</Txt>}</Swap>
         <Txt style={{ fontFamily: font.bold, marginLeft: 14 }}>{open ? 'Kapat' : 'Değiştir'}</Txt>
-      </Pressable>
-      {open && <Calendar value={start} min={min} max={max} today={today} onChange={setStart} />}
-      {open && !!marked && <Txt kind="note" style={{ marginTop: 8, color: color.mute }}>İlk işaretli günün {formatDayLong(toDay(marked))}. Zincir en geç o gün başlayabilir.</Txt>}
+      </Press>
+      <Collapse open={open}>
+        <Calendar value={start} min={min} max={max} today={today} onChange={setStart} />
+        {!!marked && <Txt kind="note" style={{ marginTop: 8, color: color.mute }}>İlk işaretli günün {formatDayLong(toDay(marked))}. Zincir en geç o gün başlayabilir.</Txt>}
+      </Collapse>
       <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>Neyin ardından?</Txt>
       <Chips value={d.cue} onChange={(cue) => set({ cue, time: timeFor(cue) ?? d.time })} options={CUES} />
       <View style={{ marginTop: 12 }}>
@@ -66,16 +69,17 @@ export default function Edit() {
       </View>
       <Field label="Zorlandığında okuman için cümlen" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline style={{ marginTop: 16 }} />
       {!chain.weeks && <Field label={`${year} yılının adı`} value={title} onChangeText={setTitle} maxLength={24} placeholder="Okuma yılı" style={{ marginTop: 18 }} />}
-      {asking ? (
-        <View style={{ marginTop: 22, gap: 8 }}>
+      <Collapse open={asking}>
+        <View style={{ paddingTop: 22, gap: 8 }}>
           <Txt kind="label">{chain.name} silinsin mi?</Txt>
           <Txt kind="note">Bütün günleri ve notları silinir, geri alınamaz.</Txt>
           <Button title="Evet, sil" look="outline" onPress={remove} />
           <Button title="Vazgeç" look="text" onPress={() => setAsking(false)} />
         </View>
-      ) : (
-        <Button title="Zinciri sil" look="text" onPress={() => setAsking(true)} style={{ marginTop: 18, alignSelf: 'flex-start', paddingHorizontal: 0 }} />
-      )}
+      </Collapse>
+      <Collapse open={!asking}>
+        <Button title="Zinciri sil" look="text" onPress={() => setAsking(true)} style={{ marginTop: 18, alignSelf: 'flex-start', marginLeft: -18 }} />
+      </Collapse>
     </Screen>
   );
 }

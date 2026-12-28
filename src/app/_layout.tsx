@@ -5,17 +5,17 @@ import { SofiaSans_700Bold } from '@expo-google-fonts/sofia-sans/700Bold';
 import { SofiaSansExtraCondensed_700Bold_Italic } from '@expo-google-fonts/sofia-sans-extra-condensed/700Bold_Italic';
 import { SofiaSansExtraCondensed_800ExtraBold_Italic } from '@expo-google-fonts/sofia-sans-extra-condensed/800ExtraBold_Italic';
 import { useFonts } from 'expo-font';
-import { router, Stack, usePathname } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { AppState, Platform, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Txt } from '@/components/ui';
 import { onReminderTap, syncReminders } from '@/lib/notifications';
 import { toDay } from '@/lib/calendar';
-import { COLUMN, useStage } from '@/lib/stage';
 import { collectWidgetMarks, syncWidget } from '@/lib/widget';
 import { StoreProvider, useStore } from '@/state/store';
 import { color } from '@/theme';
@@ -62,9 +62,6 @@ function Sync() {
 
 function Screens() {
   const { ready, saveFailed } = useStore();
-  const { desk } = useStage();
-  const path = usePathname();
-  const column = desk && !path.startsWith('/chain');
   useEffect(() => {
     if (ready || saveFailed) SplashScreen.hideAsync().catch(() => {});
   }, [ready, saveFailed]);
@@ -79,11 +76,9 @@ function Screens() {
   return (
     <>
       <Sync />
-      <View style={{ flex: 1, backgroundColor: column ? color.side : color.white }}>
-      <View style={{ flex: 1, width: '100%', maxWidth: column ? COLUMN : undefined, alignSelf: 'center' }}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.white } }}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="day/[id]" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+        <Stack.Screen name="day/[id]" options={{ presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
         <Stack.Screen name="closing/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="chain/[id]" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="new-year" options={{ gestureEnabled: false, animation: 'fade' }} />
@@ -91,8 +86,6 @@ function Screens() {
         <Stack.Screen name="comeback/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="sunday/[id]" options={{ animation: 'fade' }} />
       </Stack>
-      </View>
-      </View>
     </>
   );
 }
@@ -111,9 +104,11 @@ export default function Layout() {
   }, []);
   if (!loaded && !failed) return null;
   return (
-    <StoreProvider>
-      <StatusBar style="dark" />
-      <Screens />
-    </StoreProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <StoreProvider>
+        <StatusBar style="dark" />
+        <Screens />
+      </StoreProvider>
+    </GestureHandlerRootView>
   );
 }
