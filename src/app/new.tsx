@@ -1,19 +1,15 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Calendar } from '@/components/Calendar';
 import { GoalPicker } from '@/components/GoalPicker';
-import { MiniShape } from '@/components/MiniShape';
 import { Collapse, Enter, Shake, Swap } from '@/components/motion';
-import { Ring } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
 import { TimeField } from '@/components/TimeField';
 import { Button, Chips, Field, IconButton, Txt } from '@/components/ui';
 import { chainYear, DAY, Day, formatDay, formatDayLong, mondayOf, WEEK, weeksOfYear } from '@/lib/calendar';
 import { MAX_WEEKS, startFor, startLimits } from '@/lib/chains';
-import { CUES, timeFor } from '@/lib/cues';
 import { askPermission } from '@/lib/notifications';
 import { Draft } from '@/state/model';
 import { newId, useStore } from '@/state/store';
@@ -21,21 +17,23 @@ import { color, font } from '@/theme';
 
 type Begin = 'today' | 'monday' | 'pick';
 type Length = 1 | 4 | 0 | -1; // -1: süreyi seç, 0: bütün yıl
-const TITLES = ['', 'Neyi yapmak istiyorsun?', 'Ne kadar sürsün?', 'Ne zaman yapacaksın?', 'Zor günler için hazırlan'];
 
-/** Her adımda tek soru. Sağ üstteki halka her adımda bir yay kazanır, dördüncüde kapanır. */
+/** İki ekran: ne ve neden, sonra kaç gün ve ne zaman. Yapmak ve bırakmak ayrı sorulur. */
 export default function NewChain() {
   const { today, dispatch } = useStore();
-  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(1);
   const [dir, setDir] = useState(0);
-  const [length, setLength] = useState<Length>(4);
+  const [length, setLength] = useState<Length>(0);
   const [custom, setCustom] = useState(6);
   // Dokunulmadıysa süreye göre seçilen gün
   const [begin, setBegin] = useState<Begin | null>(null);
   const [day, setDay] = useState<Day>(today);
   const [missing, setMissing] = useState(0);
-  const [d, setD] = useState<Omit<Draft, 'weeks'>>({ name: '', tiny: '', cue: CUES[0].value, time: CUES[0].time, why: '', title: '', goal: 4 });
+  const [d, setD] = useState<Omit<Draft, 'weeks'>>({ name: '', quit: false, time: '20:00', why: '', title: '', goal: 4 });
+  // Dokunulmadıysa türe göre gelir: bırakmada her gün ve günün sonu
+  const [own, setOwn] = useState({ goal: false, time: false });
+  const quit = !!d.quit;
+  const turn = (to: boolean) => set({ quit: to, ...(own.goal ? null : { goal: to ? 7 : 4 }), ...(own.time ? null : { time: to ? '21:30' : '20:00' }) });
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   const go = (to: number) => {
     setDir(to > step ? 1 : -1);
@@ -57,13 +55,13 @@ export default function NewChain() {
   const chosen: Begin = begin ?? (startFor(today, weeks) === today ? 'today' : 'monday');
   const start = chosen === 'today' ? today : chosen === 'monday' ? monday : Math.min(limits.max, Math.max(limits.min, day));
   const end = weeks ? mondayOf(start) + weeks * WEEK - DAY : null;
-  const rings = weeks ?? weeksOfYear(chainYear(start)).length;
-  const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : 'yıl boyunca sürer'}.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
+  const rings = weeks ?? weeksOfYear(chainYear(start)).filter((w) => w >= mondayOf(start)).length;
+  const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : 'yıl boyunca sürer'}, ${rings} halka.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
   const name = d.name.trim();
 
   const next = () => {
     if (step === 1 && !name) return setMissing(missing + 1);
-    if (step < 4) return go(step + 1);
+    if (step === 1) return go(2);
     dispatch({ type: 'add', id: newId(), draft: { ...d, weeks, start }, today });
     router.dismissTo('/');
     // İzin, ne işe yarayacağı belli olduktan sonra istenir
@@ -71,41 +69,36 @@ export default function NewChain() {
   };
 
   return (
-    <Screen
-      top={
-        <View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-          <View style={{ flex: 1 }}>
-            <IconButton icon={step === 1 ? 'close' : 'back'} label={step === 1 ? 'Vazgeç' : 'Önceki adıma dön'} onPress={() => (step === 1 ? router.back() : go(step - 1))} style={{ marginLeft: -14 }} />
-            <Swap value={TITLES[step]}>{(t) => <Txt kind="title" accessibilityRole="header">{t}</Txt>}</Swap>
-          </View>
-          <View accessible accessibilityLabel={`4 adımdan ${step}.`} style={{ alignSelf: 'flex-end' }}>
-            <Ring size={112} n={step - 1} goal={4} num={step} seed={9} bare />
-          </View>
-        </View>
-      }
-      footer={<Button title={step === 4 ? 'Zinciri başlat' : 'Devam'} onPress={next} />}
-    >
+    <Screen footer={<Button title={step === 2 ? 'Zinciri başlat' : 'Devam'} onPress={next} />}>
+      <IconButton icon={step === 1 ? 'close' : 'back'} label={step === 1 ? 'Vazgeç' : 'Önceki ekrana dön'} onPress={() => (step === 1 ? router.back() : go(1))} style={{ marginLeft: -14 }} />
       <Enter key={step} x={dir * 20}>
-        {step === 1 && (
+        <Txt kind="display" accessibilityRole="header" numberOfLines={2} style={{ fontSize: 44, lineHeight: 50, marginBottom: 14 }}>{step === 1 ? 'Yeni zincir' : name}</Txt>
+        {step === 1 ? (
           <>
+            <Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => turn(v === 'quit')} options={[{ value: 'do', label: 'Yapacağım' }, { value: 'quit', label: 'Bırakacağım' }]} />
             <Shake times={missing}>
+              <Txt kind="label" style={styles.gap}>{quit ? 'Neyi bırakıyorsun?' : 'Neyi yapacaksın?'}</Txt>
               <TextInput
-                accessibilityLabel="Neyi yapmak istiyorsun?"
+                accessibilityLabel={quit ? 'Neyi bırakıyorsun?' : 'Neyi yapacaksın?'}
                 value={d.name}
                 onChangeText={(v) => (setMissing(0), set({ name: v }))}
                 onSubmitEditing={next}
-                placeholder="Fitness, kitap, İngilizce…"
+                placeholder={quit ? 'Sigara' : '10 sayfa kitap'}
                 placeholderTextColor="#7D735F"
                 maxLength={40}
                 returnKeyType="done"
                 style={styles.input}
               />
-              <Txt kind="note" style={{ marginTop: 6, color: missing ? color.danger : color.mute }}>{missing ? 'Önce ne yapacağını yaz.' : 'Ne kadar yapacağını da yazarsan emeğin toplanır.'}</Txt>
+              {(missing > 0 || !quit) && <Txt kind="note" style={{ marginTop: 6, color: missing ? color.danger : color.mute }}>{missing ? (quit ? 'Önce neyi bıraktığını yaz.' : 'Önce ne yapacağını yaz.') : 'Ne kadar yapacağını da yazarsan emeğin toplanır.'}</Txt>}
             </Shake>
+            <Field label="Neden?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 26 }} />
+            <Txt kind="note" style={{ marginTop: 6 }}>İstersen boş bırak. Ara verirsen sana gösteririm.</Txt>
           </>
-        )}
-        {step === 2 && (
+        ) : (
           <>
+            <Txt kind="label" style={{ marginBottom: 6 }}>{quit ? 'Haftada kaç gün uzak duracaksın?' : 'Haftada kaç gün?'}</Txt>
+            <GoalPicker value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
+            <Txt kind="label" style={styles.gap}>Ne kadar sürsün?</Txt>
             <Chips<Length>
               value={length}
               onChange={setLength}
@@ -118,42 +111,18 @@ export default function NewChain() {
                 <IconButton icon="plus" label="Bir hafta artır" onPress={() => setCustom(Math.min(MAX_WEEKS, custom + 1))} />
               </View>
             </Collapse>
-            <Txt kind="label" style={styles.gap}>Hangi gün başlasın?</Txt>
+            <Txt kind="label" style={styles.gap}>Ne zaman başlasın?</Txt>
             <Chips<Begin>
               value={chosen}
               onChange={(b) => (b === 'pick' && begin !== 'pick' && setDay(start), setBegin(b))}
               options={[{ value: 'today', label: 'Bugün' }, { value: 'monday', label: `${formatDay(monday)} Pazartesi` }, { value: 'pick', label: 'Başka bir gün seç' }]}
             />
             <Collapse open={chosen === 'pick'}><Calendar value={start} min={limits.min} max={limits.max} today={today} onChange={setDay} /></Collapse>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 14 }}>
-              <MiniShape count={rings} />
-              <View style={{ flex: 1 }}>
-                <Swap value={`${rings} halka`}>{(t) => <Txt kind="title">{t}</Txt>}</Swap>
-                <Swap value={span}>{(t) => <Txt style={{ marginTop: 4 }}>{t}</Txt>}</Swap>
-              </View>
+            <Swap value={span}>{(t) => <Txt kind="note" style={{ marginTop: 8 }}>{t}</Txt>}</Swap>
+            <View style={{ marginTop: 18 }}>
+              <TimeField value={d.time} onChange={(time) => (setOwn({ ...own, time: true }), set({ time }))} />
             </View>
-          </>
-        )}
-        {step === 3 && (
-          <>
-            <Txt kind="label" style={{ marginBottom: 6 }}>Halka haftada kaç günde kapansın?</Txt>
-            <GoalPicker value={d.goal} onChange={(goal) => set({ goal })} />
-            <Txt kind="label" style={styles.gap}>Neyin ardından?</Txt>
-            <Chips value={d.cue} onChange={(cue) => set({ cue, time: timeFor(cue) ?? d.time })} options={CUES} />
-            <Txt kind="note" style={{ marginTop: 8 }}>Zaten yaptığın bir şeye bağlarsan unutmazsın.</Txt>
-            <View style={{ marginTop: 14 }}>
-              <TimeField value={d.time} onChange={(time) => set({ time })} />
-            </View>
-          </>
-        )}
-        {step === 4 && (
-          <>
-            <Txt style={{ marginBottom: 18 }}>İstersen boş bırak, sonra da yazabilirsin.</Txt>
-            <Field label="En azı ne olsun?" value={d.tiny} onChangeText={(tiny) => set({ tiny })} maxLength={24} placeholder="Zor günde yapabileceğin kadar" />
-            <Txt kind="note" style={{ marginTop: 6 }}>Bu kadarı da günden sayılır.</Txt>
-            <Field label="Bunu neden yapıyorsun?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 22 }} />
-            <Txt kind="note" style={{ marginTop: 6 }}>Ara verirsen bu cümleyi sana gösteririm.</Txt>
-            {!weeks && <Field label="Yılının adı ne olsun?" value={d.title} onChangeText={(title) => set({ title })} maxLength={24} placeholder="Bu yıla bir ad ver" style={{ marginTop: 20 }} />}
+            {!weeks && <Field label="Bir yıl sonra bu yılı hangi adla anacaksın?" value={d.title} onChangeText={(title) => set({ title })} maxLength={24} placeholder="İstersen boş bırak" style={{ marginTop: 18 }} />}
           </>
         )}
       </Enter>
@@ -161,7 +130,6 @@ export default function NewChain() {
   );
 }
 const styles = StyleSheet.create({
-  top: { backgroundColor: color.sand, flexDirection: 'row', paddingHorizontal: 24, paddingRight: 14, paddingBottom: 14 },
   gap: { marginTop: 24, marginBottom: 10 },
   input: { minHeight: 52, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.semibold, fontSize: 24, color: color.ink, paddingVertical: 8 },
   stepper: { marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: color.sand, borderRadius: 14, paddingHorizontal: 4, minHeight: 52 },

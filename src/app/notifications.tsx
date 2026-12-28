@@ -13,9 +13,9 @@ import { color } from '@/theme';
 
 const KINDS: { kind: keyof Notify; title: string; note: string }[] = [
   { kind: 'daily', title: 'Günlük hatırlatma', note: 'Seçtiğin saatte, o gün işaretlemediysen. Halka tehlikedeyse önce onu söyler.' },
-  { kind: 'comeback', title: 'Ara verince çağır', note: 'Beş günden uzun ara verirsen küçük haliyle geri çağırır.' },
+  { kind: 'comeback', title: 'Ara verince çağır', note: 'Beş günden uzun ara verirsen geri çağırır.' },
   { kind: 'weekly', title: 'Haftalık özet', note: 'Pazar 20.00. Kaç halkan kapandı?' },
-  { kind: 'monthly', title: 'Aylık özet', note: 'Ayın son günü 20.00. O ay kaç gün yaptın?' },
+  { kind: 'monthly', title: 'Aylık özet', note: 'Ayın son günü 20.00. O ay kaç gün, kaç halka?' },
   { kind: 'yearly', title: 'Yıllık özet', note: 'Yılın zinciri bitince ve yenisi başlayınca.' },
   { kind: 'finish', title: 'Zincir biterken', note: 'Süreli zincirin son günü 20.00.' },
 ];

@@ -5,7 +5,7 @@ import { toDay } from '../calendar';
 import { apply, ownPart, Tree } from '../cloudDoc';
 
 const today = toDay('2027-03-18');
-const draft: Draft = { name: '10 sayfa kitap', tiny: '', cue: 'Kahveden sonra', time: '08:40', why: '', title: '', goal: 4, weeks: null };
+const draft: Draft = { name: '10 sayfa kitap', time: '08:40', why: '', title: '', goal: 4, weeks: null };
 
 /** Sahte bulut ve cihazlar: çevrimdışı cihazın değişikliği bekler */
 const world = () => {
@@ -32,7 +32,7 @@ const world = () => {
   return { device: () => new Device(), doc: () => doc };
 };
 const add = (id: string): Action => ({ type: 'add', id, draft, today });
-const mark = (day: string, m: 1 | 2 | null = 1, id = 'a'): Action => ({ type: 'mark', id, day, mark: m });
+const mark = (day: string, m: 1 | null = 1, id = 'a'): Action => ({ type: 'mark', id, day, mark: m });
 
 test('girişten önceki kayıt hesaba taşınır, öbür cihazda açılır', () => {
   const w = world();

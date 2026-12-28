@@ -4,7 +4,7 @@ import { due, keyOf, payloadOf, stale } from '../dispatch';
 import { ALL_ON, planAll, planReminders, planSummaries } from '../reminders';
 
 const chain = (over: Partial<Chain> = {}): Chain => ({
-  id: 'a', name: '10 sayfa kitap', tiny: '1 sayfa', cue: 'Kahveden sonra', time: '08:40', why: '', titles: {}, goal: 4,
+  id: 'a', name: '10 sayfa kitap', time: '08:40', why: '', titles: {}, goal: 4,
   start: '2027-01-04', weeks: null, days: {}, notes: {}, archived: false, ...over,
 });
 const mark = (...isos: string[]) => Object.fromEntries(isos.map((d) => [d, 1 as const]));
@@ -21,7 +21,7 @@ describe('özetler', () => {
   });
   test('ayın son günü aylık özet, o ay kapanan halkaları sayar', () => {
     const r = plan([chain({ days: { ...week, ...mark('2027-02-27', '2027-02-28') } })]).find((x) => x.kind === 'monthly');
-    expect(r).toMatchObject({ day: '2027-03-31', title: 'Mart böyle geçti', body: '4 gün yaptın, 1 halka kapandı.' });
+    expect(r).toMatchObject({ day: '2027-03-31', title: 'Mart böyle geçti', body: '4 gün işaretledin, 1 halka kapandı.' });
   });
   test('yıl biterken ve yeni yıl başlarken', () => {
     const y = planSummaries([chain({ days: week })], at('2027-12-20'), toDay('2027-12-20')).filter((r) => r.kind === 'yearly');
@@ -63,7 +63,16 @@ describe('gönderici', () => {
   test('bildirimdeki düğmeler doğru günü işaretler', () => {
     const p = payloadOf(due(account(), at('2027-03-18', 9, 0), 0)[0], 'https://x/zincir/');
     expect(p.url).toBe('https://x/zincir/?ac=a');
-    expect(p.actions.map((a) => a.url)).toEqual(['https://x/zincir/?isaret=a~2027-03-18~1', 'https://x/zincir/?isaret=a~2027-03-18~2']);
+    expect(p.actions.map((a) => a.url)).toEqual(['https://x/zincir/?isaret=a~2027-03-18~1']);
   });
   test('eski gönderim kaydı temizlenir', () => expect(stale({ gonderilen: { eski: '2027-01-01T00:00:00Z', yeni: '2027-03-17T00:00:00Z' } }, at('2027-03-18'))).toEqual(['eski']));
+});
+
+test('bırakma zinciri kendi diliyle hatırlatılır', () => {
+  const c = chain({ name: 'Sigara', quit: true, goal: 7, time: '21:30', days: mark('2027-03-15', '2027-03-16', '2027-03-17') });
+  const all = planReminders([c], at('2027-03-18'), toDay('2027-03-18'));
+  expect(all[0]).toMatchObject({ kind: 'day', quit: true, title: 'Bugün uzak durabildin mi?', body: 'Sigara. İşaretle, halkan büyüsün.' });
+  expect(payloadOf(all[0], '/').actions[0].title).toBe('Uzak durdum');
+  expect(JSON.stringify(all)).not.toMatch(/yaptın|kahve|yemek|azı/i);
+  expect(planReminders([chain({ goal: 1 })], at('2027-03-18', 7), toDay('2027-03-18')).find((x) => x.kind === 'day')).toMatchObject({ title: 'Bugün yaptın mı?' });
 });

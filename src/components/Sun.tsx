@@ -4,7 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useShar
 import Svg, { Path } from 'react-native-svg';
 
 import { Day, formatDay, toDay, toISO } from '@/lib/calendar';
-import { Chain, countIn, goalOf, isWaiting } from '@/lib/chains';
+import { Chain, countIn, doneLabel, doneToday, daysIn, goalOf, isWaiting } from '@/lib/chains';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { Press } from './motion';
@@ -20,7 +20,9 @@ const sentence = (c: Chain, week: Day, today: Day) => {
   const n = countIn(c, week);
   const left = goalOf(c, week) - n;
   if (left <= 0) return n === 7 ? 'Haftanın her günü' : left < 0 ? `Kapandı, ${-left} gün fazla` : 'Halka kapandı';
-  return n ? `${n} gün oldu, ${left} kaldı` : `${left} gün yap, kapansın`;
+  // Hafta ortasında başladıysa hedef, pazara kadar kalan gündür
+  if (!n && left === daysIn(c, week) && left < 7) return `Pazara kadar ${left} gün`;
+  return n ? `${n} gün oldu, ${left} kaldı` : c.quit ? `${left} gün kaldı` : `${left} gün yap, kapansın`;
 };
 
 const Tile = ({ width, children }: { width: number; children: ReactNode }) => <View style={{ width, alignItems: 'center', paddingBottom: 26 }}>{children}</View>;
@@ -52,19 +54,19 @@ export function Sun({ chain, week, today, width, on, fresh, onSeen, onMark, onOp
       <Press
         to={0.95}
         accessibilityRole="button"
-        accessibilityLabel={waiting ? `${chain.name} henüz başlamadı, zincire gir` : `${chain.name}: ${done ? 'bugün tamam, ayrıntıyı aç' : 'bugün yaptım'}`}
+        accessibilityLabel={waiting ? `${chain.name} henüz başlamadı, zincire gir` : `${chain.name}: ${done ? 'bugün tamam, ayrıntıyı aç' : doneToday(chain).toLocaleLowerCase('tr')}`}
         onPress={waiting ? onOpen : onMark}
         style={{ width, height: TALL }}
       >
         <Svg width={width} height={TALL}>
-          <RingShape cx={width / 2} cy={CY} r={R} n={countIn(chain, week)} goal={goalOf(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} templateWidth={3.2} dim={waiting} />
+          <RingShape cx={width / 2} cy={CY} r={R} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} templateWidth={3.2} dim={waiting} />
         </Svg>
         <View pointerEvents="none" style={[styles.middle, { left: width / 2 - R }]}>
           {waiting ? (
             <Txt kind="note">Yakında</Txt>
           ) : (
             <>
-              <Animated.View style={[styles.disk, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.bold, fontSize: 18, color: color.white }}>Yaptım</Txt></Animated.View>
+              <Animated.View style={[styles.disk, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.bold, fontSize: chain.quit ? 17 : 18, lineHeight: 20, color: color.white, textAlign: 'center' }}>{doneLabel(chain).replace(' ', '\n')}</Txt></Animated.View>
               <Animated.View style={[styles.tick, tick]}>
                 <Svg width={62} height={62} viewBox="0 0 24 24"><Path d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.ink} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
               </Animated.View>

@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import Svg, { Path, Text as SvgText } from 'react-native-svg';
 
 import { dateOf, Day, formatWeek, mondayOf } from '@/lib/calendar';
-import { Chain, countIn, goalOf } from '@/lib/chains';
+import { Chain, countIn, daysIn, goalOf } from '@/lib/chains';
 import { arrowOf, layoutFor, linksOf, monthLabels } from '@/lib/layout';
 import { color, font } from '@/theme';
 import { RingShape } from './Ring';
@@ -41,7 +41,7 @@ export function Figure({ chain, weeks, today, scale, wide = false, selected, onS
               cy={Math.round((cy + s.y) * 10) / 10}
               r={l.kind === 'eight' ? l.radius * (w === (selected ?? current) ? 1.2 : 0.96) : l.radius}
               n={countIn(chain, w)}
-              goal={goalOf(chain, w)}
+              goal={goalOf(chain, w)} days={daysIn(chain, w)}
               num={dateOf(w)}
               dir={(Math.atan2(s.ny, s.nx) * 180) / Math.PI + 90}
               seed={i + 11}

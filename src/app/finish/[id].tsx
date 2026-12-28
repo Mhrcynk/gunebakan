@@ -34,9 +34,9 @@ export default function Finish() {
   const goOn = () => {
     if (passed + more <= MAX_WEEKS) return dispatch({ type: 'extend', id: chain.id, weeks: passed + more });
     // Bir şekle sığmayacak kadar uzadıysa eskisi saklanır, aynısı yeniden başlar
-    const { name, tiny, cue, time, why, goal } = chain;
+    const { name, quit, time, why, goal } = chain;
     dispatch({ type: 'archive', id: chain.id });
-    dispatch({ type: 'add', id: newId(), draft: { name, tiny, cue, time, why, goal, title: '', weeks: more }, today });
+    dispatch({ type: 'add', id: newId(), draft: { name, quit, time, why, goal, title: '', weeks: more }, today });
   };
   const leave = (act: () => void) => () => {
     act();

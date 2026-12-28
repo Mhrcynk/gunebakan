@@ -27,12 +27,12 @@ export default function How() {
       ))}
       <Txt kind="label" style={{ marginTop: 14 }}>Zincirin içindeki sayılar ne?</Txt>
       <Txt>O haftanın pazartesi günü. Ocak satırında 4 yazıyorsa hafta 4 Ocak'ta başlar.</Txt>
-      <Txt kind="label" style={{ marginTop: 14 }}>Zor bir gün geçiriyorsan</Txt>
-      <Txt>Küçük halini yap. 10 sayfa yerine 1 sayfa da o günü sayar.</Txt>
+      <Txt kind="label" style={{ marginTop: 14 }}>Bir şeyi bırakıyorsan</Txt>
+      <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Kaç günde kapanacağını sen seçersin</Txt>
       <Txt>Haftada 1 günden her güne kadar. Zincirin içinde Düzenle'den değiştirebilirsin, eski halkaların bozulmaz.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Her gün seçtiysen</Txt>
-      <Txt>Halka yedi günün tamamında boyanır. Bırakmak istediğin şeyler için böyle seç.</Txt>
+      <Txt>Halka yedi parçadır, ışını yoktur. Yedi günün tamamında boyanır.</Txt>
       <Txt kind="note" style={{ marginTop: 22 }}>Çizim, Barış Özcan'ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.</Txt>
     </Screen>
   );

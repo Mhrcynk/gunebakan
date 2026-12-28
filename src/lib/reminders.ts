@@ -1,21 +1,15 @@
 import { atLocalTime, chainYear, DAY, Day, monthOf, MONTHS, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear } from './calendar';
 import { Chain, countIn, endOf, goalOf, isClosed, lastDay } from './chains';
 
-export type Kind = 'cue' | 'risk' | 'comeback' | 'finish' | 'weekly' | 'monthly' | 'yearly';
+export type Kind = 'day' | 'risk' | 'comeback' | 'finish' | 'weekly' | 'monthly' | 'yearly';
 /** Günde en çok bir hatırlatma (daily), özel günlerde bir de özet (summary) */
 export type Slot = 'daily' | 'summary';
-export type Reminder = { chainId: string; day: string; at: Date; slot: Slot; kind: Kind; title: string; body: string };
+export type Reminder = { chainId: string; day: string; at: Date; slot: Slot; kind: Kind; /** Bırakma zinciri: düğmede "Uzak durdum" yazar */ quit?: boolean; title: string; body: string };
 
 /** Kullanıcının açıp kapattığı türler */
 export type Notify = { daily: boolean; comeback: boolean; weekly: boolean; monthly: boolean; yearly: boolean; finish: boolean };
 export const ALL_ON: Notify = { daily: true, comeback: true, weekly: true, monthly: true, yearly: true, finish: true };
 
-const ASK: Record<string, string> = {
-  'Kahveden sonra': 'Kahveni aldın mı?',
-  'İşten dönünce': 'Eve geldin mi?',
-  'Yemekten sonra': 'Yemek bitti mi?',
-  'Yatmadan önce': 'Yatmadan bir dakikan var mı?',
-};
 const HORIZON = 14;
 const AWAY_AFTER = 7;
 const EVENING = '20:00';
@@ -43,7 +37,7 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
     const pick = urgent ?? sorted[Math.floor(day / DAY) % sorted.length];
     const last = lastDay(pick.c, day);
     const away = last !== null && day - last > 5 * DAY;
-    const kind = away ? 'comeback' : urgent ? 'risk' : 'cue';
+    const kind = away ? 'comeback' : urgent ? 'risk' : 'day';
     if (!(kind === 'comeback' ? notify.comeback : notify.daily)) continue;
     out.push({
       chainId: pick.c.id,
@@ -51,13 +45,14 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
       at: pick.at,
       slot: 'daily',
       kind,
-      title: kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${pick.need} gün kaldı` : (ASK[pick.c.cue] ?? 'Vakti geldi mi?'),
+      ...(pick.c.quit ? { quit: true } : null),
+      title: kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${pick.need} gün kaldı` : pick.c.quit ? 'Bugün uzak durabildin mi?' : 'Bugün yaptın mı?',
       body:
         kind === 'comeback'
-          ? `${pick.c.name}. ${pick.c.tiny ? `${pick.c.tiny} da olur.` : 'Azı da olur.'}`
+          ? `${pick.c.name}. Bugün yeniden başlayabilirsin.`
           : kind === 'risk'
             ? `${pick.c.name}. ${daysLeft === pick.need ? 'Bugün dahil her gün gerekli.' : 'Bir gün payın var.'}`
-            : `${pick.c.name} seni bekliyor.`,
+            : `${pick.c.name}. İşaretle, halkan büyüsün.`,
     });
   }
   return out;
@@ -106,7 +101,7 @@ export const planSummaries = (chains: Chain[], now: Date, today: Day, notify: No
     }
     if (notify.monthly && monthOf(next) !== monthOf(day)) {
       const s = sum(own, Date.UTC(new Date(day).getUTCFullYear(), monthOf(day), 1), next);
-      add('monthly', `${MONTHS[monthOf(day)]} böyle geçti`, s.days ? `${s.days} gün yaptın, ${s.rings} halka kapandı.` : 'Bu ay boş kaldı. Yarın yeni bir ay.');
+      add('monthly', `${MONTHS[monthOf(day)]} böyle geçti`, s.days ? `${s.days} gün işaretledin, ${s.rings} halka kapandı.` : 'Bu ay boş kaldı. Yarın yeni bir ay.');
       continue;
     }
     if (notify.weekly && weekday(day) === 6) {

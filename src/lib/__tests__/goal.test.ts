@@ -1,5 +1,5 @@
 import { DAY, toDay, toISO, WEEK } from '../calendar';
-import { aheadOf, Chain, Goal, goalOf, isClosed, statusText, totalText, withGoal } from '../chains';
+import { aheadOf, Chain, daysIn, Goal, goalOf, isClosed, statusText, totalText, withGoal } from '../chains';
 import { parseMeasure } from '../measure';
 import { arcsOf, ringArt, templatePath } from '../pencil';
 import { emptyState, reduce, restore } from '../../state/model';
@@ -7,7 +7,7 @@ import { apply, diff, fromTree, toTree } from '../cloudDoc';
 
 const today = toDay('2027-03-18');
 const chain = (over: Partial<Chain> = {}): Chain => ({
-  id: 'a', name: '10 sayfa kitap', tiny: '1 sayfa', cue: 'Kahveden sonra', time: '08:40', why: '', titles: {}, goal: 4,
+  id: 'a', name: '10 sayfa kitap', time: '08:40', why: '', titles: {}, goal: 4,
   start: '2027-01-04', weeks: null, days: {}, notes: {}, archived: false, ...over,
 });
 /** Bu haftadan geriye doğru haftalık gün sayıları */
@@ -39,6 +39,13 @@ describe('halka 1-7 günde kapanır', () => {
       expect(ringArt(50, 50, 26, goal, goal, 0, 5).hatch).toHaveLength(2);
       expect(ringArt(50, 50, 26, 7, goal, 0, 5).ink).not.toContain('NaN');
     }
+  });
+  test('hafta ortasında başlayan ilk haftada yapılamayacak ışın çizilmez', () => {
+    const week = toDay('2027-03-15');
+    const c = chain({ start: '2027-03-18', goal: 7 });
+    expect([goalOf(c, week), daysIn(c, week), daysIn(c, toDay('2027-03-22'))]).toEqual([4, 4, 7]);
+    const pieces = (g: number, d: number) => (templatePath(50, 50, 26, 0, 0, g, true, d).match(/M/g) ?? []).length;
+    expect([pieces(4, 4), pieces(3, 4), pieces(4, 7)]).toEqual([4, 4, 7]);
   });
   test('değişiklik bu haftadan geçerlidir, eski halkalar bozulmaz', () => {
     const old = chain({ days: past(3, 4) });

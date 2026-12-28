@@ -16,10 +16,10 @@ function Fresh({ stroke, delay = 0, duration }: { stroke: Stroke; delay?: number
   return <APath d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
 }
 
-type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean };
+type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean; /** Yarıda başlayan ilk haftada yediden az */ days?: number };
 
 /** Bir haftanın halkası: hedef kadar parça, haftanın kalan günleri ışın, ortada pazartesinin tarihi */
-export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, bare }: ShapeProps) {
+export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, bare, days = 7 }: ShapeProps) {
   const still = useReducedMotion();
   // Gün sayısı ekrandayken arttıysa son gün çizilerek gelir
   const [seen, setSeen] = useState(n);
@@ -29,8 +29,8 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
     setFresh(n === seen + 1 && !still);
   }
   const live = fresh && n > 0;
-  const art = ringArt(cx, cy, r, n, goal, dir, seed);
-  const before = live ? ringArt(cx, cy, r, n - 1, goal, dir, seed) : art;
+  const art = ringArt(cx, cy, r, n, goal, dir, seed, days);
+  const before = live ? ringArt(cx, cy, r, n - 1, goal, dir, seed, days) : art;
   const closes = live && n === goal;
   const track = bare ? art.track : art.template;
   const size = r * (r < 16 ? 1.2 : 1.1);
@@ -47,7 +47,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
       )}
       {track !== '' && <Path d={track} fill="none" stroke={dim ? color.faint : color.template} strokeWidth={templateWidth ?? (r < 16 ? 1.6 : 2.6)} strokeLinecap="round" />}
       {before.ink !== '' && <Path d={before.ink} fill="none" stroke={color.ink} strokeOpacity={0.92} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
-      {live && <Fresh key={`d${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal))} duration={650} />}
+      {live && <Fresh key={`d${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} duration={650} />}
       {num !== undefined && (
         <SvgText x={cx - r * 0.03} y={cy + size * 0.34} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={dim ? color.mute : color.ink}>
           {num}
@@ -58,10 +58,10 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
 });
 
 /** Tek başına duran halka */
-export function Ring({ size, n, goal, num, seed = 5, bare }: { size: number; n: number; goal: number; num?: number; seed?: number; bare?: boolean }) {
+export function Ring({ size, n, goal, num, seed = 5, bare, days }: { size: number; n: number; goal: number; num?: number; seed?: number; bare?: boolean; days?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 80 80">
-      <RingShape cx={40} cy={45} r={27} n={n} goal={goal} num={num} seed={seed} bare={bare} />
+      <RingShape cx={40} cy={45} r={27} n={n} goal={goal} num={num} seed={seed} bare={bare} days={days} />
     </Svg>
   );
 }

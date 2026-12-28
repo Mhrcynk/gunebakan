@@ -52,7 +52,7 @@ function Today() {
     if (!ask || handled.current === ask || !state.chains.length) return;
     handled.current = ask;
     router.setParams({ isaret: undefined, ac: undefined });
-    const [id, day, value] = ask.split('~');
+    const [id, day] = ask.split('~');
     const c = state.chains.find((x) => x.id === id);
     if (!c) return;
     setOpen(c.id);
@@ -61,9 +61,8 @@ function Today() {
       return;
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') || toDay(day) > today) return;
-    const how = value === '2' ? 2 : 1;
-    if (toDay(day) === today) mark(c, how);
-    else if (!c.days[day]) markDay(c.id, how, toDay(day));
+    if (toDay(day) === today) mark(c);
+    else if (!c.days[day]) markDay(c.id, 1, toDay(day));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isaret, ac, state.chains]);
 

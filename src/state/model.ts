@@ -13,13 +13,13 @@ export const emptyState = (today: Day): AppState => ({
   entered: false,
 });
 
-export type Draft = { name: string; tiny: string; cue: string; time: string; why: string; title: string; goal: Goal; weeks: number | null; /** Boşsa startFor */ start?: Day };
+export type Draft = { name: string; quit?: boolean; time: string; why: string; title: string; goal: Goal; weeks: number | null; /** Boşsa startFor */ start?: Day };
 
 export type Action =
   | { type: 'add'; id: string; draft: Draft; today: Day }
   | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
   | { type: 'note'; id: string; day: ISODate; text: string }
-  | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'tiny' | 'cue' | 'time' | 'why' | 'titles' | 'start'>> }
+  | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'quit' | 'time' | 'why' | 'titles' | 'start'>> }
   | { type: 'goal'; id: string; goal: Goal; today: Day }
   | { type: 'extend'; id: string; weeks: number | null }
   | { type: 'archive'; id: string }
@@ -47,8 +47,7 @@ export const reduce = (s: AppState, a: Action): AppState => {
       const chain: Chain = {
         id: a.id,
         name: d.name.trim(),
-        tiny: d.tiny.trim(),
-        cue: d.cue,
+        ...(d.quit ? { quit: true } : null),
         time: d.time,
         why: d.why.trim(),
         titles: !d.weeks && d.title.trim() ? { [String(chainYear(start))]: d.title.trim() } : {},
@@ -105,6 +104,12 @@ export const reduce = (s: AppState, a: Action): AppState => {
   }
 };
 
+/** Eski kayıtta "küçük hali" ve "neyin ardından" vardı. Küçük hali de günden sayılırdı, öyle kalır. */
+const tidy = (c: Chain): Chain => {
+  const { tiny: _tiny, cue: _cue, quit, ...rest } = c as Chain & { tiny?: string; cue?: string };
+  return { ...rest, ...(quit ? { quit } : null), days: Object.fromEntries(Object.keys(c.days ?? {}).map((k) => [k, 1])), notes: c.notes ?? {}, titles: c.titles ?? {} };
+};
+
 /** Kayıt bozuksa ya da alan eksikse uygulama açılmaya devam eder */
 export const restore = (raw: string | null, today: Day): AppState => {
   const base = emptyState(today);
@@ -114,7 +119,7 @@ export const restore = (raw: string | null, today: Day): AppState => {
     if (p.version !== 1 || !Array.isArray(p.chains)) return base;
     // Zincir yokken yıl değiştiyse soru sorma
     const year = p.chains.some((c) => !c.weeks && !c.archived) ? (p.seen?.year ?? base.seen.year) : base.seen.year;
-    return { ...base, ...p, notify: { ...base.notify, ...p.notify }, seen: { ...base.seen, ...p.seen, year }, chains: p.chains.map((c) => ({ ...c, days: c.days ?? {}, notes: c.notes ?? {}, titles: c.titles ?? {} })) };
+    return { ...base, ...p, notify: { ...base.notify, ...p.notify }, seen: { ...base.seen, ...p.seen, year }, chains: p.chains.map(tidy) };
   } catch {
     return base;
   }

@@ -8,7 +8,7 @@ import { Enter, Swap } from './motion';
 import { Button, fit, IconButton, Txt } from './ui';
 import { WeekStrip } from './WeekStrip';
 import { chainYear, DAY, Day, DAYS_SHORT, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
-import { aheadOf, Chain, closedCount, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
+import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
@@ -107,7 +107,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     return (
       <View>
         <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={setPicked} />
-        {words(112, chain.name, total.days ? `${days} oldu` : rule)}
+        {words(112, chain.name, total.days ? `${days} ${chain.quit ? 'uzak durdun' : 'oldu'}` : rule)}
         {goal ? words(452, titled ? chain.titles[String(year)] : goal, titled ? `her halkayı kapatırsan\n${goal}` : 'her halkayı kapatırsan') : words(452, titled ? chain.titles[String(year)] : `${closed} halka`, titled ? `${closed} halka kapandı` : 'kapandı')}
       </View>
     );
@@ -164,7 +164,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
               <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 16, lineHeight: 21 }}>{t}</Txt>}</Swap>
               <Swap value={statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={1}>{t}</Txt>}</Swap>
             </View>
-            {can && <Button small icon={done ? 'check' : undefined} title={done ? 'Bugün tamam' : 'Bugün yaptım'} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} />}
+            {can && <Button small icon={done ? 'check' : undefined} title={done ? 'Bugün tamam' : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} />}
           </View>
           <WeekStrip
             chain={chain}

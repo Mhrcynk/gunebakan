@@ -1,8 +1,8 @@
 # Veri
 
-Anahtar `zincir/v1`, tek JSON. `days` içinde 1 tamamı, 2 küçük hali demektir. Tarihler `YYYY-MM-DD`.
+Anahtar `zincir/v1`, tek JSON. `days` içinde işaretli gün 1'dir (eski kayıttaki 2, açılışta 1 olur). Tarihler `YYYY-MM-DD`.
 
-- `chains[]`: id, name, tiny, cue, time, why, titles (yıl → ad), goal (4 ya da 7), start, weeks (null: yıllık), days, notes, archived
+- `chains[]`: id, name, quit (bırakma), time, why, titles (yıl → ad), goal (4 ya da 7), start, weeks (null: yıllık), days, notes, archived
 - `seen`: hangi yılın, pazarın ve dönüşün gösterildiği
 - `sound`, `reminders`
 

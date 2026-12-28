@@ -35,6 +35,8 @@ type Props = {
   n: number;
   goal: number;
   num?: number;
+  /** Yarıda başlayan ilk haftada yediden az */
+  days?: number;
   /** Çizilecek yeni gün. Boşsa halka çizilmiş hâliyle durur. */
   play: Play | null;
   /** Güneşin ufuktan yükseleceği mesafe */
@@ -43,7 +45,7 @@ type Props = {
 };
 
 /** Canlı halka: geçen günler çizili durur, yeni gün kendi kendine çizilir */
-export function SketchRing({ width, height, cx, cy, r, n, goal, num, play, rise = 0, onDone }: Props) {
+export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: length = 7, play, rise = 0, onDone }: Props) {
   const still = useReducedMotion();
   const active = play && !still && n > 0 ? play : null;
   const [doneKey, setDoneKey] = useState<number | null>(null);
@@ -54,8 +56,8 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, play, rise 
   const t = useSharedValue(running ? 0 : plan.total);
 
   const { days, hatch } = useMemo(
-    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5, arcs)), hatch: hatchStrokes(cx, cy, r, 5) }),
-    [cx, cy, r, n, arcs],
+    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5, arcs, length)), hatch: hatchStrokes(cx, cy, r, 5) }),
+    [cx, cy, r, n, arcs, length],
   );
   const timed = useMemo<Timed[]>(() => {
     if (!active) return [];
@@ -112,7 +114,7 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, play, rise 
       )}
       <Animated.View style={[{ position: 'absolute', width, height, transformOrigin: [cx, cy, 0] }, pop]}>
         <Svg width={width} height={height}>
-          <Path d={templatePath(cx, cy, r, n, 0, arcs)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
+          <Path d={templatePath(cx, cy, r, n, 0, arcs, true, length)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
           {full && !(running && closes) && hatch.map((h, i) => <Still key={`h${i}`} stroke={h} />)}
           {running && closes && timed.filter((x) => hatch.includes(x.stroke)).map((x, i) => <Drawn key={`a${i}`} item={x} t={t} />)}
           {days.filter((d) => !live.includes(d)).map((d, i) => (

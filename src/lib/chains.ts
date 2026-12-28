@@ -4,14 +4,13 @@ import { formatAmount, Measure, parseMeasure } from './measure';
 /** Halkanın haftada kaç günde kapandığı. 7: her gün */
 export type Goal = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export const GOALS: Goal[] = [1, 2, 3, 4, 5, 6, 7];
-/** 1: tamamı, 2: küçük hali. İkisi de günden sayılır. */
-export type Mark = 1 | 2;
+export type Mark = 1;
 
 export type Chain = {
   id: string;
   name: string;
-  tiny: string;
-  cue: string;
+  /** Bırakma zinciri: gün, yapılınca değil uzak durulunca işaretlenir */
+  quit?: boolean;
   time: string; // "08:40"
   why: string;
   titles: Record<string, string>; // yılın adı, yıl -> ad
@@ -27,7 +26,7 @@ export type Chain = {
 };
 
 /** Boş yılı göstermek için */
-export const BLANK: Chain = { id: '', name: '', tiny: '', cue: '', time: '', why: '', titles: {}, goal: 4, start: '2000-01-03', weeks: null, days: {}, notes: {}, archived: false };
+export const BLANK: Chain = { id: '', name: '', time: '', why: '', titles: {}, goal: 4, start: '2000-01-03', weeks: null, days: {}, notes: {}, archived: false };
 
 export const MAX_WEEKS = 51;
 export const firstWeek = (c: Chain) => mondayOf(toDay(c.start));
@@ -45,8 +44,10 @@ export const goalOf = (c: Chain, week: Day): number => {
     const t = toDay(key);
     if (t > week && t < until) [until, goal] = [t, c.past[key]];
   }
-  return firstWeek(c) === week ? Math.min(goal, 7 - weekday(toDay(c.start))) : goal;
+  return Math.min(goal, daysIn(c, week));
 };
+/** Haftada işaretlenebilecek gün: yarıda başlayan ilk haftada yedi değil, kalan gün kadar */
+export const daysIn = (c: Chain, week: Day): number => (firstWeek(c) === week ? 7 - weekday(toDay(c.start)) : 7);
 /** Yeni gün sayısı bu haftadan geçerlidir, kapanmış eski halkalar değişmez */
 export const withGoal = (c: Chain, goal: Goal, today: Day): Chain => {
   if (goal === c.goal) return c;
@@ -98,23 +99,20 @@ export const isComeback = (c: Chain, today: Day): boolean => {
 };
 
 export type Total = { days: number; amount: Measure | null };
+/** Düğmede ve bildirimde yazan. Bırakan biri "yaptım" demez. */
+export const doneLabel = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Uzak durdum' : 'Yaptım');
+export const doneToday = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Bugün uzak durdum' : 'Bugün yaptım');
+
+/** Adındaki ölçü. "2 saat telefon" bırakılıyorsa saat toplanmaz, gün sayılır. */
+const measureOf = (c: Chain): Measure | null => (c.quit ? null : parseMeasure(c.name));
 /** Biriken emek. Birim okunamazsa yalnızca gün sayılır. */
 export const totalOf = (c: Chain, year: number): Total => {
   const rings = ringsOf(c, year);
   const from = rings[0];
   const to = rings[rings.length - 1] + WEEK;
-  const full = parseMeasure(c.name);
-  const small = parseMeasure(c.tiny);
-  let days = 0;
-  let amount = 0;
-  for (const key in c.days) {
-    const t = toDay(key);
-    if (t < from || t >= to) continue;
-    days++;
-    if (!full) continue;
-    amount += c.days[key] === 1 ? full.amount : small && small.unit === full.unit ? small.amount : 0;
-  }
-  return { days, amount: full && amount > 0 ? { amount, unit: full.unit } : null };
+  const full = measureOf(c);
+  const days = Object.keys(c.days).filter((k) => toDay(k) >= from && toDay(k) < to).length;
+  return { days, amount: full && days ? { amount: days * full.amount, unit: full.unit } : null };
 };
 export const goalText = (goal: number) => (goal === 7 ? 'Her gün' : `Haftada ${goal} gün`);
 export const totalText = (t: Total) => (t.amount ? formatAmount(t.amount) : `${t.days} gün`);
@@ -134,7 +132,7 @@ export const aheadOf = (c: Chain, today: Day): { done: Total; total: Total; year
     const free = w === current ? 7 - weekday(today) - (c.days[toISO(today)] ? 1 : 0) : 7;
     days += Math.max(0, Math.min(free, goalOf(c, w) - countIn(c, w)));
   }
-  const full = parseMeasure(c.name);
+  const full = measureOf(c);
   return {
     done,
     total: { days: done.days + days, amount: full ? { amount: (done.amount?.amount ?? 0) + days * full.amount, unit: full.unit } : null },
@@ -189,13 +187,6 @@ export const statusText = (c: Chain, week: Day, today: Day): string => {
   if (n >= goal) return n === 7 && goal < 7 ? 'Haftanın her günü tamam' : n > goal ? `Halka kapandı, ${n - goal} gün fazladan` : 'Halka kapandı';
   if (week === current) return n ? `${n} gün oldu, ${goal - n} gün daha` : `Bu hafta ${goal} gün`;
   return n ? `${n} günde yarım kaldı` : 'Boş kaldı';
-};
-
-export const subtitle = (c: Chain, today: Day): string => {
-  if (isWaiting(c, today)) return `${formatDayLong(toDay(c.start))} başlıyor`;
-  if (!c.weeks) return [c.cue, c.time].filter(Boolean).join(', ');
-  if (c.weeks === 1) return `${c.cue}. Tek halka`;
-  return `${c.cue}. ${Math.round((mondayOf(today) - firstWeek(c)) / WEEK) + 1}. halka, toplam ${c.weeks}`;
 };
 
 export const lastDayOf = (c: Chain) => endOf(c) - DAY;

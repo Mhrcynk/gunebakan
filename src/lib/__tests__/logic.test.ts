@@ -6,7 +6,7 @@ import { ringArt } from '../pencil';
 import { planReminders } from '../reminders';
 
 const chain = (over: Partial<Chain> = {}): Chain => ({
-  id: 'a', name: '10 sayfa kitap', tiny: '1 sayfa', cue: 'Kahveden sonra', time: '08:40', why: '', titles: {}, goal: 4,
+  id: 'a', name: '10 sayfa kitap', time: '08:40', why: '', titles: {}, goal: 4,
   start: '2027-01-04', weeks: null, days: {}, notes: {}, archived: false, ...over,
 });
 const mark = (...isos: string[]) => Object.fromEntries(isos.map((d) => [d, 1 as const]));
@@ -60,12 +60,12 @@ describe('zincir', () => {
     expect(statusText(c, w, toDay('2027-03-18'))).toBe('2 gün oldu, 2 gün daha');
     expect(statusText(c, w, toDay('2027-03-25'))).toBe('2 günde yarım kaldı');
   });
-  test('toplam, küçük hâli ayrı sayar', () => {
-    const c = chain({ days: { '2027-03-15': 1, '2027-03-16': 2 } });
-    expect(totalText(totalOf(c, 2027))).toBe('11 sayfa');
-    const walk = chain({ name: 'Yarım saat yürüyüş', tiny: '5 dakika', days: { '2027-03-15': 1, '2027-03-16': 1, '2027-03-17': 2 } });
-    expect(totalText(totalOf(walk, 2027))).toBe('1,1 saat');
-    expect(totalText(totalOf(chain({ name: 'Sigarasız gün', days: mark('2027-03-15') }), 2027))).toBe('1 gün');
+  test('toplam ölçüyle, ölçü yoksa ve bırakmada günle', () => {
+    const days = mark('2027-03-15', '2027-03-16');
+    expect(totalText(totalOf(chain({ days }), 2027))).toBe('20 sayfa');
+    expect(totalText(totalOf(chain({ name: 'Yarım saat yürüyüş', days }), 2027))).toBe('1 saat');
+    expect(totalText(totalOf(chain({ name: 'Fitness', days }), 2027))).toBe('2 gün');
+    expect(totalText(totalOf(chain({ name: '2 saat telefon', quit: true, days }), 2027))).toBe('2 gün');
   });
   test('ölçü ve kısa ad', () => {
     expect(parseMeasure('Her sabah 2,5 km koşu')).toEqual({ amount: 2.5, unit: 'km' });

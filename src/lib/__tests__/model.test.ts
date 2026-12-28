@@ -2,7 +2,7 @@ import { emptyState, reduce, restore, AppState, Draft } from '@/state/model';
 import { toDay } from '../calendar';
 
 const today = toDay('2027-03-18');
-const draft: Draft = { name: ' 10 sayfa kitap ', tiny: '1 sayfa', cue: 'Kahveden sonra', time: '08:40', why: 'x', title: 'Okuma yılı', goal: 4, weeks: null };
+const draft: Draft = { name: ' 10 sayfa kitap ', time: '08:40', why: 'x', title: 'Okuma yılı', goal: 4, weeks: null };
 const one = (over: Partial<Draft> = {}): AppState => reduce(emptyState(today), { type: 'add', id: 'a', draft: { ...draft, ...over }, today });
 
 test('yeni zincir', () => {
@@ -10,16 +10,16 @@ test('yeni zincir', () => {
   expect(one({ weeks: 4 }).chains[0]).toMatchObject({ start: '2027-03-22', weeks: 4, titles: {} });
 });
 test('işaret, not ve geri alma', () => {
-  let s = reduce(one(), { type: 'mark', id: 'a', day: '2027-03-18', mark: 2 });
+  let s = reduce(one(), { type: 'mark', id: 'a', day: '2027-03-18', mark: 1 });
   s = reduce(s, { type: 'note', id: 'a', day: '2027-03-18', text: ' iyi geldi ' });
-  expect(s.chains[0].days).toEqual({ '2027-03-18': 2 });
+  expect(s.chains[0].days).toEqual({ '2027-03-18': 1 });
   expect(s.chains[0].notes).toEqual({ '2027-03-18': 'iyi geldi' });
   expect(reduce(s, { type: 'mark', id: 'a', day: '2027-03-18', mark: null }).chains[0].days).toEqual({});
 });
 test('widget işareti var olanı ezmez, silinen zinciri yok sayar', () => {
-  const s = reduce(one(), { type: 'mark', id: 'a', day: '2027-03-18', mark: 2 });
+  const s = reduce(one(), { type: 'mark', id: 'a', day: '2027-03-18', mark: 1 });
   const m = reduce(s, { type: 'merge', marks: [{ id: 'a', day: '2027-03-18' }, { id: 'a', day: '2027-03-17' }, { id: 'yok', day: '2027-03-17' }] });
-  expect(m.chains[0].days).toEqual({ '2027-03-18': 2, '2027-03-17': 1 });
+  expect(m.chains[0].days).toEqual({ '2027-03-18': 1, '2027-03-17': 1 });
 });
 test('yeni yıl: seçilmeyen arşivlenir, süreli zincire dokunulmaz', () => {
   let s = one();
@@ -41,4 +41,18 @@ test('başlangıç günü seçilebilir: geçmiş, hafta ortası, gelecek', () =>
   expect(one({ start: toDay('2027-01-04') }).chains[0]).toMatchObject({ start: '2027-01-04' });
   expect(one({ weeks: 4, start: toDay('2027-03-18') }).chains[0]).toMatchObject({ start: '2027-03-18', weeks: 4 });
   expect(one({ start: toDay('2028-01-03') }).chains[0]).toMatchObject({ start: '2028-01-03', titles: { '2028': 'Okuma yılı' } });
+});
+
+test('eski kayıttaki küçük hali gün sayılır, kalkan alanlar temizlenir', () => {
+  const s = one();
+  const old = { ...s, chains: [{ ...s.chains[0], tiny: '1 sayfa', cue: 'Kahveden sonra', days: { '2027-03-18': 2, '2027-03-17': 1 } }] };
+  const c = restore(JSON.stringify(old), today).chains[0];
+  expect(c.days).toEqual({ '2027-03-18': 1, '2027-03-17': 1 });
+  expect(Object.keys(c)).not.toEqual(expect.arrayContaining(['tiny']));
+  expect(Object.keys(c)).not.toEqual(expect.arrayContaining(['cue']));
+});
+test('bırakma zinciri türünü korur, düzenlemede değişebilir', () => {
+  const s = one({ name: 'Sigara', quit: true, goal: 7 });
+  expect(restore(JSON.stringify(s), today).chains[0].quit).toBe(true);
+  expect(restore(JSON.stringify(reduce(s, { type: 'update', id: 'a', patch: { quit: false } })), today).chains[0].quit).toBeUndefined();
 });

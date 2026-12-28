@@ -1,18 +1,17 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Collapse, Press, Swap } from '@/components/motion';
+import { Swap } from '@/components/motion';
 import { Sheet } from '@/components/Sheet';
 import { Play, SketchRing } from '@/components/SketchRing';
 import { Button, Field, Txt } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
-import { dateOf, mondayOf, toISO, yearOf } from '@/lib/calendar';
-import { countIn, goalOf, totalOf, totalText } from '@/lib/chains';
+import { mondayOf, toISO, yearOf } from '@/lib/calendar';
+import { countIn, doneToday, daysIn, goalOf, totalOf, totalText } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { playDrawing, stopDrawing } from '@/lib/sound';
 import { useChain, useStore } from '@/state/store';
-import { color, font } from '@/theme';
 
 export default function DaySheet() {
   const { id, play: first, comeback } = useLocalSearchParams<{ id: string; play?: string; comeback?: string }>();
@@ -36,7 +35,7 @@ export default function DaySheet() {
   const left = goal - n;
   const marked = chain.days[iso];
   const back = comeback === '1' && !!marked;
-  const title = !marked ? (n ? `Bu hafta ${n} gün` : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? 'Haftanın her günü' : 'Bir ışın daha') : 'Halka kapandı') : `${n}. gün tamam`;
+  const title = !marked ? (n ? `Bu hafta ${n} gün` : chain.quit ? 'Bugün uzak durabildin mi?' : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? 'Haftanın her günü' : 'Bir ışın daha') : 'Halka kapandı') : `${n}. gün tamam`;
   const body = back
     ? `Zor olan buydu. ${left > 0 ? `Bu halkaya ${left} gün kaldı.` : 'Üstelik halka da kapandı.'}`
     : n >= goal
@@ -61,7 +60,7 @@ export default function DaySheet() {
       onClosed={leave}
       head={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <SketchRing width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} play={play} />
+          <SketchRing width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} days={daysIn(chain, week)} play={play} />
           <View style={{ flex: 1 }}>
             <Swap value={title}>{(t) => <Txt kind="title" accessibilityRole="header">{t}</Txt>}</Swap>
             <Swap value={body}>{(t) => <Txt style={{ marginTop: 4 }}>{t}</Txt>}</Swap>
@@ -72,31 +71,17 @@ export default function DaySheet() {
       {(close) => (
         <>
           <WeekStrip chain={chain} week={week} today={today} onToggle={toggle} />
-          <Collapse open={!!marked && !!chain.tiny}>
-            <Txt kind="label" style={{ paddingTop: 18, marginBottom: 10 }}>Bugün ne kadar yaptın?</Txt>
-            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10 }}>
-              {([[1, 'Tamamını', ''], [2, 'Küçük halini', chain.tiny]] as const).map(([value, label, hint]) => (
-                <Press key={value} accessibilityRole="radio" accessibilityState={{ checked: marked === value }} onPress={() => dispatch({ type: 'mark', id: chain.id, day: iso, mark: value })} style={[styles.choice, marked === value && { borderColor: color.ink, backgroundColor: color.sand }]} hoverStyle={{ borderColor: color.template }}>
-                  <Txt style={{ fontFamily: font.bold, textAlign: 'center' }}>{label}</Txt>
-                  {!!hint && <Txt kind="note" style={{ textAlign: 'center' }}>{hint}</Txt>}
-                </Press>
-              ))}
-            </View>
-          </Collapse>
-          <Field label="Bugünden bir satır" value={note} onChangeText={setNote} maxLength={140} placeholder="Yağmurda yürüdüm, iyi geldi" style={{ marginTop: 18 }} />
+          <Field label="Bugünden bir satır" value={note} onChangeText={setNote} maxLength={140} placeholder="Bugün nasıl geçti?" style={{ marginTop: 18 }} />
           {marked ? (
             <>
               <Button title="Tamam" onPress={close} style={{ marginTop: 20 }} />
               <Button title="Bugünü geri al" icon="undo" look="text" onPress={() => toggle(today, true)} style={{ marginTop: 4 }} />
             </>
           ) : (
-            <Button title="Bugün yaptım" onPress={() => toggle(today, false)} style={{ marginTop: 20 }} />
+            <Button title={doneToday(chain)} onPress={() => toggle(today, false)} style={{ marginTop: 20 }} />
           )}
         </>
       )}
     </Sheet>
   );
 }
-const styles = StyleSheet.create({
-  choice: { flex: 1, minHeight: 60, borderWidth: 2, borderColor: color.line, borderRadius: 16, justifyContent: 'center', padding: 8 },
-});
