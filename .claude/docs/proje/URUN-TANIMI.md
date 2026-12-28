@@ -7,7 +7,8 @@ Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden ç
 - Tür: yapma ya da bırakma (`quit`). Bırakmada düğme "Uzak durdum" der, her gün ve 21.30 seçili gelir, ölçü toplanmaz. Bütün yazı ve bildirimler türe göre değişir (`doneLabel`, `doneToday`).
 - Sıklık: haftada 1-7 gün.
 - 12 haftaya kadar çember, daha uzunu sekiz (PDF'teki sayfa). Halkaya dokununca o hafta altta açılır. Telefon yatırılınca sonsuzluk olur.
-- Ana ekran: PDF'in başlığı (yıl ve "Zinciri kırma"), bu haftanın günleri tek bir zincir gibi (`WeekChain`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Son yer yeni zincir içindir.
+- Ana ekran: PDF'in başlığı (yıl ve "Zinciri kırma"), bu haftanın günleri tek bir zincir gibi (`WeekChain`): günün işinin bir kısmı yapıldıysa yarım, hepsi tamamsa dolu halka (`daySoFar`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Tek zincirin güneşi büyük durur. Yeni zincir düğmesi (artı) sağ üstte, ayarların yanındadır; aşağı konmaz.
+- Logoyla bağ: büyük halkanın parçaları logodaki gibi kalın ve yuvarlaktır, bugünün parçası turuncudur (`hot`). Halka kapanınca parçalar koyulaşır, turuncu güneşin içine geçer.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
 
 ## Destekler

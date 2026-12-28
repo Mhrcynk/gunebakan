@@ -1,5 +1,5 @@
 import { DAY, toDay, toISO, WEEK } from '../calendar';
-import { aheadOf, Chain, daysIn, Goal, goalOf, isClosed, statusText, totalText, withGoal } from '../chains';
+import { aheadOf, Chain, daysIn, daySoFar, Goal, goalOf, isClosed, statusText, totalText, withGoal } from '../chains';
 import { parseMeasure } from '../measure';
 import { arcsOf, ringArt, templatePath } from '../pencil';
 import { emptyState, reduce, restore } from '../../state/model';
@@ -91,5 +91,22 @@ describe('her halka kapanırsa', () => {
   test('süreli zincir kendi son gününde biter', () => {
     const a = aheadOf(chain({ start: '2027-03-15', weeks: 4 }), toDay('2027-03-15'));
     expect([a.year, toISO(a.end), a.total.days]).toEqual([null, '2027-04-11', 16]);
+  });
+});
+
+describe('ana ekrandaki günün hâli', () => {
+  const d = toDay('2027-03-18');
+  const did = (...n: number[]) => Object.fromEntries(n.map((x) => [`2027-03-${x}`, 1 as const]));
+  test('boş, yarım, tamam', () => {
+    const a = chain({ days: did(18) });
+    const b = chain({ id: 'b' });
+    expect([daySoFar([b], d), daySoFar([a, b], d), daySoFar([a], d)]).toEqual([0, 1, 2]);
+  });
+  test('halkası kapanan, bekleyen ve biten zincir günü yarım bırakmaz', () => {
+    const a = chain({ days: did(18) });
+    const closed = chain({ id: 'c', goal: 2, days: did(15, 16) });
+    const later = chain({ id: 'd', start: '2027-03-22' });
+    const old = chain({ id: 'e', archived: true });
+    expect(daySoFar([a, closed, later, old], d)).toBe(2);
   });
 });
