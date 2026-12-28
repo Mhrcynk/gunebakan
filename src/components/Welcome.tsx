@@ -25,7 +25,7 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
   const r = Math.min(88, sky * 0.27);
   const left = (
     <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: Math.max(18, insets.bottom), justifyContent: 'space-between' }}>
-      <View style={{ height: sky }}>{!waiting && <SketchRing width={width} height={sky} cx={width / 2} cy={sky * 0.6} r={r} n={4} goal={4} num={4} play={play} />}</View>
+      <View style={{ height: sky }}>{!waiting && <SketchRing width={width} height={sky} cx={width / 2} cy={sky * 0.6} r={r} n={4} goal={4} play={play} />}</View>
       {!waiting && (
         <Enter y={12} slow style={{ paddingHorizontal: 24 }}>
           <Txt kind="display" accessibilityRole="header" style={{ fontSize: 76, lineHeight: 74 }}>Zincir</Txt>

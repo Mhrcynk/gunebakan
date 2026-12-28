@@ -18,15 +18,15 @@ export default function How() {
       <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 10 }}>Nasıl çalışır?</Txt>
       {STEPS.map((s, i) => (
         <View key={s.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-          <Ring size={104} n={s.n} goal={4} num={4 + i * 7} seed={i + 3} />
+          <Ring size={104} n={s.n} goal={4} seed={i + 3} />
           <View style={{ flex: 1 }}>
             <Txt kind="strong">{s.title}</Txt>
             <Txt style={{ marginTop: 2 }}>{s.body}</Txt>
           </View>
         </View>
       ))}
-      <Txt kind="label" style={{ marginTop: 14 }}>Halkanın içindeki sayı ne?</Txt>
-      <Txt>O haftanın pazartesi günü. 4 yazıyorsa hafta ayın 4'ünde başlamıştır.</Txt>
+      <Txt kind="label" style={{ marginTop: 14 }}>Zincirin içindeki sayılar ne?</Txt>
+      <Txt>O haftanın pazartesi günü. Ocak satırında 4 yazıyorsa hafta 4 Ocak'ta başlar.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Zor bir gün geçiriyorsan</Txt>
       <Txt>Küçük halini yap. 10 sayfa yerine 1 sayfa da o günü sayar.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Kaç günde kapanacağını sen seçersin</Txt>

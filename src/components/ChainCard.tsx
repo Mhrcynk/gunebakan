@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
-import { dateOf, Day, formatDay, toDay, toISO } from '@/lib/calendar';
-import { Chain, countIn, firstWeek, goalOf, isWaiting } from '@/lib/chains';
+import { Day, formatDay, toDay, toISO } from '@/lib/calendar';
+import { Chain, countIn, goalOf, isWaiting } from '@/lib/chains';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 import { Ring } from './Ring';
@@ -35,7 +35,7 @@ export function ChainCard({ chain, week, today, on, fresh, first, onSeen, onMark
       {!first && <View style={styles.line} />}
       <Animated.View style={[styles.row, back]}>
         <Press accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={styles.enter}>
-          <Ring clean size={88} n={countIn(chain, week)} goal={goalOf(chain, week)} num={dateOf(Math.max(week, firstWeek(chain)))} seed={chain.id.charCodeAt(chain.id.length - 1)} />
+          <Ring clean size={88} n={countIn(chain, week)} goal={goalOf(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} />
           <View style={{ flex: 1 }}>
             <Txt numberOfLines={2} style={{ fontFamily: font.bold, fontSize: 19, lineHeight: 23 }}>{chain.name}</Txt>
             <Txt kind="note" style={{ marginTop: 2 }}>{sentence(chain, week, today)}</Txt>

@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { AppState, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Txt } from '@/components/ui';
 import { onReminderTap, syncReminders } from '@/lib/notifications';
@@ -90,7 +91,11 @@ function Screens() {
   );
 }
 
+// Ana ekrana eklenmiş iPhone'da tarayıcı alt boşluğu 0 bildirebiliyor, düğmeler ana ekran çizgisine yapışıyor
+const HOME_BAR = Platform.OS === 'web' && typeof navigator !== 'undefined' && (navigator as { standalone?: boolean }).standalone === true && Math.max(window.screen.height, window.screen.width) >= 812 ? 34 : 0;
+
 export default function Layout() {
+  const insets = useSafeAreaInsets();
   const [loaded, failed] = useFonts({
     SofiaSans_400Regular,
     SofiaSans_500Medium,
@@ -107,7 +112,9 @@ export default function Layout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StoreProvider>
         <StatusBar style="dark" />
-        <Screens />
+        <SafeAreaInsetsContext.Provider value={{ ...insets, bottom: Math.max(insets.bottom, HOME_BAR) }}>
+          <Screens />
+        </SafeAreaInsetsContext.Provider>
       </StoreProvider>
     </GestureHandlerRootView>
   );

@@ -39,7 +39,7 @@ export default function Closing() {
   return (
     <View style={{ flex: 1, backgroundColor: color.white }}>
       <View style={{ height: sky, backgroundColor: color.sky, overflow: 'hidden', borderBottomWidth: 3, borderColor: color.ink }}>
-        <SketchRing width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} num={dateOf(week)} play={show} rise={sky - cy + r + 10} onDone={celebrate} />
+        <SketchRing width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} play={show} rise={sky - cy + r + 10} onDone={celebrate} />
       </View>
       <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 18, alignItems: 'center' }}>
         <Enter y={12} slow delay={at}><Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>

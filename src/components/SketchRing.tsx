@@ -34,7 +34,7 @@ type Props = {
   r: number;
   n: number;
   goal: number;
-  num: number;
+  num?: number;
   /** Çizilecek yeni gün. Boşsa halka çizilmiş hâliyle durur. */
   play: Play | null;
   /** Güneşin ufuktan yükseleceği mesafe */
@@ -119,9 +119,11 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, play, rise 
             <Still key={`d${i}`} stroke={d} />
           ))}
           {running && timed.filter((x) => !hatch.includes(x.stroke)).map((x, i) => <Drawn key={`l${i}`} item={x} t={t} />)}
-          <SvgText x={cx - r * 0.03} y={cy + size * 0.35} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={color.ink}>
-            {num}
-          </SvgText>
+          {num !== undefined && (
+            <SvgText x={cx - r * 0.03} y={cy + size * 0.35} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={color.ink}>
+              {num}
+            </SvgText>
+          )}
         </Svg>
       </Animated.View>
     </View>

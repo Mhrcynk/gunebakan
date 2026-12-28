@@ -16,7 +16,7 @@ function Fresh({ stroke, delay = 0, duration }: { stroke: Stroke; delay?: number
   return <APath d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
 }
 
-type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; num: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Yalnızca parçalar görünür, ışın izi yok */ clean?: boolean };
+type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Yalnızca parçalar görünür, ışın izi yok */ clean?: boolean };
 
 /** Bir haftanın halkası: hedef kadar parça, artan günler ışın, ortada pazartesinin tarihi */
 export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, clean }: ShapeProps) {
@@ -48,15 +48,17 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
       {track !== '' && <Path d={track} fill="none" stroke={dim ? color.faint : color.template} strokeWidth={templateWidth ?? (r < 16 ? 1.6 : 2.6)} strokeLinecap="round" />}
       {before.ink !== '' && <Path d={before.ink} fill="none" stroke={color.ink} strokeOpacity={0.92} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
       {live && <Fresh key={`d${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal))} duration={650} />}
-      <SvgText x={cx - r * 0.03} y={cy + size * 0.34} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={dim ? color.mute : color.ink}>
-        {num}
-      </SvgText>
+      {num !== undefined && (
+        <SvgText x={cx - r * 0.03} y={cy + size * 0.34} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={dim ? color.mute : color.ink}>
+          {num}
+        </SvgText>
+      )}
     </G>
   );
 });
 
 /** Tek başına duran halka */
-export function Ring({ size, n, goal, num, seed = 5, clean }: { size: number; n: number; goal: number; num: number; seed?: number; clean?: boolean }) {
+export function Ring({ size, n, goal, num, seed = 5, clean }: { size: number; n: number; goal: number; num?: number; seed?: number; clean?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 80 80">
       <RingShape cx={40} cy={clean ? 43 : 46} r={clean ? 29 : 26} n={n} goal={goal} num={num} seed={seed} clean={clean} />

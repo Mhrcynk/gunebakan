@@ -7,20 +7,20 @@ import { ChainCard } from '@/components/ChainCard';
 import { ChainPanel } from '@/components/ChainPanel';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
-import { Horizon, skyColor } from '@/components/Horizon';
 import { Swap } from '@/components/motion';
 import { Ring } from '@/components/Ring';
 import { Button, Card, fit, Txt } from '@/components/ui';
+import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
 import { weeklyPick } from '@/lib/advice';
-import { chainYear, dateOf, formatDayLong, mondayOf, toDay, toISO, weeksOfYear } from '@/lib/calendar';
-import { BLANK, Chain, countIn, goalOf, isLive, isWaiting, nextMoment } from '@/lib/chains';
+import { chainYear, DAY, formatDayLong, mondayOf, toDay, toISO, weeksOfYear } from '@/lib/calendar';
+import { BLANK, Chain, isLive, isWaiting, nextMoment } from '@/lib/chains';
 import { COLUMN, useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { color } from '@/theme';
 
-const WORD = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz'];
+const WORD = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz'];
 
 /** Kapıda kim var: girmemişse karşılama, girmişse bugün */
 export default function Home() {
@@ -42,7 +42,8 @@ function Today() {
   const live = state.chains.filter((c) => isLive(c, today));
   const active = live.filter((c) => !isWaiting(c, today));
   const todo = active.filter((c) => !c.days[toISO(today)]).length;
-  const level = active.length ? active.reduce((a, c) => a + Math.min(1, countIn(c, week) / goalOf(c, week)), 0) / active.length : 0;
+  // Hiçbiri başlamadıysa en yakın başlangıca kalan gün
+  const wait = live.length && !active.length ? Math.round((Math.min(...live.map((c) => toDay(c.start))) - today) / DAY) : 0;
 
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
 
@@ -90,25 +91,23 @@ function Today() {
 
   const advice = weeklyPick(state.chains, today);
   const shown = live.find((c) => c.id === open) ?? live[0];
-  const line = !active.length ? (live.length ? 'Zincirin başlamayı bekliyor.' : 'Bugün güzel bir başlangıç.') : todo ? `Bugün ${WORD[todo] ?? todo} zincir seni bekliyor.` : 'Bugünlük hepsi tamam.';
+  const line = !live.length ? 'Bugün güzel bir başlangıç' : wait ? (wait === 1 ? 'İlk halkan yarın başlıyor' : `İlk halkana ${wait} gün var`) : todo ? `${WORD[todo] ?? todo} zincir seni bekliyor` : 'Bugünlük hepsi tamam';
   const list = (
     <View style={{ flex: 1, backgroundColor: color.white }}>
-      <View style={{ backgroundColor: skyColor(level), paddingTop: insets.top + 8 }}>
-        <View style={{ paddingHorizontal: 24 }}>
-          <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(formatDayLong(today), width - 48, 50)}>
-            {formatDayLong(today)}
-          </Txt>
+      <View style={{ paddingTop: insets.top + 6, paddingBottom: 6 }}>
+        <View style={{ paddingHorizontal: 24, paddingBottom: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-            <Swap value={line} style={{ flex: 1 }}>{(t) => <Txt>{t}</Txt>}</Swap>
+            <Txt style={{ flex: 1, color: color.mute }}>{formatDayLong(today)}</Txt>
             <Button small icon="settings" title="Ayarlar" look="text" onPress={() => router.push('/settings')} style={{ marginRight: -8 }} />
           </View>
+          <Swap value={line}>{(t) => <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={[fit(t, width - 48, 46), { lineHeight: 58 }]}>{t}</Txt>}</Swap>
         </View>
-        <Horizon level={level} width={width} sky={height < 740 ? 58 : 92} />
+        <WeekChain chains={state.chains} week={week} today={today} width={width} />
       </View>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: Math.max(24, insets.bottom + 8) }}>
         {live.length === 0 && !cloud.fetching && (
           <View style={{ paddingTop: 16, paddingHorizontal: 8, alignItems: 'center' }}>
-            <Ring size={150} n={3} goal={4} num={dateOf(week)} />
+            <Ring size={150} n={3} goal={4} />
             <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>İlk halkana başla</Txt>
             <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak istediğin tek bir şey seç. Haftada kaç gün yapacağına sen karar ver, o kadar yapınca halka kapanır.</Txt>
             <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} style={{ marginTop: 8 }} />
@@ -132,8 +131,9 @@ function Today() {
             onOpen={() => enter(c)}
           />
         ))}
+        <Button title="Yeni zincir ekle" icon="plus" look={live.length ? 'outline' : 'solid'} onPress={() => router.push(live.length >= 3 ? '/brake' : '/new')} style={{ marginTop: 14, marginHorizontal: 8 }} />
         {advice && (
-          <Card style={{ marginTop: 14, marginHorizontal: 8 }}>
+          <Card style={{ marginTop: 20, marginHorizontal: 8 }}>
             <Txt kind="note">{advice.chain.name} için öneri</Txt>
             <Txt style={{ marginTop: 4 }}>{advice.tip.text}</Txt>
             <Button small icon="next" iconAfter title={advice.step ? 'Gün sayısını değiştir' : 'Bütün öneriler'} look="text" onPress={() => router.push({ pathname: '/tips/[id]', params: { id: advice.chain.id } })} style={{ alignSelf: 'flex-start', marginLeft: -8, marginTop: 4 }} />
@@ -143,9 +143,6 @@ function Today() {
           <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, margin: 8 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
         )}
       </ScrollView>
-      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: Math.max(14, insets.bottom) }}>
-        <Button title="Yeni zincir ekle" icon="plus" look={live.length ? 'outline' : 'solid'} onPress={() => router.push(live.length >= 3 ? '/brake' : '/new')} />
-      </View>
     </View>
   );
   if (!split) return <Frame>{list}</Frame>;
