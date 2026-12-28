@@ -9,7 +9,6 @@ import { Button, Txt } from '@/components/ui';
 import { dateOf, formatWeek, mondayOf, yearOf } from '@/lib/calendar';
 import { countIn, goalOf, totalOf, totalText } from '@/lib/chains';
 import { drawingPlan } from '@/lib/drawing';
-import { parseMeasure } from '@/lib/measure';
 import { arcsOf } from '@/lib/pencil';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
 import { useChain, useStore } from '@/state/store';
@@ -51,7 +50,7 @@ export default function Closing() {
       </View>
       <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>
         <Button title="Tamam" onPress={() => router.back()} />
-        <Button title={parseMeasure(chain.name) ? 'Miktarı ya da bir satır yaz' : 'Bugünden bir satır yaz'} look="text" onPress={() => router.replace({ pathname: '/day/[id]', params: { id: chain.id } })} />
+        <Button title="Bugünden bir satır yaz" look="text" onPress={() => router.replace({ pathname: '/day/[id]', params: { id: chain.id } })} />
       </View>
     </View>
   );

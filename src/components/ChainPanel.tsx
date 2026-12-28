@@ -4,24 +4,18 @@ import { View } from 'react-native';
 import { EdgeInsets } from 'react-native-safe-area-context';
 
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
-import { Enter, Press, Swap } from './motion';
+import { Enter, Swap } from './motion';
 import { Button, fit, IconButton, Txt } from './ui';
-import { Months } from './Months';
-import { Tabs } from './Tabs';
 import { WeekStrip } from './WeekStrip';
 import { chainYear, DAY, Day, DAYS_SHORT, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
-import { Chain, closedCount, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
+import { aheadOf, Chain, closedCount, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
-import { color, font } from '@/theme';
+import { color } from '@/theme';
 
-const VIEWS = [
-  { value: 'months' as const, label: 'Aylar' },
-  { value: 'year' as const, label: 'Bütün yıl' },
-];
-/** Zincirin içi. Dik telefonda aylar ya da bütün yılın sekizi, yan çevrilince sonsuzluk. Süreli zincirde çember. */
+/** Zincirin içi. PDF'teki sayfa: yılın bütün halkaları, gözlerin içinde ne yaptığı ve yılın adı. Yan çevrilince sonsuzluk olur. Süreli zincirde çember. */
 type Props = { chain: Chain; width: number; height: number; insets: EdgeInsets; /** Yan çevrilmiş telefon: yalnızca şekil */ bare?: boolean; onClose?: () => void };
 export function ChainPanel({ chain, width, height, insets, bare, onClose }: Props) {
   const { today, dispatch, markDay } = useStore();
@@ -32,7 +26,6 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     return chainYear(last ? toDay(last) : today);
   });
   const [picked, setPicked] = useState<Day | null>(null);
-  const [view, setView] = useState<'months' | 'year'>('months');
 
   const weeks = useMemo(() => ringsOf(chain, year), [chain, year]);
 
@@ -47,6 +40,9 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const titled = !!chain.titles[String(year)];
   const label = chain.weeks ? durationName(chain.weeks) : titled ? chain.titles[String(year)] : total.days ? `${total.days} gün` : `${weeks.length} halka`;
   const under = titled || chain.weeks ? (total.days ? days : `${weeks.length} halka hazır`) : total.days ? (total.amount ? totalText(total) : 'bu yıl') : 'seni bekliyor';
+  // Yıl sonu hesabı yalnızca süren yılda anlamlı
+  const ahead = !chain.archived && endOf(chain) > current ? aheadOf(chain, today) : null;
+  const goal = ahead && (chain.weeks || ahead.year === year) ? totalText(ahead.total) : null;
   // Yer enine genişse şekil yatar
   const infinity = !bare && kind === 'eight' && width > height;
 
@@ -62,6 +58,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       <View pointerEvents="none" style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 150 * scale }}>
         {!chain.weeks && <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(label, 220 * scale, 40, 2)]}>{label}</Txt>}
         <Txt kind="note" style={{ textAlign: 'center' }}>{under}</Txt>
+        {!!goal && <Txt kind="note" style={{ textAlign: 'center' }}>{`her halkayı kapatırsan\n${goal}`}</Txt>}
       </View>
     </View>
   );
@@ -82,22 +79,21 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     .filter(Boolean)
     .pop();
   const long = kind === 'eight';
-  const whole = long && !infinity && view === 'year';
   const column = Math.min(width, COLUMN);
-  const top = infinity ? 52 : 118;
-  const foot = whole ? 44 : 206;
+  const top = long ? 52 : 118;
+  const foot = 164;
   const room = height - insets.top - Math.max(8, insets.bottom) - top - foot;
   const closed = closedCount(chain, year, current + WEEK);
   const years = (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <IconButton icon="back" label="Önceki yıl" onPress={() => { setYear(year - 1); setPicked(null); }} style={{ width: 36 }} />
-      <Swap value={String(year)}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ width: 66, textAlign: 'center', fontSize: 28, lineHeight: 34 }}>{t}</Txt>}</Swap>
+      <Swap value={String(year)}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ width: 74, textAlign: 'center', fontSize: 34, lineHeight: 40, color: color.sun }}>{t}</Txt>}</Swap>
       <IconButton icon="next" label="Sonraki yıl" onPress={() => { setYear(year + 1); setPicked(null); }} style={{ width: 36 }} />
     </View>
   );
   const edit = <Button small icon="edit" title="Düzenle" look="outline" accessibilityLabel="Zinciri düzenle" onPress={() => router.push({ pathname: '/edit/[id]', params: { id: chain.id } })} style={{ paddingHorizontal: 11 }} />;
 
-  /** Yılın sekizi: halkaya dokununca o ay yakından açılır */
+  /** Yılın sekizi: halkaya dokununca o hafta altta açılır */
   const eight = () => {
     const scale = Math.min((width - 8) / FIGURE.width, room / FIGURE.height, 1.35);
     const at = (y: number) => ({ position: 'absolute' as const, left: 100 * scale, width: 190 * scale, top: y * scale });
@@ -110,9 +106,9 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     );
     return (
       <View>
-        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={(w) => { setPicked(w); setView('months'); }} />
-        {words(116, total.days ? `${total.days} gün` : `${weeks.length} halka`, total.days ? (total.amount ? totalText(total) : 'bu yıl') : 'seni bekliyor')}
-        {words(462, titled ? chain.titles[String(year)] : `${closed} halka`, titled ? `${closed} halka kapandı` : 'kapandı')}
+        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={setPicked} />
+        {words(112, chain.name, total.days ? `${days} oldu` : rule)}
+        {goal ? words(452, titled ? chain.titles[String(year)] : goal, titled ? `her halkayı kapatırsan\n${goal}` : 'her halkayı kapatırsan') : words(452, titled ? chain.titles[String(year)] : `${closed} halka`, titled ? `${closed} halka kapandı` : 'kapandı')}
       </View>
     );
   };
@@ -126,6 +122,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           <View pointerEvents="none" style={{ position: 'absolute', left: 133 * scale, width: 124 * scale, top: (294 - CROP.top) * scale }}>
             <Txt kind="title" style={{ textAlign: 'center' }}>{total.days} gün</Txt>
             {total.amount && <Txt kind="note" style={{ textAlign: 'center' }}>{totalText(total)}</Txt>}
+            {!!goal && <Txt kind="note" style={{ textAlign: 'center' }}>hedef {goal}</Txt>}
           </View>
         )}
       </View>
@@ -136,54 +133,49 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     <View style={{ flex: 1, backgroundColor: color.white, paddingTop: insets.top, paddingBottom: Math.max(8, insets.bottom) }}>
       <View style={{ height: top, width: '100%', maxWidth: infinity ? undefined : COLUMN, alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, paddingLeft: 8, paddingRight: 16, gap: 8 }}>
-          <View style={{ width: infinity ? 104 : 44 }}>{onClose && <IconButton icon="back" label="Bugüne dön" onPress={onClose} />}</View>
-          {infinity ? years : long ? <Tabs options={VIEWS} value={view} onChange={setView} /> : <Txt style={{ flex: 1, color: color.mute }}>{range}</Txt>}
+          <View style={{ width: long ? Math.min(104, Math.max(44, width - 316)) : 44 }}>{onClose && <IconButton icon="back" label="Bugüne dön" onPress={onClose} />}</View>
+          {long ? years : <Txt style={{ flex: 1, color: color.mute }}>{range}</Txt>}
           {edit}
         </View>
-        {!infinity && (
+        {!long && (
           <View style={{ flexDirection: 'row', alignItems: 'center', height: 60, paddingLeft: 24, paddingRight: 8 }}>
             <View style={{ flex: 1 }}>
-              <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - (long ? 180 : 40), 36)}>{chain.name}</Txt>
-              <Txt kind="note" numberOfLines={1}>{long ? rule : `${rule}, ${formatDay(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
+              <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - 40, 36)}>{chain.name}</Txt>
+              <Txt kind="note" numberOfLines={1}>{`${rule}, ${formatDay(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
             </View>
-            {long && years}
           </View>
         )}
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Enter key={`${chain.id}-${year}-${view}`} y={8}>
+        <Enter key={`${chain.id}-${year}`} y={8}>
           {infinity ? (
             spread(Math.min((width - 48) / WIDE.width, room / WIDE.height, 1.9))
-          ) : whole ? (
-            eight()
           ) : long ? (
-            <Months chain={chain} weeks={weeks} today={today} width={column} height={room} selected={selected} onSelect={setPicked} />
+            eight()
           ) : (
             circle()
           )}
         </Enter>
       </View>
-      {whole ? (
-        <Txt kind="note" style={{ height: foot, lineHeight: foot, textAlign: 'center' }}>Bir halkaya dokun, o ay yakından açılsın.</Txt>
-      ) : (
-        <View style={{ height: foot, borderTopWidth: infinity ? 0 : 3, borderColor: color.ink, width: '100%', maxWidth: infinity ? COLUMN : undefined, alignSelf: 'center' }}>
-          <View style={{ paddingHorizontal: 24, paddingTop: 12, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-              <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 16 }}>{t}</Txt>}</Swap>
-              <Swap value={statusText(chain, selected, today)}>{(t) => <Txt kind="note" style={{ fontSize: 16 }}>{t}</Txt>}</Swap>
+      <View style={{ height: foot, borderTopWidth: infinity ? 0 : 3, borderColor: color.ink, width: '100%', maxWidth: infinity ? COLUMN : undefined, alignSelf: 'center' }}>
+        <View style={{ paddingHorizontal: 24, paddingTop: 10, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 16, lineHeight: 21 }}>{t}</Txt>}</Swap>
+              <Swap value={statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={1}>{t}</Txt>}</Swap>
             </View>
-            <WeekStrip
-              chain={chain}
-              week={selected}
-              today={today}
-              size={36}
-              onToggle={chain.archived ? undefined : (day, marked) => (marked ? dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null }) : markDay(chain.id, 1, day))}
-            />
-            <Txt kind="note" numberOfLines={1} style={{ marginTop: 6, marginBottom: 8 }}>{note || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun bir gün varsa üstüne dokun.')}</Txt>
-            {can && <Button icon={done ? 'check' : undefined} title={done ? 'Bugün tamam' : 'Bugün yaptım'} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} />}
+            {can && <Button small icon={done ? 'check' : undefined} title={done ? 'Bugün tamam' : 'Bugün yaptım'} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} />}
           </View>
+          <WeekStrip
+            chain={chain}
+            week={selected}
+            today={today}
+            size={36}
+            onToggle={chain.archived ? undefined : (day, marked) => (marked ? dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null }) : markDay(chain.id, 1, day))}
+          />
+          <Txt kind="note" numberOfLines={1} style={{ marginTop: 4 }}>{note || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun bir gün varsa üstüne dokun.')}</Txt>
         </View>
-      )}
+      </View>
     </View>
   );
 }

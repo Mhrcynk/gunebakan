@@ -79,7 +79,7 @@ export default function NewChain() {
             <Swap value={TITLES[step]}>{(t) => <Txt kind="title" accessibilityRole="header">{t}</Txt>}</Swap>
           </View>
           <View accessible accessibilityLabel={`4 adımdan ${step}.`} style={{ alignSelf: 'flex-end' }}>
-            <Ring size={112} n={step - 1} goal={4} num={step} seed={9} dots="none" />
+            <Ring size={112} n={step - 1} goal={4} num={step} seed={9} bare />
           </View>
         </View>
       }

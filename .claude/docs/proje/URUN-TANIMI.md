@@ -5,13 +5,12 @@ Bir alışkanlığı haftada dört gün sürdürmeyi kolaylaştırır. Birden ç
 ## Zincir
 - Süre: 1 hafta, 1 ay (4 halka), seçilen hafta sayısı (2-51) ya da bütün yıl. Başlangıç günü seçilir: bugün, gelecek pazartesi ya da takvimden bir gün. Süreli zincir, başladığı haftayı ilk halka sayar ve pazar biter.
 - Sıklık: haftada 1-7 gün.
-- 12 haftaya kadar çember. Daha uzunu iki görünümlü: Aylar (her ay bir satır, büyük halkalar, açılış görünümü) ve Bütün yıl (sekiz). Sekizde halkaya dokununca o ay açılır. Telefon yatırılınca sonsuzluk olur.
+- 12 haftaya kadar çember, daha uzunu sekiz (PDF'teki sayfa). Halkaya dokununca o hafta altta açılır. Telefon yatırılınca sonsuzluk olur.
 - Ana ekranın başında bu haftanın günleri tek bir zincir gibi dizilir (`WeekChain`); bir şey yapılan gün karalanır. Yeni zincir düğmesi listenin hemen altındadır, ekranın dibinde değil. Her zincir bir satırdır: halka ve ad zincire girer, sağdaki düğme bugünü işaretler.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
 
 ## Destekler
 - Küçük hali de günden sayılır.
-- Adında ölçü varsa o gün gerçekte yapılan miktar yazılabilir (`Amount`). Fazlası toplama eklenir, halkada yine bir gün sayılır. Hedef ölçüsü sonradan değişirse eski günler yapıldığı gibi kalır.
 - "Neyin ardından" ve saat: hatırlatma buradan kurulur.
 - Kendi cümlesi, ara verince gösterilir.
 - Dönüş ekranı 5 günden uzun arada, günde en çok bir kez; aynı zincir için bir hafta geçmeden yeniden çıkmaz.
@@ -35,4 +34,4 @@ Günde en çok bir hatırlatma, özel günlerde bir de özet (20.00). Türler ay
 - Ücret.
 
 ## Öneri yok
-Uygulama konu, örnek ya da ipucu önermez (Aralık 2026'da kullanıcı isteğiyle kaldırıldı). Ana ekranın altında "Her halkayı kapatırsan" durur (`Ahead`, `aheadOf`): kullanıcının kendi hedefinden, zincirin sonunda birikecek emek ve şimdiye kadarki kısmı.
+Uygulama konu, örnek ya da ipucu önermez (Aralık 2026'da kullanıcı isteğiyle kaldırıldı). Yıl sonu hesabı (`aheadOf`) zincirin içinde, alt gözde yazar: kullanıcının kendi hedefinden, her halka kapanırsa birikecek emek.

@@ -68,21 +68,17 @@ const zigzag = (cx: number, cy: number, r: number, gap: number, deg: number, jit
 };
 
 export const penWidth = (r: number) => (r < 16 ? 1.4 : r < 30 ? 2.3 : r < 50 ? 2.8 : 3.8);
-/** Hedeften artan günlerin noktası */
-export const dotSize = (r: number) => (r < 16 ? 2.1 : r < 30 ? 3.1 : r < 50 ? 4 : r * 0.075);
+const rayFrom = (r: number) => r + 22 * Math.max(r / 92, 0.18);
+const rayTo = (r: number) => r + 40 * Math.max(r / 92, 0.23);
 
 /** Halka hedef gün sayısı kadar parçaya bölünür: 4 gün 4 parça, 3 gün 3 parça */
 export const arcsOf = (goal: number) => Math.max(1, Math.min(7, goal));
 /** Parçalar tek tek sayılabilsin diye aralarında kalan boşluğun yarısı, derece */
 const gapOf = (r: number, span: number) => Math.min(Math.max(5.5, 230 / r), span * 0.2);
-/**
- * Haftanın hedeften kalan günleri halkanın üstünde nokta olur: 3 günde 4 nokta, 4 günde 3 nokta.
- * Yukarının iki yanına eşit dağılır. dir, noktaların baktığı yön (0 yukarı).
- */
-export const dotAt = (cx: number, cy: number, r: number, i: number, dir: number, arcs: number): Point =>
-  polar(cx, cy, r + penWidth(r) / 2 + dotSize(r) * 2.1, dir + (i - (6 - arcs) / 2) * (r < 16 ? 26 : 23));
+/** Yaylardan artan günlerin ışın açıları, yukarının iki yanına eşit dağılır */
+const rayAt = (arcs: number, i: number) => (i - (6 - arcs) / 2) * 38;
 
-/** Bir günün çizgisi: ilk günler yay, artanlar karalanmış nokta. */
+/** Bir günün çizgisi: ilk günler yay, artanlar ışın. dir, ışınların baktığı yön (0 yukarı). */
 export const dayStroke = (cx: number, cy: number, r: number, k: number, dir: number, seed: number, arcs = 4): Stroke => {
   const s = r / 92;
   const rnd = rng(seed * 97 + k * 13 + 6);
@@ -92,15 +88,18 @@ export const dayStroke = (cx: number, cy: number, r: number, k: number, dir: num
     const pts = arc(cx, cy, r, k, arcs, 5, amp, 0, rnd).concat(arc(cx, cy, r, k, arcs, 7, amp, off, rnd).reverse(), arc(cx, cy, r, k, arcs, 6, amp, -off, rnd));
     return stroke(pts, penWidth(r), INK, 0.92);
   }
-  // İçten dışa dönerek dolan nokta
-  const [x, y] = dotAt(cx, cy, r, k - arcs, dir, arcs);
-  const size = dotSize(r);
-  const pts = Array.from({ length: 25 }, (_, i): Point => {
-    const R = (size * 0.62 * i) / 24 + size * 0.1 * rnd();
-    const a = i * 0.75 + rnd() * 0.2;
-    return [x + R * Math.cos(a), y + R * Math.sin(a)];
+  const a = ((dir + rayAt(arcs, k - arcs) - 90) * Math.PI) / 180;
+  const pts: Point[] = [];
+  [0, off, -off].forEach((f, j) => {
+    const n = wave(rnd);
+    const row = Array.from({ length: 6 }, (_, i): Point => {
+      const R = rayFrom(r) + ((rayTo(r) - rayFrom(r)) * i) / 5;
+      const x = f + amp * 0.6 * n(i / 2);
+      return [cx + R * Math.cos(a) - x * Math.sin(a), cy + R * Math.sin(a) + x * Math.cos(a)];
+    });
+    pts.push(...(j === 1 ? row.reverse() : row));
   });
-  return stroke(pts, size * 0.9, DEEP);
+  return stroke(pts, penWidth(r), INK, 0.92);
 };
 
 /** Halkanın içini tarayan iki katman */
@@ -125,30 +124,25 @@ const zigzagCached = (cx: number, cy: number, r: number, seed: number) =>
   cached(`z${cx},${cy},${r},${seed}`, () => stroke(zigzag(cx, cy, r, 4.6, -42, 1.6, rng(seed * 41 + 3)), 1, SUN).d);
 
 const p2 = ([x, y]: Point) => `${round(x)} ${round(y)}`;
-/** Basılı şablon: henüz yapılmamış günlerin ince yayları */
-export const templatePath = (cx: number, cy: number, r: number, n: number, arcs = 4): string => {
+/** Basılı şablon: henüz yapılmamış günlerin ince yayları ve ışınları */
+export const templatePath = (cx: number, cy: number, r: number, n: number, dir: number, arcs = 4, rays = true): string => {
+  const from = rayFrom(r);
+  const to = rayTo(r);
   let d = '';
   const span = 360 / arcs;
   const gap = Math.min(gapOf(r, span) + 50 / r, span * 0.3);
   for (let i = Math.min(n, arcs); i < arcs; i++) d += `M${p2(polar(cx, cy, r, i * span + gap))}A${r} ${r} 0 ${span - 2 * gap > 180 ? 1 : 0} 1 ${p2(polar(cx, cy, r, i * span + span - gap))}`;
+  if (rays) for (let i = Math.max(0, n - arcs); i < 7 - arcs; i++) d += `M${p2(polar(cx, cy, from, dir + rayAt(arcs, i)))}L${p2(polar(cx, cy, to, dir + rayAt(arcs, i)))}`;
   return d;
 };
 
-export type RingArt = { track: string; ink: string; /** Hedeften fazla yapılan günler */ dots: Stroke[]; /** Haftanın boş kalan günleri */ slots: Point[]; hatch: Stroke[]; pen: number };
+export type RingArt = { template: string; /** Işın izleri olmadan */ track: string; ink: string; hatch: Stroke[]; pen: number };
 /** Durağan halka: çizilmiş hâli */
 export const ringArt = (cx: number, cy: number, r: number, n: number, goal: number, dir: number, seed: number): RingArt =>
-  cached(['r', cx, cy, r, n, goal, Math.round(dir), seed].join('|'), () => {
-    const arcs = arcsOf(goal);
-    const days = Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, dir, seed, arcs));
-    return {
-      track: templatePath(cx, cy, r, n, arcs),
-      ink: days.slice(0, arcs).map((s) => s.d).join(''),
-      dots: days.slice(arcs),
-      slots: slotsOf(cx, cy, r, n, dir, arcs),
-      hatch: n >= goal ? hatchStrokes(cx, cy, r, seed) : [],
-      pen: penWidth(r),
-    };
-  });
-/** Boş noktaların yerleri */
-export const slotsOf = (cx: number, cy: number, r: number, n: number, dir: number, arcs: number): Point[] =>
-  Array.from({ length: Math.min(7 - arcs, 7 - n) }, (_, i) => dotAt(cx, cy, r, 6 - arcs - i, dir, arcs));
+  cached(['r', cx, cy, r, n, goal, Math.round(dir), seed].join('|'), () => ({
+    template: templatePath(cx, cy, r, n, dir, arcsOf(goal)),
+    track: templatePath(cx, cy, r, n, dir, arcsOf(goal), false),
+    ink: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, dir, seed, arcsOf(goal)).d).join(''),
+    hatch: n >= goal ? hatchStrokes(cx, cy, r, seed) : [],
+    pen: penWidth(r),
+  }));

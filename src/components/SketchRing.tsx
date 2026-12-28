@@ -3,10 +3,9 @@ import { View } from 'react-native';
 import Animated, { Easing, runOnJS, SharedValue, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
 
-import { arcsOf, dayStroke, dotSize, hatchStrokes, slotsOf, Stroke, templatePath } from '@/lib/pencil';
+import { arcsOf, dayStroke, hatchStrokes, Stroke, templatePath } from '@/lib/pencil';
 import { drawingPlan } from '@/lib/drawing';
 import { color, font } from '@/theme';
-import { ChainMark } from './ChainMark';
 
 const APath = Animated.createAnimatedComponent(Path);
 const ACircle = Animated.createAnimatedComponent(Circle);
@@ -113,17 +112,14 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, play, rise 
       )}
       <Animated.View style={[{ position: 'absolute', width, height, transformOrigin: [cx, cy, 0] }, pop]}>
         <Svg width={width} height={height}>
-          <Path d={templatePath(cx, cy, r, n, arcs)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
-          {slotsOf(cx, cy, r, n, 0, arcs).map(([x, y], i) => <Circle key={`s${i}`} cx={x} cy={y} r={dotSize(r) * 0.72} fill={color.template} />)}
+          <Path d={templatePath(cx, cy, r, n, 0, arcs)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
           {full && !(running && closes) && hatch.map((h, i) => <Still key={`h${i}`} stroke={h} />)}
           {running && closes && timed.filter((x) => hatch.includes(x.stroke)).map((x, i) => <Drawn key={`a${i}`} item={x} t={t} />)}
           {days.filter((d) => !live.includes(d)).map((d, i) => (
             <Still key={`d${i}`} stroke={d} />
           ))}
           {running && timed.filter((x) => !hatch.includes(x.stroke)).map((x, i) => <Drawn key={`l${i}`} item={x} t={t} />)}
-          {num === undefined ? (
-            <ChainMark cx={cx} cy={cy} r={r} tint={full && !(running && closes) ? color.ink : color.template} />
-          ) : (
+          {num !== undefined && (
             <SvgText x={cx - r * 0.03} y={cy + size * 0.35} textAnchor="middle" fontFamily={font.number} fontSize={size} fill={color.ink}>
               {num}
             </SvgText>

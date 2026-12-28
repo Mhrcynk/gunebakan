@@ -22,8 +22,6 @@ export type Chain = {
   /** Süreli zincirde hafta sayısı, yıllık zincirde null */
   weeks: number | null;
   days: Record<ISODate, Mark>;
-  /** Yapılan miktar hedeften farklıysa, adın biriminde. Yoksa tamamı ya da küçük hali sayılır. */
-  amounts?: Record<ISODate, number>;
   notes: Record<ISODate, string>;
   archived: boolean;
 };
@@ -100,28 +98,21 @@ export const isComeback = (c: Chain, today: Day): boolean => {
 };
 
 export type Total = { days: number; amount: Measure | null };
-/** O gün yapılan miktar. Adında ölçü yoksa ya da gün işaretsizse 0. */
-export const amountOn = (c: Chain, day: ISODate): number => {
-  const full = parseMeasure(c.name);
-  if (!full || !c.days[day]) return 0;
-  if (c.amounts?.[day]) return c.amounts[day];
-  if (c.days[day] === 1) return full.amount;
-  const small = parseMeasure(c.tiny);
-  return small && small.unit === full.unit ? small.amount : 0;
-};
 /** Biriken emek. Birim okunamazsa yalnızca gün sayılır. */
 export const totalOf = (c: Chain, year: number): Total => {
   const rings = ringsOf(c, year);
   const from = rings[0];
   const to = rings[rings.length - 1] + WEEK;
   const full = parseMeasure(c.name);
+  const small = parseMeasure(c.tiny);
   let days = 0;
   let amount = 0;
   for (const key in c.days) {
     const t = toDay(key);
     if (t < from || t >= to) continue;
     days++;
-    amount += amountOn(c, key);
+    if (!full) continue;
+    amount += c.days[key] === 1 ? full.amount : small && small.unit === full.unit ? small.amount : 0;
   }
   return { days, amount: full && amount > 0 ? { amount, unit: full.unit } : null };
 };

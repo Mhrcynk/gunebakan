@@ -1,5 +1,5 @@
 import { DAY, toDay, toISO, WEEK } from '../calendar';
-import { aheadOf, Chain, Goal, goalOf, isClosed, statusText, totalOf, totalText, withGoal } from '../chains';
+import { aheadOf, Chain, Goal, goalOf, isClosed, statusText, totalText, withGoal } from '../chains';
 import { parseMeasure } from '../measure';
 import { arcsOf, ringArt, templatePath } from '../pencil';
 import { emptyState, reduce, restore } from '../../state/model';
@@ -28,17 +28,14 @@ describe('halka 1-7 günde kapanır', () => {
       expect(statusText(chain({ goal, days: past(7) }), week, today)).toBe('Haftanın her günü tamam');
     }
   });
-  test('çizim gün sayısı kadar yaya bölünür, kalan günler noktadır', () => {
+  test('çizim gün sayısı kadar yaya bölünür, kalan günler ışındır', () => {
     for (const goal of [1, 2, 3, 4, 7]) {
       const arcs = arcsOf(goal);
-      expect((templatePath(50, 50, 26, 0, arcs).match(/A/g) ?? []).length).toBe(arcs);
-      // Parçalar ve noktalar birlikte hep yedi gündür
-      for (const n of [0, goal, 7]) {
-        const art = ringArt(50, 50, 26, n, goal, 0, 5);
-        expect(art.slots.length + art.dots.length).toBe(7 - arcs);
-        expect(art.dots).toHaveLength(Math.max(0, n - arcs));
-        expect(art.dots.map((d) => d.d).join('')).not.toContain('NaN');
-      }
+      const all = templatePath(50, 50, 26, 0, 0, arcs);
+      expect((all.match(/A/g) ?? []).length).toBe(arcs);
+      // Parçalar ve ışınlar birlikte hep yedi gündür
+      expect((all.match(/M/g) ?? []).length).toBe(7);
+      expect(templatePath(50, 50, 26, 7, 0, arcs)).toBe('');
       expect(ringArt(50, 50, 26, goal, goal, 0, 5).hatch).toHaveLength(2);
       expect(ringArt(50, 50, 26, 7, goal, 0, 5).ink).not.toContain('NaN');
     }
@@ -87,44 +84,5 @@ describe('her halka kapanırsa', () => {
   test('süreli zincir kendi son gününde biter', () => {
     const a = aheadOf(chain({ start: '2027-03-15', weeks: 4 }), toDay('2027-03-15'));
     expect([a.year, toISO(a.end), a.total.days]).toEqual([null, '2027-04-11', 16]);
-  });
-});
-
-describe('gerçek miktar', () => {
-  const one = (c: Chain) => ({ ...emptyState(today), chains: [c] });
-  const day = '2027-03-17';
-  const marked = one(chain({ days: { '2027-03-15': 1, '2027-03-16': 2, [day]: 1 } }));
-  const total = (s: ReturnType<typeof one>) => totalText(totalOf(s.chains[0], 2027));
-  test('fazlası toplama eklenir, gün sayısı değişmez', () => {
-    expect(total(marked)).toBe('21 sayfa');
-    const s = reduce(marked, { type: 'amount', id: 'a', day, amount: 25 });
-    expect([total(s), totalOf(s.chains[0], 2027).days, s.chains[0].days[day]]).toEqual(['36 sayfa', 3, 1]);
-    // Hedefe ya da küçük haline eşitlenince ayrı kayıt kalmaz
-    expect(reduce(s, { type: 'amount', id: 'a', day, amount: 10 }).chains[0].amounts).toBeUndefined();
-    const small = reduce(s, { type: 'amount', id: 'a', day, amount: 1 }).chains[0];
-    expect([small.days[day], small.amounts]).toEqual([2, undefined]);
-  });
-  test('gün geri alınınca ya da tamamı seçilince miktar da gider', () => {
-    const s = reduce(marked, { type: 'amount', id: 'a', day, amount: 25 });
-    expect(reduce(s, { type: 'mark', id: 'a', day, mark: null }).chains[0].amounts).toBeUndefined();
-    expect(total(reduce(s, { type: 'mark', id: 'a', day, mark: 1 }))).toBe('21 sayfa');
-  });
-  test('yıl sonu hesabı fazlayı da sayar', () => {
-    const s = reduce(marked, { type: 'amount', id: 'a', day, amount: 25 });
-    expect(aheadOf(s.chains[0], today).total.amount!.amount - aheadOf(marked.chains[0], today).total.amount!.amount).toBe(15);
-  });
-  test('hedef ölçüsü değişince eski günler yapıldığı gibi kalır', () => {
-    const s = reduce(marked, { type: 'update', id: 'a', patch: { name: '20 sayfa kitap' } });
-    expect(total(s)).toBe('21 sayfa');
-    expect(total(reduce(s, { type: 'mark', id: 'a', day: '2027-03-18', mark: 1 }))).toBe('41 sayfa');
-    expect(total(reduce(marked, { type: 'update', id: 'a', patch: { name: '10 sayfa roman' } }))).toBe('21 sayfa');
-  });
-  test('kayıttan ve buluttan aynen döner, silinen miktar bulutta da silinir', () => {
-    const s = reduce(marked, { type: 'amount', id: 'a', day, amount: 25 });
-    expect(total(restore(JSON.stringify(s), today) as typeof s)).toBe('36 sayfa');
-    const up = apply(toTree(marked), diff(toTree(marked), toTree(s)));
-    expect(total(fromTree(up, s, today) as typeof s)).toBe('36 sayfa');
-    const back = apply(up, diff(up, toTree(marked)));
-    expect(total(fromTree(back, s, today) as typeof s)).toBe('21 sayfa');
   });
 });

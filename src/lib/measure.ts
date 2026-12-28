@@ -22,8 +22,6 @@ export const formatAmount = ({ amount, unit }: Measure): string => {
   if (unit === 'dakika' && amount >= 60) return `${trim(amount / 60)} saat`;
   return `${trim(amount)} ${unit}`;
 };
-/** Miktar düğmelerinin adımı. Daha ince sayı elle yazılır. */
-export const stepOf = ({ amount, unit }: Measure): number => (unit === 'dakika' ? 5 : unit === 'km' || unit === 'litre' ? 0.5 : amount >= 1000 ? 500 : amount >= 50 ? 10 : 1);
 const trim = (n: number) => (n >= 100 ? Math.round(n).toLocaleString('tr-TR') : String(Math.round(n * 10) / 10).replace('.', ','));
 
 /** Ufuk ve widget için tek sözcüklük ad */

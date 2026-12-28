@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Ahead } from '@/components/Ahead';
 import { ChainCard } from '@/components/ChainCard';
 import { ChainPanel } from '@/components/ChainPanel';
 import { Figure, WIDE } from '@/components/Figure';
@@ -113,10 +112,9 @@ function Today() {
           </View>
         )}
         {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>Zincirlerin geliyor…</Txt>}
-        {live.map((c, i) => (
+        {live.map((c) => (
           <ChainCard
             key={c.id}
-            first={i === 0}
             chain={c}
             week={week}
             today={today}
@@ -131,7 +129,6 @@ function Today() {
           />
         ))}
         <Button title="Yeni zincir ekle" icon="plus" look={live.length ? 'outline' : 'solid'} onPress={() => router.push(live.length >= 3 ? '/brake' : '/new')} style={{ marginTop: 14, marginHorizontal: 8 }} />
-        {live.length > 0 && <Ahead chains={live} today={today} />}
         {(saveFailed || !!cloud.error) && (
           <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, margin: 8 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
         )}

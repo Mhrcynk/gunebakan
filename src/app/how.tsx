@@ -8,7 +8,7 @@ import { Button, IconButton, Txt } from '@/components/ui';
 const STEPS = [
   { n: 1, title: 'Yaptığın her gün bir parça', body: 'Bugün yaptıysan işaretle, halkanın bir parçası karalansın.' },
   { n: 4, title: 'Hedefine varınca halka kapanır', body: 'Dört gün seçtiysen halka dört parçadır, üç gün seçtiysen üç. Hangi günler olduğu fark etmez. Hafta pazartesi başlar, pazar biter.' },
-  { n: 6, title: 'Fazlası nokta olur', body: 'Haftanın kalan günleri halkanın üstünde noktadır. Hedefinden fazla yaptığın her gün bir nokta boyanır. Hepsi dolduysa haftanın her gününü yapmışsındır.' },
+  { n: 6, title: 'Fazlası ışın olur', body: 'Haftanın kalan günleri halkanın çevresinde ışındır. Hedefinden fazla yaptığın her gün bir ışını koyulaştırır.' },
   { n: 2, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. Sonraki pazartesi yeni halka başlar.' },
 ];
 export default function How() {

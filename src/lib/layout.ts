@@ -1,6 +1,6 @@
 import { Day, monthOf, MONTHS } from './calendar';
 
-/** Halkaların dizilişi. x, y merkeze göre; nx, ny noktaların baktığı dış yön. */
+/** Halkaların dizilişi. x, y merkeze göre; nx, ny ışınların baktığı dış yön. */
 export type Spot = { x: number; y: number; nx: number; ny: number };
 export type Layout = { kind: 'one' | 'circle' | 'eight'; upper: number; radius: number; spots: Spot[] };
 
