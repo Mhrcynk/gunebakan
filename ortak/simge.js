@@ -1,4 +1,4 @@
-/** Beş uygulamanın ortak çizgi simgeleri, 24 birimlik karede tek çizgi. Yeni simge buraya eklenir, uygulamaya ayrıca çizilmez */
+/** Dört uygulamanın ortak çizgi simgeleri, 24 birimlik karede tek çizgi. Yeni simge buraya eklenir, uygulamaya ayrıca çizilmez */
 export const SIMGELER = {
   zil: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10.3 21.3h3.4',
   kisiler: 'M9 11a3.5 3.5 0 1 0 0 -7a3.5 3.5 0 0 0 0 7M3 20v-1a5 5 0 0 1 5 -5h2a5 5 0 0 1 5 5v1M16 4.5a3.5 3.5 0 0 1 0 6.2M18 14.5a5 5 0 0 1 3 4.5v1',

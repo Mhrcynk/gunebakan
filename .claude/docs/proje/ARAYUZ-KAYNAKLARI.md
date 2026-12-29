@@ -96,3 +96,13 @@ Ekranlar: Arkadaşla yap, davet bekliyor, süresi doldu, davetli, davet kapalı,
 | boardui.com | Sign-in card | Alınmadı: şifreli giriş yok |
 | horizonx.so | Carousel örnekleri | Alınmadı: gösterişli, sade kalmıyor |
 | uiarc.dev, beui.dev, libraries.dev, evilcharts.com | | Uygun parça yok |
+
+## Üç uygulamalı dock (29 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| bencho.dev | Radial menu, Radial pop-out | Alındı: öğelerin düğmenin çevresine yelpaze gibi açılması |
+| transitions.dev | Gooey plus menu, düğmeden açılan menü | Alındı: her şey düğmenin ortasından çıkar. Eriyen damla alınmadı |
+| beui.dev | Arc Dock, Bloom Menu | Alındı: yay üzerinde diziliş |
+| affectui.com, kobra.systems, uiarc.dev, boardui.com | Bakıldı | Uygun parça yok, menüleri liste biçiminde |
+| libraries.dev, horizonx.so, evilcharts.com | Bakıldı | Uygun parça yok |

@@ -13,7 +13,7 @@
 <script>
 // Google buraya döner. Sonucu, girişi başlatan uygulamaya adresin # kısmında verir. Yalnızca bu adreslere gider.
 (function () {
-  var nereye = { gunebakan: '/zincir/', gecer: '/zincir/gecer/', ingilizce: '/zincir/ingilizce/', kitap: '/zincir/kitap/', izle: '/zincir/izle/' };
+  var nereye = { gunebakan: '/zincir/', gecer: '/zincir/gecer/', ingilizce: '/zincir/ingilizce/', kitap: '/zincir/kitap/' };
   var uyg = (new URLSearchParams(location.hash.slice(1)).get('state') || '').split('.')[0];
   if (Object.prototype.hasOwnProperty.call(nereye, uyg)) location.replace(nereye[uyg] + '#giris&' + location.hash.slice(1));
   else document.getElementById('yazi').innerHTML = 'Giriş tamamlanamadı.<br><a href="/zincir/">Günebakan’a dön</a>';

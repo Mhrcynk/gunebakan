@@ -1,5 +1,5 @@
 /** Alttaki dock: halkaların hesabı, çizimi ve yan uygulamalardaki kopyaları */
-import { ADLAR, dockVerisi, gorunen, gunesSvg, halkalar, kucukSvg, SAG, SOL, sozle } from '../../../ortak/dock';
+import { ADLAR, dockVerisi, gorunen, gunesSvg, halkalar, isinSvg, kucukSvg, SIRA, sozle, yelpaze } from '../../../ortak/dock';
 import { LOGO_CIZGI, LOGO_DAIRE } from '../../../ortak/logo';
 import { emptyState, reduce } from '@/state/model';
 import { fromTree, toTree } from '../cloudDoc';
@@ -11,17 +11,17 @@ const readFileSync = require('fs').readFileSync as (p: string, e: string) => str
 const T = '2027-01-14';
 const z = (id: string, over = {}) => ({ id, goal: 4, start: '2027-01-01', weeks: null, days: {}, past: {}, archived: false, ...over });
 const zincirler = [z('k', { days: { '2027-01-10': 1, '2027-01-12': 1, [T]: 1 } }), z('s', { goal: 7 }), z('eski', { archived: true }), z('biten', { weeks: 1 }), z('pazartesi', { start: '2027-01-18' })];
-const veri = dockVerisi(zincirler, { kitap: { zincir: 'k' }, gecer: { zincir: 's' }, izle: { zincir: 'yok' } }, T);
+const veri = dockVerisi(zincirler, { kitap: { zincir: 'k' }, gecer: { zincir: 's' }, ingilizce: { zincir: 'yok' } }, T);
 
 test('dock ile yan uygulama listesi aynı uygulamaları tanır', () => {
-  expect([...SOL, ...SAG].sort()).toEqual(SISTERS.map((s) => s.id).sort());
+  expect(SIRA).toEqual(SISTERS.map((s) => s.id));
   for (const s of SISTERS) expect((ADLAR as Record<string, string>)[s.id]).toBe(s.name);
 });
 test('halka: yan uygulamanın haftası, güneşte bugünün zincirleri', () => {
   const h = halkalar(veri, T);
   expect(h.kitap).toEqual({ hedef: 4, n: 2, bugun: true });
   expect(h.gecer).toEqual({ hedef: 7, n: 0, bugun: false });
-  expect([h.izle, h.ingilizce]).toEqual([null, null]);
+  expect(h.ingilizce).toBeNull();
   expect(h.gunebakan).toEqual({ hedef: 2, n: 1, bugun: true });
   expect(halkalar(null, T).gunebakan).toBeNull();
 });
@@ -32,7 +32,7 @@ test('saklanan kayıt eskiyse geçen haftanın ve dünün işareti sayılmaz', (
 test('açık uygulamanın gönderilmemiş işareti de görünür', () => {
   expect(halkalar(veri, T, 'gecer', { hedef: 7, n: 1, bugun: true })).toMatchObject({ gecer: { hedef: 7, n: 1, bugun: true }, gunebakan: { n: 2 } });
   expect(halkalar(veri, T, 'kitap', { hedef: 4, n: 1, bugun: false })).toMatchObject({ kitap: { n: 1, bugun: false }, gunebakan: { n: 0 } });
-  expect(halkalar(veri, T, 'izle', { hedef: 3, n: 1, bugun: true })).toMatchObject({ izle: { hedef: 3, n: 1 }, gunebakan: { n: 1 } });
+  expect(halkalar(veri, T, 'ingilizce', { hedef: 3, n: 1, bugun: true })).toMatchObject({ ingilizce: { hedef: 3, n: 1 }, gunebakan: { n: 1 } });
 });
 test('çizim: dolu parça sayısı, bugünün parçası turuncu, çok zincirde oran', () => {
   const say = (s: string, renk: string) => s.split(`stroke="${renk}"`).length - 1;
@@ -45,9 +45,27 @@ test('çizim: dolu parça sayısı, bugünün parçası turuncu, çok zincirde o
 test('alt çubuktan kaldırma: hesaba gider, açık uygulama yine görünür', () => {
   const s = reduce(emptyState(toDay(T)), { type: 'dock', id: 'kitap', on: false });
   expect(fromTree(toTree(s), emptyState(toDay(T)), toDay(T)).dock).toEqual({ kitap: false });
-  expect(gorunen(SAG, s.dock)).toEqual(['izle']);
-  expect(gorunen(SAG, s.dock, 'kitap')).toEqual(['kitap', 'izle']);
-  expect(gorunen(SAG, null)).toEqual(SAG);
+  expect(gorunen(SIRA, s.dock)).toEqual(['gecer', 'ingilizce']);
+  expect(gorunen(SIRA, s.dock, 'kitap')).toEqual(SIRA);
+  expect(gorunen(SIRA, null)).toEqual(SIRA);
+});
+test('açık dock ekrana sığar, simgeler güneşe ve birbirine değmez', () => {
+  for (const w of [320, 350, 375, 390, 430, 1280]) for (const n of [1, 2, 3]) {
+    const { R, simge, yerler } = yelpaze(n, w);
+    expect(yerler).toHaveLength(n);
+    expect(R * 2).toBeLessThanOrEqual(Math.min(w, 460));
+    for (const { x, y } of yerler) {
+      // Simge yarım dairenin içinde, güneşin (en çok 41) dışında
+      expect(Math.hypot(x, y) + simge / 2).toBeLessThanOrEqual(R);
+      expect(Math.hypot(x, y) - simge / 2).toBeGreaterThan(41);
+      expect(y).toBeGreaterThan(20);
+    }
+    if (n > 1) expect(Math.hypot(yerler[0].x - yerler[1].x, yerler[0].y - yerler[1].y)).toBeGreaterThan(simge + 30);
+  }
+});
+test('ışın: bugün işi yapılan uygulamanınki turuncu', () => {
+  const s = isinSvg(yelpaze(3, 390).yerler, SIRA, halkalar(veri, T));
+  expect(s.match(/stroke="#[^"]+"/g)).toEqual(['stroke="#2A2418"', 'stroke="#2A2418"', 'stroke="#DD8B3F"']);
 });
 test('yan uygulamalardaki kopyalar aynıdır ve günceldir', () => {
   const l = SISTERS.map((s) => readFileSync(`public/${s.path}dock.js`, 'utf8'));

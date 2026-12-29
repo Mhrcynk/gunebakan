@@ -1,4 +1,4 @@
-/** Dört yan uygulamanın ortak ayar ekranı: Günebakan'daki Row ve Card ile aynı ölçüler. Metinler uygulamanın kendisindedir */
+/** Üç yan uygulamanın ortak ayar ekranı: Günebakan'daki Row ve Card ile aynı ölçüler. Metinler uygulamanın kendisindedir */
 import { simge } from './simge.js';
 
 const STIL = `

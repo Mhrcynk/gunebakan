@@ -75,7 +75,7 @@ export function Icon({ name, size = 24, tint = color.ink }: { name: IconName; si
   );
 }
 export type LineName = keyof typeof SIMGELER;
-/** Beş uygulamanın ortak simgesi (ortak/simge.js) */
+/** Dört uygulamanın ortak simgesi (ortak/simge.js) */
 export const Line = ({ name, size = 24, tint = color.ink }: { name: LineName; size?: number; tint?: string }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={SIMGELER[name]} fill="none" stroke={tint} strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" /></Svg>
 );

@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
-import { ADLAR, gunesSvg, kucukSvg, SAG, SOL } from '../../ortak/dock';
+import { ADLAR, gunesSvg, isinSvg, kucukSvg, SIRA, yelpaze } from '../../ortak/dock';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { Press } from './motion';
@@ -44,21 +44,24 @@ const Pair = ({ h }: Art) => {
     </View>
   );
 };
-/** Ortada güneş, iki yanında dört uygulama */
+/** Dockun açık hâli: güneşin üç ışını, uçlarında üç uygulama */
 const Apps = ({ w, h }: Art) => {
-  const s = Math.min(72, h * 0.5 - 28);
-  const side = (ids: string[]) => (
-    <View style={{ gap: 8 }}>
-      {ids.map((id) => (
-        <View key={id} style={{ alignItems: 'center', width: Math.min(100, w * 0.29) }}>
-          <SvgXml xml={kucukSvg(id, { hedef: 5, n: 3, bugun: true })} width={s} height={s} />
-          <Txt numberOfLines={1} maxFontSizeMultiplier={1} style={{ fontFamily: font.heavy, fontSize: 13, lineHeight: 18 }}>{ADLAR[id as keyof typeof ADLAR]}</Txt>
+  const { simge, yerler } = yelpaze(3, 390);
+  const k = Math.min(1, h / 222, w / 330);
+  const names = k > 0.8;
+  const state = { hedef: 5, n: 3, bugun: true };
+  return (
+    <View style={{ width: 330 * k, height: 222 * k }}>
+      <SvgXml xml={gunesSvg()} width={78 * k} height={78 * k} style={{ position: 'absolute', left: 126 * k, bottom: 6 * k }} />
+      <SvgXml xml={isinSvg(yerler, SIRA, { ingilizce: state })} width={160 * k} height={160 * k} style={{ position: 'absolute', left: 85 * k, bottom: -35 * k }} />
+      {SIRA.map((id, i) => (
+        <View key={id} style={{ position: 'absolute', left: (165 + yerler[i].x - 46) * k, bottom: (45 + yerler[i].y - simge / 2) * k - 20, width: 92 * k, alignItems: 'center' }}>
+          <View style={{ borderRadius: 40, backgroundColor: color.white }}><SvgXml xml={kucukSvg(id, { ...state, bugun: id === 'ingilizce' })} width={simge * k} height={simge * k} /></View>
+          <Txt numberOfLines={1} maxFontSizeMultiplier={1} style={{ fontFamily: font.heavy, fontSize: 13, lineHeight: 20, opacity: names ? 1 : 0 }}>{ADLAR[id as keyof typeof ADLAR]}</Txt>
         </View>
       ))}
     </View>
   );
-  const big = Math.min(128, h * 0.8, w * 0.36);
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{side(SOL)}<SvgXml xml={gunesSvg()} width={big} height={big} />{side(SAG)}</View>;
 };
 /** Uygulamanın yaptığı altı iş, her biri bir cümlede. Yeni özellik eklenince buraya da bakılır */
 export const SLIDES: { title: string; body: string; art: (a: Art) => ReactNode }[] = [
@@ -67,7 +70,7 @@ export const SLIDES: { title: string; body: string; art: (a: Art) => ReactNode }
   { title: '52 hafta, bir güneş.', body: 'Kapanan her halka, yılına bir ışın ekler.', art: ({ h }) => <YearSun size={h} n={31} total={52} /> },
   { title: 'Yarınki sana bir satır.', body: 'Kaldığın yeri yaz, yarın karşına çıksın. Haftadan aklında kalan defterinde birikir.', art: (a) => <Note {...a} /> },
   { title: 'Yan yana daha kolay.', body: 'Bir zinciri arkadaşınla yürüt. Aynı hafta kapatırsanız halkalarınız birbirine geçer.', art: (a) => <Pair {...a} /> },
-  { title: 'Bir güneş, dört uygulama.', body: 'Sigarayı bırak, İngilizce konuş, kitabını oku, dizini izle. Hepsi zincirine işlenir.', art: (a) => <Apps {...a} /> },
+  { title: 'Bir güneş, üç uygulama.', body: 'Sigarayı bırak, İngilizce konuş, kitabını oku. Hepsi zincirine işlenir.', art: (a) => <Apps {...a} /> },
 ];
 function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const look = useAnimatedStyle(() => ({ width: withTiming(on ? 26 : 9, TIME.fast), backgroundColor: on ? color.ink : color.template }));

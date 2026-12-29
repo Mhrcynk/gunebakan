@@ -3,9 +3,9 @@ import { simge, SIMGELER } from '../../../ortak/simge';
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
 
 const oku = (y: string) => readFileSync(y, 'utf8');
-const YAN = ['gecer', 'ingilizce', 'kitap', 'izle'];
+const YAN = ['gecer', 'ingilizce', 'kitap'];
 
-test('dört yan uygulamanın ayarları aynı parçalarla kurulur', () => {
+test('üç yan uygulamanın ayarları aynı parçalarla kurulur', () => {
   for (const a of YAN) {
     const kod = oku(`public/${a}/uygulama.js`);
     for (const p of ['Dock.ayarBasi(', 'Dock.ayarKarti(', 'Dock.ayarSatiri(']) expect([a, p, kod.includes(p)]).toEqual([a, p, true]);
@@ -34,7 +34,6 @@ test('dock kapalı açılır, güneş uygulamanın kendi logosudur', () => {
 });
 test('geri oku olan her ekranın başlığı büyüktür', () => {
   for (const a of YAN) expect(oku(`public/${a}/stil.css`)).toContain('.ust > .yuvarlak:first-child ~ h1, .altBas { font-size: 37px; line-height: 45px;');
-  expect(oku('public/izle/uygulama.js')).not.toContain("font-size:29px;line-height:1.2' }, '");
 });
 test('arkadaş ekleme ve paylaşma yalnızca Günebakan ayarlarında durur', () => {
   const ana = oku('src/app/settings.tsx');
