@@ -4,9 +4,10 @@
  * Derleme: npm run build:gecer
  */
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
 import { deleteField, doc, getDoc, getFirestore, setDoc } from 'firebase/firestore/lite';
 
+import { donusuBitir, girisYap } from '../ortak/giris.mjs';
 import { cloudConfig } from '../src/lib/cloudConfig';
 
 const app = initializeApp(cloudConfig, 'gecer');
@@ -17,11 +18,9 @@ const belge = (uid) => doc(db, 'kullanicilar', uid);
 
 window.GecerBulut = {
   dinle: (f) => onAuthStateChanged(auth, (u) => f(u ? { uid: u.uid, eposta: u.email || '' } : null)),
-  giris: () => {
-    const g = new GoogleAuthProvider();
-    g.setCustomParameters({ prompt: 'select_account' });
-    return signInWithPopup(auth, g);
-  },
+  giris: () => girisYap(auth, 'gecer'),
+  /** Ana ekran simgesinden yapılan girişte Google'dan dönüş */
+  donus: donusuBitir(auth, 'gecer'),
   cikis: () => signOut(auth),
   /** gecer: bu uygulamanın kaydı, zincirler: Günebakan'daki zincirler (yalnızca okunur) */
   oku: async (uid) => {

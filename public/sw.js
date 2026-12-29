@@ -1,7 +1,7 @@
 // Sayfa önce internetten istenir ki güncellemeler hemen gelsin. Adında parmak izi olan dosyalar değişmez, saklanandan verilir.
 const CACHE = 'zincir-2';
 // Yan uygulamalar aynı adresin altında durur ama kendi dosyalarıyla çalışır, buradan geçmez
-const mine = (path) => path.startsWith('/zincir/') && !['/zincir/ingilizce/', '/zincir/gecer/'].some((p) => path.startsWith(p));
+const mine = (path) => path.startsWith('/zincir/') && !['/zincir/ingilizce/', '/zincir/gecer/', '/zincir/giris/'].some((p) => path.startsWith(p));
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(Promise.all([caches.delete('zincir-1'), self.clients.claim()])));
 self.addEventListener('fetch', (e) => {

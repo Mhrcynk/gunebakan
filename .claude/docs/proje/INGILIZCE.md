@@ -14,6 +14,7 @@
 - Google girişi Günebakan ile aynı Firebase projesidir: `kullanicilar/{uid}.ingilizce`. Oturum ayrıdır (`dilegel`), buradan çıkmak Günebakan'dan çıkarmaz. Günebakan bu alana dokunmaz (`ownPart`).
 - İki cihazın kaydı `Kayit.birlestir` ile birleşir, sıra sonucu değiştirmez: kelimede son yazılan, haftada ilerideki, baştan alınan haftada yeni tur kazanır.
 - Çıkışta önce hesaba yazılır, yazılamazsa çıkılmaz. Sonra cihazdaki kopya silinir.
+- **Ana ekran simgesinden giriş:** iPhone'da ana ekrana eklenen uygulamada açılan pencere sonucu geri veremez, `signInWithPopup` hiç bitmez. `navigator.standalone` ise aynı sayfa Google'a gider ve `public/giris/` üzerinden döner (`ortak/giris.mjs`). Google Cloud'daki web istemcisinde `https://mhrcynk.github.io/zincir/giris/` yönlendirme adresi kayıtlı olmalı. Sunucu olmadığı için Google'ın eski `response_type=token` yolu kullanılır; Google bunu yeni uygulamalara önermez, kaldırırsa giriş sunucuya ya da Firebase Hosting'e taşınır.
 - **Günebakan'a işaret:** Ayarlarda seçilen zincirin `days` alanına günün tarihi yazılır, başka alana dokunulmaz. İnternet yoksa `bekleyen` listesinde durur.
 - `bulut.js` derlenmiş dosyadır: `ingilizce/bulut.mjs` değişince `npm run build:ingilizce`.
 

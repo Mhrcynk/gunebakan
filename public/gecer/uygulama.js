@@ -388,6 +388,8 @@
   let zincirler = null;
   let esitliyor = null;
   let hesapHata = '';
+  /** Google'dan yeni dönüldü, giriş tamamlanıyor (ana ekran simgesinden giriş) */
+  let donuyor = location.hash.startsWith('#giris&');
   const NEDEN = {
     'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
     'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',
@@ -400,6 +402,21 @@
     if (kod === 'auth/popup-closed-by-user' || kod === 'auth/cancelled-popup-request') return '';
     if (!navigator.onLine) return NEDEN.unavailable;
     return NEDEN[kod.replace('firestore/', '')] || `Google’a bağlanılamadı. Kaydın bu cihazda duruyor.${kod ? ` (${kod})` : ''}`;
+  };
+  const donusBitti = async (e) => {
+    donuyor = false;
+    if (e) hesapHata = neden(e);
+    else {
+      // Hesap bilgisi dinleyiciden bir an sonra gelir, hesaptaki kayıt inince ekran açılır
+      for (let i = 0; i < 20 && !hesap; i++) await new Promise((ok) => setTimeout(ok, 100));
+      await Promise.resolve(esitliyor);
+    }
+    if (!ekran.querySelector('[data-karsila]')) {
+      if (e && hesapHata) sayfa('Giriş', el('h2', {}, 'Giriş yapılamadı'), el('p', {}, hesapHata));
+      return;
+    }
+    if (e) return karsila(null);
+    ana('ileri');
   };
   const evdeMi = () => !!ekran.querySelector('[data-ev]') && !acikSayfa;
   /** Hesaptaki kayıtla buradakini birleştirir, farkı ve bekleyen işaretleri gönderir */
@@ -470,17 +487,23 @@
     esitle();
   };
   const bulutuAc = () => {
-    window.addEventListener('bulut-hazir', () => window.GecerBulut.dinle(hesabaBaglan), { once: true });
-    const s = el('script', { src: 'bulut.js?v=1', async: true });
-    s.onerror = () => s.remove();
+    window.addEventListener('bulut-hazir', () => {
+      window.GecerBulut.dinle(hesabaBaglan);
+      window.GecerBulut.donus.then((d) => d && donusBitti(), donusBitti);
+    }, { once: true });
+    const s = el('script', { src: 'bulut.js?v=2', async: true });
+    s.onerror = () => {
+      s.remove();
+      if (donuyor) donusBitti({ code: 'unavailable' });
+    };
     document.head.append(s);
   };
   window.addEventListener('online', () => S && S.uid && esitle());
 
   // ---- karşılama ----
-  function karsila() {
+  function karsila(yon = 'ileri') {
     const hata = el('p', { class: 'hata', role: 'status' }, hesapHata);
-    const g = dugme('Google ile giriş yap', async () => {
+    const g = dugme(donuyor ? 'Giriş yapılıyor' : 'Google ile giriş yap', async () => {
       g.disabled = true;
       await girisYap(async (oldu) => {
         // Hesapta kayıt varsa kurulum sorulmadan ana ekran açılsın
@@ -493,8 +516,9 @@
         } else hata.textContent = hesapHata;
       });
     });
-    goster('ileri',
-      el('div', { class: 'bitti' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:44px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px;margin-top:8px' }, 'Canın çeker, büyür, sonra geçer.')),
+    g.disabled = donuyor;
+    goster(yon,
+      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:44px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px;margin-top:8px' }, 'Canın çeker, büyür, sonra geçer.')),
       el('div', { class: 'yigin' }, g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')),
       hata,
       el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'));
