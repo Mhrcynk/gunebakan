@@ -69,9 +69,9 @@ export function Dock({ width, bottom, onHome }: { width: number; /** Ekranın al
     <View pointerEvents="box-none" accessibilityRole={Platform.OS === 'web' ? ('navigation' as never) : undefined} accessibilityLabel="Uygulamalar" style={StyleSheet.absoluteFill}>
       {/* Kaydırılan içerik işaretin altında karışmasın */}
       <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-        <Svg width={width} height={124 + bottom}>
+        <Svg width="100%" height={124 + bottom}>
           <Defs><LinearGradient id="dkSis" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={color.white} stopOpacity={0} /><Stop offset="0.36" stopColor={color.white} stopOpacity={1} /></LinearGradient></Defs>
-          <Rect width={width} height={124 + bottom} fill="url(#dkSis)" />
+          <Rect width="100%" height={124 + bottom} fill="url(#dkSis)" />
         </Svg>
       </View>
       <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(42,36,24,0.42)' }, shade]}>
