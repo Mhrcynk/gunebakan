@@ -30,7 +30,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Grup halkasında kişi sayısı kadar pay vardır. Pay kişinin kendi günleriyle dolar; turuncu her yerde yalnızca bugündür. Herkes kapatınca grup halkası boyanır, her hafta için bir kez kutlanır. İki kişide de aynıdır (halkaların iç içe geçmesi 29 Aralık 2026'da kaldırıldı)
 - İki haftadır hiç işareti olmayan ve bu hafta başlamayan "ara verdi" görünür, halka onsuz kapanır; işaretleyince payı geri gelir (30 Aralık 2026)
 - Puan, sıralama, dürtme ve ek bildirim yok. Kapatmayan değil, kapatan sayılır
-- Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, birlikte, birlikte zinciriniz, halkanız kapandı
+- Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, birlikte, birlikte ayarları, birlikte zinciriniz, halkanız kapandı
 
 ## Ekranlar
 - Karşılama: yana kayan altı slogan (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.

@@ -11,7 +11,7 @@ import { EmptySeat } from './Duo';
 import { GroupRing } from './GroupRing';
 import { WeekStrip } from './WeekStrip';
 import { chainYear, DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
-import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
+import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { openSister } from '@/lib/openSister';
 import { sisterOf } from '@/lib/sisters';
@@ -182,7 +182,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
             <View style={{ flex: 1 }}>
               <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 15.5, lineHeight: 22 }}>{t}</Txt>}</Swap>
-              <Swap value={(link?.week && note) || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={1}>{t}</Txt>}</Swap>
+              <Swap value={note || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={1}>{t}</Txt>}</Swap>
             </View>
             {can && <Button small icon={done ? 'check' : undefined} title={done ? (width < 350 ? 'Tamam' : 'Bugün tamam') : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} style={width < 360 && { paddingHorizontal: 10 }} />}
           </View>
@@ -228,8 +228,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
               <Txt style={{ fontFamily: font.heavy, fontSize: 15 }}>{'Çağrı\u00A0›'}</Txt>
             </Press>
           )}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
-          <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{link?.week || note || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun günün üstüne dokun.')}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4, minHeight: 22 }}>
           {canInvite && !(width < 375 && (link || pages.length > 0)) && (
             <Press accessibilityRole="button" accessibilityLabel="Arkadaşla yap" hitSlop={{ top: 10, bottom: 14, left: 12, right: 12 }} onPress={toFriend}>
               <Tag icon="kisiler" title="Arkadaşla yap" />
@@ -242,7 +241,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           )}
           {link && (
             <Press accessibilityRole="link" accessibilityLabel={`${link.sister.name} uygulamasını aç`} hitSlop={{ top: 10, bottom: 14, left: 8, right: 20 }} onPress={() => openSister(link.sister)}>
-              <Tag icon="uygulamalar" title={link.sister.name} />
+              <Tag icon="uygulamalar" title={link.week && !pages.length ? `${link.sister.name}, ${link.week.split(',')[0]}` : link.sister.name} />
             </Press>
           )}
           </View>
@@ -256,6 +255,6 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
 const Tag = ({ icon, title }: { icon: LineName; title: string }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
     <Line name={icon} size={20} />
-    <Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{title.replace(' ', '\u00A0')}</Txt>
+    <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{title.replace(/ /g, '\u00A0')}</Txt>
   </View>
 );

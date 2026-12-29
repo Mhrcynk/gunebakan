@@ -221,7 +221,6 @@ blockquote { font-size: 21px; line-height: 1.4; margin: 14px 0 6px; padding-left
 a.gizlilik { align-self: center; display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; color: var(--ink); font-weight: 900; font-size: 15px; text-decoration: none; }
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } * { animation: none !important; transition: none !important; } }
-.bel2 { animation: bel .6s .7s ease-out both; }
 .kisi { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 .kisi > span:last-child { min-width: 0; }
 .kisi b, .kisi .sola { display: block; overflow-wrap: anywhere; }
@@ -231,3 +230,5 @@ a.gizlilik { align-self: center; display: flex; align-items: center; justify-con
 .basSag { display: flex; align-items: center; gap: 2px; }
 .basKonu { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px 0 10px; border-radius: 22px; background: var(--pale); font-weight: 900; font-size: 15px; white-space: nowrap; }
 @media (max-width: 350px) { .basKonu { padding: 0 9px; } .basKonu span { display: none; } }
+/* Kapanan halkanın içi boyalıdır, sayı okunsun diye altına zemin gelir */
+.halka.tam div.sayi { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(255, 255, 255, .92); border-radius: 18px; padding: 8px 16px 9px; white-space: nowrap; }

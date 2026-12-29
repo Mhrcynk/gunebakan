@@ -130,3 +130,14 @@ Ekranlar: Arkadaşla yap, davet bekliyor, süresi doldu, davetli, davet kapalı,
 | affectui.com, beui.dev, libraries.dev, horizonx.so | Bakıldı | Uygun parça yok |
 
 Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, çağrı, hangi zincirinle, birlikte, birlikte zinciriniz, halkanız kapandı. 320, 390 ve 1280 genişlikte dört hesapla baştan sona denendi; altı kişilik halka ve bir önceki sürümün kayıtlarıyla da bakıldı.
+
+## Sadeleştirme: Birlikte ayarları, Nasıl çalışır, Geçer ana ekranı (30 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | Accordion | Alındı: satır açılırken yükseklik büyür, ok döner (`Fold`) |
+| bencho.dev | FAQ accordion | Alındı: Nasıl çalışır'da seyrek sorular kapalı durur |
+| kobra.systems | Accordion, Collapsible, Item | Alındı: simge, ad, açıklama ve ok aynı satırda |
+| affectui.com | Settings ekranları, Tips Panel | Alındı: Geçer'de iki kısa kart yan yana |
+| boardui.com | Settings şablonu | Bakıldı, bölüm bölüm ayar burada fazla |
+| uiarc.dev, beui.dev, libraries.dev, horizonx.so, evilcharts.com | Bakıldı | Uygun parça yok |

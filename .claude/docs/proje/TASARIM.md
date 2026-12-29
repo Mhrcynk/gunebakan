@@ -16,3 +16,10 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Ses dosyaları `drawing.ts` içindeki sürelere göre üretildi. Süre değişirse ses de yeniden üretilmeli.
 - `Burst` işaretlemenin, `YearRays` halka kapanışının karşılığıdır; açılışta yalnızca karşılama halkası bir kez çizilir.
 - Hareketi azalt açıksa çizim beklemeden tamamlanmış görünür.
+
+## Sadelik kararları (30 Aralık 2026)
+- Uygulamanın rengi (turuncu, yeşil, bordo) halkada yalnızca bugünün parçasıdır. Geçen günler ve kapanan halka koyu çizgidir. Dört uygulamada aynıdır.
+- Geçer ve Sayfa Arası'nın halkası Günebakan'ın kalemiyle çizilir (`ortak/halka.js`, `Dock.halkaSvg`). Taralı kutu parçalar kaldırıldı. Kapanan halkada sayı beyaz zeminde durur.
+- Seyrek kullanılan iş ana ekrana ya da birlikte ekranına konmaz: "Birlikte ayarları" gibi tek satırın arkasında, `Fold` ile açılır.
+- Nasıl çalışır: dört çizimli adım açık, gerisi kapalı. Yeni açıklama buraya kapalı satır olarak eklenir.
+- Zincirin en alt satırında yalnızca düğmeler durur, ipucu yazılmaz.

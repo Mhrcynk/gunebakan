@@ -10,7 +10,7 @@ Sigara bırakma uygulaması. Günebakan'dan ayrı, aynı adresin altında duran 
 - **Kayma:** Bir sigara sıfırlamaz, o günün parçası açık kalır. Üç gün üst üste içilirse yeni bir bırakma günü önerilir.
 - **Zor anların:** Son yedi gün, üçer saatlik altı dilim. Gece yarısından sonrası önceki gecedir. Beş istekten önce yorum yapılmaz.
 - **Önceden haber ver:** Bildirim yerine takvim dosyası (`hatirlat/<saat>.ics`), dilimden 15 dakika önce, her gün. Bildirim altyapısı gerektirmez.
-- **Sade ana ekran** (29 Aralık 2026): Bırakınca "Hazırlık" kutusu kalkar, hazırlananlar ayarlardadır. "Zor anların" beş istekten sonra çıkar.
+- **Sade ana ekran** (29 Aralık 2026): Bırakınca "Hazırlık" kutusu kalkar, hazırlananlar ayarlardadır. "Zor anların" beş istekten sonra çıkar, Bedenim ile yan yana durur ki "Sigara içtim" açıkta kalsın (30 Aralık 2026).
 - Puan, rozet, sohbet yok.
 
 ## Sağlık metinleri ve kaynakları

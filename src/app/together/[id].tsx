@@ -1,19 +1,18 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { View } from 'react-native';
 
 import { EmptySeat, FaceRing } from '@/components/Duo';
 import { GroupRing, groupSize } from '@/components/GroupRing';
-import { Collapse, Press } from '@/components/motion';
-import { Person, PersonRow, WhatTheySee } from '@/components/Person';
+import { Press } from '@/components/motion';
+import { PersonRow } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { SignInFirst } from '@/components/SignInFirst';
-import { Button, Card, fit, Icon, IconButton, Txt } from '@/components/ui';
+import { Button, fit, Icon, IconButton, Txt } from '@/components/ui';
 import { formatWeek, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, statusText } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
-import { andList, friendLine, Group, partsOf, roomIn, sharedWeeks, shortNames, weeksOf } from '@/lib/together';
+import { friendLine, Group, partsOf, sharedWeeks, weeksOf } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
@@ -42,8 +41,6 @@ export default function TogetherScreen() {
 function Together({ chain, g }: { chain: Chain; g: Group }) {
   const { today, together } = useStore();
   const { width } = useStage();
-  const [asking, setAsking] = useState(false);
-  const [dropping, setDropping] = useState('');
   const week = mondayOf(today);
   const parts = partsOf(chain, together.me, g, week, today);
   const alone = !g.mates.length;
@@ -56,10 +53,7 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
   const weeks = weeksOf(chain, g, today);
   const done = sharedWeeks(chain, g, today).length;
   const face = width < 360 ? 40 : 48;
-  const r = Math.min(76, (Math.min(width, 430) - 40 - groupSize(0, face)) / 2);
-  const names = andList(shortNames(g.mates.map((m) => m.ad)));
-  const spare = roomIn(g);
-  const gone = g.mates.find((m) => m.uid === dropping);
+  const r = Math.min(g.mates.length > 2 ? 66 : 76, (Math.min(width, 430) - 40 - groupSize(0, face)) / 2);
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -93,49 +87,8 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
           <Icon name="next" />
         </Press>
       ))}
-      {g.mine && spare > 0 && <Row icon="kisiEkle" title="Birini daha çağır" note={`${spare} kişilik yer var`} onPress={() => router.push({ pathname: '/call/[id]', params: { id: chain.id } })} />}
       {weeks.length > 0 && <Row icon="zincir" title="Birlikte zinciriniz" note={done ? `${done} haftayı hep birlikte kapattınız` : 'Hepiniz kapatınca o hafta boyanır'} onPress={() => router.push({ pathname: '/weeks/[id]', params: { id: chain.id } })} />}
-      <Txt kind="label" style={{ marginTop: 26, marginBottom: 10 }}>Seni böyle görüyorlar</Txt>
-      <Person pic={together.me.resim} name={together.me.ad} note={`${chain.name} zinciri`} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
-      <Txt kind="label" style={{ marginTop: 24 }}>Senden neyi görüyorlar?</Txt>
-      <WhatTheySee />
-      {g.mine && g.mates.length > 1 && (
-        <View style={{ marginTop: 22 }}>
-          <Txt kind="label">Birini çıkarmak istersen</Txt>
-          <Collapse open={!gone}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>{g.mates.map((m) => <Button key={m.uid} small look="outline" title={m.ad} accessibilityLabel={`${m.ad} zincirden çıksın`} onPress={() => setDropping(m.uid)} />)}</View>
-          </Collapse>
-          <Collapse open={!!gone}>
-            <Card style={{ marginTop: 10 }}>
-              <Txt kind="strong">{gone?.ad} zincirden çıksın mı?</Txt>
-              <Txt style={{ marginTop: 4 }}>Payı grup halkasından kalkar, kendi zinciri onda durur. Uygulamayı açınca çıktığını görür.</Txt>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-                <Button small title="Evet, çıkar" onPress={() => (together.drop(chain, dropping), setDropping(''))} />
-                <Button small title="Vazgeç" look="text" onPress={() => setDropping('')} />
-              </View>
-            </Card>
-          </Collapse>
-        </View>
-      )}
-      <View style={{ marginTop: 22 }}>
-        <Collapse open={!asking}><Button title={alone ? 'Vazgeç, çağrıyı kapat' : 'Birlikte yapmayı bırak'} look="outline" onPress={() => setAsking(true)} /></Collapse>
-        <Collapse open={asking}>
-          <Card>
-            <Txt kind="strong">{alone ? 'Çağrı kapansın mı?' : `${names} ile birlikte yapmayı bırakıyor musun?`}</Txt>
-            <Txt style={{ marginTop: 4 }}>
-              {alone
-                ? 'Çağırdıkların artık katılamaz. Zincirin olduğu gibi sürer.'
-                : g.mates.length > 1
-                  ? 'Zincirin ve günlerin sende kalır. Ötekiler kendi aralarında sürdürür, ayrıldığını görürler.'
-                  : 'Zincirin ve günlerin sende kalır. Bu zincirde birbirinizi göremezsiniz, birlikte kapanan haftaların işareti kalkar. Arkadaşlığınız sürer.'}
-            </Txt>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-              <Button small title={alone ? 'Evet, kapat' : 'Evet, bırak'} onPress={() => (together.end(chain), router.dismissTo('/'))} />
-              <Button small title="Vazgeç" look="text" onPress={() => setAsking(false)} />
-            </View>
-          </Card>
-        </Collapse>
-      </View>
+      <Row icon="ayar" title="Birlikte ayarları" note={g.mine ? 'Çağır, çıkar, ne görünür' : 'Ne görünür, bırak'} onPress={() => router.push({ pathname: '/group/[id]', params: { id: chain.id } })} />
     </Screen>
   );
 }

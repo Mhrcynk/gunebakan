@@ -171,34 +171,9 @@
   /** Silinenin yerinde durur: ekrandan çıkana kadar geri alınabilir */
   const geriAl = (yazi, on) => el('div', { class: 'geriAl' }, el('span', { role: 'status' }, yazi), dugme('Geri al', on, 'kucuk'));
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
-  const nokta = (r, a) => `${(180 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(180 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
-  /** Elle çizilmiş gibi hafif dalgalı yay */
-  const yay = (r, a, b, k) => {
-    const p = [];
-    for (let i = 0; i <= 16; i++) p.push(nokta(r + 1.6 * Math.sin(i * 0.39 + k), a + ((b - a) * i) / 16));
-    return p;
-  };
-  /** Haftanın halkası. parca: 1 dolu, null ince çizgi. yeni: kendi kendine çizilen parça */
-  const halka = (parca, sayi, alt, { yeni = -1, sinif = '', etiket = '' } = {}) => {
-    const n = parca.length;
-    const s = 360 / n;
-    let tanim = '';
-    let o = '';
-    parca.forEach((d, i) => {
-      const a = i * s + 7;
-      const b = (i + 1) * s - 7;
-      if (d === 1) {
-        const cevre = `M${[...yay(158, a, b, i), ...yay(112, b, a, i + 1)].join('L')}Z`;
-        tanim += `<clipPath id="p${i}"><path d="${cevre}"/></clipPath>`;
-        let cizgi = '';
-        for (let x = -360; x < 360; x += 19) cizgi += `M${x} 360L${x + 360} 0`;
-        const y = i === yeni;
-        o += `<g clip-path="url(#p${i})"${y ? ' class="bel2"' : ''}><path d="${cevre}" fill="#F0C7CC"/><path d="${cizgi}" stroke="#A24B5C" stroke-width="7"/></g>`;
-        o += `<path d="${cevre}" pathLength="1" class="${y ? 'ciz' : ''}" fill="none" stroke="#2A2418" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`;
-      } else o += `<path d="M${nokta(135, a + 2)}A135 135 0 0 1 ${nokta(135, b - 2)}" fill="none" stroke="#A79B80" stroke-width="${d === 0 ? 9 : 8}" stroke-linecap="round"${d === 0 ? ' stroke-dasharray=".1 17"' : ''}/>`;
-    });
-    return el('div', { class: `halka ${sinif}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: `<svg viewBox="14 14 332 332" aria-hidden="true"><defs>${tanim}</defs>${o}</svg>` }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
-  };
+  /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, null ince çizgi. bugun: renkli parça */
+  const halka = (parca, sayi, alt, { bugun: gun = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
+    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: '#A24B5C', acik: '#F0C7CC' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   let no = 0;
   const sayac = (soru, birim, deger, { adim = 1, az = 1, cok = 99 }, degisti) => {
     const id = `s-${++no}`;
@@ -463,7 +438,7 @@
   const kendiHalkam = () => ({ ...Kayit.halka(S, bugun()), bugun: Kayit.gunDurumu(S, bugun()) === 1 });
   const halkaCiz = (sayi, alt, ek = {}) => {
     const h = Kayit.halka(S, bugun());
-    return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), sayi, alt, { etiket: `${sayi} ${alt}. Bu hafta ${h.n} gün okudun, hedefin ${h.hedef} gün`, ...ek });
+    return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), sayi, alt, { bugun: Kayit.gunDurumu(S, bugun()) === 1 && h.n <= h.hedef ? h.dolu - 1 : -1, etiket: `${sayi} ${alt}. Bu hafta ${h.n} gün okudun, hedefin ${h.hedef} gün`, ...ek });
   };
   /** "103 sayfa kaldı, bu hızla 22 Ocak" */
   const kalanYazi = (id) => {

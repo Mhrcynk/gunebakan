@@ -49,7 +49,7 @@ export function PersonRow({ pic, name, note, onPress, on, disabled, right, label
       ))}
     </>
   );
-  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14, minHeight: 74, paddingVertical: 10, borderBottomWidth: 1, borderColor: color.line };
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14, minHeight: 68, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line };
   if (!onPress) return <View style={row}>{body}</View>;
   return (
     <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'checkbox'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} accessibilityLabel={label} onPress={onPress} style={[row, disabled && { opacity: 0.45 }]}>

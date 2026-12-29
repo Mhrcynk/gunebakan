@@ -44,12 +44,15 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Yan uygulamadan Günebakan'a dönünce güneş yerinden oynamaz
 - Dört ana ekran ve iç ekranlar (`YAN-UYGULAMALAR.md` listesi), 320 ve 390 genişlik, kapalı ve açık hâli, bir ve iki uygulama gizliyken, karşılamadaki son slogan (aynı kapsül), "Uygulamalar" ayarı. Yeni bir iç ekranda dock olacak mı karar verilir. Dışına dokununca ve Esc ile kapanıyor mu? Yeni bir şerit ya da düğme eklenince son satır dockun altında kalmıyor mu?
 
+## Halka çizimi
+- `src/lib/pencil.ts` değişirse `npm run build:dock` da çalışır: Geçer ve Sayfa Arası halkası aynı dosyadan gelir (`ortak/halka.js`)
+
 ## Ayarlar ve simgeler
 - Ayar satırı, başlık ya da kart değişince Günebakan'daki `Row` ile `ortak/ayar.js` birlikte değişir, dört ayar ekranına bakılır
 - Yeni satır ya da şeridin simgesi `ortak/simge.js` içinden gelir, sonra `npm run build:dock` ve üç `index.html` içinde `?v=`
 
 ## Arkadaşlar ve birlikte zincir
-- Nerede görünür: ana ekran (bugün ve geçmiş gün, gelen çağrı ve haberler), zincir ekranı, gün sayfası, kapanış, halkanız kapandı, bitiş, yeni yıl, düzenle, ayarlar, arkadaş listesi, arkadaşının sayfası, birlikte, birlikte zinciriniz, karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, davet sayfası
+- Nerede görünür: ana ekran (bugün ve geçmiş gün, gelen çağrı ve haberler), zincir ekranı, gün sayfası, kapanış, halkanız kapandı, bitiş, yeni yıl, düzenle, ayarlar, arkadaş listesi, arkadaşının sayfası, birlikte, birlikte ayarları (`group`), birlikte zinciriniz, karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, davet sayfası
 - Tek arkadaş, kalabalık grup (6), çağrı bekleyen, eski iki kişilik kayıt ve başkasının başlattığı zincir ayrı ayrı denenir
 - Zincir biten, silinen ya da arşivlenen her yerde önce `together.end` çağrılır
 - Ortak kayda alan eklenirse: `together.ts`, `firestore.rules` (Firebase'de yeniden yayımlanır), `WhatTheySee` listesi, `public/gizlilik/`

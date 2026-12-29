@@ -53,7 +53,7 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
       </ZStack>
     );
   };
-  const left = (r: WidgetRing) => (r.n >= r.goal ? 'Halka kapandı' : `${r.goal - r.n} gün daha`);
+  const left = (r: WidgetRing) => (r.n >= r.goal ? 'Halka kapandı' : `${r.goal - r.n} gün kaldı`);
   // Dokununca günü işaretler. Uygulama açılınca bu işaretleri kendi kaydına alır.
   const mark = (r: WidgetRing) => () => ({
     rings: props.rings.map((x) => (x.id === r.id && !x.marked ? { ...x, n: x.n + 1, marked: true } : x)),

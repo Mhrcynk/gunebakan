@@ -57,7 +57,7 @@ describe('zincir', () => {
     const c = chain({ days: mark('2027-03-15', '2027-03-17') });
     const w = toDay('2027-03-15');
     expect(countIn(c, w)).toBe(2);
-    expect(statusText(c, w, toDay('2027-03-18'))).toBe('2 gün oldu, 2 gün daha');
+    expect(statusText(c, w, toDay('2027-03-18'))).toBe('2 gün oldu, 2 kaldı');
     expect(statusText(c, w, toDay('2027-03-25'))).toBe('2 günde yarım kaldı');
   });
   test('toplam ölçüyle, ölçü yoksa ve bırakmada günle', () => {

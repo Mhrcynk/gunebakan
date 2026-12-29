@@ -321,34 +321,10 @@
   const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
-  const nokta = (r, a) => `${(180 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(180 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
-  /** Elle çizilmiş gibi hafif dalgalı yay */
-  const yay = (r, a, b, k) => {
-    const p = [];
-    for (let i = 0; i <= 16; i++) p.push(nokta(r + 1.6 * Math.sin(i * 0.39 + k), a + ((b - a) * i) / 16));
-    return p;
-  };
-  /** Yedi günlük halka. parca: 1 dolu, 0 noktalı, null ince çizgi. yeni: kendi kendine çizilen parça */
-  const halka = (parca, sayi, alt, { yeni = -1, sinif = '', etiket = '' } = {}) => {
-    const n = parca.length;
-    const s = 360 / n;
-    let tanim = '';
-    let o = '';
-    parca.forEach((d, i) => {
-      const a = i * s + 7;
-      const b = (i + 1) * s - 7;
-      if (d === 1) {
-        const cevre = `M${[...yay(158, a, b, i), ...yay(112, b, a, i + 1)].join('L')}Z`;
-        tanim += `<clipPath id="p${i}"><path d="${cevre}"/></clipPath>`;
-        let cizgi = '';
-        for (let x = -360; x < 360; x += 19) cizgi += `M${x} 360L${x + 360} 0`;
-        const y = i === yeni;
-        o += `<g clip-path="url(#p${i})"${y ? ' class="bel2"' : ''}><path d="${cevre}" fill="#CDE3BC"/><path d="${cizgi}" stroke="#5B8F47" stroke-width="7"/></g>`;
-        o += `<path d="${cevre}" pathLength="1" class="${y ? 'ciz' : ''}" fill="none" stroke="#2A2418" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`;
-      } else o += `<path d="M${nokta(135, a + 2)}A135 135 0 0 1 ${nokta(135, b - 2)}" fill="none" stroke="#A79B80" stroke-width="${d === 0 ? 9 : 8}" stroke-linecap="round"${d === 0 ? ' stroke-dasharray=".1 17"' : ''}/>`;
-    });
-    return el('div', { class: `halka ${sinif}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: `<svg viewBox="14 14 332 332" aria-hidden="true"><defs>${tanim}</defs>${o}</svg>` }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
-  };
+  const kare = (baslik, yazi, on, ad) => el('button', { type: 'button', class: 'kare', on }, el('span', { html: Dock.simge(ad, 25) }), el('b', {}, baslik), el('span', {}, yazi));
+  /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, 0 noktalı, null ince çizgi. bugun: renkli parça */
+  const halka = (parca, sayi, alt, { bugun: gun = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
+    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: '#5B8F47', acik: '#CDE3BC' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   /** Tek seçimli ya da çok seçimli etiketler */
   const cipler = (secili, degisti, cok = false) => {
     const kutu = el('div', { class: 'cipler', role: cok ? 'group' : 'radiogroup', 'aria-label': 'Ne çektirdi' });
@@ -707,15 +683,16 @@
       : el('button', { type: 'button', class: 'durum', on: () => gunSayfasi(b) }, el('span', { class: d ? 'kutucuk dolu' : 'kutucuk acik', html: d ? ikon('tik', 20) : '' }), el('div', {}, el('b', {}, d ? 'Bugün içmedin' : 'Bugün içtin'), el('span', {}, d ? 'Yarın yine buradayız' : 'Yarın yeni bir parça')), el('span', {}, 'Değiştir'));
     const sira = bedenSirada();
     goster(yon, bas,
-      halka(Kayit.halka(S, b), `${n}.`, 'gün', { etiket: `Bırakalı ${n}. gün` }),
+      halka(Kayit.halka(S, b), `${n}.`, 'gün', { bugun: d === 1 ? Kayit.fark(Kayit.haftaBasi(S, b), b) : -1, etiket: `Bırakalı ${n}. gün` }),
       el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme('Canım çekti', () => dalgaAc(false), 'dugme cekti'), gunSatiri),
       uyari,
       kapali,
       Kayit.geriDondu(S, b) && serit('Yeni bir gün seçelim mi?', 'Son üç gün içtin. Yeniden başlamak normal.', () => gunDegistir(), 'serit renk', 'takvim'),
       eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} işaretlenmedi`, 'İçtin mi, içmedin mi?', () => gunSayfasi(eksik), 'serit renk', 'takvim'),
-      serit('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]} var`, bedenim, 'serit', 'nabiz'),
       // Harita beş kayıttan önce bir şey söyleyemez, o zamana kadar yer kaplamaz
-      Object.keys(S.istek).length >= 5 && serit('Zor anların', haritaYazi(), zorAnlar, 'serit', 'dalga'),
+      Object.keys(S.istek).length >= 5
+        ? el('div', { class: 'kareler' }, kare('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]}`, bedenim, 'nabiz'), kare('Zor anların', haritaYazi(), zorAnlar, 'dalga'))
+        : serit('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]} var`, bedenim, 'serit', 'nabiz'),
       d !== 0 && el('div', { style: 'text-align:center;margin-top:auto;padding-top:12px' }, dugme('Sigara içtim', () => ictim(b), 'yazi')));
   }
 
@@ -732,7 +709,7 @@
       ? el('div', { class: 'gunebakan', role: 'status' }, el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, 'Uzak durdum'), yazi))
       : dugme('Günebakan zincirine bağla', () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
     iceri(el('div', { class: 'bitti' },
-      halka(parca, String(toplam), 'gün içmedin', { yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
+      halka(parca, String(toplam), 'gün içmedin', { bugun: Kayit.fark(Kayit.haftaBasi(S, g), g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
       el('h1', {}, parca.every((d) => d === 1) ? 'Halkan kapandı.' : toplam > 1 ? 'Bugün de içmedin.' : 'Bugün içmedin.'),
       el('p', { style: 'font-size:18px;margin-top:8px' }, `Kumbarana ${tl(Kayit.gunluk(S, g))} girdi.`),
       bagla),
