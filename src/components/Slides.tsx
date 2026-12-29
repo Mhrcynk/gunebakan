@@ -9,6 +9,7 @@ import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { Capsule } from './Capsule';
 import { Press } from './motion';
+import { GroupRing } from './GroupRing';
 import { Ring } from './Ring';
 import { SketchRing } from './SketchRing';
 import { Txt } from './ui';
@@ -37,15 +38,7 @@ const Note = ({ h }: Art) => (
   </View>
 );
 /** İç içe geçen iki halka */
-const Pair = ({ h }: Art) => {
-  const s = h * 0.82;
-  return (
-    <View style={{ flexDirection: 'row' }}>
-      <Ring size={s} n={4} goal={4} seed={3} bare />
-      <View style={{ marginLeft: -s * 0.42 }}><Ring size={s} n={3} goal={3} seed={6} bare /></View>
-    </View>
-  );
-};
+const Together = ({ h }: Art) => <GroupRing edged r={h * 0.27} face={Math.round(h * 0.17)} slices={[{ q: 1, pic: 'cizim:dag' }, { q: 1, pic: 'cizim:gunes' }, { q: 1, pic: 'cizim:dalga' }, { q: 1, pic: 'cizim:fincan' }]} />;
 /** Dockun açık hâli: logonun üç ışınının gösterdiği üç uygulama */
 const Apps = ({ w, h }: Art) => {
   const k = Math.min(1.1, w / kapsulEni(3), h / 200);
@@ -62,7 +55,7 @@ export const SLIDES: { title: string; body: string; art: (a: Art) => ReactNode }
   { title: 'Boş gün zinciri bozmaz.', body: 'Ceza yok, sıfırlanma yok. Pazartesi yeni halkayla başlarsın.', art: (a) => <Weeks {...a} /> },
   { title: '52 hafta, bir güneş.', body: 'Kapanan her halka, yılına bir ışın ekler.', art: ({ h }) => <YearSun size={h} n={31} total={52} /> },
   { title: 'Yarınki sana bir satır.', body: 'Kaldığın yeri yaz, yarın karşına çıksın. Haftadan aklında kalan defterinde birikir.', art: (a) => <Note {...a} /> },
-  { title: 'Yan yana daha kolay.', body: 'Bir zinciri arkadaşınla yürüt. Aynı hafta kapatırsanız halkalarınız birbirine geçer.', art: (a) => <Pair {...a} /> },
+  { title: 'Yan yana daha kolay.', body: 'Bir zinciri arkadaşlarınla yürüt. Herkes kendi haftasını kapatınca ortak halkanız da kapanır.', art: (a) => <Together {...a} /> },
   { title: 'Bir güneş, üç uygulama.', body: 'Sigarayı bırak, İngilizce konuş, kitabını oku. Hepsi zincirine işlenir.', art: (a) => <Apps {...a} /> },
 ];
 function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {

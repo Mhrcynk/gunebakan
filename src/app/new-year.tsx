@@ -11,6 +11,7 @@ import { Button, Field, fit, Txt } from '@/components/ui';
 import { chainYear, formatDay, formatDayLong, toDay, weeksOfYear } from '@/lib/calendar';
 import { pagesOf, raysOf } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
+import { withNames } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
@@ -21,6 +22,7 @@ export default function NewYear() {
   const year = chainYear(today);
   const past = state.seen.year ?? year - 1;
   const chains = state.chains.filter((c) => !c.weeks && !c.archived);
+  const old = chains.filter((c) => chainYear(toDay(c.start)) < year);
   const [drop, setDrop] = useState<string[]>([]);
   const [title, setTitle] = useState('');
   const weeks = weeksOfYear(year);
@@ -40,8 +42,8 @@ export default function NewYear() {
       }
       footer={<Button title={`${year} zincirine başla`} onPress={start} />}
     >
-      <Txt kind="label">Hangileri devam etsin?</Txt>
-      {chains.filter((c) => chainYear(toDay(c.start)) < year).map((c) => {
+      {old.length > 0 && <Txt kind="label">Hangileri devam etsin?</Txt>}
+      {old.map((c) => {
         const keep = !drop.includes(c.id);
         const sun = raysOf(c, past);
         return (
@@ -56,7 +58,7 @@ export default function NewYear() {
             <View style={{ flex: 1 }}>
               <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{c.name}</Txt>
               <Txt kind="note">{past} güneşi: {sun.n} ışın</Txt>
-              {!!c.ortak?.ad && <Txt kind="note">{keep ? `${c.ortak.ad} ile` : `${c.ortak.ad} ile birlikte yapmanız da biter`}</Txt>}
+              {!!withNames(c.ortak) && <Txt kind="note">{keep ? `${withNames(c.ortak)} ile` : `${withNames(c.ortak)} ile birlikte yapmanız da biter`}</Txt>}
             </View>
             <Switch on={keep} />
           </Press>

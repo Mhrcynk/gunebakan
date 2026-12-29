@@ -1,185 +1,136 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-
 import { EmptySeat, FaceRing } from '@/components/Duo';
-import { Collapse, Enter } from '@/components/motion';
-import { Person, WhatTheySee } from '@/components/Person';
+import { GroupRing, groupSize } from '@/components/GroupRing';
+import { Collapse, Press } from '@/components/motion';
+import { Person, PersonRow, WhatTheySee } from '@/components/Person';
+import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
-import { Button, Card, IconButton, Txt } from '@/components/ui';
-import { formatDay, localToday, mondayOf, toISO } from '@/lib/calendar';
-import { friendLine, INVITE_URL, inviteState, sharedWeeks, sinceText } from '@/lib/together';
-import { copyLink, shareLink } from '@/lib/share';
+import { SignInFirst } from '@/components/SignInFirst';
+import { Button, Card, fit, Icon, IconButton, Txt } from '@/components/ui';
+import { formatWeek, mondayOf, toISO } from '@/lib/calendar';
+import { Chain, statusText } from '@/lib/chains';
+import { useStage } from '@/lib/stage';
+import { andList, friendLine, Group, partsOf, roomIn, sharedWeeks, shortNames, weeksOf } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
-import { whyNot } from '@/state/together';
-import { color } from '@/theme';
+import { color, font } from '@/theme';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-/** Bir zincirin arkadaşı: davet et, bekle, birlikte. Hangisi olduğu ortak kayıttan anlaşılır. */
+/** Zincirin birlikte ekranı: grubun bu haftaki halkası ve herkes */
 export default function TogetherScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { cloud, together, today } = useStore();
+  const { cloud, together } = useStore();
   const chain = useChain(id);
   if (!chain) return null;
-  if (cloud.status !== 'in') return <SignInFirst name={chain.name} />;
-  const pair = together.pairOf(chain);
-  if (!chain.ortak?.kod) return <Invite id={id} />;
-  if (!pair)
-    return (
-      <Screen>
-        <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-        <Txt kind="display" accessibilityRole="header">Birlikte</Txt>
-        <Txt style={{ marginTop: 10 }}>{chain.ortak.ad ? `${chain.ortak.ad} ile ortak kaydın geliyor…` : 'Davetin geliyor…'}</Txt>
-        <Txt kind="note" style={{ marginTop: 6 }}>Gelmezse internetini kontrol et. Zincirin bu cihazda durur.</Txt>
-      </Screen>
-    );
-  if (together.friendOf(chain)) return <Paired id={id} today={today} />;
-  return <Waiting id={id} />;
-}
-
-function SignInFirst({ name }: { name: string }) {
-  const { cloud } = useStore();
-  return (
-    <Screen footer={cloud.status === 'none' ? undefined : <Button title="Google ile giriş yap" onPress={cloud.signIn} disabled={cloud.status === 'loading'} />}>
-      <IconButton icon="close" label="Kapat" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">Arkadaşla yap</Txt>
-      <Txt style={{ marginTop: 8 }}>{name} zincirini bir arkadaşınla yan yana yürütebilirsin. Birbirinizi görebilmeniz için ikinizin de Google ile girmesi gerekir.</Txt>
-      {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 14 }}>{cloud.error}</Txt>}
-    </Screen>
-  );
-}
-
-function Invite({ id }: { id: string }) {
-  const { state, together } = useStore();
-  const chain = useChain(id)!;
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const google = !state.profile.ad && !state.profile.resim;
-  const send = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const url = await together.invite(chain);
-      if ((await shareLink(textFor(chain.name, !!chain.quit), url)) !== 'no') router.setParams({ sent: '1' });
-    } catch (e) {
-      setError(whyNot(e));
-      setBusy(false);
-    }
-  };
-  return (
-    <Screen
-      footer={
-        <>
-          {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger }}>{error}</Txt>}
-          <Button title={busy ? 'Davet hazırlanıyor' : 'Davet gönder'} disabled={busy} onPress={send} />
-        </>
-      }
-    >
-      <IconButton icon="close" label="Kapat" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">Arkadaşla yap</Txt>
-      <Txt style={{ marginTop: 8 }}>{chain.name} zincirini bir arkadaşınla yan yana yürüt. Herkes kendi halkasını kapatır, onun boş günü seninkini bozmaz.</Txt>
-      <Txt kind="label" style={{ marginTop: 24, marginBottom: 10 }}>Seni böyle görecek</Txt>
-      <Person pic={together.me.resim} name={together.me.ad} note={google ? 'Google’daki adın ve resmin' : 'Seçtiğin ad ve resim'} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
-      <Txt kind="label" style={{ marginTop: 24 }}>Arkadaşın neyi görür?</Txt>
-      <WhatTheySee />
-    </Screen>
-  );
-}
-const textFor = (name: string, quit: boolean) => (quit ? 'Bir şeyi birlikte bırakalım mı? Günebakan’da yan yana gidelim:' : `${name} zincirimi Günebakan’da birlikte yürütelim mi?`);
-
-function Waiting({ id }: { id: string }) {
-  const { sent } = useLocalSearchParams<{ sent?: string }>();
-  const { together, today } = useStore();
-  const chain = useChain(id)!;
-  const pair = together.pairOf(chain)!;
-  const [note, setNote] = useState('');
-  const [asking, setAsking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const late = Date.now() >= pair.bitis;
-  const url = INVITE_URL + chain.ortak!.kod;
-  const send = async () => {
-    const r = await shareLink(textFor(chain.name, !!chain.quit), url);
-    if (r === 'copied') setNote('Bağlantı kopyalandı. Arkadaşına yapıştırıp gönder.');
-    if (r !== 'no') router.setParams({ sent: '1' });
-  };
-  const again = async () => {
-    setBusy(true);
-    setNote('');
-    await together.invite(chain).then(() => router.setParams({ sent: '' }), (e) => setNote(whyNot(e)));
-    setBusy(false);
-  };
-  return (
-    <Screen
-      footer={
-        asking ? (
-          // Soru altta sorulur ki kısa ekranda düğmelerin arkasında kalmasın
-          <Enter y={10}>
-            <Txt kind="strong" style={{ textAlign: 'center' }}>Davet geri çekilsin mi?</Txt>
-            <Txt style={{ textAlign: 'center', marginTop: 2, marginBottom: 12 }}>Gönderdiğin bağlantı bir daha açılmaz.</Txt>
-            <Button look="danger" title="Evet, geri çek" onPress={() => (together.end(chain), back())} />
-            <Button look="text" title="Vazgeç" onPress={() => setAsking(false)} style={{ marginTop: 6 }} />
-          </Enter>
-        ) : (
-        <>
-          {!!note && <Txt kind="note" accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>{note}</Txt>}
-          <Button title={late ? 'Yeni davet hazırla' : sent ? 'Bağlantıyı yeniden gönder' : 'Bağlantıyı gönder'} disabled={busy} onPress={late ? again : send} />
-          {!late && <Button title="Bağlantıyı kopyala" look="outline" onPress={() => copyLink(url).then((r) => setNote(r === 'copied' ? 'Bağlantı kopyalandı.' : 'Kopyalanamadı. Gönder düğmesini dene.'))} />}
-        </>
-        )
-      }
-    >
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <View style={{ alignItems: 'center', paddingTop: 24 }}>
-        <View style={{ flexDirection: 'row' }}>
-          <FaceRing chain={chain} week={mondayOf(today)} today={today} pic={together.me.resim} size={136} />
-          <EmptySeat size={136} />
-        </View>
-        <Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 18 }}>{late ? 'Davetin süresi doldu' : sent ? 'Davetin yolda' : 'Davetin hazır'}</Txt>
-        <Txt style={{ textAlign: 'center', marginTop: 8 }}>
-          {late ? 'Bağlantı 7 gün açık kaldı, katılan olmadı. Aynı zincir için yenisini hazırlayabilirsin.' : `Arkadaşın bağlantıya dokunup girince resmi ve halkası burada belirir. Bağlantı tek kişi içindir, ${formatDay(localToday(new Date(pair.bitis)))} gününe kadar açık.`}
-        </Txt>
-      </View>
-      <View style={{ marginTop: 14 }}>
-        {!asking && <Button title="Daveti geri çek" look="text" onPress={() => setAsking(true)} />}
-      </View>
-    </Screen>
-  );
-}
-
-function Paired({ id, today }: { id: string; today: number }) {
-  const { together } = useStore();
-  const chain = useChain(id)!;
-  const f = together.friendOf(chain)!;
-  const [asking, setAsking] = useState(false);
-  const week = mondayOf(today);
-  const n = sharedWeeks(chain, f, today).length;
+  if (cloud.status !== 'in') return <SignInFirst onBack={back} body={`${chain.name} zincirini arkadaşlarınla yan yana yürütebilirsin.`} />;
+  if (!chain.ortak?.kod) return <Redirect href={{ pathname: '/call/[id]', params: { id } }} />;
+  const g = together.groupOf(chain);
+  if (g) return <Together chain={chain} g={g} />;
   return (
     <Screen>
       <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 14 }}>Birlikte</Txt>
-      <Person pic={f.resim} name={f.ad} note={sinceText(f)} size={64} />
-      <Card style={{ marginTop: 18, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12 }}>
-        <FaceRing chain={f.chain} week={week} today={today} pic={f.resim} size={92} hot={!!f.chain.days[toISO(today)]} />
-        <View style={{ flex: 1 }}>
-          <Txt kind="strong">{f.chain.name}</Txt>
-          <Txt>{friendLine(f.chain, week, today)}</Txt>
-        </View>
-      </Card>
-      <Txt style={{ marginTop: 14 }}>{n ? `Şimdiye kadar ${n} haftayı birlikte kapattınız.` : 'İkiniz de aynı hafta kapatınca halkalarınız birbirine geçer.'}</Txt>
-      <Txt kind="label" style={{ marginTop: 24, marginBottom: 10 }}>Seni böyle görüyor</Txt>
+      <Txt kind="display" accessibilityRole="header">Birlikte</Txt>
+      <Txt accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>Ortak kaydınız geliyor…</Txt>
+      <Txt kind="note" style={{ marginTop: 6 }}>Gelmezse internetini kontrol et. Zincirin bu cihazda durur.</Txt>
+    </Screen>
+  );
+}
+
+function Together({ chain, g }: { chain: Chain; g: Group }) {
+  const { today, together } = useStore();
+  const { width } = useStage();
+  const [asking, setAsking] = useState(false);
+  const [dropping, setDropping] = useState('');
+  const week = mondayOf(today);
+  const parts = partsOf(chain, together.me, g, week);
+  const alone = !g.mates.length;
+  const links = together.links.filter((l) => l.grup === g.kod && l.until > Date.now());
+  const friend = (uid: string) => together.friends?.find((f) => f.uid === uid);
+  // Çağrılanların yeri de halkada durur
+  const slices = alone ? [...parts, ...g.called.map((uid) => ({ q: 0, pic: friend(uid)?.resim })), ...links.map(() => ({ q: 0 }))] : parts;
+  const closed = parts.filter((p) => p.q >= 1).length;
+  const [big, small] = alone ? ['Çağrın', 'yolda'] : closed === parts.length ? ['Hepiniz', 'kapattınız'] : closed ? [`${closed} kişi`, 'kapattı'] : ['Bu hafta', 'sürüyor'];
+  const weeks = weeksOf(chain, g, today);
+  const done = sharedWeeks(chain, g, today).length;
+  const face = width < 360 ? 40 : 48;
+  const r = Math.min(76, (Math.min(width, 430) - 40 - groupSize(0, face)) / 2);
+  const names = andList(shortNames(g.mates.map((m) => m.ad)));
+  const spare = roomIn(g);
+  const gone = g.mates.find((m) => m.uid === dropping);
+  return (
+    <Screen>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
+        <Txt kind="label" style={{ flex: 1, textAlign: 'center', marginRight: 34 }}>{formatWeek(week)}</Txt>
+      </View>
+      <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(`${chain.name}, birlikte`, width - 48, 34)}>{chain.name}, birlikte</Txt>
+      <View style={{ alignItems: 'center', marginTop: 4 }}>
+        <GroupRing r={r} face={face} slices={slices} label={alone ? 'Halkanda çağırdığın arkadaşların yeri hazır' : `${parts.length} kişilik halka, ${closed} kişi kapattı`}>
+          {closed < parts.length || alone ? (
+            <View style={{ alignItems: 'center' }}>
+              <Txt style={{ fontFamily: font.heavy, fontSize: 22, lineHeight: 28 }}>{big}</Txt>
+              <Txt kind="note">{small}</Txt>
+            </View>
+          ) : null}
+        </GroupRing>
+      </View>
+      {closed === parts.length && !alone && <Txt kind="strong" style={{ textAlign: 'center' }}>Halkanız kapandı</Txt>}
+      <PersonRow pic={together.me.resim} name={together.me.ad} note={`Sen, ${statusText(chain, week, today).toLocaleLowerCase('tr')}`} right={<FaceRing chain={chain} week={week} today={today} size={52} />} />
+      {g.mates.map((m) => (
+        <PersonRow key={m.uid} pic={m.resim} name={m.ad} note={friendLine(m.chain, week, today)} label={`${m.ad}: ${friendLine(m.chain, week, today)}`} onPress={friend(m.uid) ? () => router.push({ pathname: '/friend/[uid]', params: { uid: m.uid } }) : undefined} right={<FaceRing chain={m.chain} week={week} today={today} size={52} hot={!!m.chain.days[toISO(today)]} />} />
+      ))}
+      {g.called.map((uid) => {
+        const f = friend(uid);
+        return <PersonRow key={uid} pic={f?.resim ?? ''} name={f?.ad ?? 'Çağrılan arkadaş'} note="Çağrıldı, yanıtı bekleniyor" right={g.mine ? <Button small look="text" title="Geri çek" accessibilityLabel={`${f?.ad ?? 'Arkadaşının'} çağrısını geri çek`} onPress={() => together.uncall(chain, uid)} /> : undefined} />;
+      })}
+      {links.map((l) => (
+        <Press key={l.kod} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/invite', params: { kod: l.kod } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 74, borderBottomWidth: 1, borderColor: color.line }}>
+          <View style={{ margin: -4 }}><EmptySeat size={56} /></View>
+          <View style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy, fontSize: 17 }}>Gönderdiğin bağlantı</Txt><Txt kind="note">Açan arkadaşın bekleniyor</Txt></View>
+          <Icon name="next" />
+        </Press>
+      ))}
+      {g.mine && spare > 0 && <Row icon="kisiEkle" title="Birini daha çağır" note={`${spare} kişilik yer var`} onPress={() => router.push({ pathname: '/call/[id]', params: { id: chain.id } })} />}
+      {weeks.length > 0 && <Row icon="zincir" title="Birlikte zinciriniz" note={done ? `${done} haftayı hep birlikte kapattınız` : 'Hepiniz kapatınca o hafta boyanır'} onPress={() => router.push({ pathname: '/weeks/[id]', params: { id: chain.id } })} />}
+      <Txt kind="label" style={{ marginTop: 26, marginBottom: 10 }}>Seni böyle görüyorlar</Txt>
       <Person pic={together.me.resim} name={together.me.ad} note={`${chain.name} zinciri`} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
-      <Txt kind="label" style={{ marginTop: 24 }}>Senden neyi görüyor?</Txt>
+      <Txt kind="label" style={{ marginTop: 24 }}>Senden neyi görüyorlar?</Txt>
       <WhatTheySee />
+      {g.mine && g.mates.length > 1 && (
+        <View style={{ marginTop: 22 }}>
+          <Txt kind="label">Birini çıkarmak istersen</Txt>
+          <Collapse open={!gone}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>{g.mates.map((m) => <Button key={m.uid} small look="outline" title={m.ad} accessibilityLabel={`${m.ad} zincirden çıksın`} onPress={() => setDropping(m.uid)} />)}</View>
+          </Collapse>
+          <Collapse open={!!gone}>
+            <Card style={{ marginTop: 10 }}>
+              <Txt kind="strong">{gone?.ad} zincirden çıksın mı?</Txt>
+              <Txt style={{ marginTop: 4 }}>Payı grup halkasından kalkar, kendi zinciri onda durur. Uygulamayı açınca çıktığını görür.</Txt>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+                <Button small title="Evet, çıkar" onPress={() => (together.drop(chain, dropping), setDropping(''))} />
+                <Button small title="Vazgeç" look="text" onPress={() => setDropping('')} />
+              </View>
+            </Card>
+          </Collapse>
+        </View>
+      )}
       <View style={{ marginTop: 22 }}>
-        <Collapse open={!asking}><Button title="Birlikte yapmayı bırak" look="outline" onPress={() => setAsking(true)} /></Collapse>
+        <Collapse open={!asking}><Button title={alone ? 'Vazgeç, çağrıyı kapat' : 'Birlikte yapmayı bırak'} look="outline" onPress={() => setAsking(true)} /></Collapse>
         <Collapse open={asking}>
           <Card>
-            <Txt kind="strong">{f.ad} ile birlikte yapmayı bırakıyor musun?</Txt>
-            <Txt style={{ marginTop: 4 }}>Zincirin ve günlerin sende kalır. Birbirinizi göremezsiniz, birlikte kapanan haftaların işareti kalkar. {f.ad} uygulamayı açınca ayrıldığını görür.</Txt>
+            <Txt kind="strong">{alone ? 'Çağrı kapansın mı?' : `${names} ile birlikte yapmayı bırakıyor musun?`}</Txt>
+            <Txt style={{ marginTop: 4 }}>
+              {alone
+                ? 'Çağırdıkların artık katılamaz. Zincirin olduğu gibi sürer.'
+                : g.mates.length > 1
+                  ? 'Zincirin ve günlerin sende kalır. Ötekiler kendi aralarında sürdürür, ayrıldığını görürler.'
+                  : 'Zincirin ve günlerin sende kalır. Bu zincirde birbirinizi göremezsiniz, birlikte kapanan haftaların işareti kalkar. Arkadaşlığınız sürer.'}
+            </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-              <Button small title="Evet, bırak" onPress={() => (together.end(chain), router.dismissTo('/'))} />
+              <Button small title={alone ? 'Evet, kapat' : 'Evet, bırak'} onPress={() => (together.end(chain), router.dismissTo('/'))} />
               <Button small title="Vazgeç" look="text" onPress={() => setAsking(false)} />
             </View>
           </Card>

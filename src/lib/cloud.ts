@@ -1,20 +1,38 @@
 import type { Tree } from './cloudDoc';
 import type { ISODate } from './calendar';
 import type { SisterNotes } from './sisters';
-import type { Pair, Side } from './together';
+import type { Bond, Card, GroupDoc, Side } from './together';
 
 /** name ve photo Google'daki ad soyad ve resim adresi, yoksa boş */
 export type Account = { uid: string; email: string; name: string; photo: string };
-/** Arkadaşla yap: birlikte/{kod} belgeleri. İşi internetsiz bitemeyenler 'unavailable' koduyla hata verir. */
-export type Pairs = {
-  /** null: kayıt silinmiş */
-  watch: (kod: string, on: (p: Pair | null) => void) => () => void;
-  read: (kod: string) => Promise<Pair | null>;
-  create: (kod: string, p: Pair) => Promise<void>;
-  join: (kod: string, uid: string, side: Side, ilk: ISODate) => Promise<void>;
-  write: (kod: string, uid: string, side: Side) => Promise<void>;
+/** İşi internetsiz bitemeyenler 'unavailable' koduyla hata verir. */
+export type Bonds = {
+  /** Bu kişinin bütün arkadaşlık kayıtları, kabul edilmemiş bağlantılar dahil */
+  watch: (uid: string, on: (all: Record<string, Bond>) => void, onError: (code: string) => void) => () => void;
+  read: (kod: string) => Promise<Bond | null>;
+  create: (kod: string, b: Bond) => Promise<void>;
+  join: (kod: string, uid: string, me: Card, ilk: ISODate) => Promise<void>;
+  write: (kod: string, uid: string, me: Card & { gordu?: true }) => Promise<void>;
   remove: (kod: string) => Promise<void>;
-  newCode: () => string;
+};
+/** Birlikte yürüyen zincirler: birlikte/{kod} */
+export type Groups = {
+  /** null: kayıt silinmiş */
+  watch: (kod: string, on: (p: GroupDoc | null) => void, onError: (code: string) => void) => () => void;
+  /** Bu kişiye gelen çağrılar */
+  calls: (uid: string, on: (all: Record<string, GroupDoc>) => void) => () => void;
+  read: (kod: string) => Promise<GroupDoc | null>;
+  create: (kod: string, p: GroupDoc) => Promise<void>;
+  call: (kod: string, uids: string[]) => Promise<void>;
+  /** Çağrıyı geri çeker ya da çağrılan kendisi hayır der */
+  uncall: (kod: string, uid: string) => Promise<void>;
+  /** Bağlantıyla girişi o ana kadar açar, geçmiş bir an kapatır */
+  open: (kod: string, until: number) => Promise<void>;
+  join: (kod: string, uid: string, side: Side) => Promise<void>;
+  write: (kod: string, uid: string, side: Side) => Promise<void>;
+  /** Biri çıkar, ötekiler sürdürür. starter: başlatan ayrılıyorsa yerine geçen */
+  leave: (kod: string, uid: string, starter?: string) => Promise<void>;
+  remove: (kod: string) => Promise<void>;
 };
 export type Extra = { /** Bildirim göndericisinin açık anahtarı */ key: string; devices: string[]; /** Yan uygulamaların bağlı zincirleri ve haftaları */ sisters: SisterNotes };
 export type Cloud = {
@@ -29,8 +47,10 @@ export type Cloud = {
   saveDevice: (uid: string, device: string, sub: string | null) => Promise<void>;
   send: (uid: string, patch: Tree) => Promise<void>;
   /** Hesabı siler: önce buluttaki kayıt, sonra Google girişinin kaydı. Google yakın zamanda girilmiş olmasını ister. */
-  erase: (uid: string, pairs: string[]) => Promise<void>;
-  pairs: Pairs;
+  erase: (uid: string, groups: string[]) => Promise<void>;
+  newCode: () => string;
+  bonds: Bonds;
+  groups: Groups;
 };
 /** iPhone uygulamasında henüz yok, orada kayıt telefonda durur. Tarayıcı sürümü: cloud.web.ts */
 export const openCloud = async (): Promise<Cloud | null> => null;

@@ -8,13 +8,14 @@ import { Enter, Press, Swap } from './motion';
 import { Button, fit, IconButton, Line, LineName, Txt } from './ui';
 import { Avatar } from './Avatar';
 import { EmptySeat } from './Duo';
+import { GroupRing } from './GroupRing';
 import { WeekStrip } from './WeekStrip';
 import { chainYear, DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
 import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { openSister } from '@/lib/openSister';
 import { sisterOf } from '@/lib/sisters';
-import { freeChains, friendLine, sharedWeeks } from '@/lib/together';
+import { freeChains, friendLine, groupLine, partsOf, sharedWeeks } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
@@ -51,9 +52,11 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   // Yer enine genişse şekil yatar
   const infinity = !bare && kind === 'eight' && width > height;
 
-  const friend = together.friendOf(chain);
-  const shared = friend ? sharedWeeks(chain, friend, today) : undefined;
-  const withWhom = friend ? `${friend.ad} ile` : '';
+  const group = together.withOthers(chain);
+  // Tek arkadaşın haftası açık yazılır, kalabalık grubun halkası tek satırda durur
+  const friend = group?.mates.length === 1 ? group.mates[0] : null;
+  const shared = group ? sharedWeeks(chain, group, today) : undefined;
+  const withWhom = friend ? `${friend.ad} ile` : group ? `${group.mates.length + 1} kişi birlikte` : '';
 
   /** Yatık sonsuzluk */
   const spread = (scale: number) => (
@@ -94,11 +97,11 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const top = long ? 52 : 118;
   // Kısa ekranda arkadaşın haftası tek satıra sığar ki yılın şekli küçülmesin
   const tight = height - insets.top - insets.bottom < 740;
-  const waiting = !friend && !!chain.ortak?.kod && !chain.ortak.ad && !!together.pairOf(chain);
-  const foot = 164 + (friend ? (tight ? 46 : 102) : waiting ? 46 : 0);
+  const waiting = !group && !!together.groupOf(chain);
+  const foot = 164 + (friend ? (tight ? 46 : 102) : group ? 54 : waiting ? 46 : 0);
   const toFriend = () => router.push({ pathname: '/together/[id]', params: { id: chain.id } });
   // Başka bağ yoksa çağırma bağlantısı alttaki satırda durur. Dar ekranda Düzenle'nin içindedir
-  const canInvite = !friend && !chain.ortak?.kod && cloud.status !== 'none' && freeChains([chain], today).length > 0;
+  const canInvite = !group && !chain.ortak?.kod && cloud.status !== 'none' && freeChains([chain], today).length > 0;
   const room = height - insets.top - Math.max(8, insets.bottom) - top - foot;
   const closed = closedCount(chain, year, current + WEEK);
   const years = (
@@ -204,11 +207,25 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             </Press>
           )}
           {friend && !tight && <WeekStrip plain chain={friend.chain} week={selected} today={today} size={34} />}
+          {group && !friend && (() => {
+            const parts = partsOf(chain, together.me, group, selected);
+            const line = parts.length > 1 ? groupLine(parts, selected < current ? null : today) : 'o hafta birlikte değildiniz';
+            return (
+              <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${group.mates.length + 1} kişi birlikte: ${line}. Birlikte ekranını aç`} onPress={toFriend} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 50, marginTop: 4 }}>
+                <GroupRing r={18} slices={parts} />
+                <View style={{ flex: 1 }}>
+                  <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 21 }}>{group.mates.length + 1} kişi birlikte</Txt>
+                  <Txt kind="note" numberOfLines={1}>{line}</Txt>
+                </View>
+                <View style={{ flexDirection: 'row' }}>{group.mates.slice(0, 5).map((m, i) => <View key={m.uid} style={{ marginLeft: i ? -9 : 0, borderRadius: 20, borderWidth: 2, borderColor: color.white }}><Avatar pic={m.resim} size={28} /></View>)}</View>
+              </Press>
+            );
+          })()}
           {waiting && (
             <Press to={0.985} accessibilityRole="button" onPress={toFriend} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: 44, marginTop: 2 }}>
               <EmptySeat size={34} />
               <Txt style={{ flex: 1, fontFamily: font.heavy, fontSize: 15 }}>Arkadaşın bekleniyor</Txt>
-              <Txt style={{ fontFamily: font.heavy, fontSize: 15 }}>{'Davet\u00A0›'}</Txt>
+              <Txt style={{ fontFamily: font.heavy, fontSize: 15 }}>{'Çağrı\u00A0›'}</Txt>
             </Press>
           )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Enter } from '@/components/motion';
 import { Avatar } from '@/components/Avatar';
+import { GroupRing } from '@/components/GroupRing';
 import { SketchRing } from '@/components/SketchRing';
 import { YearRays } from '@/components/YearSun';
 import { Button, Field, Txt } from '@/components/ui';
@@ -14,7 +15,7 @@ import { drawingPlan } from '@/lib/drawing';
 import { arcsOf } from '@/lib/pencil';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
 import { ASK, LINE_MAX } from '@/lib/words';
-import { friendLine, toCelebrate } from '@/lib/together';
+import { friendLine, groupLine, partsOf, tieNames, toCelebrate } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { COLUMN, useStage } from '@/lib/stage';
 import { color, font } from '@/theme';
@@ -37,7 +38,7 @@ export default function Closing() {
   if (!chain) return null;
   const week = mondayOf(today);
   // Kısa ekranda çizim küçülür, yazılara yer kalır
-  const sky = Math.round(Math.max(180, Math.min(height * 0.6, height - insets.bottom - (chain.ortak?.ad ? 383 : 345))));
+  const sky = Math.round(Math.max(180, Math.min(height * 0.6, height - insets.bottom - (tieNames(chain.ortak).length ? 383 : 345))));
   const r = Math.min(96, sky * 0.2);
   const cy = Math.round(sky * 0.62);
   // Yazılar halka kapandığı anda belirir
@@ -45,9 +46,10 @@ export default function Closing() {
   const at = plan.arc * 1000;
   // Güneş dolunca yılın güneşine bir ışın daha
   const sun = raysOf(chain, yearOf(week));
-  // Arkadaş da kapattıysa sıradaki ekran iç içe geçen halkalar
-  const friend = together.friendOf(chain);
-  const linked = friend ? toCelebrate(chain, friend, today) : null;
+  // Herkes kapattıysa sıradaki ekran grubun kapanan halkası
+  const group = together.withOthers(chain);
+  const friend = group?.mates.length === 1 ? group.mates[0] : null;
+  const linked = group ? toCelebrate(chain, group, today) : null;
   const done = () => {
     keep();
     if (linked) router.replace({ pathname: '/linked/[id]', params: { id: chain.id, week: toISO(linked) } });
@@ -70,6 +72,7 @@ export default function Closing() {
         <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>Şimdiye kadar {totalText(totalOf(chain, yearOf(week)))}</Txt></Enter>
         {sun.n > 0 && <Enter y={12} slow delay={plan.end * 1000}><Txt kind="strong" style={{ textAlign: 'center', marginTop: 10 }}>{chain.weeks ? 'Güneşine' : 'Yılın güneşine'} {sun.n}. ışın</Txt></Enter>}
         {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? 'da kapattı' : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
+        {group && !friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 }}><GroupRing r={16} slices={partsOf(chain, together.me, group, week)} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{group.mates.length + 1} kişi{width < 360 ? '' : ' birlikte'}</Txt>, {groupLine(partsOf(chain, together.me, group, week), today)}</Txt></View></Enter>}
       </View>
       <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>
         <Enter y={12} slow delay={plan.end * 1000}><Field label={ASK.line.label} value={line} onChangeText={setLine} onBlur={keep} maxLength={LINE_MAX} placeholder={ASK.line.hint} /></Enter>

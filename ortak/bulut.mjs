@@ -51,7 +51,9 @@ export const kur = (uygulama, eskiAd) => {
     const ref = doc(db, 'birlikte', bagKod);
     const s = await getDoc(ref);
     if (!s.exists() || !s.data().kisiler.includes(uid)) return;
-    const [ilk, ...kalan] = Object.entries(gunler).filter(([g]) => g >= s.data().ilk).map(([g, v]) => [new FieldPath('k', uid, 'gunler', g), v ? 1 : deleteField()]);
+    // Zincire sonradan katıldıysa kendi haftasından öncesi paylaşılmaz
+    const bas = s.data().k[uid].gir || s.data().ilk;
+    const [ilk, ...kalan] = Object.entries(gunler).filter(([g]) => g >= bas).map(([g, v]) => [new FieldPath('k', uid, 'gunler', g), v ? 1 : deleteField()]);
     if (ilk) await updateDoc(ref, ...ilk, ...kalan.flat());
   };
 
@@ -86,14 +88,6 @@ export const kur = (uygulama, eskiAd) => {
     /** Yarına bir satır: zincirde tek satır durur, eskisinin yerine geçer */
     satirYaz: (uid, zincir, gun, metin) => updateDoc(belge(uid), new FieldPath('chains', zincir, 'next'), { [gun]: metin }),
     baslat: (uid, zincir, bas) => yaz(uid, { chains: { [zincir]: { start: bas } } }),
-    /** Zincirin ortak kaydı: { ben, onun, ad, resim }. Arkadaş yoksa null */
-    birlikteOku: async (uid, kod) => {
-      const s = await getDoc(doc(db, 'birlikte', kod));
-      const d = s.exists() ? s.data() : null;
-      const o = d && d.kisiler.includes(uid) && d.kisiler.find((k) => k !== uid);
-      return o && d.k[o] ? { ben: d.k[uid][uygulama] || null, onun: d.k[o][uygulama] || null, ...profil.kimlik(d.k[o], null) } : null;
-    },
-    birlikteYaz: (uid, kod, v) => updateDoc(doc(db, 'birlikte', kod), new FieldPath('k', uid, uygulama), v),
     ozetYaz: (uid, ozet) => yaz(uid, { yan: { [uygulama]: ozet } }),
   };
 };

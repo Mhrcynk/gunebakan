@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { GroupRing } from '@/components/GroupRing';
 import { Ring } from '@/components/Ring';
 import { YearSun } from '@/components/YearSun';
 import { Screen } from '@/components/Screen';
@@ -42,7 +43,11 @@ export default function How() {
       <Txt kind="label" style={{ marginTop: 14 }}>Defterde ne var?</Txt>
       <Txt>Halkan kapandığı gün o haftadan aklında kalanı sorarız. Cümlelerin zincirin içinde, Defter'de birikir. İkisini de boş geçebilirsin.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Arkadaşla yapmak istersen</Txt>
-      <Txt>Zincirin içindeki Arkadaşla yap'tan bir bağlantı gönderirsin. İkinizin de kendi zinciri ve kendi hedefi olur, birinin boş günü ötekininkini bozmaz. Arkadaşın güneşinin yanında durur. Aynı hafta ikiniz de kapatırsanız halkalarınız birbirine geçer, yılın şeklinde o haftaya küçük turuncu bir halka takılır.</Txt>
+      <Txt>Ayarlar'dan bağlantı göndererek arkadaşını bir kez eklersin, listende kalır. Sonra zincirin içindeki Arkadaşla yap'tan listenden seçip çağırırsın. Bir zinciri en çok altı kişi yürütür. Herkesin kendi zinciri ve kendi hedefi olur, birinin boş günü ötekilerinkini bozmaz.</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 }}>
+        <GroupRing r={36} slices={[{ q: 1 }, { q: 1 }, { q: 0.5 }, { q: 0 }]} />
+        <Txt style={{ flex: 1 }}>Güneşinin yanındaki küçük halka grubundur. Kişi sayısı kadar payı vardır. Payın günlerinle turuncu dolar, haftanı kapatınca koyulaşır. Herkes kapatınca grubun halkası da kapanır, yılın şeklinde o haftaya küçük turuncu bir halka takılır.</Txt>
+      </View>
       <Txt kind="label" style={{ marginTop: 14 }}>Bir şeyi bırakıyorsan</Txt>
       <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Kaç günde kapanacağını sen seçersin</Txt>

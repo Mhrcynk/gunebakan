@@ -48,8 +48,9 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Ayar satırı, başlık ya da kart değişince Günebakan'daki `Row` ile `ortak/ayar.js` birlikte değişir, dört ayar ekranına bakılır
 - Yeni satır ya da şeridin simgesi `ortak/simge.js` içinden gelir, sonra `npm run build:dock` ve üç `index.html` içinde `?v=`
 
-## Arkadaşla yap
-- Arkadaş nerede görünür: ana ekran (bugün ve geçmiş gün), zincir ekranı, gün sayfası, kapanış, halkalar geçti, bitiş, yeni yıl, düzenle, ayarlar, arkadaş listesi, Nasıl çalışır, gizlilik sayfası
+## Arkadaşlar ve birlikte zincir
+- Nerede görünür: ana ekran (bugün ve geçmiş gün, gelen çağrı ve haberler), zincir ekranı, gün sayfası, kapanış, halkanız kapandı, bitiş, yeni yıl, düzenle, ayarlar, arkadaş listesi, arkadaşının sayfası, birlikte, birlikte zinciriniz, karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, davet sayfası
+- Tek arkadaş, kalabalık grup (6), çağrı bekleyen, eski iki kişilik kayıt ve başkasının başlattığı zincir ayrı ayrı denenir
 - Zincir biten, silinen ya da arşivlenen her yerde önce `together.end` çağrılır
 - Ortak kayda alan eklenirse: `together.ts`, `firestore.rules` (Firebase'de yeniden yayımlanır), `WhatTheySee` listesi, `public/gizlilik/`
 - Ad ve resim: dört uygulamanın hesap bölümü (`ortak/profil.js`)
@@ -65,7 +66,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Yeni yan uygulamada: `sisters.ts`, `public/sw.js`, `public/giris/index.html`
 
 ## Sorular
-0. Arkadaşla yürüyen, davet bekleyen ve arkadaşı ayrılmış zincirde doğru mu?
+0. Bir arkadaşla, grupla yürüyen, çağrı bekleyen ve arkadaşı ayrılmış zincirde doğru mu?
 1. Hem yapma hem bırakma zincirinde doğru mu?
 2. Haftada 1, 4 ve 7 günde doğru mu? Hafta ortasında başlayanda?
 3. Tek zincirde ve dört zincirde, küçük telefonda (320), tarayıcı çubukları açıkken (375x553), bilgisayarda düzgün mü?

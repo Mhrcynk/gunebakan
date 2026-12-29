@@ -104,6 +104,34 @@ export const dayStroke = (cx: number, cy: number, r: number, k: number, dir: num
   return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), INK, r < 34 ? 0.92 : 1);
 };
 
+/** Grup halkasında kişi payı. İlk pay üstte ortalanır. trim: basılı izin çizgiden kısa kalan payı */
+const shareSpan = (r: number, k: number, parts: number, trim = 0): [number, number] => {
+  if (parts < 2) return [0.5, 359.5];
+  const span = 360 / parts;
+  const gap = Math.min(gapOf(r, span) + trim, span * 0.3);
+  return [(k - 0.5) * span + gap, (k + 0.5) * span - gap];
+};
+/** Payın q kadarı kalemle çizilir */
+export const shareStroke = (cx: number, cy: number, r: number, k: number, parts: number, q: number, seed: number): Stroke => {
+  const rnd = rng(seed * 97 + k * 13 + 6);
+  const off = spread(r);
+  const amp = Math.max(0.35, 1.9 * (r / 92));
+  const [from, end] = shareSpan(r, k, parts);
+  const to = from + (end - from) * q;
+  const steps = Math.max(4, Math.round((((r < 16 ? 9 : 20) * 4) / parts) * q));
+  const pass = (o: number) => {
+    const n = wave(rnd);
+    return Array.from({ length: steps + 1 }, (_, i) => polar(cx, cy, r + o + amp * n(((i * 24) / parts / steps) * q), from + ((to - from) * i) / steps));
+  };
+  return stroke(pass(0).concat(pass(off).reverse(), pass(-off)), penWidth(r), q < 1 ? SUN : INK, r < 34 && q >= 1 ? 0.92 : 1);
+};
+export const shareTrack = (cx: number, cy: number, r: number, k: number, parts: number): string => {
+  const [a, b] = shareSpan(r, k, parts, 50 / r);
+  return `M${p2(polar(cx, cy, r, a))}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${p2(polar(cx, cy, r, b))}`;
+};
+/** k. kişinin halkadaki yeri */
+export const sharePoint = (cx: number, cy: number, r: number, k: number, parts: number): Point => polar(cx, cy, r, (k * 360) / parts);
+
 /** Halkanın içini tarayan iki katman */
 export const hatchStrokes = (cx: number, cy: number, r: number, seed: number): Stroke[] => {
   const s = r / 92;

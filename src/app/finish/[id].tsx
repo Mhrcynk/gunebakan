@@ -10,7 +10,7 @@ import { mondayOf, WEEK, yearOf } from '@/lib/calendar';
 import { closedCount, durationName, firstWeek, MAX_WEEKS, pagesOf, ringsOf, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { Person } from '@/components/Person';
-import { sharedWeeks } from '@/lib/together';
+import { andList, sharedWeeks, shortNames, tieNames } from '@/lib/together';
 import { newId, useChain, useStore } from '@/state/store';
 import { useStage } from '@/lib/stage';
 
@@ -28,11 +28,11 @@ export default function Finish() {
   const total = totalOf(chain, year);
   const kind = layoutFor(n).kind;
   const crop = kind !== 'eight';
-  const room = height - insets.top - insets.bottom - (chain.ortak?.ad ? 480 : 390);
+  const room = height - insets.top - insets.bottom - (tieNames(chain.ortak).length ? 480 : 390);
   const scale = Math.min(width / FIGURE.width, Math.max(0.55, room / (crop ? CROP.height : FIGURE.height)));
   // Bitişten günler sonra uzatılırsa aradaki haftalar da zincirde yerini alır, ek süre bugünden sayılır
-  const friend = together.friendOf(chain);
-  const both = friend ? sharedWeeks(chain, friend, today) : [];
+  const group = together.withOthers(chain);
+  const both = group ? sharedWeeks(chain, group, today) : [];
   // Biten zincir artık paylaşılmaz
   const close = () => {
     together.end(chain);
@@ -65,8 +65,8 @@ export default function Finish() {
       <Txt style={{ marginTop: 8 }}>
         {chain.name} zincirin tamamlandı. {n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : `${n} halkadan ${closed} tanesi kapandı.`}
       </Txt>
-      {friend && <View style={{ marginTop: 14 }}><Person pic={friend.resim} name={friend.ad} size={44} note={both.length ? `${both.length} haftayı birlikte kapattınız` : 'Yan yana yürüdünüz'} /></View>}
-      {friend && <Txt kind="note" style={{ marginTop: 8 }}>Burada bitirirsen birlikte yapmanız da biter.</Txt>}
+      {group && <View style={{ marginTop: 14 }}><Person pic={group.mates[0].resim} name={andList(shortNames(group.mates.map((m) => m.ad)))} size={44} note={both.length ? `${both.length} haftayı birlikte kapattınız` : 'Yan yana yürüdünüz'} /></View>}
+      {group && <Txt kind="note" style={{ marginTop: 8 }}>Burada bitirirsen birlikte yapmanız da biter.</Txt>}
       {pagesOf(chain, yearOf(today)).length > 0 && <Button small title="Defterini oku" look="outline" onPress={() => router.push({ pathname: '/book', params: { id: chain.id } })} style={{ alignSelf: 'flex-start', marginTop: 12 }} />}
       <View style={{ alignItems: 'center', marginHorizontal: -24, marginTop: 8 }}>
         <View>

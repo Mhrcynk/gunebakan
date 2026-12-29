@@ -3,15 +3,16 @@ import { View } from 'react-native';
 
 import { color, font } from '@/theme';
 import { Avatar } from './Avatar';
+import { Press } from './motion';
 import { Icon, Txt } from './ui';
 
 /** Resim, ad soyad ve altında tek satır bilgi */
-export function Person({ pic, name, note, size = 52, right, noteLines }: { pic: string; name: string; note?: string; noteLines?: number; size?: number; right?: ReactNode }) {
+export function Person({ pic, name, note, size = 52, right, noteLines, big }: { pic: string; name: string; note?: string; noteLines?: number; size?: number; right?: ReactNode; /** Kişinin kendi sayfasında başlık gibi */ big?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       <Avatar pic={pic} size={size} />
       <View style={{ flex: 1 }}>
-        <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 23 }}>{name}</Txt>
+        <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: big ? 26 : 17.5, lineHeight: big ? 32 : 23 }}>{name}</Txt>
         {!!note && <Txt kind="note" numberOfLines={noteLines}>{note}</Txt>}
       </View>
       {right}
@@ -19,8 +20,8 @@ export function Person({ pic, name, note, size = 52, right, noteLines }: { pic: 
   );
 }
 
-const SEES = ['Adın, soyadın ve resmin', 'Zincirin adı ve birlikteyken işaretlediğin günler', 'Boş geçen günlerin'];
-const HIDDEN = ['Daha eski günlerin, notların, nedenin, e-posta adresin', 'Yan uygulamalara yazdıkların'];
+const SEES = ['Adın, soyadın ve resmin', 'Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'Boş geçen günlerin'];
+const HIDDEN = ['Öteki zincirlerin ve daha eski günlerin', 'Notların, nedenin, e-posta adresin', 'Yan uygulamalara yazdıkların'];
 /** Arkadaşın neyi görüp neyi görmediği. Davet eden, katılan ve sonradan bakan aynı listeyi görür */
 export function WhatTheySee() {
   const line = (t: string, on: boolean, last: boolean) => (
@@ -30,4 +31,29 @@ export function WhatTheySee() {
     </View>
   );
   return <View>{SEES.map((t) => line(t, true, false))}{HIDDEN.map((t, i) => line(t, false, i === HIDDEN.length - 1))}</View>;
+}
+
+/** Dokununca açılan kişi satırı. on verilirse seçim kutusudur */
+export function PersonRow({ pic, name, note, onPress, on, disabled, right, label }: { pic: string; name: string; note?: string; onPress?: () => void; on?: boolean; disabled?: boolean; right?: ReactNode; label?: string }) {
+  const body = (
+    <>
+      <Avatar pic={pic} size={48} />
+      <View style={{ flex: 1 }}>
+        <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{name}</Txt>
+        {!!note && <Txt kind="note">{note}</Txt>}
+      </View>
+      {right ?? (on === undefined ? onPress && <Icon name="next" /> : (
+        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 0 : 2.5, borderColor: color.template, backgroundColor: on ? color.ink : color.white }}>
+          {on && <Icon name="check" size={20} tint={color.white} />}
+        </View>
+      ))}
+    </>
+  );
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14, minHeight: 74, paddingVertical: 10, borderBottomWidth: 1, borderColor: color.line };
+  if (!onPress) return <View style={row}>{body}</View>;
+  return (
+    <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'checkbox'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} accessibilityLabel={label} onPress={onPress} style={[row, disabled && { opacity: 0.45 }]}>
+      {body}
+    </Press>
+  );
 }

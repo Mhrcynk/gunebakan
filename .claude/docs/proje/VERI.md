@@ -22,15 +22,25 @@ Biçim değişirse `restore` eskisini de açmalı, testi yazılmalı.
 - `public/gizlilik/index.html` saklanan her alanı anlatır. Yeni bir alan saklanıyorsa, yeni bir hizmete bilgi gidiyorsa sayfa da değişir.
 - Gönderici her turda bütün belgeleri okur (günde 288 tur). Firestore'un ücretsiz günlük 50.000 okuma sınırı 170 kişi dolayında dolar; o noktadan önce yalnızca bildirimi açık olanlar okunmalı.
 
-## Arkadaşla yap
-`birlikte/{kod}`: iki kişinin ortak kaydı. Kod 24 harf, rastgele. Mantık `src/lib/together.ts`, eşitleme `src/state/together.ts`, kurallar `firestore.rules`.
-- `kisiler` (bir ya da iki uid), `acan`, `bitis` (davetin son anı, 7 gün), `ilk` (birlikte başlanan haftanın pazartesisi)
-- `k.{uid}`: `ad`, `resim`, `zincir`, `birakma`, `hedef`, `gecmis`, `bas`, `gunler`. Herkes yalnızca kendininkini yazar. Not, neden, saat, e-posta ve `ilk` öncesi günler hiç yazılmaz
-- Zincirde `ortak`: `kod`, `ad` (arkadaşın adı, katıldığı görülünce), `hafta` (kutlanan son ortak hafta), `gitti` (ayrılan arkadaşın adı, haber okununca silinir)
-- Davet açıkken bağlantıyı bilen herkes okur. İkinci kişi katılınca ya da süre dolunca yalnızca ikisi okur
-- Ayrılan, daveti geri çeken, zincirini bitiren ya da hesabını silen belgeyi siler. Öteki "ayrıldı" haberini görür, zinciri durur
+## Arkadaşlar ve birlikte zincir
+Mantık `src/lib/together.ts`, eşitleme `src/state/together.ts`, bulut `src/lib/cloud.web.ts`, kurallar `firestore.rules`. Kodlar 24 harf, rastgele.
+
+`arkadaslik/{kod}`: iki kişinin arkadaşlığı, zincirden bağımsızdır. Liste `kisiler` alanında kendini arayan sorguyla gelir, kullanıcının kaydında ayrıca liste tutulmaz.
+- `kisiler` (bir ya da iki uid), `acan`, `bitis` (bağlantının son anı, 7 gün), `ilk` (arkadaş olunan gün), `k.{uid}`: `ad`, `resim`, `gordu` (geldiği haberini okudu)
+- Bağlantı bir zincire de çağırıyorsa `grup` (zincirin kodu) ve `zincir` (`ad`, `hedef`, `birakma`). Günler burada durmaz
+- Açıkken bağlantıyı bilen okur, kabul edilince yalnızca ikisi. Arkadaşlıktan çıkaran belgeyi siler
+
+`birlikte/{kod}`: en çok altı kişinin yürüttüğü zincir (`MOST`).
+- `kisiler`, `acan` (başlatan, yalnızca o çağırır), `bitis` (bağlantıyla katılmanın son anı), `ilk`, `cagrilan` (çağrılmış, yanıtlamamış uid'ler)
+- `k.{uid}`: `ad`, `resim`, `zincir`, `birakma`, `hedef`, `gecmis`, `bas`, `gunler`, `gir` (katıldığı haftanın pazartesisi). Herkes yalnızca kendininkini yazar. Not, neden, saat, e-posta ve `gir` öncesi günler hiç yazılmaz
+- Çağrı, `cagrilan` alanında kendini arayan sorguyla gelir ve yalnızca arkadaştan geliyorsa gösterilir
+- Üç ve daha çok kişiyken ayrılan yalnızca kendini çıkarır, başlatan ayrılırsa yeri dolar. İki kişiyken belge silinir. Başlatan birini çıkarabilir
+- Eski iki kişilik kayıtlarda `gir` ve `cagrilan` yoktur, `ilk` geçerlidir. Kendi tarafı yazılırken eklenmez
+
+Zincirde `ortak`: `kod`, `kisi` (geldiği görülenler, uid -> ad), `hafta` (kutlanan son ortak hafta), `gitti` (biten birlikteliğin adları, haber okununca silinir). `ad` yalnızca eski kayıtta vardır, ilk açılışta `kisi` olur.
+- Grup halkası `partsOf`: o haftada zincirde olan herkesin payı, `işaretlenen gün / hedef`. Hepsi doluysa hafta ortak kapanmıştır (`sharedWeeks`)
 - Yan uygulama günü zincirle birlikte ortak kayda da yazar (`ortak/bulut.mjs`). Olmazsa Günebakan açılınca kendi tarafını yeniden gönderir
-- Davet bağlantısı `/zincir/davet/#kod`: kod adresin # sonrasındadır, sunucuya gitmez. Sayfa kodu `zincir/davet` anahtarına bırakır, `/join` açılır
+- Bağlantı `/zincir/davet/#kod`: kod adresin # sonrasındadır, sunucuya gitmez. Sayfa kodu `zincir/davet` anahtarına bırakır, `/join` açılır. Uygulama içindeki çağrı `/join?cagri=kod`
 - Kurallar `src/lib/testing/rules.ts` ile denenir. Bu, Firebase'in kendi denetleyicisi değildir
 
 `dock` (`gecer`, `ingilizce`, `kitap`): docktan kaldırılan uygulama `false` durur.

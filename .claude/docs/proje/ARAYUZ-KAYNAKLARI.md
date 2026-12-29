@@ -13,7 +13,7 @@ Kullanıcı kuralı (29 Aralık 2026): yeni bir ekran yapılırken ya da bir ekr
 | [boardui.com](https://boardui.com) | Liste, takvim, hesap ve ayar ekranları |
 | [affectui.com](https://affectui.com) | Ayar ekranı, boş durum, sayı ve yazı hareketi |
 | [libraries.dev](https://libraries.dev) | Ses kaydı ve bekleme görselleri |
-| [horizonx.so](https://horizonx.so) | 29 Aralık 2026'da açılamadı, her seferinde yeniden denenir |
+| [horizonx.so](https://horizonx.so) | Cam ve ışık görselleri, kaydırmalı geçişler |
 
 ## Nasıl kontrol edilir
 1. Ekranın işi tek cümleyle yazılır. Hangi sitelerde o işe benzeyen parça var, ona bakılır.
@@ -116,3 +116,17 @@ Ekranlar: Arkadaşla yap, davet bekliyor, süresi doldu, davetli, davet kapalı,
 | beui.dev | Arc Dock, Bloom Menu, Dynamic Island | Bakıldı, yay dizilişi seçilmedi |
 | libraries.dev, horizonx.so | Bakıldı | Uygun parça yok |
 | affectui.com, kobra.systems, uiarc.dev, boardui.com, evilcharts.com | Aynı gün dock için bakılmıştı | Uygun parça yok |
+
+## Arkadaş listesi ve grup halkası (29 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| bencho.dev | Huddle | Alındı: kişi eklendikçe ötekiler yer açar. Kimlerle ekranında halka seçtikçe yeni paya bölünür |
+| kobra.systems | Avatar, Item, Checkbox, Badge | Alındı: resim, ad ve tek satır bilgiden oluşan kişi satırı, sağda seçim |
+| boardui.com | Profil ve liste satırları | Alındı: kişinin sayfasında büyük resim ve ad, altında birlikte zincirler |
+| transitions.dev | Notification badge, Number pop-in | Alınmadı: sayaç rozeti dürtme gibi duruyor, çağrı kart olarak çıkar |
+| uiarc.dev | Invite people | Bakıldı, ücretli bölümde olduğu için içi görülemedi |
+| evilcharts.com | Radial chart | Alınmadı: pay oranı grafik gibi değil, kalem çizgisi gibi durmalı |
+| affectui.com, beui.dev, libraries.dev, horizonx.so | Bakıldı | Uygun parça yok |
+
+Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, çağrı, hangi zincirinle, birlikte, birlikte zinciriniz, halkanız kapandı. 320, 390 ve 1280 genişlikte dört hesapla baştan sona denendi; altı kişilik halka ve bir önceki sürümün kayıtlarıyla da bakıldı.

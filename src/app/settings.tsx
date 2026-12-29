@@ -11,6 +11,7 @@ import { openPrivacy } from '@/lib/openSister';
 import { deviceId, stopPush } from '@/lib/push';
 import { shareApp } from '@/lib/share';
 import { SISTERS } from '@/lib/sisters';
+import { andList, shortNames } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
 
@@ -22,7 +23,8 @@ export default function Settings() {
   const [erase, setErase] = useState<'' | 'ask' | 'busy'>('');
   const old = state.chains.filter((c) => c.archived).length;
   const mates = state.chains.filter((c) => c.ortak?.kod);
-  const names = mates.map((c) => `${c.ortak?.ad ?? 'Arkadaşın bekleniyor'}, ${c.name}`);
+  const friends = together.friends ?? [];
+  const waiting = together.calls.length;
   const shown = SISTERS.filter((s) => state.dock[s.id] !== false).map((s) => s.name);
   const leave = () => {
     // Çıkılan hesabın bildirimleri bu cihaza gelmeye devam etmesin. İnternet yoksa çıkış beklemez.
@@ -51,7 +53,7 @@ export default function Settings() {
               </Collapse>
               <Collapse open={!!erase}>
                 <Txt kind="strong" style={{ paddingTop: 14 }}>Hesabın silinsin mi?</Txt>
-                <Txt style={{ marginTop: 2 }}>Zincirlerin, notların ve yan uygulamalardaki kayıtların Google’dan ve bu cihazdan silinir.{mates.length ? ' Birlikte yaptığın arkadaşların artık seni göremez.' : ''} Geri alınamaz. Google ile bir kez daha girmen istenebilir.</Txt>
+                <Txt style={{ marginTop: 2 }}>Zincirlerin, notların ve yan uygulamalardaki kayıtların Google’dan ve bu cihazdan silinir.{mates.length || friends.length ? ' Arkadaşların artık seni göremez, listelerinden çıkarsın.' : ''} Geri alınamaz. Google ile bir kez daha girmen istenebilir.</Txt>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                   <Button small title={erase === 'busy' ? 'Siliniyor' : 'Evet, hepsini sil'} icon="trash" look="danger" disabled={erase === 'busy'} onPress={() => { setErase('busy'); cloud.erase().then((ok) => !ok && setErase('ask')); }} />
                   <Button small title="Vazgeç" look="text" disabled={erase === 'busy'} onPress={() => setErase('')} />
@@ -76,7 +78,7 @@ export default function Settings() {
         </Card>
       )}
       <Row icon="zil" title="Bildirimler" note="Günlük ve haftalık" onPress={() => router.push('/notifications')} />
-      {cloud.status !== 'none' && <Row icon="kisiEkle" title="Arkadaş ekle" note={names.length > 1 ? `${names.length} zincir birlikte` : (names[0] ?? 'Bir zinciri birlikte yürütün')} onPress={() => router.push('/friends')} />}
+      {cloud.status !== 'none' && <Row icon="kisiEkle" title={friends.length ? 'Arkadaşların' : 'Arkadaş ekle'} note={waiting ? `${waiting} çağrı seni bekliyor` : friends.length ? andList(friends.length > 3 ? [...shortNames(friends.slice(0, 2).map((f) => f.ad)), `${friends.length - 2} kişi daha`] : shortNames(friends.map((f) => f.ad))) : 'Bir zinciri birlikte yürütün'} onPress={() => router.push('/friends')} />}
       <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
       <Row icon="uygulamalar" title="Uygulamalar" note={shown.length === SISTERS.length ? 'Alttaki güneşe dokununca açılanlar' : shown.length ? shown.join(', ') : 'Yalnızca Günebakan'} onPress={() => router.push('/apps')} />
       <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />

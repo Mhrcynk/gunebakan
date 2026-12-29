@@ -23,8 +23,13 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Pazar 17.00'den sonra, artık kapanamayacak halka için haftanın özeti: yarım kalan öyle kalır, yarın yenisi başlar.
 - Üç zincirden sonra yenisi eklenirken bir kez sorulur, engellenmez.
 
-## Arkadaşla yap
-İsteğe bağlı. Zincirin içinden bağlantı gönderilir, arkadaş kendi zinciriyle katılır. Herkes kendi halkasını kapatır, birinin boş günü ötekininkini bozmaz. Aynı hafta ikisi de kapatırsa halkalar iç içe geçer. Puan, sıralama, dürtme ve ek bildirim yok. Bir zincirde bir arkadaş olur.
+## Arkadaşlar ve birlikte zincir
+İsteğe bağlı. Arkadaş bir kez bağlantıyla eklenir, zincir bitse de listede kalır. Sonra zincire uygulamanın içinden çağrılır. Bağlantı zincirin içinden gönderilirse açan hem arkadaş olur hem zincire katılır.
+- Bir zinciri en çok altı kişi yürütür. Yeni kişiyi yalnızca zinciri başlatan çağırır
+- Herkes kendi halkasını kapatır, hedefler farklı olabilir, birinin boş günü ötekilerinkini bozmaz
+- Grup halkasında kişi sayısı kadar pay vardır. Pay kişinin kendi günleriyle turuncu dolar, haftası kapanınca koyulaşır. Herkes kapatınca grup halkası boyanır, her hafta için bir kez kutlanır. İki kişide de aynıdır (halkaların iç içe geçmesi 29 Aralık 2026'da kaldırıldı)
+- Puan, sıralama, dürtme ve ek bildirim yok. Kapatmayan değil, kapatan sayılır
+- Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, birlikte, birlikte zinciriniz, halkanız kapandı
 
 ## Ekranlar
 - Karşılama: yana kayan altı slogan (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
@@ -32,7 +37,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Zincir: yılın şekli, haftanın günleri, "Bugün yaptım", "Düzenle".
 - Yeni zincir: iki ekran. İlkinde tür (Yapacağım, Bırakacağım), ad ve neden; ikincisinde gün sayısı, süre, başlangıç, saat ve yılın adı.
 - Ana ekranda ve bakılan iç ekranlarda dock: kapalıyken yalnızca Günebakan'ın logosu, dokununca yan uygulamalar üstünde bir kapsülde açılır (`YAN-UYGULAMALAR.md`).
-- Ayarlar: hesap, bildirimler, arkadaş ekle, uygulamayı paylaş, ses, uygulamalar, biten zincirler, nasıl çalışır.
+- Ayarlar: hesap, bildirimler, arkadaşların, uygulamayı paylaş, ses, uygulamalar, biten zincirler, nasıl çalışır.
 
 ## Bildirimler
 İki tür vardır, ayrı ayrı kapatılır: günlük (en çok bir tane, tehlikedeki halka öncelikli, uzun arada geri çağırır) ve haftalık özet (pazar 20.00). Aylık, yıllık ve "zincir biterken" bildirimleri kaldırıldı (29 Aralık 2026); o anların ekranı uygulama açılınca çıkar. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.

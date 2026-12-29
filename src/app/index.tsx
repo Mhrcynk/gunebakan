@@ -99,8 +99,8 @@ function Today() {
   useFocusEffect(
     useCallback(() => {
       const m = nextMoment(state.chains, state.seen, new Date(), today);
-      // Arkadaş da haftayı kapattıysa halkalar iç içe geçer. Yeni yıl ve biten zincir sorusu önce gelir
-      const linked = m && m.kind !== 'sunday' && m.kind !== 'comeback' ? null : live.map((c) => { const f = c.ortak?.ad ? together.friendOf(c) : null; const w = f && toCelebrate(c, f, today); return w ? { id: c.id, week: toISO(w) } : null; }).find(Boolean);
+      // Herkes haftayı kapattıysa grup halkası kapanır. Yeni yıl ve biten zincir sorusu önce gelir
+      const linked = m && m.kind !== 'sunday' && m.kind !== 'comeback' ? null : live.map((c) => { const g = together.withOthers(c); const w = g && toCelebrate(c, g, today); return w ? { id: c.id, week: toISO(w) } : null; }).find(Boolean);
       if ((!m && !linked) || isaret || ac) return;
       const timer = setTimeout(() => {
         if (linked) return router.push({ pathname: '/linked/[id]', params: linked });
@@ -156,8 +156,8 @@ function Today() {
                 past={past !== null}
                 width={live.length === 1 ? width - 24 : tile}
                 alone={live.length === 1}
-                friend={together.friendOf(c)}
-                invited={!!c.ortak?.kod && !c.ortak.ad && !!together.pairOf(c)}
+                group={together.withOthers(c)}
+                invited={!!together.groupOf(c) && !together.withOthers(c)}
                 onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
                 on={split && c.id === shown?.id}
                 fresh={!known.current.has(c.id)}

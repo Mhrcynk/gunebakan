@@ -11,6 +11,7 @@ import { TimeField } from '@/components/TimeField';
 import { Button, Card, Chips, Field, IconButton, Txt } from '@/components/ui';
 import { chainYear, Day, formatDayLong, toDay, toISO } from '@/lib/calendar';
 import { Goal, startLimits } from '@/lib/chains';
+import { withNames } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
@@ -26,7 +27,7 @@ export default function Edit() {
   const [goal, setGoal] = useState<Goal>(chain?.goal ?? 4);
   const [title, setTitle] = useState(chain?.titles[year] ?? '');
   if (!chain) return null;
-  const mate = chain.ortak?.ad ?? '';
+  const mate = withNames(chain.ortak);
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   // İşaretli bir gün zincirin dışında kalmasın
   const marked = Object.keys(chain.days).sort()[0];
@@ -72,7 +73,7 @@ export default function Edit() {
       {!chain.weeks && <Field label={`${year} yılının adı`} value={title} onChangeText={setTitle} maxLength={24} placeholder="Bu yıla bir ad ver" style={{ marginTop: 18 }} />}
       {!chain.archived && cloud.status !== 'none' && (
         <View style={{ marginTop: 14 }}>
-          <Row title={chain.ortak?.kod ? 'Birlikte' : 'Arkadaşla yap'} note={mate || (chain.ortak?.kod ? 'Arkadaşın bekleniyor' : 'Yan yana yürütün, herkes kendi halkasını kapatsın')} onPress={() => router.push({ pathname: '/together/[id]', params: { id: chain.id } })} />
+          <Row title={chain.ortak?.kod ? 'Birlikte' : 'Arkadaşla yap'} note={mate || (chain.ortak?.kod ? 'Arkadaşın bekleniyor' : 'En çok altı kişi, herkes kendi halkasını kapatır')} onPress={() => router.push({ pathname: '/together/[id]', params: { id: chain.id } })} />
         </View>
       )}
       <View style={{ marginTop: 30, paddingTop: 20, borderTopWidth: 1, borderColor: color.line }}>

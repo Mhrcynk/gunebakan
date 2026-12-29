@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { GroupRing } from '@/components/GroupRing';
 import { Swap } from '@/components/motion';
 import { Sheet } from '@/components/Sheet';
 import { Play, SketchRing } from '@/components/SketchRing';
@@ -14,7 +15,7 @@ import { closesOn, countIn, doneToday, daysIn, endOf, goalOf, lineFor, totalOf, 
 import { arcsOf } from '@/lib/pencil';
 import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
-import { friendLine } from '@/lib/together';
+import { friendLine, groupLine, partsOf } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { font } from '@/theme';
 
@@ -36,7 +37,8 @@ export default function DaySheet() {
   if (!chain) return null;
 
   const week = mondayOf(today);
-  const friend = together.friendOf(chain);
+  const group = together.withOthers(chain);
+  const friend = group?.mates.length === 1 ? group.mates[0] : null;
   const n = countIn(chain, week);
   const goal = goalOf(chain, week);
   const left = goal - n;
@@ -83,6 +85,12 @@ export default function DaySheet() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}>
               <Avatar pic={friend.resim} size={28} />
               <Txt numberOfLines={1} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {friendLine(friend.chain, week, today)}</Txt>
+            </View>
+          )}
+          {group && !friend && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}>
+              <GroupRing r={17} slices={partsOf(chain, together.me, group, week)} />
+              <Txt numberOfLines={1} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{group.mates.length + 1} kişi birlikte</Txt>, {groupLine(partsOf(chain, together.me, group, week), today)}</Txt>
             </View>
           )}
           {closesOn(chain, today) ? (

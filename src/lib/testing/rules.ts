@@ -15,12 +15,13 @@ const need = (ok: boolean) => {
 /** Olmayan alana erişmek kuralda hatadır ve istek reddedilir */
 const wrap = (v: unknown): unknown => {
   if (typeof v === 'string') return { raw: v, size: () => v.length };
-  if (Array.isArray(v)) return { raw: v, size: () => v.length, hasOnly: (o: unknown) => v.every((x) => (raw(o) as unknown[]).some((y) => eq(x, y))), concat: (o: unknown) => wrap([...v, ...(raw(o) as unknown[])]) };
+  if (Array.isArray(v)) return { raw: v, size: () => v.length, hasOnly: (o: unknown) => v.every((x) => (raw(o) as unknown[]).some((y) => eq(x, y))), concat: (o: unknown) => wrap([...v, ...(raw(o) as unknown[])]), hasAll: (o: unknown) => (raw(o) as unknown[]).every((x) => v.some((y) => eq(x, y))), removeAll: (o: unknown) => wrap(v.filter((x) => !(raw(o) as unknown[]).some((y) => eq(x, y)))) };
   if (!isObj(v)) return v;
   const own: Obj = {
     raw: v,
     size: () => Object.keys(v).length,
     keys: () => wrap(Object.keys(v)),
+    get: (k: string, other: unknown) => wrap(k in v ? v[k] : other),
     diff: (o: unknown) => {
       const b = raw(o) as Obj;
       return { affectedKeys: () => wrap([...new Set([...Object.keys(v), ...Object.keys(b)])].filter((k) => !(k in v && k in b && eq(v[k], b[k])))) };
@@ -41,7 +42,7 @@ const toJs = (e: string) =>
     .replace(new RegExp(`('[^']*'|${OPERAND}) in (${OPERAND})`, 'g'), '$in($1, $2)')
     .replace(new RegExp(`(${OPERAND}) == (\\[[^\\]]*\\]|${OPERAND})`, 'g'), '$eq($1, $2)');
 
-export type Ask = { op: 'get' | 'create' | 'update' | 'delete'; path: string; uid: string | null; before: Obj | null; after?: Obj | null; now: number };
+export type Ask = { op: 'get' | 'list' | 'create' | 'update' | 'delete'; path: string; uid: string | null; before: Obj | null; after?: Obj | null; now: number };
 export const allows = (rules: string, { op, path, uid, before, after, now }: Ask): boolean => {
   const text = rules.replace(/\/\/.*$/gm, '');
   const [folder, id] = path.split('/');
@@ -51,7 +52,7 @@ export const allows = (rules: string, { op, path, uid, before, after, now }: Ask
   const body = block[2].replace(/function (\w+)\((\w*)\) \{\s*return ([\s\S]*?);\s*\}/g, '');
   return [...body.matchAll(/allow ([\w, ]+): if ([\s\S]*?);/g)].some(([, ops, test]) => {
     const names = ops.split(',').map((o) => o.trim());
-    if (!names.includes(op) && !(names.includes('read') && op === 'get') && !(names.includes('write') && op !== 'get')) return false;
+    if (!names.includes(op) && !(names.includes('read') && (op === 'get' || op === 'list')) && !(names.includes('write') && op !== 'get' && op !== 'list')) return false;
     try {
       const run = new Function('request', 'resource', block[1], '$is', '$in', '$eq', 'duration', `${functions}\nreturn ${toJs(test)};`);
       return (

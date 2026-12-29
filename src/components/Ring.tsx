@@ -7,7 +7,7 @@ import { color, font } from '@/theme';
 
 const APath = Animated.createAnimatedComponent(Path);
 /** Yeni eklenen gün kendi kendine karalanır */
-function Fresh({ stroke, tint, delay = 0, duration }: { stroke: Stroke; tint?: string; delay?: number; duration: number }) {
+export function Fresh({ stroke, tint, delay = 0, duration }: { stroke: Stroke; tint?: string; delay?: number; duration: number }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withDelay(delay, withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }));

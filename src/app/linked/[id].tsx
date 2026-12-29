@@ -2,44 +2,49 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { LinkedRings } from '@/components/Duo';
+import { GroupRing, groupSize, playTime } from '@/components/GroupRing';
 import { Enter } from '@/components/motion';
 import { Screen } from '@/components/Screen';
 import { Button, Txt } from '@/components/ui';
 import { formatWeek, mondayOf, toDay, toISO } from '@/lib/calendar';
-import { countIn, goalOf } from '@/lib/chains';
+import { countIn } from '@/lib/chains';
 import { celebrate } from '@/lib/sound';
 import { useStage } from '@/lib/stage';
-import { sharedWeeks } from '@/lib/together';
+import { andList, partsOf, sharedWeeks, shortNames } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { color } from '@/theme';
 
-/** İkisi de haftayı kapatınca: halkalar birbirine geçer. Her hafta için bir kez */
+/** Herkes haftayı kapatınca: paylar sırayla çizilir, grup halkası boyanır. Her hafta için bir kez */
 export default function Linked() {
   const { id, week: asked } = useLocalSearchParams<{ id: string; week?: string }>();
   const { today, dispatch, together } = useStore();
   const chain = useChain(id);
   const { width } = useStage();
-  const [f] = useState(chain ? together.friendOf(chain) : null);
+  const [g] = useState(chain ? together.withOthers(chain) : null);
   const week = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? toDay(asked) : mondayOf(today);
+  const [parts] = useState(chain && g ? partsOf(chain, together.me, g, week) : []);
+  const after = playTime(parts.length) - 500;
   useEffect(() => {
-    if (!chain?.ortak || !f) return router.replace('/');
+    if (!chain?.ortak || !g) return router.replace('/');
     if ((chain.ortak.hafta ?? '') < toISO(week)) dispatch({ type: 'together', id: chain.id, tie: { ...chain.ortak, hafta: toISO(week) } });
-    const t = setTimeout(celebrate, 1000);
+    const t = setTimeout(celebrate, after);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  if (!chain || !f) return null;
-  const nth = sharedWeeks(chain, f, today).filter((w) => w <= week).length;
-  const r = Math.min(86, (width - 60) / 3.8);
-  const days = (name: string, n: number) => `${name} ${n}\u00A0gün`;
+  if (!chain || !g) return null;
+  const nth = sharedWeeks(chain, g, today).filter((w) => w <= week).length;
+  const face = width < 360 ? 46 : 58;
+  const r = Math.min(94, (width - 40 - groupSize(0, face)) / 2);
+  const names = shortNames(parts.slice(1).map((p) => p.ad));
   return (
     <Screen ground={color.sand} style={{ flexGrow: 1, justifyContent: 'center' }} footer={<Button title="Tamam" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
       <View style={{ alignItems: 'center' }}>
-        <LinkedRings r={r} a={{ goal: goalOf(chain, week), pic: together.me.resim }} b={{ goal: goalOf(f.chain, week), pic: f.resim }} />
-        <Enter y={12} slow delay={1000}><Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 26 }}>Halkalarınız{'\n'}birbirine geçti</Txt></Enter>
-        <Enter y={12} slow delay={1080}><Txt style={{ textAlign: 'center', marginTop: 12 }}>{days(together.me.ad, countIn(chain, week))}{'\n'}{days(f.ad, countIn(f.chain, week))}</Txt></Enter>
-        <Enter y={12} slow delay={1160}><Txt kind="note" style={{ textAlign: 'center', marginTop: 8 }}>{formatWeek(week)}, birlikte kapanan {nth}. hafta</Txt></Enter>
+        <GroupRing r={r} face={face} slices={parts} edged play label={`${parts.length} kişilik halka kapandı`} />
+        <Enter y={12} slow delay={after}><Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 14 }}>Halkanız kapandı</Txt></Enter>
+        <Enter y={12} slow delay={after + 80}>
+          <Txt style={{ textAlign: 'center', marginTop: 8 }}>{parts.length > 2 ? `${andList(['Sen', ...names])}\nbu haftayı kapattınız` : `Sen ${countIn(chain, week)}\u00A0gün\n${parts[1]?.ad} ${parts[1] ? countIn(parts[1].chain, week) : 0}\u00A0gün`}</Txt>
+        </Enter>
+        <Enter y={12} slow delay={after + 160}><Txt kind="note" style={{ textAlign: 'center', marginTop: 8 }}>{formatWeek(week)}, birlikte kapanan {nth}. hafta</Txt></Enter>
       </View>
     </Screen>
   );

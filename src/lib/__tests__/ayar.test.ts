@@ -37,6 +37,6 @@ test('geri oku olan her ekranın başlığı büyüktür', () => {
 });
 test('arkadaş ekleme ve paylaşma yalnızca Günebakan ayarlarında durur', () => {
   const ana = oku('src/app/settings.tsx');
-  for (const t of ['title="Arkadaş ekle"', 'title="Uygulamayı paylaş"']) expect(ana).toContain(t);
+  for (const t of ["'Arkadaş ekle'", 'title="Uygulamayı paylaş"']) expect(ana).toContain(t);
   for (const a of YAN) expect(oku(`public/${a}/uygulama.js`)).not.toMatch(/baslik: '(Arkadaş ekle|Uygulamayı paylaş)'/);
 });
