@@ -50,3 +50,51 @@ test('uygulamada söylenen her metnin hazır sesi vardır', () => {
   })];
   expect(said.filter((t) => !existsSync(`public/ingilizce/ses/${list[parts(t).join(' ')]}`))).toEqual([]);
 });
+
+type Hal = { kelime: Record<string, { d: number; t: string; z?: number }>; hafta: Record<string, { n: number; adim: string[] }>; olcum: Record<string, unknown>; ayar: { zincir: unknown; yavas: boolean; z: number } };
+const Kayit = jest.requireActual('../../../public/ingilizce/kayit.js') as {
+  bos: () => Hal; onar: (s: unknown) => Hal & { girdi: boolean; gun: unknown }; agac: (s: Hal) => Hal; birlestir: (a: Hal, b: unknown) => Hal; ayni: (a: unknown, b: unknown) => boolean;
+  tahmin: (c: [number, string][], boy: number, soru: number) => number;
+};
+const hal = (x: Partial<Hal>): Hal => ({ ...Kayit.agac(Kayit.bos()), ...x });
+test('ilk sürümün kaydı kaybolmadan yeni biçime geçer', () => {
+  const s = Kayit.onar({ v: 1, kelime: { large: { d: 2, t: '2026-12-29' } }, adim: ['2026-12-29', '2026-12-30'], gun: null });
+  expect(s.kelime.large.d).toBe(2);
+  expect(s.hafta['1'].adim).toHaveLength(2);
+  expect(s.girdi).toBe(true);
+  expect(Kayit.onar('bozuk')).toEqual(Kayit.bos());
+  expect(Kayit.onar(null)).toEqual(Kayit.bos());
+});
+test('iki cihazın kaydı hangi sırayla birleşirse birleşsin aynı sonucu verir', () => {
+  const a = hal({ kelime: { large: { d: 0, t: '2026-12-30', z: 20 }, small: { d: 1, t: '2026-12-29', z: 5 } }, hafta: { 1: { n: 0, adim: ['2026-12-29', '2026-12-30'] } }, ayar: { zincir: { id: 'x' }, yavas: false, z: 9 } });
+  const b = hal({ kelime: { large: { d: 3, t: '2026-12-29', z: 10 }, milk: { d: 0, t: '2026-12-31', z: 30 } }, hafta: { 1: { n: 0, adim: ['2026-12-29'] } }, olcum: { '2026-12-29': { sayi: 900 } } });
+  const ab = Kayit.birlestir(a, b);
+  expect(Kayit.ayni(ab, Kayit.birlestir(b, a))).toBe(true);
+  expect(Kayit.ayni(ab, Kayit.birlestir(ab, b))).toBe(true);
+  // Unutulan kelime başa döner: son yazılan geçerlidir, yüksek olan değil
+  expect(ab.kelime.large.d).toBe(0);
+  expect(Object.keys(ab.kelime).sort()).toEqual(['large', 'milk', 'small']);
+  expect(ab.hafta['1'].adim).toHaveLength(2);
+  expect(ab.olcum).toEqual({ '2026-12-29': { sayi: 900 } });
+  expect(ab.ayar.zincir).toEqual({ id: 'x' });
+  expect(Kayit.birlestir(a, null)).toBe(a);
+});
+test('baştan alınan hafta öbür cihazdaki eski halkayla geri gelmez', () => {
+  const eski = hal({ hafta: { 1: { n: 0, adim: ['a', 'b', 'c', 'd', 'e'] } } });
+  const yeni = hal({ hafta: { 1: { n: 1, adim: [] } } });
+  expect(Kayit.birlestir(eski, yeni).hafta['1']).toEqual({ n: 1, adim: [] });
+  expect(Kayit.birlestir(yeni, eski).hafta['1']).toEqual({ n: 1, adim: [] });
+});
+test('kelime tahmini: hepsi doğru 3.000, rastgele cevap sıfıra yakın', () => {
+  const l = (f: (i: number) => string): [number, string][] => Array.from({ length: 50 }, (_, i) => [Math.floor(i / 10), f(i)]);
+  expect(Kayit.tahmin(l(() => 'dogru'), 600, 10)).toBe(3000);
+  expect(Kayit.tahmin(l(() => 'bos'), 600, 10)).toBe(0);
+  expect(Kayit.tahmin(l((i) => (i % 4 ? 'yanlis' : 'dogru')), 600, 10)).toBeLessThanOrEqual(150);
+});
+test('test soruları beş dilime eşit dağılır, aynı türden en az dört kelime vardır', () => {
+  const o = (c as unknown as { olcum: [string, string, string, number][] }).olcum;
+  expect(new Set(o.map((s) => s[0])).size).toBe(50);
+  expect(new Set(o.map((s) => s[1])).size).toBe(50);
+  [0, 1, 2, 3, 4].forEach((k) => expect(o.filter((s) => s[3] === k)).toHaveLength(10));
+  ['n', 'v', 'a'].forEach((t) => expect(o.filter((s) => s[2] === t).length).toBeGreaterThan(4));
+});

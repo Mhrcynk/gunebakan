@@ -242,7 +242,8 @@
       "small",
       "size",
       "else"
-     ]
+     ],
+     "ne": "konuşmayı duy"
     },
     {
      "adim": "Kur",
@@ -251,7 +252,8 @@
       "need",
       "here",
       "where"
-     ]
+     ],
+     "ne": "cümleleri diz"
     },
     {
      "adim": "Söyle",
@@ -260,7 +262,8 @@
       "milk",
       "with",
       "without"
-     ]
+     ],
+     "ne": "sesini kaydet"
     },
     {
      "adim": "Değiştir",
@@ -269,7 +272,8 @@
       "cold",
       "pay",
       "money"
-     ]
+     ],
+     "ne": "kendi siparişini ver"
     },
     {
      "adim": "Konuş",
@@ -278,7 +282,8 @@
       "minute",
       "table",
       "ready"
-     ]
+     ],
+     "ne": "sorulara cevap ver"
     }
    ],
    "yedek": [
@@ -405,5 +410,307 @@
     }
    ]
   }
+ ],
+ "olcum": [
+  [
+   "house",
+   "ev",
+   "n",
+   0
+  ],
+  [
+   "city",
+   "şehir",
+   "n",
+   0
+  ],
+  [
+   "night",
+   "gece",
+   "n",
+   0
+  ],
+  [
+   "read",
+   "okumak",
+   "v",
+   0
+  ],
+  [
+   "car",
+   "araba",
+   "n",
+   0
+  ],
+  [
+   "early",
+   "erken",
+   "a",
+   0
+  ],
+  [
+   "young",
+   "genç",
+   "a",
+   0
+  ],
+  [
+   "friend",
+   "arkadaş",
+   "n",
+   0
+  ],
+  [
+   "buy",
+   "satın almak",
+   "v",
+   0
+  ],
+  [
+   "easy",
+   "kolay",
+   "a",
+   0
+  ],
+  [
+   "strong",
+   "güçlü",
+   "a",
+   1
+  ],
+  [
+   "answer",
+   "cevap",
+   "n",
+   1
+  ],
+  [
+   "learn",
+   "öğrenmek",
+   "v",
+   1
+  ],
+  [
+   "brother",
+   "erkek kardeş",
+   "n",
+   1
+  ],
+  [
+   "door",
+   "kapı",
+   "n",
+   1
+  ],
+  [
+   "foreign",
+   "yabancı",
+   "a",
+   1
+  ],
+  [
+   "forget",
+   "unutmak",
+   "v",
+   1
+  ],
+  [
+   "sea",
+   "deniz",
+   "n",
+   1
+  ],
+  [
+   "truth",
+   "gerçek",
+   "n",
+   1
+  ],
+  [
+   "heavy",
+   "ağır",
+   "a",
+   1
+  ],
+  [
+   "sister",
+   "kız kardeş",
+   "n",
+   2
+  ],
+  [
+   "explain",
+   "açıklamak",
+   "v",
+   2
+  ],
+  [
+   "winter",
+   "kış",
+   "n",
+   2
+  ],
+  [
+   "rich",
+   "zengin",
+   "a",
+   2
+  ],
+  [
+   "avoid",
+   "kaçınmak",
+   "v",
+   2
+  ],
+  [
+   "owner",
+   "sahip",
+   "n",
+   2
+  ],
+  [
+   "throw",
+   "fırlatmak",
+   "v",
+   2
+  ],
+  [
+   "village",
+   "köy",
+   "n",
+   2
+  ],
+  [
+   "dangerous",
+   "tehlikeli",
+   "a",
+   2
+  ],
+  [
+   "bridge",
+   "köprü",
+   "n",
+   2
+  ],
+  [
+   "suggest",
+   "önermek",
+   "v",
+   3
+  ],
+  [
+   "mountain",
+   "dağ",
+   "n",
+   3
+  ],
+  [
+   "promise",
+   "söz vermek",
+   "v",
+   3
+  ],
+  [
+   "tired",
+   "yorgun",
+   "a",
+   3
+  ],
+  [
+   "enemy",
+   "düşman",
+   "n",
+   3
+  ],
+  [
+   "forest",
+   "orman",
+   "n",
+   3
+  ],
+  [
+   "weak",
+   "zayıf",
+   "a",
+   3
+  ],
+  [
+   "kitchen",
+   "mutfak",
+   "n",
+   3
+  ],
+  [
+   "laugh",
+   "gülmek",
+   "v",
+   3
+  ],
+  [
+   "storm",
+   "fırtına",
+   "n",
+   3
+  ],
+  [
+   "breakfast",
+   "kahvaltı",
+   "n",
+   4
+  ],
+  [
+   "guilty",
+   "suçlu",
+   "a",
+   4
+  ],
+  [
+   "wing",
+   "kanat",
+   "n",
+   4
+  ],
+  [
+   "empty",
+   "boş",
+   "a",
+   4
+  ],
+  [
+   "prefer",
+   "tercih etmek",
+   "v",
+   4
+  ],
+  [
+   "noise",
+   "gürültü",
+   "n",
+   4
+  ],
+  [
+   "calm",
+   "sakin",
+   "a",
+   4
+  ],
+  [
+   "hide",
+   "saklamak",
+   "v",
+   4
+  ],
+  [
+   "destroy",
+   "yok etmek",
+   "v",
+   4
+  ],
+  [
+   "wet",
+   "ıslak",
+   "a",
+   4
+  ]
  ]
 }
