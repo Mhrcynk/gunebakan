@@ -164,7 +164,7 @@ a.dugme.bos, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 .araKutu { flex: 1; min-width: 0; min-height: 56px; font: 600 17px/1.4 Nunito, system-ui, sans-serif; color: inherit; border: 0; background: none; outline: none; -webkit-appearance: none; }
 .araKutu::placeholder { color: var(--mute); opacity: 1; }
 .araKutu::-webkit-search-cancel-button { filter: grayscale(1) brightness(.4); }
-.sonuc { margin-top: 0; }
+.sonuc, .sonuc + .sonuc { margin-top: 0; }
 .serit > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .tekSatir { min-height: 54px; }
 .ortali p { color: var(--mute); font-size: 17px; }
