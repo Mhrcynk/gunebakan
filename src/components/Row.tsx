@@ -5,13 +5,14 @@ import Svg, { Path } from 'react-native-svg';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 import { Switch } from './Switch';
-import { Txt } from './ui';
+import { Line, LineName, Txt } from './ui';
 
-type Props = { title: string; note?: string; onPress?: () => void; /** Verilirse satır bir anahtardır */ on?: boolean; right?: ReactNode; disabled?: boolean };
+type Props = { title: string; /** Baştaki simge */ icon?: LineName; note?: string; onPress?: () => void; /** Verilirse satır bir anahtardır */ on?: boolean; right?: ReactNode; disabled?: boolean };
 /** Ayar satırı: ya açılıp kapanır ya da başka bir ekrana götürür */
-export function Row({ title, note, onPress, on, right, disabled }: Props) {
+export function Row({ title, icon, note, onPress, on, right, disabled }: Props) {
   const body = (
     <>
+      {icon && <View style={styles.icon}><Line name={icon} /></View>}
       <View style={{ flex: 1, paddingRight: 14 }}>
         <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{title}</Txt>
         {!!note && <Txt kind="note">{note}</Txt>}
@@ -33,4 +34,4 @@ export function Row({ title, note, onPress, on, right, disabled }: Props) {
     </Press>
   );
 }
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 66, paddingVertical: 10, borderBottomWidth: 1, borderColor: color.line } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 66, paddingVertical: 10, borderBottomWidth: 1, borderColor: color.line }, icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: color.sand, alignItems: 'center', justifyContent: 'center', marginRight: 14 } });

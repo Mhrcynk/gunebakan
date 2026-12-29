@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextProps, TextStyle, View, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { SIMGELER } from '../../ortak/simge';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 
@@ -73,6 +74,11 @@ export function Icon({ name, size = 24, tint = color.ink }: { name: IconName; si
     </Svg>
   );
 }
+export type LineName = keyof typeof SIMGELER;
+/** Beş uygulamanın ortak simgesi (ortak/simge.js) */
+export const Line = ({ name, size = 24, tint = color.ink }: { name: LineName; size?: number; tint?: string }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={SIMGELER[name]} fill="none" stroke={tint} strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+);
 export function IconButton({ icon, label, onPress, style }: { icon: keyof typeof ICONS; label: string; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   return (
     <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, style]} hoverStyle={{ backgroundColor: 'rgba(42,36,24,0.07)' }}>

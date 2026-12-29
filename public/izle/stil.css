@@ -238,3 +238,6 @@ a.gizlilik { align-self: center; display: flex; align-items: center; justify-con
 .kisi b { font-size: 18px; line-height: 1.3; }
 .yuz { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
 .yuz img, .yuz svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.basSag { display: flex; align-items: center; gap: 2px; }
+.basKonu { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px 0 10px; border-radius: 22px; background: var(--pale); font-weight: 900; font-size: 15px; white-space: nowrap; }
+@media (max-width: 350px) { .basKonu { padding: 0 9px; } .basKonu span { display: none; } }

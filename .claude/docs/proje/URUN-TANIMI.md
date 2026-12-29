@@ -31,8 +31,8 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Bugün: başlık, hafta, güneşler. Kart, satır ve ayrı düğme yok.
 - Zincir: yılın şekli, haftanın günleri, "Bugün yaptım", "Düzenle".
 - Yeni zincir: iki ekran. İlkinde tür (Yapacağım, Bırakacağım), ad ve neden; ikincisinde gün sayısı, süre, başlangıç, saat ve yılın adı.
-- Ana ekranın altında dock: güneş ortada, yan uygulamalar iki yanında (`YAN-UYGULAMALAR.md`).
-- Ayarlar: hesap, bildirimler, ses, alt çubuk, biten zincirler, nasıl çalışır.
+- Ana ekranın altında dock: kapalıyken yalnızca Günebakan'ın logosu, dokununca yan uygulamalar iki yanında açılır (`YAN-UYGULAMALAR.md`).
+- Ayarlar: hesap, bildirimler, ses, uygulamalar, biten zincirler, nasıl çalışır.
 
 ## Bildirimler
 İki tür vardır, ayrı ayrı kapatılır: günlük (en çok bir tane, tehlikedeki halka öncelikli, uzun arada geri çağırır) ve haftalık özet (pazar 20.00). Aylık, yıllık ve "zincir biterken" bildirimleri kaldırıldı (29 Aralık 2026); o anların ekranı uygulama açılınca çıkar. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.

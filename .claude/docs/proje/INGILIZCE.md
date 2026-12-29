@@ -16,7 +16,7 @@
 - Çıkışta önce hesaba yazılır, yazılamazsa çıkılmaz. Sonra cihazdaki kopya silinir.
 - **Ana ekran simgesinden giriş:** iPhone'da ana ekrana eklenen uygulamada açılan pencere sonucu geri veremez, `signInWithPopup` hiç bitmez. `navigator.standalone` ise aynı sayfa Google'a gider ve `public/giris/` üzerinden döner (`ortak/giris.mjs`). Google Cloud'daki web istemcisinde `https://mhrcynk.github.io/zincir/giris/` yönlendirme adresi kayıtlı olmalı. Sunucu olmadığı için Google'ın eski `response_type=token` yolu kullanılır; Google bunu yeni uygulamalara önermez, kaldırırsa giriş sunucuya ya da Firebase Hosting'e taşınır.
 - **Günebakan'a işaret:** "İngilizce" zinciri yoksa kendisi açar (haftada 5 gün), ayarlardan başka zincir seçilebilir. Biten adımın günü zincire yazılır. Günebakan'da elle işaretlenen gün ders yapılmış saymaz. İnternet yoksa `bekleyen` listesinde durur.
-- `bulut.js` derlenmiş dosyadır: `ingilizce/bulut.mjs` değişince `npm run build:ingilizce`.
+- `../ortak/bulut.js` derlenmiş dosyadır: `ortak/bulut*.mjs` değişince `npm run build:bulut`.
 
 ## Arayüz
 - Günebakan'ın çizgisi, mürekkebi ve Nunito; vurgu deniz mavisi. Puan, rozet, seri yok.

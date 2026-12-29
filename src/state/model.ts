@@ -6,7 +6,7 @@ import { Chain, Goal, Mark, Seen, startFor, withGoal } from '@/lib/chains';
 
 /** Seçilmeyen alan Google'daki gibi kalır */
 export type Profile = { ad?: string; resim?: string };
-export type AppState = { version: 1; chains: Chain[]; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Alt çubuktan kaldırılan yan uygulamalar */ dock: DockChoice; /** Kendi seçtiği ad ve resim */ profile: Profile; /** Karşılama ekranı geçildi */ entered: boolean };
+export type AppState = { version: 1; chains: Chain[]; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Docktan kaldırılan yan uygulamalar */ dock: DockChoice; /** Kendi seçtiği ad ve resim */ profile: Profile; /** Karşılama ekranı geçildi */ entered: boolean };
 export const emptyState = (today: Day): AppState => ({
   version: 1,
   chains: [],

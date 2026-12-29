@@ -72,13 +72,13 @@ export default function Settings() {
           {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
         </Card>
       )}
-      <Row title="Bildirimler" note="Günlük ve haftalık" onPress={() => router.push('/notifications')} />
-      {cloud.status !== 'none' && <Row title="Birlikte" note={names.length > 1 ? `${names.length} zincir` : (names[0] ?? 'Bir zinciri arkadaşınla yürüt')} onPress={() => router.push('/friends')} />}
-      <Row title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
-      <Row title="Alt çubuk" note={shown.length ? shown.join(', ') : 'Yalnızca Günebakan'} onPress={() => router.push('/apps')} />
-      <Row title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
-      <Row title="Nasıl çalışır?" onPress={() => router.push('/how')} />
-      <Row title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
+      <Row icon="zil" title="Bildirimler" note="Günlük ve haftalık" onPress={() => router.push('/notifications')} />
+      {cloud.status !== 'none' && <Row icon="kisiler" title="Birlikte" note={names.length > 1 ? `${names.length} zincir` : (names[0] ?? 'Bir zinciri arkadaşınla yürüt')} onPress={() => router.push('/friends')} />}
+      <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
+      <Row icon="uygulamalar" title="Uygulamalar" note={shown.length === SISTERS.length ? 'Alttaki güneşe dokununca açılanlar' : shown.length ? shown.join(', ') : 'Yalnızca Günebakan'} onPress={() => router.push('/apps')} />
+      <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
+      <Row icon="soru" title="Nasıl çalışır?" note="Halkalar, ışınlar, yıl" onPress={() => router.push('/how')} />
+      <Row icon="kilit" title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
     </Screen>
   );
 }

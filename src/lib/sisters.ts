@@ -12,7 +12,7 @@ export const SISTERS: Sister[] = [
 
 /** Belgenin "yan" alanı. Yan uygulama yazar, Günebakan yalnızca okur (ortak/bulut.mjs) */
 export type SisterNote = { zincir?: string; haftalar?: Record<ISODate, string> };
-/** Alt çubukta gizlenen uygulamalar false durur, geri kalanı görünür */
+/** Dockta gizlenen uygulamalar false durur, geri kalanı görünür */
 export type DockChoice = Partial<Record<SisterId, boolean>>;
 export type SisterNotes = Partial<Record<SisterId, SisterNote>>;
 

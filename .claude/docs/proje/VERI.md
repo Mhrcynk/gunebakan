@@ -33,6 +33,6 @@ Biçim değişirse `restore` eskisini de açmalı, testi yazılmalı.
 - Davet bağlantısı `/zincir/davet/#kod`: kod adresin # sonrasındadır, sunucuya gitmez. Sayfa kodu `zincir/davet` anahtarına bırakır, `/join` açılır
 - Kurallar `src/lib/testing/rules.ts` ile denenir. Bu, Firebase'in kendi denetleyicisi değildir
 
-`dock` (`gecer`, `ingilizce`, `kitap`, `izle`): alt çubuktan kaldırılan uygulama `false` durur.
+`dock` (`gecer`, `ingilizce`, `kitap`, `izle`): docktan kaldırılan uygulama `false` durur.
 
 `profil` (`ad`, `resim`): yalnızca Google'dakinden farklı seçilen alan yazılır. Resim ya Google adresi ya `cizim:<ad>` (`ortak/profil.js`).

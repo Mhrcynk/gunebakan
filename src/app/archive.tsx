@@ -15,7 +15,7 @@ export default function Archive() {
       <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 12 }}>Biten zincirler</Txt>
       {old.length === 0 && <Txt>Burada henüz zincir yok.</Txt>}
       {old.map((c) => (
-        <Row key={c.id} title={c.name} note={`${c.weeks ? durationName(c.weeks) : 'Yıllık'}, ${Object.keys(c.days).length} gün`} onPress={() => router.push({ pathname: '/chain/[id]', params: { id: c.id } })} />
+        <Row key={c.id} icon="bayrak" title={c.name} note={`${c.weeks ? durationName(c.weeks) : 'Yıllık'}, ${Object.keys(c.days).length} gün`} onPress={() => router.push({ pathname: '/chain/[id]', params: { id: c.id } })} />
       ))}
     </Screen>
   );

@@ -23,4 +23,4 @@ Dizi ve film defteri. `public/izle/`, yayında `/zincir/izle/`. Çatı kullanmaz
 Ayrı arkadaşlık yoktur: Devamı Var'a bağlı zincir Günebakan'da bir arkadaşla yürüyorsa kullanılır. Yalnızca seçilen dizi ya da film paylaşılır (`ortak`). Ortak kayıtta `k.{uid}.izle` (`firestore.rules`, en çok 30). Arkadaşın satırı, o bölümü izleyince ekranda açılır. Günebakan bu alanı yazmaz, korur.
 
 ## Kayıt
-Cihazda `izle/v1`, hesapta `kullanicilar/{uid}.izle`. Hesaplar `kayit.js`, testi `src/lib/__tests__/izle.test.ts`. Derleme `npm run build:izle`. Vurgu mor (`#6B4E8E`, koyu `#523A70`).
+Cihazda `izle/v1`, hesapta `kullanicilar/{uid}.izle`. Hesaplar `kayit.js`, testi `src/lib/__tests__/izle.test.ts`. Derleme `npm run build:bulut`. Vurgu mor (`#6B4E8E`, koyu `#523A70`).

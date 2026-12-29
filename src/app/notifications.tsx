@@ -88,7 +88,7 @@ export default function Notifications() {
       <Txt kind="label" style={{ marginTop: 24, marginBottom: 2 }}>Neler haber verilsin?</Txt>
       <View>
         {KINDS.map((k) => (
-          <Row key={k.kind} title={k.title} note={k.note} on={state.notify[k.kind]} onPress={() => dispatch({ type: 'notify', kind: k.kind, on: !state.notify[k.kind] })} />
+          <Row key={k.kind} icon={k.kind === 'weekly' ? 'takvim' : 'zil'} title={k.title} note={k.note} on={state.notify[k.kind]} onPress={() => dispatch({ type: 'notify', kind: k.kind, on: !state.notify[k.kind] })} />
         ))}
       </View>
       <Txt kind="note" style={{ marginTop: 14 }}>Kaç zincirin olursa olsun günde en çok bir hatırlatma gelir. Saatini zincirin içinden değiştirebilirsin.</Txt>

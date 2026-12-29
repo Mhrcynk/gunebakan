@@ -13,7 +13,7 @@ import { SISTERS } from '@/lib/sisters';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
-/** Alt çubukta hangi yan uygulamalar dursun. Adına dokununca açılır, anahtar yalnızca çubuktan kaldırır */
+/** Güneşe dokununca hangi yan uygulamalar dursun. Adına dokununca açılır, anahtar yalnızca oradan kaldırır */
 export default function Apps() {
   const { state, today, cloud, dispatch } = useStore();
   const day = toISO(today);
@@ -21,8 +21,8 @@ export default function Apps() {
   return (
     <Screen>
       <IconButton icon="back" label="Geri" onPress={() => router.dismissTo('/settings')} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">Alt çubuk</Txt>
-      <Txt style={{ marginTop: 8, marginBottom: 14 }}>Güneş hep ortada durur. Kullanmadığın uygulamayı buradan kaldırırsın, kaydı silinmez.</Txt>
+      <Txt kind="display" accessibilityRole="header">Uygulamalar</Txt>
+      <Txt style={{ marginTop: 8, marginBottom: 14 }}>Alttaki güneşe dokununca bunlar açılır. Kullanmadığını buradan kaldırırsın, kaydı silinmez.</Txt>
       {SISTERS.map((s) => {
         const chain = state.chains.find((c) => c.id === cloud.sisters[s.id]?.zincir);
         const on = state.dock[s.id] !== false;
@@ -35,7 +35,7 @@ export default function Apps() {
                 <Txt kind="note">{chain ? `“${chain.name}” zincirine bağlı` : s.about}</Txt>
               </View>
             </Press>
-            <Press to={0.95} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={`${s.name} alt çubukta dursun`} onPress={() => dispatch({ type: 'dock', id: s.id, on: !on })} style={{ minHeight: 56, paddingLeft: 14, justifyContent: 'center' }}>
+            <Press to={0.95} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={`${s.name} güneşin yanında dursun`} onPress={() => dispatch({ type: 'dock', id: s.id, on: !on })} style={{ minHeight: 56, paddingLeft: 14, justifyContent: 'center' }}>
               <Switch on={on} />
             </Press>
           </View>

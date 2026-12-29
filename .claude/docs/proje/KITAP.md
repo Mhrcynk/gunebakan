@@ -16,7 +16,7 @@ Basılı kitap takibi. `public/kitap/`, yayında `/zincir/kitap/`. Çatı kullan
 - Zincir yoksa "Kitap" zincirini kendisi açar (haftada 5 gün, 21.00). Halkanın hedefi zincirden gelir (`haftaHedefi`).
 - Günebakan'da elle işaretlenen gün burada da parça olur (`gun`: 1). Oradan kaldırılan işaret parçayı siler, okuma kaydı durur (`gun`: 0).
 - Kitap silinince okumaları gider, Günebakan'daki işaretler kalır.
-- `bulut.js` derlenmiş dosyadır: `npm run build:kitap`. Dosya değişince `index.html` içindeki `?v=` artırılır.
+- `../ortak/bulut.js` derlenmiş dosyadır: `npm run build:bulut`. Dosya değişince `index.html` içindeki `?v=` artırılır.
 
 ## Kitap araması
 Open Library (`openlibrary.org/search.json`), anahtar istemez. Türkçe baskının adı `editions` alanından gelir, bunun için `key` alanı da istenmelidir. Yazar adı başka alfabeyleyse Latin harflisi seçilir. Sayfa sayısı baskılar arasında değiştiği için kullanıcı onaylar. Yalnızca aranan yazı gönderilir. Kapak resmi kullanılmaz, kitap çizilir.

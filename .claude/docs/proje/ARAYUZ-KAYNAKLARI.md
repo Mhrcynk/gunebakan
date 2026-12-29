@@ -74,3 +74,14 @@ Ekranlar: Arkadaşla yap, davet bekliyor, süresi doldu, davetli, davet kapalı,
 | evilcharts.com | Takvim haritası | Alınmadı: halka aynı işi görüyor |
 | libraries.dev | | Uygun parça yok |
 | horizonx.so | | Açılmadı |
+
+## Dokununca açılan dock, ortak ayarlar, simgeler (29 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | Düğmenin menüye dönüşmesi | Alındı: logo yerinde kalır, çubuk iki yanından açılır |
+| kobra.systems | Item: simge, başlık, not, ok | Alındı: ayar satırı |
+| affectui.com | Simgeli satır ve anahtar | Alındı: simgenin renkli kutusu |
+| beui.dev, bencho.dev, uiarc.dev, boardui.com | Bakıldı | Yeni bir parça alınmadı |
+| evilcharts.com, libraries.dev | | Uygun parça yok |
+| horizonx.so | | Açılmadı |

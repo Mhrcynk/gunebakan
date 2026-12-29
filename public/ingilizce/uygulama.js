@@ -658,14 +658,14 @@
     }
     const olc = olcumDurumu();
     goster(yon,
-      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) })),
+      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': 'Kelimelerim', on: () => kelimelerim(), html: `${Dock.simge('kelime', 24)}<span>Kelimeler</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }))),
       halka(n, { simdi: n, orta: el('span', {}, ilk, el('br'), kalan.join(' ')) }),
       el('div', { class: 'haftaBas' }, el('b', {}, '1. hafta'), el('span', {}, tam ? 'Halka kapandı' : bugunBitti() ? `Sırada ${n + 1}. gün` : `${n + 1}. gün, yaklaşık 10 dakika`)),
       el('div', { class: 'adimlar' }, adimlar),
       el('div', { class: 'yigin' }, orta),
-      S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, el('span', {}, el('b', {}, 'Oturumun kapandı'), el('span', {}, 'Çalışman bu cihazda duruyor, hesabına gitmiyor')), el('span', { html: ikon('ileri', 22) })),
+      S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, Dock.im('kilit'), el('span', {}, el('b', {}, 'Oturumun kapandı'), el('span', {}, 'Çalışman bu cihazda duruyor, hesabına gitmiyor')), el('span', { html: ikon('ileri', 22) })),
       yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.'),
-      olc && el('button', { type: 'button', class: 'serit', on: olcumBasla }, el('span', {}, el('b', {}, olc), el('span', {}, '3-4 dakikalık test')), el('span', { html: ikon('ileri', 22) })),
+      olc && el('button', { type: 'button', class: 'serit', on: olcumBasla }, Dock.im('liste'), el('span', {}, el('b', {}, olc), el('span', {}, '3-4 dakikalık test')), el('span', { html: ikon('ileri', 22) })),
       hepsi.length > 0 && el('section', { class: 'solan' },
         el('div', { class: 'satir' }, el('h2', {}, solan.length ? `Solan ${solan.length} kelime` : 'Kelimelerim'), solan.length ? dugme('Boya', () => tekrar(eve), 'kucuk') : dugme('Hepsi', () => kelimelerim(), 'kucuk')),
         el('div', { class: 'boyalar' }, (solan.length ? solan : hepsi.slice(-4)).slice(0, 6).map((w, i) => parcaBoya(w, () => kelimeSayfasi(w), i))),
@@ -967,32 +967,19 @@
           else hata.textContent = hesapHata;
         });
       });
-      const secili = S.ayar.yavas ? 1 : 0;
-      const hiz = el('div', { class: 'kaydir', role: 'radiogroup', 'aria-label': 'Ses hızı', style: `--k:${secili}` }, el('i'), ['Normal', 'Yavaş'].map((t, i) =>
-        dugme(t, () => {
-          hiz.style.setProperty('--k', i);
-          [...hiz.querySelectorAll('button')].forEach((b, j) => b.setAttribute('aria-checked', String(j === i)));
-          ayarYaz({ yavas: i === 1 });
-          de(H.konusma[1].en);
-        }, '', { role: 'radio', 'aria-checked': String(i === secili) })));
       const l = olcumler();
       const govde = [
-        ust('Ayarlar'),
-        el('div', { class: 'orta ayarlar', 'data-ayar': '1' },
-          el('section', {}, el('h2', {}, 'Hesap'),
-            S.uid && (hesap || !oturumBelli)
-              ? [kisiKarti(), el('p', { class: 'sola' }, 'Kelimelerin ve haftaların hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'dugme bos')]
-              : [el('p', { class: 'sola' }, S.uid ? 'Oturumun kapandı. Çalışman bu cihazda duruyor, girince hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın. Çalışman şu an yalnızca bu cihazda.'), giris],
-            hata),
-          el('section', {}, el('h2', {}, 'Günebakan'),
-            el('p', { class: 'sola' }, S.ayar.zincir ? `Günün dersi bitince “${S.ayar.zincir.ad}” zinciri kendiliğinden işaretlenir.` : 'Günün dersi bitince Günebakan’daki bir zincirini kendiliğinden işaretleyebilir.'),
-            dugme(S.ayar.zincir ? 'Zinciri değiştir' : 'Zincir seç', zincirSec, 'dugme bos')),
-          el('section', {}, el('h2', {}, 'Ses hızı'), hiz),
-          el('section', {}, el('h2', {}, 'Kelime testi'),
-            l.length ? el('p', { class: 'sola' }, l.map(([g, o]) => `${tarih(g)}: yaklaşık ${binlik(o.sayi)}`).join(', ')) : el('p', { class: 'sola' }, 'En sık kullanılan 3.000 kelimeden kaçını tanıdığını ölçer.'),
-            dugme(l.length ? 'Sonucu gör' : 'Teste başla', () => (l.length ? olcumSonuc() : olcumBasla()), 'dugme bos')),
-          bitenGun() > 0 && el('section', {}, el('h2', {}, 'Bu hafta'), el('p', { class: 'sola' }, 'Beş adımı baştan yaparsın. Kelimelerin silinmez.'), dugme('Haftayı baştan al', bastan, 'dugme bos')),
-          el('section', {}, el('h2', {}, 'Gizlilik'), el('p', { class: 'sola' }, 'Hangi bilginin nerede durduğu ve nasıl silindiği.'), el('a', { class: 'dugme bos', href: '../gizlilik/' }, 'Oku'))),
+        Dock.ayarBasi(eve),
+        el('div', { class: 'orta', 'data-ayar': '1' },
+          Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
+            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kelimelerin ve haftaların hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
+            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın.'), giris], hata),
+          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: S.ayar.zincir ? `“${S.ayar.zincir.ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: zincirSec }),
+          Dock.ayarSatiri({ ad: 'ses', baslik: 'Yavaş ses', not: 'Cümleler daha yavaş okunur', acik: !!S.ayar.yavas, on: (v) => { ayarYaz({ yavas: v }); de(H.konusma[1].en); } }),
+          Dock.ayarSatiri({ ad: 'liste', baslik: 'Kelime testi', not: l.length ? `${tarih(l[l.length - 1][0])}: yaklaşık ${binlik(l[l.length - 1][1].sayi)}` : '3-4 dakika sürer', on: () => (l.length ? olcumSonuc() : olcumBasla()) }),
+          bitenGun() > 0 && Dock.ayarSatiri({ ad: 'basa', baslik: 'Haftayı baştan al', not: 'Kelimelerin silinmez', on: bastan }),
+          Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
+        ),
       ];
       if (yon) iceri(...govde);
       else goster(null, ...govde);

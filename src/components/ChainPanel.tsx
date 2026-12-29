@@ -5,7 +5,7 @@ import { EdgeInsets } from 'react-native-safe-area-context';
 
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
 import { Enter, Press, Swap } from './motion';
-import { Button, fit, IconButton, Txt } from './ui';
+import { Button, fit, IconButton, Line, LineName, Txt } from './ui';
 import { Avatar } from './Avatar';
 import { EmptySeat } from './Duo';
 import { WeekStrip } from './WeekStrip';
@@ -212,20 +212,20 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             </Press>
           )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
-          <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{link?.week || note || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun bir gün varsa üstüne dokun.')}</Txt>
+          <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{link?.week || note || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun günün üstüne dokun.')}</Txt>
           {canInvite && !(width < 375 && (link || pages.length > 0)) && (
             <Press accessibilityRole="button" accessibilityLabel="Arkadaşla yap" hitSlop={{ top: 10, bottom: 14, left: 12, right: 12 }} onPress={toFriend}>
-              <Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{'Arkadaşla\u00A0yap\u00A0›'}</Txt>
+              <Tag icon="kisiler" title="Arkadaşla yap" />
             </Press>
           )}
           {pages.length > 0 && (
             <Press accessibilityRole="button" accessibilityLabel={`${chain.name} defterini aç`} hitSlop={{ top: 10, bottom: 14, left: 12, right: 20 }} onPress={() => router.push({ pathname: '/book', params: { id: chain.id, year: String(year) } })}>
-              <Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{'Defter\u00A0›'}</Txt>
+              <Tag icon="kitap" title="Defter" />
             </Press>
           )}
           {link && (
             <Press accessibilityRole="link" accessibilityLabel={`${link.sister.name} uygulamasını aç`} hitSlop={{ top: 10, bottom: 14, left: 8, right: 20 }} onPress={() => openSister(link.sister)}>
-              <Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{`${link.sister.name.replace(' ', '\u00A0')}\u00A0›`}</Txt>
+              <Tag icon="uygulamalar" title={link.sister.name} />
             </Press>
           )}
           </View>
@@ -234,3 +234,11 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     </View>
   );
 }
+
+/** Alt satırdaki kısa yol: simge ve adı */
+const Tag = ({ icon, title }: { icon: LineName; title: string }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+    <Line name={icon} size={20} />
+    <Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{title.replace(' ', '\u00A0')}</Txt>
+  </View>
+);

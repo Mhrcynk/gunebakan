@@ -315,7 +315,7 @@
   const logo = (z) => el('span', { class: 'logo', style: `width:${z}px;height:${z}px`, html: logoCizim, 'aria-hidden': 'true' });
   const marka = (z) => el('h1', { class: 'marka', style: `font-size:${z}px` }, logo(Math.round(z * 1.45)), AD);
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
-  const serit = (baslik, yazi, on, sinif = 'serit') => el('button', { type: 'button', class: sinif, on }, el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
+  const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   const nokta = (r, a) => `${(180 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(180 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
   /** Elle çizilmiş gibi hafif dalgalı yay */
   const yay = (r, a, b, k) => {
@@ -681,8 +681,8 @@
     if (!S.tek.birak || !Object.keys(S.sigara).length) return kurulum(1, undefined, yon || 'ileri');
     const b = bugun();
     const n = Kayit.kacinci(S, b);
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }));
-    const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk');
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': `Kumbara: ${kumbaraYazi()}`, on: () => kumbara(), html: `${Dock.simge('kumbara', 25)}<span>${tl(Math.max(0, Kayit.biriken(S)))}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) })));
+    const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
     if (n < 0) {
       const kalanIs = HAZIRLIK.filter(([, bitti]) => !bitti());
@@ -693,8 +693,7 @@
         kalanIs.length ? dugme(kalanIs[0][0], kalanIs[0][2]) : el('p', { class: 'ortali' }, el('b', {}, 'Hazırsın.')),
         uyari,
         kapali,
-        serit('Dalgayı dene', 'Bırakmadan önce bir kez gör', () => dalgaAc(true)),
-        serit('Kumbara', kumbaraYazi(), kumbara));
+        serit('Dalgayı dene', 'Bırakmadan önce bir kez gör', () => dalgaAc(true), 'serit', 'dalga'));
     }
     const d = Kayit.gunDurumu(S, b);
     const eksik = Kayit.unutulan(S, b);
@@ -707,12 +706,11 @@
       el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme('Canım çekti', () => dalgaAc(false), 'dugme cekti'), gunSatiri),
       uyari,
       kapali,
-      Kayit.geriDondu(S, b) && serit('Yeni bir gün seçelim mi?', 'Son üç gün içtin. Yeniden başlamak normal.', () => gunDegistir(), 'serit renk'),
-      eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} işaretlenmedi`, 'İçtin mi, içmedin mi?', () => gunSayfasi(eksik), 'serit renk'),
-      serit('Kumbara', kumbaraYazi(), kumbara),
-      serit('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]} var`, bedenim),
+      Kayit.geriDondu(S, b) && serit('Yeni bir gün seçelim mi?', 'Son üç gün içtin. Yeniden başlamak normal.', () => gunDegistir(), 'serit renk', 'takvim'),
+      eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} işaretlenmedi`, 'İçtin mi, içmedin mi?', () => gunSayfasi(eksik), 'serit renk', 'takvim'),
+      serit('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]} var`, bedenim, 'serit', 'nabiz'),
       // Harita beş kayıttan önce bir şey söyleyemez, o zamana kadar yer kaplamaz
-      Object.keys(S.istek).length >= 5 && serit('Zor anların', haritaYazi(), zorAnlar),
+      Object.keys(S.istek).length >= 5 && serit('Zor anların', haritaYazi(), zorAnlar, 'serit', 'dalga'),
       d !== 0 && el('div', { style: 'text-align:center;margin-top:auto;padding-top:12px' }, dugme('Sigara içtim', () => ictim(b), 'yazi')));
   }
 
@@ -966,7 +964,7 @@
       el('p', { class: 'ana' }, h.toplam ? `${h.toplam} kez canın çekti, ${h.gecti} kez geçti.` : '“Canım çekti”ye her bastığında saati buraya işlenir.'),
       el('div', { class: 'harita', role: 'img', 'aria-label': h.toplam ? `Son yedi günde ${h.toplam} istek, en çok ${DILIMLER[h.en]}` : 'Henüz istek yok' }, kare),
       el('div', { class: 'anahtar', 'aria-hidden': 'true' }, el('u'), 'yok', el('u', { class: 'bir' }), '1', el('u', { class: 'iki2' }), '2 ve üstü'),
-      yeter && el('a', { class: 'serit', href: `hatirlat/${saat}.ics`, target: '_blank', rel: 'noopener' }, el('span', {}, el('b', {}, 'Önceden haber ver'), el('span', {}, `Takvimine her gün ${String(saat - 1).padStart(2, '0')}.45 hatırlatması ekler`)), el('span', { html: ikon('ileri', 22) })),
+      yeter && el('a', { class: 'serit', href: `hatirlat/${saat}.ics`, target: '_blank', rel: 'noopener' }, Dock.im('zil'), el('span', {}, el('b', {}, 'Önceden haber ver'), el('span', {}, `Takvimine her gün ${String(saat - 1).padStart(2, '0')}.45 hatırlatması ekler`)), el('span', { html: ikon('ileri', 22) })),
       el('h2', { style: 'margin-top:22px' }, 'Planın'),
       p.length ? el('ul', { class: 'liste duz', style: 'margin-top:8px' }, p.map(([t, x]) => el('li', {}, el('span', {}, el('b', {}, `${TETIK[t][0]}: `), x)))) : el('p', { class: 'sola' }, 'Henüz plan yazmadın.'),
       el('div', { class: 'alt' }, dugme(p.length ? 'Planı değiştir' : 'Plan yap', () => zorSec(zorAnlar), 'dugme bos')));
@@ -1132,19 +1130,21 @@
       });
       const x = Kayit.sigaraOl(S, bugun());
       const govde = [
-        ust('Ayarlar'),
-        el('div', { class: 'orta ayarlar', 'data-ayar': '1' },
-          el('section', {}, el('h2', {}, 'Hesap'),
-            S.uid && (hesap || !oturumBelli)
-              ? [kisiKarti(), el('p', { class: 'sola' }, 'Kaydın hesabında durur. Kendi sesin yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'dugme bos')]
-              : [el('p', { class: 'sola' }, S.uid ? 'Oturumun kapandı. Kaydın bu cihazda duruyor, girince hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın. Kaydın şu an yalnızca bu cihazda.'), giris],
-            hata),
-          el('section', {}, el('h2', {}, 'Günebakan'), el('p', { class: 'sola' }, zincir() ? `İçmediğin gün “${zincir().ad}” zinciri kendiliğinden işaretlenir.` : 'İçmediğin gün Günebakan’daki bırakma zincirini kendiliğinden işaretleyebilir.'), dugme(zincir() ? 'Zinciri değiştir' : 'Zincir seç', () => zincirSec(() => ciz(null)), 'dugme bos')),
-          el('section', {}, el('h2', {}, 'Bırakma günü'), el('p', { class: 'sola' }, `${tarih(S.tek.birak.g)} ${haftaGunu(S.tek.birak.g)}`), dugme('Günü değiştir', () => gunDegistir(() => ciz(null)), 'dugme bos')),
-          el('section', {}, el('h2', {}, 'Sigaran'), el('p', { class: 'sola' }, `Günde ${x.adet} adet, paketi ${tl(x.tl)}`), dugme('Fiyatı güncelle', () => sigaraSayfasi(() => ciz(null)), 'dugme bos')),
-          el('section', {}, el('h2', {}, 'Hazırladıkların'), el('div', { class: 'yigin' }, dugme('Nedenlerim', nedenlerim, 'dugme bos'), dugme('Zor anlarım ve planım', () => zorSec(), 'dugme bos'), dugme('Sesim', () => sesim(), 'dugme bos'))),
-          el('section', {}, el('h2', {}, 'Destek'), dugme('171, poliklinik ve ilaçlar', destek, 'dugme bos'), el('p', { class: 'sola' }, 'Bu uygulama hekim yerine geçmez.')),
-          el('section', {}, el('h2', {}, 'Gizlilik'), el('p', { class: 'sola' }, 'Hangi bilginin nerede durduğu ve nasıl silindiği.'), el('a', { class: 'dugme bos', href: '../gizlilik/' }, 'Oku'))),
+        Dock.ayarBasi(eve),
+        el('div', { class: 'orta', 'data-ayar': '1' },
+          Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
+            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kaydın hesabında durur. Kendi sesin yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
+            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın.'), giris], hata),
+          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ciz(null)) }),
+          Dock.ayarSatiri({ ad: 'takvim', baslik: 'Bırakma günü', not: `${tarih(S.tek.birak.g)} ${haftaGunu(S.tek.birak.g)}`, on: () => gunDegistir(() => ciz(null)) }),
+          Dock.ayarSatiri({ ad: 'etiket', baslik: 'Sigara fiyatı', not: `Günde ${x.adet} adet, paketi ${tl(x.tl)}`, on: () => sigaraSayfasi(() => ciz(null)) }),
+          Dock.ayarSatiri({ ad: 'kalp', baslik: 'Nedenlerim', not: nedenler().length ? `${nedenler().length} neden yazdın` : 'Neden bırakıyorsun?', on: nedenlerim }),
+          Dock.ayarSatiri({ ad: 'dalga', baslik: 'Zor anlarım ve planım', not: zorlar().length ? zorlar().map((t) => TETIK[t][0]).join(', ') : 'Seçilmedi', on: () => zorSec() }),
+          Dock.ayarSatiri({ ad: 'mik', baslik: 'Sesim', not: S.ses ? 'Kendine bıraktığın ses hazır' : 'Kendine bir ses bırak', on: () => sesim() }),
+          Dock.ayarSatiri({ ad: 'tel', baslik: 'Destek al', not: '171, poliklinik ve ilaçlar', on: destek }),
+          Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
+          el('p', { class: 'sola', style: 'margin-top:14px' }, 'Bu uygulama hekim yerine geçmez.'),
+        ),
       ];
       if (yon) iceri(...govde);
       else goster(null, ...govde);

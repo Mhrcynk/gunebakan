@@ -40,7 +40,7 @@ export default function Friends() {
         );
       })}
       {free.length > 0 && <Txt kind="label" accessibilityRole="header" style={{ marginTop: 26 }}>{tied.length ? 'Başka bir zincirine çağır' : 'Hangi zincirine çağıracaksın?'}</Txt>}
-      {free.map((c) => <Row key={c.id} title={c.name} note={goalText(c.goal)} onPress={() => open(c.id)} />)}
+      {free.map((c) => <Row key={c.id} icon="zincir" title={c.name} note={goalText(c.goal)} onPress={() => open(c.id)} />)}
       {!free.length && !tied.length && <Button title="Önce bir zincir ekle" icon="plus" onPress={() => router.replace('/new')} style={{ marginTop: 20 }} />}
     </Screen>
   );

@@ -169,7 +169,7 @@
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
   /** Silinenin yerinde durur: ekrandan çıkana kadar geri alınabilir */
   const geriAl = (yazi, on) => el('div', { class: 'geriAl' }, el('span', { role: 'status' }, yazi), dugme('Geri al', on, 'kucuk'));
-  const serit = (baslik, yazi, on, sinif = 'serit') => el('button', { type: 'button', class: sinif, on }, el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
+  const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   const nokta = (r, a) => `${(180 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(180 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
   /** Elle çizilmiş gibi hafif dalgalı yay */
   const yay = (r, a, b, k) => {
@@ -545,8 +545,8 @@
     if (!S.tek.tur) return turSec(true);
     const b = bugun();
     const simdi = Date.now();
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(24), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }));
-    const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk');
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(24), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': 'İzleyeceklerim', on: () => liste(), html: `${Dock.simge('isaret', 24)}<span>Liste</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) })));
+    const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
     const suren = Kayit.yapimlar(S, 'izliyorum', 'dizi');
     const id = Kayit.secili(S, simdi);
@@ -560,10 +560,9 @@
     const dizi = Kayit.yapimlar(S, 'sirada', 'dizi').length;
     const altta = [
       uyari, kapali,
-      eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} kapatılmadı`, 'Sınırında kaldın mı?', () => eksikGun(eksik), 'serit renk'),
-      teklifler().map(([k, v]) => serit(v.ad, `${kisaAd(arkadas.ad)} seninle izlemek istiyor`, () => teklif(k, v), 'serit renk')),
-      suren.filter((x) => x.id !== id).map((x) => [Kayit.acik(x, simdi) > 0, x]).sort((p, q) => Number(q[0]) - Number(p[0])).slice(0, 3).map(([hazir, x]) => serit(x.ad, durumu(x), () => { if (!hazir) return yapimSayfasi(x.id); koy('tek', 'secili', { id: x.id }); ana('ileri'); }, 'serit acikRenk')),
-      Kayit.yapimlar(S).length > 0 && serit('İzleyeceklerim', [film && `${film} film`, dizi && `${dizi} dizi`].filter(Boolean).join(', ') || 'Listen boş, ekleyebilirsin', () => liste()),
+      eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} kapatılmadı`, 'Sınırında kaldın mı?', () => eksikGun(eksik), 'serit renk', 'takvim'),
+      teklifler().map(([k, v]) => serit(v.ad, `${kisaAd(arkadas.ad)} seninle izlemek istiyor`, () => teklif(k, v), 'serit renk', 'kisiler')),
+      suren.filter((x) => x.id !== id).map((x) => [Kayit.acik(x, simdi) > 0, x]).sort((p, q) => Number(q[0]) - Number(p[0])).slice(0, 3).map(([hazir, x]) => serit(x.ad, durumu(x), () => { if (!hazir) return yapimSayfasi(x.id); koy('tek', 'secili', { id: x.id }); ana('ileri'); }, 'serit acikRenk', 'ekran')),
     ];
     const hazir = !!y && Kayit.acik(y, simdi) > 0;
     const daha = hazir && dugme(n ? 'Bir bölüm daha izledim' : `${bolumAdi(y, y.yer + 1)}ü izledim`, () => izledim(id), 'dugme bos');
@@ -787,7 +786,7 @@
         sezonlar,
         yeni && el('h2', {}, 'Sıradaki yeni bölüm'),
         yeni && el('p', { style: 'font-size:17px' }, `${bolumAdi(y, yeni.b)}, ${gelis(yeni.an)}${saatli(yeni.an)}`),
-        y.durum !== 'sirada' && el('div', { style: 'margin-top:6px' }, serit('Birlikte izle', birlikteYazi(y), () => birlikte(id), 'serit acikRenk')),
+        y.durum !== 'sirada' && el('div', { style: 'margin-top:6px' }, serit('Birlikte izle', birlikteYazi(y), () => birlikte(id), 'serit acikRenk', 'kisiler')),
         y.tv && el('p', { class: 'sola', style: 'margin-top:18px;font-size:14.5px' }, 'Bölümler: ', kaynak(`https://www.tvmaze.com/shows/${y.tv}`, 'TVmaze'))),
       el('div', { class: 'alt' }, ana1, el('div', { class: 'yanyana' },
         suren && dugme('Bırak', () => { degistir('yapim', id, { durum: 'yarim' }); eve(); }, 'yazi'),
@@ -898,7 +897,7 @@
         : el('p', { class: 'ortali', style: 'margin:30px 0 10px;color:var(--mute);font-size:17px' }, suzgec === 'film' ? 'Listende film yok.' : suzgec === 'dizi' ? 'Listende dizi yok.' : 'Merak ettiğini ekle, unutma.'),
       suren.length > 4 && [el('h2', {}, 'Süren dizilerin'), el('div', { class: 'izleListe' }, suren.map((y) => listeSatiri(y, null, durumu(y))))],
       yarim.length > 0 && [el('h2', {}, 'Yarım bıraktıkların'), el('div', { class: 'izleListe' }, yarim.map((y) => listeSatiri(y, null, `${bolumAdi(y, Math.max(1, y.yer || 0))}de bıraktın`)))],
-      biten.length > 0 && el('div', { style: 'margin-top:8px' }, serit('İzlediklerin', [bf && `${bf} film`, biten.length - bf && `${biten.length - bf} dizi`].filter(Boolean).join(', '), izlediklerim))),
+      biten.length > 0 && el('div', { style: 'margin-top:8px' }, serit('İzlediklerin', [bf && `${bf} film`, biten.length - bf && `${biten.length - bf} dizi`].filter(Boolean).join(', '), izlediklerim, 'serit', 'liste'))),
       el('div', { class: 'alt' }, dugme('Dizi ya da film ekle', () => ara()))];
     if (yon) iceri(...govde);
     else goster(null, ...govde);
@@ -1120,17 +1119,16 @@
         });
       });
       const govde = [
-        ust('Ayarlar'),
-        el('div', { class: 'orta ayarlar', 'data-ayar': '1' },
-          el('section', {}, el('h2', {}, 'Hesap'),
-            S.uid && (hesap || !oturumBelli)
-              ? [kisiKarti(), el('p', { class: 'sola' }, 'Dizilerin ve filmlerin hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'dugme bos')]
-              : [el('p', { class: 'sola' }, S.uid ? 'Oturumun kapandı. Kaydın bu cihazda duruyor, girince hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın. Kaydın şu an yalnızca bu cihazda.'), giris],
-            hata),
-          el('section', {}, el('h2', {}, 'Halkan'), el('p', { class: 'sola' }, S.tek.tur.d === 'sinir' ? `Günde en çok ${S.tek.tur.kac} bölüm. Sınırını aşmadığın gün bir parça olur.` : 'İzlediğin gün bir parça olur.'), dugme('Türünü değiştir', () => turSec(false), 'dugme bos')),
-          el('section', {}, el('h2', {}, 'Günebakan'), el('p', { class: 'sola' }, zincir() ? `Parça olan gün “${zincir().ad}” zinciri kendiliğinden işaretlenir. Haftada kaç gün olduğunu ve hatırlatma saatini Günebakan’dan değiştirirsin.` : 'Parça olan gün Günebakan’daki zincirini kendiliğinden işaretleyebilir.'), dugme(zincir() ? 'Zinciri değiştir' : 'Zincir seç', () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)), 'dugme bos')),
-          el('section', {}, el('h2', {}, 'Bölümler ve filmler'), el('p', { class: 'sola' }, 'Dizilerin bölümleri ', kaynak('https://www.tvmaze.com/', 'TVmaze'), ', filmler ', kaynak('https://www.wikidata.org/', 'Wikidata'), ' kayıtlarından gelir. Aradığın ad onlara sorulur, adın ve hesabın gönderilmez.')),
-          el('section', {}, el('h2', {}, 'Gizlilik'), el('p', { class: 'sola' }, 'Hangi bilginin nerede durduğu ve nasıl silindiği.'), el('a', { class: 'dugme bos', href: '../gizlilik/' }, 'Oku'))),
+        Dock.ayarBasi(eve),
+        el('div', { class: 'orta', 'data-ayar': '1' },
+          Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
+            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Dizilerin ve filmlerin hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
+            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın.'), giris], hata),
+          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
+          Dock.ayarSatiri({ ad: 'halka', baslik: 'Halkanın türü', not: S.tek.tur.d === 'sinir' ? `Günde en çok ${S.tek.tur.kac} bölüm` : 'İzlediğin gün bir parça', on: () => turSec(false) }),
+          Dock.ayarSatiri({ ad: 'ara', baslik: 'Bölümler ve filmler', not: 'Bilgiler nereden geliyor?', on: () => sayfa('Bölümler ve filmler', el('h2', {}, 'Bölümler ve filmler'), el('p', { class: 'sola' }, 'Dizilerin bölümleri ', kaynak('https://www.tvmaze.com/', 'TVmaze'), ', filmler ', kaynak('https://www.wikidata.org/', 'Wikidata'), ' kayıtlarından gelir. Aradığın ad onlara sorulur, adın ve hesabın gönderilmez.')) }),
+          Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
+        ),
       ];
       if (yon) iceri(...govde);
       else goster(null, ...govde);
