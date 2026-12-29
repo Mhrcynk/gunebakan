@@ -5,5 +5,59 @@ service cloud.firestore {
     match /kullanicilar/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+
+    // Arkadaşla yap: iki kişinin ortak kaydı. Kod tahmin edilemez, bağlantıdaki davet 7 gün ve tek kişi içindir
+    match /birlikte/{kod} {
+      function girdi() {
+        return request.auth != null;
+      }
+      function uye(d) {
+        return request.auth.uid in d.kisiler;
+      }
+      function acik(d) {
+        return d.kisiler.size() == 1 && request.time < d.bitis;
+      }
+      function taraf(s) {
+        return s.keys().hasOnly(['ad', 'resim', 'zincir', 'birakma', 'hedef', 'gecmis', 'bas', 'gunler'])
+          && s.ad is string && s.ad.size() > 0 && s.ad.size() <= 60
+          && s.resim is string && s.resim.size() <= 600
+          && s.zincir is string && s.zincir.size() <= 80
+          && s.birakma is bool
+          && s.hedef is int && s.hedef >= 1 && s.hedef <= 7
+          && s.gecmis is map && s.gecmis.size() <= 200
+          && s.bas is string && s.bas.size() == 10
+          && s.gunler is map && s.gunler.size() <= 1500;
+      }
+      function uygun(d) {
+        return d.keys().hasOnly(['kisiler', 'acan', 'bitis', 'ilk', 'k'])
+          && d.ilk is string && d.ilk.size() == 10
+          && d.k.keys().hasOnly(d.kisiler)
+          && taraf(d.k[request.auth.uid]);
+      }
+      // Arkadaşının tarafına dokunamaz
+      function yalnizKendi() {
+        return request.resource.data.k.diff(resource.data.k).affectedKeys().hasOnly([request.auth.uid]);
+      }
+      function degisen() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+
+      allow get: if resource == null || acik(resource.data) || (girdi() && uye(resource.data));
+      allow create: if girdi()
+        && request.resource.data.kisiler == [request.auth.uid]
+        && request.resource.data.acan == request.auth.uid
+        && request.resource.data.bitis is timestamp
+        && request.resource.data.bitis <= request.time + duration.value(8, 'd')
+        && uygun(request.resource.data);
+      // Kendi günleri ya da adı değişti
+      allow update: if girdi() && uye(resource.data) && degisen().hasOnly(['k']) && yalnizKendi() && uygun(request.resource.data);
+      // Davete katılma: listeye yalnızca kendini ekler
+      allow update: if girdi() && acik(resource.data) && !uye(resource.data)
+        && degisen().hasOnly(['kisiler', 'k', 'ilk'])
+        && request.resource.data.kisiler == resource.data.kisiler.concat([request.auth.uid])
+        && yalnizKendi() && uygun(request.resource.data);
+      // Ayrılan kaydı ikisi için de siler
+      allow delete: if girdi() && uye(resource.data);
+    }
   }
 }

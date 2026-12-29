@@ -15,7 +15,7 @@ import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
 export default function NewYear() {
-  const { state, today, dispatch } = useStore();
+  const { state, today, dispatch, together } = useStore();
   const insets = useSafeAreaInsets();
   const { width } = useStage();
   const year = chainYear(today);
@@ -25,6 +25,7 @@ export default function NewYear() {
   const [title, setTitle] = useState('');
   const weeks = weeksOfYear(year);
   const start = () => {
+    chains.filter((c) => drop.includes(c.id)).forEach(together.end);
     dispatch({ type: 'newYear', year, keep: chains.filter((c) => !drop.includes(c.id)).map((c) => c.id), title });
     router.dismissTo('/');
   };
@@ -55,6 +56,7 @@ export default function NewYear() {
             <View style={{ flex: 1 }}>
               <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{c.name}</Txt>
               <Txt kind="note">{past} güneşi: {sun.n} ışın</Txt>
+              {!!c.ortak?.ad && <Txt kind="note">{keep ? `${c.ortak.ad} ile` : `${c.ortak.ad} ile birlikte yapmanız da biter`}</Txt>}
             </View>
             <Switch on={keep} />
           </Press>

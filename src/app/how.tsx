@@ -41,6 +41,8 @@ export default function How() {
       <Txt>Günü işaretleyince yarınki kendine bir satır bırakabilirsin: kaldığın yer, işe yarayan bir şey. Yarın güneşin altında çıkar, o günü yapınca kaybolur.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Defterde ne var?</Txt>
       <Txt>Halkan kapandığı gün o haftadan aklında kalanı sorarız. Cümlelerin zincirin içinde, Defter'de birikir. İkisini de boş geçebilirsin.</Txt>
+      <Txt kind="label" style={{ marginTop: 14 }}>Arkadaşla yapmak istersen</Txt>
+      <Txt>Zincirin içindeki Arkadaşla yap'tan bir bağlantı gönderirsin. İkinizin de kendi zinciri ve kendi hedefi olur, birinin boş günü ötekininkini bozmaz. Arkadaşın güneşinin yanında durur. Aynı hafta ikiniz de kapatırsanız halkalarınız birbirine geçer, yılın şeklinde o haftaya küçük turuncu bir halka takılır.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Bir şeyi bırakıyorsan</Txt>
       <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Kaç günde kapanacağını sen seçersin</Txt>

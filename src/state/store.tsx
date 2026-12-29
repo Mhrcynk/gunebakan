@@ -5,11 +5,12 @@ import { AppState as Lifecycle, Platform } from 'react-native';
 import { Day, localToday, toISO } from '@/lib/calendar';
 import { goalOf, isComeback, countIn, Mark } from '@/lib/chains';
 import { mondayOf } from '@/lib/calendar';
-import { openCloud, type Cloud, type Extra } from '@/lib/cloud';
+import { openCloud, type Account, type Cloud, type Extra } from '@/lib/cloud';
 import { cloudConfig } from '@/lib/cloudConfig';
 import { clearDevice, stopPush } from '@/lib/push';
 import type { SisterNotes } from '@/lib/sisters';
 import { emptyState, Action, AppState, restore } from './model';
+import { type Together, useTogether } from './together';
 import { pending, reduceSynced, Synced, SyncAction } from './sync';
 
 const KEY = 'zincir/v1';
@@ -22,6 +23,9 @@ export type CloudState = {
   /** Giriş yapıldı ama zincirler daha gelmedi */
   fetching: boolean;
   email: string;
+  /** Google'daki ad soyad ve resim adresi */
+  name: string;
+  photo: string;
   error: string;
   signIn: () => void;
   signOut: () => void;
@@ -36,6 +40,7 @@ export type CloudState = {
 };
 type Store = {
   cloud: CloudState;
+  together: Together;
   state: AppState;
   dispatch: (a: Action) => void;
   ready: boolean;
@@ -89,9 +94,10 @@ const explain = (e: unknown) => {
   return WHY[code] ?? `Google'a bağlanılamadı. Kayıtların bu cihazda duruyor.${code ? ` (${code})` : ''}`;
 };
 
-function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean): CloudState {
+type Opened = { state: CloudState; uid: string | undefined; erasing: boolean; ref: { current: Cloud | null } };
+function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean): Opened {
   const cloud = useRef<Cloud | null>(null);
-  const [account, setAccount] = useState<{ uid: string; email: string } | null>(null);
+  const [account, setAccount] = useState<Account | null>(null);
   const [status, setStatus] = useState<CloudState['status']>(Platform.OS === 'web' && cloudConfig ? 'loading' : 'none');
   const [extra, setExtra] = useState<Extra>({ key: '', devices: [], sisters: {} });
   const [error, setError] = useState('');
@@ -149,7 +155,9 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
     act({ type: 'sent', patch });
   }, [uid, erasing, synced, act]);
 
-  return useMemo(
+  const latest = useRef(synced);
+  latest.current = synced;
+  const state = useMemo<CloudState>(
     () => ({
       status,
       fetching: status === 'in' && !synced.base && !error,
@@ -160,6 +168,8 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
         if (uid) await cloud.current?.saveDevice(uid, device, sub);
       },
       email: account?.email ?? '',
+      name: account?.name ?? '',
+      photo: account?.photo ?? '',
       error,
       signIn: () => {
         setError('');
@@ -170,7 +180,7 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
         setError('');
         setErasing(true);
         try {
-          await cloud.current.erase(uid);
+          await cloud.current.erase(uid, latest.current.app.chains.flatMap((c) => c.ortak?.kod ?? []));
           await stopPush().catch(() => {});
           act({ type: 'signedOut', today: localToday() });
           clearDevice();
@@ -187,6 +197,7 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
     }),
     [status, account, uid, error, act, extra, synced.base],
   );
+  return { state, uid, erasing, ref: cloud };
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -235,9 +246,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [today, dispatch],
   );
 
-  const cloud = useCloud(synced, act, ready);
+  const opened = useCloud(synced, act, ready);
+  const cloud = opened.state;
+  // Zincirler hesaptan gelmeden ortak kayda yazılmaz
+  const together = useTogether({ cloud: opened.ref, uid: opened.erasing || !synced.base || synced.uid !== opened.uid ? undefined : opened.uid, account: cloud, state, today, dispatch });
 
-  const value = useMemo(() => ({ cloud, state, dispatch, ready, saveFailed, today, markDay }), [cloud, state, dispatch, ready, saveFailed, today, markDay]);
+  const value = useMemo(() => ({ cloud, together, state, dispatch, ready, saveFailed, today, markDay }), [cloud, together, state, dispatch, ready, saveFailed, today, markDay]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

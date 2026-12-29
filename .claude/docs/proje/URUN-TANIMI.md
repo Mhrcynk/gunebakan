@@ -23,6 +23,9 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Pazar 17.00'den sonra, artık kapanamayacak halka için haftanın özeti: yarım kalan öyle kalır, yarın yenisi başlar.
 - Üç zincirden sonra yenisi eklenirken bir kez sorulur, engellenmez.
 
+## Arkadaşla yap
+İsteğe bağlı. Zincirin içinden bağlantı gönderilir, arkadaş kendi zinciriyle katılır. Herkes kendi halkasını kapatır, birinin boş günü ötekininkini bozmaz. Aynı hafta ikisi de kapatırsa halkalar iç içe geçer. Puan, sıralama, dürtme ve ek bildirim yok. Bir zincirde bir arkadaş olur.
+
 ## Ekranlar
 - Karşılama: ne olduğu ve giriş. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
 - Bugün: başlık, hafta, güneşler. Kart, satır ve ayrı düğme yok.

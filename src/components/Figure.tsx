@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Path, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
 import { dateOf, Day, formatWeek, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, countIn, daysIn, goalOf } from '@/lib/chains';
@@ -8,14 +8,14 @@ import { arrowOf, layoutFor, linksOf, monthLabels } from '@/lib/layout';
 import { color, font } from '@/theme';
 import { RingShape } from './Ring';
 
-type Props = { chain: Chain; weeks: Day[]; today: Day; scale: number; wide?: boolean; selected?: Day | null; onSelect?: (w: Day) => void; crop?: boolean };
+type Props = { chain: Chain; weeks: Day[]; today: Day; scale: number; wide?: boolean; selected?: Day | null; onSelect?: (w: Day) => void; crop?: boolean; /** Arkadaşla birlikte kapanan haftalar: halkaya takılı küçük bir halka */ shared?: Day[] };
 export const FIGURE = { width: 390, height: 648 };
 export const WIDE = { width: 844, height: 390 };
 /** Süreli zincirin çemberi için daha alçak kadraj */
 export const CROP = { top: 122, height: 404 };
 
 /** Zincirin tamamı: kum saati, sonsuzluk ya da çember */
-export function Figure({ chain, weeks, today, scale, wide = false, selected, onSelect, crop }: Props) {
+export function Figure({ chain, weeks, today, scale, wide = false, selected, onSelect, crop, shared }: Props) {
   const box = wide ? WIDE : FIGURE;
   const cx = wide ? 422 : 195;
   const cy = wide ? 200 : 324;
@@ -52,6 +52,19 @@ export function Figure({ chain, weeks, today, scale, wide = false, selected, onS
             />
           );
         })}
+        {shared?.map((w) => {
+          const s = l.spots[weeks.indexOf(w)];
+          if (!s) return null;
+          const q = Math.min(16, Math.max(5, l.radius * 0.46));
+          const x = cx + s.x + s.nx * (l.radius + q * 0.62);
+          const y = cy + s.y + s.ny * (l.radius + q * 0.62);
+          return (
+            <G key={`b${w}`}>
+              <Circle cx={x} cy={y} r={q} fill={color.white} stroke={color.white} strokeWidth={q * 0.95} />
+              <Circle cx={x} cy={y} r={q} fill="none" stroke={color.sun} strokeWidth={q * 0.42} />
+            </G>
+          );
+        })}
         {fixed.months.map((m) => (
           <SvgText key={m.label} x={m.x} y={m.y} textAnchor="middle" fontFamily={font.heavy} fontSize={12} fill={color.ink}>
             {m.label}
@@ -67,7 +80,7 @@ export function Figure({ chain, weeks, today, scale, wide = false, selected, onS
               onPress={() => onSelect(w)}
               accessibilityRole="button"
               accessibilityState={{ selected: w === selected }}
-              accessibilityLabel={`${formatWeek(w)}, ${countIn(chain, w)} gün`}
+              accessibilityLabel={`${formatWeek(w)}, ${countIn(chain, w)} gün${shared?.includes(w) ? ', birlikte kapandı' : ''}`}
               style={{ position: 'absolute', left: (cx + s.x - hit) * scale, top: (cy + s.y - hit - top) * scale, width: hit * 2 * scale, height: hit * 2 * scale, borderRadius: hit }}
             />
           );

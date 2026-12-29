@@ -221,7 +221,8 @@
   };
 
   // ---- hesap ve eşitleme ----
-  let hesap = null; // { uid, eposta }
+  let hesap = null; // { uid, eposta, ad, resim }
+  let profil = null; // Günebakan'da seçilen ad ve resim
   /** Oturumun açık ya da kapalı olduğu öğrenildi mi */
   let oturumBelli = false;
   let zincirler = null;
@@ -266,6 +267,7 @@
     const uid = hesap.uid;
     esitliyor = (async () => {
       const uzak = await B.oku(uid);
+      profil = uzak.profil;
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
       const once = Kayit.agac(S);
@@ -304,7 +306,7 @@
       if (z) {
         const gunler = Object.entries(S.bekleyen);
         const gidecek = Object.fromEntries(gunler.filter(([g]) => g >= z.start));
-        if (Object.keys(gidecek).length) await B.isaretle(uid, z.id, gidecek);
+        if (Object.keys(gidecek).length) await B.isaretle(uid, z.id, gidecek, z.ortak);
         for (const [g, v] of gunler) if (S.bekleyen[g] === v) delete S.bekleyen[g];
         S.bilinen = B.sonrasi(z, gidecek);
         const satir = S.satir;
@@ -364,7 +366,7 @@
       window.KitapBulut.dinle(hesabaBaglan);
       window.KitapBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=1', async: true });
+    const s = el('script', { src: 'bulut.js?v=2', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -924,6 +926,20 @@
     const bekle = (n) => (hesap || n <= 0 ? Promise.resolve() : new Promise((ok) => setTimeout(ok, 150)).then(() => bekle(n - 1)));
     bekle(20).then(() => Promise.resolve(esitliyor)).then(() => esitle()).then(doldur);
   }
+  /** Resim, ad soyad ve e-posta. Resim açılmazsa yerine güneş gelir */
+  function kisiKarti() {
+    const B = window.KitapBulut;
+    if (!hesap || !B) return el('p', {}, 'Giriş yapıldı');
+    const { ad, resim } = B.kimlik(profil, hesap);
+    const yuz = el('span', { class: 'yuz', 'aria-hidden': 'true' });
+    if (resim.startsWith('https://')) {
+      const img = el('img', { src: resim.replace(/=s\d+-c$/, '=s192-c'), alt: '', referrerpolicy: 'no-referrer' });
+      img.addEventListener('error', () => { yuz.innerHTML = B.cizimi(B.VARSAYILAN); });
+      yuz.append(img);
+    } else yuz.innerHTML = B.cizimi(resim);
+    return el('div', { class: 'kisi' }, yuz, el('span', {}, el('b', {}, ad), el('span', { class: 'sola' }, hesap.eposta)));
+  }
+
   function ayarlar() {
     const ciz = (yon) => {
       const hata = el('p', { class: 'hata', role: 'status' }, hesapHata);
@@ -940,7 +956,7 @@
         el('div', { class: 'orta ayarlar', 'data-ayar': '1' },
           el('section', {}, el('h2', {}, 'Hesap'),
             S.uid && (hesap || !oturumBelli)
-              ? [el('p', {}, hesap && hesap.eposta ? hesap.eposta : 'Giriş yapıldı'), el('p', { class: 'sola' }, 'Kitapların hesabında durur, her cihazda açılır.'), dugme('Çıkış yap', cikis, 'dugme bos')]
+              ? [kisiKarti(), el('p', { class: 'sola' }, 'Kitapların hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'dugme bos')]
               : [el('p', { class: 'sola' }, S.uid ? 'Oturumun kapandı. Kaydın bu cihazda duruyor, girince hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın. Kaydın şu an yalnızca bu cihazda.'), giris],
             hata),
           el('section', {}, el('h2', {}, 'Günebakan'), el('p', { class: 'sola' }, zincir() ? `Okuduğun gün “${zincir().ad}” zinciri kendiliğinden işaretlenir. Haftada kaç gün olduğunu ve hatırlatma saatini Günebakan’dan değiştirirsin.` : 'Okuduğun gün Günebakan’daki zincirini kendiliğinden işaretleyebilir.'), dugme(zincir() ? 'Zinciri değiştir' : 'Zincir seç', () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)), 'dugme bos')),
@@ -966,6 +982,7 @@
         } catch (e) { /* oturum zaten kapalı olabilir */ }
         clearTimeout(bekleyenEsitleme);
         hesap = null;
+        profil = null;
         zincirler = null;
         S = Kayit.bos();
         yaz(true);

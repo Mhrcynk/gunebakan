@@ -444,7 +444,8 @@
   };
 
   // ---- hesap ve eşitleme ----
-  let hesap = null; // { uid, eposta }
+  let hesap = null; // { uid, eposta, ad, resim }
+  let profil = null; // Günebakan'da seçilen ad ve resim
   /** Oturumun açık ya da kapalı olduğu öğrenildi mi */
   let oturumBelli = false;
   let zincirler = null;
@@ -489,6 +490,7 @@
     const uid = hesap.uid;
     esitliyor = (async () => {
       const uzak = await B.oku(uid);
+      profil = uzak.profil;
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
       const once = Kayit.agac(S);
@@ -514,7 +516,7 @@
       if (z && S.bekleyen.length) {
         const gunler = [...S.bekleyen];
         const gidecek = gunler.filter((g) => g >= z.start);
-        if (gidecek.length) await B.isaretle(uid, z.id, Object.fromEntries(gidecek.map((g) => [g, 1])));
+        if (gidecek.length) await B.isaretle(uid, z.id, Object.fromEntries(gidecek.map((g) => [g, 1])), z.ortak);
         S.bekleyen = S.bekleyen.filter((g) => !gunler.includes(g));
         yaz(true);
       }
@@ -568,7 +570,7 @@
       window.DileGelBulut.dinle(hesabaBaglan);
       window.DileGelBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=4', async: true });
+    const s = el('script', { src: 'bulut.js?v=5', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -930,6 +932,20 @@
     S.ayar = { ...S.ayar, ...d, z: Date.now() };
     yaz();
   };
+  /** Resim, ad soyad ve e-posta. Resim açılmazsa yerine güneş gelir */
+  function kisiKarti() {
+    const B = window.DileGelBulut;
+    if (!hesap || !B) return el('p', {}, 'Giriş yapıldı');
+    const { ad, resim } = B.kimlik(profil, hesap);
+    const yuz = el('span', { class: 'yuz', 'aria-hidden': 'true' });
+    if (resim.startsWith('https://')) {
+      const img = el('img', { src: resim.replace(/=s\d+-c$/, '=s192-c'), alt: '', referrerpolicy: 'no-referrer' });
+      img.addEventListener('error', () => { yuz.innerHTML = B.cizimi(B.VARSAYILAN); });
+      yuz.append(img);
+    } else yuz.innerHTML = B.cizimi(resim);
+    return el('div', { class: 'kisi' }, yuz, el('span', {}, el('b', {}, ad), el('span', { class: 'sola' }, hesap.eposta)));
+  }
+
   function ayarlar() {
     sus();
     const ciz = (yon) => {
@@ -956,7 +972,7 @@
         el('div', { class: 'orta ayarlar', 'data-ayar': '1' },
           el('section', {}, el('h2', {}, 'Hesap'),
             S.uid && (hesap || !oturumBelli)
-              ? [el('p', {}, hesap && hesap.eposta ? hesap.eposta : 'Giriş yapıldı'), el('p', { class: 'sola' }, 'Kelimelerin ve haftaların hesabında durur. Ses kayıtların yalnızca bu cihazda kalır.'), dugme('Çıkış yap', cikis, 'dugme bos')]
+              ? [kisiKarti(), el('p', { class: 'sola' }, 'Kelimelerin ve haftaların hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'dugme bos')]
               : [el('p', { class: 'sola' }, S.uid ? 'Oturumun kapandı. Çalışman bu cihazda duruyor, girince hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın. Çalışman şu an yalnızca bu cihazda.'), giris],
             hata),
           el('section', {}, el('h2', {}, 'Günebakan'),
@@ -987,6 +1003,7 @@
           if (window.DileGelBulut) await window.DileGelBulut.cikis();
         } catch (e) { /* oturum zaten kapalı olabilir */ }
         hesap = null;
+        profil = null;
         zincirler = null;
         S = Kayit.bos();
         await sesleriSil();

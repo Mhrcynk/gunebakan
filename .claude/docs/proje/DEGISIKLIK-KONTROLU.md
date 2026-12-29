@@ -39,6 +39,12 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Karşılama, kitap arama, kitabın bilgileri, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `KITAP.md`
 
+## Arkadaşla yap
+- Arkadaş nerede görünür: ana ekran (bugün ve geçmiş gün), zincir ekranı, gün sayfası, kapanış, halkalar geçti, bitiş, yeni yıl, düzenle, ayarlar, arkadaş listesi, Nasıl çalışır, gizlilik sayfası
+- Zincir biten, silinen ya da arşivlenen her yerde önce `together.end` çağrılır
+- Ortak kayda alan eklenirse: `together.ts`, `firestore.rules` (Firebase'de yeniden yayımlanır), `WhatTheySee` listesi, `public/gizlilik/`
+- Ad ve resim: dört uygulamanın hesap bölümü (`ortak/profil.js`)
+
 ## Gizlilik ve hesap
 - `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı dört karşılama ekranında ve ayarlarda durur
 - Hesabı silme: yeni yan uygulamanın anahtarı `clearDevice` içine eklenir
@@ -50,6 +56,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Yeni yan uygulamada: `sisters.ts`, `public/sw.js`, `public/giris/index.html`
 
 ## Sorular
+0. Arkadaşla yürüyen, davet bekleyen ve arkadaşı ayrılmış zincirde doğru mu?
 1. Hem yapma hem bırakma zincirinde doğru mu?
 2. Haftada 1, 4 ve 7 günde doğru mu? Hafta ortasında başlayanda?
 3. Tek zincirde ve dört zincirde, küçük telefonda (320), tarayıcı çubukları açıkken (375x553), bilgisayarda düzgün mü?

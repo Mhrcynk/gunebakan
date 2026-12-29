@@ -9,12 +9,14 @@ import { Button, fit, Txt } from '@/components/ui';
 import { mondayOf, WEEK, yearOf } from '@/lib/calendar';
 import { closedCount, durationName, firstWeek, MAX_WEEKS, pagesOf, ringsOf, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
+import { Person } from '@/components/Person';
+import { sharedWeeks } from '@/lib/together';
 import { newId, useChain, useStore } from '@/state/store';
 import { useStage } from '@/lib/stage';
 
 export default function Finish() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { today, dispatch } = useStore();
+  const { today, dispatch, together } = useStore();
   const chain = useChain(id);
   const { width, height } = useStage();
   const insets = useSafeAreaInsets();
@@ -26,16 +28,23 @@ export default function Finish() {
   const total = totalOf(chain, year);
   const kind = layoutFor(n).kind;
   const crop = kind !== 'eight';
-  const room = height - insets.top - insets.bottom - 390;
+  const room = height - insets.top - insets.bottom - (chain.ortak?.ad ? 480 : 390);
   const scale = Math.min(width / FIGURE.width, Math.max(0.55, room / (crop ? CROP.height : FIGURE.height)));
   // Bitişten günler sonra uzatılırsa aradaki haftalar da zincirde yerini alır, ek süre bugünden sayılır
+  const friend = together.friendOf(chain);
+  const both = friend ? sharedWeeks(chain, friend, today) : [];
+  // Biten zincir artık paylaşılmaz
+  const close = () => {
+    together.end(chain);
+    dispatch({ type: 'archive', id: chain.id });
+  };
   const passed = Math.max(n, Math.round((mondayOf(today) - firstWeek(chain)) / WEEK));
   const more = n === 1 ? 4 : n;
   const goOn = () => {
     if (passed + more <= MAX_WEEKS) return dispatch({ type: 'extend', id: chain.id, weeks: passed + more });
     // Bir şekle sığmayacak kadar uzadıysa eskisi saklanır, aynısı yeniden başlar
     const { name, quit, time, why, goal } = chain;
-    dispatch({ type: 'archive', id: chain.id });
+    close();
     dispatch({ type: 'add', id: newId(), draft: { name, quit, time, why, goal, title: '', weeks: more }, today });
   };
   const leave = (act: () => void) => () => {
@@ -48,7 +57,7 @@ export default function Finish() {
         <>
           <Button title={n === 1 ? 'Bir ay sürdür' : `${durationName(more)} daha devam et`} onPress={leave(goOn)} />
           <Button title="Bütün yıla uzat" look="outline" onPress={leave(() => dispatch({ type: 'extend', id: chain.id, weeks: null }))} />
-          <Button title="Burada bitsin" look="text" onPress={leave(() => dispatch({ type: 'archive', id: chain.id }))} />
+          <Button title="Burada bitsin" look="text" onPress={leave(close)} />
         </>
       }
     >
@@ -56,10 +65,12 @@ export default function Finish() {
       <Txt style={{ marginTop: 8 }}>
         {chain.name} zincirin tamamlandı. {n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : `${n} halkadan ${closed} tanesi kapandı.`}
       </Txt>
+      {friend && <View style={{ marginTop: 14 }}><Person pic={friend.resim} name={friend.ad} size={44} note={both.length ? `${both.length} haftayı birlikte kapattınız` : 'Yan yana yürüdünüz'} /></View>}
+      {friend && <Txt kind="note" style={{ marginTop: 8 }}>Burada bitirirsen birlikte yapmanız da biter.</Txt>}
       {pagesOf(chain, yearOf(today)).length > 0 && <Button small title="Defterini oku" look="outline" onPress={() => router.push({ pathname: '/book', params: { id: chain.id } })} style={{ alignSelf: 'flex-start', marginTop: 12 }} />}
       <View style={{ alignItems: 'center', marginHorizontal: -24, marginTop: 8 }}>
         <View>
-          <Figure chain={chain} weeks={weeks} today={today} scale={scale} crop={crop} />
+          <Figure chain={chain} weeks={weeks} today={today} scale={scale} crop={crop} shared={both} />
           {kind === 'circle' && (
             <View pointerEvents="none" style={{ position: 'absolute', left: 133 * scale, width: 124 * scale, top: (296 - CROP.top) * scale }}>
               <Txt kind="title" numberOfLines={1} style={[{ textAlign: 'center' }, fit(`${total.days} gün`, 124 * scale, 29)]}>{total.days} gün</Txt>

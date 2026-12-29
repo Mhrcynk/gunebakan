@@ -4,10 +4,12 @@ import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useShar
 import Svg, { Path } from 'react-native-svg';
 
 import { DAY, Day, formatDay, toDay, toISO } from '@/lib/calendar';
-import { Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isWaiting, lineFor } from '@/lib/chains';
+import { asOf, Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isWaiting, lineFor } from '@/lib/chains';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
+import { type Friend, friendLine } from '@/lib/together';
 import { Burst } from './Burst';
+import { EmptySeat, FaceRing, FriendBadge } from './Duo';
 import { Enter, Press, Swap } from './motion';
 import { RingShape } from './Ring';
 import { Txt } from './ui';
@@ -26,10 +28,10 @@ const sentence = (c: Chain, week: Day, today: Day) => {
 
 const Tile = ({ width, children }: { width: number; children: ReactNode }) => <View style={{ width, alignItems: 'center', paddingBottom: 26 }}>{children}</View>;
 
-type Props = { chain: Chain; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Tek zincir büyük durur */ alone?: boolean; /** Geçmiş bir gün açık: today o gündür */ past?: boolean; onSeen: () => void; onMark: () => void; onOpen: () => void };
+type Props = { chain: Chain; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Tek zincir büyük durur */ alone?: boolean; /** Geçmiş bir gün açık: today o gündür */ past?: boolean; /** Yanında duran arkadaş */ friend?: Friend | null; /** Davet gitti, katılan yok */ invited?: boolean; onFriend?: () => void; onSeen: () => void; onMark: () => void; onOpen: () => void };
 
 /** Ana ekranda bir zincir: bu haftanın güneşi. İçine basınca bugün işaretlenir, adına basınca zincir açılır. */
-export function Sun({ chain, week, today, width, on, fresh, alone, past, onSeen, onMark, onOpen }: Props) {
+export function Sun({ chain, week, today, width, on, fresh, alone, past, friend, invited, onFriend, onSeen, onMark, onOpen }: Props) {
   const still = useReducedMotion();
   const k = alone ? 1.55 : 1;
   const { R, TALL, CY, DISK } = sizes(k);
@@ -63,6 +65,8 @@ export function Sun({ chain, week, today, width, on, fresh, alone, past, onSeen,
   const ask = !past && done && cheer.key > 0 && !cheer.on && !chain.next[toISO(today)] && !closesOn(chain, today) && endOf(chain) > today + DAY;
   const line = cheer.on ? `Oldu! ${n < goal ? `${goal - n} gün kaldı` : 'Bir ışın daha'}` : past && !waiting ? (done ? (chain.quit ? 'O gün uzak durdun' : 'O gün yaptın') : 'O gün boş') : own || sentence(chain, week, today);
   const mine = !!own && line === own;
+  const SEAT = alone ? 88 : width < 160 ? 52 : 58;
+  const mate = friend ? friendLine(friend.chain, week, today, past) : '';
   const disk = useAnimatedStyle(() => ({ opacity: 1 - p.value, transform: [{ scale: 1 - 0.35 * p.value }] }));
   const tick = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: 0.6 + 0.4 * p.value }] }));
   // Sonradan eklenen zincir bir kez parlar
@@ -100,6 +104,11 @@ export function Sun({ chain, week, today, width, on, fresh, alone, past, onSeen,
           )}
         </View>
       </Press>
+      {(friend || invited) && (
+        <FriendBadge size={SEAT} onPress={() => onFriend?.()} label={friend ? `${friend.ad}: ${mate}. Birlikte ekranını aç` : 'Arkadaşın bekleniyor. Daveti aç'} style={{ position: 'absolute', left: Math.min(width / 2 + R * 0.62, width - SEAT + (alone ? 0 : 4)), top: CY + R * 0.38 }}>
+          {friend ? <FaceRing chain={past ? asOf(friend.chain, today) : friend.chain} week={week} today={today} pic={friend.resim} size={SEAT} hot={!!friend.chain.days[toISO(today)]} /> : <EmptySeat size={SEAT} />}
+        </FriendBadge>
+      )}
       <Press accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={[styles.name, ask && { minHeight: 0 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
           <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: alone ? 20 : width < 160 ? 14 : 15.5, lineHeight: alone ? 28 : 23, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
@@ -110,6 +119,12 @@ export function Sun({ chain, week, today, width, on, fresh, alone, past, onSeen,
         <Press accessibilityRole="button" accessibilityLabel={`${chain.name}: yarına bir satır bırak`} onPress={onMark} hitSlop={{ top: 4, bottom: 16, left: 12, right: 12 }}>
           <Enter y={6}><Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: alone ? 16.5 : width < 160 ? 13 : 14, lineHeight: alone ? 23 : 20, textAlign: 'center', color: color.own }}>Yarına bir satır bırak</Txt></Enter>
         </Press>
+      )}
+      {friend && (
+        <View style={{ marginTop: alone ? 8 : 4, paddingHorizontal: 4, alignSelf: 'stretch' }}>
+          <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: alone ? 16 : 14, lineHeight: alone ? 23 : 20, textAlign: 'center' }}>{friend.ad}</Txt>
+          <Txt numberOfLines={2} style={{ fontSize: alone ? 16 : 14, lineHeight: alone ? 23 : 20, textAlign: 'center' }}>{mate}</Txt>
+        </View>
       )}
     </Tile>
   );

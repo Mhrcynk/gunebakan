@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Collapse, Enter } from '@/components/motion';
+import { Collapse, Enter, Press } from '@/components/motion';
+import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
-import { Button, Card, IconButton, Txt } from '@/components/ui';
+import { Button, Card, Icon, IconButton, Txt } from '@/components/ui';
 import { openPrivacy, openSister } from '@/lib/openSister';
 import { deviceId, stopPush } from '@/lib/push';
 import { SISTERS } from '@/lib/sisters';
@@ -13,10 +14,12 @@ import { useStore } from '@/state/store';
 import { color } from '@/theme';
 
 export default function Settings() {
-  const { state, dispatch, cloud } = useStore();
+  const { state, dispatch, cloud, together } = useStore();
   const [asking, setAsking] = useState(false);
   const [erase, setErase] = useState<'' | 'ask' | 'busy'>('');
   const old = state.chains.filter((c) => c.archived).length;
+  const mates = state.chains.filter((c) => c.ortak?.kod);
+  const names = mates.map((c) => `${c.ortak?.ad ?? 'Arkadaşın bekleniyor'}, ${c.name}`);
   const leave = () => {
     // Çıkılan hesabın bildirimleri bu cihaza gelmeye devam etmesin. İnternet yoksa çıkış beklemez.
     stopPush().catch(() => {});
@@ -32,8 +35,10 @@ export default function Settings() {
         <Card style={{ marginBottom: 12 }}>
           {cloud.status === 'in' ? (
             <>
-              <Txt kind="strong">Google hesabına kaydediliyor</Txt>
-              <Txt style={{ marginTop: 2 }}>{cloud.email}</Txt>
+              <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${together.me.ad}, adını ve resmini değiştir`} onPress={() => router.push('/profile')}>
+                <Person pic={together.me.resim} name={together.me.ad} note={cloud.email} noteLines={1} right={<Icon name="next" />} />
+              </Press>
+              <Txt kind="note" style={{ marginTop: 10 }}>Kayıtların Google hesabında durur.</Txt>
               <Collapse open={!asking && !erase}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
                   <Button small title="Çıkış yap" look="outline" onPress={() => setAsking(true)} />
@@ -42,7 +47,7 @@ export default function Settings() {
               </Collapse>
               <Collapse open={!!erase}>
                 <Txt kind="strong" style={{ paddingTop: 14 }}>Hesabın silinsin mi?</Txt>
-                <Txt style={{ marginTop: 2 }}>Zincirlerin, notların ve yan uygulamalardaki kayıtların Google’dan ve bu cihazdan silinir. Geri alınamaz. Google ile bir kez daha girmen istenebilir.</Txt>
+                <Txt style={{ marginTop: 2 }}>Zincirlerin, notların ve yan uygulamalardaki kayıtların Google’dan ve bu cihazdan silinir.{mates.length ? ' Birlikte yaptığın arkadaşların artık seni göremez.' : ''} Geri alınamaz. Google ile bir kez daha girmen istenebilir.</Txt>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                   <Button small title={erase === 'busy' ? 'Siliniyor' : 'Evet, hepsini sil'} icon="trash" look="danger" disabled={erase === 'busy'} onPress={() => { setErase('busy'); cloud.erase().then((ok) => !ok && setErase('ask')); }} />
                   <Button small title="Vazgeç" look="text" disabled={erase === 'busy'} onPress={() => setErase('')} />
@@ -67,6 +72,7 @@ export default function Settings() {
         </Card>
       )}
       <Row title="Bildirimler" note="Günlük ve haftalık" onPress={() => router.push('/notifications')} />
+      {cloud.status !== 'none' && <Row title="Birlikte" note={names.length > 1 ? `${names.length} zincir` : (names[0] ?? 'Bir zinciri arkadaşınla yürüt')} onPress={() => router.push('/friends')} />}
       <Row title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
       <Row title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
       <Row title="Nasıl çalışır?" onPress={() => router.push('/how')} />

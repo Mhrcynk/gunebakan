@@ -21,3 +21,16 @@ Biçim değişirse `restore` eskisini de açmalı, testi yazılmalı.
 - Yan uygulamadan çıkılırsa Günebakan açılınca bu cihazın bildirim aboneliği iptal edilir.
 - `public/gizlilik/index.html` saklanan her alanı anlatır. Yeni bir alan saklanıyorsa, yeni bir hizmete bilgi gidiyorsa sayfa da değişir.
 - Gönderici her turda bütün belgeleri okur (günde 288 tur). Firestore'un ücretsiz günlük 50.000 okuma sınırı 170 kişi dolayında dolar; o noktadan önce yalnızca bildirimi açık olanlar okunmalı.
+
+## Arkadaşla yap
+`birlikte/{kod}`: iki kişinin ortak kaydı. Kod 24 harf, rastgele. Mantık `src/lib/together.ts`, eşitleme `src/state/together.ts`, kurallar `firestore.rules`.
+- `kisiler` (bir ya da iki uid), `acan`, `bitis` (davetin son anı, 7 gün), `ilk` (birlikte başlanan haftanın pazartesisi)
+- `k.{uid}`: `ad`, `resim`, `zincir`, `birakma`, `hedef`, `gecmis`, `bas`, `gunler`. Herkes yalnızca kendininkini yazar. Not, neden, saat, e-posta ve `ilk` öncesi günler hiç yazılmaz
+- Zincirde `ortak`: `kod`, `ad` (arkadaşın adı, katıldığı görülünce), `hafta` (kutlanan son ortak hafta), `gitti` (ayrılan arkadaşın adı, haber okununca silinir)
+- Davet açıkken bağlantıyı bilen herkes okur. İkinci kişi katılınca ya da süre dolunca yalnızca ikisi okur
+- Ayrılan, daveti geri çeken, zincirini bitiren ya da hesabını silen belgeyi siler. Öteki "ayrıldı" haberini görür, zinciri durur
+- Yan uygulama günü zincirle birlikte ortak kayda da yazar (`ortak/bulut.mjs`). Olmazsa Günebakan açılınca kendi tarafını yeniden gönderir
+- Davet bağlantısı `/zincir/davet/#kod`: kod adresin # sonrasındadır, sunucuya gitmez. Sayfa kodu `zincir/davet` anahtarına bırakır, `/join` açılır
+- Kurallar `src/lib/testing/rules.ts` ile denenir. Bu, Firebase'in kendi denetleyicisi değildir
+
+`profil` (`ad`, `resim`): yalnızca Google'dakinden farklı seçilen alan yazılır. Resim ya Google adresi ya `cizim:<ad>` (`ortak/profil.js`).

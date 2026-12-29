@@ -7,11 +7,11 @@ import { Frame } from './Frame';
 import { Enter } from './motion';
 
 /** Kaydırılabilir gövde ve altta sabit düğmeler. Küçük telefonda ve büyük yazıda içerik taşmaz. */
-export function Screen({ children, footer, top, style }: { children: ReactNode; footer?: ReactNode; top?: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function Screen({ children, footer, top, style, ground = color.white }: { children: ReactNode; footer?: ReactNode; top?: ReactNode; /** Zemin rengi */ ground?: string; style?: StyleProp<ViewStyle> }) {
   const insets = useSafeAreaInsets();
   return (
     <Frame>
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: color.white }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {top}
       <ScrollView
         style={{ flex: 1 }}

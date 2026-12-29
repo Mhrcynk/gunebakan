@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Enter } from '@/components/motion';
+import { Avatar } from '@/components/Avatar';
 import { SketchRing } from '@/components/SketchRing';
 import { YearRays } from '@/components/YearSun';
 import { Button, Field, Txt } from '@/components/ui';
@@ -13,14 +14,15 @@ import { drawingPlan } from '@/lib/drawing';
 import { arcsOf } from '@/lib/pencil';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
 import { ASK, LINE_MAX } from '@/lib/words';
+import { friendLine, toCelebrate } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { COLUMN, useStage } from '@/lib/stage';
-import { color } from '@/theme';
+import { color, font } from '@/theme';
 
 /** Haftanın en güzel anı: son çizgi, doğan güneş ve tarama */
 export default function Closing() {
   const { id, play, comeback } = useLocalSearchParams<{ id: string; play?: string; comeback?: string }>();
-  const { state, today, dispatch } = useStore();
+  const { state, today, dispatch, together } = useStore();
   const chain = useChain(id);
   const [line, setLine] = useState(chain?.lines[toISO(mondayOf(today))] ?? '');
   const insets = useSafeAreaInsets();
@@ -35,7 +37,7 @@ export default function Closing() {
   if (!chain) return null;
   const week = mondayOf(today);
   // Kısa ekranda çizim küçülür, yazılara yer kalır
-  const sky = Math.round(Math.max(180, Math.min(height * 0.6, height - insets.bottom - 345)));
+  const sky = Math.round(Math.max(180, Math.min(height * 0.6, height - insets.bottom - (chain.ortak?.ad ? 383 : 345))));
   const r = Math.min(96, sky * 0.2);
   const cy = Math.round(sky * 0.62);
   // Yazılar halka kapandığı anda belirir
@@ -43,6 +45,14 @@ export default function Closing() {
   const at = plan.arc * 1000;
   // Güneş dolunca yılın güneşine bir ışın daha
   const sun = raysOf(chain, yearOf(week));
+  // Arkadaş da kapattıysa sıradaki ekran iç içe geçen halkalar
+  const friend = together.friendOf(chain);
+  const linked = friend ? toCelebrate(chain, friend, today) : null;
+  const done = () => {
+    keep();
+    if (linked) router.replace({ pathname: '/linked/[id]', params: { id: chain.id, week: toISO(linked) } });
+    else router.back();
+  };
   const keep = () => {
     if (line.trim() !== (chain.lines[toISO(week)] ?? '')) dispatch({ type: 'line', id: chain.id, week: toISO(week), text: line });
   };
@@ -59,10 +69,11 @@ export default function Closing() {
         <Enter y={12} slow delay={at + 80}><Txt style={{ textAlign: 'center', marginTop: 6 }}>{chain.name}, {formatWeek(week)}</Txt></Enter>
         <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>Şimdiye kadar {totalText(totalOf(chain, yearOf(week)))}</Txt></Enter>
         {sun.n > 0 && <Enter y={12} slow delay={plan.end * 1000}><Txt kind="strong" style={{ textAlign: 'center', marginTop: 10 }}>{chain.weeks ? 'Güneşine' : 'Yılın güneşine'} {sun.n}. ışın</Txt></Enter>}
+        {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? 'da kapattı' : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
       </View>
       <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>
         <Enter y={12} slow delay={plan.end * 1000}><Field label={ASK.line.label} value={line} onChangeText={setLine} onBlur={keep} maxLength={LINE_MAX} placeholder={ASK.line.hint} /></Enter>
-        <Button title="Tamam" onPress={() => (keep(), router.back())} style={{ marginTop: 16 }} />
+        <Button title="Tamam" onPress={done} style={{ marginTop: 16 }} />
       </View>
     </KeyboardAvoidingView>
   );

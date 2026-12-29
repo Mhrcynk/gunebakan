@@ -1,4 +1,5 @@
 import { chainYear, DAY, Day, DAYS_SHORT, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
+import type { Tie } from './together';
 import { formatAmount, Measure, parseMeasure } from './measure';
 
 /** Halkanın haftada kaç günde kapandığı. 7: her gün */
@@ -28,6 +29,8 @@ export type Chain = {
   /** Haftanın cümlesi: pazartesi -> metin */
   lines: Record<ISODate, string>;
   archived: boolean;
+  /** Arkadaşla yürüyorsa ortak kaydın bağı (together.ts) */
+  ortak?: Tie;
 };
 
 /** Boş yılı göstermek için */

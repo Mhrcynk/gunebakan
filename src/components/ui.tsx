@@ -63,6 +63,7 @@ const ICONS = {
   flag: 'M6 21V4M6 5h12l-3 4 3 4H6',
   settings: 'M4 8h8M20 8h-2M4 16h2M20 16h-8M12 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M6 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
   undo: 'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3',
+  people: 'M9 11a3.5 3.5 0 1 0 0 -7a3.5 3.5 0 0 0 0 7M3 20v-1a5 5 0 0 1 5 -5h2a5 5 0 0 1 5 5v1M16 4.5a3.5 3.5 0 0 1 0 6.2M18 14.5a5 5 0 0 1 3 4.5v1',
   edit: 'M5 19l1-4L16 5l3 3L9 18l-4 1ZM14 7l3 3',
 } as const;
 export function Icon({ name, size = 24, tint = color.ink }: { name: IconName; size?: number; tint?: string }) {

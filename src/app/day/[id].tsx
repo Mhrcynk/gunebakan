@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { Swap } from '@/components/motion';
 import { Sheet } from '@/components/Sheet';
 import { Play, SketchRing } from '@/components/SketchRing';
@@ -13,11 +14,13 @@ import { closesOn, countIn, doneToday, daysIn, endOf, goalOf, lineFor, totalOf, 
 import { arcsOf } from '@/lib/pencil';
 import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
+import { friendLine } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
+import { font } from '@/theme';
 
 export default function DaySheet() {
   const { id, play: first, comeback } = useLocalSearchParams<{ id: string; play?: string; comeback?: string }>();
-  const { state, today, dispatch, markDay } = useStore();
+  const { state, today, dispatch, markDay, together } = useStore();
   const chain = useChain(id);
   const key = useRef(1);
   const [play, setPlay] = useState<Play | null>(first ? { key: 1, index: Number(first), closes: false } : null);
@@ -33,6 +36,7 @@ export default function DaySheet() {
   if (!chain) return null;
 
   const week = mondayOf(today);
+  const friend = together.friendOf(chain);
   const n = countIn(chain, week);
   const goal = goalOf(chain, week);
   const left = goal - n;
@@ -75,6 +79,12 @@ export default function DaySheet() {
       {(close) => (
         <>
           <WeekStrip chain={chain} week={week} today={today} onToggle={toggle} />
+          {friend && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}>
+              <Avatar pic={friend.resim} size={28} />
+              <Txt numberOfLines={1} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {friendLine(friend.chain, week, today)}</Txt>
+            </View>
+          )}
           {closesOn(chain, today) ? (
             <Field key="line" label={ASK.line.label} value={line} onChangeText={setLine} maxLength={LINE_MAX} placeholder={ASK.line.hint} style={{ marginTop: 18 }} />
           ) : marked && endOf(chain) > today + DAY ? (

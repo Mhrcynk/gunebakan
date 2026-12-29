@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Calendar } from '@/components/Calendar';
 import { Collapse, Press, Swap } from '@/components/motion';
 import { GoalPicker } from '@/components/GoalPicker';
+import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { TimeField } from '@/components/TimeField';
 import { Button, Card, Chips, Field, IconButton, Txt } from '@/components/ui';
@@ -15,7 +16,7 @@ import { color, font } from '@/theme';
 
 export default function Edit() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { today, dispatch } = useStore();
+  const { today, dispatch, together, cloud } = useStore();
   const chain = useChain(id);
   const [start, setStart] = useState<Day>(chain ? toDay(chain.start) : today);
   const [open, setOpen] = useState(false);
@@ -25,6 +26,7 @@ export default function Edit() {
   const [goal, setGoal] = useState<Goal>(chain?.goal ?? 4);
   const [title, setTitle] = useState(chain?.titles[year] ?? '');
   if (!chain) return null;
+  const mate = chain.ortak?.ad ?? '';
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   // İşaretli bir gün zincirin dışında kalmasın
   const marked = Object.keys(chain.days).sort()[0];
@@ -37,6 +39,7 @@ export default function Edit() {
     router.back();
   };
   const remove = () => {
+    together.end(chain);
     router.dismissTo('/');
     dispatch({ type: 'remove', id: chain.id });
   };
@@ -67,12 +70,17 @@ export default function Edit() {
       </View>
       <Field label="Neden?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 16 }} />
       {!chain.weeks && <Field label={`${year} yılının adı`} value={title} onChangeText={setTitle} maxLength={24} placeholder="Bu yıla bir ad ver" style={{ marginTop: 18 }} />}
+      {!chain.archived && cloud.status !== 'none' && (
+        <View style={{ marginTop: 14 }}>
+          <Row title={chain.ortak?.kod ? 'Birlikte' : 'Arkadaşla yap'} note={mate || (chain.ortak?.kod ? 'Arkadaşın bekleniyor' : 'Yan yana yürütün, herkes kendi halkasını kapatsın')} onPress={() => router.push({ pathname: '/together/[id]', params: { id: chain.id } })} />
+        </View>
+      )}
       <View style={{ marginTop: 30, paddingTop: 20, borderTopWidth: 1, borderColor: color.line }}>
         <Txt kind="strong" style={{ marginBottom: 12 }}>Bu zincirle işin bitti mi?</Txt>
         {!chain.archived && (
           <>
-            <Button title="Zinciri bitir" icon="flag" look="outline" onPress={() => (dispatch({ type: 'archive', id: chain.id }), router.dismissTo('/'))} />
-            <Txt kind="note" style={{ marginTop: 6, marginBottom: 16 }}>Günlerin silinmez, Ayarlar'daki Biten zincirler'de durur.</Txt>
+            <Button title="Zinciri bitir" icon="flag" look="outline" onPress={() => (together.end(chain), dispatch({ type: 'archive', id: chain.id }), router.dismissTo('/'))} />
+            <Txt kind="note" style={{ marginTop: 6, marginBottom: 16 }}>Günlerin silinmez, Ayarlar'daki Biten zincirler'de durur.{mate ? ` ${mate} ile birlikte yapmanız da biter.` : ''}</Txt>
           </>
         )}
         <Collapse open={!asking}>
@@ -81,7 +89,7 @@ export default function Edit() {
         <Collapse open={asking}>
           <Card style={{ backgroundColor: '#FBEAE5' }}>
             <Txt kind="strong">{chain.name} silinsin mi?</Txt>
-            <Txt style={{ marginTop: 2 }}>Bütün günleri ve notları silinir, geri alınamaz.</Txt>
+            <Txt style={{ marginTop: 2 }}>Bütün günleri ve notları silinir, geri alınamaz.{mate ? ` ${mate} ile birlikte yapmanız da biter.` : ''}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
               <Button small title="Evet, sil" icon="trash" look="danger" onPress={remove} />
               <Button small title="Vazgeç" look="text" onPress={() => setAsking(false)} />

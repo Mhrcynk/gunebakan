@@ -1,4 +1,4 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,12 +9,15 @@ import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
 import { Sun } from '@/components/Sun';
+import { News } from '@/components/News';
 import { Button, fit, IconButton, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
 import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, weeksOfYear, yearOf } from '@/lib/calendar';
 import { asOf, BLANK, Chain, goalOf, isLive, isWaiting, nextMoment } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
+import { pendingInvite } from '@/lib/pendingInvite';
+import { toCelebrate } from '@/lib/together';
 import { playDrawing } from '@/lib/sound';
 import { COLUMN, useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
@@ -26,13 +29,15 @@ const dayTitle = (d: Day, today: Day) => `${d === today - DAY ? 'Dün, ' : ''}${
 /** Kapıda kim var: girmemişse karşılama, girmişse bugün */
 export default function Home() {
   const { state, today, cloud } = useStore();
+  // Davet bağlantısından gelindiyse önce o açılır
+  if (pendingInvite()) return <Redirect href="/join" />;
   const inside = state.entered || state.chains.length > 0 || cloud.status === 'in';
   if (!inside) return <Welcome today={today} waiting={cloud.status === 'loading'} />;
   return <Today />;
 }
 
 function Today() {
-  const { state, today, dispatch, markDay, saveFailed, cloud } = useStore();
+  const { state, today, dispatch, markDay, saveFailed, cloud, together } = useStore();
   const insets = useSafeAreaInsets();
   const { width, height, split, full } = useStage();
   const mark = useMark(true);
@@ -92,14 +97,18 @@ function Today() {
   useFocusEffect(
     useCallback(() => {
       const m = nextMoment(state.chains, state.seen, new Date(), today);
-      if (!m || isaret || ac) return;
+      // Arkadaş da haftayı kapattıysa halkalar iç içe geçer. Yeni yıl ve biten zincir sorusu önce gelir
+      const linked = m && m.kind !== 'sunday' && m.kind !== 'comeback' ? null : live.map((c) => { const f = c.ortak?.ad ? together.friendOf(c) : null; const w = f && toCelebrate(c, f, today); return w ? { id: c.id, week: toISO(w) } : null; }).find(Boolean);
+      if ((!m && !linked) || isaret || ac) return;
       const timer = setTimeout(() => {
+        if (linked) return router.push({ pathname: '/linked/[id]', params: linked });
+        if (!m) return;
         if (m.kind === 'newYear') router.push('/new-year');
         else router.push({ pathname: `/${m.kind}/[id]`, params: { id: m.id } });
       }, 350);
       return () => clearTimeout(timer);
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [state.chains, state.seen, today, wake]),
+    }, [state.chains, state.seen, today, wake, together]),
   );
 
   const shown = live.find((c) => c.id === open) ?? live[0];
@@ -123,6 +132,7 @@ function Today() {
             <Button small look="outline" title="Bugün" accessibilityLabel="Bugüne dön" onPress={() => setPicked(null)} />
           </View>
         )}
+        <News />
         {live.length === 0 && !cloud.fetching && (
           <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
             <Ring size={168} n={3} goal={4} hot />
@@ -144,6 +154,9 @@ function Today() {
                 past={past !== null}
                 width={live.length === 1 ? width - 24 : tile}
                 alone={live.length === 1}
+                friend={together.friendOf(c)}
+                invited={!!c.ortak?.kod && !c.ortak.ad && !!together.pairOf(c)}
+                onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
                 on={split && c.id === shown?.id}
                 fresh={!known.current.has(c.id)}
                 onSeen={() => {

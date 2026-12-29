@@ -13,7 +13,7 @@ Depo adı `zincir` değilse `app.json` içindeki `baseUrl` ile `public` klasör�
 
 1. console.firebase.google.com: yeni proje aç, Google Analytics gerekmez.
 2. Authentication, Sign-in method: Google'ı aç. Settings, Authorized domains: `mhrcynk.github.io` ekle.
-3. Firestore Database: Avrupa'da, production mode ile oluştur. Rules sekmesine `firestore.rules` içeriğini yapıştırıp yayımla.
+3. Firestore Database: Avrupa'da, production mode ile oluştur. Rules sekmesine `firestore.rules` içeriğini yapıştırıp yayımla. Dosya değişirse yeniden yapıştırılır, yayımlanmadan Arkadaşla yap çalışmaz.
 4. Project settings, Your apps: web uygulaması ekle. Verdiği `firebaseConfig` değerlerini `src/lib/cloudConfig.ts` içine yaz.
 
 5. Başkaları da girecekse: console.cloud.google.com, aynı proje, Google Auth Platform, **Audience**. "Testing" yazıyorsa **Publish app**. Yoksa yalnızca listeye eklenen kişiler girebilir.

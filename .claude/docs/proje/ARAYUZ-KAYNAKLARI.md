@@ -43,7 +43,19 @@ Yan uygulamalar: Dile Gel 48, Geçer 47, Sayfa Arası 27 görüntüyle iki boyda
 
 Ölçülenler: yazı ile zemin farkı en az 4,5, dokunma yeri 44 px, yatay taşma, kesilen yazı, ekran başlığı. Bilinen istisna: yılın 52 halkası küçük telefonda 18 px'e iner. Aynı güne alttaki hafta şeridinden de ulaşılır. 320 genişlikte yedi günlük şerit 39-42 px'tir.
 
-## Arkadaşla yap (çizim, 29 Aralık 2026, onay bekliyor)
-- uiarc.dev Share access: davet edilen kişi kabul edene kadar "bekliyor" durur, bağlantı aynı ekrandan yeniden verilir. Alındı (Davet bekliyor ekranı).
-- bencho.dev Share pill, beui.dev Avatar group, affectui.com Settings / Teams: yüz resimleri ve üst üste binen kişiler. Alınmadı, kişi yerine halkası gösterilir.
-- Öteki siteler bu ekranlar için ayrıca açılmadı; kodlamadan önce bakılacak.
+## Arkadaşla yap ve Profilin (29 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Team Invite: boş yer, kişi gelince dolar. Message Actions | Alındı: davet ekranındaki kesikli boş yer |
+| uiarc.dev | Share access, Empty state | Alındı: kabul edilene kadar "bekliyor" durur, bağlantı aynı ekrandan yeniden verilir. Geçersiz davette ne olduğu ve ne yapılacağı iki cümlede |
+| boardui.com | Settings / Account | Alındı: resim, ad soyad, altında kimin göreceği. Tehlikeli işlem en altta |
+| kobra.systems | Avatar: resim yoksa yedek | Alındı: Google resmi açılmazsa güneş gelir |
+| bencho.dev | Huddle: katılan yerine oturur, öteki yer açar | Alındı: davetlinin ekranında iki halka yandan yerine gelir |
+| transitions.dev | Success check, Avatar group hover | Yumuşatma eğrisi zaten aynı (`EASE`). Üstüne gelince kalkma alınmadı, telefonda karşılığı yok |
+| evilcharts.com | Radial chart | Alınmadı: kendi halkamız kullanılıyor |
+| libraries.dev | Gooey | Alınmadı: iki halka eriyip birleşmez, iç içe geçer |
+| beui.dev | Avatar group | Alınmadı: üst üste binen yüzler yerine kişinin halkası gösterilir |
+| horizonx.so | | Açılmadı |
+
+Ekranlar: Arkadaşla yap, davet bekliyor, süresi doldu, davetli, davet kapalı, hangi zincirinle, birlikte, arkadaş listesi, profilin, halkalar birbirine geçti. 320, 390 ve 1280 genişlikte iki hesapla baştan sona denendi, uzun adla da bakıldı.
