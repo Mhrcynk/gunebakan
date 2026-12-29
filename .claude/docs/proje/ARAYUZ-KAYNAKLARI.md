@@ -106,3 +106,13 @@ Ekranlar: Arkadaşla yap, davet bekliyor, süresi doldu, davetli, davet kapalı,
 | beui.dev | Arc Dock, Bloom Menu | Alındı: yay üzerinde diziliş |
 | affectui.com, kobra.systems, uiarc.dev, boardui.com | Bakıldı | Uygun parça yok, menüleri liste biçiminde |
 | libraries.dev, horizonx.so, evilcharts.com | Bakıldı | Uygun parça yok |
+
+## Kapsül dock (29 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | Dropdown menu morph, Menu dropdown | Alındı: kapsül açan düğmenin bulunduğu yerden büyür |
+| bencho.dev | Radial menu, Icon bar, Dynamic island | Alındı: küçük kapsül içinde simge ve ad. Yelpaze diziliş denendi, seçilmedi |
+| beui.dev | Arc Dock, Bloom Menu, Dynamic Island | Bakıldı, yay dizilişi seçilmedi |
+| libraries.dev, horizonx.so | Bakıldı | Uygun parça yok |
+| affectui.com, kobra.systems, uiarc.dev, boardui.com, evilcharts.com | Aynı gün dock için bakılmıştı | Uygun parça yok |

@@ -1,5 +1,5 @@
 /** Alttaki dock: halkaların hesabı, çizimi ve yan uygulamalardaki kopyaları */
-import { ADLAR, dockVerisi, gorunen, gunesSvg, halkalar, ISIN_ACISI, kucukSvg, SIRA, sozle, yananlar, yelpaze } from '../../../ortak/dock';
+import { ADLAR, dockVerisi, gorunen, gunesSvg, halkalar, kapsulEni, kucukSvg, OLCU, SIRA, sozle, yananlar } from '../../../ortak/dock';
 import { LOGO_CIZGI, LOGO_DAIRE } from '../../../ortak/logo';
 import { emptyState, reduce } from '@/state/model';
 import { fromTree, toTree } from '../cloudDoc';
@@ -34,12 +34,7 @@ test('açık uygulamanın gönderilmemiş işareti de görünür', () => {
   expect(halkalar(veri, T, 'kitap', { hedef: 4, n: 1, bugun: false })).toMatchObject({ kitap: { n: 1, bugun: false }, gunebakan: { n: 0 } });
   expect(halkalar(veri, T, 'ingilizce', { hedef: 3, n: 1, bugun: true })).toMatchObject({ ingilizce: { hedef: 3, n: 1 }, gunebakan: { n: 1 } });
 });
-test('çizim: dolu parça sayısı, bugünün parçası turuncu, çok zincirde oran', () => {
-  const say = (s: string, renk: string) => s.split(`stroke="${renk}"`).length - 1;
-  const s = kucukSvg('kitap', { hedef: 4, n: 2, bugun: true });
-  expect([say(s, '#2A2418'), say(s, '#DD8B3F'), say(s, '#A79B80')]).toEqual([1, 1, 2]);
-  // On günden beşi yapılınca sekiz parçadan dördü
-  expect(say(kucukSvg('kitap', { hedef: 10, n: 5, bugun: false }), '#A79B80')).toBe(4);
+test('ekran okuyucu haftayı söyler, hedefi aşmaz', () => {
   expect(sozle('kitap', { hedef: 4, n: 5, bugun: true })).toBe('Sayfa Arası. Bu hafta 4 günden 4 tanesi tamam');
 });
 test('alt çubuktan kaldırma: hesaba gider, açık uygulama yine görünür', () => {
@@ -49,25 +44,24 @@ test('alt çubuktan kaldırma: hesaba gider, açık uygulama yine görünür', (
   expect(gorunen(SIRA, s.dock, 'kitap')).toEqual(SIRA);
   expect(gorunen(SIRA, null)).toEqual(SIRA);
 });
-test('açık dock ekrana sığar, simgeler güneşe ve birbirine değmez', () => {
-  for (const w of [320, 350, 375, 390, 430, 1280]) for (const n of [1, 2, 3]) {
-    const { R, simge, yerler } = yelpaze(n, w);
-    expect(yerler).toHaveLength(n);
-    expect(R * 2).toBeLessThanOrEqual(Math.min(w, 460));
-    for (const { x, y } of yerler) {
-      // Simge yarım dairenin içinde, güneşin (açıkken 41) dışında
-      expect(Math.hypot(x, y) + simge / 2).toBeLessThanOrEqual(R);
-      expect(Math.hypot(x, y) - simge / 2).toBeGreaterThan(41);
-      expect(y).toBeGreaterThan(20);
-    }
-    if (n > 1) expect(Math.hypot(yerler[0].x - yerler[1].x, yerler[0].y - yerler[1].y)).toBeGreaterThan(simge + 16);
-  }
+test('kapsül en dar ekrana sığar, gözler eşittir, ışınlara değmez', () => {
+  expect(kapsulEni(3)).toBeLessThanOrEqual(320 - 16);
+  for (const n of [1, 2, 3]) expect((kapsulEni(n) - 2 * OLCU.yan) / n).toBe(OLCU.goz);
+  // Dokunma alanı en az 44
+  expect(Math.min(OLCU.goz, OLCU.boy)).toBeGreaterThanOrEqual(44);
+  // Işının ucu halkanın ortasından yukarıda: 239 birim ve çizginin yarısı
+  const isinUcu = ((257 - 18 + 15) * OLCU.logoBoy) / 424 * OLCU.acikken;
+  expect(OLCU.ust - isinUcu).toBeGreaterThan(10);
+});
+test('dock bakılan ekranlarda da durur, bir işin ortasında durmaz', () => {
+  const docklu = (a: string) => [...readFileSync(`public/${a}/uygulama.js`, 'utf8').matchAll(/docklu\((ust\('?([^',)]+)|Dock\.ayarBasi)/g)].map((m) => m[2] ?? 'Ayarlar');
+  expect(docklu('gecer')).toEqual(['Kumbara', 'Bedenim', 'Zor anların', 'Nedenlerin', 'Destek al', 'Ayarlar']);
+  expect(docklu('ingilizce')).toEqual(['Kelimelerim', 'Kelime testi', 'Ayarlar']);
+  expect(docklu('kitap')).toEqual(['k.ad', 'Alıntılar', 'Raf', 'Ayarlar']);
+  // Günebakan'da altta düğmesi olmayan her ekran
+  expect(readFileSync('src/components/Screen.tsx', 'utf8')).toContain('{!footer && <Dock');
 });
 test('uygulamaları logonun üç ışını gösterir, bugün işi yapılanınki turuncu yanar', () => {
-  const isin = LOGO_CIZGI[2].d.match(/[\d.]+/g)!.map(Number);
-  // Sol ışının doğrultusu ile uygulamanın doğrultusu aynı
-  const aci = (Math.atan2(isin[0] - isin[2], isin[1] - isin[3]) * 180) / Math.PI;
-  expect(Math.abs(aci - ISIN_ACISI)).toBeLessThan(1);
   const h = halkalar(veri, T);
   expect(yananlar(SIRA, h)).toEqual([false, false, true]);
   expect(yananlar(['kitap'], h)).toEqual([false, true, false]);
@@ -82,7 +76,8 @@ test('yan uygulamalardaki kopyalar aynıdır ve günceldir', () => {
   const kaynak = readFileSync('ortak/dock.js', 'utf8');
   for (const parca of kaynak.match(/d="M[^"$]{20,}"/g) ?? []) expect(l[0]).toContain(parca);
   const stil = /const STIL = `([^`]*)`/.exec(kaynak)![1].trim().split('\n');
-  for (const satir of stil) expect(l[0]).toContain(satir);
+  // Ölçüler (${OLCU...}) derlemede kısalır, aralarındaki yazılar aynı kalır
+  for (const satir of stil) for (const parca of satir.split(/\$\{[^}]*\}/)) expect(l[0]).toContain(parca);
 });
 test('Günebakan her yerde aynı işareti taşır: simge, ana ekran, açılış, dock', () => {
   const logo = readFileSync('assets/logo.svg', 'utf8');

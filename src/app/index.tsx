@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Brand } from '@/components/Brand';
 import { ChainPanel } from '@/components/ChainPanel';
-import { Dock, DOCK_SPACE } from '@/components/Dock';
+import { Dock, dockRoom } from '@/components/Dock';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
@@ -116,7 +116,7 @@ function Today() {
   const shown = live.find((c) => c.id === open) ?? live[0];
   const list = (
     <View style={{ flex: 1, backgroundColor: color.white }}>
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: DOCK_SPACE + Math.max(20, insets.bottom + 8) }}>
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: dockRoom(insets.bottom) + 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
           <View style={{ flex: 1 }}><Brand size={Math.min(24, (width - 136) / 7.2)} /></View>
           {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}

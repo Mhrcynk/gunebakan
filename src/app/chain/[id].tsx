@@ -1,10 +1,11 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useCallback } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChainPanel } from '@/components/ChainPanel';
+import { Dock, dockRoom } from '@/components/Dock';
 import { useStage } from '@/lib/stage';
 import { useChain } from '@/state/store';
 import { color } from '@/theme';
@@ -24,9 +25,15 @@ export default function ChainYear() {
     }, []),
   );
   if (!chain) return null;
+  const bare = !desk && full > height;
+  const panel = (h: number) => <ChainPanel key={chain.id} chain={chain} width={full} height={h} insets={bare ? insets : { ...insets, bottom: 0 }} bare={bare} onClose={() => router.back()} />;
+  if (bare) return <View style={{ flex: 1, backgroundColor: color.white }}>{panel(height)}</View>;
+  // Kısa ekranda yılın şekli küçülmesin: sayfa kayar
+  const tall = Math.max(height - dockRoom(insets.bottom), Math.min(height, 620));
   return (
     <View style={{ flex: 1, backgroundColor: color.white }}>
-      <ChainPanel key={chain.id} chain={chain} width={full} height={height} insets={insets} bare={!desk && full > height} onClose={() => router.back()} />
+      <ScrollView contentContainerStyle={{ paddingBottom: dockRoom(insets.bottom) }}><View style={{ height: tall }}>{panel(tall)}</View></ScrollView>
+      <Dock width={full} bottom={insets.bottom} onHome={() => router.dismissTo('/')} />
     </View>
   );
 }

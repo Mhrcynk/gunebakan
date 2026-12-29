@@ -318,10 +318,11 @@
   const goster = (yon, ...cocuk) => {
     ekran.classList.remove('ileri', 'geri', 'renkli');
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
-    // Dock yalnızca ana ekranda durur, bir işin ortasında başka uygulamaya geçilmez
+    // Dock ana ekranda, karşılamada ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
     const evde = !!ekran.querySelector('[data-ev]');
-    const dockta = evde || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
-    if (dockta) ekran.append(Dock.dockYap({ aktif: 'ingilizce', bugun: bugun(), kendi: evde ? kendiHalkam : null }));
+    const icte = !!ekran.querySelector('[data-dock]');
+    const dockta = evde || icte || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
+    if (dockta) ekran.append(Dock.dockYap({ aktif: 'ingilizce', bugun: bugun(), kendi: evde || icte ? kendiHalkam : null, eve: icte ? () => eve() : null }));
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
@@ -417,6 +418,8 @@
     b.style.opacity = Math.max(0.06, a * a * 0.95).toFixed(2);
     return el('button', { type: 'button', class: `boya${a <= 0.5 ? ' sol' : ''}${a < 0.2 ? ' bitik' : ''}`, on, style: `--s:${sira}`, 'aria-label': `${w}, ${a <= 0.5 ? 'solmak üzere' : 'taze'}` }, b, el('b', { lang: 'en' }, w));
   };
+  /** İç ekranın başlığı docklu olursa altında dock durur */
+  const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
   const ust = (yazi, sag) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ana ekrana dön', on: eve, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
   let sonOran = 0;
   /** Çizgi bir önceki yerinden yeni yerine akar */
@@ -864,7 +867,7 @@
     const solan = solanlar();
     const taze = hepsi.filter((w) => !solan.includes(w));
     const grup = (ad, l) => l.length > 0 && [el('h2', {}, ad), el('div', { class: 'boyalar' }, l.map((w, i) => parcaBoya(w, () => kelimeSayfasi(w), i)))];
-    iceri(ust('Kelimelerim', String(hepsi.length)), el('div', { class: 'orta' }, grup('Solmak üzere', solan), grup('Taze', taze)), solan.length > 0 && el('div', { class: 'alt' }, dugme(`${Math.min(solan.length, EN_COK_TEKRAR)} kelimeyi boya`, () => tekrar(eve))));
+    iceri(docklu(ust('Kelimelerim', String(hepsi.length))), el('div', { class: 'orta' }, !hepsi.length && el('p', { style: 'margin-top:8px' }, 'Henüz kelimen yok. Derste öğrendiklerin burada birikir.'), grup('Solmak üzere', solan), grup('Taze', taze)), solan.length > 0 && el('div', { class: 'alt' }, dugme(`${Math.min(solan.length, EN_COK_TEKRAR)} kelimeyi boya`, () => tekrar(eve))));
   }
 
   // ---- kelime testi ----
@@ -914,7 +917,7 @@
     const doluluk = el('i');
     requestAnimationFrame(() => requestAnimationFrame(() => { doluluk.style.transform = `scaleX(${son.sayi / 3000})`; }));
     const kalan = OLCUM_ARASI - gunFarki(gun, bugun());
-    iceri(ust('Kelime testi'),
+    iceri(docklu(ust('Kelime testi')),
       el('div', { class: 'kelime' },
         el('p', { class: 'soru' }, tarih(gun)),
         el('div', { class: 'buyuk' }, `Yaklaşık ${binlik(son.sayi)}`),
@@ -958,7 +961,7 @@
       });
       const l = olcumler();
       const govde = [
-        Dock.ayarBasi(eve),
+        docklu(Dock.ayarBasi(eve)),
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kelimelerin ve haftaların hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]

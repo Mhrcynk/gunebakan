@@ -242,10 +242,11 @@
     birakirken = null;
     ekran.classList.remove('ileri', 'geri', 'renkli');
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
-    // Dock yalnızca ana ekranda durur, bir işin ortasında başka uygulamaya geçilmez
+    // Dock ana ekranda, karşılamada ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
     const evde = !!ekran.querySelector('[data-ev]');
-    const dockta = evde || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
-    if (dockta) ekran.append(Dock.dockYap({ aktif: 'gecer', bugun: bugun(), kendi: evde ? kendiHalkam : null }));
+    const icte = !!ekran.querySelector('[data-dock]');
+    const dockta = evde || icte || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
+    if (dockta) ekran.append(Dock.dockYap({ aktif: 'gecer', bugun: bugun(), kendi: evde || icte ? kendiHalkam : null, eve: icte ? () => eve() : null }));
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
@@ -314,6 +315,8 @@
   // ---- ortak parçalar ----
   const logo = (z) => el('span', { class: 'logo', style: `width:${z}px;height:${z}px`, html: logoCizim, 'aria-hidden': 'true' });
   const marka = (z) => el('h1', { class: 'marka', style: `font-size:${z}px` }, logo(Math.round(z * 1.45)), AD);
+  /** İç ekranın başlığı docklu olursa altında dock durur */
+  const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   const nokta = (r, a) => `${(180 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(180 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
@@ -898,7 +901,7 @@
     const tam = h && b >= h.tl;
     const halkaSvg = `<svg class="hedef" viewBox="0 0 360 360" role="img" aria-label="${h ? `${tl(b)}, hedefin ${tl(h.tl)}` : `${tl(b)} birikti`}"><circle cx="180" cy="180" r="135" fill="none" stroke="#EDF5E6" stroke-width="22"/>${h ? `<circle class="yol" cx="180" cy="180" r="135" fill="none" stroke="#5B8F47" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 180 180)"${oran > 0 ? '' : ' visibility="hidden"'}/>` : ''}<text x="180" y="${h ? 180 : 192}" text-anchor="middle" font-weight="900" font-size="${tl(b).length > 9 ? 44 : 54}" fill="#2A2418">${tl(b)}</text>${h ? `<text x="180" y="218" text-anchor="middle" font-weight="600" font-size="25" fill="#6B6250">hedefin ${tl(h.tl)}</text>` : ''}</svg>`;
     const kutu = el('div', { html: halkaSvg });
-    const govde = [ust('Kumbara'), el('div', { class: 'orta' }, kutu,
+    const govde = [docklu(ust('Kumbara')), el('div', { class: 'orta' }, kutu,
       el('p', { class: 'ortali' }, h ? [el('b', {}, h.ad), el('br'), tam ? 'Hedefin hazır.' : v ? `Bu gidişle ${tarihte(v)}` : ''] : 'Biriken para neye gitsin?'),
       el('div', { class: 'kayitlar' },
         el('div', {}, el('span', {}, 'Günde ayrılan'), el('b', {}, tl(Kayit.gunluk(S, bugun())))),
@@ -941,7 +944,7 @@
     const b = bugun();
     const son = Kayit.sonSigara(S, b);
     const sira = bedenSirada();
-    iceri(ust('Bedenim', `${gecenGun() + 1}. gün`),
+    iceri(docklu(ust('Bedenim', `${gecenGun() + 1}. gün`)),
       el('p', { class: 'sola', style: 'margin-top:8px' }, `Süreler ${son === S.tek.birak.g ? 'bıraktığın günden' : 'son sigarandan'} sayılır. Bunlar ortalama, sende farklı olabilir.`),
       el('ol', { class: 'beden' }, BEDEN.map(([ne, yazi, kaynak], i) => el('li', { class: sira < 0 || i < sira ? 'oldu' : i === sira ? 'sirada' : '' }, el('i', { html: sira < 0 || i < sira ? ikon('tik', 18) : '', 'aria-hidden': 'true' }), el('div', {}, el('b', {}, ne), `${yazi} `, el('small', {}, kaynak))))),
       el('p', { class: 'sola' }, 'Sağlığınla ilgili sorularını hekimine sor.'),
@@ -959,7 +962,7 @@
       kare.push(el('em', {}, haftaGunu(h.gunler[i]).replace('Pazartesi', 'Pzt').replace('Cumartesi', 'Cmt').slice(0, 3)));
       r.forEach((v) => kare.push(el('u', { class: v > 1 ? 'iki2' : v ? 'bir' : '' })));
     });
-    iceri(ust('Zor anların', 'son 7 gün'),
+    iceri(docklu(ust('Zor anların', 'son 7 gün')),
       el('h2', { class: 'buyukBaslik' }, yeter ? `En çok ${DILIMLER[h.en]}${h.tetik && TETIK[h.tetik][1] ? `, çoğu ${TETIK[h.tetik][1]}` : ''}.` : 'Haritan birkaç günde belirir.'),
       el('p', { class: 'ana' }, h.toplam ? `${h.toplam} kez canın çekti, ${h.gecti} kez geçti.` : '“Canım çekti”ye her bastığında saati buraya işlenir.'),
       el('div', { class: 'harita', role: 'img', 'aria-label': h.toplam ? `Son yedi günde ${h.toplam} istek, en çok ${DILIMLER[h.en]}` : 'Henüz istek yok' }, kare),
@@ -1002,7 +1005,7 @@
       ciz();
     }, 'dugme bos', { style: 'margin-top:10px' });
     ciz();
-    iceri(ust('Nedenlerin'), el('div', { class: 'orta' }, el('h2', { class: 'buyukBaslik' }, 'Neden bırakıyorsun?'), el('p', { class: 'ana' }, 'Canın çektiğinde bunları okursun.'), kutu, alan, ekleDugme),
+    iceri(docklu(ust('Nedenlerin')), el('div', { class: 'orta' }, el('h2', { class: 'buyukBaslik' }, 'Neden bırakıyorsun?'), el('p', { class: 'ana' }, 'Canın çektiğinde bunları okursun.'), kutu, alan, ekleDugme),
       el('div', { class: 'alt' }, dugme('Tamam', () => { if (alan.value.trim()) ekleDugme.click(); eve(); })));
   }
 
@@ -1053,7 +1056,7 @@
   // ---- destek ----
   function destek() {
     const hat = (b, y, tel) => el('a', { class: 'serit', href: `tel:${tel}` }, el('span', {}, el('b', {}, b), el('span', {}, y)), el('span', { html: ikon('tel', 22) }));
-    iceri(ust('Destek al'), el('div', { class: 'orta' },
+    iceri(docklu(ust('Destek al')), el('div', { class: 'orta' },
       el('p', { class: 'ana' }, 'Hekimin uygun gördüğü ilaçlar bırakma şansını artırır. Bunlara tek başına başlama.'),
       hat('171’i ara', 'Sigara Bırakma Danışma Hattı, her gün 24 saat', '171'),
       hat('Poliklinik randevusu', '182’yi ara ya da MHRS’den al', '182'),
@@ -1130,7 +1133,7 @@
       });
       const x = Kayit.sigaraOl(S, bugun());
       const govde = [
-        Dock.ayarBasi(eve),
+        docklu(Dock.ayarBasi(eve)),
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kaydın hesabında durur. Kendi sesin yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]

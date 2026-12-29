@@ -40,7 +40,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `KITAP.md`
 
 ## Dock
-- Dört ana ekran, 320 ve 390 genişlik, kapalı ve açık hâli, bir ve iki uygulama gizliyken, karşılamadaki son slogan (aynı yelpaze), "Uygulamalar" ayarı. Dışına dokununca ve Esc ile kapanıyor mu? Yeni bir şerit ya da düğme eklenince son satır dockun altında kalmıyor mu?
+- Dört ana ekran ve iç ekranlar (`YAN-UYGULAMALAR.md` listesi), 320 ve 390 genişlik, kapalı ve açık hâli, bir ve iki uygulama gizliyken, karşılamadaki son slogan (aynı kapsül), "Uygulamalar" ayarı. Yeni bir iç ekranda dock olacak mı karar verilir. Dışına dokununca ve Esc ile kapanıyor mu? Yeni bir şerit ya da düğme eklenince son satır dockun altında kalmıyor mu?
 
 ## Ayarlar ve simgeler
 - Ayar satırı, başlık ya da kart değişince Günebakan'daki `Row` ile `ortak/ayar.js` birlikte değişir, dört ayar ekranına bakılır

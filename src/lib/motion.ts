@@ -20,7 +20,7 @@ export const TIME = {
   quick: { duration: 150, easing: EASE, reduceMotion },
   fast: { duration: 250, easing: EASE, reduceMotion },
   /** Dockun açılışı */
-  open: { duration: 340, easing: EASE, reduceMotion },
+  open: { duration: 280, easing: EASE, reduceMotion },
   slow: { duration: 500, easing: EASE, reduceMotion },
   /** Güneşten fırlayan ışıklar */
   burst: { duration: 900, easing: Easing.out(Easing.quad), reduceMotion },

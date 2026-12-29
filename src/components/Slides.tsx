@@ -3,9 +3,11 @@ import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
-import { ADLAR, gunesSvg, kucukSvg, SIRA, yelpaze } from '../../ortak/dock';
+import { gunesSvg, kapsulEni, OLCU, SIRA } from '../../ortak/dock';
+import { SisterId } from '@/lib/sisters';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
+import { Capsule } from './Dock';
 import { Press } from './motion';
 import { Ring } from './Ring';
 import { SketchRing } from './SketchRing';
@@ -46,19 +48,11 @@ const Pair = ({ h }: Art) => {
 };
 /** Dockun açık hâli: logonun üç ışınının gösterdiği üç uygulama */
 const Apps = ({ w, h }: Art) => {
-  const { simge, yerler } = yelpaze(3, 390);
-  const k = Math.min(1, h / 230, w / 330);
-  const names = k > 0.8;
-  const state = { hedef: 5, n: 3, bugun: true };
+  const k = Math.min(1.1, w / kapsulEni(3), h / 200);
   return (
-    <View style={{ width: 330 * k, height: 230 * k }}>
-      <SvgXml xml={gunesSvg([false, true, false])} width={114 * k} height={114 * k} style={{ position: 'absolute', left: 108 * k, bottom: -12 * k }} />
-      {SIRA.map((id, i) => (
-        <View key={id} style={{ position: 'absolute', left: (165 + yerler[i].x - 46) * k, bottom: (45 + yerler[i].y - simge / 2) * k - 20, width: 92 * k, alignItems: 'center' }}>
-          <View style={{ borderRadius: 40, backgroundColor: color.white }}><SvgXml xml={kucukSvg(id, { ...state, bugun: id === 'ingilizce' })} width={simge * k} height={simge * k} /></View>
-          <Txt numberOfLines={1} maxFontSizeMultiplier={1} style={{ fontFamily: font.heavy, fontSize: 13, lineHeight: 20, opacity: names ? 1 : 0 }}>{ADLAR[id as keyof typeof ADLAR]}</Txt>
-        </View>
-      ))}
+    <View style={{ alignItems: 'center' }}>
+      <Capsule ids={SIRA as SisterId[]} k={k} />
+      <SvgXml xml={gunesSvg([false, true, false])} width={OLCU.logoEn * 1.6 * k} height={OLCU.logoBoy * 1.6 * k} style={{ marginTop: 16 * k }} />
     </View>
   );
 };

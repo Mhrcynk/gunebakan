@@ -1,20 +1,18 @@
 /**
  * Alttaki dock: dört uygulamanın hepsi aynı çizimi ve aynı hesabı kullanır.
- * Kapalıyken yalnızca Günebakan'ın işareti durur. Dokununca arkasından gün doğar. Yan uygulamaları logonun kendi üç ışını gösterir, ayrıca çizgi çizilmez.
- * İşaret yerinden oynamaz, açıkken ona dokununca Günebakan'a gidilir. Simgenin çevresi o uygulamanın bu haftaki halkasıdır, bugün işi yapılanın ışını turuncudur.
+ * Kapalıyken yalnızca Günebakan'ın küçük işareti durur. Dokununca üstünde ince bir kapsül belirir: üç yan uygulama onun içindedir, logonun kendi üç ışını onları gösterir.
+ * İşaret yerinden oynamaz, açıkken ona dokununca Günebakan'a gidilir. Bugün işi yapılan uygulamanın ışını turuncudur.
  * Yan uygulamalar bunun kopyasını okur: değişince "npm run build:dock". Testi dock.test.ts içinde.
  */
 import { haftaHedefi } from './bag.js';
-import { LOGO_CIZGI, logoIci } from './logo.js';
+import { LOGO_CIZGI, LOGO_KARE, logoIci } from './logo.js';
 
 export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
 
-/** Güneşin çevresinde soldan sağa sırası */
+/** Kapsülde soldan sağa sırası */
 export const SIRA = ['gecer', 'ingilizce', 'kitap'];
 export const ADLAR = { gunebakan: 'Günebakan', gecer: 'Geçer', ingilizce: 'Dile Gel', kitap: 'Sayfa Arası' };
-/** Açık olan uygulamanın simge zemini */
-export const ZEMIN = { gecer: '#DCEBD0', ingilizce: '#D3E7EE', kitap: '#F5DADE' };
 
 const GUN = 864e5;
 const say = (g) => Math.round(Date.parse(`${g}T00:00:00Z`) / GUN);
@@ -65,47 +63,23 @@ export const sozle = (id, h) =>
     : `${ADLAR[id]}${h ? `. Bu hafta ${h.hedef} günden ${Math.min(h.n, h.hedef)} tanesi tamam` : ''}`;
 
 // ---- çizim ----
-const nokta = (c, r, a) => `${(c + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(c - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
-const yay = (c, r, a, b, k, dalga) => {
-  const n = Math.max(6, Math.round((b - a) / 7));
-  return `M${Array.from({ length: n + 1 }, (_, i) => nokta(c, r + dalga * Math.sin((i * (b - a)) / n / 11 + k), a + ((b - a) * i) / n)).join('L')}`;
-};
-/** Dolu parçalar kalın, bugünün parçası turuncu, boşlar ince */
-const cember = (c, r, kalin, h, hepsiTuruncu) => {
-  if (!h) return `<g opacity=".55">${cember(c, r, kalin, { hedef: 5, n: 0, bugun: false })}</g>`;
-  // Çok zincir varsa parçalar okunmaz olur, oran korunur
-  const hedef = Math.min(8, Math.max(1, h.hedef));
-  const n = Math.min(hedef, h.hedef > hedef ? Math.floor((h.n / h.hedef) * hedef) : h.n);
-  const s = 360 / hedef;
-  const bosluk = hedef === 1 ? 9 : ((kalin * 0.9) / r) * (180 / Math.PI);
-  let o = '';
-  for (let i = 0; i < hedef; i++) {
-    const dolu = i < n;
-    const turuncu = dolu && (hepsiTuruncu || (h.bugun && i === n - 1));
-    o += `<path d="${yay(c, r, i * s + bosluk, (i + 1) * s - bosluk, i * 2, dolu ? kalin * 0.07 : 0)}" fill="none" stroke="${dolu ? (turuncu ? '#DD8B3F' : '#2A2418') : '#A79B80'}" stroke-width="${dolu ? kalin : kalin * 0.36}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  }
-  return o;
-};
 const SIMGE = {
   gecer: '<circle cx="180" cy="180" r="122" fill="#CDE3BC"/><path d="M98 122L114 112L130 108L146 113L162 124L178 140L194 156L210 169L226 176L242 174L258 165L262 162" fill="none" stroke="#5B8F47" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 192L108 184L124 180L140 181L156 186L172 195L188 205L204 214L220 219L236 220L252 216L268 208" fill="none" stroke="#5B8F47" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 244L136 244L152 245L168 248L184 251L200 254L216 255L232 256L240 256" fill="none" stroke="#5B8F47" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>',
   ingilizce: '<circle cx="180" cy="180" r="122" fill="#BFDDE8"/><path d="M82 172L172 82M88 232L232 88M124 268L268 124M182 282L282 182" stroke="#2F7F9E" stroke-width="22" stroke-linecap="round"/>',
   kitap: '<circle cx="180" cy="180" r="122" fill="#F0C7CC"/><path d="M118 128L242 128M100 172L260 172M104 216L196 216" fill="none" stroke="#A24B5C" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><circle cx="236" cy="216" r="15" fill="#DD8B3F"/>',
 };
-/** Yan uygulamanın simgesi, 50 birimlik karede */
-export const kucukSvg = (id, h) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><defs><clipPath id="dk-${id}"><circle cx="180" cy="180" r="114"/></clipPath></defs>${cember(25, 19.3, 4.6, h)}<g transform="translate(5.2 5.2) scale(.11)"><g clip-path="url(#dk-${id})">${SIMGE[id]}</g></g></svg>`;
+/** Yan uygulamanın simgesi: renkli daire ve kendi işareti */
+export const kucukSvg = (id) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="58 58 244 244"><defs><clipPath id="dk-${id}"><circle cx="180" cy="180" r="114"/></clipPath></defs><g clip-path="url(#dk-${id})">${SIMGE[id]}</g></svg>`;
 /**
- * Günebakan: 84 birimlik karede uygulama simgesinin aynısı. Başka bir çizim yapılmaz, yoksa ayrı bir uygulama sanılıyor.
+ * Günebakan'ın logosu, zeminsiz. Başka bir çizim yapılmaz, yoksa ayrı bir uygulama sanılıyor.
  * yanan: turuncu olacak ışınlar, soldan sağa üç işaret
  * @param {boolean[]} [yanan]
  */
 export const gunesSvg = (yanan) => {
   const { d, kalin } = LOGO_CIZGI[2];
   const isin = yanan ? d.split(/(?=M)/).map((x, i) => (yanan[i] ? `<path d="${x}" fill="none" stroke="#DD8B3F" stroke-width="${kalin}" stroke-linecap="round"/>` : '')).join('') : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84"><circle cx="42" cy="42" r="41" fill="#FCEFDD"/><g transform="translate(42 42) scale(.142) translate(-256 -215)">${logoIci()}${isin}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_KARE.x} ${LOGO_KARE.y} ${LOGO_KARE.en} ${LOGO_KARE.boy}">${logoIci()}${isin}</svg>`;
 };
-/** Logodaki ışınların açısı: uygulamalar tam bu doğrultuda durur */
-export const ISIN_ACISI = 38;
 /** Uygulama sayısına göre hangi ışınlar kullanılır: 0 sol, 1 orta, 2 sağ */
 const isinSirasi = (n) => (n < 2 ? [1] : n === 2 ? [0, 2] : [0, 1, 2]);
 /** Bugün işi yapılan uygulamayı gösteren ışın yanar */
@@ -114,14 +88,12 @@ export const yananlar = (idler, h) => {
   isinSirasi(idler.length).forEach((k, i) => (o[k] = !!(idler[i] && h[idler[i]] && h[idler[i]].bugun)));
   return o;
 };
-/** Doğan güneşin yarıçapı ve simgelerin yeri. genislik: ekranın eni. x sağa, y yukarı, logonun ortasından ölçülür */
-export const yelpaze = (n, genislik) => {
-  const R = Math.min(190, Math.max(148, (Math.min(genislik, 460) - 12) / 2));
-  // Halkanın ortası logonun ortasından biraz aşağıdadır, ışınlar oradan çıkar
-  const r = R * 0.75;
-  const yer = (k) => ({ x: Math.round(r * Math.sin(((k - 1) * ISIN_ACISI * Math.PI) / 180) * 10) / 10, y: Math.round((r * Math.cos(((k - 1) * ISIN_ACISI * Math.PI) / 180) - 8) * 10) / 10 });
-  return { R, simge: R < 170 ? 52 : 62, yerler: isinSirasi(n).slice(0, n).map(yer) };
-};
+/**
+ * Ölçüler. orta: halkanın ortası, ekranın alt boşluğunun üstünden. logo: kapalıyken boyu. ust: kapsülün altı, halkanın ortasından.
+ * Uygulama sayısı kadar eşit göz vardır, iki yanda aynı boşluk kalır.
+ */
+export const OLCU = { orta: 34, logoEn: 47, logoBoy: 57, acikken: 1.18, ust: 58, boy: 84, goz: 92, yan: 12, simge: 40 };
+export const kapsulEni = (n) => n * OLCU.goz + 2 * OLCU.yan;
 
 // ---- yan uygulamaların sayfası ----
 const YER = 'dock/v1';
@@ -171,33 +143,33 @@ export const dockHazirla = (aktif, ayar) => {
 export const dockVar = () => !!oku().veri;
 /** gizli: Günebakan'da alt çubuktan kaldırılanlar, { kitap: false } gibi */
 export const gorunen = (l, ayar, aktif) => l.filter((id) => id === aktif || !ayar || ayar[id] !== false);
-// .dkSis: kaydırılan içerik kapalı dockun altında karışmasın. Açılınca beyaz düğme kaybolur, logo büyür: doğan güneş odur
+// .dkSis: kaydırılan içerik kapalı dockun altında karışmasın
 const STIL = `
-.dock { position: fixed; z-index: 4; left: 50%; bottom: 0; width: min(100%, 460px); height: 0; transform: translateX(-50%); animation: none !important; view-transition-name: dock; }
-.dkPerde { position: fixed; left: -50vw; right: -50vw; bottom: 0; height: 100dvh; background: rgba(42, 36, 24, .42); opacity: 0; pointer-events: none; transition: opacity .25s cubic-bezier(.22, 1, .36, 1); }
-.dkSis { position: absolute; left: 0; right: 0; bottom: 0; height: calc(124px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(255, 255, 255, 0), var(--dkZemin, #fff) 36%); pointer-events: none; }
+.dock { position: fixed; z-index: 4; left: 50%; bottom: 0; width: min(100%, 460px); height: 0; transform: translateX(-50%); animation: none !important; view-transition-name: dock; --c: calc(max(10px, env(safe-area-inset-bottom)) + ${OLCU.orta}px); }
+.dkPerde { position: fixed; left: -50vw; right: -50vw; bottom: 0; height: 100dvh; background: rgba(255, 255, 255, .8); opacity: 0; pointer-events: none; transition: opacity .22s cubic-bezier(.22, 1, .36, 1); }
+.dkSis { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--c) + 74px); background: linear-gradient(rgba(255, 255, 255, 0), var(--dkZemin, #fff) 36%); pointer-events: none; }
 .renkli .dock { --dkZemin: var(--pale); }
-.dock { --c: calc(max(8px, env(safe-area-inset-bottom)) + 80px); }
-.dkPano { position: absolute; left: 50%; bottom: 0; width: calc(var(--R) * 2); height: calc(var(--c) + var(--R)); margin-left: calc(var(--R) * -1); border-radius: var(--R) var(--R) 0 0; background: #fcefdd; transform: scale(.24); transform-origin: 50% calc(100% - var(--c)); opacity: 0; visibility: hidden; transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .16s, visibility 0s .34s; }
-.dkPano a { position: absolute; left: calc(50% + var(--x)); bottom: calc(var(--c) + var(--y) - var(--s) / 2 - 20px); width: 92px; margin-left: -46px; display: flex; flex-direction: column; align-items: center; font-size: 13px; line-height: 17px; font-weight: 900; color: #2a2418; text-decoration: none; white-space: nowrap; transform: translate(calc(var(--x) * -1), var(--y)) scale(.3); transition: transform .34s cubic-bezier(.22, 1, .36, 1) var(--g); }
-.dkPano i { display: block; width: var(--s); height: var(--s); margin-bottom: 3px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.dkPano { position: absolute; left: 50%; bottom: calc(var(--c) + ${OLCU.ust}px); width: var(--en); height: ${OLCU.boy}px; margin-left: calc(var(--en) / -2); padding: 0 ${OLCU.yan}px; box-sizing: border-box; display: flex; border: 1.5px solid #e4dfd3; border-radius: ${OLCU.boy / 2}px; background: #fff; box-shadow: 0 8px 28px rgba(42, 36, 24, .08); transform: translateY(16px) scale(.82); transform-origin: 50% 100%; opacity: 0; visibility: hidden; transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .16s, visibility 0s .28s; }
+.dkPano a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; line-height: 17px; font-weight: 600; color: #2a2418; text-decoration: none; white-space: nowrap; }
+.dkPano i { display: block; width: ${OLCU.simge}px; height: ${OLCU.simge}px; margin-bottom: 4px; border-radius: 50%; transition: transform .15s; }
 .dkPano a:active i { transform: scale(.92); }
 .dkPano svg, .dkGunes svg { display: block; width: 100%; height: 100%; }
-.dkPano a[aria-current] i { box-shadow: 0 0 0 3px #2a2418; }
-.dkGunes { position: absolute; left: 50%; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 9px); width: 92px; margin-left: -46px; display: flex; flex-direction: column; align-items: center; font-size: 12.5px; line-height: 17px; font-weight: 900; color: #2a2418; background: none; border: 0; padding: 0; }
-.dkGunes i { display: block; width: 78px; height: 78px; margin-bottom: 3px; padding: 4px; border: 2px solid #e4dfd3; border-radius: 45px; background: #fff; transition: border-color .2s, background .2s, transform .34s cubic-bezier(.22, 1, .36, 1); }
-.dkGunes:active i { transform: scale(.94); }
+.dkPano a[aria-current] { font-weight: 900; }
+.dkGunes { position: absolute; left: 50%; bottom: calc(var(--c) - 32px); width: 76px; height: 76px; margin-left: -38px; background: none; border: 0; padding: 0; }
+.dkGunes i { position: absolute; left: 50%; bottom: 9px; width: ${OLCU.logoEn}px; height: ${OLCU.logoBoy}px; margin-left: ${OLCU.logoEn / -2}px; transform-origin: 50% 60%; transition: transform .28s cubic-bezier(.22, 1, .36, 1); }
+.dkGunes:active i { transform: scale(.92); }
 .dock.acik .dkPerde { opacity: 1; pointer-events: auto; }
-.dock.acik .dkPano { opacity: 1; transform: none; visibility: visible; transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .16s; }
-.dock.acik .dkPano a { opacity: 1; transform: none; }
-.dock.acik .dkGunes i { border-color: transparent; background: none; transform: translateY(-12px) scale(1.6); }
-.dock.acik .dkGunes:active i { transform: translateY(-12px) scale(1.52); }
-#ekran.dockta { padding-bottom: calc(118px + max(8px, env(safe-area-inset-bottom))) !important; }
-@media (max-width: 350px) { .dkPano a { font-size: 12px; } .dkGunes { font-size: 11.5px; } .dkGunes i { width: 72px; height: 72px; } }
-@media (prefers-reduced-motion: reduce) { .dkPano, .dkPano a, .dkPerde, .dkGunes i { transition: none !important; } }
+.dock.acik .dkPano { opacity: 1; transform: none; visibility: visible; transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .16s; }
+.dock.acik .dkGunes i { transform: scale(${OLCU.acikken}); }
+.dock.acik .dkGunes:active i { transform: scale(1.1); }
+#ekran.dockta { padding-bottom: calc(104px + max(10px, env(safe-area-inset-bottom))) !important; }
+@media (prefers-reduced-motion: reduce) { .dkPano, .dkPano i, .dkPerde, .dkGunes i { transition: none !important; } }
 `;
-/** Ana ekranın altına eklenecek dock */
-export const dockYap = ({ aktif, bugun, kendi }) => {
+/**
+ * Ekranın altına eklenecek dock.
+ * eve: iç ekranda verilir, açık olan uygulamaya dokununca onun ana ekranına dönülür
+ */
+export const dockYap = ({ aktif, bugun, kendi, eve }) => {
   if (!document.getElementById('dock-stil')) {
     const s = document.createElement('style');
     s.id = 'dock-stil';
@@ -213,19 +185,17 @@ export const dockYap = ({ aktif, bugun, kendi }) => {
   const { veri, ayar } = oku();
   const h = halkalar(veri, bugun, aktif, typeof kendi === 'function' ? kendi() : kendi);
   const idler = gorunen(SIRA, ayar, aktif);
-  const { R, simge: boy, yerler } = yelpaze(idler.length, document.documentElement.clientWidth || 390);
-  const oge = (id, i) => `<a href="../${id}/"${id === aktif ? ' aria-current="page"' : ''} aria-label="${sozle(id, h[id])}" style="--x:${yerler[i].x}px;--y:${yerler[i].y}px;--g:${i * 0.03}s"><i${id === aktif ? ` style="background:${ZEMIN[id]}"` : ''}>${kucukSvg(id, h[id])}</i>${ADLAR[id]}</a>`;
+  const oge = (id) => `<a href="../${id}/"${id === aktif ? ' aria-current="page"' : ''} aria-label="${sozle(id, h[id])}"><i>${kucukSvg(id)}</i>${ADLAR[id]}</a>`;
   const n = document.createElement('nav');
   n.className = 'dock';
   n.setAttribute('aria-label', 'Uygulamalar');
-  n.innerHTML = `<div class="dkSis"></div><div class="dkPerde"></div><div class="dkPano" id="dkPano" style="--R:${R}px;--s:${boy}px">${idler.map(oge).join('')}</div><button type="button" class="dkGunes" aria-controls="dkPano"><i>${gunesSvg()}</i><span></span></button>`;
+  n.innerHTML = `<div class="dkSis"></div><div class="dkPerde"></div><div class="dkPano" id="dkPano" style="--en:${kapsulEni(idler.length)}px">${idler.map(oge).join('')}</div><button type="button" class="dkGunes" aria-controls="dkPano"><i>${gunesSvg()}</i></button>`;
   const gunes = n.querySelector('.dkGunes');
   const ayarla = (acik) => {
     n.classList.toggle('acik', acik);
     gunes.setAttribute('aria-expanded', String(acik));
     gunes.setAttribute('aria-label', acik ? sozle('gunebakan', h.gunebakan) : 'Uygulamalar');
     gunes.firstChild.innerHTML = gunesSvg(acik ? yananlar(idler, h) : undefined);
-    gunes.lastChild.textContent = acik ? ADLAR.gunebakan : 'Uygulamalar';
   };
   ayarla(false);
   gunes.addEventListener('click', () => (n.classList.contains('acik') ? location.assign('../') : ayarla(true)));
@@ -235,15 +205,16 @@ export const dockYap = ({ aktif, bugun, kendi }) => {
     ayarla(false);
     gunes.focus();
   });
-  // Açık olana dokununca sayfa yeniden yüklenmez, dock kapanır
+  // Açık olana dokununca sayfa yeniden yüklenmez
   n.querySelector('.dkPano').addEventListener('click', (e) => {
     const a = e.target.closest('a');
     if (a && a.hasAttribute('aria-current')) {
       e.preventDefault();
       ayarla(false);
+      if (eve) eve();
     }
   });
-  duran = { n, o: { aktif, bugun, kendi } };
+  duran = { n, o: { aktif, bugun, kendi, eve } };
   dockHazirla(aktif, ayar);
   return n;
 };

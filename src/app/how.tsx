@@ -14,7 +14,7 @@ const STEPS = [
 ];
 export default function How() {
   return (
-    <Screen footer={<Button title="Anladım" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
+    <Screen>
       <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginLeft: -14 }} />
       <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 10 }}>Nasıl çalışır?</Txt>
       {STEPS.map((s, i) => (
@@ -50,6 +50,7 @@ export default function How() {
       <Txt kind="label" style={{ marginTop: 14 }}>Her gün seçtiysen</Txt>
       <Txt>Halka yedi parçadır, ışını yoktur. Yedi günün tamamında boyanır.</Txt>
       <Txt kind="note" style={{ marginTop: 22 }}>Çizim, Barış Özcan'ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.</Txt>
+      <Button title="Anladım" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginTop: 20 }} />
     </Screen>
   );
 }
