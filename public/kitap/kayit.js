@@ -190,6 +190,14 @@
 
   // ---- kitap araması ----
   const duz = (t) => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const latin = (t) => /\p{Script=Latin}/u.test(t) && !/[^\p{Script=Latin}\p{M}\p{P}\p{Z}]/u.test(t);
+  /** Yazar adı başka alfabeyleyse Latin harfli yazılışı seçilir: Türkçesi, yoksa ilk tam ad */
+  const yazarAdi = (d) => {
+    const ad = (d.author_name || [])[0] || '';
+    if (!ad || latin(ad)) return ad;
+    const l = (d.author_alternative_name || []).filter((x) => latin(x) && !x.includes(',') && /\p{L}{2,}.* \p{L}{2,}/u.test(x));
+    return l.find((x) => /[ğışİ]/.test(x)) || l[0] || ad;
+  };
   /** Open Library cevabını sadeleştirir: baskı adı aranana benziyorsa o yazılır, aynı kitaplar birleşir, sayfası bilinen öne gelir */
   const sonuclar = (cevap, aranan) => {
     const l = [];
@@ -199,7 +207,7 @@
       if (!d.title) continue;
       const b = d.editions && d.editions.docs && d.editions.docs[0];
       const ad = b && b.title && puan(b.title) > puan(d.title) ? b.title : d.title;
-      const k = { ad: ad.slice(0, 120), yazar: ((d.author_name || [])[0] || '').slice(0, 80), sayfa: Math.round((b && b.number_of_pages) || d.number_of_pages_median || 0) };
+      const k = { ad: ad.slice(0, 120), yazar: yazarAdi(d).slice(0, 80), sayfa: Math.round((b && b.number_of_pages) || d.number_of_pages_median || 0) };
       const es = l.find((x) => duz(x.ad) === duz(k.ad) && duz(x.yazar) === duz(k.yazar) && (!x.sayfa || !k.sayfa || x.sayfa === k.sayfa));
       if (es) {
         if (!es.sayfa) es.sayfa = k.sayfa;

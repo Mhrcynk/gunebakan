@@ -80,6 +80,9 @@ test('arama: Türkçe baskının adı seçilir, aynı kitap bir kez çıkar', ()
   expect(K.sonuclar({ docs }, 'tutunamayanlar').slice(0, 1)).toEqual([{ ad: 'Tutunamayanlar', yazar: 'Oğuz Atay', sayfa: 671 }]);
   expect(K.sonuclar({ docs: [docs[2]] }, 'atomik alışkanlıklar')).toEqual([{ ad: 'Atomik Alışkanlıklar', yazar: 'James Clear', sayfa: 322 }]);
   expect(K.sonuclar({ docs: [docs[2]] }, 'atomic habits')[0].ad).toBe('Atomic Habits');
+  const rus = { title: 'Suç ve Ceza', author_name: ['Фёдор Михайлович Достоевский'], author_alternative_name: ['Ф. Достоевский', 'Dostoevsky, Fyodor', 'Fyodor Mikhailovich Dostoyevsky', 'Fiodor Dostoievski'], number_of_pages_median: 521 };
+  expect(K.sonuclar({ docs: [rus] }, 'suç ve ceza')[0].yazar).toBe('Fyodor Mikhailovich Dostoyevsky');
+  expect(K.sonuclar({ docs: [{ ...rus, author_alternative_name: undefined }] }, 'suç')[0].yazar).toBe(rus.author_name[0]);
   expect(K.sonuclar(null, 'x')).toEqual([]);
   expect([K.isbn('978-975-363-802-9'), K.isbn('kürk'), K.isbn('080442957x')]).toEqual(['9789753638029', null, '080442957X']);
 });

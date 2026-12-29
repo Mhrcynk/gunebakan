@@ -19,7 +19,7 @@ Basılı kitap takibi. `public/kitap/`, yayında `/zincir/kitap/`. Çatı kullan
 - `bulut.js` derlenmiş dosyadır: `npm run build:kitap`. Dosya değişince `index.html` içindeki `?v=` artırılır.
 
 ## Kitap araması
-Open Library (`openlibrary.org/search.json`), anahtar istemez. Türkçe baskının adı `editions` alanından gelir. Sayfa sayısı baskılar arasında değiştiği için kullanıcı onaylar. Yalnızca aranan yazı gönderilir. Kapak resmi kullanılmaz, kitap çizilir.
+Open Library (`openlibrary.org/search.json`), anahtar istemez. Türkçe baskının adı `editions` alanından gelir, bunun için `key` alanı da istenmelidir. Yazar adı başka alfabeyleyse Latin harflisi seçilir. Sayfa sayısı baskılar arasında değiştiği için kullanıcı onaylar. Yalnızca aranan yazı gönderilir. Kapak resmi kullanılmaz, kitap çizilir.
 
 ## Arayüz
 Vurgu mürdüm (`#A24B5C`, koyu `#7D3042`). Yazdıkça gelen arama sonuçları ve hazır günlerle tarih seçimi uiarc.dev'den, alttan açılan sayfa kobra.systems'ten, ekran geçişi transitions.dev'den esinlendi, elle yazıldı. horizonx.so 29 Aralık 2026'da açılmadı.

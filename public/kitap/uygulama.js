@@ -516,7 +516,7 @@
       kesici = window.AbortController ? new AbortController() : null;
       const zaman = setTimeout(() => kesici && kesici.abort(), 12000);
       const no13 = Kayit.isbn(q);
-      const p = new URLSearchParams({ [no13 ? 'isbn' : 'q']: no13 || q, fields: 'title,author_name,number_of_pages_median,editions,editions.title,editions.number_of_pages', limit: '15', lang: 'tr' });
+      const p = new URLSearchParams({ [no13 ? 'isbn' : 'q']: no13 || q, fields: 'key,title,author_name,author_alternative_name,number_of_pages_median,editions,editions.title,editions.number_of_pages', limit: '15', lang: 'tr' });
       try {
         const r = await fetch(`https://openlibrary.org/search.json?${p}`, { signal: kesici ? kesici.signal : undefined });
         if (!r.ok) throw new Error(String(r.status));
