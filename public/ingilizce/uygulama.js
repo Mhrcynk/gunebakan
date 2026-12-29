@@ -601,13 +601,11 @@
     });
     g.disabled = donuyor;
     goster(yon,
-      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' })),
+      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:42px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px' }, 'Haftada bir konuşma, günde dört kelime.'), Dock.vaatler([['ses', 'Önce dinle, sonra sen söyle.'], ['kelime', 'Öğrendiğin kelimeler birikir.'], ['liste', 'Kaç kelime bildiğini ölç.']])),
       el('div', {},
-        el('h1', { style: 'font-size:36px;line-height:1.15' }, AD),
-        el('p', { style: 'font-size:17.5px;margin-top:8px' }, 'Haftada bir konuşma, günde dört kelime. Önce dinlersin, sonra söylersin, haftanın sonunda konuşursun.'),
         el('div', { class: 'yigin', style: 'margin-top:24px' }, g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')),
         hata,
-        el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca çalışman telefonda da bilgisayarda da açılır. Günebakan ile aynı hesabı kullanabilirsin.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik')),
+        el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik')),
     );
     ekran.classList.add('renkli');
   }

@@ -399,7 +399,7 @@
     });
     g.disabled = donuyor;
     goster(yon,
-      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:42px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px;margin-top:8px' }, 'Kaldığın yer hep belli.')),
+      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:42px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px;margin-top:8px' }, 'Kaldığın yer hep belli.'), Dock.vaatler([['kitap', 'Kaldığın sayfayı yaz, unutma.'], ['takvim', 'Kitabın ne gün biteceğini gör.'], ['tirnak', 'Altını çizdiğin cümleyi sakla.']])),
       el('div', { class: 'yigin' }, g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')),
       hata,
       el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik'));

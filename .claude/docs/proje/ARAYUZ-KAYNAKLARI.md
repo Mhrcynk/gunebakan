@@ -85,3 +85,14 @@ Ekranlar: Arkadaşla yap, davet bekliyor, süresi doldu, davetli, davet kapalı,
 | beui.dev, bencho.dev, uiarc.dev, boardui.com | Bakıldı | Yeni bir parça alınmadı |
 | evilcharts.com, libraries.dev | | Uygun parça yok |
 | horizonx.so | | Açılmadı |
+
+## Sloganlı karşılama (29 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | Carousel: etkin nokta uzar | Alındı: altı sloganın noktaları |
+| kobra.systems, bencho.dev | Carousel | Alındı: parmakla kaydırma, kendi kendine ilerlemez |
+| affectui.com | Onboarding adımları | Alınmadı: hesap kurulumu için, burada soru yok |
+| boardui.com | Sign-in card | Alınmadı: şifreli giriş yok |
+| horizonx.so | Carousel örnekleri | Alınmadı: gösterişli, sade kalmıyor |
+| uiarc.dev, beui.dev, libraries.dev, evilcharts.com | | Uygun parça yok |

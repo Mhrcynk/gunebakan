@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,7 +11,7 @@ import { color } from '@/theme';
 import { Brand } from './Brand';
 import { Figure, WIDE } from './Figure';
 import { Enter } from './motion';
-import { SketchRing } from './SketchRing';
+import { Slides } from './Slides';
 import { Button, Txt } from './ui';
 
 /** İlk açılış: önce ne olduğu, sonra giriş. Zincirler burada görünmez. */
@@ -20,20 +19,16 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
   const { cloud, dispatch } = useStore();
   const insets = useSafeAreaInsets();
   const { width, height, split, full } = useStage();
-  // Halka bir kez kendi kendine çizilir: uygulamanın yaptığı iş budur
-  const [play] = useState({ key: 1, index: 3, closes: true });
   const google = cloud.status === 'out';
   // Kısa ekranda (tarayıcı çubukları açıkken) çizim küçülür ki düğmeler görünsün; yine sığmazsa sayfa kayar
-  const sky = Math.max(140, Math.min(height * 0.42, height - insets.top - 450));
-  const r = Math.min(88, sky * 0.27);
+  const art = Math.max(120, Math.min(250, height - insets.top - 560));
   const left = (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top, paddingBottom: Math.max(18, insets.bottom), justifyContent: 'space-between' }}>
-      <View style={{ height: sky }}>{!waiting && <SketchRing width={width} height={sky} cx={width / 2} cy={sky * 0.6} r={r} n={4} goal={4} hot play={play} />}</View>
+      <View style={{ paddingHorizontal: 24, paddingTop: 16 }}><Brand size={26} /></View>
+      {!waiting && <Slides width={split ? COLUMN - 3 : width} art={art} />}
       {!waiting && (
         <Enter y={12} slow style={{ paddingHorizontal: 24 }}>
-          <Brand size={Math.min(34, width * 0.086)} />
-          <Txt style={{ marginTop: 10, fontSize: 17.5, lineHeight: 25 }}>Haftada kaç gün, sen seç. Yaptığın ya da uzak durduğun her gün bir parça olur, parçalar halkayı kapatır.</Txt>
-          <View style={{ marginTop: 28, gap: 8 }}>
+          <View style={{ marginTop: 6, gap: 8 }}>
             {google ? (
               <>
                 <Button title="Google ile giriş yap" onPress={cloud.signIn} />
@@ -42,11 +37,13 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
             ) : (
               <Button title="Başla" onPress={() => dispatch({ type: 'enter' })} />
             )}
-            <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} />
           </View>
           {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 6 }}>{cloud.error}</Txt>}
-          {google && <Txt kind="note" style={{ marginTop: 6, textAlign: 'center', color: color.mute }}>Giriş yapınca zincirlerin telefonda da bilgisayarda da açılır. Girişsiz kayıtlar yalnızca bu cihazda durur.</Txt>}
-          {google && <Button small title="Gizlilik" look="text" onPress={openPrivacy} style={{ alignSelf: 'center' }} />}
+          {google && <Txt kind="note" style={{ marginTop: 8, textAlign: 'center', color: color.mute }}>Girişsiz kayıtlar yalnızca bu cihazda durur.</Txt>}
+          <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+            <Button small title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} />
+            {google && <Button small title="Gizlilik" look="text" onPress={openPrivacy} />}
+          </View>
         </Enter>
       )}
     </ScrollView>

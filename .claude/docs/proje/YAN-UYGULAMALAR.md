@@ -33,6 +33,8 @@ Beş uygulamanın ayarları aynı düzendedir: geri oku, büyük başlık, uygul
 
 Geri oku olan ekranların başlığı alt satırda ve büyüktür (37 px, küçük telefonda 30), Günebakan'daki `display` ile aynı. Sayaç ("1 / 4", "9. gün") geri okunun sağında kalır. Dalga ve okuma sayacı gibi tam ekran işlerde küçük başlık durur.
 
+Karşılama ekranında logo, ad, bir slogan ve uygulamanın yaptığı üç iş durur (`Dock.vaatler`, `ortak/ayar.js`). Yalnızca bugün çalışan şey yazılır.
+
 ## Yeni yan uygulama eklerken
 Ayrıca `ortak/dock.js` (sıra, ad, renk, simge), `clearDevice`, `public/gizlilik/`, bildirim programının yeniden derlenip yüklenmesi (`build:bildirim`).
 `src/lib/sisters.ts`, `public/sw.js` içindeki muafiyet, `public/giris/index.html` içindeki dönüş adresi. Üçünü `yan.test.ts` denetler.

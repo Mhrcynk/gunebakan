@@ -7,7 +7,7 @@
 import { haftaHedefi } from './bag.js';
 import { logoIci } from './logo.js';
 
-export { ayarBasi, ayarKarti, ayarSatiri, im } from './ayar.js';
+export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
 
 /** Soldan sağa sırası. Güneş ikisi ile ikisi arasında durur */

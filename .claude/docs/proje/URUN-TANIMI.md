@@ -27,7 +27,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 İsteğe bağlı. Zincirin içinden bağlantı gönderilir, arkadaş kendi zinciriyle katılır. Herkes kendi halkasını kapatır, birinin boş günü ötekininkini bozmaz. Aynı hafta ikisi de kapatırsa halkalar iç içe geçer. Puan, sıralama, dürtme ve ek bildirim yok. Bir zincirde bir arkadaş olur.
 
 ## Ekranlar
-- Karşılama: ne olduğu ve giriş. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
+- Karşılama: yana kayan altı slogan (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
 - Bugün: başlık, hafta, güneşler. Kart, satır ve ayrı düğme yok.
 - Zincir: yılın şekli, haftanın günleri, "Bugün yaptım", "Düzenle".
 - Yeni zincir: iki ekran. İlkinde tür (Yapacağım, Bırakacağım), ad ve neden; ikincisinde gün sayısı, süre, başlangıç, saat ve yılın adı.

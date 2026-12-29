@@ -3,7 +3,7 @@
 Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine uygulanır. Bir metin, renk, çizim ya da davranış değişince bu liste geçilir.
 
 ## İlk görülenler
-- Karşılama (`Welcome`): cümle ve çizilen halka
+- Karşılama (`Welcome`, `Slides`): altı slogan, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
 - Boş ana ekran (`index.tsx`, "İlk halkana başla")
 - Nasıl çalışır (`how.tsx`)
 - Yeni zincir ve Düzenle (`new.tsx`, `edit`), gün seçici (`GoalPicker`)

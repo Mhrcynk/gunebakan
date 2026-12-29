@@ -19,6 +19,11 @@ const STIL = `
 .ayarSatir > .ik { flex: none; }
 .anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: #fff; position: relative; transition: background-color .2s; }
 .anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
+.vaatler { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.vaatler li { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 23px; }
+.vaatler .im { background: #fff; }
+[data-karsila] .buyukLogo { width: min(44vw, 176px, 24dvh); }
+@media (max-height: 620px) { .vaatler { gap: 6px; margin-top: 10px; } .vaatler li { font-size: 15.5px; line-height: 20px; } .vaatler .im { width: 36px; height: 36px; } [data-karsila] .buyukLogo { width: 92px; } }
 [aria-checked=true] > .anahtar2 { background: var(--tint); }
 [aria-checked=true] > .anahtar2 u { transform: translateX(24px); }
 `;
@@ -82,6 +87,19 @@ export const ayarBasi = (geri, yazi = 'Ayarlar') => {
   const h = dugum('h1', 'ayarBas');
   h.textContent = yazi;
   return [g, h];
+};
+/** Karşılamada uygulamanın yaptığı üç iş: [simge, cümle] */
+export const vaatler = (l) => {
+  stilKoy();
+  const u = dugum('ul', 'vaatler');
+  for (const [ad, yazi] of l) {
+    const li = document.createElement('li');
+    const s = document.createElement('span');
+    s.textContent = yazi;
+    li.append(im(ad), s);
+    u.append(li);
+  }
+  return u;
 };
 /** Üstteki renkli hesap kartı */
 export const ayarKarti = (...cocuk) => {
