@@ -195,7 +195,7 @@
   const yazarAdi = (d) => {
     const ad = (d.author_name || [])[0] || '';
     if (!ad || latin(ad)) return ad;
-    const l = (d.author_alternative_name || []).filter((x) => latin(x) && !x.includes(',') && /\p{L}{2,}.* \p{L}{2,}/u.test(x));
+    const l = (d.author_alternative_name || []).filter((x) => latin(x) && !/[,?[\]]|\.\s*\./.test(x) && /\p{L}{2,}.* \p{L}{2,}/u.test(x));
     return l.find((x) => /[ğışİ]/.test(x)) || l[0] || ad;
   };
   /** Open Library cevabını sadeleştirir: baskı adı aranana benziyorsa o yazılır, aynı kitaplar birleşir, sayfası bilinen öne gelir */
