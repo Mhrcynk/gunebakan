@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { KOPYALANDI, PAYLAS, PAYLAS_NOT } from '../../ortak/paylas';
 import { Collapse, Enter, Press } from '@/components/motion';
 import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
@@ -10,7 +9,7 @@ import { Screen } from '@/components/Screen';
 import { Button, Card, Icon, IconButton, Txt } from '@/components/ui';
 import { openPrivacy } from '@/lib/openSister';
 import { deviceId, stopPush } from '@/lib/push';
-import { shareLink } from '@/lib/share';
+import { shareApp } from '@/lib/share';
 import { SISTERS } from '@/lib/sisters';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
@@ -82,7 +81,7 @@ export default function Settings() {
       <Row icon="uygulamalar" title="Uygulamalar" note={shown.length === SISTERS.length ? 'Alttaki güneşe dokununca açılanlar' : shown.length ? shown.join(', ') : 'Yalnızca Günebakan'} onPress={() => router.push('/apps')} />
       <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
       <Row icon="soru" title="Nasıl çalışır?" note="Halkalar, ışınlar, yıl" onPress={() => router.push('/how')} />
-      <Row icon="paylas" title="Uygulamayı paylaş" note={sent || PAYLAS_NOT} onPress={() => shareLink(PAYLAS.gunebakan.yazi, PAYLAS.gunebakan.adres).then((r) => setSent(r === 'copied' ? KOPYALANDI : ''))} />
+      <Row icon="paylas" title="Uygulamayı paylaş" note={sent || 'Bağlantısını bir arkadaşına gönder'} onPress={() => shareApp().then((r) => setSent(r === 'copied' ? 'Bağlantı kopyalandı, istediğin yere yapıştır' : ''))} />
       <Row icon="kilit" title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
     </Screen>
   );

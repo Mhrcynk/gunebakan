@@ -16,3 +16,5 @@ export const shareLink = async (text: string, url: string): Promise<Shared> => {
   return copyLink(url);
 };
 export const copyLink = (url: string): Promise<Shared> => navigator.clipboard?.writeText(url).then(() => 'copied' as const, () => 'no' as const) ?? Promise.resolve('no');
+/** Uygulamanın kendi bağlantısı. Kişisel bilgi taşımaz: ad, zincir ya da gün eklenmez */
+export const shareApp = () => shareLink('Günebakan: haftada kaç gün seçtiysen o kadar parça, bir halka.', 'https://mhrcynk.github.io/zincir/');

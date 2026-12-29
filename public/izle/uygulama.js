@@ -1127,8 +1127,6 @@
           Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
           Dock.ayarSatiri({ ad: 'halka', baslik: 'Halkanın türü', not: S.tek.tur.d === 'sinir' ? `Günde en çok ${S.tek.tur.kac} bölüm` : 'İzlediğin gün bir parça', on: () => turSec(false) }),
           Dock.ayarSatiri({ ad: 'ara', baslik: 'Bölümler ve filmler', not: 'Bilgiler nereden geliyor?', on: () => sayfa('Bölümler ve filmler', el('h2', {}, 'Bölümler ve filmler'), el('p', { class: 'sola' }, 'Dizilerin bölümleri ', kaynak('https://www.tvmaze.com/', 'TVmaze'), ', filmler ', kaynak('https://www.wikidata.org/', 'Wikidata'), ' kayıtlarından gelir. Aradığın ad onlara sorulur, adın ve hesabın gönderilmez.')) }),
-          Dock.arkadasSatiri(),
-          Dock.paylasSatiri('izle'),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
         ),
       ];
