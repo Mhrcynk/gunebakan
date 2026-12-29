@@ -638,14 +638,12 @@
     const n = bitenGun();
     const tam = n >= H.gunler.length;
     const [ilk, ...kalan] = H.ad.split(' ');
-    const solan = solanlar();
-    const hepsi = kelimeler();
     const adimlar = H.gunler.map((g, i) =>
       dugme(g.adim, i < n ? () => adimAc(i, eve) : gunBasla, i < n ? 'oldu' : i === n ? 'simdi' : '', { disabled: i > n, 'aria-label': i < n ? `${g.adim}, bitti. Tekrar aç` : i === n ? `${g.adim}, sıradaki` : `${g.adim}, henüz açılmadı` }));
     const orta = [];
     if (tam) {
       orta.push(dugme('Konuşmayı tekrar et', () => adimAc(H.gunler.length - 1, eve)));
-      orta.push(el('p', { class: 'sessiz' }, 'İkinci hafta henüz hazır değil. Kelimelerin solmaya devam eder, gelip boyayabilirsin.'));
+      orta.push(el('p', { class: 'sessiz' }, 'İkinci hafta henüz hazır değil. Kelimelerin solmaya devam eder, Kelimeler’e girip boyayabilirsin.'));
     } else if (bugunBitti()) {
       orta.push(el('div', { class: 'tamamlandi' }, el('span', { class: 'kutucuk dolu', html: ikon('tik', 20) }), el('div', {}, el('b', {}, 'Bugünlük tamam'), el('span', {}, `Yarın: ${H.gunler[n].adim}`))));
       orta.push(dugme('Sıradakini şimdi yap', gunBasla, 'dugme bos'));
@@ -664,10 +662,6 @@
       S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, Dock.im('kilit'), el('span', {}, el('b', {}, 'Oturumun kapandı'), el('span', {}, 'Çalışman bu cihazda duruyor, hesabına gitmiyor')), el('span', { html: ikon('ileri', 22) })),
       yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.'),
       olc && el('button', { type: 'button', class: 'serit', on: olcumBasla }, Dock.im('liste'), el('span', {}, el('b', {}, olc), el('span', {}, '3-4 dakikalık test')), el('span', { html: ikon('ileri', 22) })),
-      hepsi.length > 0 && el('section', { class: 'solan' },
-        el('div', { class: 'satir' }, el('h2', {}, solan.length ? `Solan ${solan.length} kelime` : 'Kelimelerim'), solan.length ? dugme('Boya', () => tekrar(eve), 'kucuk') : dugme('Hepsi', () => kelimelerim(), 'kucuk')),
-        el('div', { class: 'boyalar' }, (solan.length ? solan : hepsi.slice(-4)).slice(0, 6).map((w, i) => parcaBoya(w, () => kelimeSayfasi(w), i))),
-        solan.length > 0 && dugme('Bütün kelimelerim', () => kelimelerim(), 'yazi', { style: 'margin:8px 0 0 -12px' })),
     );
   }
 

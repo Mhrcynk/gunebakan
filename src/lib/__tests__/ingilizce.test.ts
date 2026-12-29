@@ -123,3 +123,9 @@ test('cümle kurmada doğru olan öbür sıralar aynı taşlardan kurulur', () =
   c.haftalar.forEach((h) => h.kur.forEach((s) => (s.baska ?? []).forEach((b) => expect([b, tas(b)]).toEqual([b, tas(s.en)]))));
   expect(c.haftalar[0].kur.find((s) => s.en === 'Can I have a coffee, please?')?.baska).toContain('please can I have a coffee');
 });
+test('ana ekranda kelime listesi tekrar etmez, kelimeler üstteki düğmeden açılır', () => {
+  const kod = readFileSync('public/ingilizce/uygulama.js', 'utf8');
+  const ana = kod.slice(kod.indexOf('function ana('), kod.indexOf('function gunBasla('));
+  expect(ana).not.toContain('parcaBoya(');
+  expect(ana.match(/kelimelerim\(\)/g)).toHaveLength(1);
+});
