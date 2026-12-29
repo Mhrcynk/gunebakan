@@ -1,13 +1,17 @@
 import type { Cloud } from './cloud';
 import { cloudConfig } from './cloudConfig';
 import { GONE, ownPart, Tree } from './cloudDoc';
+import type { SisterNotes } from './sisters';
 
 export const openCloud = async (): Promise<Cloud | null> => {
   if (!cloudConfig) return null;
-  const [{ initializeApp }, auth, fs] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')]);
+  const [{ initializeApp }, auth, fs, entry] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore'), import('../../ortak/giris.mjs')]);
   const app = initializeApp(cloudConfig);
   const user = auth.getAuth(app);
   user.languageCode = 'tr';
+  // iPhone'da ana ekran simgesinden girişte pencere açılmaz, Google'a gidip dönülür (ortak/giris.mjs)
+  let failed: unknown = null;
+  await entry.donusuBitir(user, 'gunebakan').catch((e) => (failed = e));
   // İnternet yokken yapılanlar tarayıcıda bekler, bağlantı gelince gider
   const db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
   const doc = (uid: string) => fs.doc(db, 'kullanicilar', uid);
@@ -15,10 +19,9 @@ export const openCloud = async (): Promise<Cloud | null> => {
     Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v === GONE ? fs.deleteField() : typeof v === 'object' && v !== null && !Array.isArray(v) ? encode(v as Tree) : v]));
   return {
     onAccount: (handle) => auth.onAuthStateChanged(user, (u) => handle(u ? { uid: u.uid, email: u.email ?? '' } : null)),
+    failed,
     signIn: async () => {
-      const google = new auth.GoogleAuthProvider();
-      google.setCustomParameters({ prompt: 'select_account' });
-      await auth.signInWithPopup(user, google);
+      await entry.girisYap(user, 'gunebakan');
     },
     signOut: () => auth.signOut(user),
     watch: (uid, onTree, onError, onExtra) =>
@@ -27,8 +30,8 @@ export const openCloud = async (): Promise<Cloud | null> => {
         (snap) => {
           // Çevrimdışıyken "kayıt yok" cevabı yalnızca bilinmiyor demektir
           if (snap.exists()) {
-            const all = snap.data() as Tree & { anahtar?: string; cihazlar?: Record<string, unknown> };
-            onExtra({ key: all.anahtar ?? '', devices: Object.keys(all.cihazlar ?? {}) });
+            const all = snap.data() as Tree & { anahtar?: string; cihazlar?: Record<string, unknown>; yan?: SisterNotes };
+            onExtra({ key: all.anahtar ?? '', devices: Object.keys(all.cihazlar ?? {}), sisters: all.yan ?? {} });
             onTree(ownPart(all));
           }          else if (!snap.metadata.fromCache) onTree({});
         },

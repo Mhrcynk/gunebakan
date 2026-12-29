@@ -35,6 +35,11 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Sağlık metni değişiyorsa `GECER.md` içindeki kaynak tablosu
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler
 
+## Yan uygulamaların bağı (`YAN-UYGULAMALAR.md`)
+- Zincir ekranında halkanın haftası ve uygulamaya geçiş, ayarlardaki "Yan uygulamalar", hatırlatmanın açtığı sayfa
+- Yan uygulamada Günebakan simgesi, "Oturumun kapandı" şeridi, zincir ayarı
+- Yeni yan uygulamada: `sisters.ts`, `public/sw.js`, `public/giris/index.html`
+
 ## Sorular
 1. Hem yapma hem bırakma zincirinde doğru mu?
 2. Haftada 1, 4 ve 7 günde doğru mu? Hafta ortasında başlayanda?

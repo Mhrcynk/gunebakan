@@ -1,5 +1,5 @@
 /**
- * Yan uygulamaların ortak Google girişi.
+ * Günebakan'ın ve yan uygulamaların ortak Google girişi.
  *
  * Tarayıcıda Firebase'in penceresi kullanılır. iPhone'da ana ekrana eklenen uygulamada açılan pencere
  * uygulamadan ayrı bir kutudadır, sonucu geri veremez ve signInWithPopup hiç bitmez. Orada pencere yerine

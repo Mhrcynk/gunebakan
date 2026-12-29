@@ -30,6 +30,8 @@
     /** Yalnızca bu cihazda: ses var mı, Günebakan'a gönderilmeyi bekleyen günler, süren dalga */
     ses: false,
     bekleyen: {},
+    /** Son eşitlemede Günebakan'da işaretli olan günler, hiç eşitlenmediyse null */
+    bilinen: null,
     dalga: null,
   });
   const onar = (s) => {
@@ -38,6 +40,7 @@
     const o = { ...b, girdi: s.girdi === true, uid: typeof s.uid === 'string' ? s.uid : null, ses: s.ses === true };
     for (const a of ALANLAR) if (nesne(s[a])) o[a] = Object.fromEntries(Object.entries(s[a]).filter(([, v]) => nesne(v)));
     if (nesne(s.bekleyen)) o.bekleyen = { ...s.bekleyen };
+    if (nesne(s.bilinen)) o.bilinen = { ...s.bilinen };
     if (nesne(s.dalga) && s.dalga.t > 0) o.dalga = s.dalga;
     return o;
   };
@@ -97,12 +100,29 @@
     const n = fark(s.tek.birak.g, bugun);
     return n >= 0 ? n + 1 : n;
   };
-  /** Yedi günlük halka: her parça 1 içmedi, 0 içti, null işaretsiz ya da gelmedi */
+  const pazartesi = (g) => ekle(g, -((say(g) + 3) % 7));
+  /**
+   * Haftanın halkası, Günebakan'daki zincirle aynı: pazartesi başlar, her gün bir parça. Bırakma haftasında parça sayısı
+   * kalan gün kadardır. Parça 1 içmedi, 0 içti, null işaretsiz. Hazırlıkta yedi parça geriye sayar.
+   */
   const halka = (s, bugun) => {
     const n = fark(s.tek.birak.g, bugun);
     if (n < 0) return Array.from({ length: 7 }, (_, i) => (i < 7 + n ? 1 : null));
-    const bas = ekle(s.tek.birak.g, Math.floor(n / 7) * 7);
-    return Array.from({ length: 7 }, (_, i) => gunDurumu(s, ekle(bas, i)));
+    const bas = haftaBasi(s, bugun);
+    return Array.from({ length: 7 - fark(pazartesi(bugun), bas) }, (_, i) => gunDurumu(s, ekle(bas, i)));
+  };
+  /** Bu haftanın sayılan ilk günü */
+  const haftaBasi = (s, bugun) => (pazartesi(bugun) > s.tek.birak.g ? pazartesi(bugun) : s.tek.birak.g);
+  /** Günebakan'da halkaya dokununca görünen satırlar: pazartesi -> metin. Para yazılmaz, gün sayısı oradan da değişebilir */
+  const haftalar = (s) => {
+    const h = {};
+    for (const x of Object.values(s.istek)) {
+      const p = pazartesi(x.s < 6 ? ekle(x.g, -1) : x.g);
+      h[p] = h[p] || [0, 0];
+      h[p][0] += 1;
+      if (x.son === 'gecti') h[p][1] += 1;
+    }
+    return Object.fromEntries(Object.entries(h).map(([p, [n, g]]) => [p, `${n} kez canın çekti, ${g === n ? 'hepsi' : g} geçti`]));
   };
   /** Son iki günde işaretlenmeden kalan gün */
   const unutulan = (s, bugun) => {
@@ -146,7 +166,7 @@
     return { gunler, kare, toplam, gecti, en: toplam ? en : null, tetik: ad && kac * 2 > sutun[en] ? ad : null };
   };
 
-  const Kayit = { DILIM, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, gunluk, biriken, icilmeyen, varis, kacinci, halka, unutulan, sonSigara, geriDondu, harita, temiz };
+  const Kayit = { DILIM, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, sonSigara, geriDondu, harita, temiz };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

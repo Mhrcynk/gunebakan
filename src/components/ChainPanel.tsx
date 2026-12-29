@@ -10,6 +10,8 @@ import { WeekStrip } from './WeekStrip';
 import { chainYear, DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
 import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, firstWeek, isLive, isWaiting, isVowed, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
+import { openSister } from '@/lib/openSister';
+import { sisterOf } from '@/lib/sisters';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
@@ -18,7 +20,7 @@ import { color, font } from '@/theme';
 /** Zincirin içi. PDF'teki sayfa: yılın bütün halkaları, gözlerin içinde ne yaptığı ve yılın adı. Yan çevrilince sonsuzluk olur. Süreli zincirde çember. */
 type Props = { chain: Chain; width: number; height: number; insets: EdgeInsets; /** Yan çevrilmiş telefon: yalnızca şekil */ bare?: boolean; onClose?: () => void };
 export function ChainPanel({ chain, width, height, insets, bare, onClose }: Props) {
-  const { today, dispatch, markDay } = useStore();
+  const { today, dispatch, markDay, cloud } = useStore();
   const mark = useMark();
   const [year, setYear] = useState(() => {
     if (!chain.archived) return chainYear(Math.max(today, toDay(chain.start)));
@@ -77,6 +79,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const pages = pagesOf(chain, year);
   const page = pages.find((p) => p.week === selected);
   const note = page && (page.line || page.old[page.old.length - 1]);
+  // Yan uygulamaya bağlıysa halkaya dokununca o hafta orada ne yapıldığı yazar
+  const link = sisterOf(cloud.sisters, chain.id, toISO(selected));
   const long = kind === 'eight';
   const column = Math.min(width, COLUMN);
   const top = long ? 52 : 118;
@@ -161,7 +165,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
             <View style={{ flex: 1 }}>
               <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 15.5, lineHeight: 22 }}>{t}</Txt>}</Swap>
-              <Swap value={statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={1}>{t}</Txt>}</Swap>
+              <Swap value={(link?.week && note) || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={1}>{t}</Txt>}</Swap>
             </View>
             {can && <Button small icon={done ? 'check' : undefined} title={done ? (width < 350 ? 'Tamam' : 'Bugün tamam') : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} style={width < 360 && { paddingHorizontal: 10 }} />}
           </View>
@@ -173,10 +177,15 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             onToggle={chain.archived ? undefined : (day, marked) => (marked ? dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null }) : markDay(chain.id, 1, day))}
           />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
-          <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{(selected === current && isVowed(chain, today) ? 'Bugün söz verdin.' : note) || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun bir gün varsa üstüne dokun.')}</Txt>
+          <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{(selected === current && isVowed(chain, today) ? 'Bugün söz verdin.' : link?.week || note) || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun bir gün varsa üstüne dokun.')}</Txt>
           {pages.length > 0 && (
             <Press accessibilityRole="button" accessibilityLabel={`${chain.name} defterini aç`} hitSlop={{ top: 10, bottom: 14, left: 12, right: 20 }} onPress={() => router.push({ pathname: '/book', params: { id: chain.id, year: String(year) } })}>
               <Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{'Defter\u00A0›'}</Txt>
+            </Press>
+          )}
+          {link && (
+            <Press accessibilityRole="link" accessibilityLabel={`${link.sister.name} uygulamasını aç`} hitSlop={{ top: 10, bottom: 14, left: 8, right: 20 }} onPress={() => openSister(link.sister)}>
+              <Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{`${link.sister.name.replace(' ', '\u00A0')}\u00A0›`}</Txt>
             </Press>
           )}
           </View>

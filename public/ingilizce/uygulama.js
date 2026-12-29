@@ -438,6 +438,8 @@
 
   // ---- hesap ve eşitleme ----
   let hesap = null; // { uid, eposta }
+  /** Oturumun açık ya da kapalı olduğu öğrenildi mi */
+  let oturumBelli = false;
   let zincirler = null;
   let esitliyor = null;
   let hesapHata = '';
@@ -483,21 +485,34 @@
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
       const once = Kayit.agac(S);
-      const yeni = Kayit.birlestir(once, uzak.ingilizce);
-      const degisti = !Kayit.ayni(once, yeni);
-      if (degisti) {
-        Object.assign(S, yeni);
-        if (S.gun && S.gun.n !== hafta().adim.length) S.gun = null;
-        yaz(true);
+      Object.assign(S, Kayit.birlestir(once, uzak.kayit));
+      if (S.gun && S.gun.n !== hafta().adim.length) S.gun = null;
+      // Zincir hiç seçilmediyse uygun olan bağlanır, yoksa açılır. Bağlantıyı kaldırana bir daha açılmaz.
+      if (!S.ayar.zincir && !S.ayar.zincirsiz) {
+        const dersler = Object.values(S.hafta).flatMap((h) => h.adim || []).sort();
+        let yeni = B.uygunZincir(zincirler, 'ingilizce', { birakma: false, kalip: /[iı]ngilizce|english|dile gel/ });
+        if (!yeni) {
+          yeni = B.yeniZincir({ uygulama: 'ingilizce', ad: 'İngilizce', birakma: false, hafta: 5, saat: '20:00', bas: dersler[0] || bugun() });
+          await B.zincirAc(uid, yeni);
+          zincirler = [...zincirler, yeni];
+        }
+        S.ayar = { ...S.ayar, zincir: { id: yeni.id, ad: yeni.name }, z: Date.now() };
+        S.bekleyen = [...new Set(dersler)];
       }
-      if (!Kayit.ayni(yeni, uzak.ingilizce)) await B.yaz(uid, yeni);
-      if (S.bekleyen.length && S.ayar.zincir) {
+      const son = Kayit.agac(S);
+      const degisti = !Kayit.ayni(once, son);
+      yaz(true);
+      if (!Kayit.ayni(son, uzak.kayit)) await B.yaz(uid, son);
+      const z = S.ayar.zincir && zincirler.find((c) => c.id === S.ayar.zincir.id);
+      if (z && S.bekleyen.length) {
         const gunler = [...S.bekleyen];
-        const z = zincirler.find((c) => c.id === S.ayar.zincir.id);
-        if (z) await B.isaretle(uid, z.id, gunler.filter((g) => !z.start || g >= z.start));
+        const gidecek = gunler.filter((g) => g >= z.start);
+        if (gidecek.length) await B.isaretle(uid, z.id, Object.fromEntries(gidecek.map((g) => [g, 1])));
         S.bekleyen = S.bekleyen.filter((g) => !gunler.includes(g));
         yaz(true);
       }
+      const ozet = { zincir: z ? z.id : '', haftalar: Kayit.haftalar(S, H.gunler.map((g) => g.adim)) };
+      if (!Kayit.ayni(ozet, uzak.ozet)) await B.ozetYaz(uid, ozet);
       hesapHata = '';
       if (degisti && evdeMi()) ana(null);
       return true;
@@ -526,7 +541,11 @@
   };
   const hesabaBaglan = (h) => {
     hesap = h;
-    if (!h) return;
+    oturumBelli = true;
+    if (!h) {
+      if (evdeMi()) ana(null);
+      return;
+    }
     if (S.uid !== h.uid) {
       // Başka bir hesabın kaydı bu hesaba karışmaz. Girişsiz çalışma ise hesaba taşınır.
       if (S.uid) S = Kayit.bos();
@@ -534,14 +553,15 @@
       S.girdi = true;
       yaz(true);
     }
-    esitle();
+    // Günebakan'da açık olan oturum burada da açıktır: karşılama beklemeden geçilir
+    esitle().then(() => ekran.querySelector('[data-karsila]') && ana('ileri'));
   };
   const bulutuAc = () => {
     window.addEventListener('bulut-hazir', () => {
       window.DileGelBulut.dinle(hesabaBaglan);
       window.DileGelBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=2', async: true });
+    const s = el('script', { src: 'bulut.js?v=3', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -620,11 +640,12 @@
     }
     const olc = olcumDurumu();
     goster(yon,
-      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) })),
+      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('a', { class: 'yuvarlak don', href: '../', 'aria-label': 'Günebakan’a dön' }, el('img', { src: '../icon-192.png?v=3', alt: '' })), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) })),
       halka(n, { simdi: n, orta: el('span', {}, ilk, el('br'), kalan.join(' ')) }),
       el('div', { class: 'haftaBas' }, el('b', {}, '1. hafta'), el('span', {}, tam ? 'Halka kapandı' : bugunBitti() ? `Sırada ${n + 1}. gün` : `${n + 1}. gün, yaklaşık 10 dakika`)),
       el('div', { class: 'adimlar' }, adimlar),
       el('div', { class: 'yigin' }, orta),
+      S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, el('span', {}, el('b', {}, 'Oturumun kapandı'), el('span', {}, 'Çalışman bu cihazda duruyor, hesabına gitmiyor')), el('span', { html: ikon('ileri', 22) })),
       yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.'),
       olc && el('button', { type: 'button', class: 'serit', on: olcumBasla }, el('span', {}, el('b', {}, olc), el('span', {}, '3-4 dakikalık test')), el('span', { html: ikon('ileri', 22) })),
       hepsi.length > 0 && el('section', { class: 'solan' },
@@ -927,9 +948,9 @@
         ust('Ayarlar'),
         el('div', { class: 'orta ayarlar', 'data-ayar': '1' },
           el('section', {}, el('h2', {}, 'Hesap'),
-            S.uid
+            S.uid && (hesap || !oturumBelli)
               ? [el('p', {}, hesap && hesap.eposta ? hesap.eposta : 'Giriş yapıldı'), el('p', { class: 'sola' }, 'Kelimelerin ve haftaların hesabında durur. Ses kayıtların yalnızca bu cihazda kalır.'), dugme('Çıkış yap', cikis, 'dugme bos')]
-              : [el('p', { class: 'sola' }, 'Giriş yapınca çalışman telefonda da bilgisayarda da açılır. Şu an yalnızca bu cihazda duruyor.'), giris],
+              : [el('p', { class: 'sola' }, S.uid ? 'Oturumun kapandı. Çalışman bu cihazda duruyor, girince hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın. Çalışman şu an yalnızca bu cihazda.'), giris],
             hata),
           el('section', {}, el('h2', {}, 'Günebakan'),
             el('p', { class: 'sola' }, S.ayar.zincir ? `Günün dersi bitince “${S.ayar.zincir.ad}” zinciri kendiliğinden işaretlenir.` : 'Günün dersi bitince Günebakan’daki bir zincirini kendiliğinden işaretleyebilir.'),
@@ -964,7 +985,7 @@
         kapat();
         eve();
       });
-      const kapat = sayfa('Çıkış yap', el('h2', {}, 'Çıkış yapılsın mı?'), el('p', { class: 'sola' }, 'Çalışman hesabında kalır, bu cihazdan silinir. Yeniden girince geri gelir.'), el('div', { class: 'yigin' }, evet, dugme('Vazgeç', () => kapat(), 'dugme bos')), not);
+      const kapat = sayfa('Çıkış yap', el('h2', {}, 'Çıkış yapılsın mı?'), el('p', { class: 'sola' }, 'Günebakan’dan ve öteki yan uygulamalardan da çıkılır. Çalışman hesabında kalır, bu cihazdan silinir.'), el('div', { class: 'yigin' }, evet, dugme('Vazgeç', () => kapat(), 'dugme bos')), not);
     };
     const bastan = () => {
       const kapat = sayfa('Haftayı baştan al', el('h2', {}, 'Haftayı baştan alalım mı?'), el('p', { class: 'sola' }, 'Halka boşalır, konuşmayı ilk günden yeniden yaparsın. Öğrendiğin kelimeler durur.'), el('div', { class: 'yigin' }, dugme('Baştan al', () => {
@@ -981,13 +1002,14 @@
       const kapat = sayfa('Zincir seç', el('h2', {}, 'Hangi zincir işaretlensin?'), kutu);
       const doldur = () => {
         const l = (zincirler || []).filter((c) => !c.archived && !c.quit);
-        const koy = (z) => { ayarYaz({ zincir: z }); if (!z) S.bekleyen = []; yaz(true); kapat(); ciz(null); };
+        const koy = (z) => { ayarYaz({ zincir: z, zincirsiz: !z }); if (!z) S.bekleyen = []; yaz(true); kapat(); ciz(null); };
         kutu.replaceChildren(
           ...l.map((c) => {
             const sec = S.ayar.zincir && S.ayar.zincir.id === c.id;
             return el('button', { type: 'button', class: sec ? 'sira sec' : 'sira', 'aria-pressed': String(!!sec), on: () => koy({ id: c.id, ad: c.name }) }, el('span', {}, c.name), sec && el('span', { html: ikon('tik', 22) }));
           }),
-          l.length ? '' : el('p', { class: 'sola' }, zincirler ? 'Günebakan’da işaretlenecek bir zincir bulamadım. Orada “İngilizce” adında bir zincir açıp buraya dön.' : hesapHata || 'Zincirler getirilemedi. İnternetini kontrol et.'),
+          l.length ? '' : el('p', { class: 'sola' }, zincirler ? 'Günebakan’da işaretlenecek bir zincirin yok.' : hesapHata || 'Zincirler getirilemedi. İnternetini kontrol et.'),
+          !l.length && zincirler ? dugme('İngilizce zincirini aç', () => { ayarYaz({ zincir: null, zincirsiz: false }); kapat(); Promise.resolve(esitliyor).then(() => esitle()).then(() => ciz(null)); }) : '',
           S.ayar.zincir ? dugme('İşaretlemeyi kapat', () => koy(null), 'dugme bos') : '',
         );
       };

@@ -1,12 +1,13 @@
 import { localToday } from './calendar';
 import { Chain, doneLabel } from './chains';
+import { sisterOf, SisterNotes } from './sisters';
 import { ALL_ON, Notify, planAll, Reminder } from './reminders';
 
 /**
  * Tarayıcı bildirimlerini gönderen görevin karar kısmı (bildirim/gonder.ts kullanır).
  * Saat dilimi çağırandan gelir: süreç kullanıcının diliminde çalıştırılır.
  */
-export type Account = { chains?: Record<string, Partial<Chain>>; notify?: Partial<Notify>; gonderilen?: Record<string, string> };
+export type Account = { chains?: Record<string, Partial<Chain>>; notify?: Partial<Notify>; gonderilen?: Record<string, string>; yan?: SisterNotes };
 const LATE = 90 * 60_000;
 
 export const chainsOf = (a: Account): Chain[] =>
@@ -19,13 +20,15 @@ export const keyOf = (r: Reminder) => `${r.day}-${r.slot}`;
 export const due = (a: Account, now: Date, ahead: number): Reminder[] =>
   planAll(chainsOf(a), new Date(now.getTime() - LATE), localToday(now), { ...ALL_ON, ...a.notify }).filter((r) => r.at.getTime() <= now.getTime() + ahead && !a.gonderilen?.[keyOf(r)]);
 
-export const payloadOf = (r: Reminder, base: string) => {
+/** Yan uygulamaya bağlı zincirin günlük hatırlatması orayı açar, düğmesi yine Günebakan'da işaretler */
+export const payloadOf = (r: Reminder, base: string, yan: SisterNotes = {}) => {
   const daily = r.slot === 'daily';
+  const link = daily ? sisterOf(yan, r.chainId) : null;
   return {
     title: r.title,
     body: r.body,
     tag: keyOf(r),
-    url: r.chainId ? `${base}?ac=${r.chainId}` : base,
+    url: link ? `${base}${link.sister.path}` : r.chainId ? `${base}?ac=${r.chainId}` : base,
     actions: daily ? [{ action: 'full', title: doneLabel(r), url: `${base}?isaret=${r.chainId}~${r.day}~1` }] : [],
   };
 };

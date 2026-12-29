@@ -44,7 +44,7 @@ const deliver = async (ref: DocumentReference) => {
     await ref.update({ [`gonderilen.${keyOf(r)}`]: now.toISOString() });
     for (const [id, device] of deviceOf(d)) {
       try {
-        await webpush.sendNotification(JSON.parse(device.abone), JSON.stringify(payloadOf(r, BASE)), { TTL: 3 * 3600, urgency: 'normal', topic: r.slot });
+        await webpush.sendNotification(JSON.parse(device.abone), JSON.stringify(payloadOf(r, BASE, d.yan)), { TTL: 3 * 3600, urgency: 'normal', topic: r.slot });
         log(`gönderildi: ${r.kind}`);
       } catch (e) {
         const code = (e as { statusCode?: number }).statusCode;

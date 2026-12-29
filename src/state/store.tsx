@@ -5,8 +5,9 @@ import { AppState as Lifecycle, Platform } from 'react-native';
 import { Day, localToday, toISO } from '@/lib/calendar';
 import { goalOf, isComeback, countIn, Mark } from '@/lib/chains';
 import { mondayOf } from '@/lib/calendar';
-import { openCloud, type Cloud, type PushInfo } from '@/lib/cloud';
+import { openCloud, type Cloud, type Extra } from '@/lib/cloud';
 import { cloudConfig } from '@/lib/cloudConfig';
+import type { SisterNotes } from '@/lib/sisters';
 import { emptyState, Action, AppState, restore } from './model';
 import { pending, reduceSynced, Synced, SyncAction } from './sync';
 
@@ -26,6 +27,8 @@ export type CloudState = {
   /** Bildirim göndericisinin açık anahtarı, gönderici hiç çalışmadıysa boş */
   pushKey: string;
   devices: string[];
+  /** Yan uygulamaların bağlı zincirleri ve haftaları */
+  sisters: SisterNotes;
   saveDevice: (device: string, sub: string | null) => Promise<void>;
 };
 type Store = {
@@ -85,7 +88,7 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
   const cloud = useRef<Cloud | null>(null);
   const [account, setAccount] = useState<{ uid: string; email: string } | null>(null);
   const [status, setStatus] = useState<CloudState['status']>(Platform.OS === 'web' && cloudConfig ? 'loading' : 'none');
-  const [extra, setExtra] = useState<PushInfo>({ key: '', devices: [] });
+  const [extra, setExtra] = useState<Extra>({ key: '', devices: [], sisters: {} });
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -97,11 +100,13 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
         if (gone) return;
         if (!c) return setStatus('none');
         cloud.current = c;
+        let first = true;
         stop = c.onAccount((a) => {
           if (a) act({ type: 'account', uid: a.uid, today: localToday() });
           setAccount(a);
           setStatus(a ? 'in' : 'out');
-          setError('');
+          setError(first && !a && c.failed ? explain(c.failed) : '');
+          first = false;
         });
       })
       .catch((e) => {
@@ -139,6 +144,7 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
       fetching: status === 'in' && !synced.base && !error,
       pushKey: extra.key,
       devices: extra.devices,
+      sisters: extra.sisters,
       saveDevice: async (device, sub) => {
         if (uid) await cloud.current?.saveDevice(uid, device, sub);
       },

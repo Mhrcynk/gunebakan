@@ -51,7 +51,19 @@
     const t = Object.values(d).reduce((x, y) => x + (Math.max(0, y) / dilimSoru) * dilimBoyu, 0);
     return Math.round(t / 50) * 50;
   };
-  const Kayit = { bos, onar, agac, birlestir, ayni, tahmin };
+  const GUN = 864e5;
+  /** Günebakan'da halkaya dokununca görünen satırlar: pazartesi -> o hafta yapılan dersler */
+  const haftalar = (s, adlar) => {
+    const h = {};
+    for (const x of Object.values(s.hafta))
+      (x.adim || []).forEach((g, i) => {
+        const n = Date.parse(g + 'T00:00:00Z') / GUN;
+        const p = new Date((n - ((n + 3) % 7)) * GUN).toISOString().slice(0, 10);
+        (h[p] = h[p] || []).push(adlar[i] || `${i + 1}. ders`);
+      });
+    return Object.fromEntries(Object.entries(h).map(([p, l]) => [p, l.length === adlar.length ? `${l.length} dersin hepsi` : `Dersler: ${[...new Set(l)].join(', ')}`]));
+  };
+  const Kayit = { haftalar, bos, onar, agac, birlestir, ayni, tahmin };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

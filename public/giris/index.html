@@ -11,9 +11,9 @@
 <body>
 <p id="yazi">Uygulamaya dönülüyor</p>
 <script>
-// Google buraya döner. Sonucu, girişi başlatan uygulamaya adresin # kısmında verir. Yalnızca bu iki adrese gider.
+// Google buraya döner. Sonucu, girişi başlatan uygulamaya adresin # kısmında verir. Yalnızca bu adreslere gider.
 (function () {
-  var nereye = { gecer: '/zincir/gecer/', ingilizce: '/zincir/ingilizce/' };
+  var nereye = { gunebakan: '/zincir/', gecer: '/zincir/gecer/', ingilizce: '/zincir/ingilizce/' };
   var uyg = (new URLSearchParams(location.hash.slice(1)).get('state') || '').split('.')[0];
   if (Object.prototype.hasOwnProperty.call(nereye, uyg)) location.replace(nereye[uyg] + '#giris&' + location.hash.slice(1));
   else document.getElementById('yazi').innerHTML = 'Giriş tamamlanamadı.<br><a href="/zincir/">Günebakan’a dön</a>';

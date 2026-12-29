@@ -310,6 +310,7 @@
   const logo = (z) => el('span', { class: 'logo', style: `width:${z}px;height:${z}px`, html: logoCizim, 'aria-hidden': 'true' });
   const marka = (z) => el('h1', { class: 'marka', style: `font-size:${z}px` }, logo(Math.round(z * 1.45)), AD);
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
+  const gunebakanaDon = () => el('a', { class: 'yuvarlak don', href: '../', 'aria-label': 'Günebakan’a dön' }, el('img', { src: '../icon-192.png?v=3', alt: '' }));
   const serit = (baslik, yazi, on, sinif = 'serit') => el('button', { type: 'button', class: sinif, on }, el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   const nokta = (r, a) => `${(180 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(180 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
   /** Elle çizilmiş gibi hafif dalgalı yay */
@@ -385,6 +386,8 @@
 
   // ---- hesap ve eşitleme ----
   let hesap = null; // { uid, eposta }
+  /** Oturumun açık ya da kapalı olduğu öğrenildi mi */
+  let oturumBelli = false;
   let zincirler = null;
   let esitliyor = null;
   let hesapHata = '';
@@ -430,21 +433,43 @@
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
       const once = Kayit.agac(S);
-      const yeni = Kayit.birlestir(once, uzak.gecer);
-      const degisti = !Kayit.ayni(once, yeni);
-      if (degisti) {
-        Object.assign(S, yeni);
-        yaz(true);
+      Object.assign(S, Kayit.birlestir(once, uzak.kayit));
+      const birak = S.tek.birak && S.tek.birak.g;
+      // Zincir hiç seçilmediyse uygun olan bağlanır, yoksa açılır. Bağlantıyı kaldırana bir daha açılmaz.
+      if (birak && !S.tek.zincir) {
+        let yeni = B.uygunZincir(zincirler, 'gecer', { birakma: true, kalip: /sigara/ });
+        if (!yeni) {
+          yeni = B.yeniZincir({ uygulama: 'gecer', ad: 'Sigara', birakma: true, hafta: 7, saat: '21:30', bas: birak });
+          await B.zincirAc(uid, yeni);
+          zincirler = [...zincirler, yeni];
+        }
+        S.tek.zincir = { id: yeni.id, ad: yeni.name, z: Date.now() };
+        S.bekleyen = Object.fromEntries(Kayit.temiz(S).map((g) => [g, 1]));
       }
-      if (!Kayit.ayni(yeni, uzak.gecer)) await B.yaz(uid, yeni);
       const z = zincir() && zincirler.find((c) => c.id === zincir().id);
-      const gunler = Object.entries(S.bekleyen);
-      if (z && gunler.length) {
-        const gidecek = gunler.filter(([g]) => !z.start || g >= z.start);
-        if (gidecek.length) await B.isaretle(uid, z.id, Object.fromEntries(gidecek));
+      if (z && birak) {
+        // Bırakma günü değiştiyse, henüz işaret yokken zincirin başlangıcı da değişir
+        if (z.id === B.zincirKimligi('gecer') && z.start !== birak && !Object.keys(z.days || {}).length) {
+          await B.baslat(uid, z.id, birak);
+          z.start = birak;
+        }
+        const al = B.gelenler({ zincir: z, bilinen: S.bilinen, bekleyen: S.bekleyen, kendi: (g) => Kayit.gunDurumu(S, g), bas: birak > z.start ? birak : z.start, bugun: bugun() });
+        for (const g of Object.keys(al)) S.gun[g] = { d: al[g], z: Date.now() };
+      }
+      const son = Kayit.agac(S);
+      const degisti = !Kayit.ayni(once, son);
+      yaz(true);
+      if (!Kayit.ayni(son, uzak.kayit)) await B.yaz(uid, son);
+      if (z) {
+        const gunler = Object.entries(S.bekleyen);
+        const gidecek = Object.fromEntries(gunler.filter(([g]) => g >= z.start));
+        if (Object.keys(gidecek).length) await B.isaretle(uid, z.id, gidecek);
         for (const [g, v] of gunler) if (S.bekleyen[g] === v) delete S.bekleyen[g];
+        S.bilinen = B.sonrasi(z, gidecek);
         yaz(true);
       }
+      const ozet = { zincir: z ? z.id : '', haftalar: Kayit.haftalar(S) };
+      if (!Kayit.ayni(ozet, uzak.ozet)) await B.ozetYaz(uid, ozet);
       hesapHata = '';
       if (degisti && evdeMi()) ana(null);
       return true;
@@ -473,7 +498,11 @@
   };
   const hesabaBaglan = (h) => {
     hesap = h;
-    if (!h) return;
+    oturumBelli = true;
+    if (!h) {
+      if (evdeMi()) ana(null);
+      return;
+    }
     if (S.uid !== h.uid) {
       // Başka bir hesabın kaydı bu hesaba karışmaz. Girişsiz tutulan kayıt ise hesaba taşınır.
       if (S.uid) {
@@ -484,14 +513,15 @@
       S.girdi = true;
       yaz(true);
     }
-    esitle();
+    // Günebakan'da açık olan oturum burada da açıktır: karşılama beklemeden geçilir
+    esitle().then(() => ekran.querySelector('[data-karsila]') && ana('ileri'));
   };
   const bulutuAc = () => {
     window.addEventListener('bulut-hazir', () => {
       window.GecerBulut.dinle(hesabaBaglan);
       window.GecerBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=2', async: true });
+    const s = el('script', { src: 'bulut.js?v=3', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -642,7 +672,8 @@
     if (!S.tek.birak || !Object.keys(S.sigara).length) return kurulum(1, undefined, yon || 'ileri');
     const b = bugun();
     const n = Kayit.kacinci(S, b);
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }));
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), gunebakanaDon(), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }));
+    const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
     const kalanIs = HAZIRLIK.filter(([, bitti]) => !bitti());
     if (n < 0) {
@@ -652,6 +683,7 @@
         hazirlikListesi(),
         kalanIs.length ? dugme(kalanIs[0][0], kalanIs[0][2]) : el('p', { class: 'ortali' }, el('b', {}, 'Hazırsın.')),
         uyari,
+        kapali,
         serit('Dalgayı dene', 'Bırakmadan önce bir kez gör', () => dalgaAc(true)),
         serit('Kumbara', kumbaraYazi(), kumbara));
     }
@@ -665,6 +697,7 @@
       halka(Kayit.halka(S, b), `${n}.`, 'gün', { etiket: `Bırakalı ${n}. gün` }),
       el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme('Canım çekti', () => dalgaAc(false), 'dugme cekti'), gunSatiri),
       uyari,
+      kapali,
       Kayit.geriDondu(S, b) && serit('Yeni bir gün seçelim mi?', 'Son üç gün içtin. Yeniden başlamak normal.', () => gunDegistir(), 'serit renk'),
       eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} işaretlenmedi`, 'İçtin mi, içmedin mi?', () => gunSayfasi(eksik), 'serit renk'),
       serit('Kumbara', kumbaraYazi(), kumbara),
@@ -690,8 +723,8 @@
       ? el('div', { class: 'gunebakan', role: 'status' }, el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, 'Uzak durdum'), yazi))
       : dugme('Günebakan zincirine bağla', () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
     iceri(el('div', { class: 'bitti' },
-      halka(parca, String(toplam), 'gün içmedin', { yeni: ilk ? (Kayit.kacinci(S, g) - 1) % 7 : -1, sinif: 'genis' }),
-      el('h1', {}, toplam > 1 ? 'Bugün de içmedin.' : 'Bugün içmedin.'),
+      halka(parca, String(toplam), 'gün içmedin', { yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
+      el('h1', {}, parca.every((d) => d === 1) ? 'Halkan kapandı.' : toplam > 1 ? 'Bugün de içmedin.' : 'Bugün içmedin.'),
       el('p', { style: 'font-size:18px;margin-top:8px' }, `Kumbarana ${tl(Kayit.gunluk(S, g))} girdi.`),
       bagla),
       el('div', { class: 'alt' }, dugme('Tamam', eve)));
@@ -1033,6 +1066,7 @@
       const bagla = (z) => {
         koy('tek', 'zincir', z || { id: '', ad: '' });
         S.bekleyen = z ? Object.fromEntries(Kayit.temiz(S).map((g) => [g, 1])) : {};
+        S.bilinen = null;
         yaz();
         kapat();
         sonra();
@@ -1043,7 +1077,8 @@
           return el('button', { type: 'button', class: sec ? 'sira sec' : 'sira', 'aria-pressed': String(!!sec), on: () => bagla({ id: c.id, ad: c.name }) }, el('span', {}, c.name), sec && el('span', { html: ikon('tik', 22) }));
         }),
         l.length > 0 && el('p', { class: 'sola' }, 'İçmediğin günler o zincirde “Uzak durdum” olarak işaretlenir.'),
-        !l.length && el('p', { class: 'sola' }, zincirler ? 'Günebakan’da bırakma zincirin yok. Orada “Sigara” adında bir bırakma zinciri açıp buraya dön.' : hesapHata || 'Zincirler getirilemedi. İnternetini kontrol et.'),
+        !l.length && el('p', { class: 'sola' }, zincirler ? 'Günebakan’da bırakma zincirin yok.' : hesapHata || 'Zincirler getirilemedi. İnternetini kontrol et.'),
+        !l.length && zincirler && dugme('Sigara zincirini aç', () => { delete S.tek.zincir; S.bilinen = null; kapat(); Promise.resolve(esitliyor).then(() => esitle()).then(sonra); }),
         zincir() && dugme('Bağlantıyı kaldır', () => bagla(null), 'dugme bos'),
       ].filter(Boolean));
     };
@@ -1068,9 +1103,9 @@
         ust('Ayarlar'),
         el('div', { class: 'orta ayarlar', 'data-ayar': '1' },
           el('section', {}, el('h2', {}, 'Hesap'),
-            S.uid
+            S.uid && (hesap || !oturumBelli)
               ? [el('p', {}, hesap && hesap.eposta ? hesap.eposta : 'Giriş yapıldı'), el('p', { class: 'sola' }, 'Kaydın hesabında durur. Kendi sesin yalnızca bu cihazda kalır.'), dugme('Çıkış yap', cikis, 'dugme bos')]
-              : [el('p', { class: 'sola' }, 'Giriş yapınca kaydın telefonda da bilgisayarda da açılır. Şu an yalnızca bu cihazda duruyor.'), giris],
+              : [el('p', { class: 'sola' }, S.uid ? 'Oturumun kapandı. Kaydın bu cihazda duruyor, girince hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın. Kaydın şu an yalnızca bu cihazda.'), giris],
             hata),
           el('section', {}, el('h2', {}, 'Günebakan'), el('p', { class: 'sola' }, zincir() ? `İçmediğin gün “${zincir().ad}” zinciri kendiliğinden işaretlenir.` : 'İçmediğin gün Günebakan’daki bırakma zincirini kendiliğinden işaretleyebilir.'), dugme(zincir() ? 'Zinciri değiştir' : 'Zincir seç', () => zincirSec(() => ciz(null)), 'dugme bos')),
           el('section', {}, el('h2', {}, 'Bırakma günü'), el('p', { class: 'sola' }, `${tarih(S.tek.birak.g)} ${haftaGunu(S.tek.birak.g)}`), dugme('Günü değiştir', () => gunDegistir(() => ciz(null)), 'dugme bos')),
@@ -1104,7 +1139,7 @@
         kapat();
         eve();
       });
-      const kapat = sayfa('Çıkış yap', el('h2', {}, 'Çıkış yapılsın mı?'), el('p', { class: 'sola' }, `Kaydın hesabında kalır, bu cihazdan silinir.${S.ses ? ' Kendi sesin yalnızca burada durduğu için kalıcı olarak silinir.' : ''}`), el('div', { class: 'yigin' }, evet, dugme('Vazgeç', () => kapat(), 'dugme bos')), not);
+      const kapat = sayfa('Çıkış yap', el('h2', {}, 'Çıkış yapılsın mı?'), el('p', { class: 'sola' }, `Günebakan’dan ve öteki yan uygulamalardan da çıkılır. Kaydın hesabında kalır, bu cihazdan silinir.${S.ses ? ' Kendi sesin yalnızca burada durduğu için kalıcı olarak silinir.' : ''}`), el('div', { class: 'yigin' }, evet, dugme('Vazgeç', () => kapat(), 'dugme bos')), not);
     };
     ciz('ileri');
   }

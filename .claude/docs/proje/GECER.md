@@ -30,9 +30,9 @@ Metin değişmeden önce kaynağa yeniden bakılır. Kaynaklar ayrılırsa aral�
 
 ## Kayıt ve hesap
 - Cihazda `gecer/v1`. Hesaplar ve birleştirme `kayit.js`, testi `src/lib/__tests__/gecer.test.ts`. Her kayıtta `z` (son değişme anı) vardır, birleştirmede son yazılan kazanır.
-- Google girişi aynı Firebase projesidir: `kullanicilar/{uid}.gecer`. Oturum ayrıdır (`gecer`). Kendi sesi yalnızca cihazda (IndexedDB `gecer`), çıkışta silinir.
+- Google girişi aynı Firebase projesidir: `kullanicilar/{uid}.gecer`. Oturum Günebakan ile ortaktır (`YAN-UYGULAMALAR.md`). Kendi sesi yalnızca cihazda (IndexedDB `gecer`), çıkışta silinir.
 - **Ana ekran simgesinden giriş:** iPhone'da ana ekrana eklenen uygulamada açılan pencere sonucu geri veremez, `signInWithPopup` hiç bitmez. `navigator.standalone` ise aynı sayfa Google'a gider ve `public/giris/` üzerinden döner (`ortak/giris.mjs`). Google Cloud'daki web istemcisinde `https://mhrcynk.github.io/zincir/giris/` yönlendirme adresi kayıtlı olmalı. Sunucu olmadığı için Google'ın eski `response_type=token` yolu kullanılır; Google bunu yeni uygulamalara önermez, kaldırırsa giriş sunucuya ya da Firebase Hosting'e taşınır.
-- **Günebakan'a işaret:** Seçilen bırakma zincirinin `days` alanına gün yazılır, sonradan "içtim" denirse o gün silinir. İnternet yoksa `bekleyen` içinde durur.
+- **Günebakan'a işaret:** İki yönlüdür, "Sigara" zinciri yoksa kendisi açar. Sonradan "içtim" denirse gün silinir, Günebakan'dan gelen işaret "içtim" gününü ezmez. Halka Günebakan'ın haftasıdır: pazartesi başlar, hafta ortasında bırakılırsa ilk halka kalan gün kadar parçadır.
 - `bulut.js` derlenmiş dosyadır: `gecer/bulut.mjs` değişince `npm run build:gecer`.
 - Dosya değişince `index.html` içindeki `?v=` sayısı artırılır. Kendi `sw.js` dosyası var, Günebakan'ınki bu klasörü atlar.
 

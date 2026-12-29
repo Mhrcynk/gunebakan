@@ -8,6 +8,8 @@
 
 Bildirimlerin ne zaman ve ne yazacağı tek yerdedir: `src/lib/reminders.ts`. iPhone'da telefon kurar (`notifications.ts`). Tarayıcıda `bildirim/gonder.ts` gönderir: GitHub Actions 20 dakikada bir çalışır, sırası gelen bildirimin saatini bekler. Karar kısmı `src/lib/dispatch.ts`, testlidir.
 
+Yan uygulamaların bağı: `YAN-UYGULAMALAR.md`.
+
 ## Akış
 Dokunma, `markDay`, model, kayıt. Ardından `_layout.tsx` içindeki `Sync` bildirimleri ve widget'ı tazeler.
 Widget'tan işaretlenen gün widget'ın kendi zaman çizelgesinde bekler, uygulama öne gelince `merge` ile alınır.
