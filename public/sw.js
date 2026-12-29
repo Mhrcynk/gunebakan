@@ -1,10 +1,12 @@
 // Sayfa önce internetten istenir ki güncellemeler hemen gelsin. Adında parmak izi olan dosyalar değişmez, saklanandan verilir.
-const CACHE = 'zincir-1';
+const CACHE = 'zincir-2';
+// İngilizce uygulaması aynı adresin altında durur ama kendi dosyasıyla çalışır, buradan geçmez
+const mine = (path) => path.startsWith('/zincir/') && !path.startsWith('/zincir/ingilizce/');
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil(Promise.all([caches.delete('zincir-1'), self.clients.claim()])));
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith('/zincir/')) return;
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || !mine(url.pathname)) return;
   const page = e.request.mode === 'navigate';
   const key = page ? '/zincir/' : e.request;
   const load = async () => {
@@ -53,7 +55,7 @@ self.addEventListener('notificationclick', (e) => {
   if (url.origin !== self.location.origin) return;
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (all) => {
-      const open = all.find((c) => new URL(c.url).pathname.startsWith('/zincir/'));
+      const open = all.find((c) => mine(new URL(c.url).pathname));
       if (!open) return self.clients.openWindow(url.href);
       await open.focus();
       return open.navigate(url.href);

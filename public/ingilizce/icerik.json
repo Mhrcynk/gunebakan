@@ -1,0 +1,409 @@
+{
+ "temel": [
+  "i",
+  "you",
+  "it",
+  "we",
+  "this",
+  "my",
+  "a",
+  "the",
+  "is",
+  "am",
+  "do",
+  "can",
+  "have",
+  "what",
+  "one",
+  "two",
+  "some",
+  "any",
+  "no",
+  "yes",
+  "and",
+  "for",
+  "to",
+  "very",
+  "work",
+  "coffee",
+  "please",
+  "thanks",
+  "hi",
+  "get",
+  "anything"
+ ],
+ "kelimeler": {
+  "large": {
+   "tr": "büyük",
+   "en": "A large coffee, please.",
+   "trc": "Büyük boy bir kahve, lütfen."
+  },
+  "small": {
+   "tr": "küçük",
+   "en": "Can I have a small one?",
+   "trc": "Küçük boy alabilir miyim?"
+  },
+  "size": {
+   "tr": "boy, beden",
+   "en": "What size is this?",
+   "trc": "Bu hangi boy?"
+  },
+  "else": {
+   "tr": "başka",
+   "en": "What else can I get you?",
+   "trc": "Başka ne alırsınız?"
+  },
+  "want": {
+   "tr": "istemek",
+   "en": "I want a small coffee.",
+   "trc": "Küçük bir kahve istiyorum."
+  },
+  "need": {
+   "tr": "ihtiyacı olmak",
+   "en": "I need a large one.",
+   "trc": "Bana büyük boy lazım."
+  },
+  "here": {
+   "tr": "burada",
+   "en": "I work here.",
+   "trc": "Burada çalışıyorum."
+  },
+  "where": {
+   "tr": "nerede",
+   "en": "Where is my coffee?",
+   "trc": "Kahvem nerede?"
+  },
+  "water": {
+   "tr": "su",
+   "en": "Can I have some water, please?",
+   "trc": "Biraz su alabilir miyim, lütfen?"
+  },
+  "milk": {
+   "tr": "süt",
+   "en": "Do you have any milk?",
+   "trc": "Sütünüz var mı?"
+  },
+  "with": {
+   "tr": "ile, -li",
+   "en": "Can I have it with milk?",
+   "trc": "Sütlü alabilir miyim?"
+  },
+  "without": {
+   "tr": "-siz, olmadan",
+   "en": "A coffee without milk, please.",
+   "trc": "Sütsüz bir kahve, lütfen."
+  },
+  "hot": {
+   "tr": "sıcak",
+   "en": "The coffee is very hot.",
+   "trc": "Kahve çok sıcak."
+  },
+  "cold": {
+   "tr": "soğuk",
+   "en": "My coffee is cold.",
+   "trc": "Kahvem soğuk."
+  },
+  "pay": {
+   "tr": "ödemek",
+   "en": "Can I pay here?",
+   "trc": "Burada ödeyebilir miyim?"
+  },
+  "money": {
+   "tr": "para",
+   "en": "I have no money.",
+   "trc": "Param yok."
+  },
+  "wait": {
+   "tr": "beklemek",
+   "en": "Please wait here.",
+   "trc": "Lütfen burada bekleyin."
+  },
+  "minute": {
+   "tr": "dakika",
+   "en": "I need a minute.",
+   "trc": "Bana bir dakika lazım."
+  },
+  "table": {
+   "tr": "masa",
+   "en": "A table for two, please.",
+   "trc": "İki kişilik bir masa, lütfen."
+  },
+  "ready": {
+   "tr": "hazır",
+   "en": "Is my coffee ready?",
+   "trc": "Kahvem hazır mı?"
+  },
+  "bring": {
+   "tr": "getirmek",
+   "en": "Can you bring some water?",
+   "trc": "Biraz su getirir misiniz?"
+  },
+  "order": {
+   "tr": "sipariş vermek",
+   "en": "Can I order, please?",
+   "trc": "Sipariş verebilir miyim, lütfen?"
+  },
+  "enough": {
+   "tr": "yeterli",
+   "en": "This is enough, thanks.",
+   "trc": "Bu yeterli, teşekkürler."
+  },
+  "both": {
+   "tr": "ikisi de",
+   "en": "I want both.",
+   "trc": "İkisini de istiyorum."
+  },
+  "leave": {
+   "tr": "ayrılmak, çıkmak",
+   "en": "I need to leave.",
+   "trc": "Çıkmam lazım."
+  },
+  "cheap": {
+   "tr": "ucuz",
+   "en": "This one is cheap.",
+   "trc": "Bu ucuz."
+  },
+  "expensive": {
+   "tr": "pahalı",
+   "en": "It is very expensive.",
+   "trc": "Çok pahalı."
+  },
+  "choose": {
+   "tr": "seçmek",
+   "en": "You can choose one.",
+   "trc": "Birini seçebilirsin."
+  },
+  "share": {
+   "tr": "paylaşmak",
+   "en": "We can share it.",
+   "trc": "Bunu paylaşabiliriz."
+  },
+  "busy": {
+   "tr": "meşgul",
+   "en": "I am very busy.",
+   "trc": "Çok meşgulüm."
+  },
+  "quiet": {
+   "tr": "sessiz",
+   "en": "It is very quiet here.",
+   "trc": "Burası çok sessiz."
+  },
+  "sweet": {
+   "tr": "tatlı, şekerli",
+   "en": "This coffee is very sweet.",
+   "trc": "Bu kahve çok tatlı."
+  },
+  "fresh": {
+   "tr": "taze",
+   "en": "Is this milk fresh?",
+   "trc": "Bu süt taze mi?"
+  }
+ },
+ "haftalar": [
+  {
+   "ad": "Kahve söylemek",
+   "konusma": [
+    {
+     "k": "a",
+     "en": "Hi! What can I get you?",
+     "tr": "Merhaba! Ne alırsınız?"
+    },
+    {
+     "k": "b",
+     "en": "Can I have a coffee, please?",
+     "tr": "Bir kahve alabilir miyim, lütfen?"
+    },
+    {
+     "k": "a",
+     "en": "What size?",
+     "tr": "Hangi boy?"
+    },
+    {
+     "k": "b",
+     "en": "A large one, please.",
+     "tr": "Büyük boy, lütfen."
+    },
+    {
+     "k": "a",
+     "en": "Anything else?",
+     "tr": "Başka bir şey?"
+    },
+    {
+     "k": "b",
+     "en": "No, thanks.",
+     "tr": "Hayır, teşekkürler."
+    }
+   ],
+   "gunler": [
+    {
+     "adim": "Dinle",
+     "kelime": [
+      "large",
+      "small",
+      "size",
+      "else"
+     ]
+    },
+    {
+     "adim": "Kur",
+     "kelime": [
+      "want",
+      "need",
+      "here",
+      "where"
+     ]
+    },
+    {
+     "adim": "Söyle",
+     "kelime": [
+      "water",
+      "milk",
+      "with",
+      "without"
+     ]
+    },
+    {
+     "adim": "Değiştir",
+     "kelime": [
+      "hot",
+      "cold",
+      "pay",
+      "money"
+     ]
+    },
+    {
+     "adim": "Konuş",
+     "kelime": [
+      "wait",
+      "minute",
+      "table",
+      "ready"
+     ]
+    }
+   ],
+   "yedek": [
+    "bring",
+    "order",
+    "enough",
+    "both",
+    "leave",
+    "cheap",
+    "expensive",
+    "choose",
+    "share",
+    "busy",
+    "quiet",
+    "sweet",
+    "fresh"
+   ],
+   "kur": [
+    {
+     "en": "What size?",
+     "tr": "Hangi boy?"
+    },
+    {
+     "en": "A large one, please.",
+     "tr": "Büyük boy, lütfen."
+    },
+    {
+     "en": "What can I get you?",
+     "tr": "Ne alırsınız?"
+    },
+    {
+     "en": "Can I have a coffee, please?",
+     "tr": "Bir kahve alabilir miyim, lütfen?"
+    },
+    {
+     "en": "Do you want anything else?",
+     "tr": "Başka bir şey ister misiniz?"
+    }
+   ],
+   "soyle": [
+    {
+     "en": "No, thanks.",
+     "tr": "Hayır, teşekkürler.",
+     "ok": "nou, tenks"
+    },
+    {
+     "en": "A large one, please.",
+     "tr": "Büyük boy, lütfen.",
+     "ok": "ı larc wan, pliiz"
+    },
+    {
+     "en": "Can I have a coffee, please?",
+     "tr": "Bir kahve alabilir miyim, lütfen?",
+     "ok": "ken ay hev ı kofi, pliiz"
+    }
+   ],
+   "degistir": {
+    "boy": [
+     [
+      "small",
+      "küçük"
+     ],
+     [
+      "medium",
+      "orta"
+     ],
+     [
+      "large",
+      "büyük"
+     ]
+    ],
+    "icecek": [
+     [
+      "coffee",
+      "kahve"
+     ],
+     [
+      "tea",
+      "çay"
+     ],
+     [
+      "water",
+      "su"
+     ]
+    ],
+    "ek": [
+     [
+      "with milk",
+      "sütlü"
+     ],
+     [
+      "without sugar",
+      "şekersiz"
+     ]
+    ],
+    "hedef": [
+     [
+      "small",
+      "tea",
+      "with milk"
+     ],
+     [
+      "large",
+      "coffee",
+      "without sugar"
+     ]
+    ]
+   },
+   "konus": [
+    {
+     "soru": 0,
+     "ipucu": "Bir kahve iste",
+     "cevap": 1
+    },
+    {
+     "soru": 2,
+     "ipucu": "Büyük boy istediğini söyle",
+     "cevap": 3
+    },
+    {
+     "soru": 4,
+     "ipucu": "Başka bir şey istemediğini söyle",
+     "cevap": 5
+    }
+   ]
+  }
+ ]
+}
