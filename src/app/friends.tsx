@@ -22,7 +22,7 @@ export default function Friends() {
   return (
     <Screen>
       <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 8 }}>Birlikte</Txt>
+      <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 8 }}>{tied.length ? 'Arkadaşların' : 'Arkadaş ekle'}</Txt>
       {!tied.length && <Txt>Bir zinciri arkadaşınla yan yana yürütebilirsin. Herkes kendi halkasını kapatır, boş gün ötekininkini bozmaz.</Txt>}
       {tied.map((c) => {
         const f = together.friendOf(c);

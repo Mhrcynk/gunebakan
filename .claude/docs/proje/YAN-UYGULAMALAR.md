@@ -28,7 +28,7 @@ Ana ekranların altında kapalı durur: yalnızca Günebakan'ın logosu ve "Uygu
 - Ayarlar, Uygulamalar (`src/app/apps.tsx`): uygulamayı docktan kaldırır, kaydı silmez. Hesapta `dock` alanı.
 
 ## Ayarlar ve simgeler
-Beş uygulamanın ayarları aynı düzendedir: geri oku, büyük başlık, uygulamanın renginde hesap kartı, sonra simgeli satırlar. Ölçü Günebakan'daki `Row` ve `Card`. Yan uygulamalar `ortak/ayar.js` ile kurar (`Dock.ayarBasi`, `ayarKarti`, `ayarSatiri`), metin uygulamanın kendisindedir. "Günebakan zinciri" hep ilk, "Gizlilik" hep son satırdır.
+Beş uygulamanın ayarları aynı düzendedir: geri oku, büyük başlık, uygulamanın renginde hesap kartı, sonra simgeli satırlar. Ölçü Günebakan'daki `Row` ve `Card`. Yan uygulamalar `ortak/ayar.js` ile kurar (`Dock.ayarBasi`, `ayarKarti`, `ayarSatiri`), metin uygulamanın kendisindedir. "Günebakan zinciri" hep ilk satırdır; son üçü "Arkadaş ekle", "Uygulamayı paylaş" ve "Gizlilik". Arkadaş Günebakan'dan çağrılır (`/friends`). Paylaşılan yazı ve bağlantı `ortak/paylas.js` içindedir, kişisel bilgi taşımaz; bağlantının önizlemesi `index.html` içindeki `og:` satırlarından gelir.
 Çizgi simgeler tek yerdedir: `ortak/simge.js`. Günebakan `Line`, yan uygulamalar `Dock.im` ve `Dock.simge` ile kullanır. Uygulamanın kendine ait yeri (Kumbara, Raf, Liste, Kelimeler) ana ekranın başında, ayarların solunda durur.
 
 Geri oku olan ekranların başlığı alt satırda ve büyüktür (37 px, küçük telefonda 30), Günebakan'daki `display` ile aynı. Sayaç ("1 / 4", "9. gün") geri okunun sağında kalır. Dalga ve okuma sayacı gibi tam ekran işlerde küçük başlık durur.

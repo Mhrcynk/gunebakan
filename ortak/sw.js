@@ -9,15 +9,16 @@ const KOK = `/zincir/${AD}/`;
 const ORTAK = '/zincir/ortak/';
 const ORTAK_CACHE = 'ortak-1';
 const depo = (url) => caches.open(url.pathname.startsWith(ORTAK) ? ORTAK_CACHE : CACHE);
-const al = async (adres) => {
+const al = async (adres, ayar) => {
   const url = new URL(adres, self.location.origin);
-  const r = await fetch(url.href);
+  const r = await fetch(url.href, ayar);
   if (!r.ok) throw new Error(`${r.status} ${url.pathname}`);
   return [url, r];
 };
 /** Sayfayı ve istediği dosyaları alır. Sayfa en son saklanır: yeni sayfa eski dosyalarla karışmaz */
 const tazele = async () => {
-  const [, sayfa] = await al(KOK);
+  // GitHub sayfayı 10 dakika saklatır, sorulmazsa eskisi gelir
+  const [, sayfa] = await al(KOK, { cache: 'no-cache' });
   const html = await sayfa.clone().text();
   const adresler = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|woff2|png|json|svg)(?:\?v=\d+)?)"/g)].map((m) => new URL(m[1], self.location.origin + KOK)).filter((u) => u.origin === self.location.origin && (u.pathname.startsWith(KOK) || u.pathname.startsWith(ORTAK)));
   const gelen = await Promise.all(adresler.map((u) => al(u.href)));

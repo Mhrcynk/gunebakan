@@ -1142,6 +1142,8 @@
           Dock.ayarSatiri({ ad: 'dalga', baslik: 'Zor anlarım ve planım', not: zorlar().length ? zorlar().map((t) => TETIK[t][0]).join(', ') : 'Seçilmedi', on: () => zorSec() }),
           Dock.ayarSatiri({ ad: 'mik', baslik: 'Sesim', not: S.ses ? 'Kendine bıraktığın ses hazır' : 'Kendine bir ses bırak', on: () => sesim() }),
           Dock.ayarSatiri({ ad: 'tel', baslik: 'Destek al', not: '171, poliklinik ve ilaçlar', on: destek }),
+          Dock.arkadasSatiri(),
+          Dock.paylasSatiri('gecer'),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
           el('p', { class: 'sola', style: 'margin-top:14px' }, 'Bu uygulama hekim yerine geçmez.'),
         ),

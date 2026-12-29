@@ -6,7 +6,7 @@ const mine = (path) => path.startsWith(KOK) && !['/zincir/ingilizce/', '/zincir/
 /** Yeni sürüm çıktıysa bütün dosyaları alınır, sayfa en son saklanır: yarım sürüm hiç açılmaz */
 const tazele = async () => {
   const cache = await caches.open(CACHE);
-  const [sayfa, eski] = await Promise.all([fetch(KOK), cache.match(KOK)]);
+  const [sayfa, eski] = await Promise.all([fetch(KOK, { cache: 'no-cache' }), cache.match(KOK)]);
   if (!sayfa.ok) return;
   const html = await sayfa.clone().text();
   if (eski && (await eski.clone().text()) === html) return;

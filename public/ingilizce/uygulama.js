@@ -978,6 +978,8 @@
           Dock.ayarSatiri({ ad: 'ses', baslik: 'Yavaş ses', not: 'Cümleler daha yavaş okunur', acik: !!S.ayar.yavas, on: (v) => { ayarYaz({ yavas: v }); de(H.konusma[1].en); } }),
           Dock.ayarSatiri({ ad: 'liste', baslik: 'Kelime testi', not: l.length ? `${tarih(l[l.length - 1][0])}: yaklaşık ${binlik(l[l.length - 1][1].sayi)}` : '3-4 dakika sürer', on: () => (l.length ? olcumSonuc() : olcumBasla()) }),
           bitenGun() > 0 && Dock.ayarSatiri({ ad: 'basa', baslik: 'Haftayı baştan al', not: 'Kelimelerin silinmez', on: bastan }),
+          Dock.arkadasSatiri(),
+          Dock.paylasSatiri('ingilizce'),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
         ),
       ];

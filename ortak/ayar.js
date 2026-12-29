@@ -1,4 +1,5 @@
 /** Dört yan uygulamanın ortak ayar ekranı: Günebakan'daki Row ve Card ile aynı ölçüler. Metinler uygulamanın kendisindedir */
+import { KOPYALANDI, PAYLAS, PAYLAS_NOT, PAYLASILAMADI } from './paylas.js';
 import { simge } from './simge.js';
 
 const STIL = `
@@ -70,6 +71,31 @@ export const ayarSatiri = ({ ad, baslik, not, on, acik, href }) => {
     e.setAttribute('aria-checked', String(yeni));
     on(yeni);
   });
+  return e;
+};
+/** Zincir Günebakan'da yürütülür, arkadaş da oradan çağrılır */
+export const arkadasSatiri = () => ayarSatiri({ ad: 'kisiEkle', baslik: 'Arkadaş ekle', not: 'Günebakan’da birlikte yürütün', href: '../friends' });
+/** Telefonun paylaşma penceresi, yoksa bağlantı kopyalanır */
+export const paylasSatiri = (id) => {
+  const { yazi, adres } = PAYLAS[id];
+  const e = ayarSatiri({
+    ad: 'paylas',
+    baslik: 'Uygulamayı paylaş',
+    not: PAYLAS_NOT,
+    on: async () => {
+      if (typeof navigator.share === 'function' && /iPhone|iPad|Android/.test(navigator.userAgent)) return navigator.share({ text: yazi, url: adres }).catch(() => {});
+      let oldu = false;
+      try {
+        await navigator.clipboard.writeText(adres);
+        oldu = true;
+      } catch (err) {
+        // Tarayıcı kopyalamaya izin vermedi
+      }
+      not.textContent = oldu ? KOPYALANDI : PAYLASILAMADI;
+    },
+  });
+  const not = e.querySelector('span > span');
+  not.setAttribute('aria-live', 'polite');
   return e;
 };
 /** Ekranın başı: geri oku ve büyük başlık */

@@ -966,6 +966,8 @@
             : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın.'), giris], hata),
           Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
           Dock.ayarSatiri({ ad: 'ara', baslik: 'Kitap araması', not: 'Kitaplar nereden geliyor?', on: () => sayfa('Kitap araması', el('h2', {}, 'Kitap araması'), el('p', { class: 'sola' }, 'Aradığın ad ya da ISBN, herkese açık Open Library kütüphanesine sorulur. Adın ve hesabın gönderilmez.')) }),
+          Dock.arkadasSatiri(),
+          Dock.paylasSatiri('kitap'),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
         ),
       ];

@@ -1,3 +1,4 @@
+import { PAYLAS } from '../../../ortak/paylas';
 import { simge, SIMGELER } from '../../../ortak/simge';
 
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
@@ -35,4 +36,16 @@ test('dock kapalı açılır, güneş uygulamanın kendi logosudur', () => {
 test('geri oku olan her ekranın başlığı büyüktür', () => {
   for (const a of YAN) expect(oku(`public/${a}/stil.css`)).toContain('.ust > .yuvarlak:first-child ~ h1, .altBas { font-size: 37px; line-height: 45px;');
   expect(oku('public/izle/uygulama.js')).not.toContain("font-size:29px;line-height:1.2' }, '");
+});
+test('beş uygulamanın ayarlarında arkadaş ekleme ve paylaşma var, bağlantı kendi adresidir', () => {
+  for (const a of YAN) {
+    const kod = oku(`public/${a}/uygulama.js`);
+    expect(kod).toContain('Dock.arkadasSatiri()');
+    expect(kod).toContain(`Dock.paylasSatiri('${a}')`);
+    expect(PAYLAS[a as keyof typeof PAYLAS].adres).toBe(`https://mhrcynk.github.io/zincir/${a}/`);
+    expect(oku(`public/${a}/index.html`)).toContain('property="og:image"');
+  }
+  const ana = oku('src/app/settings.tsx');
+  expect(ana).toContain('title="Arkadaş ekle"');
+  expect(ana).toContain('title="Uygulamayı paylaş"');
 });

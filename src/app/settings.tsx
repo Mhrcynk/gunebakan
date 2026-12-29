@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { KOPYALANDI, PAYLAS, PAYLAS_NOT } from '../../ortak/paylas';
 import { Collapse, Enter, Press } from '@/components/motion';
 import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
@@ -9,6 +10,7 @@ import { Screen } from '@/components/Screen';
 import { Button, Card, Icon, IconButton, Txt } from '@/components/ui';
 import { openPrivacy } from '@/lib/openSister';
 import { deviceId, stopPush } from '@/lib/push';
+import { shareLink } from '@/lib/share';
 import { SISTERS } from '@/lib/sisters';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
@@ -16,6 +18,8 @@ import { color } from '@/theme';
 export default function Settings() {
   const { state, dispatch, cloud, together } = useStore();
   const [asking, setAsking] = useState(false);
+  /** Bilgisayarda bağlantı kopyalanınca satırın altında yazar */
+  const [sent, setSent] = useState('');
   const [erase, setErase] = useState<'' | 'ask' | 'busy'>('');
   const old = state.chains.filter((c) => c.archived).length;
   const mates = state.chains.filter((c) => c.ortak?.kod);
@@ -73,11 +77,12 @@ export default function Settings() {
         </Card>
       )}
       <Row icon="zil" title="Bildirimler" note="Günlük ve haftalık" onPress={() => router.push('/notifications')} />
-      {cloud.status !== 'none' && <Row icon="kisiler" title="Birlikte" note={names.length > 1 ? `${names.length} zincir` : (names[0] ?? 'Bir zinciri arkadaşınla yürüt')} onPress={() => router.push('/friends')} />}
+      {cloud.status !== 'none' && <Row icon="kisiEkle" title="Arkadaş ekle" note={names.length > 1 ? `${names.length} zincir birlikte` : (names[0] ?? 'Bir zinciri birlikte yürütün')} onPress={() => router.push('/friends')} />}
       <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
       <Row icon="uygulamalar" title="Uygulamalar" note={shown.length === SISTERS.length ? 'Alttaki güneşe dokununca açılanlar' : shown.length ? shown.join(', ') : 'Yalnızca Günebakan'} onPress={() => router.push('/apps')} />
       <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
       <Row icon="soru" title="Nasıl çalışır?" note="Halkalar, ışınlar, yıl" onPress={() => router.push('/how')} />
+      <Row icon="paylas" title="Uygulamayı paylaş" note={sent || PAYLAS_NOT} onPress={() => shareLink(PAYLAS.gunebakan.yazi, PAYLAS.gunebakan.adres).then((r) => setSent(r === 'copied' ? KOPYALANDI : ''))} />
       <Row icon="kilit" title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
     </Screen>
   );
