@@ -4,6 +4,7 @@
 - proje/MIMARI.md: dosyalar ve akış
 - proje/INGILIZCE.md: Dile Gel, İngilizce yan uygulaması, `public/ingilizce`
 - proje/GECER.md: Geçer, sigara bırakma yan uygulaması, `public/gecer`
+- proje/KITAP.md: Sayfa Arası, kitap yan uygulaması, `public/kitap`
 - proje/YAN-UYGULAMALAR.md: yan uygulamaların zincire, oturuma ve hatırlatmaya bağı
 - proje/VERI.md: kayıt biçimi
 - proje/TASARIM.md: renk, yazı, çizim ve ses

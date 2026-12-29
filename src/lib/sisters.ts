@@ -1,11 +1,12 @@
 /** Yan uygulamalar: aynı adresin altında duran, bir zincirin ayrıntısını tutan küçük uygulamalar */
 import type { ISODate } from './calendar';
 
-export type SisterId = 'gecer' | 'ingilizce';
+export type SisterId = 'gecer' | 'ingilizce' | 'kitap';
 export type Sister = { id: SisterId; name: string; about: string; path: string };
 export const SISTERS: Sister[] = [
   { id: 'gecer', name: 'Geçer', about: 'Sigarayı bırakırken', path: 'gecer/' },
   { id: 'ingilizce', name: 'Dile Gel', about: 'Haftada bir İngilizce konuşma', path: 'ingilizce/' },
+  { id: 'kitap', name: 'Sayfa Arası', about: 'Kitap okurken', path: 'kitap/' },
 ];
 
 /** Belgenin "yan" alanı. Yan uygulama yazar, Günebakan yalnızca okur (ortak/bulut.mjs) */

@@ -55,3 +55,14 @@ export const sonrasi = (zincir, giden) => {
   }
   return o;
 };
+
+/** O haftanın halkasında kaç parça var. Günebakan'daki goalOf ile aynı sonuç, pazartesi ISO tarihiyle */
+export const haftaHedefi = (zincir, pazartesi) => {
+  const gun = (g) => Math.round(Date.parse(`${g}T00:00:00Z`) / 864e5);
+  const pzt = (n) => n - ((n + 3) % 7);
+  let hedef = zincir.goal;
+  let sinir = Infinity;
+  for (const g of Object.keys(zincir.past || {})) if (g > pazartesi && gun(g) < sinir) [sinir, hedef] = [gun(g), zincir.past[g]];
+  const bas = gun(zincir.start);
+  return Math.min(hedef, pzt(bas) === gun(pazartesi) ? 7 - (bas - pzt(bas)) : 7);
+};

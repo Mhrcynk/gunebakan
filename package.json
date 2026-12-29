@@ -47,7 +47,9 @@
     "typecheck": "tsc --noEmit",
     "build:web": "expo export --platform web --output-dir dist && cp dist/index.html dist/404.html",
     "build:ingilizce": "npx --yes esbuild@0.25.12 ingilizce/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/ingilizce/bulut.js",
-    "build:gecer": "npx --yes esbuild@0.25.12 gecer/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/gecer/bulut.js"
+    "build:bildirim": "npx --yes esbuild@0.25.12 bildirim/supabase/index.ts --bundle --minify --charset=utf8 --format=esm --external:npm:* --alias:@=./src --outfile=bildirim/supabase/islev.js",
+    "build:gecer": "npx --yes esbuild@0.25.12 gecer/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/gecer/bulut.js",
+    "build:kitap": "npx --yes esbuild@0.25.12 kitap/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/kitap/bulut.js"
   },
   "private": true,
   "jest": {

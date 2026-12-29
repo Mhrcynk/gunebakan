@@ -35,6 +35,10 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Sağlık metni değişiyorsa `GECER.md` içindeki kaynak tablosu
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler
 
+## Sayfa Arası (`public/kitap`)
+- Karşılama, kitap arama, baskın, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
+- `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `KITAP.md`
+
 ## Yan uygulamaların bağı (`YAN-UYGULAMALAR.md`)
 - Zincir ekranında halkanın haftası ve uygulamaya geçiş, ayarlardaki "Yan uygulamalar", hatırlatmanın açtığı sayfa
 - Yan uygulamada Günebakan simgesi, "Oturumun kapandı" şeridi, zincir ayarı

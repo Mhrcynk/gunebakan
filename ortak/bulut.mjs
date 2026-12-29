@@ -9,7 +9,7 @@
  */
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signOut, updateCurrentUser } from 'firebase/auth';
-import { deleteField, doc, getDoc, getFirestore, setDoc } from 'firebase/firestore/lite';
+import { deleteField, doc, FieldPath, getDoc, getFirestore, setDoc, updateDoc } from 'firebase/firestore/lite';
 
 import { cloudConfig } from '../src/lib/cloudConfig';
 import * as bag from './bag.js';
@@ -54,6 +54,8 @@ export const kur = (uygulama, eskiAd) => {
     /** gunler: gün -> 1 işaretle, 0 işareti kaldır */
     isaretle: (uid, zincir, gunler) => yaz(uid, { chains: { [zincir]: { days: Object.fromEntries(Object.entries(gunler).map(([g, v]) => [g, v ? 1 : deleteField()])) } } }),
     zincirAc: (uid, zincir) => yaz(uid, { chains: { [zincir.id]: zincir } }),
+    /** Yarına bir satır: zincirde tek satır durur, eskisinin yerine geçer */
+    satirYaz: (uid, zincir, gun, metin) => updateDoc(belge(uid), new FieldPath('chains', zincir, 'next'), { [gun]: metin }),
     baslat: (uid, zincir, bas) => yaz(uid, { chains: { [zincir]: { start: bas } } }),
     ozetYaz: (uid, ozet) => yaz(uid, { yan: { [uygulama]: ozet } }),
   };

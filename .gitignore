@@ -44,3 +44,4 @@ bildirim/node_modules/
 bildirim/gonder.mjs
 *service-account*.json
 *firebase-adminsdk*.json
+bildirim/supabase/islev.js
