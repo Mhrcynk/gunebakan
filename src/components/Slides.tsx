@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
-import { ADLAR, gunesSvg, isinSvg, kucukSvg, SIRA, yelpaze } from '../../ortak/dock';
+import { ADLAR, gunesSvg, kucukSvg, SIRA, yelpaze } from '../../ortak/dock';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { Press } from './motion';
@@ -44,16 +44,15 @@ const Pair = ({ h }: Art) => {
     </View>
   );
 };
-/** Dockun açık hâli: güneşin üç ışını, uçlarında üç uygulama */
+/** Dockun açık hâli: logonun üç ışınının gösterdiği üç uygulama */
 const Apps = ({ w, h }: Art) => {
   const { simge, yerler } = yelpaze(3, 390);
-  const k = Math.min(1, h / 222, w / 330);
+  const k = Math.min(1, h / 230, w / 330);
   const names = k > 0.8;
   const state = { hedef: 5, n: 3, bugun: true };
   return (
-    <View style={{ width: 330 * k, height: 222 * k }}>
-      <SvgXml xml={gunesSvg()} width={78 * k} height={78 * k} style={{ position: 'absolute', left: 126 * k, bottom: 6 * k }} />
-      <SvgXml xml={isinSvg(yerler, SIRA, { ingilizce: state })} width={160 * k} height={160 * k} style={{ position: 'absolute', left: 85 * k, bottom: -35 * k }} />
+    <View style={{ width: 330 * k, height: 230 * k }}>
+      <SvgXml xml={gunesSvg([false, true, false])} width={114 * k} height={114 * k} style={{ position: 'absolute', left: 108 * k, bottom: -12 * k }} />
       {SIRA.map((id, i) => (
         <View key={id} style={{ position: 'absolute', left: (165 + yerler[i].x - 46) * k, bottom: (45 + yerler[i].y - simge / 2) * k - 20, width: 92 * k, alignItems: 'center' }}>
           <View style={{ borderRadius: 40, backgroundColor: color.white }}><SvgXml xml={kucukSvg(id, { ...state, bugun: id === 'ingilizce' })} width={simge * k} height={simge * k} /></View>

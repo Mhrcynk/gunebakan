@@ -1,5 +1,5 @@
 /** Alttaki dock: halkaların hesabı, çizimi ve yan uygulamalardaki kopyaları */
-import { ADLAR, dockVerisi, gorunen, gunesSvg, halkalar, isinSvg, kucukSvg, SIRA, sozle, yelpaze } from '../../../ortak/dock';
+import { ADLAR, dockVerisi, gorunen, gunesSvg, halkalar, ISIN_ACISI, kucukSvg, SIRA, sozle, yananlar, yelpaze } from '../../../ortak/dock';
 import { LOGO_CIZGI, LOGO_DAIRE } from '../../../ortak/logo';
 import { emptyState, reduce } from '@/state/model';
 import { fromTree, toTree } from '../cloudDoc';
@@ -55,17 +55,25 @@ test('açık dock ekrana sığar, simgeler güneşe ve birbirine değmez', () =>
     expect(yerler).toHaveLength(n);
     expect(R * 2).toBeLessThanOrEqual(Math.min(w, 460));
     for (const { x, y } of yerler) {
-      // Simge yarım dairenin içinde, güneşin (en çok 41) dışında
+      // Simge yarım dairenin içinde, güneşin (açıkken 41) dışında
       expect(Math.hypot(x, y) + simge / 2).toBeLessThanOrEqual(R);
       expect(Math.hypot(x, y) - simge / 2).toBeGreaterThan(41);
       expect(y).toBeGreaterThan(20);
     }
-    if (n > 1) expect(Math.hypot(yerler[0].x - yerler[1].x, yerler[0].y - yerler[1].y)).toBeGreaterThan(simge + 30);
+    if (n > 1) expect(Math.hypot(yerler[0].x - yerler[1].x, yerler[0].y - yerler[1].y)).toBeGreaterThan(simge + 16);
   }
 });
-test('ışın: bugün işi yapılan uygulamanınki turuncu', () => {
-  const s = isinSvg(yelpaze(3, 390).yerler, SIRA, halkalar(veri, T));
-  expect(s.match(/stroke="#[^"]+"/g)).toEqual(['stroke="#2A2418"', 'stroke="#2A2418"', 'stroke="#DD8B3F"']);
+test('uygulamaları logonun üç ışını gösterir, bugün işi yapılanınki turuncu yanar', () => {
+  const isin = LOGO_CIZGI[2].d.match(/[\d.]+/g)!.map(Number);
+  // Sol ışının doğrultusu ile uygulamanın doğrultusu aynı
+  const aci = (Math.atan2(isin[0] - isin[2], isin[1] - isin[3]) * 180) / Math.PI;
+  expect(Math.abs(aci - ISIN_ACISI)).toBeLessThan(1);
+  const h = halkalar(veri, T);
+  expect(yananlar(SIRA, h)).toEqual([false, false, true]);
+  expect(yananlar(['kitap'], h)).toEqual([false, true, false]);
+  expect(yananlar(['gecer', 'kitap'], h)).toEqual([false, false, true]);
+  const turuncu = (s: string) => s.split('stroke="#DD8B3F" stroke-width="30"').length - 1;
+  expect([turuncu(gunesSvg()), turuncu(gunesSvg(yananlar(SIRA, h)))]).toEqual([0, 1]);
 });
 test('yan uygulamalardaki kopyalar aynıdır ve günceldir', () => {
   const l = SISTERS.map((s) => readFileSync(`public/${s.path}dock.js`, 'utf8'));

@@ -20,7 +20,7 @@ Tek belge: `kullanicilar/{uid}`.
 Hepsi aynı Firebase oturumunu kullanır: birinde giriş yapınca hepsinde açılır, birinden çıkınca hepsinden çıkılır. Bağlantı `ortak/bulut.mjs`, giriş `ortak/giris.mjs`. `ortak` değişince `npm run build:bulut` ve `build:dock`, ardından `?v=` sayıları.
 
 ## Dock (`ortak/dock.js`)
-Ana ekranların altında kapalı durur: yalnızca Günebakan'ın logosu ve "Uygulamalar" yazısı. Dokununca arkasından gün doğar (yarım daire), logodaki üç ışın uzar ve her birinin ucunda bir yan uygulama durur, arkası kararır. Yerleri `yelpaze` hesaplar: bir, iki ya da üç uygulama. Açıkken logoya dokununca Günebakan'a gidilir; dışına dokununca ya da Esc ile kapanır. Kullanıcı dokununca açılmasını istedi (29 Aralık 2026).
+Ana ekranların altında kapalı durur: yalnızca Günebakan'ın logosu ve "Uygulamalar" yazısı. Dokununca arkasından gün doğar (yarım daire), logo büyür ve kendi üç ışınıyla üç yan uygulamayı gösterir, arkası kararır. Ayrıca çizgi çizilmez (kullanıcı kararı, 29 Aralık 2026). Yerleri `yelpaze` hesaplar: bir, iki ya da üç uygulama. Açıkken logoya dokununca Günebakan'a gidilir; dışına dokununca ya da Esc ile kapanır. Kullanıcı dokununca açılmasını istedi (29 Aralık 2026).
 - Işın, o uygulamanın bugünkü işi yapıldıysa turuncudur.
 - Yan simgenin çevresi o uygulamanın zincirinin haftası, bugünün parçası turuncu. Ortadaki işaret `ortak/logo.js` içindeki uygulama logosunun aynısıdır, çevresine halka çizilmez: başka bir uygulama sanılıyordu. Başlanmamış uygulamanın halkası boş durur, dokununca karşılaması açılır.
 - Yalnızca ana ekranlarda ve (Günebakan kullanılıyorsa) karşılamada durur. Zincir, dalga, ders, okuma gibi işlerin içinde yoktur.

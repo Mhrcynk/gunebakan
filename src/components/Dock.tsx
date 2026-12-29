@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { SharedValue, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 
-import { ADLAR, dockHazirla, dockSakla, dockVerisi, gorunen, gunesSvg, halkalar, isinSvg, kucukSvg, SIRA, sozle, yelpaze } from '../../ortak/dock';
+import { ADLAR, dockHazirla, dockSakla, dockVerisi, gorunen, gunesSvg, halkalar, kucukSvg, SIRA, sozle, yananlar, yelpaze } from '../../ortak/dock';
 import { toISO } from '@/lib/calendar';
 import { TIME } from '@/lib/motion';
 import { openSister } from '@/lib/openSister';
@@ -16,7 +16,7 @@ import { Txt } from './ui';
 /** Ana ekranın altında kapladığı yer. Ekranın kendi alt boşluğu ayrıca eklenir */
 export const DOCK_SPACE = 106;
 
-/** Işının ucundaki uygulama: güneşin ortasından yerine gider */
+/** Işının gösterdiği uygulama: güneşin ortasından yerine gider */
 function Tip({ p, i, x, y, children }: { p: SharedValue<number>; i: number; x: number; y: number; children: ReactNode }) {
   const look = useAnimatedStyle(() => {
     const t = Math.max(0, Math.min(1, (p.value - i * 0.1) / 0.8));
@@ -26,7 +26,7 @@ function Tip({ p, i, x, y, children }: { p: SharedValue<number>; i: number; x: n
 }
 
 /**
- * Ana ekranın altındaki dock. Kapalıyken yalnızca Günebakan'ın işareti durur; dokununca arkasından gün doğar, üç ışının ucunda yan uygulamalar açılır.
+ * Ana ekranın altındaki dock. Kapalıyken yalnızca Günebakan'ın işareti durur; dokununca arkasından gün doğar, yan uygulamaları logonun üç ışını gösterir.
  * Çizim ve hesap ortak/dock.js içinde, yan uygulamalar da onu kullanır: ölçü değişirse ikisi birlikte değişir.
  */
 export function Dock({ width, bottom, onHome }: { width: number; /** Ekranın alt boşluğu */ bottom: number; /** Açıkken güneşe dokunulunca: zaten buradasın, başa dön */ onHome: () => void }) {
@@ -59,12 +59,12 @@ export function Dock({ width, bottom, onHome }: { width: number; /** Ekranın al
   }, [open]);
   const shade = useAnimatedStyle(() => ({ opacity: p.value }));
   const grow = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 2), transform: [{ scale: 0.24 + 0.76 * p.value }] }));
-  const rays = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: 0.6 + 0.4 * p.value }] }));
+  const sun = useAnimatedStyle(() => ({ transform: [{ translateY: -12 * p.value }, { scale: 1 + 0.6 * p.value }] }));
   const tight = width <= 350;
   const big = tight ? 60 : 66;
   const low = Math.max(8, bottom);
   /** Güneşin ortasının ekranın altına uzaklığı */
-  const mid = low + 68;
+  const mid = low + 80;
   const ids = gorunen(SIRA, state.dock) as SisterId[];
   const { R, simge, yerler } = yelpaze(ids.length, width);
   return (
@@ -85,7 +85,6 @@ export function Dock({ width, bottom, onHome }: { width: number; /** Ekranın al
           <Animated.View style={[{ position: 'absolute', left: 0, bottom: mid - R, width: R * 2, height: R * 2 }, grow]}>
             <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: R + mid, borderTopLeftRadius: R, borderTopRightRadius: R, backgroundColor: color.sand }} />
           </Animated.View>
-          <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: R - 80, bottom: mid - 80 }, rays]}><SvgXml xml={isinSvg(yerler, ids, rings)} width={160} height={160} /></Animated.View>
           {ids.map((id, i) => (
             <View key={id} style={{ position: 'absolute', left: R + yerler[i].x - 46, bottom: mid + yerler[i].y - simge / 2 - 20, width: 92 }}>
               <Tip p={p} i={i} x={yerler[i].x} y={yerler[i].y}>
@@ -109,9 +108,10 @@ export function Dock({ width, bottom, onHome }: { width: number; /** Ekranın al
         }}
         style={{ position: 'absolute', left: width / 2 - 46, bottom: low + 9, width: 92, alignItems: 'center' }}
       >
-        <View style={{ padding: 4, borderRadius: 45, backgroundColor: color.white, borderWidth: 2, borderColor: open ? color.white : color.line, marginBottom: 3 }}>
-          <SvgXml xml={gunesSvg()} width={big} height={big} />
-        </View>
+        {/* Açılınca beyaz düğme kaybolur, logo büyür: doğan güneş odur */}
+        <Animated.View style={[{ padding: 4, borderRadius: 45, backgroundColor: open ? 'transparent' : color.white, borderWidth: 2, borderColor: open ? 'transparent' : color.line, marginBottom: 3 }, sun]}>
+          <SvgXml xml={gunesSvg(open ? yananlar(ids, rings) : undefined)} width={big} height={big} />
+        </Animated.View>
         <Txt numberOfLines={1} maxFontSizeMultiplier={1} style={{ fontFamily: font.heavy, fontSize: tight ? 11.5 : 12.5, lineHeight: 17, textAlign: 'center' }}>{open ? ADLAR.gunebakan : 'Uygulamalar'}</Txt>
       </Press>
     </View>

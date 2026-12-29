@@ -1,11 +1,11 @@
 /**
  * Alttaki dock: dört uygulamanın hepsi aynı çizimi ve aynı hesabı kullanır.
- * Kapalıyken yalnızca Günebakan'ın işareti durur. Dokununca arkasından gün doğar: logodaki üç ışın uzar, her birinin ucunda bir yan uygulama durur.
+ * Kapalıyken yalnızca Günebakan'ın işareti durur. Dokununca arkasından gün doğar. Yan uygulamaları logonun kendi üç ışını gösterir, ayrıca çizgi çizilmez.
  * İşaret yerinden oynamaz, açıkken ona dokununca Günebakan'a gidilir. Simgenin çevresi o uygulamanın bu haftaki halkasıdır, bugün işi yapılanın ışını turuncudur.
  * Yan uygulamalar bunun kopyasını okur: değişince "npm run build:dock". Testi dock.test.ts içinde.
  */
 import { haftaHedefi } from './bag.js';
-import { logoIci } from './logo.js';
+import { LOGO_CIZGI, logoIci } from './logo.js';
 
 export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
@@ -94,21 +94,34 @@ const SIMGE = {
 /** Yan uygulamanın simgesi, 50 birimlik karede */
 export const kucukSvg = (id, h) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><defs><clipPath id="dk-${id}"><circle cx="180" cy="180" r="114"/></clipPath></defs>${cember(25, 19.3, 4.6, h)}<g transform="translate(5.2 5.2) scale(.11)"><g clip-path="url(#dk-${id})">${SIMGE[id]}</g></g></svg>`;
-/** Günebakan: 84 birimlik karede uygulama simgesinin aynısı. Başka bir çizim yapılmaz, yoksa ayrı bir uygulama sanılıyor */
-export const gunesSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84"><circle cx="42" cy="42" r="41" fill="#FCEFDD"/><g transform="translate(42 42) scale(.142) translate(-256 -215)">${logoIci()}</g></svg>`;
-
-/** Güneşin çapı ve simgelerin yeri. genislik: ekranın eni. x sağa, y yukarı, güneşin ortasından ölçülür */
+/**
+ * Günebakan: 84 birimlik karede uygulama simgesinin aynısı. Başka bir çizim yapılmaz, yoksa ayrı bir uygulama sanılıyor.
+ * yanan: turuncu olacak ışınlar, soldan sağa üç işaret
+ * @param {boolean[]} [yanan]
+ */
+export const gunesSvg = (yanan) => {
+  const { d, kalin } = LOGO_CIZGI[2];
+  const isin = yanan ? d.split(/(?=M)/).map((x, i) => (yanan[i] ? `<path d="${x}" fill="none" stroke="#DD8B3F" stroke-width="${kalin}" stroke-linecap="round"/>` : '')).join('') : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84"><circle cx="42" cy="42" r="41" fill="#FCEFDD"/><g transform="translate(42 42) scale(.142) translate(-256 -215)">${logoIci()}${isin}</g></svg>`;
+};
+/** Logodaki ışınların açısı: uygulamalar tam bu doğrultuda durur */
+export const ISIN_ACISI = 38;
+/** Uygulama sayısına göre hangi ışınlar kullanılır: 0 sol, 1 orta, 2 sağ */
+const isinSirasi = (n) => (n < 2 ? [1] : n === 2 ? [0, 2] : [0, 1, 2]);
+/** Bugün işi yapılan uygulamayı gösteren ışın yanar */
+export const yananlar = (idler, h) => {
+  const o = [false, false, false];
+  isinSirasi(idler.length).forEach((k, i) => (o[k] = !!(idler[i] && h[idler[i]] && h[idler[i]].bugun)));
+  return o;
+};
+/** Doğan güneşin yarıçapı ve simgelerin yeri. genislik: ekranın eni. x sağa, y yukarı, logonun ortasından ölçülür */
 export const yelpaze = (n, genislik) => {
   const R = Math.min(190, Math.max(148, (Math.min(genislik, 460) - 12) / 2));
-  const dar = R < 170;
-  const r = R * 0.7;
-  const acilar = n < 2 ? [0] : n === 2 ? [-42, 42] : [-62, 0, 62];
-  const yer = (a, u) => ({ x: Math.round(u * Math.sin((a * Math.PI) / 180) * 10) / 10, y: Math.round(u * Math.cos((a * Math.PI) / 180) * 10) / 10 });
-  return { R, simge: dar ? 52 : 62, yerler: acilar.slice(0, n).map((a) => ({ ...yer(a, r), isin: [yer(a, dar ? 45 : 50), yer(a, dar ? 57 : 70)] })) };
+  // Halkanın ortası logonun ortasından biraz aşağıdadır, ışınlar oradan çıkar
+  const r = R * 0.75;
+  const yer = (k) => ({ x: Math.round(r * Math.sin(((k - 1) * ISIN_ACISI * Math.PI) / 180) * 10) / 10, y: Math.round((r * Math.cos(((k - 1) * ISIN_ACISI * Math.PI) / 180) - 8) * 10) / 10 });
+  return { R, simge: R < 170 ? 52 : 62, yerler: isinSirasi(n).slice(0, n).map(yer) };
 };
-/** Işınlar, güneşin ortası 0 0 olan 160 birimlik karede */
-export const isinSvg = (yerler, idler, h) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160">${yerler.map(({ isin: [a, b] }, i) => `<path d="M${a.x} ${-a.y}L${b.x} ${-b.y}" fill="none" stroke="${h[idler[i]] && h[idler[i]].bugun ? '#DD8B3F' : '#2A2418'}" stroke-width="6" stroke-linecap="round"/>`).join('')}</svg>`;
 
 // ---- yan uygulamaların sayfası ----
 const YER = 'dock/v1';
@@ -158,30 +171,30 @@ export const dockHazirla = (aktif, ayar) => {
 export const dockVar = () => !!oku().veri;
 /** gizli: Günebakan'da alt çubuktan kaldırılanlar, { kitap: false } gibi */
 export const gorunen = (l, ayar, aktif) => l.filter((id) => id === aktif || !ayar || ayar[id] !== false);
-// .dkSis: kaydırılan içerik kapalı dockun altında karışmasın
+// .dkSis: kaydırılan içerik kapalı dockun altında karışmasın. Açılınca beyaz düğme kaybolur, logo büyür: doğan güneş odur
 const STIL = `
 .dock { position: fixed; z-index: 4; left: 50%; bottom: 0; width: min(100%, 460px); height: 0; transform: translateX(-50%); animation: none !important; view-transition-name: dock; }
 .dkPerde { position: fixed; left: -50vw; right: -50vw; bottom: 0; height: 100dvh; background: rgba(42, 36, 24, .42); opacity: 0; pointer-events: none; transition: opacity .25s cubic-bezier(.22, 1, .36, 1); }
 .dkSis { position: absolute; left: 0; right: 0; bottom: 0; height: calc(124px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(255, 255, 255, 0), var(--dkZemin, #fff) 36%); pointer-events: none; }
 .renkli .dock { --dkZemin: var(--pale); }
-.dock { --c: calc(max(8px, env(safe-area-inset-bottom)) + 68px); }
-.dkPano { position: absolute; left: 50%; bottom: 0; width: calc(var(--R) * 2); height: calc(var(--c) + var(--R)); margin-left: calc(var(--R) * -1); border-radius: var(--R) var(--R) 0 0; background: #fceedd; transform: scale(.24); transform-origin: 50% calc(100% - var(--c)); opacity: 0; visibility: hidden; transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .16s, visibility 0s .34s; }
-.dkIsin { position: absolute; left: 50%; bottom: calc(var(--c) - 80px); width: 160px; height: 160px; margin-left: -80px; opacity: 0; transform: scale(.6); transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .16s; }
+.dock { --c: calc(max(8px, env(safe-area-inset-bottom)) + 80px); }
+.dkPano { position: absolute; left: 50%; bottom: 0; width: calc(var(--R) * 2); height: calc(var(--c) + var(--R)); margin-left: calc(var(--R) * -1); border-radius: var(--R) var(--R) 0 0; background: #fcefdd; transform: scale(.24); transform-origin: 50% calc(100% - var(--c)); opacity: 0; visibility: hidden; transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .16s, visibility 0s .34s; }
 .dkPano a { position: absolute; left: calc(50% + var(--x)); bottom: calc(var(--c) + var(--y) - var(--s) / 2 - 20px); width: 92px; margin-left: -46px; display: flex; flex-direction: column; align-items: center; font-size: 13px; line-height: 17px; font-weight: 900; color: #2a2418; text-decoration: none; white-space: nowrap; transform: translate(calc(var(--x) * -1), var(--y)) scale(.3); transition: transform .34s cubic-bezier(.22, 1, .36, 1) var(--g); }
 .dkPano i { display: block; width: var(--s); height: var(--s); margin-bottom: 3px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .dkPano a:active i { transform: scale(.92); }
 .dkPano svg, .dkGunes svg { display: block; width: 100%; height: 100%; }
 .dkPano a[aria-current] i { box-shadow: 0 0 0 3px #2a2418; }
 .dkGunes { position: absolute; left: 50%; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 9px); width: 92px; margin-left: -46px; display: flex; flex-direction: column; align-items: center; font-size: 12.5px; line-height: 17px; font-weight: 900; color: #2a2418; background: none; border: 0; padding: 0; }
-.dkGunes i { display: block; width: 78px; height: 78px; margin-bottom: 3px; padding: 4px; border: 2px solid #e4dfd3; border-radius: 45px; background: #fff; transition: border-color .2s, transform .15s; }
+.dkGunes i { display: block; width: 78px; height: 78px; margin-bottom: 3px; padding: 4px; border: 2px solid #e4dfd3; border-radius: 45px; background: #fff; transition: border-color .2s, background .2s, transform .34s cubic-bezier(.22, 1, .36, 1); }
 .dkGunes:active i { transform: scale(.94); }
 .dock.acik .dkPerde { opacity: 1; pointer-events: auto; }
 .dock.acik .dkPano { opacity: 1; transform: none; visibility: visible; transition: transform .34s cubic-bezier(.22, 1, .36, 1), opacity .16s; }
-.dock.acik .dkIsin, .dock.acik .dkPano a { opacity: 1; transform: none; }
-.dock.acik .dkGunes i { border-color: #fff; }
+.dock.acik .dkPano a { opacity: 1; transform: none; }
+.dock.acik .dkGunes i { border-color: transparent; background: none; transform: translateY(-12px) scale(1.6); }
+.dock.acik .dkGunes:active i { transform: translateY(-12px) scale(1.52); }
 #ekran.dockta { padding-bottom: calc(118px + max(8px, env(safe-area-inset-bottom))) !important; }
 @media (max-width: 350px) { .dkPano a { font-size: 12px; } .dkGunes { font-size: 11.5px; } .dkGunes i { width: 72px; height: 72px; } }
-@media (prefers-reduced-motion: reduce) { .dkPano, .dkPano a, .dkIsin, .dkPerde, .dkGunes i { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dkPano, .dkPano a, .dkPerde, .dkGunes i { transition: none !important; } }
 `;
 /** Ana ekranın altına eklenecek dock */
 export const dockYap = ({ aktif, bugun, kendi }) => {
@@ -205,12 +218,13 @@ export const dockYap = ({ aktif, bugun, kendi }) => {
   const n = document.createElement('nav');
   n.className = 'dock';
   n.setAttribute('aria-label', 'Uygulamalar');
-  n.innerHTML = `<div class="dkSis"></div><div class="dkPerde"></div><div class="dkPano" id="dkPano" style="--R:${R}px;--s:${boy}px"><div class="dkIsin" aria-hidden="true">${isinSvg(yerler, idler, h)}</div>${idler.map(oge).join('')}</div><button type="button" class="dkGunes" aria-controls="dkPano"><i>${gunesSvg()}</i><span></span></button>`;
+  n.innerHTML = `<div class="dkSis"></div><div class="dkPerde"></div><div class="dkPano" id="dkPano" style="--R:${R}px;--s:${boy}px">${idler.map(oge).join('')}</div><button type="button" class="dkGunes" aria-controls="dkPano"><i>${gunesSvg()}</i><span></span></button>`;
   const gunes = n.querySelector('.dkGunes');
   const ayarla = (acik) => {
     n.classList.toggle('acik', acik);
     gunes.setAttribute('aria-expanded', String(acik));
     gunes.setAttribute('aria-label', acik ? sozle('gunebakan', h.gunebakan) : 'Uygulamalar');
+    gunes.firstChild.innerHTML = gunesSvg(acik ? yananlar(idler, h) : undefined);
     gunes.lastChild.textContent = acik ? ADLAR.gunebakan : 'Uygulamalar';
   };
   ayarla(false);
