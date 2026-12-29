@@ -68,11 +68,57 @@
     }
   };
 
-  // ---- konuşan ses ----
+  // ---- hoparlör ----
+  // Bütün sesler tek bir oynatıcıdan çıkar: iPhone ilk dokunuşta açılan oynatıcıya sonra da izin verir
+  const hoparlor = new Audio();
+  hoparlor.preload = 'auto';
+  let birak = null;
+  let sira = 0;
+  const oynat = (url, hiz = 1) =>
+    new Promise((ok) => {
+      if (birak) birak();
+      let t = 0;
+      const son = (oldu) => {
+        if (birak !== son) return;
+        birak = null;
+        clearTimeout(t);
+        ok(oldu === true);
+      };
+      birak = son;
+      t = setTimeout(son, 15000);
+      hoparlor.onended = () => son(true);
+      hoparlor.onerror = () => son();
+      hoparlor.src = url;
+      hoparlor.playbackRate = hoparlor.defaultPlaybackRate = hiz;
+      hoparlor.play().catch(() => son());
+    });
+  const cal = async (blob) => {
+    const url = URL.createObjectURL(blob);
+    await oynat(url);
+    URL.revokeObjectURL(url);
+  };
+
+  // ---- hazır sesler (ses/liste.json), yoksa cihazın kendi sesi ----
+  let SESLER = {};
+  const indirilen = new Map();
+  const sade = (text) => (text.toLowerCase().match(/[a-z']+/g) || []).join(' ');
+  const indir = (ad) =>
+    fetch(`ses/${ad}`)
+      .then((c) => (c.ok ? c.blob() : Promise.reject(new Error(ad))))
+      .then((b) => {
+        if (!indirilen.has(ad)) indirilen.set(ad, URL.createObjectURL(b));
+        return indirilen.get(ad);
+      });
+  /** Dokunur dokunmaz çalsın diye bütün sesler açılışta sırayla iner */
+  const hepsiniIndir = async () => {
+    const kalan = [...new Set(Object.values(SESLER))];
+    const isci = async () => {
+      while (kalan.length) await indir(kalan.shift()).catch(() => {});
+    };
+    await Promise.all([isci(), isci(), isci(), isci()]);
+  };
   const synth = window.speechSynthesis;
   let suren = null;
-  let caliyor = null;
-  let sira = 0;
   const iyiSes = () => {
     if (!synth) return null;
     const en = synth.getVoices().filter((v) => /^en[-_]/i.test(v.lang));
@@ -80,17 +126,18 @@
     const pick = (l) => l.find((v) => /premium|enhanced|natural|siri/i.test(v.name)) || l.find((v) => /google|samantha|ava|allison|aria|jenny/i.test(v.name)) || l.find((v) => v.default) || l[0];
     return pick(us) || pick(en) || null;
   };
-  /** Cihazda ses var ama hiçbiri İngilizce değilse söylenir, yanlış telaffuz dinletilmez */
-  const sesYok = () => !synth || (synth.getVoices().length > 0 && !iyiSes());
+  /** Cihazda ses var ama hiçbiri İngilizce değilse yanlış telaffuz dinletilmez */
+  const cihazSessiz = () => !synth || (synth.getVoices().length > 0 && !iyiSes());
+  const sesYok = () => !Object.keys(SESLER).length && cihazSessiz();
   const sus = () => {
     sira++;
     if (synth && (synth.speaking || synth.pending)) synth.cancel();
-    if (caliyor) caliyor.pause();
-    caliyor = null;
+    hoparlor.pause();
+    if (birak) birak();
   };
-  const soyle = (text, hiz = 0.9) =>
+  const cihazSoyle = (text, hiz) =>
     new Promise((ok) => {
-      if (sesYok()) return setTimeout(ok, 700);
+      if (cihazSessiz()) return setTimeout(ok, 700);
       const u = new SpeechSynthesisUtterance(text);
       suren = u; // değişkende tutulmazsa bazı tarayıcılarda bitiş olayı gelmez
       const v = iyiSes();
@@ -104,18 +151,18 @@
       };
       synth.speak(u);
     });
-  const cal = (blob) =>
-    new Promise((ok) => {
-      const url = URL.createObjectURL(blob);
-      const a = new Audio(url);
-      caliyor = a;
-      const son = () => {
-        URL.revokeObjectURL(url);
-        ok();
-      };
-      a.onended = a.onerror = a.onpause = son;
-      a.play().catch(son);
-    });
+  /** hiz: 0.8 ve üstü olağan, altı yavaş */
+  const soyle = async (text, hiz = 0.9) => {
+    const ad = SESLER[sade(text)];
+    if (ad) {
+      const no = sira;
+      const url = indirilen.get(ad) || (await indir(ad).catch(() => null));
+      if (no !== sira) return;
+      if (url && (await oynat(url, hiz < 0.8 ? 0.72 : 1))) return;
+      if (no !== sira) return;
+    }
+    await cihazSoyle(text, hiz);
+  };
   /** Sırayla çalar. Başka bir şey çalmaya başlarsa bırakır, yarıda kaldıysa false döner. */
   const dizi = async (...isler) => {
     sus();
@@ -695,13 +742,22 @@
     if (acilan !== bugun() && ekran.querySelector('.adimlar')) ana();
     acilan = bugun();
   });
-  Promise.all(['icerik.json?v=1', 'halka.json?v=1'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); })))
-    .then(([icerik, cizim]) => {
+  // Sessiz bir parça ilk dokunuşta çalınır, oynatıcı sonraki sesler için açılmış olur
+  document.addEventListener('click', () => {
+    if (hoparlor.src) return;
+    hoparlor.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+    hoparlor.play().catch(() => {});
+  }, { capture: true, once: true });
+  const sesListesi = fetch('ses/liste.json').then((c) => (c.ok ? c.json() : {})).catch(() => ({}));
+  Promise.all(['icerik.json?v=2', 'halka.json?v=1'].map((f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); })))
+    .then(async ([icerik, cizim]) => {
       C = icerik;
       H = C.haftalar[0];
       halkaCizim = cizim;
+      SESLER = await sesListesi;
       S = oku();
       ana();
+      hepsiniIndir();
     })
     .catch(() => goster(el('div', { class: 'bitti' }, el('h1', {}, 'Açılamadı'), el('p', { class: 'sessiz' }, 'İnternetini kontrol edip yeniden dene.'), dugme('Yeniden dene', () => location.reload()))));
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/zincir/ingilizce/sw.js').catch(() => {});

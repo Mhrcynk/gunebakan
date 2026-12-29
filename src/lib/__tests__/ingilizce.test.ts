@@ -1,5 +1,5 @@
 /** İngilizce uygulamasının içeriğini denetler: cümlelerde öğretilmemiş kelime geçmez, eksik ya da yinelenen kayıt olmaz. */
-const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
+const { readFileSync, existsSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string; existsSync: (f: string) => boolean };
 type Cumle = { en: string; tr: string };
 type Hafta = { konusma: Cumle[]; gunler: { adim: string; kelime: string[] }[]; yedek: string[]; kur: Cumle[]; soyle: Cumle[]; konus: { soru: number; cevap: number; ipucu: string }[]; degistir: { boy: string[][]; icecek: string[][]; ek: string[][]; hedef: string[][] } };
 const c = JSON.parse(readFileSync('public/ingilizce/icerik.json', 'utf8')) as { temel: string[]; kelimeler: Record<string, { tr: string; en: string; trc: string }>; haftalar: Hafta[] };
@@ -40,4 +40,13 @@ test('konuşma, kurma ve söyleme cümleleri öğretilen kelimelerden kurulur', 
     const d = h.degistir;
     d.hedef.forEach(([b, i, e]) => expect([d.boy, d.icecek, d.ek].map((l, n) => l.some(([x]) => x === [b, i, e][n]))).toEqual([true, true, true]));
   });
+});
+test('uygulamada söylenen her metnin hazır sesi vardır', () => {
+  const list = JSON.parse(readFileSync('public/ingilizce/ses/liste.json', 'utf8')) as Record<string, string>;
+  const said = [...Object.entries(c.kelimeler).flatMap(([w, k]) => [w, k.en]), ...c.haftalar.flatMap((h) => {
+    const d = h.degistir;
+    const orders = d.boy.flatMap(([b]) => d.icecek.flatMap(([i]) => (i === 'water' ? [''] : ['', ...d.ek.map(([e]) => ` ${e}`)]).map((e) => `Can I have a ${b} ${i}${e}, please?`)));
+    return [...[...h.konusma, ...h.kur, ...h.soyle].map((s) => s.en), ...orders];
+  })];
+  expect(said.filter((t) => !existsSync(`public/ingilizce/ses/${list[parts(t).join(' ')]}`))).toEqual([]);
 });
