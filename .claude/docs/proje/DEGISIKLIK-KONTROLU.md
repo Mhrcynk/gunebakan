@@ -25,8 +25,14 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Simge, açılış resmi, `manifest.json`, `index.html`
 - `README.md`, `CLAUDE.md`, `.claude/docs`
 
+## Dile Gel (`public/ingilizce`)
+- Karşılama, ana ekran, yeni kelimeler, üç alıştırma, beş konuşma adımı
+- Gün ve hafta sonu, solan kelimeler, Kelimelerim, kelime sayfası, kelime testi, ayarlar
+- `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `INGILIZCE.md`
+
 ## Sorular
 1. Hem yapma hem bırakma zincirinde doğru mu?
 2. Haftada 1, 4 ve 7 günde doğru mu? Hafta ortasında başlayanda?
 3. Tek zincirde ve dört zincirde, küçük telefonda (320), tarayıcı çubukları açıkken (375x553), bilgisayarda düzgün mü?
 4. Logo ile aynı dilde mi?
+5. Yeni ekransa `ARAYUZ-KAYNAKLARI.md` içindeki sitelere bakıldı mı?

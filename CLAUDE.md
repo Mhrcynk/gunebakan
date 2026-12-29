@@ -34,7 +34,7 @@ Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının
 
 ## Değişmez kurallar
 
-1. Zincir PDF ile aynıdır: ilk halka ortada, 2027'de 4 Ocak'tan başlayan 52 halka. Pazartesinin tarihi yalnızca zincir çiziminde halkanın içine yazılır; ana ekranda ve diğer tek halkalarda sayı olmaz, parça sayısıyla karışıyor. Uygulama simgesi dört parçalı halkadır (`assets/logo.svg`), halkaların içine konmaz. Uygulamanın adı her yerde "Zinciri Kırma"dır, logosu adın yanında durur (`Brand`).
+1. Zincir PDF ile aynıdır: ilk halka ortada, 2027'de 4 Ocak'tan başlayan 52 halka. Pazartesinin tarihi yalnızca zincir çiziminde halkanın içine yazılır; ana ekranda ve diğer tek halkalarda sayı olmaz, parça sayısıyla karışıyor. Uygulama simgesi dört parçalı halkadır (`assets/logo.svg`), halkaların içine konmaz. Uygulamanın adı her yerde "Günebakan"dır, logosu adın yanında durur (`Brand`).
 2. Halka seçilen gün sayısında kapanır (1-7, varsayılan 4). Halka hedef gün sayısı kadar parçaya bölünür (4 gün 4, 3 gün 3, her gün 7 parça); haftanın kalan günleri güneş ışınıdır, parçalar ve ışınlar hep 7 gün eder (`arcsOf`, `src/lib/pencil.ts`). Gün sayısı değişince `past` alanı eski haftaları korur (`withGoal`, `goalOf`).
 3. Yarım hafta yarım kalır. Silinmez, kızarmaz, ceza yoktur.
 4. Tarihten hesaplanabilen hiçbir şey elle yazılmaz. Yıl ve hafta her zaman `src/lib/calendar.ts` üzerinden gelir.
@@ -42,6 +42,7 @@ Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının
 6. Kum saati ve sonsuzluk çiziminin koordinatları yalnızca `src/lib/layout.ts` içindedir. Zincir ekranı PDF'teki sayfadır: yılın bütün halkaları, boş ışınlar soluk, üst gözde ne yaptığı, alt gözde yılın adı ve yıl sonu hesabı (`aheadOf`). Halkaya dokununca o hafta altta açılır. Yeni özellik eklemeden önce bu sadeliği bozup bozmadığına bakılır.
 
 7. Bir değişiklik uygulamanın her yerine uygulanır. Metin, renk, çizim ya da davranış değişince `.claude/docs/proje/DEGISIKLIK-KONTROLU.md` baştan sona geçilir, geride kalan yer aynı değişiklikte düzeltilir. Kaldırılan söz `eski-sozler.test.ts` listesine eklenir.
+8. Yeni bir ekran yapılırken ya da ekran baştan düzenlenirken `.claude/docs/proje/ARAYUZ-KAYNAKLARI.md` içindeki on site kontrol edilir. İşe yarayan kalıp uygulamanın diliyle yazılır, ne alındığı kullanıcıya söylenir. Dile Gel (`public/ingilizce`) için de geçerlidir.
 
 ## Belgeler
 
