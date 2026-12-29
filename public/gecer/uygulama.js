@@ -977,7 +977,15 @@
   // ---- nedenlerim ----
   function nedenlerim() {
     const kutu = el('ul', { class: 'liste' });
-    const ciz = () => kutu.replaceChildren(...nedenler().map(([k, n]) => el('li', {}, el('span', {}, n.m), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': `${n.m} nedenini sil`, html: ikon('kapat', 20), on: () => { koy('neden', k, { m: n.m, sil: true }); ciz(); } }))));
+    // Silinenin yerinde "Geri al" durur, ekrandan çıkınca kaybolur
+    const silinen = new Set();
+    const satirlar = () => Object.entries(S.neden).filter(([k, n]) => n.m && (!n.sil || silinen.has(k))).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const ciz = (odak) => {
+      kutu.replaceChildren(...satirlar().map(([k, n]) => (n.sil
+        ? el('li', { class: 'geriAl' }, el('span', { role: 'status' }, 'Neden silindi'), dugme('Geri al', () => { silinen.delete(k); koy('neden', k, { m: n.m }); ciz(); }, 'kucuk', { 'data-k': k }))
+        : el('li', {}, el('span', {}, n.m), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': `${n.m} nedenini sil`, html: ikon('kapat', 20), on: () => { silinen.add(k); koy('neden', k, { m: n.m, sil: true }); ciz(k); } })))));
+      if (odak) kutu.querySelector(`[data-k="${odak}"]`).focus({ preventScroll: true });
+    };
     const alan = metinAlani('', 'Örneğin: merdiven çıkarken nefesim yetsin', { 'aria-label': 'Yeni neden' });
     const ekleDugme = dugme('Ekle', () => {
       const m = alan.value.trim();
@@ -997,15 +1005,18 @@
     const hata = el('p', { class: 'hata', role: 'status', style: 'text-align:center' });
     const mik = el('button', { type: 'button', class: 'mik' });
     const altta = el('div', { class: 'yigin', style: 'margin-top:16px' });
+    // Silinen kayıt bu ekrandan çıkana kadar geri alınabilir
+    let silinen = null;
     const ciz = () => {
       mik.classList.remove('acik');
       mik.style.removeProperty('--ses');
       mik.innerHTML = ikon('mik', 40);
       mik.setAttribute('aria-label', S.ses ? 'Yeniden kaydet' : 'Kaydet');
-      durum.textContent = S.ses ? 'Sesin hazır.' : 'Dokun ve konuş';
+      durum.textContent = S.ses ? 'Sesin hazır.' : silinen ? 'Kayıt silindi.' : 'Dokun ve konuş';
       altta.replaceChildren(...[
         S.ses && dugme('Dinle', async (e) => { const d = e.currentTarget; d.disabled = true; hata.textContent = (await kendimiCal()) ? '' : 'Kayıt çalınamadı.'; d.disabled = false; }, 'dugme bos'),
-        S.ses && dugme('Sil', async () => { sus(); await sesSil(); S.ses = false; yaz(true); ciz(); }, 'yazi', { style: 'align-self:center' }),
+        S.ses && dugme('Sil', async () => { sus(); silinen = await sesGetir(); await sesSil(); S.ses = false; yaz(true); ciz(); }, 'yazi', { style: 'align-self:center' }),
+        !S.ses && silinen && dugme('Geri al', async () => { try { await sesSakla(silinen); S.ses = true; silinen = null; yaz(true); ciz(); } catch (e) { hata.textContent = 'Kayıt geri alınamadı.'; } }, 'dugme bos'),
       ].filter(Boolean));
     };
     mik.addEventListener('click', () => {
@@ -1015,6 +1026,7 @@
         bitince: async (blob) => {
           try {
             await sesSakla(blob);
+            silinen = null;
             S.ses = true;
             yaz(true);
           } catch (e) {

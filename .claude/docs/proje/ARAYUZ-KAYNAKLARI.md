@@ -21,3 +21,23 @@ Kullanıcı kuralı (29 Aralık 2026): yeni bir ekran yapılırken ya da bir ekr
 3. Alınan kalıp uygulamanın kendi çizgisi, rengi ve Nunito ile elle yazılır. Kod kopyalanmaz. Kopyalamak gerekirse önce o parçanın lisansına bakılır, ücretli parçaya dokunulmaz.
 4. `CLAUDE.md` kuralları önce gelir: puan, rozet ve seri yok, sade kalır, hareketi azalt açıksa durur.
 5. İş bitince kullanıcıya hangi siteden ne alındığı ve hangisinin açılmadığı kısaca söylenir. Açılmayan site için bakılmış gibi yazılmaz.
+
+## Bütün uygulamaların taraması (29 Aralık 2026)
+
+Yeni ekranlar yapılırken bakılan siteler yalnızca uygulama düzeyinde not edilmişti. Bu tarihte dört uygulamanın ekranları 320 ve 390 genişlikte ölçüldü, siteler yeniden açıldı. Bundan sonra yeni ekran eklenince aşağıya ekran adıyla bir satır yazılır.
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| bencho.dev | Inline confirm: sil, sonra geri al | Alındı: Sayfa Arası (okuma kaydı, alıntı), Geçer (neden, ses kaydı) |
+| transitions.dev | Toast open/close: 350 ms, 16 px, 0,97 | Alındı: "Geri al" satırının gelişi |
+| boardui.com | Ayarlar, bildirim sayfası | Satır düzeni zaten aynı. Biten zincirler de aynı satıra (`Row`) geçti |
+| affectui.com | Ayarlar, bildirim ekranı (saat aynı sayfada) | Alınmadı: saat her zincirin kendi içinde |
+| uiarc.dev | Toast stack | Alınmadı: üst üste binen bildirim düğmeleri kapatır, satır yerinde durur |
+| kobra.systems | Empty: tek cümle, tek düğme | Boş ekranlar zaten böyle |
+| beui.dev | Bookshelf | Alınmadı: üç boyutlu, renkli sırtlar çizim diline uymuyor |
+| evilcharts.com | Grafik listesi | Yeni grafik gerekmedi |
+| libraries.dev | Voice | Alınmadı: ışıma çizim diline uymuyor |
+| horizonx.so | | Açılmadı (522) |
+
+Ölçülenler: yazı ile zemin farkı en az 4,5, dokunma yeri 44 px, yatay taşma, kesilen yazı, ekran başlığı. Bilinen istisna: yılın 52 halkası küçük telefonda 18 px'e iner. Aynı güne alttaki hafta şeridinden de ulaşılır. 320 genişlikte yedi günlük şerit 39-42 px'tir.
+

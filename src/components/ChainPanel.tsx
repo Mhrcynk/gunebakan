@@ -89,9 +89,9 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const closed = closedCount(chain, year, current + WEEK);
   const years = (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <IconButton icon="back" label="Önceki yıl" onPress={() => { setYear(year - 1); setPicked(null); }} style={{ width: 36 }} />
-      <Swap value={String(year)}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ width: 74, textAlign: 'center', fontSize: 25, lineHeight: 34, color: color.sun }}>{t}</Txt>}</Swap>
-      <IconButton icon="next" label="Sonraki yıl" onPress={() => { setYear(year + 1); setPicked(null); }} style={{ width: 36 }} />
+      <IconButton icon="back" label="Önceki yıl" onPress={() => { setYear(year - 1); setPicked(null); }} style={{ width: width < 375 ? 36 : 44 }} />
+      <Swap value={String(year)}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ width: 74, textAlign: 'center', fontSize: 25, lineHeight: 34, color: color.own }}>{t}</Txt>}</Swap>
+      <IconButton icon="next" label="Sonraki yıl" onPress={() => { setYear(year + 1); setPicked(null); }} style={{ width: width < 375 ? 36 : 44 }} />
     </View>
   );
   const edit = <Button small icon={width < 350 ? undefined : 'edit'} title="Düzenle" look="outline" accessibilityLabel="Zinciri düzenle" onPress={() => router.push({ pathname: '/edit/[id]', params: { id: chain.id } })} style={{ paddingHorizontal: 11 }} />;

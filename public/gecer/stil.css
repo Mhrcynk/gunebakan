@@ -193,5 +193,12 @@ a.dugme.bos, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 @media (max-width: 350px) { #ekran { padding-left: 18px; padding-right: 18px; } .dalga { width: calc(100% + 36px); margin-left: -18px; margin-right: -18px; } .kose { font-size: 14.5px; padding: 0 10px; gap: 7px; } .cip { padding: 0 14px; font-size: 15.5px; } .buyukBaslik { font-size: 23px; } .harita { gap: 5px; grid-template-columns: 34px repeat(6, 1fr); } }
 @media (max-height: 700px) { .halka { width: min(46vw, 168px); margin-top: 8px; } .halka .sayi b { font-size: 34px; } .halka .sayi span { font-size: 16px; } .dugme.cekti { min-height: 64px; } .say { padding: 12px 0; } .dalga { height: 24dvh; margin-top: 6px; } #ekran:has(.koseler) { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); } #ekran:has(.koseler) .buyukBaslik { font-size: 24px !important; margin-top: 2px; } #ekran:has(.koseler) .buyukBaslik + p { font-size: 15.5px !important; margin-top: 3px !important; } .sure { margin-top: 4px; font-size: 15px; } .koseler { gap: 7px; padding-top: 6px; } .kose { min-height: 46px; border-radius: 16px; } #ekran:has(.koseler) .alt { padding-top: 7px !important; } #ekran:has(.koseler) .dugme { min-height: 50px; } }
 @media (min-width: 700px) { html, body { background: var(--pale); } #ekran { padding-left: 32px; padding-right: 32px; } .dalga { width: calc(100% + 64px); margin-left: -32px; margin-right: -32px; } }
+/* Silinen şeyin yerinde duran satır. Yükselme ve yumuşatma transitions.dev, "sil, sonra geri al" kalıbı bencho.dev */
+.geriAl { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--sand); border-radius: 20px; padding: 8px 8px 8px 18px; margin-top: 14px; animation: yuksel .35s var(--ease) both; }
+.geriAl .kucuk { flex: none; background: #fff; }
+.liste .geriAl { margin-top: 0; padding: 6px 6px 6px 16px; background: var(--sand); }
+@keyframes yuksel { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+/* Renkli zeminde ikincil yazı koyulaşır, okunurluk 4,5'in altına inmesin */
+.serit.renk, .sira.sec, .cip[aria-checked=true], .cip[aria-pressed=true], .kose.vur { --mute: #4f4839; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .bel2 { animation: bel .6s .7s ease-out both; }

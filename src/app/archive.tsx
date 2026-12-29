@@ -1,11 +1,10 @@
 import { router } from 'expo-router';
 
-import { Press } from '@/components/motion';
+import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { IconButton, Txt } from '@/components/ui';
 import { durationName } from '@/lib/chains';
 import { useStore } from '@/state/store';
-import { color, font } from '@/theme';
 
 export default function Archive() {
   const { state } = useStore();
@@ -16,10 +15,7 @@ export default function Archive() {
       <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 12 }}>Biten zincirler</Txt>
       {old.length === 0 && <Txt>Burada henüz zincir yok.</Txt>}
       {old.map((c) => (
-        <Press key={c.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/chain/[id]', params: { id: c.id } })} style={{ minHeight: 70, justifyContent: 'center', borderBottomWidth: 1, borderColor: color.line }}>
-          <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{c.name}</Txt>
-          <Txt kind="note">{c.weeks ? durationName(c.weeks) : 'Yıllık'}, {Object.keys(c.days).length} gün</Txt>
-        </Press>
+        <Row key={c.id} title={c.name} note={`${c.weeks ? durationName(c.weeks) : 'Yıllık'}, ${Object.keys(c.days).length} gün`} onPress={() => router.push({ pathname: '/chain/[id]', params: { id: c.id } })} />
       ))}
     </Screen>
   );

@@ -41,3 +41,5 @@ Metin değişmeden önce kaynağa yeniden bakılır. Kaynaklar ayrılırsa aral�
 Günebakan'ın çizgisi ve Nunito, vurgu yaprak yeşili. Alttan sayfa ve sayı hareketi transitions.dev'den, saat haritası ve hedef halkası evilcharts.com'dan, hazırlık listesi affectui.com'dan esinlendi, elle yazıldı. Kriz ekranı en küçük telefonda da kaydırma istemez.
 
 Henüz yok: gerçek bildirim, ruh hâli ya da kilo takibi (istenmedi).
+
+Silinen neden ve ses kaydı, o ekrandan çıkana kadar geri alınabilir.

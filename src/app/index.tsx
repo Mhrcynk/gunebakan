@@ -114,7 +114,7 @@ function Today() {
         {/* Alttaki yedi günün tarihi. Yıl, haftanın bittiği günün yılıdır: 28 Aralık – 3 Ocak 2027 */}
         <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 24, marginBottom: 8, gap: 7 }}>
           <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26 }}>{formatWeek(week)}</Txt>
-          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26, color: color.sun }}>{yearOf(week + 6 * DAY)}</Txt>
+          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26, color: color.own }}>{yearOf(week + 6 * DAY)}</Txt>
         </View>
         <WeekChain chains={state.chains} week={week} today={today} width={width} picked={past} onDay={openDay} />
         {past !== null && (

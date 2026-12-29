@@ -209,5 +209,12 @@ blockquote { font-size: 21px; line-height: 1.4; margin: 14px 0 6px; padding-left
 @media (max-width: 350px) { #ekran { padding-left: 18px; padding-right: 18px; } .cip { padding: 0 14px; font-size: 15.5px; } .sekme { gap: 4px; } .sekme .cip { padding: 0 5px; font-size: 14px; } .marka { font-size: 21px !important; } .kart { gap: 12px; } .buyukBaslik { font-size: 23px; } }
 @media (max-height: 700px) { .halka { width: min(46vw, 168px); margin-top: 8px; } .halka .sayi b { font-size: 34px; } .halka .sayi span { font-size: 15px; } .dugme.cekti { min-height: 64px; } .say { padding: 12px 0; } .yerSor { margin-top: 8px; } .yerSor input { font-size: 56px; } .buyukSayi b { font-size: 56px; } }
 @media (min-width: 700px) { html, body { background: var(--pale); } #ekran { padding-left: 32px; padding-right: 32px; } }
+/* Silinen şeyin yerinde duran satır. Yükselme ve yumuşatma transitions.dev, "sil, sonra geri al" kalıbı bencho.dev */
+.geriAl { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--sand); border-radius: 20px; padding: 8px 8px 8px 18px; margin-top: 14px; animation: yuksel .35s var(--ease) both; }
+.geriAl .kucuk { flex: none; background: #fff; }
+.liste .geriAl { margin-top: 0; padding: 6px 6px 6px 16px; background: var(--sand); }
+@keyframes yuksel { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+/* Renkli zeminde ikincil yazı koyulaşır, okunurluk 4,5'in altına inmesin */
+.serit.renk, .sira.sec, .cip[aria-checked=true], .cip[aria-pressed=true] { --mute: #4f4839; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .bel2 { animation: bel .6s .7s ease-out both; }

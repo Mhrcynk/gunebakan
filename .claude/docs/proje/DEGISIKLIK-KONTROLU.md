@@ -36,7 +36,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler
 
 ## Sayfa Arası (`public/kitap`)
-- Karşılama, kitap arama, baskın, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
+- Karşılama, kitap arama, kitabın bilgileri, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `KITAP.md`
 
 ## Yan uygulamaların bağı (`YAN-UYGULAMALAR.md`)
@@ -49,4 +49,6 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 2. Haftada 1, 4 ve 7 günde doğru mu? Hafta ortasında başlayanda?
 3. Tek zincirde ve dört zincirde, küçük telefonda (320), tarayıcı çubukları açıkken (375x553), bilgisayarda düzgün mü?
 4. Logo ile aynı dilde mi?
-5. Yeni ekransa `ARAYUZ-KAYNAKLARI.md` içindeki sitelere bakıldı mı?
+5. Yeni ekransa `ARAYUZ-KAYNAKLARI.md` içindeki sitelere bakıldı mı? Sonuç oraya ekran adıyla yazıldı mı?
+6. Bir şey siliniyorsa ya sorulur ya da yerinde "Geri al" durur mu?
+7. Yazı ile zemin farkı 4,5'in, dokunma yeri 44 px'in altında kalan var mı?

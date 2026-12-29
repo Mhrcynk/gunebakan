@@ -23,3 +23,5 @@ Open Library (`openlibrary.org/search.json`), anahtar istemez. Türkçe baskın�
 
 ## Arayüz
 Vurgu mürdüm (`#A24B5C`, koyu `#7D3042`). Yazdıkça gelen arama sonuçları ve hazır günlerle tarih seçimi uiarc.dev'den, alttan açılan sayfa kobra.systems'ten, ekran geçişi transitions.dev'den esinlendi, elle yazıldı. horizonx.so 29 Aralık 2026'da açılmadı.
+
+Silinen okuma kaydı ve alıntının yerinde "Geri al" durur, ekrandan çıkınca kaybolur. Kitabı silmek sorar.

@@ -158,6 +158,8 @@
   const logo = (z) => el('span', { class: 'logo', style: `width:${z}px;height:${z}px`, html: logoCizim, 'aria-hidden': 'true' });
   const marka = (z) => el('h1', { class: 'marka', style: `font-size:${z}px` }, logo(Math.round(z * 1.45)), AD);
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
+  /** Silinenin yerinde durur: ekrandan çıkana kadar geri alınabilir */
+  const geriAl = (yazi, on) => el('div', { class: 'geriAl' }, el('span', { role: 'status' }, yazi), dugme('Geri al', on, 'kucuk'));
   const gunebakanaDon = () => el('a', { class: 'yuvarlak don', href: '../', 'aria-label': 'Günebakan’a dön' }, el('img', { src: '../icon-192.png?v=3', alt: '' }));
   const serit = (baslik, yazi, on, sinif = 'serit') => el('button', { type: 'button', class: sinif, on }, el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   const nokta = (r, a) => `${(180 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(180 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
@@ -573,7 +575,7 @@
       }
       eve();
     });
-    iceri(ust(id ? 'Kitabı düzelt' : 'Baskın', null, id ? () => kitapSayfasi(id) : () => kitapAra(k.ad)), el('div', { class: 'orta' }, adK, yazarK,
+    iceri(ust(id ? 'Kitabı düzelt' : 'Kitabın bilgileri', null, id ? () => kitapSayfasi(id) : () => kitapAra(k.ad)), el('div', { class: 'orta' }, adK, yazarK,
       sayac('Son sayfası kaç?', '', o.sayfa, { az: 0, cok: 9999 }, (v) => { o.sayfa = v; hata.textContent = ''; }),
       !id && yerSor,
       !id && el('p', { class: 'etiket' }, 'Nereye koyalım?'),
@@ -698,10 +700,17 @@
         el('p', { class: 'sola', style: 'margin-top:8px' }, 'İstersen. Bir dahaki sefere burada ve Günebakan’da çıkar.')),
       el('div', { class: 'alt' }, kaydetD, duzelt && dugme('Bu kaydı sil', () => {
         S.okuma[duzelt] = { ...eski, sil: true, z: Date.now() };
-        if (k.durum === 'bitti' && Kayit.yer(S, id) < k.sayfa) S.kitap[id] = { ...k, durum: 'okuyorum', son: '', z: Date.now() };
+        const acildi = k.durum === 'bitti' && Kayit.yer(S, id) < k.sayfa;
+        if (acildi) S.kitap[id] = { ...k, durum: 'okuyorum', son: '', z: Date.now() };
         gunGonder(eski.g);
         yaz();
-        kitapSayfasi(id);
+        kitapSayfasi(id, geriAl('Okuma kaydı silindi', () => {
+          S.okuma[duzelt] = { ...eski, z: Date.now() };
+          if (acildi) S.kitap[id] = { ...S.kitap[id], durum: 'bitti', son: k.son, z: Date.now() };
+          gunGonder(eski.g);
+          yaz();
+          kitapSayfasi(id);
+        }));
       }, 'yazi')));
   }
   /** Günebakan'a işaretin gidip gitmediğini söyleyen kutu */
@@ -726,7 +735,7 @@
   }
 
   // ---- kitap ----
-  function kitapSayfasi(id) {
+  function kitapSayfasi(id, silinen = null) {
     const k = S.kitap[id];
     if (!k || k.sil) return raf();
     const y = Kayit.yer(S, id);
@@ -743,15 +752,15 @@
     ].filter(Boolean);
     const plan = okuyor && k.hedef ? Kayit.gunluk(S, id, k.hedef, bugun()) : null;
     iceri(ust(k.ad, null, () => eve()),
-      el('div', { class: 'orta' },
+      el('div', { class: 'orta' }, silinen,
         el('div', { class: 'kart duz' }, kitapCizim(k.durum === 'bitti' ? 1 : y / k.sayfa), el('span', {}, el('b', {}, `${k.durum === 'bitti' ? k.sayfa : y} / ${k.sayfa}`), k.yazar && el('span', { class: 'sola' }, k.yazar), el('span', { class: 'sola' }, DURUM[k.durum]))),
         satirlari.length > 0 && el('div', { class: 'kayitlar' }, satirlari.map(([a, b]) => el('div', {}, el('span', {}, a), el('b', {}, b)))),
         okuyor && Kayit.kalan(S, id) > 0 && serit('Ne zaman bitsin?', plan ? `${tarih(k.hedef)} için günde ${plan.hafta} sayfa` : k.hedef && k.hedef < bugun() ? `${tarih(k.hedef)} geçti, yeni gün seçebilirsin` : son ? `Bu hızla ${tarih(son)}` : 'Gün seç, günde kaç sayfa olduğunu gör', () => bitisSayfasi(id)),
         serit('Alıntılar', n ? `${n} cümle` : 'Altını çizdiğin cümleleri sakla', () => (n ? alintiListesi(id) : alintiEkle(id))),
         l.length > 0 && el('h2', {}, 'Son okumaların'),
         l.length > 0 && el('div', { class: 'okumalar' }, l.slice(-5).reverse().map((o) => el('button', { type: 'button', 'aria-label': `${gunAdi(o.g)}, ${o.s}. sayfa, düzelt`, on: () => nerede(id, o.id) }, el('span', {}, gunAdi(o.g)), el('span', {}, [o.n > 0 && `${o.n} sayfa`, o.dk > 0 && Kayit.sureYazi(o.dk)].filter(Boolean).join(', ') || `${o.s}. sayfa`), el('span', { html: ikon('ileri', 18) })))),
-        el('h2', {}, 'Rafı'),
-        secenek('Rafı', k.durum, Object.entries(DURUM), (d) => durumDegis(id, d))),
+        el('h2', {}, 'Hangi rafta?'),
+        secenek('Hangi rafta?', k.durum, Object.entries(DURUM), (d) => durumDegis(id, d))),
       el('div', { class: 'alt' }, okuyor ? dugme('Okudum', () => nerede(id)) : k.durum !== 'bitti' && dugme(k.durum === 'yarim' ? 'Kaldığım yerden oku' : 'Okumaya başla', () => durumDegis(id, 'okuyorum')),
         el('div', { class: 'yanyana' }, dugme('Düzelt', () => baski({ ...k }, id), 'yazi'), dugme('Sil', () => silSayfasi(id), 'yazi'))));
   }
@@ -820,10 +829,13 @@
     iceri(ust('Alıntı', null, () => (kim || Kayit.alintilar(S, id).length ? alintiListesi(id) : kitapSayfasi(id))), el('div', { class: 'orta' }, el('p', { class: 'sola', style: 'margin-top:8px' }, S.kitap[id].ad), el('label', { class: 'etiket', for: 'cumle' }, 'Altını çizdiğin cümle'), m,
       sayac('Sayfa', '', o.s, { az: 0, cok: S.kitap[id].sayfa }, (v) => { o.s = v; }),
       el('p', { class: 'sola', style: 'margin-top:14px' }, 'Kitap bitince bir hafta ve bir ay sonra bir kez daha karşına çıkar.')),
-      el('div', { class: 'alt' }, d, kim && dugme('Sil', () => { degistir('alinti', kim, { sil: true }); (Kayit.alintilar(S, id).length ? alintiListesi : kitapSayfasi)(id); }, 'yazi')));
+      el('div', { class: 'alt' }, d, kim && dugme('Sil', () => {
+        degistir('alinti', kim, { sil: true });
+        (Kayit.alintilar(S, id).length ? alintiListesi : kitapSayfasi)(id, geriAl('Alıntı silindi', () => { degistir('alinti', kim, { sil: false }); alintiListesi(id); }));
+      }, 'yazi')));
   }
-  function alintiListesi(id) {
-    iceri(ust('Alıntılar', null, () => kitapSayfasi(id)), el('div', { class: 'orta' }, el('p', { class: 'sola', style: 'margin-top:8px' }, S.kitap[id].ad),
+  function alintiListesi(id, silinen = null) {
+    iceri(ust('Alıntılar', null, () => kitapSayfasi(id)), el('div', { class: 'orta' }, silinen, el('p', { class: 'sola', style: 'margin-top:8px' }, S.kitap[id].ad),
       el('div', { class: 'yigin', style: 'margin-top:14px' }, Kayit.alintilar(S, id).map((a) => el('button', { type: 'button', class: 'alinti', on: () => alintiEkle(id, a.id) }, el('span', {}, a.m), el('b', {}, a.s > 0 ? `${a.s}. sayfa` : 'Senden kalan'))))),
       el('div', { class: 'alt' }, dugme('Alıntı ekle', () => alintiEkle(id))));
   }

@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   outline: { borderWidth: 2, borderColor: color.ink, backgroundColor: color.white },
   danger: { borderWidth: 2, borderColor: color.danger, backgroundColor: color.white },
   text: { minHeight: 46, borderRadius: 23 },
-  small: { minHeight: 42, borderRadius: 21, paddingHorizontal: 15, paddingVertical: 6, gap: 5 },
+  small: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 6, gap: 5 },
   icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 46, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.regular, fontSize: 17.5, color: color.ink, paddingVertical: 8 },
   card: { backgroundColor: color.sand, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 18 },
