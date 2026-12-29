@@ -34,7 +34,7 @@ self.addEventListener('push', (e) => {
     // İçerik okunamasa da tarayıcı bir bildirim gösterilmesini bekler
   }
   e.waitUntil(
-    self.registration.showNotification(d.title || 'Güneşi Kaçırma', {
+    self.registration.showNotification(d.title || 'Günebakan', {
       body: d.body || 'Bugünü işaretledin mi?',
       tag: d.tag,
       icon: '/zincir/icon-192.png',

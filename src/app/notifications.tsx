@@ -68,9 +68,9 @@ export default function Notifications() {
 
   const block =
     mode === null ? null
-    : mode === 'install' ? { title: 'Önce ana ekrana ekle', body: "iPhone, bildirimi yalnızca ana ekrana eklenen sayfalara izin veriyor. Safari'de Paylaş düğmesine, sonra Ana Ekrana Ekle'ye dokun. Güneşi Kaçırma'yı oradan açıp bu sayfaya dön." }
+    : mode === 'install' ? { title: 'Önce ana ekrana ekle', body: "iPhone, bildirimi yalnızca ana ekrana eklenen sayfalara izin veriyor. Safari'de Paylaş düğmesine, sonra Ana Ekrana Ekle'ye dokun. Günebakan'ı oradan açıp bu sayfaya dön." }
     : mode === 'none' ? { title: 'Bu tarayıcı bildirim göstermiyor', body: 'Chrome, Edge ya da güncel Safari ile aç.' }
-    : mode === 'denied' ? { title: 'Bildirim izni kapalı', body: 'Adres çubuğunun solundaki simgeye dokunup Güneşi Kaçırma için bildirimlere izin ver, sonra sayfayı yenile.' }
+    : mode === 'denied' ? { title: 'Bildirim izni kapalı', body: 'Adres çubuğunun solundaki simgeye dokunup Günebakan için bildirimlere izin ver, sonra sayfayı yenile.' }
     : web && cloud.status !== 'in' ? { title: 'Önce giriş yap', body: 'Tarayıcı kapalıyken hatırlatabilmek için zincirlerinin Google hesabında olması gerekiyor.' }
     : web && !cloud.pushKey ? { title: 'Gönderici henüz çalışmadı', body: 'Kurulum bittikten sonra ilk çalışmada burası kendiliğinden açılır.' }
     : null;

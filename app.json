@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Güneşi Kaçırma",
+    "name": "Günebakan",
     "slug": "zincir",
     "scheme": "zincir",
     "version": "1.0.0",
@@ -26,7 +26,7 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
-      "name": "Güneşi Kaçırma",
+      "name": "Günebakan",
       "lang": "tr"
     },
     "plugins": [
@@ -65,7 +65,7 @@
           "widgets": [
             {
               "name": "ZincirWidget",
-              "displayName": "Güneşi Kaçırma",
+              "displayName": "Günebakan",
               "description": "Bu haftanın halkası gözünün önünde",
               "ios": {
                 "supportedFamilies": [

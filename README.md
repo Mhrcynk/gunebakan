@@ -1,4 +1,4 @@
-# Güneşi Kaçırma
+# Günebakan
 
 Haftada kaç gün seçtiysen o kadar parça, bir halka. Alışkanlık edinme ve bırakma uygulaması. Tarayıcıda ve iPhone'da çalışır.
 

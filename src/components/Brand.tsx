@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { color } from '@/theme';
 import { Txt } from './ui';
 
-export const APP_NAME = 'Güneşi Kaçırma';
+export const APP_NAME = 'Günebakan';
 
 /** Uygulama simgesinin zeminsiz hâli. Kaynağı assets/logo.svg: simge değişirse burası da değişir. */
 const PIECES = [

@@ -89,7 +89,7 @@ function Today() {
     <View style={{ flex: 1, backgroundColor: color.white }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: Math.max(24, insets.bottom + 8) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
-          <View style={{ flex: 1 }}><Brand size={Math.min(22.5, (width - 136) / 9.4)} /></View>
+          <View style={{ flex: 1 }}><Brand size={Math.min(24, (width - 136) / 7.2)} /></View>
           {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
           <IconButton icon="settings" label="Ayarlar" onPress={() => router.push('/settings')} />
         </View>

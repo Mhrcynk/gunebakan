@@ -99,7 +99,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     const f = Math.min(1, scale * 1.05);
     const words = (y: number, big: string, small: string) => (
       <View pointerEvents="none" style={at(y)}>
-        <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={[{ textAlign: 'center' }, fit(big, 190 * scale, 23.5 * f, 2)]}>{big}</Txt>
+        <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={[{ textAlign: 'center' }, fit(big, 170 * scale, 23.5 * f, 2)]}>{big}</Txt>
         <Txt kind="note" style={{ textAlign: 'center', fontSize: 14 * f, lineHeight: 20 * f }}>{small}</Txt>
       </View>
     );
