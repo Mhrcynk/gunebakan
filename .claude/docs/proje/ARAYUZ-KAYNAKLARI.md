@@ -43,3 +43,7 @@ Yan uygulamalar: Dile Gel 48, Geçer 47, Sayfa Arası 27 görüntüyle iki boyda
 
 Ölçülenler: yazı ile zemin farkı en az 4,5, dokunma yeri 44 px, yatay taşma, kesilen yazı, ekran başlığı. Bilinen istisna: yılın 52 halkası küçük telefonda 18 px'e iner. Aynı güne alttaki hafta şeridinden de ulaşılır. 320 genişlikte yedi günlük şerit 39-42 px'tir.
 
+## Arkadaşla yap (çizim, 29 Aralık 2026, onay bekliyor)
+- uiarc.dev Share access: davet edilen kişi kabul edene kadar "bekliyor" durur, bağlantı aynı ekrandan yeniden verilir. Alındı (Davet bekliyor ekranı).
+- bencho.dev Share pill, beui.dev Avatar group, affectui.com Settings / Teams: yüz resimleri ve üst üste binen kişiler. Alınmadı, kişi yerine halkası gösterilir.
+- Öteki siteler bu ekranlar için ayrıca açılmadı; kodlamadan önce bakılacak.
