@@ -63,6 +63,13 @@
       r.onsuccess = () => ok(r.result);
       r.onerror = () => no(r.error);
     });
+  /** Hesap değişince ya da çıkışta: ses başkasına kalmasın */
+  const sesleriSil = async () => {
+    try {
+      const db = await depo();
+      db.transaction('ses', 'readwrite').objectStore('ses').clear();
+    } catch (e) { /* depo yoksa silinecek ses de yok */ }
+  };
   const sakla = async (id, blob) => {
     try {
       const db = await depo();
@@ -548,7 +555,7 @@
     }
     if (S.uid !== h.uid) {
       // Başka bir hesabın kaydı bu hesaba karışmaz. Girişsiz çalışma ise hesaba taşınır.
-      if (S.uid) S = Kayit.bos();
+      if (S.uid) { S = Kayit.bos(); sesleriSil(); }
       S.uid = h.uid;
       S.girdi = true;
       yaz(true);
@@ -591,7 +598,7 @@
         el('p', { style: 'font-size:17.5px;margin-top:8px' }, 'Haftada bir konuşma, günde dört kelime. Önce dinlersin, sonra söylersin, haftanın sonunda konuşursun.'),
         el('div', { class: 'yigin', style: 'margin-top:24px' }, g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')),
         hata,
-        el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca çalışman telefonda da bilgisayarda da açılır. Günebakan ile aynı hesabı kullanabilirsin.')),
+        el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca çalışman telefonda da bilgisayarda da açılır. Günebakan ile aynı hesabı kullanabilirsin.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik')),
     );
     ekran.classList.add('renkli');
   }
@@ -959,7 +966,8 @@
           el('section', {}, el('h2', {}, 'Kelime testi'),
             l.length ? el('p', { class: 'sola' }, l.map(([g, o]) => `${tarih(g)}: yaklaşık ${binlik(o.sayi)}`).join(', ')) : el('p', { class: 'sola' }, 'En sık kullanılan 3.000 kelimeden kaçını tanıdığını ölçer.'),
             dugme(l.length ? 'Sonucu gör' : 'Teste başla', () => (l.length ? olcumSonuc() : olcumBasla()), 'dugme bos')),
-          bitenGun() > 0 && el('section', {}, el('h2', {}, 'Bu hafta'), el('p', { class: 'sola' }, 'Beş adımı baştan yaparsın. Kelimelerin silinmez.'), dugme('Haftayı baştan al', bastan, 'dugme bos'))),
+          bitenGun() > 0 && el('section', {}, el('h2', {}, 'Bu hafta'), el('p', { class: 'sola' }, 'Beş adımı baştan yaparsın. Kelimelerin silinmez.'), dugme('Haftayı baştan al', bastan, 'dugme bos')),
+          el('section', {}, el('h2', {}, 'Gizlilik'), el('p', { class: 'sola' }, 'Hangi bilginin nerede durduğu ve nasıl silindiği.'), el('a', { class: 'dugme bos', href: '../gizlilik/' }, 'Oku'))),
       ];
       if (yon) iceri(...govde);
       else goster(null, ...govde);
@@ -981,11 +989,12 @@
         hesap = null;
         zincirler = null;
         S = Kayit.bos();
+        await sesleriSil();
         yaz(true);
         kapat();
         eve();
       });
-      const kapat = sayfa('Çıkış yap', el('h2', {}, 'Çıkış yapılsın mı?'), el('p', { class: 'sola' }, 'Günebakan’dan ve öteki yan uygulamalardan da çıkılır. Çalışman hesabında kalır, bu cihazdan silinir.'), el('div', { class: 'yigin' }, evet, dugme('Vazgeç', () => kapat(), 'dugme bos')), not);
+      const kapat = sayfa('Çıkış yap', el('h2', {}, 'Çıkış yapılsın mı?'), el('p', { class: 'sola' }, 'Günebakan’dan ve öteki yan uygulamalardan da çıkılır. Çalışman hesabında kalır, bu cihazdan silinir. Ses kayıtların yalnızca burada durduğu için kalıcı olarak silinir.'), el('div', { class: 'yigin' }, evet, dugme('Vazgeç', () => kapat(), 'dugme bos')), not);
     };
     const bastan = () => {
       const kapat = sayfa('Haftayı baştan al', el('h2', {}, 'Haftayı baştan alalım mı?'), el('p', { class: 'sola' }, 'Halka boşalır, konuşmayı ilk günden yeniden yaparsın. Öğrendiğin kelimeler durur.'), el('div', { class: 'yigin' }, dugme('Baştan al', () => {

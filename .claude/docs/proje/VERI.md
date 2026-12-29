@@ -14,3 +14,10 @@ Cihaz bulutun bildiği son hâlini `zincir/v1/bulut` altında tutar. Aradaki far
 Çıkış yapınca cihazdaki kopya temizlenir, Google'daki kalır.
 
 Biçim değişirse `restore` eskisini de açmalı, testi yazılmalı.
+
+## Başkalarının kullanması
+- Her hesap yalnızca kendi belgesini görür (`firestore.rules`). Aynı cihazda başka hesap girerse eski kayıt temizlenir, girişsiz kayıt ise ilk giren hesaba taşınır.
+- Hesabı silme (`cloud.erase`, `clearDevice`): önce sunucuya ulaşılır mı bakılır, 4 dakikadan eski girişte Google ile yeniden girilir, belge ve giriş kaydı silinir, dört uygulamanın cihazdaki kopyası ve ses kayıtları gider. Silinirken eşitleme durur.
+- Yan uygulamadan çıkılırsa Günebakan açılınca bu cihazın bildirim aboneliği iptal edilir.
+- `public/gizlilik/index.html` saklanan her alanı anlatır. Yeni bir alan saklanıyorsa, yeni bir hizmete bilgi gidiyorsa sayfa da değişir.
+- Gönderici her turda bütün belgeleri okur (günde 288 tur). Firestore'un ücretsiz günlük 50.000 okuma sınırı 170 kişi dolayında dolar; o noktadan önce yalnızca bildirimi açık olanlar okunmalı.

@@ -6,7 +6,7 @@ import { Collapse, Enter } from '@/components/motion';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { Button, Card, IconButton, Txt } from '@/components/ui';
-import { openSister } from '@/lib/openSister';
+import { openPrivacy, openSister } from '@/lib/openSister';
 import { deviceId, stopPush } from '@/lib/push';
 import { SISTERS } from '@/lib/sisters';
 import { useStore } from '@/state/store';
@@ -15,6 +15,7 @@ import { color } from '@/theme';
 export default function Settings() {
   const { state, dispatch, cloud } = useStore();
   const [asking, setAsking] = useState(false);
+  const [erase, setErase] = useState<'' | 'ask' | 'busy'>('');
   const old = state.chains.filter((c) => c.archived).length;
   const leave = () => {
     // Çıkılan hesabın bildirimleri bu cihaza gelmeye devam etmesin. İnternet yoksa çıkış beklemez.
@@ -33,8 +34,19 @@ export default function Settings() {
             <>
               <Txt kind="strong">Google hesabına kaydediliyor</Txt>
               <Txt style={{ marginTop: 2 }}>{cloud.email}</Txt>
-              <Collapse open={!asking}>
-                <Button small title="Çıkış yap" look="outline" onPress={() => setAsking(true)} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
+              <Collapse open={!asking && !erase}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                  <Button small title="Çıkış yap" look="outline" onPress={() => setAsking(true)} />
+                  <Button small title="Hesabımı sil" look="text" onPress={() => setErase('ask')} />
+                </View>
+              </Collapse>
+              <Collapse open={!!erase}>
+                <Txt kind="strong" style={{ paddingTop: 14 }}>Hesabın silinsin mi?</Txt>
+                <Txt style={{ marginTop: 2 }}>Zincirlerin, notların ve yan uygulamalardaki kayıtların Google’dan ve bu cihazdan silinir. Geri alınamaz. Google ile bir kez daha girmen istenebilir.</Txt>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                  <Button small title={erase === 'busy' ? 'Siliniyor' : 'Evet, hepsini sil'} icon="trash" look="danger" disabled={erase === 'busy'} onPress={() => { setErase('busy'); cloud.erase().then((ok) => !ok && setErase('ask')); }} />
+                  <Button small title="Vazgeç" look="text" disabled={erase === 'busy'} onPress={() => setErase('')} />
+                </View>
               </Collapse>
               <Collapse open={asking}>
                 <Txt style={{ paddingTop: 12 }}>Yan uygulamalardan da çıkılır. Zincirlerin Google hesabında kalır, bu cihazdan kaldırılır.</Txt>
@@ -58,6 +70,7 @@ export default function Settings() {
       <Row title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
       <Row title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
       <Row title="Nasıl çalışır?" onPress={() => router.push('/how')} />
+      <Row title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
       <Txt kind="label" accessibilityRole="header" style={{ marginTop: 26 }}>Yan uygulamalar</Txt>
       {SISTERS.map((s) => {
         const chain = state.chains.find((c) => c.id === cloud.sisters[s.id]?.zincir);

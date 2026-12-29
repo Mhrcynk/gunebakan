@@ -551,7 +551,7 @@
       el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:44px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px;margin-top:8px' }, 'Canın çeker, büyür, sonra geçer.')),
       el('div', { class: 'yigin' }, g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')),
       hata,
-      el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'));
+      el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik'));
     ekran.classList.add('renkli');
   }
 
@@ -1120,7 +1120,8 @@
           el('section', {}, el('h2', {}, 'Bırakma günü'), el('p', { class: 'sola' }, `${tarih(S.tek.birak.g)} ${haftaGunu(S.tek.birak.g)}`), dugme('Günü değiştir', () => gunDegistir(() => ciz(null)), 'dugme bos')),
           el('section', {}, el('h2', {}, 'Sigaran'), el('p', { class: 'sola' }, `Günde ${x.adet} adet, paketi ${tl(x.tl)}`), dugme('Fiyatı güncelle', () => sigaraSayfasi(() => ciz(null)), 'dugme bos')),
           el('section', {}, el('h2', {}, 'Hazırladıkların'), el('div', { class: 'yigin' }, dugme('Nedenlerim', nedenlerim, 'dugme bos'), dugme('Zor anlarım ve planım', () => zorSec(), 'dugme bos'), dugme('Sesim', () => sesim(), 'dugme bos'))),
-          el('section', {}, el('h2', {}, 'Destek'), dugme('171, poliklinik ve ilaçlar', destek, 'dugme bos'), el('p', { class: 'sola' }, 'Bu uygulama hekim yerine geçmez.'))),
+          el('section', {}, el('h2', {}, 'Destek'), dugme('171, poliklinik ve ilaçlar', destek, 'dugme bos'), el('p', { class: 'sola' }, 'Bu uygulama hekim yerine geçmez.')),
+          el('section', {}, el('h2', {}, 'Gizlilik'), el('p', { class: 'sola' }, 'Hangi bilginin nerede durduğu ve nasıl silindiği.'), el('a', { class: 'dugme bos', href: '../gizlilik/' }, 'Oku'))),
       ];
       if (yon) iceri(...govde);
       else goster(null, ...govde);

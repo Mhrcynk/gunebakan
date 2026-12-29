@@ -7,6 +7,7 @@ import { goalOf, isComeback, countIn, Mark } from '@/lib/chains';
 import { mondayOf } from '@/lib/calendar';
 import { openCloud, type Cloud, type Extra } from '@/lib/cloud';
 import { cloudConfig } from '@/lib/cloudConfig';
+import { clearDevice, stopPush } from '@/lib/push';
 import type { SisterNotes } from '@/lib/sisters';
 import { emptyState, Action, AppState, restore } from './model';
 import { pending, reduceSynced, Synced, SyncAction } from './sync';
@@ -24,6 +25,8 @@ export type CloudState = {
   error: string;
   signIn: () => void;
   signOut: () => void;
+  /** Hesabı ve bütün kayıtları siler. Olduysa true */
+  erase: () => Promise<boolean>;
   /** Bildirim göndericisinin açık anahtarı, gönderici hiç çalışmadıysa boş */
   pushKey: string;
   devices: string[];
@@ -75,6 +78,8 @@ const WHY: Record<string, string> = {
   'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
   'auth/unauthorized-domain': "Bu adres Firebase'de izinli değil. Authentication ayarlarındaki alan adlarına ekle.",
   'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',
+  unavailable: 'İnternet bağlantısı yok. Hiçbir şey silinmedi, bağlanınca yeniden dene.',
+  'giris/baska-hesap': 'Başka bir hesapla girdin. Hiçbir şey silinmedi.',
   'permission-denied': "Google kaydı izin vermedi. firestore.rules dosyasındaki kuralları Firebase'de yayımla. Kayıtların bu cihazda duruyor.",
 };
 const explain = (e: unknown) => {
@@ -90,6 +95,10 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
   const [status, setStatus] = useState<CloudState['status']>(Platform.OS === 'web' && cloudConfig ? 'loading' : 'none');
   const [extra, setExtra] = useState<Extra>({ key: '', devices: [], sisters: {} });
   const [error, setError] = useState('');
+  /** Silinirken eşitleme durur, yoksa kayıt yeniden yazılır */
+  const [erasing, setErasing] = useState(false);
+  const had = useRef(false);
+  had.current = !!synced.uid;
 
   useEffect(() => {
     if (!ready) return;
@@ -103,6 +112,8 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
         let first = true;
         stop = c.onAccount((a) => {
           if (a) act({ type: 'account', uid: a.uid, today: localToday() });
+          // Yan uygulamadan çıkıldıysa bu cihaza eski hesabın hatırlatmaları gelmesin
+          else if (had.current) stopPush().catch(() => {});
           setAccount(a);
           setStatus(a ? 'in' : 'out');
           setError(first && !a && c.failed ? explain(c.failed) : '');
@@ -121,22 +132,22 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
 
   const uid = account?.uid;
   useEffect(() => {
-    if (!uid || !cloud.current) return;
+    if (!uid || erasing || !cloud.current) return;
     return cloud.current.watch(
       uid,
       (tree) => act({ type: 'remote', tree, today: localToday() }),
       (code) => setError(explain(code)),
       setExtra,
     );
-  }, [uid, act]);
+  }, [uid, erasing, act]);
 
   useEffect(() => {
-    if (!uid || synced.uid !== uid) return;
+    if (!uid || erasing || synced.uid !== uid) return;
     const patch = pending(synced);
     if (!patch) return;
     cloud.current?.send(uid, patch).then(() => setError(''), (e) => setError(explain(e)));
     act({ type: 'sent', patch });
-  }, [uid, synced, act]);
+  }, [uid, erasing, synced, act]);
 
   return useMemo(
     () => ({
@@ -153,6 +164,22 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
       signIn: () => {
         setError('');
         cloud.current?.signIn().catch((e) => setError(explain(e)));
+      },
+      erase: async () => {
+        if (!uid || !cloud.current) return false;
+        setError('');
+        setErasing(true);
+        try {
+          await cloud.current.erase(uid);
+          await stopPush().catch(() => {});
+          act({ type: 'signedOut', today: localToday() });
+          clearDevice();
+          return true;
+        } catch (e) {
+          setErasing(false);
+          setError(explain(e));
+          return false;
+        }
       },
       signOut: () => {
         cloud.current?.signOut().then(() => act({ type: 'signedOut', today: localToday() }), (e) => setError(explain(e)));

@@ -3,6 +3,9 @@ import { cloudConfig } from './cloudConfig';
 import { GONE, ownPart, Tree } from './cloudDoc';
 import type { SisterNotes } from './sisters';
 
+/** Google, hesap silmeden önce son 5 dakikada girilmiş olmasını ister */
+const FRESH = 4 * 60_000;
+
 export const openCloud = async (): Promise<Cloud | null> => {
   if (!cloudConfig) return null;
   const [{ initializeApp }, auth, fs, entry] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore'), import('../../ortak/giris.mjs')]);
@@ -44,5 +47,15 @@ export const openCloud = async (): Promise<Cloud | null> => {
         { merge: true },
       ),
     send: (uid, patch) => fs.setDoc(doc(uid), encode(patch), { merge: true }),
+    erase: async (uid) => {
+      const now = () => user.currentUser;
+      // İnternet yokken silme sıraya girip sonradan kendiliğinden çalışmasın
+      await fs.getDocFromServer(doc(uid));
+      if (Date.now() - Date.parse(now()?.metadata.lastSignInTime ?? '') > FRESH) await entry.girisYap(user, 'gunebakan');
+      if (now()?.uid !== uid) throw Object.assign(new Error('baska hesap'), { code: 'giris/baska-hesap' });
+      await fs.deleteDoc(doc(uid));
+      await auth.deleteUser(now()!);
+      await fs.terminate(db).then(() => fs.clearIndexedDbPersistence(db)).catch(() => {});
+    },
   };
 };

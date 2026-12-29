@@ -200,4 +200,7 @@ h2 { font-size: 17.5px; margin: 24px 0 2px; }
 @media (min-width: 700px) { html, body { background: var(--pale); } #ekran { padding-left: 32px; padding-right: 32px; } }
 /* Renkli zeminde ikincil yazı koyulaşır, okunurluk 4,5'in altına inmesin */
 .sira.sec, .ornek.calan, .secenek .dogru, .balon.acik, .tamam .tas, .cip.sec { --mute: #4f4839; }
+a.gizlilik { align-self: center; display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; color: var(--ink); font-weight: 900; font-size: 15px; text-decoration: none; }
+a.dugme { text-decoration: none; }
+a.dugme.bos { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

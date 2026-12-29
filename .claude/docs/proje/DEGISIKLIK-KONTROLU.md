@@ -39,6 +39,10 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Karşılama, kitap arama, kitabın bilgileri, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `KITAP.md`
 
+## Gizlilik ve hesap
+- `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı dört karşılama ekranında ve ayarlarda durur
+- Hesabı silme: yeni yan uygulamanın anahtarı `clearDevice` içine eklenir
+
 ## Yan uygulamaların bağı (`YAN-UYGULAMALAR.md`)
 - Zincir ekranında halkanın haftası ve uygulamaya geçiş, ayarlardaki "Yan uygulamalar", hatırlatmanın açtığı sayfa
 - Ortak pencereler (Önce giriş yap, Hangi zincir işaretlensin, Çıkış yap) üç yan uygulamada aynı metin ve düğmelerle durur: biri değişince öbürleri de

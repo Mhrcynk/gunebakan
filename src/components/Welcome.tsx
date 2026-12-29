@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { chainYear, Day, weeksOfYear } from '@/lib/calendar';
 import { BLANK } from '@/lib/chains';
+import { openPrivacy } from '@/lib/openSister';
 import { COLUMN, useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
@@ -45,6 +46,7 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
           </View>
           {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 6 }}>{cloud.error}</Txt>}
           {google && <Txt kind="note" style={{ marginTop: 6, textAlign: 'center', color: color.mute }}>Giriş yapınca zincirlerin telefonda da bilgisayarda da açılır. Girişsiz kayıtlar yalnızca bu cihazda durur.</Txt>}
+          {google && <Button small title="Gizlilik" look="text" onPress={openPrivacy} style={{ alignSelf: 'center' }} />}
         </Enter>
       )}
     </ScrollView>

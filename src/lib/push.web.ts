@@ -39,3 +39,9 @@ export const startPush = async (key: string): Promise<string | null> => {
 export const stopPush = async (): Promise<void> => {
   await (await (await registration())?.pushManager.getSubscription())?.unsubscribe();
 };
+/** Yan uygulamalar aynı adresin altında durur: hesap silinince onların kopyası ve ses kayıtları da gider, sayfa baştan açılır */
+export const clearDevice = (): void => {
+  for (const k of ['gecer/v1', 'ingilizce/v1', 'kitap/v1', ID]) localStorage.removeItem(k);
+  for (const db of ['gecer', 'ingilizce']) indexedDB.deleteDatabase(db);
+  setTimeout(() => window.location.replace('/zincir/'), 600);
+};

@@ -393,7 +393,7 @@
       el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:42px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px;margin-top:8px' }, 'Kaldığın yer hep belli.')),
       el('div', { class: 'yigin' }, g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')),
       hata,
-      el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'));
+      el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik'));
     ekran.classList.add('renkli');
   }
 
@@ -944,7 +944,8 @@
               : [el('p', { class: 'sola' }, S.uid ? 'Oturumun kapandı. Kaydın bu cihazda duruyor, girince hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın. Kaydın şu an yalnızca bu cihazda.'), giris],
             hata),
           el('section', {}, el('h2', {}, 'Günebakan'), el('p', { class: 'sola' }, zincir() ? `Okuduğun gün “${zincir().ad}” zinciri kendiliğinden işaretlenir. Haftada kaç gün olduğunu ve hatırlatma saatini Günebakan’dan değiştirirsin.` : 'Okuduğun gün Günebakan’daki zincirini kendiliğinden işaretleyebilir.'), dugme(zincir() ? 'Zinciri değiştir' : 'Zincir seç', () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)), 'dugme bos')),
-          el('section', {}, el('h2', {}, 'Kitap araması'), el('p', { class: 'sola' }, 'Aradığın ad ya da ISBN, herkese açık Open Library kütüphanesine sorulur. Adın ve hesabın gönderilmez.'))),
+          el('section', {}, el('h2', {}, 'Kitap araması'), el('p', { class: 'sola' }, 'Aradığın ad ya da ISBN, herkese açık Open Library kütüphanesine sorulur. Adın ve hesabın gönderilmez.')),
+          el('section', {}, el('h2', {}, 'Gizlilik'), el('p', { class: 'sola' }, 'Hangi bilginin nerede durduğu ve nasıl silindiği.'), el('a', { class: 'dugme bos', href: '../gizlilik/' }, 'Oku'))),
       ];
       if (yon) iceri(...govde);
       else goster(null, ...govde);

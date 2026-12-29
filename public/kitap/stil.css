@@ -216,5 +216,6 @@ blockquote { font-size: 21px; line-height: 1.4; margin: 14px 0 6px; padding-left
 @keyframes yuksel { from { opacity: 0; transform: translateY(16px) scale(.97); } }
 /* Renkli zeminde ikincil yazı koyulaşır, okunurluk 4,5'in altına inmesin */
 .serit.renk, .sira.sec, .cip[aria-checked=true], .cip[aria-pressed=true] { --mute: #4f4839; }
+a.gizlilik { align-self: center; display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; color: var(--ink); font-weight: 900; font-size: 15px; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .bel2 { animation: bel .6s .7s ease-out both; }

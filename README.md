@@ -16,6 +16,8 @@ Depo adı `zincir` değilse `app.json` içindeki `baseUrl` ile `public` klasör�
 3. Firestore Database: Avrupa'da, production mode ile oluştur. Rules sekmesine `firestore.rules` içeriğini yapıştırıp yayımla.
 4. Project settings, Your apps: web uygulaması ekle. Verdiği `firebaseConfig` değerlerini `src/lib/cloudConfig.ts` içine yaz.
 
+5. Başkaları da girecekse: console.cloud.google.com, aynı proje, Google Auth Platform, **Audience**. "Testing" yazıyorsa **Publish app**. Yoksa yalnızca listeye eklenen kişiler girebilir.
+
 Ayar boşken uygulama yalnızca o tarayıcıya kaydeder.
 
 ## iPhone'a kurma
