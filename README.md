@@ -43,13 +43,16 @@ Bilgisayarda hızlı bakmak için: `npm run web`. Tarayıcıda titreşim ve widg
 
 ## Tarayıcı bildirimleri
 
-Gönderen: `.github/workflows/bildirim.yml`. Bir kez kurulur:
+Gönderen: Supabase'deki `gunebakan-bildirim` işlevi (`bildirim/supabase`). 5 dakikada bir çalışır. Bir kez kurulur:
 
-1. Firebase, Project settings, Service accounts: **Generate new private key**. İnen dosya şifre gibidir, kimseyle paylaşılmaz.
-2. GitHub deposunda Settings, Secrets and variables, Actions, **New repository secret**. Ad: `FIREBASE_SERVICE_ACCOUNT`, değer: dosyanın içeriğinin tamamı. Sonra dosyayı bilgisayardan sil.
-3. Actions, Bildirim gönder, **Run workflow**. Bittikten sonra uygulamada Ayarlar, Bildirimler'den aç.
+1. `npm run build:bildirim`, çıkan dosya işleve yüklenir. `zamanlayici.sql` bir kez çalıştırılır.
+2. Firebase, Project settings, Service accounts: **Generate new private key**. İnen dosya şifre gibidir, kimseyle paylaşılmaz.
+3. Supabase, Edge Functions, Secrets. Ad: `GUNEBAKAN_FIREBASE`, değer: dosyanın içeriğinin tamamı. Sonra dosyayı bilgisayardan sil.
+4. Uygulamada Ayarlar, Bildirimler'den aç.
 
-iPhone'da sayfanın önce ana ekrana eklenmesi gerekir. GitHub yoğun olduğunda görev, dolayısıyla bildirim gecikebilir.
+iPhone'da sayfanın önce ana ekrana eklenmesi gerekir. Saati 90 dakikadan çok geçmiş hatırlatma gönderilmez.
+
+Yedek: `.github/workflows/bildirim.yml` (`FIREBASE_SERVICE_ACCOUNT` gizli değeriyle). GitHub görevi saatlerce geciktirebilir.
 
 ## Kaynaklar
 
