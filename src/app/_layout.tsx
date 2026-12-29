@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import { AppState, Platform, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { surumIzle } from '../../ortak/surum';
 import { Root } from '@/components/Root';
 import { Txt } from '@/components/ui';
 import { useFontsReady } from '@/lib/fonts';
@@ -16,6 +17,8 @@ import { StoreProvider, useStore } from '@/state/store';
 import { color } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+// Tarayıcıda yeni sürüm, ana ekranda ya da tanıtımda kimse dokunmadan dururken gelir
+if (Platform.OS === 'web') surumIzle('/zincir/', () => window.location.pathname === '/zincir/' && !window.location.search);
 
 /** Kayıt değiştikçe bildirim ve widget'ı tazeler; dışarıdan gelen işaretleri içeri alır */
 function Sync() {

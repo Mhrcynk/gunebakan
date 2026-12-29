@@ -19,6 +19,9 @@ Tek belge: `kullanicilar/{uid}`.
 ## Oturum
 Hepsi aynı Firebase oturumunu kullanır: birinde giriş yapınca hepsinde açılır, birinden çıkınca hepsinden çıkılır. Bağlantı `ortak/bulut.mjs`, giriş `ortak/giris.mjs`. `ortak` değişince `npm run build:bulut` ve `build:dock`, ardından `?v=` sayıları.
 
+## Yeni sürüm (`ortak/surum.js`)
+Saklanan sayfa hemen açılır, hizmet çalışanı yenisini arkada alıp sayfaya haber verir. Kimse dokunmadıysa ve ana ekran ya da karşılama duruyorsa sayfa bir kez tazelenir; kullanılıyorsa uygulamaya dönüşü bekler. Kaldırılan bir şey telefonda görünmeye devam etmesin diye eklendi (29 Aralık 2026).
+
 ## Dock (`ortak/dock.js`)
 Ekranların altında kapalı durur: yalnızca Günebakan'ın küçük logosu, yazısı yoktur. Dokununca üstünde ince çizgili beyaz bir kapsül belirir, üç yan uygulama onun içindedir. Logonun kendi üç ışını onları gösterir, ayrıca çizgi çizilmez. Arka plan kararmaz, beyaz bir tülle hafifler. Kullanıcı kararı: önce büyük güneşli hâli yayındaydı, "daha kibar" istedi, üç örnekten Kapsül'ü seçti (29 Aralık 2026). Açıkken logoya dokununca Günebakan'a gidilir; dışına dokununca ya da Esc ile kapanır. Ölçüler `OLCU` içindedir, gözler eşittir.
 - Işın, o uygulamanın bugünkü işi yapıldıysa turuncudur. Simgelerin çevresinde haftalık halka yoktur, hafta ekran okuyucuya söylenir.

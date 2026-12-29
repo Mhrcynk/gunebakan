@@ -11,6 +11,7 @@ import { LOGOLAR } from './logolar.js';
 
 export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
+export { surumIzle } from './surum.js';
 
 /** Kapsülde soldan sağa sırası */
 export const SIRA = ['gecer', 'ingilizce', 'kitap'];

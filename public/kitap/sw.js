@@ -1,6 +1,6 @@
 /**
  * Yan uygulamaların hizmet çalışanı: public/<uygulama>/sw.js bunun kopyasıdır (npm run build:dock).
- * Saklanan sayfa hemen açılır, yenisi arkada alınır ve bir sonraki açılışta görünür. İnternet beklenmez, internetsiz de çalışır.
+ * Saklanan sayfa hemen açılır, yenisi arkada alınır ve ortak/surum.js sayfayı uygun anda tazeler. İnternet beklenmez, internetsiz de çalışır.
  */
 const AD = 'kitap';
 const CACHE = `${AD}-2`;
@@ -15,11 +15,13 @@ const al = async (adres, ayar) => {
   if (!r.ok) throw new Error(`${r.status} ${url.pathname}`);
   return [url, r];
 };
-/** Sayfayı ve istediği dosyaları alır. Sayfa en son saklanır: yeni sayfa eski dosyalarla karışmaz */
+/** Sayfayı ve istediği dosyaları alır. Sayfa en son saklanır: yeni sayfa eski dosyalarla karışmaz. Saklanandan farklıysa true */
 const tazele = async () => {
   // GitHub sayfayı 10 dakika saklatır, sorulmazsa eskisi gelir
   const [, sayfa] = await al(KOK, { cache: 'no-cache' });
   const html = await sayfa.clone().text();
+  const eski = await (await caches.open(CACHE)).match(KOK);
+  if (eski && (await eski.clone().text()) === html) return false;
   const adresler = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|woff2|png|json|svg)(?:\?v=\d+)?)"/g)].map((m) => new URL(m[1], self.location.origin + KOK)).filter((u) => u.origin === self.location.origin && (u.pathname.startsWith(KOK) || u.pathname.startsWith(ORTAK)));
   const gelen = await Promise.all(adresler.map((u) => al(u.href)));
   for (const [url, r] of gelen) {
@@ -32,7 +34,14 @@ const tazele = async () => {
     }
   }
   await (await caches.open(CACHE)).put(KOK, sayfa);
+  return !!eski;
 };
+/** Açık sayfaya yeni sürümün geldiğini söyler (ortak/surum.js dinler) */
+const tazeleVeSoyle = async () => {
+  if (!(await tazele())) return;
+  for (const c of await self.clients.matchAll({ type: 'window' })) if (new URL(c.url).pathname.startsWith(KOK)) c.postMessage({ yeniSurum: KOK });
+};
+self.addEventListener('message', (e) => e.data === 'surum-bak' && e.waitUntil(tazeleVeSoyle().catch(() => {})));
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(tazele().catch(() => {}));
@@ -51,7 +60,7 @@ self.addEventListener('fetch', (e) => {
       const saklanan = await d.match(anahtar);
       if (saklanan && sabit) return saklanan;
       if (saklanan) {
-        e.waitUntil((sayfa ? tazele() : fetch(e.request).then((r) => r.ok && d.put(anahtar, r))).catch(() => {}));
+        e.waitUntil((sayfa ? tazeleVeSoyle() : fetch(e.request).then((r) => r.ok && d.put(anahtar, r))).catch(() => {}));
         return saklanan;
       }
       const r = await fetch(e.request);

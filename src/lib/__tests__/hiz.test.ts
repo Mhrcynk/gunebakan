@@ -9,7 +9,8 @@ type Yanit = { ok: boolean; govde: string; clone: () => Yanit; text: () => Promi
 const yanit = (govde: string | undefined): Yanit => ({ ok: govde !== undefined, govde: govde ?? '', clone: () => yanit(govde), text: async () => govde ?? '', json: async () => JSON.parse(govde ?? 'null') });
 
 /** Sahte ağ ve depo ile sw.js dosyasını çalıştırır */
-const kur = async (dosya: string, ag: Record<string, string>) => {
+const kur = async (dosya: string, ag: Record<string, string>, acik = '/baska/') => {
+  const haberler: unknown[] = [];
   const depolar = new Map<string, Map<string, Yanit>>();
   const adres = (k: string | { url: string }) => new URL(typeof k === 'string' ? k : k.url, ALAN).href;
   const istekler: string[] = [];
@@ -29,7 +30,7 @@ const kur = async (dosya: string, ag: Record<string, string>) => {
     delete: async (ad: string) => depolar.delete(ad),
   };
   const din: Record<string, (e: object) => void> = {};
-  const self = { addEventListener: (t: string, f: (e: object) => void) => (din[t] = f), skipWaiting: () => {}, clients: { claim: async () => {} }, location: { origin: ALAN } };
+  const self = { addEventListener: (t: string, f: (e: object) => void) => (din[t] = f), skipWaiting: () => {}, clients: { claim: async () => {}, matchAll: async () => [{ url: ALAN + acik, postMessage: (m: unknown) => haberler.push(m), navigate: async () => {} }] }, location: { origin: ALAN } };
   vm.runInNewContext(readFileSync(dosya, 'utf8'), { self, caches, fetch, URL, Error });
   const calistir = async (tur: string, ek: object = {}) => {
     const bekleyen: Promise<unknown>[] = [];
@@ -45,6 +46,7 @@ const kur = async (dosya: string, ag: Record<string, string>) => {
   return {
     ac: (u: string, mode = 'navigate') => calistir('fetch', { request: { url: ALAN + u, method: 'GET', mode } }),
     istekler,
+    haberler,
     internetKes: () => (internet = false),
   };
 };
@@ -54,13 +56,16 @@ describe.each(SISTERS.map((s) => s.id))('%s', (id) => {
   const surum = (n: number) => ({ [kok]: `<link href="stil.css?v=${n}"><script src="uygulama.js?v=${n}"></script><link href="../ortak/bulut.js?v=1">`, [`${kok}stil.css?v=${n}`]: `stil${n}`, [`${kok}uygulama.js?v=${n}`]: `kod${n}`, '/zincir/ortak/bulut.js?v=1': 'bulut' });
   test('ikinci açılış interneti beklemez, yeni sürüm bir sonrakinde gelir', async () => {
     const ag: Record<string, string> = surum(1);
-    const sw = await kur(`public/${id}/sw.js`, ag);
+    const sw = await kur(`public/${id}/sw.js`, ag, kok);
     sw.istekler.length = 0;
     expect(await sw.ac(`${kok}uygulama.js?v=1`, 'no-cors')).toBe('kod1');
     expect(sw.istekler).toEqual([]);
     Object.assign(ag, surum(2));
     expect(await sw.ac(kok)).toContain('v=1');
+    expect(sw.haberler).toEqual([{ yeniSurum: kok }]);
     expect(await sw.ac(kok)).toContain('v=2');
+    // Değişmeyen sürüm haber vermez
+    expect(sw.haberler).toHaveLength(1);
     expect(await sw.ac(`${kok}uygulama.js?v=2`, 'no-cors')).toBe('kod2');
   });
   test('internetsiz açılır, yarım kalan yeni sürüm sayfayı bozmaz', async () => {
@@ -85,7 +90,7 @@ describe.each(SISTERS.map((s) => s.id))('%s', (id) => {
 test('Günebakan: yeni sürüm bütün dosyalarıyla alınır, yarım sürüm açılmaz', async () => {
   const surum = (n: number) => ({ '/zincir/': `<script src="/zincir/_expo/a${n}.js"></script>`, '/zincir/dosyalar.json': JSON.stringify([`/zincir/_expo/a${n}.js`, `/zincir/_expo/b${n}.js`]), [`/zincir/_expo/a${n}.js`]: `a${n}`, [`/zincir/_expo/b${n}.js`]: `b${n}` });
   const ag: Record<string, string> = surum(1);
-  const sw = await kur('public/sw.js', ag);
+  const sw = await kur('public/sw.js', ag, '/zincir/');
   sw.istekler.length = 0;
   expect(await sw.ac('/zincir/?ac=x')).toContain('a1');
   // Değişmeyen sürümde yalnızca sayfa sorulur
@@ -95,10 +100,69 @@ test('Günebakan: yeni sürüm bütün dosyalarıyla alınır, yarım sürüm a�
   await sw.ac('/zincir/');
   expect(await sw.ac('/zincir/settings')).toContain('a1');
   expect(await sw.ac('/zincir/_expo/b1.js', 'no-cors')).toBe('b1');
+  expect(sw.haberler).toEqual([]);
   Object.assign(ag, yeni);
   await sw.ac('/zincir/');
+  expect(sw.haberler).toEqual([{ yeniSurum: '/zincir/' }]);
   sw.internetKes();
   expect(await sw.ac('/zincir/')).toContain('a2');
   expect(await sw.ac('/zincir/_expo/b2.js', 'no-cors')).toBe('b2');
   await expect(sw.ac('/zincir/_expo/a1.js', 'no-cors')).rejects.toThrow('internet yok');
+});
+
+describe('yeni sürüm gelince sayfa', () => {
+  const { surumIzle } = jest.requireActual('../../../ortak/surum') as { surumIzle: (yol: string, rahat: () => boolean) => void };
+  const eski = Object.fromEntries(['navigator', 'document', 'sessionStorage', 'location'].map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  const koy = (k: string, value: unknown) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  afterEach(() => Object.entries(eski).forEach(([k, d]) => (d ? Object.defineProperty(globalThis, k, d) : delete (globalThis as Record<string, unknown>)[k])));
+  let saat = 1e12;
+  beforeEach(() => void jest.spyOn(Date, 'now').mockImplementation(() => saat));
+  afterEach(() => jest.restoreAllMocks());
+  const sahne = (rahat = true) => {
+    const din: Record<string, (e?: unknown) => void> = {};
+    const reload = jest.fn();
+    const kayit = new Map<string, string>();
+    const doc = { hidden: false, addEventListener: (t: string, f: () => void) => (din[t] = f) };
+    koy('navigator', { serviceWorker: { addEventListener: (t: string, f: () => void) => (din[t] = f), getRegistration: async () => null } });
+    koy('document', doc);
+    koy('sessionStorage', { getItem: (k: string) => kayit.get(k) ?? null, setItem: (k: string, v: string) => kayit.set(k, v) });
+    koy('location', { reload });
+    surumIzle('/zincir/', () => rahat);
+    const don = (sure: number) => {
+      doc.hidden = true;
+      din.visibilitychange();
+      saat += sure;
+      doc.hidden = false;
+      din.visibilitychange();
+    };
+    return { din, don, reload, haber: (yol = '/zincir/') => din.message({ data: { yeniSurum: yol } }) };
+  };
+  test('dokunulmamışsa hemen, bir kez tazelenir', () => {
+    const s = sahne();
+    s.haber('/zincir/gecer/');
+    expect(s.reload).not.toHaveBeenCalled();
+    s.haber();
+    s.haber();
+    expect(s.reload).toHaveBeenCalledTimes(1);
+  });
+  test('kullanılıyorsa bölünmez, uygulamaya dönünce tazelenir', () => {
+    const s = sahne();
+    s.din.pointerdown();
+    s.haber();
+    expect(s.reload).not.toHaveBeenCalled();
+    // Google girişinden dönüş gibi kısa gidiş sayılmaz
+    s.don(30e3);
+    expect(s.reload).not.toHaveBeenCalled();
+    s.don(300e3);
+    expect(s.reload).toHaveBeenCalledTimes(1);
+  });
+  test('bir işin ortasında hiç tazelenmez', () => {
+    const s = sahne(false);
+    s.haber();
+    s.don(300e3);
+    expect(s.reload).not.toHaveBeenCalled();
+  });
+});
+test('kaldırılan Devamı Var hiçbir ekranda geçmez', () => {
+  for (const f of ['src/components/Slides.tsx', 'src/components/Welcome.tsx', 'src/app/how.tsx', 'public/gizlilik/index.html', 'public/index.html', 'public/davet/index.html', 'public/giris/index.html', 'public/manifest.json', ...SISTERS.flatMap((s) => [`public/${s.id}/uygulama.js`, `public/${s.id}/index.html`, `public/${s.id}/manifest.json`])]) expect([f, /Devam[ıi] Var|dört uygulama|dizini izle/i.test(readFileSync(f, 'utf8'))]).toEqual([f, false]);
 });
