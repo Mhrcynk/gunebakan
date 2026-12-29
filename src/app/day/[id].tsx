@@ -89,7 +89,7 @@ export default function DaySheet() {
           )}
           {group && !friend && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}>
-              <GroupRing r={17} slices={partsOf(chain, together.me, group, week)} />
+              <GroupRing r={17} slices={partsOf(chain, together.me, group, week, today)} />
               <Txt numberOfLines={1} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{group.mates.length + 1} kişi birlikte</Txt>, {groupLine(partsOf(chain, together.me, group, week), today)}</Txt>
             </View>
           )}

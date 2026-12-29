@@ -5,7 +5,7 @@ import { DAY, toDay, toISO, WEEK } from '../calendar';
 import type { Chain } from '../chains';
 import { diff, fromTree, ownPart, toTree } from '../cloudDoc';
 import { allows, Ask } from '../testing/rules';
-import { andList, Bond, chainOf, freeChains, friendLine, friendsFrom, GroupDoc, groupIn, groupLine, inviteState, linksFrom, MOST, mySide, newBond, newGroup, partsOf, roomIn, sameSide, sharedWeeks, shortNames, sideOf, sinceMonth, toCelebrate, weeksOf, withNames } from '../together';
+import { andList, Bond, chainOf, freeChains, friendLine, friendsFrom, GroupDoc, groupIn, groupLine, inviteState, isResting, linksFrom, MOST, mySide, newBond, newGroup, partsOf, roomIn, sameSide, sharedWeeks, shortNames, sideOf, sinceMonth, toCelebrate, weeksOf, withNames } from '../together';
 
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
 const RULES = readFileSync('firestore.rules', 'utf8');
@@ -99,17 +99,42 @@ test('sonradan katılan önceki haftaları bozmaz', () => {
   expect(weeksOf(mine, groupIn('k', called(), 'ben')!, today)).toEqual([]);
 });
 
+test('iki hafta sessiz kalan ara verir, halka onsuz kapanır, dönünce payı geri gelir', () => {
+  const p = three();
+  for (const id of p.kisiler) p.k[id] = { ...p.k[id], gir: '2027-02-15', bas: '2027-02-15' };
+  const quiet = (d: Chain['days']) => { p.k.mert.gunler = d; return groupIn('k', p, 'ben')!; };
+  // Yalnızca geçen hafta boş: daha ara vermedi
+  expect(isResting(quiet(days('2027-02-23')).mates[1].chain, toDay(MON))).toBe(false);
+  const g = quiet(days('2027-02-16'));
+  expect(friendLine(g.mates[1].chain, toDay(MON), today)).toBe('ara verdi');
+  expect(partsOf(mine, me, g, toDay(MON)).map((x) => x.uid)).toEqual(['', 'elif']);
+  expect(sharedWeeks(mine, g, today).map(toISO)).toEqual([MON]);
+  expect(partsOf(mine, me, quiet(days('2027-02-16', '2027-03-10')), toDay(MON))).toHaveLength(3);
+  // Zincire yeni katılan ara vermiş sayılmaz
+  expect(isResting(chain({ start: '2027-03-01' }), toDay(MON))).toBe(false);
+  p.k.elif.gunler = {};
+  expect(sharedWeeks(mine, quiet({}), today)).toEqual([]);
+  expect(groupLine(partsOf(mine, me, quiet({}), toDay(MON)), today)).toBe('ötekiler ara verdi');
+});
+
+test('turuncu yalnızca bugün eklenen kısımdır, kapanan payda kalmaz', () => {
+  const p = three();
+  p.k.mert.gunler = days('2027-03-09', '2027-03-10');
+  expect(partsOf(mine, me, groupIn('k', p, 'ben')!, toDay(MON), today).map((x) => x.hot)).toEqual([0, 0, 0.25]);
+  expect(partsOf(mine, me, groupIn('k', p, 'ben')!, toDay(MON)).map((x) => x.hot)).toEqual([0, 0, 0]);
+});
+
 test('satırlar yapılanı söyler', () => {
   const w = toDay(MON);
   expect(friendLine(theirs, w, today)).toBe('halkasını kapattı');
   expect(friendLine({ ...theirs, goal: 3 }, w, today)).toBe('bugün yaptı, 1\u00A0günü\u00A0kaldı');
   expect(friendLine({ ...theirs, goal: 7, quit: true }, w, today)).toBe('bugün uzak durdu, 5\u00A0günü\u00A0kaldı');
   expect(friendLine({ ...theirs, goal: 4 }, w, today + DAY)).toBe('2 gün oldu, 2\u00A0kaldı');
-  expect(friendLine({ ...theirs, days: {} }, w, today)).toBe('haftada 2 gün');
+  expect(friendLine({ ...theirs, start: '2027-03-08', days: {} }, w, today)).toBe('haftada 2 gün');
   const parts = partsOf(mine, me, groupIn('k', three(), 'ben')!, w);
   expect(groupLine(parts, today)).toBe('2’si kapattı');
   expect(groupLine(parts.slice(0, 2), today)).toBe('hepiniz kapattınız');
-  expect(groupLine([parts[2]], null)).toBe('yarım kaldı');
+  expect(groupLine([parts[2], parts[2]], null)).toBe('yarım kaldı');
   expect(groupLine(parts, today, true)).toBe('o gün 2’si');
   expect(andList(shortNames(['Elif Demir', 'Deniz Kaya', 'Mert Ak']))).toBe('Elif, Deniz ve Mert');
   expect(andList(shortNames(['Elif Demir', 'Elif Ak']))).toBe('Elif Demir ve Elif Ak');

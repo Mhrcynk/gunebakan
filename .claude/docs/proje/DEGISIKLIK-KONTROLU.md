@@ -14,7 +14,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Zincir ekranı (`ChainPanel`, `Figure`, `WeekStrip`)
 
 ## Ara sıra çıkanlar
-- Dönüş (`comeback`), pazar (`sunday`), bitiş (`finish`), yeni yıl (`new-year`), dördüncü zincir (`brake`)
+- Dönüş (`comeback`), pazar (`sunday`), bitiş (`finish`), yeni yıl (`new-year`)
 - Defter (`book`)
 - Ayarlar, Bildirimler, Biten zincirler
 

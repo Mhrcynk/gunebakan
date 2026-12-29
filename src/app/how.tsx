@@ -45,8 +45,8 @@ export default function How() {
       <Txt kind="label" style={{ marginTop: 14 }}>Arkadaşla yapmak istersen</Txt>
       <Txt>Ayarlar'dan bağlantı göndererek arkadaşını bir kez eklersin, listende kalır. Sonra zincirin içindeki Arkadaşla yap'tan listenden seçip çağırırsın. Bir zinciri en çok altı kişi yürütür. Herkesin kendi zinciri ve kendi hedefi olur, birinin boş günü ötekilerinkini bozmaz.</Txt>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 }}>
-        <GroupRing r={36} slices={[{ q: 1 }, { q: 1 }, { q: 0.5 }, { q: 0 }]} />
-        <Txt style={{ flex: 1 }}>Güneşinin yanındaki küçük halka grubundur. Kişi sayısı kadar payı vardır. Payın günlerinle turuncu dolar, haftanı kapatınca koyulaşır. Herkes kapatınca grubun halkası da kapanır, yılın şeklinde o haftaya küçük turuncu bir halka takılır.</Txt>
+        <GroupRing r={36} slices={[{ q: 1 }, { q: 1 }, { q: 0.67, hot: 0.33 }, { q: 0 }]} />
+        <Txt style={{ flex: 1 }}>Güneşinin yanındaki küçük halka grubundur. Kişi sayısı kadar payı vardır. Payın kendi günlerinle dolar, bugünkü parça turuncudur. İki hafta hiç işaretlemeyen ara vermiş sayılır, dönünce payı geri gelir. Herkes kapatınca grubun halkası da kapanır, yılın şeklinde o haftaya küçük turuncu bir halka takılır.</Txt>
       </View>
       <Txt kind="label" style={{ marginTop: 14 }}>Bir şeyi bırakıyorsan</Txt>
       <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>

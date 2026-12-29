@@ -34,7 +34,7 @@ export default function CallFriends() {
   const list = (together.friends ?? []).filter((f) => f.kod && !inside.includes(f.uid));
   const chosen = list.filter((f) => picked.includes(f.uid));
   const room = MOST - 1 - inside.length;
-  const mine = g ? partsOf(chain, together.me, g, mondayOf(today)) : partsOf(chain, together.me, { kod: '', mates: [], called: [], mine: true, since: 0 }, mondayOf(today));
+  const mine = g ? partsOf(chain, together.me, g, mondayOf(today), today) : partsOf(chain, together.me, { kod: '', mates: [], called: [], mine: true, since: 0 }, mondayOf(today), today);
   const slices = [...mine, ...(g?.called ?? []).map((uid) => ({ q: 0, pic: together.friends?.find((f) => f.uid === uid)?.resim })), ...chosen.map((f) => ({ q: 0, pic: f.resim }))];
   const send = async () => {
     setBusy(true);

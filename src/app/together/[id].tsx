@@ -45,14 +45,14 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
   const [asking, setAsking] = useState(false);
   const [dropping, setDropping] = useState('');
   const week = mondayOf(today);
-  const parts = partsOf(chain, together.me, g, week);
+  const parts = partsOf(chain, together.me, g, week, today);
   const alone = !g.mates.length;
   const links = together.links.filter((l) => l.grup === g.kod && l.until > Date.now());
   const friend = (uid: string) => together.friends?.find((f) => f.uid === uid);
   // Çağrılanların yeri de halkada durur
   const slices = alone ? [...parts, ...g.called.map((uid) => ({ q: 0, pic: friend(uid)?.resim })), ...links.map(() => ({ q: 0 }))] : parts;
   const closed = parts.filter((p) => p.q >= 1).length;
-  const [big, small] = alone ? ['Çağrın', 'yolda'] : closed === parts.length ? ['Hepiniz', 'kapattınız'] : closed ? [`${closed} kişi`, 'kapattı'] : ['Bu hafta', 'sürüyor'];
+  const [big, small] = alone ? ['Çağrın', 'yolda'] : parts.length < 2 ? ['Şimdilik', 'tek başına'] : closed === parts.length ? ['Hepiniz', 'kapattınız'] : closed ? [`${closed} kişi`, 'kapattı'] : ['Bu hafta', 'sürüyor'];
   const weeks = weeksOf(chain, g, today);
   const done = sharedWeeks(chain, g, today).length;
   const face = width < 360 ? 40 : 48;
@@ -69,7 +69,7 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
       <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(`${chain.name}, birlikte`, width - 48, 34)}>{chain.name}, birlikte</Txt>
       <View style={{ alignItems: 'center', marginTop: 4 }}>
         <GroupRing r={r} face={face} slices={slices} label={alone ? 'Halkanda çağırdığın arkadaşların yeri hazır' : `${parts.length} kişilik halka, ${closed} kişi kapattı`}>
-          {closed < parts.length || alone ? (
+          {closed < parts.length || parts.length < 2 ? (
             <View style={{ alignItems: 'center' }}>
               <Txt style={{ fontFamily: font.heavy, fontSize: 22, lineHeight: 28 }}>{big}</Txt>
               <Txt kind="note">{small}</Txt>
@@ -77,7 +77,7 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
           ) : null}
         </GroupRing>
       </View>
-      {closed === parts.length && !alone && <Txt kind="strong" style={{ textAlign: 'center' }}>Halkanız kapandı</Txt>}
+      {closed === parts.length && parts.length > 1 && <Txt kind="strong" style={{ textAlign: 'center' }}>Halkanız kapandı</Txt>}
       <PersonRow pic={together.me.resim} name={together.me.ad} note={`Sen, ${statusText(chain, week, today).toLocaleLowerCase('tr')}`} right={<FaceRing chain={chain} week={week} today={today} size={52} />} />
       {g.mates.map((m) => (
         <PersonRow key={m.uid} pic={m.resim} name={m.ad} note={friendLine(m.chain, week, today)} label={`${m.ad}: ${friendLine(m.chain, week, today)}`} onPress={friend(m.uid) ? () => router.push({ pathname: '/friend/[uid]', params: { uid: m.uid } }) : undefined} right={<FaceRing chain={m.chain} week={week} today={today} size={52} hot={!!m.chain.days[toISO(today)]} />} />

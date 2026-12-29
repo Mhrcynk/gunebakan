@@ -21,13 +21,14 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Kendi cümlesi, ara verince gösterilir.
 - Dönüş ekranı 5 günden uzun arada, günde en çok bir kez; aynı zincir için bir hafta geçmeden yeniden çıkmaz.
 - Pazar 17.00'den sonra, artık kapanamayacak halka için haftanın özeti: yarım kalan öyle kalır, yarın yenisi başlar.
-- Üç zincirden sonra yenisi eklenirken bir kez sorulur, engellenmez.
+- Zincir sayısı sorgulanmaz: "Önce bunlar otursun mu?" ekranı kaldırıldı (30 Aralık 2026).
 
 ## Arkadaşlar ve birlikte zincir
 İsteğe bağlı. Arkadaş bir kez bağlantıyla eklenir, zincir bitse de listede kalır. Sonra zincire uygulamanın içinden çağrılır. Bağlantı zincirin içinden gönderilirse açan hem arkadaş olur hem zincire katılır.
 - Bir zinciri en çok altı kişi yürütür. Yeni kişiyi yalnızca zinciri başlatan çağırır
 - Herkes kendi halkasını kapatır, hedefler farklı olabilir, birinin boş günü ötekilerinkini bozmaz
-- Grup halkasında kişi sayısı kadar pay vardır. Pay kişinin kendi günleriyle turuncu dolar, haftası kapanınca koyulaşır. Herkes kapatınca grup halkası boyanır, her hafta için bir kez kutlanır. İki kişide de aynıdır (halkaların iç içe geçmesi 29 Aralık 2026'da kaldırıldı)
+- Grup halkasında kişi sayısı kadar pay vardır. Pay kişinin kendi günleriyle dolar; turuncu her yerde yalnızca bugündür. Herkes kapatınca grup halkası boyanır, her hafta için bir kez kutlanır. İki kişide de aynıdır (halkaların iç içe geçmesi 29 Aralık 2026'da kaldırıldı)
+- İki haftadır hiç işareti olmayan ve bu hafta başlamayan "ara verdi" görünür, halka onsuz kapanır; işaretleyince payı geri gelir (30 Aralık 2026)
 - Puan, sıralama, dürtme ve ek bildirim yok. Kapatmayan değil, kapatan sayılır
 - Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, birlikte, birlikte zinciriniz, halkanız kapandı
 

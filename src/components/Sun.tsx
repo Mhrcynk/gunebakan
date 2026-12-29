@@ -71,7 +71,7 @@ export function Sun({ chain, week, today, width, on, fresh, alone, past, group, 
   const SEAT = alone ? 88 : width < 160 ? 52 : 58;
   // Köşedeki küçük halka grubundur: kişi sayısı kadar pay. Tek arkadaşsa ortasında resmi durur
   const seenBy = group && (past ? { ...group, mates: group.mates.map((m) => ({ ...m, chain: asOf(m.chain, today) })) } : group);
-  const parts = seenBy ? partsOf(chain, { ad: '', resim: '' }, seenBy, week) : [];
+  const parts = seenBy ? partsOf(chain, { ad: '', resim: '' }, seenBy, week, today) : [];
   const single = group?.mates.length === 1 ? group.mates[0] : null;
   const who = !group ? '' : single ? single.ad : `${group.mates.length + 1} kişi birlikte`;
   const mate = !group ? '' : single ? friendLine(single.chain, week, today, past) : groupLine(parts, today, past);

@@ -38,7 +38,7 @@ Mantık `src/lib/together.ts`, eşitleme `src/state/together.ts`, bulut `src/lib
 - Eski iki kişilik kayıtlarda `gir` ve `cagrilan` yoktur, `ilk` geçerlidir. Kendi tarafı yazılırken eklenmez
 
 Zincirde `ortak`: `kod`, `kisi` (geldiği görülenler, uid -> ad), `hafta` (kutlanan son ortak hafta), `gitti` (biten birlikteliğin adları, haber okununca silinir). `ad` yalnızca eski kayıtta vardır, ilk açılışta `kisi` olur.
-- Grup halkası `partsOf`: o haftada zincirde olan herkesin payı, `işaretlenen gün / hedef`. Hepsi doluysa hafta ortak kapanmıştır (`sharedWeeks`)
+- Grup halkası `partsOf`: o haftada zincirde olan herkesin payı, `işaretlenen gün / hedef`. Ara verenin payı yoktur (`isResting`, kayda yazılmaz, günlerden hesaplanır). Hepsi doluysa hafta ortak kapanmıştır (`sharedWeeks`)
 - Yan uygulama günü zincirle birlikte ortak kayda da yazar (`ortak/bulut.mjs`). Olmazsa Günebakan açılınca kendi tarafını yeniden gönderir
 - Bağlantı `/zincir/davet/#kod`: kod adresin # sonrasındadır, sunucuya gitmez. Sayfa kodu `zincir/davet` anahtarına bırakır, `/join` açılır. Uygulama içindeki çağrı `/join?cagri=kod`
 - Kurallar `src/lib/testing/rules.ts` ile denenir. Bu, Firebase'in kendi denetleyicisi değildir

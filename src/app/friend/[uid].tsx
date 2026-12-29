@@ -50,7 +50,7 @@ export default function FriendScreen() {
       {!shared.length && !waiting.length && <Txt style={{ marginTop: 6 }}>Daha yok. {f.ad.split(' ')[0]} çağrını kabul edince burada belirir.</Txt>}
       {shared.map(({ c, g, m }) => (
         <Press key={c.id} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 84, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
-          <GroupRing r={26} slices={partsOf(c, together.me, g, week)} />
+          <GroupRing r={26} slices={partsOf(c, together.me, g, week, today)} />
           <View style={{ flex: 1 }}>
             <Txt style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{c.name}</Txt>
             <Txt kind="note">{g.mates.length > 1 ? `${g.mates.length + 1} kişi. ` : ''}{f.ad.split(' ')[0]} {friendLine(m.chain, week, today)}</Txt>

@@ -208,8 +208,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           )}
           {friend && !tight && <WeekStrip plain chain={friend.chain} week={selected} today={today} size={34} />}
           {group && !friend && (() => {
-            const parts = partsOf(chain, together.me, group, selected);
-            const line = parts.length > 1 ? groupLine(parts, selected < current ? null : today) : 'o hafta birlikte değildiniz';
+            const parts = partsOf(chain, together.me, group, selected, today);
+            const line = parts.length > 1 || selected === current ? groupLine(parts, selected < current ? null : today) : 'o hafta birlikte değildiniz';
             return (
               <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${group.mates.length + 1} kişi birlikte: ${line}. Birlikte ekranını aç`} onPress={toFriend} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 50, marginTop: 4 }}>
                 <GroupRing r={18} slices={parts} />

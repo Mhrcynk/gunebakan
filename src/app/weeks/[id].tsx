@@ -57,7 +57,7 @@ export default function Weeks() {
       <View style={{ width: w, height, alignSelf: 'center' }}>
         <Svg width={w} height={height} style={{ position: 'absolute' }}>
           <Path d={spots.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join('')} fill="none" stroke={color.ink} strokeWidth={5} strokeLinejoin="round" />
-          {weeks.map((week, i) => <GroupShape key={week} cx={spots[i].x} cy={spots[i].y} r={r} slices={partsOf(chain, together.me, g, week)} seed={i + 3} />)}
+          {weeks.map((week, i) => <GroupShape key={week} cx={spots[i].x} cy={spots[i].y} r={r} slices={partsOf(chain, together.me, g, week, today)} seed={i + 3} />)}
         </Svg>
         {weeks.map((week, i) => {
           const parts = partsOf(chain, together.me, g, week);
@@ -70,7 +70,7 @@ export default function Weeks() {
         })}
       </View>
       <Txt kind="strong" style={{ marginTop: 14 }}>{done.length ? `${done.length} haftayı hep birlikte kapattınız.` : 'Hepiniz aynı hafta kapatınca halka boyanır.'}</Txt>
-      <Txt kind="note" style={{ marginTop: 6 }}>Birinin kapatamadığı hafta zincirde durur, onun payı ince ya da turuncu kalır. Senin zincirin bundan etkilenmez.</Txt>
+      <Txt kind="note" style={{ marginTop: 6 }}>Birinin kapatamadığı hafta zincirde durur, onun payı yarım kalır. İki hafta hiç işaretlemeyen ara vermiş sayılır, halka onsuz kapanır. Senin zincirin bunlardan etkilenmez.</Txt>
     </Screen>
   );
 }

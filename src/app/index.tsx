@@ -64,7 +64,7 @@ function Today() {
     playDrawing(r.index, false, state.sound, arcsOf(goalOf(c, week)));
   };
 
-  const add = () => router.push(live.length >= 3 ? '/brake' : '/new');
+  const add = () => router.push('/new');
 
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
 

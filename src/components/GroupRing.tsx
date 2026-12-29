@@ -9,13 +9,13 @@ import { Avatar } from './Avatar';
 import { Enter } from './motion';
 import { Fresh } from './Ring';
 
-export type Slice = { q: number; pic?: string };
+export type Slice = { q: number; /** Dolanın bugünkü kısmı */ hot?: number; pic?: string };
 type ShapeProps = { cx: number; cy: number; r: number; slices: Slice[]; seed?: number; /** Paylar sırayla çizilir, sonra içi boyanır */ play?: boolean };
 /** Paylar bu aralıkla çizilir, milisaniye */
 const STEP = 340;
 export const playTime = (n: number) => n * STEP + 1500;
 
-/** Grubun halkası: kişi sayısı kadar pay. Pay kişinin kendi günleriyle turuncu dolar, haftasını kapatınca koyulaşır. Herkes kapatınca içi boyanır */
+/** Grubun halkası: kişi sayısı kadar pay. Pay kişinin kendi günleriyle dolar, bugünkü kısmı kendi halkandaki gibi turuncudur. Herkes kapatınca içi boyanır */
 export function GroupShape({ cx, cy, r, slices, seed = 4, play }: ShapeProps) {
   const full = slices.length > 1 && slices.every((s) => s.q >= 1);
   const after = slices.length * STEP;
@@ -25,13 +25,15 @@ export function GroupShape({ cx, cy, r, slices, seed = 4, play }: ShapeProps) {
       {full && !play && <Circle cx={cx} cy={cy} r={r} fill={color.tint} />}
       {full && hatchStrokes(cx, cy, r, seed).map((h, i) => (play ? <Fresh key={i} stroke={h} delay={after + i * 700} duration={i ? 500 : 800} /> : <Path key={i} d={h.d} fill="none" stroke={h.color} strokeWidth={h.width} strokeOpacity={h.opacity} strokeLinecap="round" strokeLinejoin="round" />))}
       {slices.map((s, k) => {
-        const drawn = s.q > 0 ? shareStroke(cx, cy, r, k, slices.length, Math.max(s.q, 0.12), seed) : null;
+        const end = Math.max(s.q, 0.12);
+        const from = s.hot ? Math.max(0, end - Math.max(s.hot, 0.12)) : end;
         // Güneşin köşesindeki küçük halkada paylar uzaktan da seçilsin
-        const pen = drawn && r > 15 && r < 34 ? { ...drawn, width: drawn.width * 1.5 } : drawn;
+        const bold = r > 15 && r < 34 ? 1.5 : 1;
+        const pens = s.q > 0 ? [...(s.hot ? [shareStroke(cx, cy, r, k, slices.length, from, end, seed + 1, true)] : []), ...(from > 0.01 ? [shareStroke(cx, cy, r, k, slices.length, 0, from, seed)] : [])] : [];
         return (
           <G key={k}>
             {s.q < 1 && <Path d={shareTrack(cx, cy, r, k, slices.length)} fill="none" stroke={color.template} strokeWidth={r < 16 ? 1.6 : r < 34 ? 2 : 3} strokeLinecap="round" />}
-            {pen && (play ? <Fresh stroke={pen} delay={k * STEP} duration={420} /> : <Path d={pen.d} fill="none" stroke={pen.color} strokeWidth={pen.width} strokeOpacity={pen.opacity} strokeLinecap="round" strokeLinejoin="round" />)}
+            {pens.map((pen, i) => (play ? <Fresh key={i} stroke={pen} delay={k * STEP} duration={420} /> : <Path key={i} d={pen.d} fill="none" stroke={pen.color} strokeWidth={pen.width * bold} strokeOpacity={pen.opacity} strokeLinecap="round" strokeLinejoin="round" />))}
           </G>
         );
       })}
