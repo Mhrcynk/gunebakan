@@ -26,7 +26,11 @@ Ekranların altında kapalı durur: yalnızca Günebakan'ın küçük logosu, ya
 - Nerede durur: ana ekranlar ve bakılan bütün iç ekranlar (kullanıcı kararı). Günebakan'da altta düğmesi olmayan her `Screen` ile zincir ekranı; yan uygulamalarda başlığı `docklu(...)` olan ekranlar: Kumbara, Bedenim, Zor anların, Nedenlerin, Destek al, Kelimelerim, test sonucu, kitap, Alıntılar, Raf, ayarlar. Yan uygulamanın karşılamasında da (Günebakan kullanılıyorsa) durur.
 - Nerede durmaz: bir işin ortasında. Zincir ekleme ve düzenleme, profil, davet, kapanış ve kutlama ekranları, Günebakan'ın giriş ekranı; canım çekti, ses kaydı, ders, alıştırma, kelime testi, kitap ekleme, okuma süresi, "Nerede kaldın?", alıntı yazma.
 - İç ekranda açık olan uygulamaya dokununca onun ana ekranına dönülür (`eve`).
-- Çizim ve hesap tek yerdedir. Günebakan `src/components/Dock.tsx` ile, yan uygulamalar `public/<ad>/dock.js` kopyasıyla kullanır: `npm run build:dock`.
+- Çizim ve hesap tek yerdedir. Tarayıcıda dört uygulama da aynı `dockKoy` ile çizer (Günebakan `src/components/Dock.web.tsx`, yan uygulamalar `public/<ad>/dock.js` kopyası: `npm run build:dock`). Telefon uygulamasındaki karşılığı `src/components/Dock.tsx`.
+- Turuncu ışın yalnızca seçili uygulamayı gösterir (kullanıcı kararı, 29 Aralık 2026): yan uygulamada kendisi, öbürüne dokununca hemen o. Günebakan'da hiçbiri yanmaz. "Bugün yapıldı" bilgisi dockta görünmez, ekran okuyucu haftayı söyler.
+- Logolar ve adlar uygulamanın kendisindekiyle aynıdır (`public/<ad>/logo.svg`, Nunito 900, -.01em), dock için sadeleştirilmez. `araclar/logolar.mjs` bunları `ortak/logolar.js` içine yazar, `dock.test.ts` karşılaştırır.
+- Hareket: sayfada tek dock vardır, ekran değişince yerinde kalır, kayıt yenilenince açık kapsül kapanmaz. Yalnızca `transform`, `opacity` ve ışının rengi değişir. Hepsi `transition`, yarıda dokunulunca olduğu yerden döner. 300 ms içindeki ikinci dokunuş sayılmaz.
+- Uygulamadan uygulamaya geçişte güneş yerinde durur (`view-transition-name: gunes`). Günebakan'a dönüşte açılış işareti de dockun yerinde başlar (`public/index.html`, `#acilis.donus`), ölçüsü `OLCU` ile birlikte değişir. Dile Gel içeriği `veri.js` ile gelir, ilk çizim beklemez.
 - Son hâl `localStorage` içinde `dock/v1` olarak paylaşılır, sayfa açılır açılmaz çizilir. Yan uygulamada işaret atılınca `dockIsle` onu günceller. Çıkışta silinir.
 - Ayarlar, Uygulamalar (`src/app/apps.tsx`): uygulamayı docktan kaldırır, kaydı silmez. Hesapta `dock` alanı.
 

@@ -179,7 +179,7 @@ function Today() {
           <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: 24 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
         )}
       </ScrollView>
-      <Dock width={width} bottom={insets.bottom} onHome={() => { setPicked(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
+      <Dock width={width} bottom={insets.bottom} middle={split ? COLUMN / 2 : undefined} onHome={() => { setPicked(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
     </View>
   );
   if (!split) return <Frame>{list}</Frame>;

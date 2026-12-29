@@ -95,7 +95,7 @@
     const evde = !!ekran.querySelector('[data-ev]');
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
-    if (dockta) ekran.append(Dock.dockYap({ aktif: 'kitap', bugun: bugun(), kendi: evde || icte ? kendiHalkam : null, eve: icte ? () => eve() : null }));
+    Dock.dockKoy(dockta ? { aktif: 'kitap', bugun: bugun(), kendi: evde || icte ? kendiHalkam : null, eve: icte ? () => eve() : null } : null);
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
@@ -135,6 +135,7 @@
       document.removeEventListener('keydown', tus);
       perde.classList.add('kapanir');
       ekran.removeAttribute('inert');
+      Dock.dockDurdur(false);
       if (once && once.isConnected) once.focus({ preventScroll: true });
       setTimeout(() => perde.remove(), 230);
     };
@@ -155,6 +156,7 @@
     document.addEventListener('keydown', tus);
     document.body.append(perde);
     ekran.setAttribute('inert', '');
+    Dock.dockDurdur(true);
     kutu.focus({ preventScroll: true });
     acikSayfa = kapat;
     return kapat;

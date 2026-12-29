@@ -1,5 +1,5 @@
 /** Alttaki dock: halkaların hesabı, çizimi ve yan uygulamalardaki kopyaları */
-import { ADLAR, dockVerisi, gorunen, gunesSvg, halkalar, kapsulEni, kucukSvg, OLCU, SIRA, sozle, yananlar } from '../../../ortak/dock';
+import { ADLAR, dockVerisi, gorunen, gunesSvg, halkalar, isini, kapsulEni, logoSvg, OLCU, SIRA, sozle } from '../../../ortak/dock';
 import { LOGO_CIZGI, LOGO_DAIRE } from '../../../ortak/logo';
 import { emptyState, reduce } from '@/state/model';
 import { fromTree, toTree } from '../cloudDoc';
@@ -61,27 +61,51 @@ test('dock bakılan ekranlarda da durur, bir işin ortasında durmaz', () => {
   // Günebakan'da altta düğmesi olmayan her ekran
   expect(readFileSync('src/components/Screen.tsx', 'utf8')).toContain('{!footer && <Dock');
 });
-test('uygulamaları logonun üç ışını gösterir, bugün işi yapılanınki turuncu yanar', () => {
-  const h = halkalar(veri, T);
-  expect(yananlar(SIRA, h)).toEqual([false, false, true]);
-  expect(yananlar(['kitap'], h)).toEqual([false, true, false]);
-  expect(yananlar(['gecer', 'kitap'], h)).toEqual([false, false, true]);
+test('seçili uygulamanın yönündeki ışın turuncudur, yalnızca o', () => {
+  expect(SIRA.map((id) => isini(SIRA, id))).toEqual([0, 1, 2]);
+  expect(isini(['kitap'], 'kitap')).toBe(1);
+  expect(isini(['gecer', 'kitap'], 'kitap')).toBe(2);
+  expect(isini(SIRA, 'gunebakan')).toBe(-1);
   const turuncu = (s: string) => s.split('stroke="#DD8B3F" stroke-width="30"').length - 1;
-  expect([turuncu(gunesSvg()), turuncu(gunesSvg(yananlar(SIRA, h)))]).toEqual([0, 1]);
+  expect([gunesSvg(), gunesSvg(0), gunesSvg(2)].map(turuncu)).toEqual([0, 1, 1]);
+});
+test('dockta her uygulamanın kendi logosu ve kendi yazısı durur', () => {
+  for (const id of SIRA) {
+    const asil = readFileSync(`public/${id}/logo.svg`, 'utf8').trim();
+    expect(logoSvg(id as 'gecer')).toBe(asil);
+    // Uygulamanın kendi ekranında gösterdiği de budur
+    expect(readFileSync(`public/${id}/index.html`, 'utf8')).toContain(`<template id="logo">${asil}</template>`);
+    expect(readFileSync(`public/${id}/stil.css`, 'utf8')).toMatch(/\.marka \{[^}]*letter-spacing: -\.01em/);
+  }
+  expect(readFileSync('ortak/dock.js', 'utf8')).toMatch(/\.dkPano a \{[^}]*font-weight: 900; letter-spacing: -\.01em/);
+});
+test('dock hareketi yalnızca yer, boy, saydamlık ve ışının rengiyle yapılır', () => {
+  const stil = /const STIL = `([^`]*)`/.exec(readFileSync('ortak/dock.js', 'utf8'))![1];
+  const ozellik = [...stil.matchAll(/transition: ([^;]+);/g)].flatMap((m) => m[1].replace(/\([^)]*\)/g, '').split(',').map((x) => x.trim().split(' ')[0]));
+  expect(new Set(ozellik)).toEqual(new Set(['opacity', 'visibility', 'transform', 'stroke', 'none']));
+  expect(stil).not.toContain('@keyframes');
+});
+test("Dile Gel'in sayfayla gelen içeriği günceldir", () => {
+  const w: { DileGelVeri?: { icerik: unknown; halka: unknown } } = {};
+  new Function('window', readFileSync('public/ingilizce/veri.js', 'utf8'))(w);
+  for (const ad of ['icerik', 'halka'] as const) expect(w.DileGelVeri![ad]).toEqual(JSON.parse(readFileSync(`public/ingilizce/${ad}.json`, 'utf8')));
 });
 test('yan uygulamalardaki kopyalar aynıdır ve günceldir', () => {
   const l = SISTERS.map((s) => readFileSync(`public/${s.path}dock.js`, 'utf8'));
   expect(new Set(l).size).toBe(1);
   // Derleme unutulursa yazılar ve çizimler tutmaz
   const kaynak = readFileSync('ortak/dock.js', 'utf8');
-  for (const parca of kaynak.match(/d="M[^"$]{20,}"/g) ?? []) expect(l[0]).toContain(parca);
+  for (const parca of readFileSync('ortak/logolar.js', 'utf8').match(/d="M[^"$]{20,}"/g) ?? []) expect(l[0]).toContain(parca);
   const stil = /const STIL = `([^`]*)`/.exec(kaynak)![1].trim().split('\n');
   // Ölçüler (${OLCU...}) derlemede kısalır, aralarındaki yazılar aynı kalır
   for (const satir of stil) for (const parca of satir.split(/\$\{[^}]*\}/)) expect(l[0]).toContain(parca);
 });
 test('Günebakan her yerde aynı işareti taşır: simge, ana ekran, açılış, dock', () => {
   const logo = readFileSync('assets/logo.svg', 'utf8');
-  const cizgiler = [LOGO_DAIRE, ...LOGO_CIZGI.map((p) => p.d)];
+  // Dockta üç ışın ayrı çizilir ki rengi değişebilsin
+  const cizgiler = [LOGO_DAIRE, ...LOGO_CIZGI.slice(0, 2).map((p) => p.d)];
+  for (const d of LOGO_CIZGI[2].d.split(/(?=M)/)) expect(gunesSvg()).toContain(`d="${d}"`);
+  for (const yer of [logo, readFileSync('public/index.html', 'utf8')]) expect(yer).toContain(LOGO_CIZGI[2].d);
   for (const d of cizgiler) for (const yer of [logo, gunesSvg(), readFileSync('public/index.html', 'utf8')]) expect(yer).toContain(d);
   expect(readFileSync('src/components/Brand.tsx', 'utf8')).toContain("from '../../ortak/logo'");
 });

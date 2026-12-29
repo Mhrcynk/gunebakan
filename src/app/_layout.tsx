@@ -61,7 +61,11 @@ function Screens() {
     if (!ready && !saveFailed) return;
     SplashScreen.hideAsync().catch(() => {});
     // Tarayıcıda açılış işaretini public/index.html çizer
-    if (Platform.OS === 'web') document.getElementById('acilis')?.remove();
+    if (Platform.OS !== 'web') return;
+    const cover = document.getElementById('acilis');
+    // Bir kare beklenir: ekran arkada çizilmiş olur, işaret onun üstünden silinir. Geçiş sürerken öğe durmalı, yoksa geçiş yarıda kesilir
+    requestAnimationFrame(() => cover?.classList.add('gider'));
+    setTimeout(() => cover?.remove(), 450);
   }, [ready, saveFailed]);
   if (!ready) {
     return saveFailed ? (

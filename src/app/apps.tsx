@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
-import { kucukSvg } from '../../ortak/dock';
+import { logoSvg } from '../../ortak/dock';
 import { Press } from '@/components/motion';
 import { Screen } from '@/components/Screen';
 import { Switch } from '@/components/Switch';
@@ -26,7 +26,7 @@ export default function Apps() {
         return (
           <View key={s.id} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: color.line }}>
             <Press to={0.985} accessibilityRole="link" accessibilityLabel={`${s.name} uygulamasını aç`} onPress={() => openSister(s)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, paddingVertical: 10 }}>
-              <SvgXml xml={kucukSvg(s.id)} width={44} height={44} />
+              <SvgXml xml={logoSvg(s.id)} width={44} height={44} />
               <View style={{ flex: 1 }}>
                 <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{s.name}</Txt>
                 <Txt kind="note">{chain ? `“${chain.name}” zincirine bağlı` : s.about}</Txt>

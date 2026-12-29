@@ -7,7 +7,7 @@ import { gunesSvg, kapsulEni, OLCU, SIRA } from '../../ortak/dock';
 import { SisterId } from '@/lib/sisters';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
-import { Capsule } from './Dock';
+import { Capsule } from './Capsule';
 import { Press } from './motion';
 import { Ring } from './Ring';
 import { SketchRing } from './SketchRing';
@@ -52,7 +52,7 @@ const Apps = ({ w, h }: Art) => {
   return (
     <View style={{ alignItems: 'center' }}>
       <Capsule ids={SIRA as SisterId[]} k={k} />
-      <SvgXml xml={gunesSvg([false, true, false])} width={OLCU.logoEn * 1.6 * k} height={OLCU.logoBoy * 1.6 * k} style={{ marginTop: 16 * k }} />
+      <SvgXml xml={gunesSvg(1)} width={OLCU.logoEn * 1.6 * k} height={OLCU.logoBoy * 1.6 * k} style={{ marginTop: 16 * k }} />
     </View>
   );
 };

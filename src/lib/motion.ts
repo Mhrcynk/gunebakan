@@ -21,6 +21,8 @@ export const TIME = {
   fast: { duration: 250, easing: EASE, reduceMotion },
   /** Dockun açılışı */
   open: { duration: 280, easing: EASE, reduceMotion },
+  /** Kapanışı açılıştan kısadır */
+  close: { duration: 220, easing: EASE, reduceMotion },
   slow: { duration: 500, easing: EASE, reduceMotion },
   /** Güneşten fırlayan ışıklar */
   burst: { duration: 900, easing: Easing.out(Easing.quad), reduceMotion },

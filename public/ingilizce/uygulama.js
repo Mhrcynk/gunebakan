@@ -322,7 +322,7 @@
     const evde = !!ekran.querySelector('[data-ev]');
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
-    if (dockta) ekran.append(Dock.dockYap({ aktif: 'ingilizce', bugun: bugun(), kendi: evde || icte ? kendiHalkam : null, eve: icte ? () => eve() : null }));
+    Dock.dockKoy(dockta ? { aktif: 'ingilizce', bugun: bugun(), kendi: evde || icte ? kendiHalkam : null, eve: icte ? () => eve() : null } : null);
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
@@ -363,6 +363,7 @@
       document.removeEventListener('keydown', tus);
       perde.classList.add('kapanir');
       ekran.removeAttribute('inert');
+      Dock.dockDurdur(false);
       if (once && once.isConnected) once.focus({ preventScroll: true });
       setTimeout(() => perde.remove(), 230);
     };
@@ -383,6 +384,7 @@
     document.addEventListener('keydown', tus);
     document.body.append(perde);
     ekran.setAttribute('inert', '');
+    Dock.dockDurdur(true);
     kutu.focus({ preventScroll: true });
     acikSayfa = kapat;
     return kapat;
@@ -1268,20 +1270,17 @@
     hoparlor.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
     hoparlor.play().catch(() => {});
   }, { capture: true, once: true });
-  const getirJson = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
-  const sesListesi = fetch('ses/liste.json').then((c) => (c.ok ? c.json() : {})).catch(() => ({}));
-  Promise.all([getirJson('icerik.json?v=4'), getirJson('halka.json?v=1'), sesListesi])
-    .then(([icerik, cizim, sesler]) => {
-      C = icerik;
-      H = C.haftalar[0];
-      halkaCizim = cizim;
-      logoCizim = document.getElementById('logo').innerHTML;
-      SESLER = sesler;
-      S = oku();
-      ana(null);
-      bulutuAc();
-      hepsiniIndir();
-    })
-    .catch(() => goster(null, el('div', { class: 'bitti' }, el('h1', {}, 'Açılamadı'), el('p', { class: 'sessiz' }, 'İnternetini kontrol edip yeniden dene.'), dugme('Yeniden dene', () => location.reload()))));
+  // İçerik program dosyasıyla gelir (veri.js), ilk çizim internet beklemez. Ses listesi arkadan yetişir
+  C = window.DileGelVeri.icerik;
+  H = C.haftalar[0];
+  halkaCizim = window.DileGelVeri.halka;
+  logoCizim = document.getElementById('logo').innerHTML;
+  S = oku();
+  ana(null);
+  bulutuAc();
+  fetch('ses/liste.json').then((c) => (c.ok ? c.json() : {})).catch(() => ({})).then((sesler) => {
+    SESLER = sesler;
+    hepsiniIndir();
+  });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/zincir/ingilizce/sw.js').catch(() => {});
 })();

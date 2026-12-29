@@ -9,5 +9,5 @@ export const LOGO_CIZGI = [
   { d: 'M287 111L300 113L312 116L324 122L335 128L345 136L355 144L365 153L373 163L380 174L386 186L390 198L393 210L397 222L398 226M404 287L400 300L395 312L388 323L380 333L373 343L365 353L356 362L347 371L337 378L326 384L314 390L303 396L291 401L287 402M225 400L214 396L202 390L191 385L179 380L168 374L157 367L147 359L139 349L131 338L125 327L119 316L113 304L110 292L109 287M112 225L115 213L119 201L123 189L128 177L135 165L143 155L153 147L164 140L175 133L186 127L197 121L209 117L221 114L226 113', renk: '#2A2418', kalin: 48 },
   { d: 'M133 100L109 69M256 58L256 18M379 100L403 69', renk: '#2A2418', kalin: 30 },
 ];
-/** 512 birimlik logo çiziminin içi */
-export const logoIci = () => `<path d="${LOGO_DAIRE}" fill="#F8D3A2"/>${LOGO_CIZGI.map((p) => `<path d="${p.d}" fill="none" stroke="${p.renk}" stroke-width="${p.kalin}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`;
+/** 512 birimlik logo çiziminin içi. kac: ilk kaç çizgi grubu, 2 verilirse üç ışın çizilmez */
+export const logoIci = (kac = 3) => `<path d="${LOGO_DAIRE}" fill="#F8D3A2"/>${LOGO_CIZGI.slice(0, kac).map((p) => `<path d="${p.d}" fill="none" stroke="${p.renk}" stroke-width="${p.kalin}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`;

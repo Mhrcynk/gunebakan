@@ -40,6 +40,8 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `KITAP.md`
 
 ## Dock
+- Turuncu ışın: yan uygulamada kendi yönü, öbürüne dokununca o yön, Günebakan'da hiçbiri. Hızlı çift dokunuş, açılırken dışına dokunma, hareketi azalt ayarı
+- Yan uygulamadan Günebakan'a dönünce güneş yerinden oynamaz
 - Dört ana ekran ve iç ekranlar (`YAN-UYGULAMALAR.md` listesi), 320 ve 390 genişlik, kapalı ve açık hâli, bir ve iki uygulama gizliyken, karşılamadaki son slogan (aynı kapsül), "Uygulamalar" ayarı. Yeni bir iç ekranda dock olacak mı karar verilir. Dışına dokununca ve Esc ile kapanıyor mu? Yeni bir şerit ya da düğme eklenince son satır dockun altında kalmıyor mu?
 
 ## Ayarlar ve simgeler
