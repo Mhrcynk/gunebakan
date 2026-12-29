@@ -997,7 +997,20 @@
       }), dugme('Vazgeç', () => kapat(), 'dugme bos')));
     };
     const zincirSec = () => {
-      if (!S.uid) return void sayfa('Zincir seç', el('h2', {}, 'Önce giriş yap'), el('p', { class: 'sola' }, 'Zincirlerini görebilmem için Günebakan’da kullandığın Google hesabıyla giriş yapmalısın.'));
+      if (!S.uid) {
+        const hata = el('p', { class: 'hata', role: 'status' });
+        const g = dugme('Google ile giriş yap', () => {
+          g.disabled = true;
+          girisYap((oldu) => {
+            g.disabled = false;
+            if (!oldu) return void (hata.textContent = hesapHata);
+            kapat0();
+            Promise.resolve(esitliyor).then(() => { if (ekran.querySelector('[data-ayar]')) { ciz(null); zincirSec(); } });
+          });
+        });
+        const kapat0 = sayfa('Zincir seç', el('h2', {}, 'Önce giriş yap'), el('p', { class: 'sola' }, 'Zincirlerini görebilmem için Günebakan’da kullandığın Google hesabıyla giriş yapmalısın.'), el('div', { class: 'yigin' }, g), hata);
+        return;
+      }
       const kutu = el('div', { class: 'yigin' }, el('p', { class: 'sola' }, 'Zincirlerin getiriliyor'));
       const kapat = sayfa('Zincir seç', el('h2', {}, 'Hangi zincir işaretlensin?'), kutu);
       const doldur = () => {
@@ -1008,9 +1021,9 @@
             const sec = S.ayar.zincir && S.ayar.zincir.id === c.id;
             return el('button', { type: 'button', class: sec ? 'sira sec' : 'sira', 'aria-pressed': String(!!sec), on: () => koy({ id: c.id, ad: c.name }) }, el('span', {}, c.name), sec && el('span', { html: ikon('tik', 22) }));
           }),
-          l.length ? '' : el('p', { class: 'sola' }, zincirler ? 'Günebakan’da işaretlenecek bir zincirin yok.' : hesapHata || 'Zincirler getirilemedi. İnternetini kontrol et.'),
+          l.length ? el('p', { class: 'sola' }, 'Dersini bitirdiğin gün o zincirde “Yaptım” olarak işaretlenir.') : el('p', { class: 'sola' }, zincirler ? 'Günebakan’da işaretlenecek bir zincirin yok.' : hesapHata || 'Zincirler getirilemedi. İnternetini kontrol et.'),
           !l.length && zincirler ? dugme('İngilizce zincirini aç', () => { ayarYaz({ zincir: null, zincirsiz: false }); kapat(); Promise.resolve(esitliyor).then(() => esitle()).then(() => ciz(null)); }) : '',
-          S.ayar.zincir ? dugme('İşaretlemeyi kapat', () => koy(null), 'dugme bos') : '',
+          S.ayar.zincir ? dugme('Bağlantıyı kaldır', () => koy(null), 'dugme bos') : '',
         );
       };
       Promise.resolve(esitliyor).then(() => esitle()).then(doldur);

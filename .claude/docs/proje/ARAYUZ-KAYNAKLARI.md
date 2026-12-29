@@ -39,5 +39,7 @@ Yeni ekranlar yapılırken bakılan siteler yalnızca uygulama düzeyinde not ed
 | libraries.dev | Voice | Alınmadı: ışıma çizim diline uymuyor |
 | horizonx.so | | Açılmadı (522) |
 
+Yan uygulamalar: Dile Gel 48, Geçer 47, Sayfa Arası 27 görüntüyle iki boyda ölçüldü ve gözle bakıldı. Çıkan fark: Dile Gel'in "Önce giriş yap" penceresinde giriş düğmesi yoktu, eklendi.
+
 Ölçülenler: yazı ile zemin farkı en az 4,5, dokunma yeri 44 px, yatay taşma, kesilen yazı, ekran başlığı. Bilinen istisna: yılın 52 halkası küçük telefonda 18 px'e iner. Aynı güne alttaki hafta şeridinden de ulaşılır. 320 genişlikte yedi günlük şerit 39-42 px'tir.
 

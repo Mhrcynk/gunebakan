@@ -41,6 +41,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 
 ## Yan uygulamaların bağı (`YAN-UYGULAMALAR.md`)
 - Zincir ekranında halkanın haftası ve uygulamaya geçiş, ayarlardaki "Yan uygulamalar", hatırlatmanın açtığı sayfa
+- Ortak pencereler (Önce giriş yap, Hangi zincir işaretlensin, Çıkış yap) üç yan uygulamada aynı metin ve düğmelerle durur: biri değişince öbürleri de
 - Yan uygulamada Günebakan simgesi, "Oturumun kapandı" şeridi, zincir ayarı
 - Yeni yan uygulamada: `sisters.ts`, `public/sw.js`, `public/giris/index.html`
 
