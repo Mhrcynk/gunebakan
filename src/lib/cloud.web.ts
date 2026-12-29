@@ -9,7 +9,8 @@ const FRESH = 4 * 60_000;
 
 export const openCloud = async (): Promise<Cloud | null> => {
   if (!cloudConfig) return null;
-  const [{ initializeApp }, auth, fs, entry] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore'), import('../../ortak/giris.mjs')]);
+  // Ana ekran bunu beklemez: hepsi tek parça hâlinde sonradan iner
+  const { initializeApp, auth, fs, entry } = await import('./firebase.web');
   const app = initializeApp(cloudConfig);
   const user = auth.getAuth(app);
   user.languageCode = 'tr';

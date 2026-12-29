@@ -4,6 +4,7 @@
  * Yan uygulamalar bunun kopyasını okur: değişince "npm run build:dock". Testi dock.test.ts içinde.
  */
 import { haftaHedefi } from './bag.js';
+import { logoIci } from './logo.js';
 
 /** Soldan sağa sırası. Güneş ikisi ile ikisi arasında durur */
 export const SOL = ['gecer', 'ingilizce'];
@@ -91,9 +92,8 @@ const SIMGE = {
 /** Yan uygulamanın simgesi, 50 birimlik karede */
 export const kucukSvg = (id, h) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><defs><clipPath id="dk-${id}"><circle cx="180" cy="180" r="114"/></clipPath>${id === 'izle' ? '<clipPath id="dk-u"><path d="M132 106Q132 92 145 99L262 170Q273 180 262 190L145 261Q132 268 132 254Z"/></clipPath>' : ''}</defs>${cember(25, 19.3, 4.6, h)}<g transform="translate(5.2 5.2) scale(.11)"${h ? '' : ' opacity=".6"'}><g clip-path="url(#dk-${id})">${SIMGE[id]}</g></g></svg>`;
-/** Güneş: 84 birimlik karede, ışınları yalnızca onda var */
-export const gunesSvg = (h) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84"><circle cx="42" cy="42" r="41" fill="#fff"/><circle cx="42" cy="42" r="29" fill="#F8D3A2"/><g transform="translate(42 42) scale(.158) translate(-256 -257)"><path d="M135 242L256 137M141 298L307 145M165 339L349 178M203 367L369 213M258 379L379 274" fill="none" stroke="#DD8B3F" stroke-width="25" stroke-linecap="round"/></g>${cember(42, 29.4, 7.2, h || { hedef: 1, n: 0 }, true)}${[-54, -27, 0, 27, 54].map((a) => `<path d="M${nokta(42, 36.4, a)}L${nokta(42, 40.6, a)}" stroke="#2A2418" stroke-width="3.8" stroke-linecap="round"/>`).join('')}</svg>`;
+/** Günebakan: 84 birimlik karede uygulama simgesinin aynısı. Başka bir çizim yapılmaz, yoksa ayrı bir uygulama sanılıyor */
+export const gunesSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84"><circle cx="42" cy="42" r="41" fill="#FCEFDD"/><g transform="translate(42 42) scale(.142) translate(-256 -215)">${logoIci()}</g></svg>`;
 
 // ---- yan uygulamaların sayfası ----
 const YER = 'dock/v1';
@@ -126,6 +126,16 @@ export const dockIsle = (id, gunler, bugun) => {
   u.gunler = [...new Set([...u.gunler, ...Object.keys(gunler)])].filter((g) => (g in gunler ? gunler[g] : true) && g >= p).sort();
   if (v.veri.bugun === bugun) v.veri.ana.n = Math.max(0, Math.min(v.veri.ana.hedef, v.veri.ana.n + Number(u.gunler.includes(bugun)) - Number(eski)));
   dockSakla(v);
+};
+let hazirlandi = false;
+/** Öteki uygulamalar boş anda cihaza alınır, ilk geçişte de internet beklenmez. Veri tasarrufu açıksa yapılmaz */
+export const dockHazirla = (aktif, ayar) => {
+  const sw = navigator.serviceWorker;
+  if (hazirlandi || !sw || location.protocol !== 'https:' || (navigator.connection && navigator.connection.saveData)) return;
+  hazirlandi = true;
+  setTimeout(() => {
+    for (const id of ['gunebakan', ...gorunen([...SOL, ...SAG], ayar)]) if (id !== aktif) sw.register(id === 'gunebakan' ? '/zincir/sw.js' : `/zincir/${id}/sw.js`).catch(() => {});
+  }, 4000);
 };
 /** Günebakan kullanılıyor mu: yan uygulamanın karşılamasında da dock durur ki geri dönülebilsin */
 export const dockVar = () => !!oku().veri;
@@ -164,7 +174,7 @@ export const dockYap = ({ aktif, bugun, kendi }) => {
   const n = document.createElement('nav');
   n.className = 'dock';
   n.setAttribute('aria-label', 'Uygulamalar');
-  n.innerHTML = `<div>${gorunen(SOL, ayar, aktif).map(oge).join('')}</div><a class="gunes" href="../" aria-label="${sozle('gunebakan', h.gunebakan)}"><i>${gunesSvg(h.gunebakan)}</i>${ADLAR.gunebakan}</a><div>${gorunen(SAG, ayar, aktif).map(oge).join('')}</div>`;
+  n.innerHTML = `<div>${gorunen(SOL, ayar, aktif).map(oge).join('')}</div><a class="gunes" href="../" aria-label="${sozle('gunebakan', h.gunebakan)}"><i>${gunesSvg()}</i>${ADLAR.gunebakan}</a><div>${gorunen(SAG, ayar, aktif).map(oge).join('')}</div>`;
   // Açık olana dokununca sayfa yeniden yüklenmez, başa döner
   n.addEventListener('click', (e) => {
     const a = e.target.closest('a');
@@ -174,5 +184,6 @@ export const dockYap = ({ aktif, bugun, kendi }) => {
     }
   });
   duran = { n, o: { aktif, bugun, kendi } };
+  dockHazirla(aktif, ayar);
   return n;
 };

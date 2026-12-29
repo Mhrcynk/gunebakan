@@ -1,5 +1,5 @@
-@font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(nunito-600.woff2) format('woff2'); }
-@font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(nunito-900.woff2) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(../ortak/nunito-600.woff2?v=1) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(../ortak/nunito-900.woff2?v=1) format('woff2'); }
 :root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: #2a2418; --sea: #a24b5c; --deep: #7d3042; --tint: #f0c7cc; --pale: #fbeef0; --line: #a79b80; --mute: #6b6250; --sand: #f4f1ea; }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html { background: #fff; color: var(--ink); font: 600 16px/1.45 Nunito, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }

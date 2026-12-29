@@ -369,10 +369,11 @@
   };
   const bulutuAc = () => {
     window.addEventListener('bulut-hazir', () => {
+      window.KitapBulut = window.BulutKur('kitap');
       window.KitapBulut.dinle(hesabaBaglan);
       window.KitapBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=3', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=1', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -1010,16 +1011,11 @@
     if (ev && !acikSayfa && ev.dataset.ev !== bugun()) ana(null);
     if (S.uid) esitle();
   });
-  fetch('logo.svg?v=1')
-    .then((r) => (r.ok ? r.text() : ''))
-    .catch(() => '')
-    .then((svg) => {
-      logoCizim = svg;
-      S = oku();
-      ana(null);
-      // Süre işlerken kapanıp açıldıysa doğrudan oraya döner
-      if (S.sure && S.kitap[S.sure.k] && !S.kitap[S.sure.k].sil) okurken(S.sure.k);
-      bulutuAc();
-    });
+  logoCizim = document.getElementById('logo').innerHTML;
+  S = oku();
+  ana(null);
+  // Süre işlerken kapanıp açıldıysa doğrudan oraya döner
+  if (S.sure && S.kitap[S.sure.k] && !S.kitap[S.sure.k].sil) okurken(S.sure.k);
+  bulutuAc();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/zincir/kitap/sw.js').catch(() => {});
 })();

@@ -1,5 +1,6 @@
 /** Alttaki dock: halkaların hesabı, çizimi ve yan uygulamalardaki kopyaları */
 import { ADLAR, dockVerisi, gorunen, gunesSvg, halkalar, kucukSvg, SAG, SOL, sozle } from '../../../ortak/dock';
+import { LOGO_CIZGI, LOGO_DAIRE } from '../../../ortak/logo';
 import { emptyState, reduce } from '@/state/model';
 import { fromTree, toTree } from '../cloudDoc';
 import { toDay } from '../calendar';
@@ -37,8 +38,8 @@ test('çizim: dolu parça sayısı, bugünün parçası turuncu, çok zincirde o
   const say = (s: string, renk: string) => s.split(`stroke="${renk}"`).length - 1;
   const s = kucukSvg('kitap', { hedef: 4, n: 2, bugun: true });
   expect([say(s, '#2A2418'), say(s, '#DD8B3F'), say(s, '#A79B80')]).toEqual([1, 1, 2]);
-  // Beş ışın ve şeritler dışında on zincirden beşi yapılınca sekiz parçadan dördü
-  expect(say(gunesSvg({ hedef: 10, n: 5 }), '#A79B80')).toBe(4);
+  // On günden beşi yapılınca sekiz parçadan dördü
+  expect(say(kucukSvg('kitap', { hedef: 10, n: 5, bugun: false }), '#A79B80')).toBe(4);
   expect(sozle('kitap', { hedef: 4, n: 5, bugun: true })).toBe('Sayfa Arası. Bu hafta 4 günden 4 tanesi tamam');
 });
 test('alt çubuktan kaldırma: hesaba gider, açık uygulama yine görünür', () => {
@@ -56,4 +57,10 @@ test('yan uygulamalardaki kopyalar aynıdır ve günceldir', () => {
   for (const parca of kaynak.match(/d="M[^"$]{20,}"/g) ?? []) expect(l[0]).toContain(parca);
   const stil = /const STIL = `([^`]*)`/.exec(kaynak)![1].trim().split('\n');
   for (const satir of stil) expect(l[0]).toContain(satir);
+});
+test('Günebakan her yerde aynı işareti taşır: simge, ana ekran, açılış, dock', () => {
+  const logo = readFileSync('assets/logo.svg', 'utf8');
+  const cizgiler = [LOGO_DAIRE, ...LOGO_CIZGI.map((p) => p.d)];
+  for (const d of cizgiler) for (const yer of [logo, gunesSvg(), readFileSync('public/index.html', 'utf8')]) expect(yer).toContain(d);
+  expect(readFileSync('src/components/Brand.tsx', 'utf8')).toContain("from '../../ortak/logo'");
 });

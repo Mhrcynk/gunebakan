@@ -1,16 +1,14 @@
-import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
-import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
-import { useFonts } from 'expo-font';
 import { router, Stack } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { AppState, Platform, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Root } from '@/components/Root';
 import { Txt } from '@/components/ui';
+import { useFontsReady } from '@/lib/fonts';
 import { onReminderTap, syncReminders } from '@/lib/notifications';
 import { toDay } from '@/lib/calendar';
 import { collectWidgetMarks, syncWidget } from '@/lib/widget';
@@ -60,7 +58,10 @@ function Sync() {
 function Screens() {
   const { ready, saveFailed } = useStore();
   useEffect(() => {
-    if (ready || saveFailed) SplashScreen.hideAsync().catch(() => {});
+    if (!ready && !saveFailed) return;
+    SplashScreen.hideAsync().catch(() => {});
+    // Tarayıcıda açılış işaretini public/index.html çizer
+    if (Platform.OS === 'web') document.getElementById('acilis')?.remove();
   }, [ready, saveFailed]);
   if (!ready) {
     return saveFailed ? (
@@ -94,22 +95,19 @@ const HOME_BAR = Platform.OS === 'web' && typeof navigator !== 'undefined' && (n
 
 export default function Layout() {
   const insets = useSafeAreaInsets();
-  const [loaded, failed] = useFonts({
-    Nunito_600SemiBold,
-    Nunito_900Black,
-  });
+  const fonts = useFontsReady();
   useEffect(() => {
     if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
   }, []);
-  if (!loaded && !failed) return null;
+  if (!fonts) return null;
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <Root>
       <StoreProvider>
         <StatusBar style="dark" />
         <SafeAreaInsetsContext.Provider value={{ ...insets, bottom: Math.max(insets.bottom, HOME_BAR) }}>
           <Screens />
         </SafeAreaInsetsContext.Provider>
       </StoreProvider>
-    </GestureHandlerRootView>
+    </Root>
   );
 }

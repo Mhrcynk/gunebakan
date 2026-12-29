@@ -524,10 +524,11 @@
   };
   const bulutuAc = () => {
     window.addEventListener('bulut-hazir', () => {
+      window.GecerBulut = window.BulutKur('gecer', 'gecer');
       window.GecerBulut.dinle(hesabaBaglan);
       window.GecerBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=6', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=1', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -1185,16 +1186,11 @@
     if (ev && !acikSayfa && ev.dataset.ev !== bugun()) ana(null);
     if (S.uid) esitle();
   });
-  fetch('logo.svg?v=1')
-    .then((r) => (r.ok ? r.text() : ''))
-    .catch(() => '')
-    .then((svg) => {
-      logoCizim = svg;
-      S = oku();
-      ana(null);
-      // Dalganın ortasında kapanıp açıldıysa doğrudan oraya döner
-      if (S.dalga && S.tek.birak && Date.now() - S.dalga.t < 15 * 60e3) dalgaAc(false);
-      bulutuAc();
-    });
+  logoCizim = document.getElementById('logo').innerHTML;
+  S = oku();
+  ana(null);
+  // Dalganın ortasında kapanıp açıldıysa doğrudan oraya döner
+  if (S.dalga && S.tek.birak && Date.now() - S.dalga.t < 15 * 60e3) dalgaAc(false);
+  bulutuAc();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/zincir/gecer/sw.js').catch(() => {});
 })();

@@ -573,10 +573,11 @@
   };
   const bulutuAc = () => {
     window.addEventListener('bulut-hazir', () => {
+      window.DileGelBulut = window.BulutKur('ingilizce', 'dilegel');
       window.DileGelBulut.dinle(hesabaBaglan);
       window.DileGelBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=6', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=1', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -1290,13 +1291,13 @@
   }, { capture: true, once: true });
   const getirJson = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
   const sesListesi = fetch('ses/liste.json').then((c) => (c.ok ? c.json() : {})).catch(() => ({}));
-  Promise.all([getirJson('icerik.json?v=3'), getirJson('halka.json?v=1'), fetch('logo.svg?v=2').then((r) => r.text())])
-    .then(async ([icerik, cizim, svg]) => {
+  Promise.all([getirJson('icerik.json?v=3'), getirJson('halka.json?v=1'), sesListesi])
+    .then(([icerik, cizim, sesler]) => {
       C = icerik;
       H = C.haftalar[0];
       halkaCizim = cizim;
-      logoCizim = svg;
-      SESLER = await sesListesi;
+      logoCizim = document.getElementById('logo').innerHTML;
+      SESLER = sesler;
       S = oku();
       ana(null);
       bulutuAc();

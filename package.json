@@ -45,13 +45,10 @@
     "web": "expo start --web",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "build:web": "expo export --platform web --output-dir dist && cp dist/index.html dist/404.html",
-    "build:ingilizce": "npx --yes esbuild@0.25.12 ingilizce/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/ingilizce/bulut.js",
+    "build:web": "expo export --platform web --output-dir dist && cp dist/index.html dist/404.html && node araclar/dosyalar.mjs dist",
     "build:bildirim": "npx --yes esbuild@0.25.12 bildirim/supabase/index.ts --bundle --minify --charset=utf8 --format=esm --external:npm:* --alias:@=./src --outfile=bildirim/supabase/islev.js",
-    "build:gecer": "npx --yes esbuild@0.25.12 gecer/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/gecer/bulut.js",
-    "build:kitap": "npx --yes esbuild@0.25.12 kitap/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/kitap/bulut.js",
-    "build:izle": "npx --yes esbuild@0.25.12 izle/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/izle/bulut.js",
-    "build:dock": "npx --yes esbuild@0.25.12 ortak/dock.js --bundle --minify --format=iife --global-name=Dock --target=safari15 --legal-comments=none --outfile=public/gecer/dock.js && for a in ingilizce kitap izle; do cp public/gecer/dock.js public/$a/dock.js; done"
+    "build:dock": "npx --yes esbuild@0.25.12 ortak/dock.js --bundle --minify --format=iife --global-name=Dock --target=safari15 --legal-comments=none --outfile=public/gecer/dock.js && for a in ingilizce kitap izle; do cp public/gecer/dock.js public/$a/dock.js; done && for a in gecer ingilizce kitap izle; do sed \"s/__AD__/$a/\" ortak/sw.js > public/$a/sw.js; done",
+    "build:bulut": "npx --yes esbuild@0.25.12 ortak/bulut-giris.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/ortak/bulut.js"
   },
   "private": true,
   "jest": {

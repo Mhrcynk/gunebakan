@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Platform, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
-import { ADLAR, dockSakla, dockVerisi, gorunen, gunesSvg, halkalar, kucukSvg, SAG, SOL, sozle } from '../../ortak/dock';
+import { ADLAR, dockHazirla, dockSakla, dockVerisi, gorunen, gunesSvg, halkalar, kucukSvg, SAG, SOL, sozle } from '../../ortak/dock';
 import { toISO } from '@/lib/calendar';
 import { openSister } from '@/lib/openSister';
 import { SisterId, SISTERS } from '@/lib/sisters';
@@ -24,6 +24,10 @@ export function Dock({ width, bottom, onHome }: { width: number; /** Ekranın al
   useEffect(() => {
     if (Platform.OS === 'web' && !waiting) dockSakla({ veri: data, ayar: state.dock });
   }, [data, state.dock, waiting]);
+  useEffect(() => {
+    if (Platform.OS === 'web') dockHazirla('gunebakan', state.dock);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const rings = halkalar(data, day);
   const tight = width <= 350;
   const small = tight ? 46 : 50;
@@ -43,7 +47,7 @@ export function Dock({ width, bottom, onHome }: { width: number; /** Ekranın al
     <View accessibilityRole={Platform.OS === 'web' ? ('navigation' as never) : undefined} accessibilityLabel="Uygulamalar" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 4, paddingBottom: Math.max(10, bottom), backgroundColor: color.white, borderTopWidth: 2, borderColor: color.line }}>
       {side(SOL)}
       <Press to={0.95} accessibilityRole="link" accessibilityState={{ selected: true }} accessibilityLabel={sozle('gunebakan', rings.gunebakan)} onPress={onHome} style={{ width: tight ? 78 : 92, minHeight: 72, alignItems: 'center', justifyContent: 'flex-end' }}>
-        <View style={{ marginTop: tight ? -30 : -34, marginBottom: 1 }}><SvgXml xml={gunesSvg(rings.gunebakan)} width={big} height={big} /></View>
+        <View style={{ marginTop: tight ? -30 : -34, marginBottom: 1 }}><SvgXml xml={gunesSvg()} width={big} height={big} /></View>
         <Txt numberOfLines={1} maxFontSizeMultiplier={1} style={[label, { fontFamily: font.heavy, fontSize: tight ? 12.5 : 13.5, lineHeight: 18, color: color.ink }]}>{ADLAR.gunebakan}</Txt>
       </Press>
       {side(SAG)}

@@ -1,23 +1,61 @@
-// Önce internet, olmazsa saklanan. Uygulama bir kez açıldıktan sonra internetsiz de çalışır.
-const CACHE = 'izle-1';
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+/**
+ * Yan uygulamaların hizmet çalışanı: public/<uygulama>/sw.js bunun kopyasıdır (npm run build:dock).
+ * Saklanan sayfa hemen açılır, yenisi arkada alınır ve bir sonraki açılışta görünür. İnternet beklenmez, internetsiz de çalışır.
+ */
+const AD = 'izle';
+const CACHE = `${AD}-2`;
+const KOK = `/zincir/${AD}/`;
+/** Bulut katmanı ve yazı tipleri dört uygulamada ortaktır, bir kez iner */
+const ORTAK = '/zincir/ortak/';
+const ORTAK_CACHE = 'ortak-1';
+const depo = (url) => caches.open(url.pathname.startsWith(ORTAK) ? ORTAK_CACHE : CACHE);
+const al = async (adres) => {
+  const url = new URL(adres, self.location.origin);
+  const r = await fetch(url.href);
+  if (!r.ok) throw new Error(`${r.status} ${url.pathname}`);
+  return [url, r];
+};
+/** Sayfayı ve istediği dosyaları alır. Sayfa en son saklanır: yeni sayfa eski dosyalarla karışmaz */
+const tazele = async () => {
+  const [, sayfa] = await al(KOK);
+  const html = await sayfa.clone().text();
+  const adresler = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|woff2|png|json|svg)(?:\?v=\d+)?)"/g)].map((m) => new URL(m[1], self.location.origin + KOK)).filter((u) => u.origin === self.location.origin && (u.pathname.startsWith(KOK) || u.pathname.startsWith(ORTAK)));
+  const gelen = await Promise.all(adresler.map((u) => al(u.href)));
+  for (const [url, r] of gelen) {
+    const d = await depo(url);
+    await d.put(url.href, r);
+    // Aynı dosyanın eski sürümü yer kaplamasın
+    for (const k of await d.keys()) {
+      const e = new URL(k.url);
+      if (e.pathname === url.pathname && e.search !== url.search) await d.delete(k);
+    }
+  }
+  await (await caches.open(CACHE)).put(KOK, sayfa);
+};
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(tazele().catch(() => {}));
+});
+self.addEventListener('activate', (e) => e.waitUntil(Promise.all([caches.delete(`${AD}-1`), self.clients.claim()])));
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith('/zincir/izle/')) return;
-  const key = e.request.mode === 'navigate' ? '/zincir/izle/' : e.request;
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin || !(url.pathname.startsWith(KOK) || url.pathname.startsWith(ORTAK))) return;
+  const sayfa = e.request.mode === 'navigate';
+  const anahtar = sayfa ? KOK : url.href;
+  // Sürümlü dosya ve ses değişmez, saklanan varken internete hiç sorulmaz
+  const sabit = !sayfa && (/\?v=\d+$/.test(url.search) || url.pathname.endsWith('.mp3'));
   e.respondWith(
     (async () => {
-      const cache = await caches.open(CACHE);
-      try {
-        const fresh = await fetch(e.request);
-        if (fresh.ok) cache.put(key, fresh.clone());
-        return fresh;
-      } catch (err) {
-        const saved = await cache.match(key);
-        if (saved) return saved;
-        throw err;
+      const d = await depo(url);
+      const saklanan = await d.match(anahtar);
+      if (saklanan && sabit) return saklanan;
+      if (saklanan) {
+        e.waitUntil((sayfa ? tazele() : fetch(e.request).then((r) => r.ok && d.put(anahtar, r))).catch(() => {}));
+        return saklanan;
       }
+      const r = await fetch(e.request);
+      if (r.ok) e.waitUntil(d.put(anahtar, r.clone()));
+      return r;
     })(),
   );
 });
