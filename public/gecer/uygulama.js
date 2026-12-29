@@ -660,7 +660,7 @@
   };
   const haritaYazi = () => {
     const h = Kayit.harita(S, bugun());
-    return h.toplam >= 5 ? `En çok ${DILIMLER[h.en]}` : 'Canın çektikçe ortaya çıkar';
+    return h.toplam >= 5 ? `En çok ${DILIMLER[h.en]}` : h.toplam ? `Son 7 günde ${h.toplam} kez canın çekti` : 'Son 7 günde canın hiç çekmedi';
   };
   const gecenGun = () => Math.max(0, Kayit.fark(Kayit.sonSigara(S, bugun()), bugun()));
   const bedenSirada = () => BEDEN.findIndex((x) => gecenGun() < x[3]);
@@ -675,8 +675,8 @@
     const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), gunebakanaDon(), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }));
     const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
-    const kalanIs = HAZIRLIK.filter(([, bitti]) => !bitti());
     if (n < 0) {
+      const kalanIs = HAZIRLIK.filter(([, bitti]) => !bitti());
       return goster(yon, bas,
         halka(Kayit.halka(S, b), String(-n), 'gün kaldı', { etiket: `Bırakma gününe ${-n} gün kaldı` }),
         el('div', { class: 'basBilgi' }, el('b', {}, 'Hazırlık'), el('span', {}, `Bırakma günü ${tarih(S.tek.birak.g)}`)),
@@ -702,12 +702,9 @@
       eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} işaretlenmedi`, 'İçtin mi, içmedin mi?', () => gunSayfasi(eksik), 'serit renk'),
       serit('Kumbara', kumbaraYazi(), kumbara),
       serit('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]} var`, bedenim),
-      serit('Zor anların', haritaYazi(), zorAnlar),
-      kalanIs.length > 0 && serit('Hazırlık', `${kalanIs.length} iş kaldı`, hazirlik),
+      // Harita beş kayıttan önce bir şey söyleyemez, o zamana kadar yer kaplamaz
+      Object.keys(S.istek).length >= 5 && serit('Zor anların', haritaYazi(), zorAnlar),
       d !== 0 && el('div', { style: 'text-align:center;margin-top:auto;padding-top:12px' }, dugme('Sigara içtim', () => ictim(b), 'yazi')));
-  }
-  function hazirlik() {
-    iceri(ust('Hazırlık'), el('div', { class: 'orta' }, el('p', { class: 'ana' }, 'Bıraktıktan sonra da işe yarar.'), hazirlikListesi()));
   }
 
   // ---- günün işareti ----

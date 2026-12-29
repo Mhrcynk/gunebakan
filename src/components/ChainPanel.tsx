@@ -8,7 +8,7 @@ import { Enter, Press, Swap } from './motion';
 import { Button, fit, IconButton, Txt } from './ui';
 import { WeekStrip } from './WeekStrip';
 import { chainYear, DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
-import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, firstWeek, isLive, isWaiting, isVowed, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
+import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, firstWeek, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { openSister } from '@/lib/openSister';
 import { sisterOf } from '@/lib/sisters';
@@ -177,7 +177,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             onToggle={chain.archived ? undefined : (day, marked) => (marked ? dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null }) : markDay(chain.id, 1, day))}
           />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
-          <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{(selected === current && isVowed(chain, today) ? 'Bugün söz verdin.' : link?.week || note) || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun bir gün varsa üstüne dokun.')}</Txt>
+          <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{link?.week || note || (chain.archived || selected > current || selected < firstWeek(chain) ? '' : 'Unuttuğun bir gün varsa üstüne dokun.')}</Txt>
           {pages.length > 0 && (
             <Press accessibilityRole="button" accessibilityLabel={`${chain.name} defterini aç`} hitSlop={{ top: 10, bottom: 14, left: 12, right: 20 }} onPress={() => router.push({ pathname: '/book', params: { id: chain.id, year: String(year) } })}>
               <Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{'Defter\u00A0›'}</Txt>

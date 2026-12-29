@@ -13,7 +13,7 @@ import { Button, fit, IconButton, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
 import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, weeksOfYear, yearOf } from '@/lib/calendar';
-import { asOf, BLANK, canVow, Chain, goalOf, isLive, isWaiting, nextMoment } from '@/lib/chains';
+import { asOf, BLANK, Chain, goalOf, isLive, isWaiting, nextMoment } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { playDrawing } from '@/lib/sound';
 import { COLUMN, useStage } from '@/lib/stage';
@@ -48,7 +48,6 @@ function Today() {
   const [picked, setPicked] = useState<{ day: Day; on: Day } | null>(null);
   const past = picked && picked.on === today && picked.day >= week && picked.day < today ? picked.day : null;
   const openDay = (d: Day) => {
-    setChosen(null);
     setPicked(d === today || d === past ? null : { day: d, on: today });
   };
   const togglePast = (c: Chain, d: Day) => {
@@ -58,15 +57,6 @@ function Today() {
     playDrawing(r.index, false, state.sound, arcsOf(goalOf(c, week)));
   };
 
-  // Söz ver: o gün bir kez sorulur. Seçim bitince ya da yapılacak iş kalmayınca düğme görünmez.
-  const [chosen, setChosen] = useState<string[] | null>(null);
-  const ready = live.filter((c) => canVow(c, today));
-  const canAsk = past === null && ready.length > 0 && !live.some((c) => c.vow === toISO(today));
-  const vowing = canAsk ? chosen : null;
-  const give = (ids: string[]) => {
-    if (ids.length) dispatch({ type: 'vow', ids, day: toISO(today) });
-    setChosen(null);
-  };
   const add = () => router.push(live.length >= 3 ? '/brake' : '/new');
 
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
@@ -133,13 +123,6 @@ function Today() {
             <Button small look="outline" title="Bugün" accessibilityLabel="Bugüne dön" onPress={() => setPicked(null)} />
           </View>
         )}
-        {canAsk && !vowing && <Button title="Bugüne söz ver" onPress={() => (ready.length === 1 ? give([ready[0].id]) : setChosen([]))} style={{ marginTop: 14, marginHorizontal: 24 }} />}
-        {vowing && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 50, marginTop: 14, paddingHorizontal: 24 }}>
-            <Txt kind="title" accessibilityLiveRegion="polite" numberOfLines={1} style={{ fontSize: 18.5, lineHeight: 26 }}>Bugün hangisi?</Txt>
-            <Button small look={vowing.length ? 'solid' : 'outline'} title={vowing.length ? 'Tamam' : 'Vazgeç'} onPress={() => give(vowing)} />
-          </View>
-        )}
         {live.length === 0 && !cloud.fetching && (
           <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
             <Ring size={168} n={3} goal={4} hot />
@@ -159,7 +142,6 @@ function Today() {
                 week={week}
                 today={past ?? today}
                 past={past !== null}
-                vow={vowing ? (!canVow(c, today) ? 'off' : vowing.includes(c.id) ? 'yes' : 'no') : undefined}
                 width={live.length === 1 ? width - 24 : tile}
                 alone={live.length === 1}
                 on={split && c.id === shown?.id}
@@ -169,7 +151,6 @@ function Today() {
                   known.current.add(c.id);
                 }}
                 onMark={() => {
-                  if (vowing) return setChosen(vowing.includes(c.id) ? vowing.filter((id) => id !== c.id) : [...vowing, c.id]);
                   setOpen(c.id);
                   if (past === null) mark(c);
                   else togglePast(c, past);

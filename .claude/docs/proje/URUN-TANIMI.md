@@ -31,7 +31,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Ayarlar: hesap, bildirimler, ses, biten zincirler, nasıl çalışır.
 
 ## Bildirimler
-Günde en çok bir hatırlatma, özel günlerde bir de özet (20.00). Türler ayrı ayrı kapatılır: günlük (tehlikedeki halka öncelikli), ara verince, haftalık (pazar), aylık (ayın son günü), yıllık (yılın son ve ilk günü), zincir biterken. Aynı güne denk gelen özetlerden en önemlisi gider. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.
+İki tür vardır, ayrı ayrı kapatılır: günlük (en çok bir tane, tehlikedeki halka öncelikli, uzun arada geri çağırır) ve haftalık özet (pazar 20.00). Aylık, yıllık ve "zincir biterken" bildirimleri kaldırıldı (29 Aralık 2026); o anların ekranı uygulama açılınca çıkar. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.
 
 ## Karar verilmedi
 - Uygulamanın adı "Günebakan" (29 Aralık 2026, kullanıcı seçti): ayçiçeği, ışınlı halkaya benzer. Önceki adlar "Zinciri Kırma" (mağazalarda aynı adla başka uygulama var) ve "Güneşi Kaçırma". Mağaza ve TÜRKPATENT araması yapılmadı. Tasarım Barış Özcan'ın yönteminden geldiği için mağazaya çıkmadan önce izin alınması gerekir.
@@ -43,5 +43,5 @@ Uygulama konu, örnek ya da ipucu önermez (Aralık 2026'da kullanıcı isteğiy
 - Not iki türlüdür ve hep işe yarayacağı anda geri gelir (29 Aralık 2026, kullanıcı seçti). Aynı anda iki soru çıkmaz (`closesOn`), ikisi de boş geçilebilir. Serbest not alanı eklenmez.
   - Yarına bir satır (`next`, `lineFor`): gün işaretlenince bırakılır, bir sonraki işarete kadar güneşin altında, hatırlatmada, dönüş ekranında ve widget'ta durur.
   - Haftanın cümlesi (`lines`): yalnızca halkayı kapatan gün sorulur. Defterde (`book.tsx`) birikir; defter zincir ekranından, bitişte ve yeni yılda açılır.
-- Söz ver (29 Aralık 2026, kullanıcı seçti): ana ekranda günlerin altında, söz verilene ya da yapılacak iş kalmayana kadar görünür. Birden çok zincirde hangileri olduğu seçilir. Sıradaki parça noktalı turuncu durur (`vow`, `vowDots`), hatırlatmada söz verilen zincir öne geçer. Tutulmayan söz ertesi gün sessizce düşer, kayıt ya da uyarı kalmaz.
+- Söz ver kaldırıldı (29 Aralık 2026): "Yarına bir satır" ile aynı işi görüyordu, ana ekran sadeleşti.
 - Üstteki günler düğmedir: bugün ve bu haftanın geçmiş günleri. Dokunulan günde güneşler o günkü hâlini gösterir (`asOf`), işaret oradan konur ve kaldırılır. Gelecek günler basılmaz.

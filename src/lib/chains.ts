@@ -27,8 +27,6 @@ export type Chain = {
   next: Record<ISODate, string>;
   /** Haftanın cümlesi: pazartesi -> metin */
   lines: Record<ISODate, string>;
-  /** Söz verilen gün: yalnızca o gün geçerlidir, ertesi gün kendiliğinden düşer */
-  vow?: ISODate;
   archived: boolean;
 };
 
@@ -83,10 +81,6 @@ export const lineFor = (c: Chain, day: Day): string => {
   if (!from) return '';
   return Object.keys(c.days).some((k) => k > from && toDay(k) <= day) ? '' : c.next[from];
 };
-/** Bugün için söz verilebilir mi: başlamış, işaretlenmemiş, halkası henüz kapanmamış */
-export const canVow = (c: Chain, day: Day) => isLive(c, day) && !isWaiting(c, day) && !c.days[toISO(day)] && !isClosed(c, mondayOf(day));
-/** Verilmiş ve henüz yerine getirilmemiş söz */
-export const isVowed = (c: Chain, day: Day) => c.vow === toISO(day) && canVow(c, day);
 /** Zincirin o günkü hâli: sonraki günlerin işaretleri görünmez */
 export const asOf = (c: Chain, day: Day): Chain => ({ ...c, days: Object.fromEntries(Object.entries(c.days).filter(([k]) => toDay(k) <= day)) });
 export type Page = { week: Day; line: string; old: string[] };

@@ -19,23 +19,15 @@ describe('özetler', () => {
     expect(r).toMatchObject({ day: '2027-03-21', kind: 'weekly', title: 'Hafta batıyor', body: '2 zincirden 1 tanesinin halkası kapandı. Yarın yeni halkalar.' });
     expect(r.at.getHours()).toBe(20);
   });
-  test('ayın son günü aylık özet, o ay kapanan halkaları sayar', () => {
-    const r = plan([chain({ days: { ...week, ...mark('2027-02-27', '2027-02-28') } })]).find((x) => x.kind === 'monthly');
-    expect(r).toMatchObject({ day: '2027-03-31', title: 'Mart böyle geçti', body: '4 gün işaretledin, 1 halka kapandı.' });
-  });
-  test('yıl biterken ve yeni yıl başlarken', () => {
-    const y = planSummaries([chain({ days: week })], at('2027-12-20'), toDay('2027-12-20')).filter((r) => r.kind === 'yearly');
-    expect(y.map((r) => [r.day, r.title])).toEqual([['2028-01-02', '2027 zinciri tamamlandı'], ['2028-01-03', '2028 zinciri hazır']]);
-    expect(y[0].body).toBe('1 halka kapandı, 4 gün emek verdin.');
-  });
-  test('biten zincir haftalık özetin önüne geçer', () => {
-    const r = plan([chain({ start: '2027-03-01', weeks: 3 })])[0];
-    expect(r).toMatchObject({ day: '2027-03-21', kind: 'finish', chainId: 'a' });
-  });
-  test('kapatılan tür gelmez, günde en çok bir özet', () => {
-    expect(plan([chain()], { weekly: false, monthly: false, yearly: false, finish: false })).toEqual([]);
+  test('yalnızca pazarları gelir, kapatılınca gelmez', () => {
     const all = plan([chain(), chain({ id: 'b', weeks: 4, start: '2027-03-15' })]);
-    expect(new Set(all.map((r) => r.day)).size).toBe(all.length);
+    expect(all.length).toBeGreaterThan(5);
+    expect(all.every((r) => r.at.getDay() === 0 && r.kind === 'weekly')).toBe(true);
+    expect(plan([chain()], { weekly: false })).toEqual([]);
+  });
+  test('süreli zincirin son pazarında yeni halka denmez', () => {
+    const all = plan([chain({ start: '2027-03-01', weeks: 3 })]);
+    expect(all.map((r) => [r.day, r.body])).toEqual([['2027-03-21', '10 sayfa kitap bu hafta 0 gün.']]);
   });
   test('zincir yoksa hiç bildirim yok', () => expect(planAll([], at('2027-03-18'), today)).toEqual([]));
 });

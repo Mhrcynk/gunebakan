@@ -54,7 +54,7 @@ export default function Settings() {
           {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
         </Card>
       )}
-      <Row title="Bildirimler" note="Günlük, haftalık, aylık, yıllık" onPress={() => router.push('/notifications')} />
+      <Row title="Bildirimler" note="Günlük ve haftalık" onPress={() => router.push('/notifications')} />
       <Row title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
       <Row title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
       <Row title="Nasıl çalışır?" onPress={() => router.push('/how')} />

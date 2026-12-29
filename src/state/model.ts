@@ -19,7 +19,6 @@ export type Action =
   | { type: 'add'; id: string; draft: Draft; today: Day }
   | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
   | { type: 'next'; id: string; day: ISODate; text: string }
-  | { type: 'vow'; ids: string[]; day: ISODate }
   | { type: 'line'; id: string; week: ISODate; text: string }
   | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'quit' | 'time' | 'why' | 'titles' | 'start'>> }
   | { type: 'goal'; id: string; goal: Goal; today: Day }
@@ -68,8 +67,6 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return edit(s, a.id, (c) => ({ ...c, days: a.mark ? { ...c.days, [a.day]: a.mark } : without(c.days, a.day) }));
     case 'next':
       return edit(s, a.id, (c) => ({ ...c, next: a.text.trim() ? { [a.day]: a.text.trim() } : without(c.next, a.day) }));
-    case 'vow':
-      return { ...s, chains: s.chains.map((c) => (a.ids.includes(c.id) ? { ...c, vow: a.day } : c)) };
     case 'line':
       return edit(s, a.id, (c) => ({ ...c, lines: a.text.trim() ? { ...c.lines, [a.week]: a.text.trim() } : without(c.lines, a.week) }));
     case 'update':
@@ -112,9 +109,9 @@ export const reduce = (s: AppState, a: Action): AppState => {
   }
 };
 
-/** Eski kayıtta "küçük hali" ve "neyin ardından" vardı. Küçük hali de günden sayılırdı, öyle kalır. */
+/** Eski kayıtta "küçük hali", "neyin ardından" ve "söz ver" vardı. Küçük hali de günden sayılırdı, öyle kalır. */
 const tidy = (c: Chain): Chain => {
-  const { tiny: _tiny, cue: _cue, quit, ...rest } = c as Chain & { tiny?: string; cue?: string };
+  const { tiny: _tiny, cue: _cue, vow: _vow, quit, ...rest } = c as Chain & { tiny?: string; cue?: string; vow?: string };
   return { ...rest, ...(quit ? { quit } : null), days: Object.fromEntries(Object.keys(c.days ?? {}).map((k) => [k, 1])), notes: c.notes ?? {}, next: c.next ?? {}, lines: c.lines ?? {}, titles: c.titles ?? {} };
 };
 
@@ -127,7 +124,7 @@ export const restore = (raw: string | null, today: Day): AppState => {
     if (p.version !== 1 || !Array.isArray(p.chains)) return base;
     // Zincir yokken yıl değiştiyse soru sorma
     const year = p.chains.some((c) => !c.weeks && !c.archived) ? (p.seen?.year ?? base.seen.year) : base.seen.year;
-    return { ...base, ...p, notify: { ...base.notify, ...p.notify }, seen: { ...base.seen, ...p.seen, year }, chains: p.chains.map(tidy) };
+    return { ...base, ...p, notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly }, seen: { ...base.seen, ...p.seen, year }, chains: p.chains.map(tidy) };
   } catch {
     return base;
   }

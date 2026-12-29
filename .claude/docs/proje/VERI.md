@@ -2,7 +2,7 @@
 
 Anahtar `zincir/v1`, tek JSON. `days` içinde işaretli gün 1'dir (eski kayıttaki 2, açılışta 1 olur). Tarihler `YYYY-MM-DD`.
 
-- `chains[]`: id, name, quit (bırakma), time, why, titles (yıl → ad), goal (4 ya da 7), start, weeks (null: yıllık), days, next (yarına bir satır: yazıldığı gün → metin, tek satır), vow (söz verilen gün, yalnızca o gün geçerli), lines (haftanın cümlesi: pazartesi → metin), notes (eski günlük satırlar, artık yazılmaz, defterde okunur), archived
+- `chains[]`: id, name, quit (bırakma), time, why, titles (yıl → ad), goal (4 ya da 7), start, weeks (null: yıllık), days, next (yarına bir satır: yazıldığı gün → metin, tek satır), lines (haftanın cümlesi: pazartesi → metin), notes (eski günlük satırlar, artık yazılmaz, defterde okunur), archived
 - `seen`: hangi yılın, pazarın ve dönüşün gösterildiği
 - `sound`, `reminders`
 

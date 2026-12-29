@@ -12,12 +12,8 @@ import { useStore } from '@/state/store';
 import { color } from '@/theme';
 
 const KINDS: { kind: keyof Notify; title: string; note: string }[] = [
-  { kind: 'daily', title: 'Günlük hatırlatma', note: 'Seçtiğin saatte, o gün işaretlemediysen. Söz verdiysen onu hatırlatır, kendine satır bıraktıysan onu yazar.' },
-  { kind: 'comeback', title: 'Ara verince çağır', note: 'Beş günden uzun ara verirsen geri çağırır.' },
+  { kind: 'daily', title: 'Günlük hatırlatma', note: 'Seçtiğin saatte, o gün işaretlemediysen. Kendine satır bıraktıysan onu yazar.' },
   { kind: 'weekly', title: 'Haftalık özet', note: 'Pazar 20.00. Kaç halkan kapandı?' },
-  { kind: 'monthly', title: 'Aylık özet', note: 'Ayın son günü 20.00. O ay kaç gün, kaç halka?' },
-  { kind: 'yearly', title: 'Yıllık özet', note: 'Yılın zinciri bitince ve yenisi başlayınca.' },
-  { kind: 'finish', title: 'Zincir biterken', note: 'Süreli zincirin son günü 20.00.' },
 ];
 
 export default function Notifications() {
