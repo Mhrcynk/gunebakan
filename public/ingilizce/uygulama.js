@@ -641,7 +641,7 @@
     const solan = solanlar();
     const hepsi = kelimeler();
     const adimlar = H.gunler.map((g, i) =>
-      dugme(g.adim, () => adimAc(i, eve), i < n ? 'oldu' : i === n ? 'simdi' : '', { disabled: i >= n, 'aria-label': i < n ? `${g.adim}, bitti. Tekrar aç` : i === n ? `${g.adim}, sıradaki` : `${g.adim}, henüz açılmadı` }));
+      dugme(g.adim, i < n ? () => adimAc(i, eve) : gunBasla, i < n ? 'oldu' : i === n ? 'simdi' : '', { disabled: i > n, 'aria-label': i < n ? `${g.adim}, bitti. Tekrar aç` : i === n ? `${g.adim}, sıradaki` : `${g.adim}, henüz açılmadı` }));
     const orta = [];
     if (tam) {
       orta.push(dugme('Konuşmayı tekrar et', () => adimAc(H.gunler.length - 1, eve)));
@@ -781,15 +781,12 @@
     b.addEventListener('click', () => calarken(b, () => de(k.en, 0.65)));
     return b;
   };
-  const secenekler = (w, ks, metin) => {
-    const havuz = karis([...ks.filter((x) => x !== w), ...karis(H.gunler.flatMap((g) => g.kelime)).filter((x) => x !== w && !ks.includes(x))].slice(0, 3));
-    return karis([w, ...havuz]).map((x) => [x, metin(x)]);
-  };
+  const secenekler = (w, ks, metin, uyar) => karis([w, ...Kayit.yanlislar(w, ks, kelimeler(), H.gunler.flatMap((g) => g.kelime), uyar, karis)]).map((x) => [x, metin(x)]);
   /** Yanlışta doğrusu gösterilir, soru biraz sonra yeniden gelir */
-  const sec = (w, ks, metin, dil, cevap, sonra) => {
+  const sec = (w, ks, metin, dil, cevap, sonra, uyar = []) => {
     const kutu = el('div', { class: 'secenek' });
     const alt = el('div', { class: 'alt', style: 'min-height:74px' });
-    secenekler(w, ks, metin).forEach(([x, m]) => {
+    secenekler(w, ks, metin, uyar).forEach(([x, m]) => {
       const b = dugme([el('span', {}, m)], () => {
         if (kutu.dataset.bitti) return;
         kutu.dataset.bitti = '1';
@@ -820,7 +817,7 @@
     const k = C.kelimeler[w];
     const [on, arka] = k.en.split(new RegExp(`\\b${w}\\b`, 'i'));
     const bos = el('span', { class: 'bosluk' }, '\u00a0');
-    iceri(ust('Alıştırma'), cizgi(oran), el('div', { class: 'kelime' }, el('p', { class: 'soru' }, 'Boşluğa hangisi gelir?'), el('div', { class: 'cumle', lang: 'en', style: 'margin-top:8px' }, on, bos, arka), el('p', { class: 'tr' }, k.trc)), sec(w, ks, (x) => x, 'en', cevap, () => { bos.textContent = on ? w : w[0].toUpperCase() + w.slice(1); bos.classList.add('belir'); de(k.en); }));
+    iceri(ust('Alıştırma'), cizgi(oran), el('div', { class: 'kelime' }, el('p', { class: 'soru' }, 'Boşluğa hangisi gelir?'), el('div', { class: 'cumle', lang: 'en', style: 'margin-top:8px' }, on, bos, arka), el('p', { class: 'tr' }, k.trc)), sec(w, ks, (x) => x, 'en', cevap, () => { bos.textContent = on ? w : w[0].toUpperCase() + w.slice(1); bos.classList.add('belir'); de(k.en); }, k.uyar));
   }
   function soruHatirla(w, ks, oran, cevap, baslik = 'Alıştırma') {
     sus();
@@ -1107,7 +1104,7 @@
         yuva.classList.remove('salla');
         if (havuz.children.length) return void (not.textContent = '');
         const benim = [...yuva.children].map((x) => x.textContent).join(' ');
-        if (benim === parca.join(' ')) {
+        if (benim === parca.join(' ') || (s.baska || []).includes(benim)) {
           bitti = true;
           yuva.classList.add('tamam');
           const d = dugme('Devam', () => { i++; kart(); }, 'dugme belir');
@@ -1276,7 +1273,7 @@
   }, { capture: true, once: true });
   const getirJson = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
   const sesListesi = fetch('ses/liste.json').then((c) => (c.ok ? c.json() : {})).catch(() => ({}));
-  Promise.all([getirJson('icerik.json?v=3'), getirJson('halka.json?v=1'), sesListesi])
+  Promise.all([getirJson('icerik.json?v=4'), getirJson('halka.json?v=1'), sesListesi])
     .then(([icerik, cizim, sesler]) => {
       C = icerik;
       H = C.haftalar[0];

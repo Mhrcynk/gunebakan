@@ -36,167 +36,200 @@
   "large": {
    "tr": "büyük",
    "en": "A large coffee, please.",
-   "trc": "Büyük boy bir kahve, lütfen."
+   "trc": "Büyük boy bir kahve, lütfen.",
+   "uyar": ["small", "hot", "cold", "cheap", "expensive", "sweet", "fresh", "busy", "quiet", "ready", "milk"]
   },
   "small": {
    "tr": "küçük",
    "en": "Can I have a small one?",
-   "trc": "Küçük boy alabilir miyim?"
+   "trc": "Küçük boy alabilir miyim?",
+   "uyar": ["large", "hot", "cold", "cheap", "expensive", "sweet", "fresh", "busy", "quiet", "ready"]
   },
   "size": {
    "tr": "boy, beden",
    "en": "What size is this?",
-   "trc": "Bu hangi boy?"
+   "trc": "Bu hangi boy?",
+   "uyar": ["water", "milk", "money", "table", "order", "minute", "else"]
   },
   "else": {
    "tr": "başka",
    "en": "What else can I get you?",
-   "trc": "Başka ne alırsınız?"
+   "trc": "Başka ne alırsınız?",
+   "uyar": ["water", "milk", "money", "size", "table", "order", "minute"]
   },
   "want": {
    "tr": "istemek",
    "en": "I want a small coffee.",
-   "trc": "Küçük bir kahve istiyorum."
+   "trc": "Küçük bir kahve istiyorum.",
+   "uyar": ["need", "pay", "wait", "bring", "order", "leave", "choose", "share", "water", "milk", "table"]
   },
   "need": {
    "tr": "ihtiyacı olmak",
    "en": "I need a large one.",
-   "trc": "Bana büyük boy lazım."
+   "trc": "Bana büyük boy lazım.",
+   "uyar": ["want", "pay", "wait", "bring", "order", "leave", "choose", "share", "water", "milk", "table"]
   },
   "here": {
    "tr": "burada",
    "en": "I work here.",
-   "trc": "Burada çalışıyorum."
+   "trc": "Burada çalışıyorum.",
+   "uyar": ["enough", "both", "large", "small", "hot", "cold", "cheap", "expensive", "sweet", "fresh", "busy", "quiet", "ready"]
   },
   "where": {
    "tr": "nerede",
    "en": "Where is my coffee?",
-   "trc": "Kahvem nerede?"
+   "trc": "Kahvem nerede?",
+   "uyar": ["here"]
   },
   "water": {
    "tr": "su",
    "en": "Can I have some water, please?",
-   "trc": "Biraz su alabilir miyim, lütfen?"
+   "trc": "Biraz su alabilir miyim, lütfen?",
+   "uyar": ["milk", "money", "order", "fresh", "cold"]
   },
   "milk": {
    "tr": "süt",
    "en": "Do you have any milk?",
-   "trc": "Sütünüz var mı?"
+   "trc": "Sütünüz var mı?",
+   "uyar": ["water", "money", "size", "table", "order", "minute", "large", "small", "hot", "cold", "cheap", "expensive", "sweet", "fresh", "busy", "quiet", "ready"]
   },
   "with": {
    "tr": "ile, -li",
    "en": "Can I have it with milk?",
-   "trc": "Sütlü alabilir miyim?"
+   "trc": "Sütlü alabilir miyim?",
+   "uyar": ["without"]
   },
   "without": {
    "tr": "-siz, olmadan",
    "en": "A coffee without milk, please.",
-   "trc": "Sütsüz bir kahve, lütfen."
+   "trc": "Sütsüz bir kahve, lütfen.",
+   "uyar": ["with"]
   },
   "hot": {
    "tr": "sıcak",
    "en": "The coffee is very hot.",
-   "trc": "Kahve çok sıcak."
+   "trc": "Kahve çok sıcak.",
+   "uyar": ["large", "small", "cold", "cheap", "expensive", "sweet", "fresh", "busy", "quiet", "ready"]
   },
   "cold": {
    "tr": "soğuk",
    "en": "My coffee is cold.",
-   "trc": "Kahvem soğuk."
+   "trc": "Kahvem soğuk.",
+   "uyar": ["large", "small", "hot", "cheap", "expensive", "sweet", "fresh", "busy", "quiet", "ready", "here", "enough", "water", "milk"]
   },
   "pay": {
    "tr": "ödemek",
    "en": "Can I pay here?",
-   "trc": "Burada ödeyebilir miyim?"
+   "trc": "Burada ödeyebilir miyim?",
+   "uyar": ["want", "need", "wait", "bring", "order", "leave", "choose", "share", "water", "milk", "table"]
   },
   "money": {
    "tr": "para",
    "en": "I have no money.",
-   "trc": "Param yok."
+   "trc": "Param yok.",
+   "uyar": ["water", "milk", "size", "table", "order", "minute", "need", "want"]
   },
   "wait": {
    "tr": "beklemek",
    "en": "Please wait here.",
-   "trc": "Lütfen burada bekleyin."
+   "trc": "Lütfen burada bekleyin.",
+   "uyar": ["want", "need", "pay", "bring", "order", "leave", "choose", "share", "water", "milk", "table"]
   },
   "minute": {
    "tr": "dakika",
    "en": "I need a minute.",
-   "trc": "Bana bir dakika lazım."
+   "trc": "Bana bir dakika lazım.",
+   "uyar": ["water", "milk", "money", "size", "table", "order", "large", "small", "share"]
   },
   "table": {
    "tr": "masa",
    "en": "A table for two, please.",
-   "trc": "İki kişilik bir masa, lütfen."
+   "trc": "İki kişilik bir masa, lütfen.",
+   "uyar": ["water", "milk", "money", "size", "order", "minute", "large", "small", "share"]
   },
   "ready": {
    "tr": "hazır",
    "en": "Is my coffee ready?",
-   "trc": "Kahvem hazır mı?"
+   "trc": "Kahvem hazır mı?",
+   "uyar": ["large", "small", "hot", "cold", "cheap", "expensive", "sweet", "fresh", "busy", "quiet", "here", "enough", "water", "milk"]
   },
   "bring": {
    "tr": "getirmek",
    "en": "Can you bring some water?",
-   "trc": "Biraz su getirir misiniz?"
+   "trc": "Biraz su getirir misiniz?",
+   "uyar": ["want", "need", "pay", "wait", "order", "leave", "choose", "share", "water", "milk", "table"]
   },
   "order": {
    "tr": "sipariş vermek",
    "en": "Can I order, please?",
-   "trc": "Sipariş verebilir miyim, lütfen?"
+   "trc": "Sipariş verebilir miyim, lütfen?",
+   "uyar": ["want", "need", "pay", "wait", "bring", "leave", "choose", "share", "water", "milk", "table"]
   },
   "enough": {
    "tr": "yeterli",
    "en": "This is enough, thanks.",
-   "trc": "Bu yeterli, teşekkürler."
+   "trc": "Bu yeterli, teşekkürler.",
+   "uyar": ["large", "small", "hot", "cold", "cheap", "expensive", "sweet", "fresh", "busy", "quiet", "ready", "here", "both", "water", "milk", "money"]
   },
   "both": {
    "tr": "ikisi de",
    "en": "I want both.",
-   "trc": "İkisini de istiyorum."
+   "trc": "İkisini de istiyorum.",
+   "uyar": ["large", "small", "hot", "cold", "cheap", "expensive", "sweet", "fresh", "busy", "quiet", "ready", "water", "milk", "money", "size", "table", "order", "minute", "enough", "here"]
   },
   "leave": {
    "tr": "ayrılmak, çıkmak",
    "en": "I need to leave.",
-   "trc": "Çıkmam lazım."
+   "trc": "Çıkmam lazım.",
+   "uyar": ["want", "need", "pay", "wait", "bring", "order", "choose", "share", "water", "table", "milk"]
   },
   "cheap": {
    "tr": "ucuz",
    "en": "This one is cheap.",
-   "trc": "Bu ucuz."
+   "trc": "Bu ucuz.",
+   "uyar": ["large", "small", "hot", "cold", "expensive", "sweet", "fresh", "busy", "quiet", "ready", "here", "enough", "both", "water", "milk"]
   },
   "expensive": {
    "tr": "pahalı",
    "en": "It is very expensive.",
-   "trc": "Çok pahalı."
+   "trc": "Çok pahalı.",
+   "uyar": ["large", "small", "hot", "cold", "cheap", "sweet", "fresh", "busy", "quiet", "ready"]
   },
   "choose": {
    "tr": "seçmek",
    "en": "You can choose one.",
-   "trc": "Birini seçebilirsin."
+   "trc": "Birini seçebilirsin.",
+   "uyar": ["want", "need", "pay", "wait", "bring", "order", "leave", "share", "water", "milk", "table"]
   },
   "share": {
    "tr": "paylaşmak",
    "en": "We can share it.",
-   "trc": "Bunu paylaşabiliriz."
+   "trc": "Bunu paylaşabiliriz.",
+   "uyar": ["want", "need", "pay", "wait", "bring", "order", "leave", "choose", "water", "milk", "table"]
   },
   "busy": {
    "tr": "meşgul",
    "en": "I am very busy.",
-   "trc": "Çok meşgulüm."
+   "trc": "Çok meşgulüm.",
+   "uyar": ["large", "small", "hot", "cold", "cheap", "expensive", "sweet", "fresh", "quiet", "ready"]
   },
   "quiet": {
    "tr": "sessiz",
    "en": "It is very quiet here.",
-   "trc": "Burası çok sessiz."
+   "trc": "Burası çok sessiz.",
+   "uyar": ["large", "small", "hot", "cold", "cheap", "expensive", "sweet", "fresh", "busy", "ready"]
   },
   "sweet": {
    "tr": "tatlı, şekerli",
    "en": "This coffee is very sweet.",
-   "trc": "Bu kahve çok tatlı."
+   "trc": "Bu kahve çok tatlı.",
+   "uyar": ["large", "small", "hot", "cold", "cheap", "expensive", "fresh", "busy", "quiet", "ready"]
   },
   "fresh": {
    "tr": "taze",
    "en": "Is this milk fresh?",
-   "trc": "Bu süt taze mi?"
+   "trc": "Bu süt taze mi?",
+   "uyar": ["large", "small", "hot", "cold", "cheap", "expensive", "sweet", "busy", "quiet", "ready", "here", "enough", "water"]
   }
  },
  "haftalar": [
@@ -316,7 +349,8 @@
     },
     {
      "en": "Can I have a coffee, please?",
-     "tr": "Bir kahve alabilir miyim, lütfen?"
+     "tr": "Bir kahve alabilir miyim, lütfen?",
+     "baska": ["please can I have a coffee", "can I please have a coffee"]
     },
     {
      "en": "Do you want anything else?",

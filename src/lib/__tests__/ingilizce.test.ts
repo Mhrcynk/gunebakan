@@ -1,8 +1,8 @@
 /** İngilizce uygulamasının içeriğini denetler: cümlelerde öğretilmemiş kelime geçmez, eksik ya da yinelenen kayıt olmaz. */
 const { readFileSync, existsSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string; existsSync: (f: string) => boolean };
 type Cumle = { en: string; tr: string };
-type Hafta = { konusma: Cumle[]; gunler: { adim: string; kelime: string[] }[]; yedek: string[]; kur: Cumle[]; soyle: Cumle[]; konus: { soru: number; cevap: number; ipucu: string }[]; degistir: { boy: string[][]; icecek: string[][]; ek: string[][]; hedef: string[][] } };
-const c = JSON.parse(readFileSync('public/ingilizce/icerik.json', 'utf8')) as { temel: string[]; kelimeler: Record<string, { tr: string; en: string; trc: string }>; haftalar: Hafta[] };
+type Hafta = { konusma: Cumle[]; gunler: { adim: string; kelime: string[] }[]; yedek: string[]; kur: (Cumle & { baska?: string[] })[]; soyle: Cumle[]; konus: { soru: number; cevap: number; ipucu: string }[]; degistir: { boy: string[][]; icecek: string[][]; ek: string[][]; hedef: string[][] } };
+const c = JSON.parse(readFileSync('public/ingilizce/icerik.json', 'utf8')) as { temel: string[]; kelimeler: Record<string, { tr: string; en: string; trc: string; uyar: string[] }>; haftalar: Hafta[] };
 const parts = (s: string) => s.toLowerCase().match(/[a-z']+/g) ?? [];
 
 test('örnek cümle kelimenin kendisini bir kez içerir ve bilinen kelimelerden kurulur', () => {
@@ -55,6 +55,7 @@ type Hal = { kelime: Record<string, { d: number; t: string; z?: number }>; hafta
 const Kayit = jest.requireActual('../../../public/ingilizce/kayit.js') as {
   bos: () => Hal; onar: (s: unknown) => Hal & { girdi: boolean; gun: unknown }; agac: (s: Hal) => Hal; birlestir: (a: Hal, b: unknown) => Hal; ayni: (a: unknown, b: unknown) => boolean;
   tahmin: (c: [number, string][], boy: number, soru: number) => number;
+  yanlislar: (w: string, gun: string[], bildigi: string[], hepsi: string[], uyar: string[], karis: (l: string[]) => string[]) => string[];
 };
 const hal = (x: Partial<Hal>): Hal => ({ ...Kayit.agac(Kayit.bos()), ...x });
 test('ilk sürümün kaydı kaybolmadan yeni biçime geçer', () => {
@@ -97,4 +98,28 @@ test('test soruları beş dilime eşit dağılır, aynı türden en az dört kel
   expect(new Set(o.map((s) => s[1])).size).toBe(50);
   [0, 1, 2, 3, 4].forEach((k) => expect(o.filter((s) => s[3] === k)).toHaveLength(10));
   ['n', 'v', 'a'].forEach((t) => expect(o.filter((s) => s[2] === t).length).toBeGreaterThan(4));
+});
+test('boşluk sorusunda cümleye uyan ikinci bir şık çıkmaz', () => {
+  const ters = (l: string[]) => [...l].reverse();
+  c.haftalar.forEach((h) => {
+    const hepsi = h.gunler.flatMap((g) => g.kelime);
+    const sor = (w: string, gun: string[]) => {
+      const { uyar } = c.kelimeler[w];
+      expect([w, uyar.filter((x) => x === w || !c.kelimeler[x])]).toEqual([w, []]);
+      [(l: string[]) => l, ters].forEach((karis) => [[], h.yedek].forEach((bildigi) => {
+        const y = Kayit.yanlislar(w, gun, bildigi, hepsi, uyar, karis);
+        expect([w, new Set(y).size, y.filter((x) => x === w || uyar.includes(x))]).toEqual([w, 3, []]);
+      }));
+    };
+    h.gunler.forEach((g) => g.kelime.forEach((w) => sor(w, g.kelime)));
+    h.yedek.forEach((w) => sor(w, h.yedek.slice(0, 4)));
+  });
+  // "I want a large one" da doğru bir cümledir, "What size can I get you?" da
+  const uyan: [string, string][] = [['need', 'want'], ['want', 'need'], ['large', 'small'], ['small', 'large'], ['else', 'size'], ['water', 'milk'], ['milk', 'water'], ['with', 'without'], ['without', 'with'], ['hot', 'cold'], ['cold', 'hot'], ['minute', 'table'], ['where', 'here']];
+  uyan.forEach(([w, x]) => expect([w, c.kelimeler[w].uyar.includes(x)]).toEqual([w, true]));
+});
+test('cümle kurmada doğru olan öbür sıralar aynı taşlardan kurulur', () => {
+  const tas = (s: string) => parts(s).sort().join(' ');
+  c.haftalar.forEach((h) => h.kur.forEach((s) => (s.baska ?? []).forEach((b) => expect([b, tas(b)]).toEqual([b, tas(s.en)]))));
+  expect(c.haftalar[0].kur.find((s) => s.en === 'Can I have a coffee, please?')?.baska).toContain('please can I have a coffee');
 });

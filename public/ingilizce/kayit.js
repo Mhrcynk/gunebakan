@@ -51,6 +51,11 @@
     const t = Object.values(d).reduce((x, y) => x + (Math.max(0, y) / dilimSoru) * dilimBoyu, 0);
     return Math.round(t / 50) * 50;
   };
+  /** Sorunun yanlış şıkları: önce günün, sonra öğrenilmiş, en son öteki kelimeler. `uyar` listesindekiler boşluğa da uyduğu için sorulmaz */
+  const yanlislar = (w, gun, bildigi, hepsi, uyar, karis) => {
+    const olur = (x) => x !== w && !uyar.includes(x);
+    return [...new Set([...karis(gun), ...karis(bildigi), ...karis(hepsi)])].filter(olur).slice(0, 3);
+  };
   const GUN = 864e5;
   /** Günebakan'da halkaya dokununca görünen satırlar: pazartesi -> o hafta yapılan dersler */
   const haftalar = (s, adlar) => {
@@ -63,7 +68,7 @@
       });
     return Object.fromEntries(Object.entries(h).map(([p, l]) => [p, l.length === adlar.length ? `${l.length} dersin hepsi` : `Dersler: ${[...new Set(l)].join(', ')}`]));
   };
-  const Kayit = { haftalar, bos, onar, agac, birlestir, ayni, tahmin };
+  const Kayit = { haftalar, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
