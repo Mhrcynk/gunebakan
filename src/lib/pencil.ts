@@ -163,3 +163,16 @@ export const yearRay = (cx: number, cy: number, r: number, i: number, total: num
   const [c, s] = [Math.cos(a), Math.sin(a)];
   return { x1: cx + c * from, y1: cy + s * from, x2: cx + c * (from + length), y2: cy + s * (from + length), length, width: Math.max(won ? 1.2 : 0.8, r * (won ? 0.066 : 0.032)) };
 };
+
+/** Söz verilen gün: sıradaki parçanın yerinde noktalar */
+export const vowDots = (cx: number, cy: number, r: number, k: number, arcs: number): { d: string; dash: [number, number]; width: number } => {
+  const span = 360 / arcs;
+  const gap = Math.min(gapOf(r, span) + 50 / r, span * 0.3) + 2;
+  const sweep = span - 2 * gap;
+  const length = (sweep * Math.PI * r) / 180;
+  return {
+    d: `M${p2(polar(cx, cy, r, k * span + gap))}A${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${p2(polar(cx, cy, r, (k + 1) * span - gap))}`,
+    dash: [0.1, (length - 0.3) / Math.max(1, Math.round(length / (r * 0.2))) - 0.1],
+    width: r * 0.13,
+  };
+};

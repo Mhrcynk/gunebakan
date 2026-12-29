@@ -4,7 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useShar
 import Svg, { Path } from 'react-native-svg';
 
 import { DAY, Day, formatDay, toDay, toISO } from '@/lib/calendar';
-import { Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isWaiting, lineFor } from '@/lib/chains';
+import { Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isVowed, isWaiting, lineFor } from '@/lib/chains';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { Burst } from './Burst';
@@ -26,10 +26,10 @@ const sentence = (c: Chain, week: Day, today: Day) => {
 
 const Tile = ({ width, children }: { width: number; children: ReactNode }) => <View style={{ width, alignItems: 'center', paddingBottom: 26 }}>{children}</View>;
 
-type Props = { chain: Chain; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Tek zincir büyük durur */ alone?: boolean; onSeen: () => void; onMark: () => void; onOpen: () => void };
+type Props = { chain: Chain; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Tek zincir büyük durur */ alone?: boolean; /** Geçmiş bir gün açık: today o gündür */ past?: boolean; /** Söz seçiliyor. off: bu zincire söz verilemez */ vow?: 'off' | 'no' | 'yes'; onSeen: () => void; onMark: () => void; onOpen: () => void };
 
 /** Ana ekranda bir zincir: bu haftanın güneşi. İçine basınca bugün işaretlenir, adına basınca zincir açılır. */
-export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMark, onOpen }: Props) {
+export function Sun({ chain, week, today, width, on, fresh, alone, past, vow, onSeen, onMark, onOpen }: Props) {
   const still = useReducedMotion();
   const k = alone ? 1.55 : 1;
   const { R, TALL, CY, DISK } = sizes(k);
@@ -58,10 +58,12 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
   }, [cheer.key, cheer.on]);
   const jump = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
   // Kendine bıraktığın satır bugün yapılana kadar güneşin altında durur
-  const own = done ? '' : lineFor(chain, today);
+  const own = done || past ? '' : lineFor(chain, today);
+  const vowed = vow ? vow === 'yes' : isVowed(chain, today);
   // Az önce işaretlendiyse yarına satır bırakılabilir. Sorulan yalnızca o an, sürekli durmaz.
-  const ask = done && cheer.key > 0 && !cheer.on && !chain.next[toISO(today)] && !closesOn(chain, today) && endOf(chain) > today + DAY;
-  const line = cheer.on ? `Oldu! ${n < goal ? `${goal - n} gün kaldı` : 'Bir ışın daha'}` : own || sentence(chain, week, today);
+  const ask = !past && done && cheer.key > 0 && !cheer.on && !chain.next[toISO(today)] && !closesOn(chain, today) && endOf(chain) > today + DAY;
+  const line = cheer.on ? `Oldu! ${n < goal ? `${goal - n} gün kaldı` : 'Bir ışın daha'}` : vow === 'yes' ? 'Söz' : past && !waiting ? (done ? (chain.quit ? 'O gün uzak durdun' : 'O gün yaptın') : 'O gün boş') : own || (vowed ? 'Bugün söz verdin' : sentence(chain, week, today));
+  const mine = (!!own && line === own) || line === 'Söz' || line === 'Bugün söz verdin';
   const disk = useAnimatedStyle(() => ({ opacity: 1 - p.value, transform: [{ scale: 1 - 0.35 * p.value }] }));
   const tick = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: 0.6 + 0.4 * p.value }] }));
   // Sonradan eklenen zincir bir kez parlar
@@ -78,20 +80,26 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
       <Press
         to={0.95}
         accessibilityRole="button"
-        accessibilityLabel={waiting ? `${chain.name} henüz başlamadı, zincire gir` : `${chain.name}: ${done ? 'bugün tamam, ayrıntıyı aç' : doneToday(chain).toLocaleLowerCase('tr')}`}
-        onPress={waiting ? onOpen : onMark}
-        style={{ width, height: TALL }}
+        accessibilityLabel={waiting ? `${chain.name} henüz başlamadı, zincire gir` : `${chain.name}: ${vow ? (vow === 'yes' ? 'söz verildi, vazgeç' : 'bugün için söz ver') : done ? (past ? 'o gün tamam, işareti kaldır' : 'bugün tamam, ayrıntıyı aç') : past ? 'o gün için işaretle' : doneToday(chain).toLocaleLowerCase('tr')}`}
+        disabled={vow === 'off'}
+        onPress={waiting && !vow ? onOpen : onMark}
+        style={{ width, height: TALL, ...(vow === 'off' && { opacity: 0.3 }) }}
       >
         {cheer.key > 0 && <Burst key={cheer.key} cx={width / 2} cy={CY} r={R} delay={560} />}
         <Animated.View style={[{ transformOrigin: [width / 2, CY, 0] }, jump]}><Svg width={width} height={TALL}>
-          <RingShape cx={width / 2} cy={CY} r={R} n={n} goal={goal} days={daysIn(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} templateWidth={3.6} dim={waiting} hot={done} />
+          <RingShape cx={width / 2} cy={CY} r={R} n={n} goal={goal} days={daysIn(chain, week)} seed={chain.id.charCodeAt(chain.id.length - 1)} templateWidth={3.6} dim={waiting} hot={done} vow={vowed} />
         </Svg></Animated.View>
         <View pointerEvents="none" style={[styles.middle, { left: width / 2 - R, top: CY - R, width: R * 2, height: R * 2 }]}>
           {waiting ? (
             <Txt kind="note">Yakında</Txt>
           ) : (
             <>
-              <Animated.View style={[styles.disk, { width: DISK, height: DISK, borderRadius: DISK / 2 }, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: (chain.quit ? 15.5 : 17) * (alone ? 1.3 : 1), lineHeight: alone ? 28 : 21, color: color.ink, textAlign: 'center' }}>{doneLabel(chain).replace(' ', '\n')}</Txt></Animated.View>
+              <Animated.View style={[styles.disk, { width: DISK, height: DISK, borderRadius: DISK / 2 }, disk]}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: (chain.quit ? 15.5 : 17) * (alone ? 1.3 : 1), lineHeight: alone ? 28 : 21, color: color.ink, textAlign: 'center' }}>{vow && vow !== 'off' ? 'Söz\nver' : doneLabel(chain).replace(' ', '\n')}</Txt></Animated.View>
+              {vow === 'yes' && (
+                <View style={[styles.disk, { position: 'absolute', width: DISK, height: DISK, borderRadius: DISK / 2 }]}>
+                  <Svg width={50 * k} height={50 * k} viewBox="0 0 24 24"><Path d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.ink} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+                </View>
+              )}
               <Animated.View style={[styles.tick, tick]}>
                 <Svg width={62 * k} height={62 * k} viewBox="0 0 24 24"><Path d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.ink} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
               </Animated.View>
@@ -103,7 +111,7 @@ export function Sun({ chain, week, today, width, on, fresh, alone, onSeen, onMar
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
           <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: alone ? 20 : width < 160 ? 14 : 15.5, lineHeight: alone ? 28 : 23, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
         </View>
-        {!ask && <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={t === own ? 3 : 1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.heavy, color: color.ink }), ...(!!own && t === own && { fontFamily: font.heavy, fontSize: alone ? 16.5 : 14, lineHeight: alone ? 23 : 20, color: color.own }) }}>{t}</Txt>}</Swap>}
+        {!ask && <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={t === own ? 3 : 1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.heavy, color: color.ink }), ...(mine && t === line && { fontFamily: font.heavy, fontSize: alone ? 16.5 : 14, lineHeight: alone ? 23 : 20, color: color.own }) }}>{t}</Txt>}</Swap>}
       </Press>
       {ask && (
         <Press accessibilityRole="button" accessibilityLabel={`${chain.name}: yarına bir satır bırak`} onPress={onMark} hitSlop={{ top: 4, bottom: 16, left: 12, right: 12 }}>

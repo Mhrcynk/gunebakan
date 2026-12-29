@@ -1,5 +1,5 @@
 import { atLocalTime, chainYear, DAY, Day, monthOf, MONTHS, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear } from './calendar';
-import { Chain, countIn, endOf, goalOf, isClosed, lastDay, lineFor } from './chains';
+import { Chain, countIn, endOf, goalOf, isClosed, isVowed, lastDay, lineFor } from './chains';
 
 export type Kind = 'day' | 'risk' | 'comeback' | 'finish' | 'weekly' | 'monthly' | 'yearly';
 /** Günde en çok bir hatırlatma (daily), özel günlerde bir de özet (summary) */
@@ -34,10 +34,12 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
     const slack = (o: (typeof open)[number]) => (o.c.goal === 7 ? 3 : Math.max(0, daysLeft - o.need));
     const urgent = open.filter((o) => daysLeft >= o.need && slack(o) <= 1).sort((a, b) => slack(a) - slack(b) || +a.at - +b.at)[0];
     const sorted = [...open].sort((a, b) => +a.at - +b.at);
-    const pick = urgent ?? sorted[Math.floor(day / DAY) % sorted.length];
+    // Söz verilen zincir öne geçer
+    const vowed = sorted.find((o) => isVowed(o.c, day));
+    const pick = vowed ?? urgent ?? sorted[Math.floor(day / DAY) % sorted.length];
     const last = lastDay(pick.c, day);
     const away = last !== null && day - last > 5 * DAY;
-    const kind = away ? 'comeback' : urgent ? 'risk' : 'day';
+    const kind = away ? 'comeback' : pick === urgent ? 'risk' : 'day';
     const own = lineFor(pick.c, day);
     if (!(kind === 'comeback' ? notify.comeback : notify.daily)) continue;
     out.push({
@@ -49,7 +51,9 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
       ...(pick.c.quit ? { quit: true } : null),
       title: kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${pick.need} gün kaldı` : pick.c.quit ? 'Bugün uzak durabildin mi?' : 'Bugün yaptın mı?',
       // Kendine bıraktığın satır varsa en iyi hatırlatma odur
-      body: own
+      body: vowed
+        ? `${pick.c.name}: bugün söz vermiştin.${own ? ` ${own}` : ''}`
+        : own
         ? `${pick.c.name}: ${own}`
         : kind === 'comeback'
           ? `${pick.c.name}. Bugün yeniden başlayabilirsin.`

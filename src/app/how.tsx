@@ -34,7 +34,9 @@ export default function How() {
         </View>
       </View>
       <Txt kind="label" style={{ marginTop: 14 }}>Ana ekranın başındaki günler ne?</Txt>
-      <Txt>Bütün zincirlerin bir arada. O günün işinin bir kısmı tamamsa halka yarım, hepsi tamamsa dolu görünür.</Txt>
+      <Txt>Bütün zincirlerin bir arada. O günün işinin bir kısmı tamamsa halka yarım, hepsi tamamsa dolu görünür. Geçmiş bir güne dokununca o gün açılır, unuttuğunu oradan işaretlersin.</Txt>
+      <Txt kind="label" style={{ marginTop: 14 }}>Söz ver ne işe yarar?</Txt>
+      <Txt>O gün yapacaklarını baştan seçersin. Sıradaki parça noktalı durur, yapınca dolar. Hatırlatma da sözünü söyler. Tutamazsan noktalar ertesi gün silinir.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Zincirin içindeki sayılar ne?</Txt>
       <Txt>O haftanın pazartesi günü. İlk halkada 4 yazıyorsa hafta 4 Ocak'ta başlar.</Txt>
       <Txt kind="label" style={{ marginTop: 14 }}>Yarına bir satır ne işe yarar?</Txt>

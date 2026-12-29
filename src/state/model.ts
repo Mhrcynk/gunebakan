@@ -19,6 +19,7 @@ export type Action =
   | { type: 'add'; id: string; draft: Draft; today: Day }
   | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
   | { type: 'next'; id: string; day: ISODate; text: string }
+  | { type: 'vow'; ids: string[]; day: ISODate }
   | { type: 'line'; id: string; week: ISODate; text: string }
   | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'quit' | 'time' | 'why' | 'titles' | 'start'>> }
   | { type: 'goal'; id: string; goal: Goal; today: Day }
@@ -67,6 +68,8 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return edit(s, a.id, (c) => ({ ...c, days: a.mark ? { ...c.days, [a.day]: a.mark } : without(c.days, a.day) }));
     case 'next':
       return edit(s, a.id, (c) => ({ ...c, next: a.text.trim() ? { [a.day]: a.text.trim() } : without(c.next, a.day) }));
+    case 'vow':
+      return { ...s, chains: s.chains.map((c) => (a.ids.includes(c.id) ? { ...c, vow: a.day } : c)) };
     case 'line':
       return edit(s, a.id, (c) => ({ ...c, lines: a.text.trim() ? { ...c.lines, [a.week]: a.text.trim() } : without(c.lines, a.week) }));
     case 'update':

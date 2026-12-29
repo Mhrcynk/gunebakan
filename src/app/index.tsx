@@ -9,15 +9,19 @@ import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
 import { Sun } from '@/components/Sun';
-import { Button, IconButton, Txt } from '@/components/ui';
+import { Button, fit, IconButton, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
-import { chainYear, DAY, formatWeek, mondayOf, toDay, toISO, weeksOfYear, yearOf } from '@/lib/calendar';
-import { BLANK, Chain, isLive, isWaiting, nextMoment } from '@/lib/chains';
+import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, weeksOfYear, yearOf } from '@/lib/calendar';
+import { asOf, BLANK, canVow, Chain, goalOf, isLive, isWaiting, nextMoment } from '@/lib/chains';
+import { arcsOf } from '@/lib/pencil';
+import { playDrawing } from '@/lib/sound';
 import { COLUMN, useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { color } from '@/theme';
+
+const dayTitle = (d: Day, today: Day) => `${d === today - DAY ? 'Dün, ' : ''}${formatDayLong(d)}`;
 
 /** Kapıda kim var: girmemişse karşılama, girmişse bugün */
 export default function Home() {
@@ -28,7 +32,7 @@ export default function Home() {
 }
 
 function Today() {
-  const { state, today, markDay, saveFailed, cloud } = useStore();
+  const { state, today, dispatch, markDay, saveFailed, cloud } = useStore();
   const insets = useSafeAreaInsets();
   const { width, height, split, full } = useStage();
   const mark = useMark(true);
@@ -39,6 +43,30 @@ function Today() {
   const live = state.chains.filter((c) => isLive(c, today));
   const active = live.filter((c) => !isWaiting(c, today));
   const tile = Math.floor((width - 24) / 2);
+
+  // Geçmiş bir güne dokunulunca güneşler o günü gösterir. Gün dönünce kendiliğinden bugüne gelir.
+  const [picked, setPicked] = useState<{ day: Day; on: Day } | null>(null);
+  const past = picked && picked.on === today && picked.day >= week && picked.day < today ? picked.day : null;
+  const openDay = (d: Day) => {
+    setChosen(null);
+    setPicked(d === today || d === past ? null : { day: d, on: today });
+  };
+  const togglePast = (c: Chain, d: Day) => {
+    if (c.days[toISO(d)]) return dispatch({ type: 'mark', id: c.id, day: toISO(d), mark: null });
+    const r = markDay(c.id, 1, d);
+    if (r.closes) return router.push({ pathname: '/closing/[id]', params: { id: c.id, play: String(r.index) } });
+    playDrawing(r.index, false, state.sound, arcsOf(goalOf(c, week)));
+  };
+
+  // Söz ver: o gün bir kez sorulur. Seçim bitince ya da yapılacak iş kalmayınca düğme görünmez.
+  const [chosen, setChosen] = useState<string[] | null>(null);
+  const ready = live.filter((c) => canVow(c, today));
+  const canAsk = past === null && ready.length > 0 && !live.some((c) => c.vow === toISO(today));
+  const vowing = canAsk ? chosen : null;
+  const give = (ids: string[]) => {
+    if (ids.length) dispatch({ type: 'vow', ids, day: toISO(today) });
+    setChosen(null);
+  };
   const add = () => router.push(live.length >= 3 ? '/brake' : '/new');
 
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
@@ -98,7 +126,20 @@ function Today() {
           <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26 }}>{formatWeek(week)}</Txt>
           <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26, color: color.sun }}>{yearOf(week + 6 * DAY)}</Txt>
         </View>
-        <WeekChain chains={state.chains} week={week} today={today} width={width} />
+        <WeekChain chains={state.chains} week={week} today={today} width={width} picked={past} onDay={openDay} />
+        {past !== null && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 50, marginTop: 14, paddingHorizontal: 24 }}>
+            <Txt kind="title" accessibilityLiveRegion="polite" numberOfLines={1} style={[{ flexShrink: 1 }, fit(dayTitle(past, today), width - 138, 18.5)]}>{dayTitle(past, today)}</Txt>
+            <Button small look="outline" title="Bugün" accessibilityLabel="Bugüne dön" onPress={() => setPicked(null)} />
+          </View>
+        )}
+        {canAsk && !vowing && <Button title="Bugüne söz ver" onPress={() => (ready.length === 1 ? give([ready[0].id]) : setChosen([]))} style={{ marginTop: 14, marginHorizontal: 24 }} />}
+        {vowing && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 50, marginTop: 14, paddingHorizontal: 24 }}>
+            <Txt kind="title" accessibilityLiveRegion="polite" numberOfLines={1} style={{ fontSize: 18.5, lineHeight: 26 }}>Bugün hangisi?</Txt>
+            <Button small look={vowing.length ? 'solid' : 'outline'} title={vowing.length ? 'Tamam' : 'Vazgeç'} onPress={() => give(vowing)} />
+          </View>
+        )}
         {live.length === 0 && !cloud.fetching && (
           <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
             <Ring size={168} n={3} goal={4} hot />
@@ -113,10 +154,12 @@ function Today() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingTop: 18 }}>
             {live.map((c) => (
               <Sun
-                key={c.id}
-                chain={c}
+                key={past === null ? c.id : `${c.id}-${past}`}
+                chain={past === null ? c : asOf(c, past)}
                 week={week}
-                today={today}
+                today={past ?? today}
+                past={past !== null}
+                vow={vowing ? (!canVow(c, today) ? 'off' : vowing.includes(c.id) ? 'yes' : 'no') : undefined}
                 width={live.length === 1 ? width - 24 : tile}
                 alone={live.length === 1}
                 on={split && c.id === shown?.id}
@@ -125,7 +168,12 @@ function Today() {
                   if (!known.current.has(c.id)) setOpen(c.id);
                   known.current.add(c.id);
                 }}
-                onMark={() => (setOpen(c.id), mark(c))}
+                onMark={() => {
+                  if (vowing) return setChosen(vowing.includes(c.id) ? vowing.filter((id) => id !== c.id) : [...vowing, c.id]);
+                  setOpen(c.id);
+                  if (past === null) mark(c);
+                  else togglePast(c, past);
+                }}
                 onOpen={() => enter(c)}
               />
             ))}
