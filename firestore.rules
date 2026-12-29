@@ -18,7 +18,7 @@ service cloud.firestore {
         return d.kisiler.size() == 1 && request.time < d.bitis;
       }
       function taraf(s) {
-        return s.keys().hasOnly(['ad', 'resim', 'zincir', 'birakma', 'hedef', 'gecmis', 'bas', 'gunler'])
+        return s.keys().hasOnly(['ad', 'resim', 'zincir', 'birakma', 'hedef', 'gecmis', 'bas', 'gunler', 'izle'])
           && s.ad is string && s.ad.size() > 0 && s.ad.size() <= 60
           && s.resim is string && s.resim.size() <= 600
           && s.zincir is string && s.zincir.size() <= 80
@@ -26,7 +26,9 @@ service cloud.firestore {
           && s.hedef is int && s.hedef >= 1 && s.hedef <= 7
           && s.gecmis is map && s.gecmis.size() <= 200
           && s.bas is string && s.bas.size() == 10
-          && s.gunler is map && s.gunler.size() <= 1500;
+          && s.gunler is map && s.gunler.size() <= 1500
+          // Devamı Var'da birlikte izlenenler
+          && (!('izle' in s) || (s.izle is map && s.izle.size() <= 30));
       }
       function uygun(d) {
         return d.keys().hasOnly(['kisiler', 'acan', 'bitis', 'ilk', 'k'])

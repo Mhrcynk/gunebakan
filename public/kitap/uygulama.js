@@ -91,6 +91,11 @@
     birakirken = null;
     ekran.classList.remove('ileri', 'geri', 'renkli');
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
+    // Dock yalnızca ana ekranda durur, bir işin ortasında başka uygulamaya geçilmez
+    const evde = !!ekran.querySelector('[data-ev]');
+    const dockta = evde || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
+    if (dockta) ekran.append(Dock.dockYap({ aktif: 'kitap', bugun: bugun(), kendi: evde ? kendiHalkam : null }));
+    ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
     void ekran.offsetWidth;
@@ -160,7 +165,6 @@
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
   /** Silinenin yerinde durur: ekrandan çıkana kadar geri alınabilir */
   const geriAl = (yazi, on) => el('div', { class: 'geriAl' }, el('span', { role: 'status' }, yazi), dugme('Geri al', on, 'kucuk'));
-  const gunebakanaDon = () => el('a', { class: 'yuvarlak don', href: '../', 'aria-label': 'Günebakan’a dön' }, el('img', { src: '../icon-192.png?v=3', alt: '' }));
   const serit = (baslik, yazi, on, sinif = 'serit') => el('button', { type: 'button', class: sinif, on }, el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   const nokta = (r, a) => `${(180 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(180 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
   /** Elle çizilmiş gibi hafif dalgalı yay */
@@ -295,8 +299,10 @@
         // Yarına bir satır Günebakan'da değiştirildiyse burada da değişir
         if (!S.satir)
           for (const [g, m] of Object.entries(z.next || {})) {
-            const o = Object.entries(S.okuma).filter(([, x]) => !x.sil && x.g === g).sort((a, b) => (a[0] < b[0] ? 1 : -1))[0];
-            if (o && m && o[1].satir !== m) S.okuma[o[0]] = { ...o[1], satir: m, z: Date.now() };
+            const l = Object.entries(S.okuma).filter(([, x]) => !x.sil && x.g === g).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+            // O gün iki kez okunduysa ilkinin satırı ikinciye geçmez
+            const o = l.find(([, x]) => x.satir) || l[0];
+            if (o && m && !l.some(([, x]) => x.satir === m)) S.okuma[o[0]] = { ...o[1], satir: m, z: Date.now() };
           }
       }
       const son = Kayit.agac(S);
@@ -366,7 +372,7 @@
       window.KitapBulut.dinle(hesabaBaglan);
       window.KitapBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=2', async: true });
+    const s = el('script', { src: 'bulut.js?v=3', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -447,6 +453,8 @@
   };
 
   // ---- ana ekran ----
+  /** Docktaki kendi halkası */
+  const kendiHalkam = () => ({ ...Kayit.halka(S, bugun()), bugun: Kayit.gunDurumu(S, bugun()) === 1 });
   const halkaCiz = (sayi, alt, ek = {}) => {
     const h = Kayit.halka(S, bugun());
     return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), sayi, alt, { etiket: `${sayi} ${alt}. Bu hafta ${h.n} gün okudun, hedefin ${h.hedef} gün`, ...ek });
@@ -467,7 +475,7 @@
     if (acikSayfa) acikSayfa();
     if (!S.girdi) return karsila();
     const b = bugun();
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(24), gunebakanaDon(), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }));
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(24), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }));
     const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
     const okuyor = Kayit.kitaplar(S, 'okuyorum');

@@ -49,7 +49,9 @@
     "build:ingilizce": "npx --yes esbuild@0.25.12 ingilizce/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/ingilizce/bulut.js",
     "build:bildirim": "npx --yes esbuild@0.25.12 bildirim/supabase/index.ts --bundle --minify --charset=utf8 --format=esm --external:npm:* --alias:@=./src --outfile=bildirim/supabase/islev.js",
     "build:gecer": "npx --yes esbuild@0.25.12 gecer/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/gecer/bulut.js",
-    "build:kitap": "npx --yes esbuild@0.25.12 kitap/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/kitap/bulut.js"
+    "build:kitap": "npx --yes esbuild@0.25.12 kitap/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/kitap/bulut.js",
+    "build:izle": "npx --yes esbuild@0.25.12 izle/bulut.mjs --bundle --minify --format=iife --target=safari15 --legal-comments=none --outfile=public/izle/bulut.js",
+    "build:dock": "npx --yes esbuild@0.25.12 ortak/dock.js --bundle --minify --format=iife --global-name=Dock --target=safari15 --legal-comments=none --outfile=public/gecer/dock.js && for a in ingilizce kitap izle; do cp public/gecer/dock.js public/$a/dock.js; done"
   },
   "private": true,
   "jest": {

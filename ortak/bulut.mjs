@@ -6,6 +6,7 @@
  *   chains        Günebakan'ın zincirleri
  *   <uygulama>    yan uygulamanın kendi kaydı
  *   profil        seçilen ad ve resim, yalnızca okunur (ortak/profil.js)
+ *   dock          alttaki dockta gizlenen uygulamalar, yalnızca okunur
  *   yan.<uygulama>  Günebakan'da gösterilen özet: { zincir, haftalar: { pazartesi: 'o hafta ne yapıldı' } }
  */
 import { initializeApp } from 'firebase/app';
@@ -39,6 +40,12 @@ export const kur = (uygulama, eskiAd) => {
   const donus = donusuBitir(auth, uygulama);
   const hazir = donus.then(() => tasi(), () => {}).catch(() => {});
 
+  const Dock = window.Dock;
+  const bugun = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
   /** Zincir bir arkadaşla yürüyorsa günler ortak kayda da yazılır, arkadaşı Günebakan'ın açılmasını beklemez */
   const arkadasa = async (uid, bagKod, gunler) => {
     const ref = doc(db, 'birlikte', bagKod);
@@ -56,16 +63,22 @@ export const kur = (uygulama, eskiAd) => {
     giris: () => girisYap(auth, uygulama),
     /** Ana ekran simgesinden yapılan girişte Google'dan dönüş */
     donus,
-    cikis: () => signOut(auth),
+    cikis: async () => {
+      await signOut(auth);
+      Dock.dockSakla(null);
+    },
     oku: async (uid) => {
       const s = await getDoc(belge(uid));
       const d = s.exists() ? s.data() : {};
-      return { profil: d.profil || null, kayit: d[uygulama] || null, zincirler: Object.values(d.chains || {}).filter((c) => c && c.id && c.name && c.start), ozet: (d.yan || {})[uygulama] || null };
+      const zincirler = Object.values(d.chains || {}).filter((c) => c && c.id && c.name && c.start);
+      Dock.dockSakla({ veri: Dock.dockVerisi(zincirler, d.yan, bugun()), ayar: d.dock || null });
+      return { profil: d.profil || null, kayit: d[uygulama] || null, zincirler, ozet: (d.yan || {})[uygulama] || null };
     },
     yaz: (uid, agac) => yaz(uid, { [uygulama]: agac }),
     /** gunler: gün -> 1 işaretle, 0 işareti kaldır */
     isaretle: async (uid, zincir, gunler, arkadas) => {
       await yaz(uid, { chains: { [zincir]: { days: Object.fromEntries(Object.entries(gunler).map(([g, v]) => [g, v ? 1 : deleteField()])) } } });
+      Dock.dockIsle(uygulama, gunler, bugun());
       // Olmazsa kayıt kaybolmaz: Günebakan açılınca kendi tarafını yeniden gönderir
       if (arkadas && arkadas.kod) await arkadasa(uid, arkadas.kod, gunler).catch(() => {});
     },
@@ -73,6 +86,14 @@ export const kur = (uygulama, eskiAd) => {
     /** Yarına bir satır: zincirde tek satır durur, eskisinin yerine geçer */
     satirYaz: (uid, zincir, gun, metin) => updateDoc(belge(uid), new FieldPath('chains', zincir, 'next'), { [gun]: metin }),
     baslat: (uid, zincir, bas) => yaz(uid, { chains: { [zincir]: { start: bas } } }),
+    /** Zincirin ortak kaydı: { ben, onun, ad, resim }. Arkadaş yoksa null */
+    birlikteOku: async (uid, kod) => {
+      const s = await getDoc(doc(db, 'birlikte', kod));
+      const d = s.exists() ? s.data() : null;
+      const o = d && d.kisiler.includes(uid) && d.kisiler.find((k) => k !== uid);
+      return o && d.k[o] ? { ben: d.k[uid][uygulama] || null, onun: d.k[o][uygulama] || null, ...profil.kimlik(d.k[o], null) } : null;
+    },
+    birlikteYaz: (uid, kod, v) => updateDoc(doc(db, 'birlikte', kod), new FieldPath('k', uid, uygulama), v),
     ozetYaz: (uid, ozet) => yaz(uid, { yan: { [uygulama]: ozet } }),
   };
 };

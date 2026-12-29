@@ -59,3 +59,18 @@ Yan uygulamalar: Dile Gel 48, Geçer 47, Sayfa Arası 27 görüntüyle iki boyda
 | horizonx.so | | Açılmadı |
 
 Ekranlar: Arkadaşla yap, davet bekliyor, süresi doldu, davetli, davet kapalı, hangi zincirinle, birlikte, arkadaş listesi, profilin, halkalar birbirine geçti. 320, 390 ve 1280 genişlikte iki hesapla baştan sona denendi, uzun adla da bakıldı.
+
+## Dock ve Devamı Var (29 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| beui.dev | Arc Dock | Alındı: ortadaki öğenin çubuktan taşması |
+| affectui.com | Project Card: parçalı ilerleme halkası | Alındı: simgenin çevresindeki hafta halkası |
+| bencho.dev | Progress tracker | Alındı: bölüm kutularında "buraya kadar" dokunuşu |
+| transitions.dev | Sekme ve sayfa geçişi | Alındı: uygulama değişirken yumuşak geçiş (`@view-transition`) |
+| uiarc.dev | Radio cards | Alındı: halka türünün iki büyük seçenekle sorulması |
+| kobra.systems | Toggle group | Alındı: Hepsi, Film, Dizi süzgeci |
+| boardui.com | Task list | Alındı: İzleyeceklerim satırı, sağda tek düğme |
+| evilcharts.com | Takvim haritası | Alınmadı: halka aynı işi görüyor |
+| libraries.dev | | Uygun parça yok |
+| horizonx.so | | Açılmadı |

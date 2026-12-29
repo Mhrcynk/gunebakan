@@ -1,10 +1,11 @@
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, ScrollView, View } from 'react-native';
+import { AppState, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Brand } from '@/components/Brand';
 import { ChainPanel } from '@/components/ChainPanel';
+import { Dock, DOCK_SPACE } from '@/components/Dock';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
@@ -41,6 +42,7 @@ function Today() {
   const insets = useSafeAreaInsets();
   const { width, height, split, full } = useStage();
   const mark = useMark(true);
+  const scroll = useRef<ScrollViewInstance>(null);
   const [open, setOpen] = useState<string | null>(null);
   // Sonradan eklenen zincir bir kez parlar, bilgisayarda sağda açılır
   const known = useRef(new Set(state.chains.map((c) => c.id)));
@@ -114,7 +116,7 @@ function Today() {
   const shown = live.find((c) => c.id === open) ?? live[0];
   const list = (
     <View style={{ flex: 1, backgroundColor: color.white }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: Math.max(24, insets.bottom + 8) }}>
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: DOCK_SPACE + Math.max(20, insets.bottom + 8) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
           <View style={{ flex: 1 }}><Brand size={Math.min(24, (width - 136) / 7.2)} /></View>
           {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
@@ -177,6 +179,7 @@ function Today() {
           <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: 24 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
         )}
       </ScrollView>
+      <Dock width={width} bottom={insets.bottom} onHome={() => { setPicked(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
     </View>
   );
   if (!split) return <Frame>{list}</Frame>;

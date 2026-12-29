@@ -135,6 +135,13 @@ describe('firestore.rules', () => {
     expect(ask({ op: 'update', before: open, after: change((d) => { d.kisiler = ['elif']; delete d.k.ben; }) })).toBe(false);
     expect(ask({ op: 'update', before: both, uid: 'ucuncu', after: change((d) => { d.kisiler.push('ucuncu'); d.k.ucuncu = d.k.elif; }) })).toBe(false);
   });
+  test('birlikte izlenenler: yalnızca kendi tarafına, sınırlı sayıda', () => {
+    const izle = (n: number, kim: 'ben' | 'elif' = 'elif') => change((d) => { d.k[kim].izle = Object.fromEntries(Array.from({ length: n }, (_, i) => [`tv${i}`, { ad: 'Dizi', yer: 1 }])); });
+    expect(ask({ op: 'update', before: both, after: izle(20) })).toBe(true);
+    expect(ask({ op: 'update', before: both, after: izle(31) })).toBe(false);
+    expect(ask({ op: 'update', before: both, after: izle(1, 'ben') })).toBe(false);
+    expect(ask({ op: 'update', before: both, after: change((d) => { d.k.elif.izle = 'x' as never; }) })).toBe(false);
+  });
   test('herkes yalnızca kendi tarafını yazar', () => {
     const own = change((d) => { d.k.elif.gunler['2027-03-08'] = 1; });
     expect(ask({ op: 'update', before: both, after: own })).toBe(true);

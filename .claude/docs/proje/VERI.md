@@ -25,12 +25,14 @@ Biçim değişirse `restore` eskisini de açmalı, testi yazılmalı.
 ## Arkadaşla yap
 `birlikte/{kod}`: iki kişinin ortak kaydı. Kod 24 harf, rastgele. Mantık `src/lib/together.ts`, eşitleme `src/state/together.ts`, kurallar `firestore.rules`.
 - `kisiler` (bir ya da iki uid), `acan`, `bitis` (davetin son anı, 7 gün), `ilk` (birlikte başlanan haftanın pazartesisi)
-- `k.{uid}`: `ad`, `resim`, `zincir`, `birakma`, `hedef`, `gecmis`, `bas`, `gunler`. Herkes yalnızca kendininkini yazar. Not, neden, saat, e-posta ve `ilk` öncesi günler hiç yazılmaz
+- `k.{uid}`: `ad`, `resim`, `zincir`, `birakma`, `hedef`, `gecmis`, `bas`, `gunler`, isteğe bağlı `izle` (Devamı Var'da birlikte izlenenler, `IZLE.md`). Herkes yalnızca kendininkini yazar. Not, neden, saat, e-posta ve `ilk` öncesi günler hiç yazılmaz
 - Zincirde `ortak`: `kod`, `ad` (arkadaşın adı, katıldığı görülünce), `hafta` (kutlanan son ortak hafta), `gitti` (ayrılan arkadaşın adı, haber okununca silinir)
 - Davet açıkken bağlantıyı bilen herkes okur. İkinci kişi katılınca ya da süre dolunca yalnızca ikisi okur
 - Ayrılan, daveti geri çeken, zincirini bitiren ya da hesabını silen belgeyi siler. Öteki "ayrıldı" haberini görür, zinciri durur
 - Yan uygulama günü zincirle birlikte ortak kayda da yazar (`ortak/bulut.mjs`). Olmazsa Günebakan açılınca kendi tarafını yeniden gönderir
 - Davet bağlantısı `/zincir/davet/#kod`: kod adresin # sonrasındadır, sunucuya gitmez. Sayfa kodu `zincir/davet` anahtarına bırakır, `/join` açılır
 - Kurallar `src/lib/testing/rules.ts` ile denenir. Bu, Firebase'in kendi denetleyicisi değildir
+
+`dock` (`gecer`, `ingilizce`, `kitap`, `izle`): alt çubuktan kaldırılan uygulama `false` durur.
 
 `profil` (`ad`, `resim`): yalnızca Google'dakinden farklı seçilen alan yazılır. Resim ya Google adresi ya `cizim:<ad>` (`ortak/profil.js`).

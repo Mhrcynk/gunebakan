@@ -6,7 +6,7 @@ import { kimlik } from '../../ortak/profil';
 import { Day, formatDay, ISODate, mondayOf, toDay, toISO, WEEK } from './calendar';
 import { BLANK, Chain, countIn, Goal, goalOf, goalText, isClosed, isLive } from './chains';
 
-export type Side = { ad: string; resim: string; zincir: string; birakma: boolean; hedef: Goal; gecmis: Record<ISODate, Goal>; bas: ISODate; gunler: Record<ISODate, 1> };
+export type Side = { ad: string; resim: string; zincir: string; birakma: boolean; hedef: Goal; gecmis: Record<ISODate, Goal>; bas: ISODate; gunler: Record<ISODate, 1>; /** Devamı Var'da birlikte izlenenler. O uygulama yazar, burada yalnızca korunur */ izle?: Record<string, unknown> };
 export type Pair = {
   /** İlki daveti açan, ikincisi katılan */
   kisiler: string[];

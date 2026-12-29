@@ -38,7 +38,7 @@ const OPERAND = String.raw`[\w.]+(?:\[[^\]]*\]|\([^()]*\))*(?:\.[\w]+(?:\((?:\[[
 const toJs = (e: string) =>
   e
     .replace(new RegExp(`(${OPERAND}) is (\\w+)`, 'g'), "$is($1, '$2')")
-    .replace(new RegExp(`(${OPERAND}) in (${OPERAND})`, 'g'), '$in($1, $2)')
+    .replace(new RegExp(`('[^']*'|${OPERAND}) in (${OPERAND})`, 'g'), '$in($1, $2)')
     .replace(new RegExp(`(${OPERAND}) == (\\[[^\\]]*\\]|${OPERAND})`, 'g'), '$eq($1, $2)');
 
 export type Ask = { op: 'get' | 'create' | 'update' | 'delete'; path: string; uid: string | null; before: Obj | null; after?: Obj | null; now: number };

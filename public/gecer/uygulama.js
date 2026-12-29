@@ -242,6 +242,11 @@
     birakirken = null;
     ekran.classList.remove('ileri', 'geri', 'renkli');
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
+    // Dock yalnızca ana ekranda durur, bir işin ortasında başka uygulamaya geçilmez
+    const evde = !!ekran.querySelector('[data-ev]');
+    const dockta = evde || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
+    if (dockta) ekran.append(Dock.dockYap({ aktif: 'gecer', bugun: bugun(), kendi: evde ? kendiHalkam : null }));
+    ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
     void ekran.offsetWidth;
@@ -310,7 +315,6 @@
   const logo = (z) => el('span', { class: 'logo', style: `width:${z}px;height:${z}px`, html: logoCizim, 'aria-hidden': 'true' });
   const marka = (z) => el('h1', { class: 'marka', style: `font-size:${z}px` }, logo(Math.round(z * 1.45)), AD);
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
-  const gunebakanaDon = () => el('a', { class: 'yuvarlak don', href: '../', 'aria-label': 'Günebakan’a dön' }, el('img', { src: '../icon-192.png?v=3', alt: '' }));
   const serit = (baslik, yazi, on, sinif = 'serit') => el('button', { type: 'button', class: sinif, on }, el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   const nokta = (r, a) => `${(180 + r * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(180 - r * Math.cos((a * Math.PI) / 180)).toFixed(1)}`;
   /** Elle çizilmiş gibi hafif dalgalı yay */
@@ -523,7 +527,7 @@
       window.GecerBulut.dinle(hesabaBaglan);
       window.GecerBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=5', async: true });
+    const s = el('script', { src: 'bulut.js?v=6', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -642,6 +646,8 @@
   };
 
   // ---- ana ekran ----
+  /** Docktaki kendi halkası */
+  const kendiHalkam = () => { const l = Kayit.kacinci(S, bugun()) < 0 ? [] : Kayit.halka(S, bugun()); return { hedef: l.length || 7, n: l.filter((d) => d === 1).length, bugun: Kayit.gunDurumu(S, bugun()) === 1 }; };
   const HAZIRLIK = [
     ['Bırakma nedenlerini yaz', () => nedenler().length > 0, () => nedenlerim()],
     ['Zor anlarını seç, plan yap', () => zorlar().length > 0, () => zorSec()],
@@ -674,7 +680,7 @@
     if (!S.tek.birak || !Object.keys(S.sigara).length) return kurulum(1, undefined, yon || 'ileri');
     const b = bugun();
     const n = Kayit.kacinci(S, b);
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), gunebakanaDon(), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }));
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }));
     const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
     if (n < 0) {

@@ -60,7 +60,8 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
       const kod = c.ortak?.kod;
       const p = kod ? pairs[kod] : null;
       if (!kod || !p || !p.kisiler.includes(uid)) return [];
-      const side = sideOf(c, me, p.ilk);
+      const kept = p.k[uid]?.izle;
+      const side = { ...sideOf(c, me, p.ilk), ...(kept ? { izle: kept } : null) };
       return sameSide(side, p.k[uid]) ? [] : [() => cloud.current?.pairs.write(kod, uid, side).catch((e) => console.warn('Ortak kayıt yazılamadı', e))];
     });
     if (!late.length) return;

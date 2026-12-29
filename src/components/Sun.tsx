@@ -33,7 +33,8 @@ type Props = { chain: Chain; week: Day; today: Day; width: number; /** Bilgisaya
 /** Ana ekranda bir zincir: bu haftanın güneşi. İçine basınca bugün işaretlenir, adına basınca zincir açılır. */
 export function Sun({ chain, week, today, width, on, fresh, alone, past, friend, invited, onFriend, onSeen, onMark, onOpen }: Props) {
   const still = useReducedMotion();
-  const k = alone ? 1.55 : 1;
+  // Küçük telefonda ışınlar kenarda kesilmesin
+  const k = alone ? 1.55 : Math.min(1, width / 174);
   const { R, TALL, CY, DISK } = sizes(k);
   const done = !!chain.days[toISO(today)];
   const waiting = isWaiting(chain, today);

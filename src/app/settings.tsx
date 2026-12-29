@@ -7,7 +7,7 @@ import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Icon, IconButton, Txt } from '@/components/ui';
-import { openPrivacy, openSister } from '@/lib/openSister';
+import { openPrivacy } from '@/lib/openSister';
 import { deviceId, stopPush } from '@/lib/push';
 import { SISTERS } from '@/lib/sisters';
 import { useStore } from '@/state/store';
@@ -20,6 +20,7 @@ export default function Settings() {
   const old = state.chains.filter((c) => c.archived).length;
   const mates = state.chains.filter((c) => c.ortak?.kod);
   const names = mates.map((c) => `${c.ortak?.ad ?? 'Arkadaşın bekleniyor'}, ${c.name}`);
+  const shown = SISTERS.filter((s) => state.dock[s.id] !== false).map((s) => s.name);
   const leave = () => {
     // Çıkılan hesabın bildirimleri bu cihaza gelmeye devam etmesin. İnternet yoksa çıkış beklemez.
     stopPush().catch(() => {});
@@ -74,14 +75,10 @@ export default function Settings() {
       <Row title="Bildirimler" note="Günlük ve haftalık" onPress={() => router.push('/notifications')} />
       {cloud.status !== 'none' && <Row title="Birlikte" note={names.length > 1 ? `${names.length} zincir` : (names[0] ?? 'Bir zinciri arkadaşınla yürüt')} onPress={() => router.push('/friends')} />}
       <Row title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
+      <Row title="Alt çubuk" note={shown.length ? shown.join(', ') : 'Yalnızca Günebakan'} onPress={() => router.push('/apps')} />
       <Row title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
       <Row title="Nasıl çalışır?" onPress={() => router.push('/how')} />
       <Row title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
-      <Txt kind="label" accessibilityRole="header" style={{ marginTop: 26 }}>Yan uygulamalar</Txt>
-      {SISTERS.map((s) => {
-        const chain = state.chains.find((c) => c.id === cloud.sisters[s.id]?.zincir);
-        return <Row key={s.id} title={s.name} note={chain ? `“${chain.name}” zincirine bağlı` : s.about} onPress={() => openSister(s)} />;
-      })}
     </Screen>
   );
 }

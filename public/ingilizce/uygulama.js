@@ -318,6 +318,11 @@
   const goster = (yon, ...cocuk) => {
     ekran.classList.remove('ileri', 'geri', 'renkli');
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
+    // Dock yalnızca ana ekranda durur, bir işin ortasında başka uygulamaya geçilmez
+    const evde = !!ekran.querySelector('[data-ev]');
+    const dockta = evde || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
+    if (dockta) ekran.append(Dock.dockYap({ aktif: 'ingilizce', bugun: bugun(), kendi: evde ? kendiHalkam : null }));
+    ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
     void ekran.offsetWidth;
@@ -500,12 +505,13 @@
       if (!S.ayar.zincir && !S.ayar.zincirsiz) {
         const dersler = Object.values(S.hafta).flatMap((h) => h.adim || []).sort();
         let yeni = B.uygunZincir(zincirler, 'ingilizce', { birakma: false, kalip: /[iı]ngilizce|english|dile gel/ });
-        if (!yeni) {
+        // Yalnızca bakmaya gelenin Günebakan'ına zincir eklenmez, ilk ders bitince açılır
+        if (!yeni && dersler.length) {
           yeni = B.yeniZincir({ uygulama: 'ingilizce', ad: 'İngilizce', birakma: false, hafta: 5, saat: '20:00', bas: dersler[0] || bugun() });
           await B.zincirAc(uid, yeni);
           zincirler = [...zincirler, yeni];
         }
-        S.ayar = { ...S.ayar, zincir: { id: yeni.id, ad: yeni.name }, z: Date.now() };
+        if (yeni) S.ayar = { ...S.ayar, zincir: { id: yeni.id, ad: yeni.name }, z: Date.now() };
         S.bekleyen = [...new Set(dersler)];
       }
       const son = Kayit.agac(S);
@@ -570,7 +576,7 @@
       window.DileGelBulut.dinle(hesabaBaglan);
       window.DileGelBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: 'bulut.js?v=5', async: true });
+    const s = el('script', { src: 'bulut.js?v=6', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -606,6 +612,8 @@
   }
 
   // ---- ana ekran ----
+  /** Docktaki kendi halkası */
+  const kendiHalkam = () => ({ hedef: H.gunler.length, n: bitenGun(), bugun: bugunBitti() });
   const bitenGun = () => hafta().adim.length;
   const bugunBitti = () => hafta().adim[bitenGun() - 1] === bugun();
   /** Günün kelimeleri. Hafta baştan alındıysa öğrenilmişlerin yerine yedekten yenileri gelir */
@@ -649,7 +657,7 @@
     }
     const olc = olcumDurumu();
     goster(yon,
-      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('a', { class: 'yuvarlak don', href: '../', 'aria-label': 'Günebakan’a dön' }, el('img', { src: '../icon-192.png?v=3', alt: '' })), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) })),
+      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) })),
       halka(n, { simdi: n, orta: el('span', {}, ilk, el('br'), kalan.join(' ')) }),
       el('div', { class: 'haftaBas' }, el('b', {}, '1. hafta'), el('span', {}, tam ? 'Halka kapandı' : bugunBitti() ? `Sırada ${n + 1}. gün` : `${n + 1}. gün, yaklaşık 10 dakika`)),
       el('div', { class: 'adimlar' }, adimlar),
@@ -696,10 +704,10 @@
         el('p', { class: 'sessiz' }, tam ? 'Kahve söylemenin beş adımını da bitirdin.' : `Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`), not),
       el('div', { class: 'alt' }, tam && calDugme(konusmaDinle, 'dugme bos', 'Konuşmanı dinle', 20), dugme('Ana ekran', eve)),
     );
-    if (S.ayar.zincir && S.bekleyen.length) {
-      const ad = S.ayar.zincir.ad;
+    if (S.uid && !S.ayar.zincirsiz && (!S.ayar.zincir || S.bekleyen.length)) {
       Promise.resolve(esitliyor).then(() => esitle()).then(() => {
-        not.textContent = S.bekleyen.length ? `Günebakan’daki “${ad}” internete bağlanınca işaretlenecek.` : `Günebakan’da “${ad}” işaretlendi.`;
+        const ad = S.ayar.zincir ? S.ayar.zincir.ad : 'İngilizce';
+        not.textContent = S.bekleyen.length || !S.ayar.zincir ? `Günebakan’daki “${ad}” internete bağlanınca işaretlenecek.` : `Günebakan’da “${ad}” işaretlendi.`;
       });
     }
   }

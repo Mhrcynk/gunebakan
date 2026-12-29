@@ -39,20 +39,28 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Karşılama, kitap arama, kitabın bilgileri, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `KITAP.md`
 
+## Devamı Var (`public/izle`)
+- Karşılama, halkanın türü, ana ekran (sırada, bekliyor, sınırda, kapandı, geçti, boş), arama, ekleme penceresi, elle ekle, dizi ve film sayfası, bölüm bitti, film ya da dizi bitti, İzleyeceklerim, İzlediklerin, Birlikte (arkadaşsız, davet, birlikte), ayarlar
+- İki halka türünde de dene: izledikçe ve sınırımda kaldıkça
+- `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `IZLE.md`
+
+## Dock
+- Beş ana ekran, 320 ve 390 genişlik, "Alt çubuk" ayarı. Yeni bir şerit ya da düğme eklenince son satır dockun altında kalmıyor mu?
+
 ## Arkadaşla yap
 - Arkadaş nerede görünür: ana ekran (bugün ve geçmiş gün), zincir ekranı, gün sayfası, kapanış, halkalar geçti, bitiş, yeni yıl, düzenle, ayarlar, arkadaş listesi, Nasıl çalışır, gizlilik sayfası
 - Zincir biten, silinen ya da arşivlenen her yerde önce `together.end` çağrılır
 - Ortak kayda alan eklenirse: `together.ts`, `firestore.rules` (Firebase'de yeniden yayımlanır), `WhatTheySee` listesi, `public/gizlilik/`
-- Ad ve resim: dört uygulamanın hesap bölümü (`ortak/profil.js`)
+- Ad ve resim: beş uygulamanın hesap bölümü (`ortak/profil.js`)
 
 ## Gizlilik ve hesap
-- `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı dört karşılama ekranında ve ayarlarda durur
+- `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı beş karşılama ekranında ve ayarlarda durur
 - Hesabı silme: yeni yan uygulamanın anahtarı `clearDevice` içine eklenir
 
 ## Yan uygulamaların bağı (`YAN-UYGULAMALAR.md`)
-- Zincir ekranında halkanın haftası ve uygulamaya geçiş, ayarlardaki "Yan uygulamalar", hatırlatmanın açtığı sayfa
-- Ortak pencereler (Önce giriş yap, Hangi zincir işaretlensin, Çıkış yap) üç yan uygulamada aynı metin ve düğmelerle durur: biri değişince öbürleri de
-- Yan uygulamada Günebakan simgesi, "Oturumun kapandı" şeridi, zincir ayarı
+- Zincir ekranında halkanın haftası ve uygulamaya geçiş, ayarlardaki "Alt çubuk", hatırlatmanın açtığı sayfa
+- Ortak pencereler (Önce giriş yap, Hangi zincir işaretlensin, Çıkış yap) dört yan uygulamada aynı metin ve düğmelerle durur: biri değişince öbürleri de
+- Yan uygulamada dock, "Oturumun kapandı" şeridi, zincir ayarı
 - Yeni yan uygulamada: `sisters.ts`, `public/sw.js`, `public/giris/index.html`
 
 ## Sorular
