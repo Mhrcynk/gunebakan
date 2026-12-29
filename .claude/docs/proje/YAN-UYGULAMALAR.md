@@ -31,6 +31,8 @@ Ana ekranların altında kapalı durur: yalnızca Günebakan'ın logosu ve "Uygu
 Beş uygulamanın ayarları aynı düzendedir: geri oku, büyük başlık, uygulamanın renginde hesap kartı, sonra simgeli satırlar. Ölçü Günebakan'daki `Row` ve `Card`. Yan uygulamalar `ortak/ayar.js` ile kurar (`Dock.ayarBasi`, `ayarKarti`, `ayarSatiri`), metin uygulamanın kendisindedir. "Günebakan zinciri" hep ilk, "Gizlilik" hep son satırdır.
 Çizgi simgeler tek yerdedir: `ortak/simge.js`. Günebakan `Line`, yan uygulamalar `Dock.im` ve `Dock.simge` ile kullanır. Uygulamanın kendine ait yeri (Kumbara, Raf, Liste, Kelimeler) ana ekranın başında, ayarların solunda durur.
 
+Geri oku olan ekranların başlığı alt satırda ve büyüktür (37 px, küçük telefonda 30), Günebakan'daki `display` ile aynı. Sayaç ("1 / 4", "9. gün") geri okunun sağında kalır. Dalga ve okuma sayacı gibi tam ekran işlerde küçük başlık durur.
+
 ## Yeni yan uygulama eklerken
 Ayrıca `ortak/dock.js` (sıra, ad, renk, simge), `clearDevice`, `public/gizlilik/`, bildirim programının yeniden derlenip yüklenmesi (`build:bildirim`).
 `src/lib/sisters.ts`, `public/sw.js` içindeki muafiyet, `public/giris/index.html` içindeki dönüş adresi. Üçünü `yan.test.ts` denetler.

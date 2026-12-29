@@ -32,3 +32,7 @@ test('dock kapalı açılır, güneş uygulamanın kendi logosudur', () => {
   expect(oku('src/components/Dock.tsx')).toContain('useState(false)');
   expect(oku('ortak/dock.js')).toContain("sozle('gunebakan'");
 });
+test('geri oku olan her ekranın başlığı büyüktür', () => {
+  for (const a of YAN) expect(oku(`public/${a}/stil.css`)).toContain('.ust > .yuvarlak:first-child ~ h1, .altBas { font-size: 37px; line-height: 45px;');
+  expect(oku('public/izle/uygulama.js')).not.toContain("font-size:29px;line-height:1.2' }, '");
+});

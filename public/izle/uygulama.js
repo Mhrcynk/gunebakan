@@ -825,7 +825,7 @@
   const gonder = () => { clearTimeout(bekleyenEsitleme); return Promise.resolve(esitliyor).then(() => esitle()); };
   function birlikte(id) {
     const y = S.yapim[id];
-    const bas = [geriSatiri(() => yapimSayfasi(id)), el('h1', { style: 'font-size:29px;line-height:1.2' }, 'Birlikte'), el('p', { style: 'margin-top:4px;font-size:17px' }, [y.ad, y.tur !== 'film' && !tekSezon(y) && sezonAdi(y, Math.min(Kayit.toplam(y), (y.yer || 0) + 1))].filter(Boolean).join(', '))];
+    const bas = [geriSatiri(() => yapimSayfasi(id)), el('h1', { class: 'altBas' }, 'Birlikte'), el('p', { style: 'margin-top:4px;font-size:17px' }, [y.ad, y.tur !== 'film' && !tekSezon(y) && sezonAdi(y, Math.min(Kayit.toplam(y), (y.yer || 0) + 1))].filter(Boolean).join(', '))];
     if (!arkadas) {
       const z = zincir();
       return iceri(bas, el('div', { class: 'orta' }, el('div', { class: 'kutu' }, el('b', {}, 'Önce bir arkadaşın olmalı'), el('p', {}, !S.uid ? 'Günebakan’da kullandığın hesapla giriş yap. Zincirini bir arkadaşınla yürütüyorsan burada da birlikte izlersiniz.' : `Günebakan’da “${z ? z.ad : 'Dizi ve film'}” zincirini bir arkadaşınla yürüt. O da kendi zincirini Devamı Var’a bağlayınca burada birbirinizi görürsünüz.`))),
@@ -892,7 +892,7 @@
     const bf = biten.filter((y) => y.tur === 'film').length;
     const cipler = secenek('Göster', suzgec, [['', 'Hepsi'], ['film', 'Film'], ['dizi', 'Dizi']], (x) => { suzgec = x; liste(false); });
     [...cipler.children].forEach((x) => x.classList.add('kara'));
-    const govde = [geriSatiri(eve), el('div', { class: 'orta' }, el('h1', { style: 'font-size:29px;line-height:1.2' }, 'İzleyeceklerim'), cipler,
+    const govde = [geriSatiri(eve), el('div', { class: 'orta' }, el('h1', { class: 'altBas' }, 'İzleyeceklerim'), cipler,
       l.length ? el('div', { class: 'izleListe', style: 'margin-top:8px' }, l.map((y) => listeSatiri(y, dugme(y.tur === 'film' ? 'İzledim' : 'Başla', () => (y.tur === 'film' ? filmIzledim(y.id) : basla(y.id)), 'kucuk', { 'aria-label': `${y.ad}, ${y.tur === 'film' ? 'izledim' : 'başla'}` }))))
         : el('p', { class: 'ortali', style: 'margin:30px 0 10px;color:var(--mute);font-size:17px' }, suzgec === 'film' ? 'Listende film yok.' : suzgec === 'dizi' ? 'Listende dizi yok.' : 'Merak ettiğini ekle, unutma.'),
       suren.length > 4 && [el('h2', {}, 'Süren dizilerin'), el('div', { class: 'izleListe' }, suren.map((y) => listeSatiri(y, null, durumu(y))))],

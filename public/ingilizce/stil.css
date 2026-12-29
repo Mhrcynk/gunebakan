@@ -51,8 +51,12 @@ body:has(#ekran.renkli) { background: var(--pale); }
 .serit b { display: block; font-size: 16.5px; }
 .serit span span { color: var(--mute); font-size: 15px; }
 .serit > span:last-child { display: grid; }
-.ust { display: flex; align-items: center; gap: 4px; margin: -8px 0 0 -12px; }
+.ust { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: -8px 0 0 -12px; }
 .ust h1 { font-size: 17.5px; line-height: 1.25; }
+/* Geri oku olan her ekranın başlığı alt satırda ve büyüktür, Günebakan'daki gibi */
+.ust > .yuvarlak:first-child ~ h1 { order: 1; flex: 0 0 100%; padding-left: 12px; margin: 0 0 12px; }
+.ust > .yuvarlak:first-child ~ h1, .altBas { font-size: 37px; line-height: 45px; overflow-wrap: anywhere; }
+@media (max-height: 640px), (max-width: 350px) { .ust > .yuvarlak:first-child ~ h1, .altBas { font-size: 30px; line-height: 37px; } }
 .ust > span { margin-left: auto; color: var(--deep); font-weight: 900; font-size: 17px; white-space: nowrap; }
 .cizgi { height: 6px; border-radius: 3px; background: var(--pale); margin-top: 8px; overflow: hidden; }
 .cizgi i, .olcek i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--sea); transform-origin: left; transition: transform .45s var(--ease); }
