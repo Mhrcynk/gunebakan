@@ -44,7 +44,7 @@ type Props = {
   num?: number;
   /** Yarıda başlayan ilk haftada yediden az */
   days?: number;
-  /** Son parça bugünün: logodaki gibi turuncu */
+  /** Son parça bugünün: turuncu */
   hot?: boolean;
   /** Haftanın ışınları olmadan: kapanışta çevresinde yılın ışınları durur */
   bare?: boolean;

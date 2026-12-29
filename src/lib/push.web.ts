@@ -33,7 +33,7 @@ export const startPush = async (key: string): Promise<string | null> => {
   await (await reg.pushManager.getSubscription())?.unsubscribe();
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) });
   // Kullanıcı nasıl görüneceğini hemen görsün
-  await reg.showNotification('Bildirimler açık', { body: 'Hatırlatmalar buradan gelecek.', icon: '/zincir/icon-192.png', tag: 'acildi' });
+  await reg.showNotification('Bildirimler açık', { body: 'Hatırlatmalar buradan gelecek.', icon: '/zincir/icon-192.png?v=3', tag: 'acildi' });
   return JSON.stringify(sub);
 };
 export const stopPush = async (): Promise<void> => {

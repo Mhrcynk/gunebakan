@@ -3,6 +3,7 @@
 Yön: Güneş. Kapanan her halka doğan bir güneştir. Renk ve yazı ölçüleri `src/theme.ts` içinde.
 
 - Yazı: tek aile, Nunito (29 Aralık 2026'da kullanıcı seçti; fırça yazısı küçük boyda okunmuyordu). Ad, başlıklar, düğmeler, zincir adları ve sayılar 900 (`font.heavy`), cümleler 600 (`font.regular`). `fontWeight` verilmez.
+- Logo uygulamadaki kapanmış halkanın kendisidir (29 Aralık 2026, kullanıcı seçti): dört parça, boyalı güneş, üç ışın. Ayçiçeği yaprağı kullanılmaz, uygulama ekranlarına uymuyor. Kaynak `assets/logo.svg`; uygulama içi hâli `Brand.tsx`.
 - Logo ile uygulama aynı dildir: kalın, yuvarlak uçlu parçalar (`penWidth`, yarıçap 34 ve üstü), bugünün parçası turuncu (`hot`), zemin rengi `sand`. Kapanışta son parça turuncu çizilir, sonra koyulaşır. Widget da aynı kuralı izler.
 - Çizgi: kurşun kalem. Aynı halka her açılışta aynı çizilir (tohumlu rastgelelik).
 - Çizim kendi kendine olur. Kalem ve gülen yüz bilerek yok.

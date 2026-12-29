@@ -37,8 +37,8 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(d.title || 'Günebakan', {
       body: d.body || 'Bugünü işaretledin mi?',
       tag: d.tag,
-      icon: '/zincir/icon-192.png',
-      badge: '/zincir/icon-192.png',
+      icon: '/zincir/icon-192.png?v=3',
+      badge: '/zincir/icon-192.png?v=3',
       lang: 'tr',
       data: { url: d.url || '/zincir/', actions: d.actions || [] },
       actions: (d.actions || []).map((a) => ({ action: a.action, title: a.title })),
