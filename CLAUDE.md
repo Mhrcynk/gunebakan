@@ -42,7 +42,7 @@ Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının
 6. Kum saati ve sonsuzluk çiziminin koordinatları yalnızca `src/lib/layout.ts` içindedir. Zincir ekranı PDF'teki sayfadır: yılın bütün halkaları, boş ışınlar soluk, üst gözde ne yaptığı, alt gözde yılın adı ve yıl sonu hesabı (`aheadOf`). Halkaya dokununca o hafta altta açılır. Yeni özellik eklemeden önce bu sadeliği bozup bozmadığına bakılır.
 
 7. Bir değişiklik uygulamanın her yerine uygulanır. Metin, renk, çizim ya da davranış değişince `.claude/docs/proje/DEGISIKLIK-KONTROLU.md` baştan sona geçilir, geride kalan yer aynı değişiklikte düzeltilir. Kaldırılan söz `eski-sozler.test.ts` listesine eklenir.
-8. Yeni bir ekran yapılırken ya da ekran baştan düzenlenirken `.claude/docs/proje/ARAYUZ-KAYNAKLARI.md` içindeki on site kontrol edilir. İşe yarayan kalıp uygulamanın diliyle yazılır, ne alındığı kullanıcıya söylenir. Dile Gel (`public/ingilizce`), Geçer (`public/gecer`), Sayfa Arası (`public/kitap`) ve Devamı Var (`public/izle`) için de geçerlidir.
+8. Yeni bir ekran yapılırken ya da ekran baştan düzenlenirken `.claude/docs/proje/ARAYUZ-KAYNAKLARI.md` içindeki on site kontrol edilir. İşe yarayan kalıp uygulamanın diliyle yazılır, ne alındığı kullanıcıya söylenir. Dile Gel (`public/ingilizce`), Geçer (`public/gecer`) ve Sayfa Arası (`public/kitap`) için de geçerlidir.
 
 ## Belgeler
 
