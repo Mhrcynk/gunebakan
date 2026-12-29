@@ -1,6 +1,6 @@
 # Arayüz kaynakları
 
-Kullanıcı kuralı (29 Aralık 2026): yeni bir ekran yapılırken ya da bir ekran baştan düzenlenirken bu on site kontrol edilir. Günebakan ve Dile Gel için geçerlidir.
+Kullanıcı kuralı (29 Aralık 2026): yeni bir ekran yapılırken ya da bir ekran baştan düzenlenirken bu on site kontrol edilir. Günebakan, Dile Gel ve Geçer için geçerlidir.
 
 | Site | Ne için bakılır |
 | --- | --- |

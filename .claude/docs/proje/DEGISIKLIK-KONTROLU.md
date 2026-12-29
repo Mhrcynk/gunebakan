@@ -30,6 +30,11 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Gün ve hafta sonu, solan kelimeler, Kelimelerim, kelime sayfası, kelime testi, ayarlar
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `INGILIZCE.md`
 
+## Geçer (`public/gecer`)
+- Karşılama, üç adımlı kurulum, hazırlık haftası, ana ekran, dalga, Geçti, Sigara içtim, Kumbara, Bedenim, Zor anların, Destek al, ayarlar
+- Sağlık metni değişiyorsa `GECER.md` içindeki kaynak tablosu
+- `manifest.json`, `index.html` (`?v=` sayıları), simgeler
+
 ## Sorular
 1. Hem yapma hem bırakma zincirinde doğru mu?
 2. Haftada 1, 4 ve 7 günde doğru mu? Hafta ortasında başlayanda?

@@ -3,6 +3,7 @@
 - proje/URUN-TANIMI.md: ne yapar, kurallar, ekranlar
 - proje/MIMARI.md: dosyalar ve akış
 - proje/INGILIZCE.md: Dile Gel, İngilizce yan uygulaması, `public/ingilizce`
+- proje/GECER.md: Geçer, sigara bırakma yan uygulaması, `public/gecer`
 - proje/VERI.md: kayıt biçimi
 - proje/TASARIM.md: renk, yazı, çizim ve ses
 - proje/DEGISIKLIK-KONTROLU.md: her değişiklikten sonra geçilecek ekran listesi

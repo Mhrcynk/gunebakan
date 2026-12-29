@@ -1,0 +1,41 @@
+# Geçer (yan uygulama)
+
+Sigara bırakma uygulaması. Günebakan'dan ayrı, aynı adresin altında duran bir sayfa: `public/gecer/`, yayında `/zincir/gecer/`. Çatı kullanmaz. Adı, logoyu (halkanın içinde küçülen dalga) ve 12 ekranın tasarımını kullanıcı onayladı (29 Aralık 2026). Yalnızca sigara; sarma, ısıtılan tütün ve e-sigara yok.
+
+## Mantık
+- **Tek bırakma günü, öncesinde hazırlık.** Azaltma programı yok. Hazırlık beş iş: nedenler, zor anlar ve plan, kendi sesi, destek, evdeki sigarayı atmak.
+- **Canım çekti:** Üç dakikalık dalga (`DALGA`). İstek bastırılmaz, izlenir. "Hâlâ sürüyor" yeni ve daha alçak bir dalga açar, üçüncüde 171 öne çıkar. Sayfa kapanıp 15 dakika içinde açılırsa dalga sürer. Uygulama isteğin gerçekten azaldığını bilemez, kesin söz söylemez.
+- **Kumbara:** Yalnızca "içmedim" denen günler sayılır. Fiyat ve miktar tarihle saklanır (`sigara`), zam eski günleri değiştirmez. Alınan hedef düşülür (`harcama`).
+- **Bedenim:** Süreler son sigaradan sayılır. "Ciğerin yüzde şu kadar iyileşti" ve "kazandığın ömür" yazılmaz.
+- **Kayma:** Bir sigara sıfırlamaz, o günün parçası açık kalır. Üç gün üst üste içilirse yeni bir bırakma günü önerilir.
+- **Zor anların:** Son yedi gün, üçer saatlik altı dilim. Gece yarısından sonrası önceki gecedir. Beş istekten önce yorum yapılmaz.
+- **Önceden haber ver:** Bildirim yerine takvim dosyası (`hatirlat/<saat>.ics`), dilimden 15 dakika önce, her gün. Bildirim altyapısı gerektirmez.
+- Puan, rozet, sohbet yok.
+
+## Sağlık metinleri ve kaynakları
+Metin değişmeden önce kaynağa yeniden bakılır. Kaynaklar ayrılırsa aralık yazılır.
+
+| Metin | Kaynak |
+| --- | --- |
+| Bedenim süreleri | DSÖ (who.int, health-benefits-of-smoking-cessation), CDC (cdc.gov/tobacco/about/benefits-of-quitting.html). Karbonmonoksit: DSÖ 12 saat, CDC birkaç gün. Kalp riski yarıya: DSÖ 1 yıl, CDC 3-6 yıl. Akciğer kanseri: DSÖ 10 yıl, CDC 10-15 yıl |
+| "Çoğu istek birkaç dakikada diner" | 60plus.smokefree.gov/quit/withdrawal |
+| Kısa hareket isteği azaltır | PubMed 22861822, 17286639 |
+| İsteği bastırmak yerine izlemek | iCanQuit denemesi, JMIR mHealth 2021;9(11):e32847 |
+| Bir sigara geri dönüş değildir | NHS, get-back-on-track-after-a-smoking-relapse |
+| İlaçların dozu değişebilir | MHRA (gov.uk/drug-safety-update), NHS Specialist Pharmacy Service |
+| İlaç bırakma şansını artırır | Cochrane 2023, PubMed 37696529 |
+| 171 her gün 24 saat, 182 randevu | Hacettepe Halk Sağlığı 2026 bülteni ve haberler. Bakanlık sayfası doğrudan açılmadı |
+
+İlaç sorusunun cevabı hiçbir yere yazılmaz. Uygulama ilaç önermez, hekime yönlendirir.
+
+## Kayıt ve hesap
+- Cihazda `gecer/v1`. Hesaplar ve birleştirme `kayit.js`, testi `src/lib/__tests__/gecer.test.ts`. Her kayıtta `z` (son değişme anı) vardır, birleştirmede son yazılan kazanır.
+- Google girişi aynı Firebase projesidir: `kullanicilar/{uid}.gecer`. Oturum ayrıdır (`gecer`). Kendi sesi yalnızca cihazda (IndexedDB `gecer`), çıkışta silinir.
+- **Günebakan'a işaret:** Seçilen bırakma zincirinin `days` alanına gün yazılır, sonradan "içtim" denirse o gün silinir. İnternet yoksa `bekleyen` içinde durur.
+- `bulut.js` derlenmiş dosyadır: `gecer/bulut.mjs` değişince `npm run build:gecer`.
+- Dosya değişince `index.html` içindeki `?v=` sayısı artırılır. Kendi `sw.js` dosyası var, Günebakan'ınki bu klasörü atlar.
+
+## Arayüz
+Günebakan'ın çizgisi ve Nunito, vurgu yaprak yeşili. Alttan sayfa ve sayı hareketi transitions.dev'den, saat haritası ve hedef halkası evilcharts.com'dan, hazırlık listesi affectui.com'dan esinlendi, elle yazıldı. Kriz ekranı en küçük telefonda da kaydırma istemez.
+
+Henüz yok: gerçek bildirim, ruh hâli ya da kilo takibi (istenmedi).
