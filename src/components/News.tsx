@@ -10,17 +10,17 @@ import { useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { Avatar } from './Avatar';
 import { Enter } from './motion';
-import { Button, Card, Icon, Txt } from './ui';
+import { Button, Card, Icon, Line, Txt } from './ui';
 
-type Line = { pic?: string; title: string; note: string };
+type News = { pic?: string; title: string; note: string };
 /** Kum rengi haber kartı. Dar ekranda düğmeler alta iner ki uzun ad bölünmesin */
-function Say({ pic, title, note, children, below }: Line & { children: ReactNode; /** Düğmeler hep altta */ below?: boolean }) {
+function Say({ pic, title, note, children, below, mark }: News & { /** Kişi resmi yerine duran simge */ mark?: ReactNode; children: ReactNode; /** Düğmeler hep altta */ below?: boolean }) {
   const narrow = useStage().width < 375 || below;
   return (
     <Enter y={10}>
       <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 12, gap: 10, ...(!narrow && { flexDirection: 'row', alignItems: 'center' }) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, ...(!narrow && { flex: 1 }) }}>
-          {pic === undefined ? <Icon name="people" size={30} /> : <Avatar pic={pic} size={48} />}
+          {pic === undefined ? mark ?? <Icon name="people" size={30} /> : <Avatar pic={pic} size={48} />}
           <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
             <Txt kind="strong">{title}</Txt>
             <Txt kind="note">{note}</Txt>
@@ -67,10 +67,24 @@ export function News() {
       {(together.friends ?? []).filter((f) => f.fresh && !joined.has(f.uid)).map((f) => (
         <Say key={f.uid} pic={f.resim} title={`${f.ad} arkadaşın oldu`} note="Onu istediğin zincirine çağırabilirsin.">{ok(() => together.greet(f))}</Say>
       ))}
+      {/* Zincirin ucundakinin günü geldi ya da geçti: yapılana ya da başka gün seçilene kadar durur */}
+      {tied.map(({ c, g }) => {
+        const s = c.archived ? null : aimState(c, g, today);
+        if (s?.kind !== 'today' && s?.kind !== 'past') return null;
+        const many = !!g?.mates.length;
+        return (
+          <Say key={`gun-${c.id}`} mark={<Line name="uc" size={30} />} below title={s.kind === 'today' ? `Bugün: ${s.aim.ad}` : s.aim.ad} note={s.kind === 'today' ? `${c.name} zincirinin ucundaki gün geldi.` : `${formatDayLong(s.day!)} günüydü. ${many ? 'Yapabildiniz mi?' : 'Yapabildin mi?'}`}>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button small title={many ? 'Yaptık' : 'Yaptım'} accessibilityLabel={`${s.aim.ad}: yapıldı`} onPress={() => together.didAim(c, s.aim, s.aim.gun!).catch(() => {})} style={{ flex: 1 }} />
+              <Button small look="outline" title="Başka gün" accessibilityLabel={`${s.aim.ad}: başka gün seç`} onPress={() => router.push({ pathname: '/aim-day/[id]', params: { id: c.id } })} style={{ flex: 1 }} />
+            </View>
+          </Say>
+        );
+      })}
       {/* Zincirin ucundakinin gününü başkası seçti ya da değiştirdi */}
       {tied.map(({ c, g }) => {
         const s = g?.mates.length ? aimState(c, g, today) : null;
-        if (!s?.day || s.kind === 'past' || c.ucGordu === seenKey(s.aim)) return null;
+        if (!s?.day || s.kind !== 'set' || c.ucGordu === seenKey(s.aim)) return null;
         return <Say key={`uc-${c.id}`} title={`Gün belli: ${formatDayLong(s.day)}`} note={`${s.aim.ad}. ${c.name} zinciri.`}>{ok(() => dispatch({ type: 'sawAim', id: c.id, key: seenKey(s.aim) }))}</Say>;
       })}
       {tied.map(({ c, g }) => {

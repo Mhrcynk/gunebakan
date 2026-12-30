@@ -46,7 +46,8 @@ Halkalar kapanınca yapılacak bir şey (30 Aralık 2026, kullanıcı istedi). T
 - Son halka kapanınca "Zamanı geldi" herkese bir kez çıkar, gün seçilir. Gün seçilince kazanılmıştır, işaret kalksa da geri gitmez
 - Grupta herkes yazar, değiştirir ve gününü seçer
 - "Yaptık" deyince "Birlikte yaptıklarınız" listesine geçer, kişinin kendi kaydında da durur
-- Tek başınayken yazılan, zincir birlikte yürümeye başlayınca taşınır, kapanan halkalar sayılı kalır. Kazanılmış olan, birliktelik ya da zincir bitse de kişide durur; yarım kalan ortak hedef birliktelikle biter
+- Tek başınayken yazılan, zincir birlikte yürümeye başlayınca taşınır, kapanan halkalar sayılı kalır. Birliktelik bitince hedef herkeste kalır: kazanılmış olan olduğu gibi durur, yarım kalan sayılan halkalarıyla tek başına sürer. Zincir bitirilirse yarım kalan onunla durur
+- Günü gelince Bugün ekranında "Bugün: Sinema" kartı çıkar, günü geçince "Yapabildin mi?" diye sorar. Yaptım ya da Başka gün denene kadar durur
 - Ana ekranda durmaz: zincirin alt gözünde (süreli zincirde ortasında), zincir ekranının altındaki satırda, birlikte ekranında kendi satırında. Tek halkalık zincirde yoktur
 - Bildirim: gün seçilince ötekilere, o sabah 09.00'da herkese bir kez. Son halkanın haberi "Zamanı geldi" olarak gider
 

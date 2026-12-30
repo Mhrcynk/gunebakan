@@ -141,18 +141,18 @@ function Today() {
         <Txt style={{ color: color.mute }}>{past ? formatWeek(shownWeek) : formatDayLong(today)}</Txt>
       </View>
       {canBack && <Button small look="outline" title={past ? 'Bu hafta' : 'Dün'} accessibilityLabel={past ? 'Bu haftaya dön' : 'Dünü aç, geçen haftanın pazarı'} onPress={() => setBack(past ? null : today)} />}
-      {live.length > 0 && !past && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
+      {(live.length > 0 || together.calls.length > 0) && !past && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
     </View>
   );
   const body = (
     <>
       <News />
       {!past && (nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />)}
-      {live.length === 0 && !cloud.fetching && (
+      {live.length === 0 && !cloud.fetching && !together.calls.length && (
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
           <Ring size={168} n={3} goal={4} hot />
-          <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>İlk halkana başla</Txt>
-          <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.</Txt>
+          <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>{state.chains.length ? 'Yeni bir halkaya başla' : 'İlk halkana başla'}</Txt>
+          <Txt style={{ textAlign: 'center', marginTop: 8 }}>{state.chains.length ? 'Şu an süren zincirin yok. Bitirdiklerin Ben’de, Biten zincirler’de durur; oradan yeniden sürdürebilirsin.' : 'Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.'}</Txt>
           <Button title="Yeni zincir ekle" icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
           <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} style={{ marginTop: 6 }} />
         </View>

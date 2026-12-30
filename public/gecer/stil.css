@@ -225,3 +225,6 @@ a.gizlilik { align-self: center; display: flex; align-items: center; justify-con
 .kare b { display: block; font-size: calc(16.5px * var(--g-y1, 1)); }
 .kare > span:last-child { color: var(--mute); font-size: calc(14.5px * var(--g-y1, 1)); }
 @media (hover: hover) { .kare:hover { background: var(--pale); } }
+/* Birkaç gün birden işaretlenirken günler */
+.gunler { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; margin: 16px 0; max-height: 42vh; overflow-y: auto; padding: 3px; }
+.gunler .cip { justify-content: center; min-height: 46px; }

@@ -5,7 +5,7 @@ import { DAY, mondayOf, toDay, toISO, WEEK } from '../calendar';
 import { BLANK, statusText, type Chain } from '../chains';
 import { diff, fromTree, ownPart, toTree } from '../cloudDoc';
 import { allows, Ask } from '../testing/rules';
-import { andList, Bond, chainOf, freeChains, friendLine, friendsFrom, GroupDoc, groupIn, groupLine, inviteState, isResting, linksFrom, MOST, mySide, newBond, newGroup, partsOf, roomIn, sameSide, seatsOf, sharedWeeks, shortNames, sideOf, sinceMonth, startsLine, toCelebrate, weeksOf, withNames } from '../together';
+import { andList, Bond, chainOf, freeChains, friendLine, friendsFrom, GroupDoc, groupIn, groupLine, inviteState, isResting, linksFrom, MOST, mySide, newBond, newGroup, partsOf, roomIn, sameSide, seatsOf, sharedWeeks, shortNames, sideOf, sinceMonth, startsLine, toCelebrate, too, weeksOf, withNames } from '../together';
 
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
 const RULES = readFileSync('firestore.rules', 'utf8');
@@ -130,7 +130,8 @@ test('satırlar yapılanı söyler', () => {
   expect(friendLine({ ...theirs, goal: 3 }, w, today)).toBe('bugün yaptı, 1\u00A0günü\u00A0kaldı');
   expect(friendLine({ ...theirs, goal: 7, quit: true }, w, today)).toBe('bugün uzak durdu');
   expect(friendLine({ ...theirs, goal: 4 }, w, today + DAY)).toBe('2 gün oldu, 2\u00A0kaldı');
-  expect(friendLine({ ...theirs, start: '2027-03-08', days: {} }, w, today)).toBe('haftada 2 gün');
+  expect(friendLine({ ...theirs, start: '2027-03-08', days: {} }, w, today)).toBe('haftada 2 gün yapıyor');
+  expect(['Elif Demir', 'Can Er', 'Mert Aydın', 'Gül', 'Sıla', 'Onur'].map(too)).toEqual(['de', 'de', 'da', 'de', 'da', 'da']);
   const parts = partsOf(mine, me, groupIn('k', three(), 'ben')!, w);
   expect(groupLine(parts, today)).toBe('2’si kapattı');
   expect(groupLine(parts.slice(0, 2), today)).toBe('hepiniz kapattınız');

@@ -81,10 +81,12 @@ function Edit() {
         <Calendar value={start} min={min} max={max} today={today} onChange={setStart} />
         {!!marked && <Txt kind="note" style={{ marginTop: 8, color: color.mute }}>İlk işaretli günün {formatDayLong(toDay(marked))}. Zincir en geç o gün başlayabilir.</Txt>}
       </Collapse>
-      <View style={{ marginTop: 12 }}>
-        <TimeField value={d.time} onChange={(time) => set({ time })} />
-        {!chain.archived && <ReminderNote />}
-      </View>
+      {!chain.archived && (
+        <View style={{ marginTop: 12 }}>
+          <TimeField value={d.time} onChange={(time) => set({ time })} />
+          <ReminderNote />
+        </View>
+      )}
       <Field label="Neden?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 16 }} />
       {!chain.weeks && <Field label={`${year} yılının adı`} value={title} onChangeText={setTitle} maxLength={24} placeholder="Bu yıla bir ad ver" style={{ marginTop: 18 }} />}
       <View style={{ marginTop: 30, paddingTop: 20, borderTopWidth: 1, borderColor: color.line }}>
@@ -96,7 +98,7 @@ function Edit() {
         <Collapse open={asking === 'finish'}>
           <Card>
             <Txt kind="strong">{chain.name} bitsin mi?</Txt>
-            <Txt style={{ marginTop: 2 }}>Ana ekrandan kalkar, günlerin silinmez. Ben ekranında, Biten zincirler’den yeniden sürdürebilirsin.{mate ? ` ${mate} ile birlikte yapmanız biter, o geri gelmez.` : ''}</Txt>
+            <Txt style={{ marginTop: 2 }}>Bugün ekranından kalkar, günlerin silinmez. Ben’de, Biten zincirler’den yeniden sürdürebilirsin.{mate ? ` ${mate} ile birlikte yapmanız biter, o geri gelmez.` : ''}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
               <Button small title="Evet, bitir" icon="flag" onPress={finish} />
               <Button small title="Vazgeç" look="text" onPress={() => setAsking(null)} />

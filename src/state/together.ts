@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { kimlik } from '../../ortak/profil';
-import { type Aim, aimState, carry, type Done, won } from '@/lib/aim';
+import { type Aim, carry, type Done, kept } from '@/lib/aim';
 import { Day, mondayOf, toISO } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import type { Cloud } from '@/lib/cloud';
@@ -103,7 +103,7 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
       if (lost || !p || !p.kisiler.includes(uid)) {
         const names = tieNames(c.ortak);
         dispatch({ type: 'together', id: c.id, tie: names.length ? { gitti: andList(shortNames(names)) } : null });
-        // Kazanılmış hedef kişide kalır
+        // Zincirin ucundaki kişide kalır
         if (c.ortak!.uc && !c.yapilan?.[c.ortak!.uc.id]) dispatch({ type: 'aim', id: c.id, aim: c.ortak!.uc });
         continue;
       }
@@ -117,6 +117,8 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
           if (now && (now.kisiler.length > 1 || now.cagrilan?.length || now.bitis > Date.now())) return tidied.current.delete(kod);
           if (now) await groups.remove(kod);
           dispatch({ type: 'together', id: c.id, tie: null });
+          const uc = c.ortak?.uc ?? kept(c, g, today);
+          if (uc && !c.yapilan?.[uc.id]) dispatch({ type: 'aim', id: c.id, aim: uc });
         }).catch((e) => (tidied.current.delete(kod), quiet('Boş kayıt silinemedi')(e)));
         continue;
       }
@@ -141,7 +143,8 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
         seeded.current.add(kod);
         cloud.current?.groups.aim(kod, carry(c.uc, c, null, today)).catch(quiet('Hedef ortak kayda yazılamadı'));
       }
-      const keep = won(aimState(c, g, today));
+      // Yanında yürüyen varken: birliktelik bir anda biterse hedef de sayımı da kişide kalsın
+      const keep = kept(c, g, today);
       if (!sameSide(keep ?? undefined, c.ortak!.uc)) {
         const { uc: _uc, ...tie } = c.ortak!;
         dispatch({ type: 'together', id: c.id, tie: keep ? { ...tie, uc: keep } : tie });
@@ -275,7 +278,7 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
       }
       dispatch({ type: 'together', id: chain.id, tie: null });
       const p = kod ? latest.current.docs[kod] : null;
-      const keep = p && uid ? won(aimState(chain, groupIn(kod!, p, uid), today)) : null;
+      const keep = p && uid ? kept(chain, groupIn(kod!, p, uid), today) : null;
       if (keep) dispatch({ type: 'aim', id: chain.id, aim: keep });
     },
     [cloud, uid, bonds, dispatch, today],

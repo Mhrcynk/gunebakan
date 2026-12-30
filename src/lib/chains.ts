@@ -275,7 +275,8 @@ export type Nudge = { kind: 'comeback' | 'sunday'; id: string };
 export const nextNudge = (chains: Chain[], seen: Seen, now: Date, today: Day): Nudge | null => {
   const live = chains.filter((c) => isLive(c, today) && !isWaiting(c, today));
   // Dönüş kartı günde en çok bir kez çıkar; aynı zincir için bir hafta sonra yeniden sorar
-  const quiet = Object.values(seen.comeback).includes(toISO(today));
+  // Bugün birine dönüldüyse o gün başka zincir için kart açılmaz
+  const quiet = Object.values(seen.comeback).includes(toISO(today)) || live.some((c) => c.days[toISO(today)] && isComeback(c, today));
   const away = live.find((c) => {
     if (quiet || c.days[toISO(today)] || !isComeback(c, today)) return false;
     return !seen.comeback[c.id] || today - toDay(seen.comeback[c.id]) >= WEEK;
@@ -319,7 +320,7 @@ export const weekLine = (c: Chain, week: Day, today: Day, /** Daha hiçbir gün 
   // İlk işaret: neye dokunulacağı bir kez söylenir
   if (first) return 'Bugünün yuvarlağına dokun';
   // Kalan gün yetmiyorsa sayı söz vermez, bugünün yine de sayıldığı söylenir
-  if (slips(c, week, today)) return c.days[toISO(today)] ? `Bu hafta ${n} gün` : n ? `${n} gün oldu, bugün de say` : 'Bugün de sayılır';
+  if (slips(c, week, today)) return c.days[toISO(today)] ? `Bu hafta ${n} gün` : n ? `${n} gün oldu, bugün de sayılır` : 'Bugün de sayılır';
   // Hafta ortasında başladıysa hedef, pazara kadar kalan gündür
   if (!n && left === daysIn(c, week) && left < 7) return `Pazara kadar ${left} gün`;
   return n ? `${n} gün oldu, ${left} kaldı` : c.quit ? `${left} gün kaldı` : `${left} gün yap, kapansın`;

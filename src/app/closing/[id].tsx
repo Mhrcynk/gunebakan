@@ -17,7 +17,7 @@ import { drawingPlan } from '@/lib/drawing';
 import { arcsOf } from '@/lib/pencil';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
 import { ASK, LINE_MAX } from '@/lib/words';
-import { friendLine, groupLine, partsOf, tieNames, toCelebrate } from '@/lib/together';
+import { friendLine, groupLine, partsOf, tieNames, toCelebrate, too } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { COLUMN, useStage } from '@/lib/stage';
 import { color, font } from '@/theme';
@@ -26,7 +26,8 @@ import { color, font } from '@/theme';
 function Closing() {
   const { id, play, comeback, gun } = useLocalSearchParams<{ id: string; play?: string; comeback?: string; /** Bugün değil, geçmiş bir gün kapattıysa */ gun?: string }>();
   const { state, today: now, dispatch, together } = useStore();
-  const today = gun ? toDay(gun) : now;
+  // Ekran açıkken gece yarısı geçerse kapanan halka yine o haftanındır
+  const [today] = useState(gun ? toDay(gun) : now);
   const chain = useChain(id);
   const [line, setLine] = useState(chain?.lines[toISO(mondayOf(today))] ?? '');
   const insets = useSafeAreaInsets();
@@ -77,7 +78,7 @@ function Closing() {
         <Enter y={12} slow delay={at + 80}><Txt style={{ textAlign: 'center', marginTop: 6 }}>{chain.name}, {formatWeek(week)}</Txt></Enter>
         <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>Şimdiye kadar {totalText(totalOf(chain, yearAt(chain, week)))}</Txt></Enter>
         {sun.n > 0 && <Enter y={12} slow delay={plan.end * 1000}><Txt kind="strong" style={{ textAlign: 'center', marginTop: 10 }}>{chain.weeks ? 'Güneşine' : 'Yılın güneşine'} {sun.n}. ışın</Txt></Enter>}
-        {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? 'da kapattı' : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
+        {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? `${too(friend.ad)} kapattı` : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
         {group && !friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 }}><GroupRing r={16} slices={partsOf(chain, together.me, group, week, today)} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{group.mates.length + 1} kişi{width < 360 ? '' : ' birlikte'}</Txt>, {groupLine(partsOf(chain, together.me, group, week), today)}</Txt></View></Enter>}
       </View>
       <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>

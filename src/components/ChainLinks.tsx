@@ -37,7 +37,7 @@ export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: nu
       {!past && cloud.status !== 'none' && !chain.archived && canCall && <Row icon="birlikte" title="Birlikte" note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
       {/* Tek halkalık zincirin ucu kendisidir */}
       {!past && (tip || doneList(chain).length > 0 || (!chain.archived && chain.weeks !== 1)) && (
-        <Row icon="uc" title="Zincirin ucunda" note={tip ? `${tip.aim.ad}, ${aimLine(tip)}` : 'Halkaların kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
+        <Row icon="uc" title="Zincirin ucunda" note={tip ? `${tip.aim.ad}, ${chain.archived && tip.kind === 'going' ? 'zincirle birlikte durdu' : aimLine(tip)}` : 'Halkaların kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
       )}
       {pages > 0 && <Row icon="kitap" title="Defter" note={`Kapanan haftalardan ${pages} cümle`} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
       {!past && chain.archived && <Row icon="bayrak" title="Bu zincir bitti" note="Yeniden sürdürebilir ya da silebilirsin" onPress={() => router.push({ pathname: '/edit/[id]', params })} />}

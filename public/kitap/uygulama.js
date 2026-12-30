@@ -729,8 +729,8 @@
     const ilkMi = Object.values(S.okuma).filter((o) => !o.sil && o.g === g).length === 1 && Kayit.pazartesi(g) === Kayit.pazartesi(bugun());
     const kapandi = ilkMi && h.n === h.hedef;
     iceri(el('div', { class: 'bitti' },
-      halkaCiz(n > 0 ? String(n) : String(dk), n > 0 ? 'sayfa' : 'dakika', { yeni: ilkMi && h.n <= h.hedef ? h.n - 1 : -1, sinif: 'genis' }),
-      el('h1', {}, kapandi ? 'Halkan kapandı.' : `${Kayit.yer(S, id)}. sayfadasın.`),
+      halkaCiz(n > 0 ? String(n) : dk > 0 ? String(dk) : `${Kayit.yer(S, id)}.`, n > 0 ? 'sayfa' : dk > 0 ? 'dakika' : 'sayfa', { yeni: ilkMi && h.n <= h.hedef ? h.n - 1 : -1, sinif: 'genis' }),
+      el('h1', {}, kapandi ? 'Halkan kapandı.' : n > 0 || dk > 0 ? `${Kayit.yer(S, id)}. sayfadasın.` : 'Kaldığın yer düzeldi.'),
       el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, `${kapandi ? `${Kayit.yer(S, id)}. sayfadasın, ` : ''}${kalanYazi(id)}.`),
       isaretKutusu(g)),
       el('div', { class: 'alt' }, dugme('Tamam', eve), dugme('Alıntı ekle', () => alintiEkle(id), 'yazi')));

@@ -174,19 +174,24 @@ export const weeksWith = (mine: Chain, g: Group | null, weeks: Day[]): Group | n
 /** Herkesin kapattığı haftalar */
 export const sharedWeeks = (mine: Chain, g: Group, today: Day): Day[] => weeksOf(mine, g, today).filter((w) => together(partsOf(mine, NOBODY, g, w)));
 
+/** "Elif de", "Can da" */
+export const too = (name: string) => (/[eiöü][^aeıioöuü]*$/.test(name.toLocaleLowerCase('tr')) ? 'de' : 'da');
+
 /** Arkadaşın haftası tek satırda. Yapmadığı söylenmez, yalnızca yaptığı ve kalanı */
 export const friendLine = (c: Chain, week: Day, day: Day, past = false): string => {
   const n = countIn(c, week);
   const left = goalOf(c, week) - n;
   const on = !!c.days[toISO(day)];
+  // Bu hafta işareti yoksa düzeni söylenir
+  const usual = `${goalText(goalOf(c, week)).toLocaleLowerCase('tr')} ${c.quit ? 'uzak duruyor' : 'yapıyor'}`;
   if (toDay(c.start) > day) return past ? 'daha başlamamıştı' : startsOn(c);
   if (past) return on ? (c.quit ? 'o gün uzak durdu' : 'o gün yaptı') : 'o gün boş';
   if (isResting(c, week)) return 'ara verdi';
   if (left <= 0) return 'halkasını kapattı';
   // Kapanamayacak halkada kalan gün söylenmez, yalnızca yaptığı
-  if (slips(c, week, day)) return on ? `bugün ${c.quit ? 'uzak durdu' : 'yaptı'}` : n ? `${n} gün oldu` : goalText(goalOf(c, week)).toLocaleLowerCase('tr');
+  if (slips(c, week, day)) return on ? `bugün ${c.quit ? 'uzak durdu' : 'yaptı'}` : n ? `${n} gün oldu` : usual;
   if (on) return `bugün ${c.quit ? 'uzak durdu' : 'yaptı'}, ${left}\u00A0günü\u00A0kaldı`;
-  return n ? `${n} gün oldu, ${left}\u00A0kaldı` : goalText(goalOf(c, week)).toLocaleLowerCase('tr');
+  return n ? `${n} gün oldu, ${left}\u00A0kaldı` : usual;
 };
 const OF = ['', '1’i', '2’si', '3’ü', '4’ü', '5’i', '6’sı'];
 /** Grubun haftası tek satırda. Kapatmayan değil, kapatan sayılır. day boşsa hafta bitmiştir */

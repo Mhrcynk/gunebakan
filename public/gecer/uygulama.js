@@ -43,6 +43,7 @@
   const bugun = () => isoGun(new Date());
   const AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
   const EKLER = 'ta ta ta da ta da da ta de de da ta'.split(' ');
+  const KISA = 'Paz Pzt Sal Çar Per Cum Cmt'.split(' ');
   const GUNLER = 'Pazar Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi'.split(' ');
   const utc = (g) => new Date(g + 'T00:00:00Z');
   const tarih = (g) => `${utc(g).getUTCDate()} ${AYLAR[utc(g).getUTCMonth()]}${g.slice(0, 4) === bugun().slice(0, 4) || Math.abs(Kayit.fark(bugun(), g)) < 180 ? '' : ` ${g.slice(0, 4)}`}`;
@@ -691,6 +692,7 @@
     }
     const d = Kayit.gunDurumu(S, b);
     const eksik = Kayit.unutulan(S, b);
+    const bos = Kayit.bosGunler(S, b);
     const gunSatiri = d === null
       ? dugme('Bugün içmedim', () => (Dock.geceMi() && eksik && Kayit.fark(eksik, b) === 1 ? geceSor(b) : icmedim(b)), 'dugme bos')
       : el('button', { type: 'button', class: 'durum', on: () => gunSayfasi(b) }, el('span', { class: d ? 'kutucuk dolu' : 'kutucuk acik', html: d ? ikon('tik', 20) : '' }), el('div', {}, el('b', {}, d ? 'Bugün içmedin' : 'Bugün içtin'), el('span', {}, d ? 'Yarın yine buradayız' : 'Yarın yeni bir parça')), el('span', {}, 'Değiştir'));
@@ -701,7 +703,7 @@
       uyari,
       kapali,
       Kayit.geriDondu(S, b) && serit('Yeni bir gün seçelim mi?', 'Son üç gün içtin. Yeniden başlamak normal.', () => gunDegistir(), 'serit renk', 'takvim'),
-      eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} işaretlenmedi`, 'İçtin mi, içmedin mi?', () => gunSayfasi(eksik), 'serit renk', 'takvim'),
+      bos.length > 2 ? serit(`${bos.length} gün işaretlenmedi`, 'Hepsini tek seferde işaretle', () => topluIsaret(bos), 'serit renk', 'takvim') : eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} işaretlenmedi`, 'İçtin mi, içmedin mi?', () => gunSayfasi(eksik), 'serit renk', 'takvim'),
       // Harita beş kayıttan önce bir şey söyleyemez, o zamana kadar yer kaplamaz
       Object.keys(S.istek).length >= 5
         ? el('div', { class: 'kareler' }, kare('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]}`, bedenim, 'nabiz'), kare('Zor anların', haritaYazi(), zorAnlar, 'dalga'))
@@ -748,6 +750,25 @@
       d !== 1 && dugme('İçmedim', () => { kapat(); icmedim(g); }),
       d !== 0 && dugme('İçtim', () => { kapat(); ictim(g); }, 'dugme bos'),
       d !== null && dugme('İşareti kaldır', () => { gunYaz(g, null); kapat(); ana(null); }, 'dugme bos')));
+  }
+  /** Uygulama birkaç gün açılmadıysa: içilen günlere dokunulur, kalanlar içilmemiş sayılır */
+  function topluIsaret(gunler) {
+    const icti = new Set();
+    const kaydet = dugme('Hiç içmedim', () => {
+      gunler.forEach((g) => gunYaz(g, icti.has(g) ? 0 : 1));
+      kapat();
+      ana(null);
+    });
+    const liste = el('div', { class: 'gunler', role: 'group', 'aria-label': 'İçtiğin günler' }, gunler.map((g) => {
+      const d = el('button', { type: 'button', class: 'cip', 'aria-pressed': 'false', on: () => {
+        if (icti.has(g)) icti.delete(g);
+        else icti.add(g);
+        d.setAttribute('aria-pressed', String(icti.has(g)));
+        kaydet.textContent = icti.size ? (icti.size === gunler.length ? 'Hepsinde içtim' : `${icti.size} gün içtim, kaydet`) : 'Hiç içmedim';
+      } }, `${tarih(g)} ${KISA[utc(g).getUTCDay()]}`);
+      return d;
+    }));
+    const kapat = sayfa('İşaretlenmeyen günler', el('h2', {}, 'Bu günlerde içtin mi?'), el('p', {}, 'İçtiğin günlere dokun. Dokunmadıkların içmediğin gün olarak işaretlenir.'), liste, kaydet);
   }
   function ictim(g) {
     let t = null;

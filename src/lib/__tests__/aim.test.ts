@@ -1,6 +1,6 @@
 /** Zincirin ucunda: sayma, tek başına ve birlikte, günü, bildirimi ve Firebase kuralları */
 import { emptyState, reduce, restore } from '@/state/model';
-import { type Aim, aimLine, aimState, aimWeek, carry, closedFor, doneList, firstCounted, isNewlyReady, mostFor, readAim, seenKey, won } from '../aim';
+import { type Aim, aimLine, aimState, aimWeek, carry, closedFor, doneList, firstCounted, isNewlyReady, kept, mostFor, readAim, seenKey } from '../aim';
 import { toDay, toISO } from '../calendar';
 import type { Chain } from '../chains';
 import { diff, fromTree, toTree } from '../cloudDoc';
@@ -35,7 +35,7 @@ describe('tek başına', () => {
   });
   test('gün seçilince işaret kalksa da kazanılmıştır', () => {
     const at = (gun: string) => aimState({ ...c, uc: aim({ gun }) }, null, today)!;
-    expect([at('2027-03-28'), at('2027-03-10'), at('2027-03-07')].map((s) => [s.kind, aimLine(s)])).toEqual([['set', '28 Mart Pazar'], ['today', 'bugün'], ['past', '7 Mart Pazar']]);
+    expect([at('2027-03-28'), at('2027-03-10'), at('2027-03-07')].map((s) => [s.kind, aimLine(s)])).toEqual([['set', '28 Mart Pazar'], ['today', 'bugün'], ['past', '7 Mart günüydü']]);
   });
   test('bu hafta kapandıysa yeni hedef sıradaki haftadan sayılır', () => {
     expect(toISO(firstCounted(c, null, today))).toBe('2027-03-08');
@@ -89,10 +89,14 @@ describe('birlikte', () => {
     const fresh = { ...newGroup('ben', sideOf(mine, me, '2027-03-08'), ['elif'], today, now), uc: moved };
     expect(closedFor(moved, mine, groupIn('k', fresh, 'ben')!, today)).toBe(4);
   });
-  test('kazanılmış hedef birliktelik bitince kişide kalır, yarım kalan kalmaz', () => {
-    expect(won(aimState(mine, g(), today))).toBeNull();
-    const kept = won(aimState(mine, g({ uc: aim({ n: 2 }) }), today))!;
-    expect(aimState({ ...mine, uc: kept }, null, today)?.kind).toBe('ready');
+  test('birliktelik bitince hedef kişide kalır: kazanılan olduğu gibi, yarım kalan sayımıyla', () => {
+    const s = aimState(mine, g({ uc: aim({ n: 6 }) }), today)!;
+    const left = kept(mine, g({ uc: aim({ n: 6 }) }), today)!;
+    // Kapanan halkalar sayılı kalır; ötekini bekleyen bu hafta artık yalnız kendi günleriyle kapanır
+    expect(aimState({ ...mine, uc: left }, null, today)).toMatchObject({ done: s.done + 1, left: s.left - 1, kind: 'going' });
+    const ready = kept(mine, g({ uc: aim({ n: 2 }) }), today)!;
+    expect(aimState({ ...mine, uc: ready }, null, today)?.kind).toBe('ready');
+    expect(kept(mine, g({ uc: null }), today)).toBeNull();
   });
 });
 

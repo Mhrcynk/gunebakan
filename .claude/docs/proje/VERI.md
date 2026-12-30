@@ -38,7 +38,7 @@ Mantık `src/lib/together.ts`, eşitleme `src/state/together.ts`, bulut `src/lib
 - Üç ve daha çok kişiyken ayrılan yalnızca kendini çıkarır, başlatan ayrılırsa yeri dolar. İki kişiyken belge silinir. Başlatan birini çıkarabilir
 - Eski iki kişilik kayıtlarda `gir` ve `cagrilan` yoktur, `ilk` geçerlidir. Kendi tarafı yazılırken eklenmez
 
-Zincirde `uc`, `yapilan` ve `ucGordu` (görülen an, `seenKey`). Birlikte yürürken `uc` değil ortak kayıttaki geçerlidir (`aimOf`). `ortak.uc`: kazanılmış ortak hedefin kopyası, kaydı başkası silerse zincire geçer. Halka sayısını iki tarafın da aynı bulması için kendi tarafın da arkadaşın gördüğü gibi okunur (`walkers`).
+Zincirde `uc`, `yapilan` ve `ucGordu` (görülen an, `seenKey`). Birlikte yürürken `uc` değil ortak kayıttaki geçerlidir (`aimOf`). `ortak.uc`: ortak hedefin kişide kalacak hâli (`kept`: kazanılmışsa olduğu gibi, sürüyorsa sayılan halkalarıyla), birliktelik nasıl biterse bitsin zincire geçer. Halka sayısını iki tarafın da aynı bulması için kendi tarafın da arkadaşın gördüğü gibi okunur (`walkers`).
 
 Zincirde `ortak`: `kod`, `kisi` (geldiği görülenler, uid -> ad), `hafta` (kutlanan son ortak hafta), `gitti` (biten birlikteliğin adları, haber okununca silinir). `ad` yalnızca eski kayıtta vardır, ilk açılışta `kisi` olur.
 - Grup halkası `partsOf`: o haftada zincirde olan herkesin payı, `işaretlenen gün / hedef`. Ara verenin payı yoktur (`isResting`, kayda yazılmaz, günlerden hesaplanır). Hepsi doluysa hafta ortak kapanmıştır (`sharedWeeks`)

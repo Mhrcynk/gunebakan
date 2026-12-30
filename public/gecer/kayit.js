@@ -129,6 +129,11 @@
     if (!s.tek.birak) return null;
     return [1, 2].map((i) => ekle(bugun, -i)).find((g) => g >= s.tek.birak.g && gunDurumu(s, g) === null) || null;
   };
+  /** Son iki haftada işaretlenmemiş günler, eskiden yeniye. Bırakma gününden öncesi ve bugün girmez */
+  const bosGunler = (s, bugun) => {
+    if (!s.tek.birak) return [];
+    return Array.from({ length: 14 }, (_, i) => ekle(bugun, i - 14)).filter((g) => g >= s.tek.birak.g && gunDurumu(s, g) === null);
+  };
   /** Sağlık süreleri son sigaradan sayılır */
   const sonSigara = (s, bugun) => {
     if (!s.tek.birak) return null;
@@ -166,7 +171,7 @@
     return { gunler, kare, toplam, gecti, en: toplam ? en : null, tetik: ad && kac * 2 > sutun[en] ? ad : null };
   };
 
-  const Kayit = { DILIM, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, sonSigara, geriDondu, harita, temiz };
+  const Kayit = { DILIM, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, temiz };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

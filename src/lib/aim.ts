@@ -96,7 +96,7 @@ export const aimState = (c: Chain, g: Group | null, today: Day): AimState | null
   return { aim, done, left: aim.n - done, day, kind: day === null ? (done >= aim.n ? 'ready' : 'going') : day > today ? 'set' : day === today ? 'today' : 'past' };
 };
 /** Tek satırda hâli: "2 halka kaldı", "28 Mart Pazar" */
-export const aimLine = (s: AimState): string => (s.kind === 'going' ? `${s.left} halka kaldı` : s.kind === 'ready' ? 'zamanı geldi' : s.kind === 'today' ? 'bugün' : formatDayLong(s.day!));
+export const aimLine = (s: AimState): string => (s.kind === 'past' ? `${formatDay(s.day!)} günüydü` : s.kind === 'going' ? `${s.left} halka kaldı` : s.kind === 'ready' ? 'zamanı geldi' : s.kind === 'today' ? 'bugün' : formatDayLong(s.day!));
 /** Görülen an: hedefin kimliği, gün seçildiyse günüyle */
 export const seenKey = (a: Aim) => (a.gun ? `${a.id}~${a.gun}` : a.id);
 /** "Zamanı geldi" bu kişiye daha gösterilmedi */
@@ -111,6 +111,12 @@ export const carry = (a: Aim, c: Chain, g: Group | null, today: Day): Aim => {
 };
 /** Kazanılmış hedef, birliktelik bitse de kişide kalır */
 export const won = (s: AimState | null): Aim | null => (s && s.kind !== 'going' ? { id: s.aim.id, ad: s.aim.ad, n: s.aim.n, bas: s.aim.bas, on: s.aim.n, ...(s.aim.gun ? { gun: s.aim.gun } : null) } : null);
+
+/** Birliktelik bitince kişide kalacak hâli: kazanılmışsa olduğu gibi, sürüyorsa sayılan halkalarıyla tek başına sürer */
+export const kept = (c: Chain, g: Group | null, today: Day): Aim | null => {
+  const s = aimState(c, g, today);
+  return s && (won(s) ?? carry(s.aim, c, g, today));
+};
 
 /** Yapılanlar, en yenisi üstte */
 export const doneList = (c: Chain) => Object.entries(readDone(c.yapilan)).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.gun < b.gun ? 1 : -1));

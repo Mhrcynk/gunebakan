@@ -64,6 +64,7 @@ function GroupSettings() {
             : g.mates.length > 1
               ? 'Ötekiler kendi aralarında sürdürür, ayrıldığını görürler.'
               : `Bu zincirde ${names} ile birbirinizi göremezsiniz, birlikte kapanan haftaların işareti kalkar. Arkadaşlığınız sürer.`}
+          {g.aim ? ` ${g.aim.ad} sende de kalır, sayımı sürer.` : ''}
         </Txt>
         <Button small title={alone ? 'Evet, kapat' : 'Evet, bırak'} onPress={() => (together.end(chain), router.dismissTo('/'))} style={{ alignSelf: 'flex-start', marginTop: 12 }} />
       </Fold>

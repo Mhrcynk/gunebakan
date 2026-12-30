@@ -22,7 +22,9 @@ import { font } from '@/theme';
 
 function DaySheet() {
   const { id, play: first, comeback, zincir, sor } = useLocalSearchParams<{ id: string; play?: string; comeback?: string; zincir?: string; /** Gece yarısı geçti: önce hangi gün olduğu sorulur */ sor?: string }>();
-  const { state, today: now, dispatch, markDay, together } = useStore();
+  const { state, today: live, dispatch, markDay, together } = useStore();
+  /** Sayfa açıkken gece yarısı geçerse yazılanlar yine açıldığı güne aittir */
+  const [now] = useState(live);
   const chain = useChain(id);
   const [asking, setAsking] = useState(sor === '1');
   const [late, setLate] = useState(false);

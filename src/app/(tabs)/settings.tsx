@@ -68,7 +68,7 @@ export default function Settings() {
       <Head>Uygulama</Head>
       <Row icon="zil" title="Bildirimler" note={bell} onPress={() => router.push('/notifications')} />
       <Row icon="gorunum" title="Görünüm" note={`${LOOKS[look.g]}${canGrow ? `, ${look.y === 'buyuk' ? 'büyük' : 'normal'} yazı` : ''}`} onPress={() => router.push('/look')} />
-      {live > 1 && <Row icon="liste" title="Sıralama" note="Zincirlerin ana ekrandaki sırası" onPress={() => router.push('/order')} />}
+      {live > 1 && <Row icon="liste" title="Sıralama" note="Zincirlerin Bugün ekranındaki sırası" onPress={() => router.push('/order')} />}
       <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
       {canBackup && <Row icon="dosya" title="Yedek" note="Kayıtlarını dosyaya al ya da geri yükle" onPress={() => router.push('/backup')} />}
       <Row icon="soru" title="Nasıl çalışır?" onPress={() => router.push('/how')} />

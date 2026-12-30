@@ -23,7 +23,7 @@ export default function Order() {
         <Empty title="Henüz zincir yok" body="İki zincirin olunca sıralarını burada değiştirirsin." />
       ) : (
         <>
-          <Txt style={{ marginTop: 6, marginBottom: 14 }}>Zincirlerin ana ekranda bu sırayla durur. Sağdaki çizgilerden tutup sürükle.</Txt>
+          <Txt style={{ marginTop: 6, marginBottom: 14 }}>Zincirlerin Bugün ekranında bu sırayla durur. Sağdaki çizgilerden tutup sürükle.</Txt>
           <Sorter
             items={live.map((c) => ({ id: c.id, name: c.name }))}
             onOrder={(ids) => dispatch({ type: 'order', ids })}
