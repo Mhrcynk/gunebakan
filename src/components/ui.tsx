@@ -72,6 +72,8 @@ const ICONS = {
   close: 'M6 6l12 12M18 6L6 18',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
+  up: 'M5 15l7-7 7 7',
+  down: 'M5 9l7 7 7-7',
   minus: 'M5 12h14',
   plus: 'M5 12h14M12 5v14',
   check: 'M5 12.5l4.5 4.5L19 7.5',
@@ -94,9 +96,9 @@ export type LineName = keyof typeof SIMGELER;
 export const Line = ({ name, size = 24, tint = color.ink }: { name: LineName; size?: number; tint?: string }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={SIMGELER[name]} fill="none" stroke={tint} strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" /></Svg>
 );
-export function IconButton({ icon, label, onPress, style }: { icon: keyof typeof ICONS; label: string; onPress: () => void; style?: StyleProp<ViewStyle> }) {
+export function IconButton({ icon, label, onPress, style, disabled }: { icon: keyof typeof ICONS; label: string; onPress: () => void; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
   return (
-    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, style]} hoverStyle={{ backgroundColor: color.press }}>
+    <Press accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, disabled && { opacity: 0.3 }, style]} hoverStyle={{ backgroundColor: color.press }}>
       <Icon name={icon} />
     </Press>
   );

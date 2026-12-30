@@ -64,7 +64,8 @@ export default function NewYear() {
           </Press>
         );
       })}
-      {state.chains.some((c) => !c.weeks && pagesOf(c, past).length > 0) && <Button title={`${past} defterini oku`} look="outline" onPress={() => router.push({ pathname: '/book', params: { year: String(past) } })} style={{ marginTop: 18 }} />}
+      {old.length > 0 && <Button title={`${past} sayfasını aç`} look="outline" onPress={() => router.push({ pathname: '/year', params: { year: String(past) } })} style={{ marginTop: 18 }} />}
+      {state.chains.some((c) => !c.weeks && pagesOf(c, past).length > 0) && <Button title={`${past} defterini oku`} look="outline" onPress={() => router.push({ pathname: '/book', params: { year: String(past) } })} style={{ marginTop: 10 }} />}
       <Field label="Bu yılı hangi adla anmak istersin?" value={title} onChangeText={setTitle} maxLength={24} placeholder="Derinleşme yılı" style={{ marginTop: 22 }} />
     </Screen>
   );

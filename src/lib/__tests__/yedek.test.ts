@@ -28,7 +28,7 @@ test('geri yükleme eksik olanı ekler, şimdiki hiçbir şeyi silmez ya da değ
   const file = [chain({ days: { '2027-03-02': 1, '2027-03-03': 1 }, lines: { '2027-03-01': 'Eski', '2027-03-08': 'Öteki' } }), chain({ id: 'e', name: 'Eski zincir' })];
   const s = reduce({ ...emptyState(T), chains: mine }, { type: 'restore', chains: file });
   expect(s.entered).toBe(true);
-  expect(s.chains.map((c) => c.id)).toEqual(['a', 'y', 'e']);
+  expect(s.chains.map((c) => c.id)).toEqual(['a', 'e', 'y']);
   expect(s.chains[0]).toMatchObject({ name: 'Yeni ad', days: { '2027-03-02': 1, '2027-03-03': 1 }, lines: { '2027-03-01': 'Benim cümlem', '2027-03-08': 'Öteki' }, ortak: { kod: 'k' } });
   expect(gained(mine, s.chains)).toEqual({ chains: 1, days: 2 });
   // İkinci kez yüklemek bir şey eklemez

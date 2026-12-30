@@ -1,7 +1,7 @@
 import type { AppState } from '@/state/model';
 import { emptyState, restore } from '@/state/model';
 import type { Day } from './calendar';
-import type { Chain } from './chains';
+import { Chain, inOrder } from './chains';
 
 /** Google'daki kayıt: kullanıcı başına tek belge, zincirler kimliğiyle anahtarlanır */
 export type Tree = { [key: string]: unknown };
@@ -29,10 +29,9 @@ export const toTree = (s: AppState): Tree => prune({ chains: Object.fromEntries(
 export const ownPart = (t: Tree): Tree => Object.fromEntries(['chains', 'seen', 'sound', 'notify', 'profil'].filter((k) => t[k] !== undefined).map((k) => [k, t[k]]));
 
 export const fromTree = (t: Tree, local: AppState, today: Day): AppState => {
-  const chains = Object.values(isTree(t.chains) ? t.chains : {})
+  const chains = inOrder(Object.values(isTree(t.chains) ? t.chains : {})
     // Bir cihazda silinip ötekinde işaretlenen zincirden artakalan parçalar atlanır
-    .filter((c): c is Chain => isTree(c) && typeof c.name === 'string' && typeof c.start === 'string' && typeof c.id === 'string')
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
+    .filter((c): c is Chain => isTree(c) && typeof c.name === 'string' && typeof c.start === 'string' && typeof c.id === 'string'));
   const next = restore(JSON.stringify({ ...emptyState(today), chains, seen: t.seen, sound: t.sound ?? true, notify: t.notify, profile: t.profil }), today);
   return { ...next, reminders: local.reminders, entered: true };
 };

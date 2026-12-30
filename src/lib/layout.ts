@@ -99,7 +99,8 @@ export const arrowOf = (l: Layout, cx: number, cy: number): string => {
 };
 
 export type MonthLabel = { label: string; x: number; y: number };
-export const monthLabels = (l: Layout, weeks: Day[], cx: number, cy: number, wide = false): MonthLabel[] => {
+export const monthLabels = (l: Layout, weeks: Day[], cx: number, cy: number, wide = false, /** Yazı boyu: büyüdükçe ad halkalardan içeri kayar */ size = 12): MonthLabel[] => {
+  const big = size / 12;
   if (l.kind === 'one') return [];
   const seen = new Set<number>();
   const out: MonthLabel[] = [];
@@ -108,13 +109,13 @@ export const monthLabels = (l: Layout, weeks: Day[], cx: number, cy: number, wid
     if (seen.has(m)) return;
     seen.add(m);
     const s = l.spots[i];
-    const half = MONTHS[m].length * 3.3;
+    const half = MONTHS[m].length * 3.3 * big;
     let x: number;
     let y: number;
-    if (l.kind === 'eight' && i === 0) [x, y] = wide ? [0, -46] : [50, 0];
+    if (l.kind === 'eight' && i === 0) [x, y] = wide ? [0, -46] : [50 + (big - 1) * 24, 0];
     else if (l.kind === 'eight' && i === l.upper && weeks.length > 40) [x, y] = wide ? [-66, 0] : [0, -56];
     else {
-      [x, y] = [s.x - s.nx * (l.radius + 7 + half * Math.abs(s.nx)), s.y - s.ny * (l.radius + 7 + 6 * Math.abs(s.ny))];
+      [x, y] = [s.x - s.nx * (l.radius + 7 * big + half * Math.abs(s.nx)), s.y - s.ny * (l.radius + 7 * big + 6 * big * Math.abs(s.ny))];
       // Çemberde çapraz duran halkada yazının köşesi parçalara değmesin: değmeyene kadar içeri kayar
       const clear = () => Math.hypot(Math.max(0, Math.abs(x - s.x) - half), Math.max(0, Math.abs(y - s.y) - 6));
       while (l.kind === 'circle' && clear() < l.radius + 12) [x, y] = [x - s.nx, y - s.ny];

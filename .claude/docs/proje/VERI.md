@@ -52,5 +52,11 @@ Zincirde `ortak`: `kod`, `kisi` (geldiği görülenler, uid -> ad), `hafta` (kut
 - Arkadaş haberleri için gönderici, haber alacak biri varsa `arkadaslik` ve `birlikte` koleksiyonlarını da her turda okur. Yukarıdaki okuma sınırı bu belgelerle birlikte sayılır; yaklaşık 60 kişide yeniden bakılmalı.
 - Gönderici değişince: `npm run build:bildirim`, Supabase'e yükleme, yüklenenin `islev.js` ile aynı olduğunun kontrolü. GitHub'daki yedek (`bildirim/gonder.ts`) aynı kodu çalıştırır; `deneme=evet` ile elle başlatılırsa kayıtlı her cihaza deneme bildirimi gider.
 
+## Sıra (31 Aralık 2026)
+
+`chains[].sira`: Sıralama ekranında verilen yer (1'den başlar). Hiç sıralanmadıysa ya da zincir sonradan açıldıysa yoktur, o zincir sona gelir; eşitlikte kimlik (açılış zamanı) belirler: `inOrder` (`chains.ts`). Liste her zaman bu sırayla durur, ekranlar ayrıca sıralamaz. Firestore kuralı değişmedi, bildirim gönderen kod sırayı kullanmaz.
+
+Yıl sayfası kayıt tutmaz: `yearPage.ts` var olan kayıttan hesaplar, görsel cihazda çizilir (`paperFile.web.ts`), hiçbir yere gönderilmez.
+
 ## Yedek dosyası (30 Aralık 2026)
 `src/lib/backup.ts`: `gunebakan-<gün>.json`, içinde `zincirler` ve `yan` (`gecer/v1`, `ingilizce/v1`, `kitap/v1`). `uid`, `ortak`, profil ve ses kayıtları girmez. Geri yüklenince zincirler `mergeChains` ile tamamlanır, şimdiki kayıt önde kalır. Yan uygulamanın kaydı `<anahtar>/yedek` olarak bırakılır, uygulama ilk açılışta kendi `birlestir` kuralıyla alır (`ortak/kayit.js`, `yedekAl`). `gonderilen` içindeki günlük hatırlatma anahtarı saatini de taşır: `2027-03-18-daily-0840`.

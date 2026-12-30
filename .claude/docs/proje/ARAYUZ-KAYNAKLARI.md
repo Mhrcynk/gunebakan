@@ -251,3 +251,16 @@ Dört seçenek çizildi: Halkalar, Zincir, Kapsül, Kalem çizgisi. Kullanıcı 
 | uiarc.dev | Semantic color tokens | Aynı düzen |
 | beui.dev | Tabs | Bakıldı, seçim için var olan `Chips` kullanıldı |
 | kobra.systems, affectui.com, bencho.dev, horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Yıl sayfası ve Sıralama (31 Aralık 2026)
+
+Yıl sayfası için iki seçenek çizildi: Sekizler, Satırlar. Kullanıcı Sekizler'i seçti.
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | To-do reorder, Table sort reorder | Alındı: tutulan satırın yeri açılır, ötekiler yeni yerine kayar |
+| bencho.dev | Reorder list | Alındı: satırın sağında tutacak |
+| affectui.com | Agent Task Queue, Invoice | Bakıldı, sıralama düzeni aynı. Üst üste kâğıt görünümü alınmadı, tek düz kâğıt yeter |
+| evilcharts.com | Calendar heatmap | Alınmadı: yıl uygulamanın kendi sekiziyle çizilir |
+| kobra.systems, uiarc.dev | Kanban | Alınmadı |
+| beui.dev, boardui.com, horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |

@@ -3,7 +3,7 @@ import { ALL_ON, Notify } from '@/lib/reminders';
 import type { Aim, Done } from '@/lib/aim';
 import { mergeChains } from '@/lib/backup';
 import type { Tie } from '@/lib/together';
-import { Chain, Goal, Mark, Seen, startFor, warmWeek, withGoal, yearAt } from '@/lib/chains';
+import { Chain, Goal, inOrder, Mark, Seen, startFor, warmWeek, withGoal, yearAt } from '@/lib/chains';
 
 /** Seçilmeyen alan Google'daki gibi kalır */
 export type Profile = { ad?: string; resim?: string };
@@ -31,6 +31,8 @@ export type Action =
   | { type: 'extend'; id: string; weeks: number | null }
   | { type: 'archive'; id: string }
   | { type: 'remove'; id: string }
+  /** ids: ekrandaki zincirlerin yeni sırası */
+  | { type: 'order'; ids: string[] }
   | { type: 'newYear'; year: number; keep: string[]; title: string }
   | { type: 'sawSunday'; today: Day }
   | { type: 'sawComeback'; id: string; today: Day }
@@ -92,6 +94,10 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return edit(s, a.id, (c) => ({ ...c, archived: true }));
     case 'remove':
       return { ...s, chains: s.chains.filter((c) => c.id !== a.id) };
+    case 'order': {
+      const at = new Map(a.ids.map((id, i) => [id, i + 1]));
+      return { ...s, chains: inOrder(s.chains.map((c) => (at.has(c.id) ? { ...c, sira: at.get(c.id)! } : c))) };
+    }
     case 'newYear':
       return {
         ...s,
@@ -127,7 +133,7 @@ export const reduce = (s: AppState, a: Action): AppState => {
     case 'enter':
       return { ...s, entered: true };
     case 'restore':
-      return { ...s, chains: mergeChains(s.chains, a.chains), entered: true };
+      return { ...s, chains: inOrder(mergeChains(s.chains, a.chains)), entered: true };
     case 'merge': {
       // Widget ve bildirimden gelen işaretler. Var olan işaretin üstüne yazılmaz.
       const fresh = a.marks.filter((m) => s.chains.some((c) => c.id === m.id && !c.days[m.day]));

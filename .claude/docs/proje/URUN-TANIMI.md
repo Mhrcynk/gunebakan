@@ -25,6 +25,8 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Gece payı: 00.00 ile 04.00 arasında dün boşsa "Bugün yaptım" hangi gün olduğunu sorar (`nightAsk`). Geçer, Dile Gel ve Sayfa Arası da sorar (`ortak/kayit.js`).
 - Dün her zaman erişilir: pazartesi ana ekranda Dün düğmesi geçen haftayı açar.
 - Giriş yapmayana kaydın silinebileceği iki kez söylenir: ilk günden sonra ve ilk halka kapanınca. Ben, Yedek sayfası kayıtları dosyaya alır, dosyadan geri yüklemek hiçbir şeyi silmez.
+- Yıl sayfası (Ben): bütün zincirlerin yılı A4 kâğıtta, her zincir kendi sekiziyle; süreli zincir kendi çizimiyle. Bir kâğıda en çok dört zincir, fazlası ikinci kâğıda. Not, cümle ve arkadaş yazmaz, zemin koyu görünümde de beyazdır. Görsel olarak paylaşılır ya da yazdırılır. Yeni yıl ekranından da açılır
+- Sıralama (Ben, en az iki süren zincir varsa): zincirler sürüklenerek ya da oklarla sıralanır, her bırakışta kaydedilir, bütün zincir listeleri bu sırayla durur
 - Zincir sayısı sorgulanmaz: "Önce bunlar otursun mu?" ekranı kaldırıldı (30 Aralık 2026).
 
 ## Arkadaşlar ve birlikte zincir

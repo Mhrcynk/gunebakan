@@ -10,7 +10,7 @@ import { Button, Card, Icon, Txt } from '@/components/ui';
 import { canBackup, LOSS } from '@/lib/backupFile';
 import { canGrow, useLook } from '@/lib/look';
 import { openPrivacy } from '@/lib/openSister';
-import { pagesOf } from '@/lib/chains';
+import { isLive, pagesOf } from '@/lib/chains';
 import { chainYear } from '@/lib/calendar';
 import { deviceId, stopPush } from '@/lib/push';
 import { shareApp } from '@/lib/share';
@@ -34,6 +34,7 @@ export default function Settings() {
   /** Bilgisayarda bağlantı kopyalanınca satırın altında yazar */
   const [sent, setSent] = useState('');
   const [erase, setErase] = useState<'' | 'ask' | 'busy'>('');
+  const live = state.chains.filter((c) => isLive(c, today)).length;
   const old = state.chains.filter((c) => c.archived).length;
   const mates = state.chains.filter((c) => c.ortak?.kod);
   const friends = together.friends ?? [];
@@ -62,11 +63,13 @@ export default function Settings() {
       )}
       {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
       <Head>Emeğin</Head>
+      <Row icon="takvim" title="Yıl sayfası" note="Bütün zincirlerin tek kâğıtta" onPress={() => router.push('/year')} />
       <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
       <Row icon="kitap" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Halkan kapanınca yazdığın cümleler'} onPress={() => router.push('/book')} />
       <Head>Uygulama</Head>
       <Row icon="zil" title="Bildirimler" note={bell} onPress={() => router.push('/notifications')} />
       <Row icon="gorunum" title="Görünüm" note={`${LOOKS[look.g]}${canGrow ? `, ${look.y === 'buyuk' ? 'büyük' : 'normal'} yazı` : ''}`} onPress={() => router.push('/look')} />
+      {live > 1 && <Row icon="liste" title="Sıralama" note="Zincirlerin ana ekrandaki sırası" onPress={() => router.push('/order')} />}
       <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
       {canBackup && <Row icon="dosya" title="Yedek" note="Kayıtlarını dosyaya al ya da geri yükle" onPress={() => router.push('/backup')} />}
       <Row icon="soru" title="Nasıl çalışır?" onPress={() => router.push('/how')} />

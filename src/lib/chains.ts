@@ -30,6 +30,8 @@ export type Chain = {
   /** Haftanın cümlesi: pazartesi -> metin */
   lines: Record<ISODate, string>;
   archived: boolean;
+  /** Kullanıcının verdiği sıra. Sıralamadan sonra açılan zincirde yoktur, sona gelir */
+  sira?: number;
   /** Arkadaşla yürüyorsa ortak kaydın bağı (together.ts) */
   ortak?: Tie;
   /** Zincirin ucundaki (aim.ts). Birlikte yürürken ortak kayıttaki geçerlidir */
@@ -42,6 +44,15 @@ export type Chain = {
 
 /** Boş yılı göstermek için */
 export const BLANK: Chain = { id: '', name: '', time: '', why: '', titles: {}, goal: 4, start: '2000-01-03', weeks: null, days: {}, notes: {}, next: {}, lines: {}, archived: false };
+
+/** Kişinin sırası, sonra açılış sırası (kimlik zamanla büyür) */
+export const inOrder = (chains: Chain[]): Chain[] => [...chains].sort((a, b) => (a.sira ?? Infinity) - (b.sira ?? Infinity) || (a.id < b.id ? -1 : 1));
+/** Bir öğeyi başka yere taşır */
+export const moveTo = <T,>(list: T[], from: number, to: number): T[] => {
+  const out = [...list];
+  out.splice(Math.max(0, Math.min(list.length - 1, to)), 0, ...out.splice(from, 1));
+  return out;
+};
 
 export const MAX_WEEKS = 51;
 export const firstWeek = (c: Chain) => mondayOf(toDay(c.start));
