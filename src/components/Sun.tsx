@@ -4,7 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useShar
 import Svg, { Path } from 'react-native-svg';
 
 import { DAY, Day, toISO } from '@/lib/calendar';
-import { asOf, Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isWaiting, lineFor, startsOn } from '@/lib/chains';
+import { asOf, Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isWaiting, lineFor, slips, startsOn } from '@/lib/chains';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { friendLine, type Group, groupLine, partsOf, startsLine } from '@/lib/together';
@@ -23,6 +23,8 @@ const sentence = (c: Chain, week: Day, today: Day) => {
   const n = countIn(c, week);
   const left = goalOf(c, week) - n;
   if (left <= 0) return n === 7 ? 'Haftanın her günü' : left < 0 ? `Kapandı, ${-left} gün fazla` : 'Halka kapandı';
+  // Kalan gün yetmiyorsa sayı söz vermez, bugünün yine de sayıldığı söylenir
+  if (slips(c, week, today)) return c.days[toISO(today)] ? `Bu hafta ${n} gün` : n ? `${n} gün oldu, bugün de say` : 'Bugün de sayılır';
   // Hafta ortasında başladıysa hedef, pazara kadar kalan gündür
   if (!n && left === daysIn(c, week) && left < 7) return `Pazara kadar ${left} gün`;
   return n ? `${n} gün oldu, ${left} kaldı` : c.quit ? `${left} gün kaldı` : `${left} gün yap, kapansın`;
@@ -66,7 +68,7 @@ export function Sun({ chain, week, today, width, on, fresh, alone, past, group, 
   const own = done || past ? '' : lineFor(chain, today);
   // Az önce işaretlendiyse yarına satır bırakılabilir. Sorulan yalnızca o an, sürekli durmaz.
   const ask = !past && done && cheer.key > 0 && !cheer.on && !chain.next[toISO(today)] && !closesOn(chain, today) && endOf(chain) > today + DAY;
-  const line = cheer.on ? `Oldu! ${n < goal ? `${goal - n} gün kaldı` : 'Bir ışın daha'}` : past && !waiting ? (done ? (chain.quit ? 'O gün uzak durdun' : 'O gün yaptın') : 'O gün boş') : own || sentence(chain, week, today);
+  const line = cheer.on ? `Oldu! ${n >= goal ? 'Bir ışın daha' : slips(chain, week, today) ? `Bu hafta ${n} gün` : `${goal - n} gün kaldı`}` : past && !waiting ? (done ? (chain.quit ? 'O gün uzak durdun' : 'O gün yaptın') : 'O gün boş') : own || sentence(chain, week, today);
   const mine = !!own && line === own;
   const SEAT = alone ? 88 : width < 160 ? 52 : 58;
   // Köşedeki küçük halka grubundur: kişi sayısı kadar pay. Tek arkadaşsa ortasında resmi durur

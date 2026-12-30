@@ -19,8 +19,12 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 ## Destekler
 - Yalnızca hatırlatma saati sorulur.
 - Kendi cümlesi, ara verince gösterilir.
-- Dönüş ekranı 5 günden uzun arada, günde en çok bir kez; aynı zincir için bir hafta geçmeden yeniden çıkmaz.
-- Pazar 17.00'den sonra, artık kapanamayacak halka için haftanın özeti: yarım kalan öyle kalır, yarın yenisi başlar.
+- Ara, hedefe göre ölçülür (`isAway`): halkasını her hafta kapatan birinin bırakabileceği en uzun boşluktan uzunu aradır. Haftada 4 ve üstünde 7 gün, 3'te 9, 2'de 11, 1'de 13 gün. Dönüş kartı günde en çok bir kez; aynı zincir için bir hafta geçmeden yeniden çıkmaz.
+- Pazar 17.00'den sonra, artık kapanamayacak halka için haftanın özeti: önce yapılan gün söylenir, yarın yenisi başlar.
+- Kalan gün yetmiyorsa halka söz vermez (`slips`): "2 gün oldu, bugün de say", "yarım kalacak, yaptığın günler sayılır". Arkadaşın satırında ve hatırlatmada da öyledir.
+- Gece payı: 00.00 ile 04.00 arasında dün boşsa "Bugün yaptım" hangi gün olduğunu sorar (`nightAsk`). Geçer, Dile Gel ve Sayfa Arası da sorar (`ortak/kayit.js`).
+- Dün her zaman erişilir: pazartesi ana ekranda Dün düğmesi geçen haftayı açar.
+- Giriş yapmayana kaydın silinebileceği iki kez söylenir: ilk günden sonra ve ilk halka kapanınca. Ben, Yedek sayfası kayıtları dosyaya alır, dosyadan geri yüklemek hiçbir şeyi silmez.
 - Zincir sayısı sorgulanmaz: "Önce bunlar otursun mu?" ekranı kaldırıldı (30 Aralık 2026).
 
 ## Arkadaşlar ve birlikte zincir
@@ -63,6 +67,7 @@ Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır (`warmWee
 - Gün sayfasında hafta şeridi yoktur; "Bugünü geri al" ve ana ekrandan gelindiyse "Zincire git" durur.
 
 ## Bildirimler
+Günlük hatırlatma: her zincir kendi saatinde, aynı saattekiler tek bildirimde birleşir (30 Aralık 2026; önce günde tek bildirim vardı, seçilen saat tutmuyordu). Ara veren zincir yalnızca pazartesi çağırır. Pazar 20.00 özeti önce yapılanı söyler.
 Arkadaş haberleri (30 Aralık 2026, `friendNews.ts`): arkadaşın oldu, seni çağırıyor, zincirine katıldı, halkanız kapandı. Uygulamada görülmüşse gitmez, her haber bir kez gider, en geç 5 dakikada gelir, 23.00 ile 08.00 arasında sabaha kalır. Arkadaşın her işareti haber verilmez, dürtme yoktur. Bildirimi kapalı olan, bağlantı gönderdikten sonra "Kabul edince haber ver" satırından açar.
 
 Hatırlatma iki türdür, ayrı ayrı kapatılır: günlük (en çok bir tane, tehlikedeki halka öncelikli, uzun arada geri çağırır) ve haftalık özet (pazar 20.00). Aylık, yıllık ve "zincir biterken" bildirimleri kaldırıldı (29 Aralık 2026); o anların ekranı uygulama açılınca çıkar. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.

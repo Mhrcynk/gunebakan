@@ -47,7 +47,7 @@ export default function Notifications() {
           <Row key={k.kind} icon={k.icon} title={k.title} note={k.note} on={state.notify[k.kind]} onPress={() => dispatch({ type: 'notify', kind: k.kind, on: !state.notify[k.kind] })} />
         ))}
       </View>
-      <Txt kind="note" style={{ marginTop: 14 }}>Kaç zincirin olursa olsun günde en çok bir hatırlatma gelir. Saatini zincirin içinden değiştirebilirsin.{web ? ' Arkadaş haberleri gece 23.00 ile 08.00 arasında bekletilir.' : ''}</Txt>
+      <Txt kind="note" style={{ marginTop: 14 }}>Her zincir kendi saatinde hatırlatır, aynı saattekiler tek bildirimde gelir. Saati zincirin içinde, Düzenle’den değiştirirsin.{web ? ' Arkadaş haberleri gece 23.00 ile 08.00 arasında bekletilir.' : ''}</Txt>
     </Screen>
   );
 }

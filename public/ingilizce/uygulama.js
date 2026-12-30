@@ -727,13 +727,22 @@
     if (solanlar().length && !S.gun.kelimeBitti && !S.gun.kuyruk) tekrar(yeni);
     else yeni();
   }
-  function gunBitti(n) {
+  /** g: dersin sayılacağı gün. Gece yarısı geçtiyse ve dün ders yoksa önce hangi gün olduğu sorulur */
+  function gunBitti(n, g = null) {
     sus();
     if (bitenGun() === n) {
       const h = hafta();
-      S.hafta[haftaAdi()] = { n: h.n || 0, adim: [...h.adim, bugun()] };
+      const dun = isoGun(new Date(Date.now() - 864e5));
+      if (!g && Dock.geceMi() && !Object.values(S.hafta).some((x) => x.adim.some((a) => a >= dun))) {
+        return iceri(
+          el('div', { class: 'bitti' }, el('h1', {}, 'Hangi gün için?'), el('p', { class: 'sessiz' }, 'Gece yarısı geçti, bu ders hangi güne yazılsın?')),
+          el('div', { class: 'alt' }, dugme(`Dün, ${tarih(dun)}`, () => gunBitti(n, dun)), dugme(`Bugün, ${tarih(bugun())}`, () => gunBitti(n, bugun()), 'dugme bos')),
+        );
+      }
+      const gun = g || bugun();
+      S.hafta[haftaAdi()] = { n: h.n || 0, adim: [...h.adim, gun] };
       S.gun = null;
-      if (S.ayar.zincir && !S.bekleyen.includes(bugun())) S.bekleyen.push(bugun());
+      if (S.ayar.zincir && !S.bekleyen.includes(gun)) S.bekleyen.push(gun);
       yaz();
     }
     const tam = bitenGun() >= H.gunler.length;
@@ -741,8 +750,8 @@
     iceri(
       el('div', { class: 'bitti' },
         halka(n + 1, { yeni: n }),
-        el('h1', {}, tam ? 'Halkan kapandı' : 'Bugünlük tamam'),
-        el('p', { class: 'sessiz' }, tam ? `“${H.ad}” haftasının beş adımını da bitirdin.` : `Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`), not),
+        el('h1', {}, tam ? 'Halkan kapandı' : g && g !== bugun() ? 'Dün tamam' : 'Bugünlük tamam'),
+        el('p', { class: 'sessiz' }, tam ? `“${H.ad}” haftasının beş adımını da bitirdin.` : g && g !== bugun() ? `Sırada: ${H.gunler[n + 1].adim}. Kelimeler bir gün sonra solmaya başlar.` : `Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`), not),
       el('div', { class: 'alt' }, tam && calDugme(hikayeDinle, 'dugme bos', 'Hikâyeni dinle', 20), dugme('Ana ekran', eve)),
     );
     if (S.uid && !S.ayar.zincirsiz && (!S.ayar.zincir || S.bekleyen.length)) {
@@ -1135,7 +1144,7 @@
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kelimelerin ve haftaların hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
-            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın.'), giris], hata),
+            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla gir, zincirin de kendiliğinden bağlansın.`), giris], hata),
           Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: S.ayar.zincir ? `“${S.ayar.zincir.ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: zincirSec }),
           Dock.ayarSatiri({ ad: 'bayrak', baslik: 'Seviye', not: `${seviye()}, ${C.seviyeler[seviye()].ad}`, on: seviyeSec }),
           Dock.ayarSatiri({ ad: 'ses', baslik: 'Yavaş ses', not: 'Cümleler daha yavaş okunur', acik: !!S.ayar.yavas, on: (v) => { ayarYaz({ yavas: v }); de(H.kalip.en); } }),
@@ -1558,6 +1567,7 @@
   halkaCizim = window.DileGelVeri.halka;
   logoCizim = document.getElementById('logo').innerHTML;
   S = oku();
+  Dock.yedekAl(KEY, S, Kayit);
   haftayiKur();
   ana(null);
   bulutuAc();

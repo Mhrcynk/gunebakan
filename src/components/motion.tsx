@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, PressableProps, StyleProp, View, ViewStyle } from 'react-native';
+import { Platform, Pressable, PressableProps, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { SPRING, TIME } from '@/lib/motion';
@@ -20,7 +20,9 @@ export function Press({ children, style, hoverStyle, to = 0.97, onPressIn, onPre
   const scale = useSharedValue(1);
   const dim = useSharedValue(1);
   const [hover, setHover] = useState(false);
-  const move = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: dim.value }));
+  // Kapalı düğmenin solukluğu basma hareketinin altında kalmasın
+  const base = Number(StyleSheet.flatten(style as StyleProp<ViewStyle>)?.opacity ?? 1);
+  const move = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: dim.value * base }), [base]);
   return (
     <APressable
       {...rest}

@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 
 import { homeTip, HomeTip, isSeen, TipId } from '@/lib/tips';
+import { canBackup, LOSS } from '@/lib/backupFile';
 import { usePush } from '@/state/usePush';
 import { useStore } from '@/state/store';
 import { Enter, Press } from './motion';
@@ -48,10 +49,11 @@ export function HomeTipCard({ tip, onClose }: { tip: HomeTip | null; onClose: ()
       </TipCard>
     );
   }
-  if (tip?.id === 'giris')
+  if (tip?.id === 'giris' || tip?.id === 'guven')
     return (
-      <TipCard icon="kilit" title="Kayıtların yalnızca bu cihazda" body="Tarayıcının verileri silinirse zincirin de gider. Giriş yaparsan hesabında durur, her cihazda açılır.">
+      <TipCard icon="kilit" title={tip.id === 'giris' ? 'Kayıtların yalnızca bu cihazda' : 'Kapanan halkan yalnızca bu cihazda'} body={`${LOSS} Giriş yaparsan hesabında durur, her cihazda açılır.`}>
         <Button small title="Google ile giriş yap" onPress={cloud.signIn} style={grow} />
+        {canBackup && tip.id === 'guven' && <Button small look="outline" title="Dosyaya kaydet" onPress={() => (onClose(), router.push('/backup'))} />}
         <Button small look="text" title="Şimdi değil" onPress={onClose} />
       </TipCard>
     );

@@ -51,3 +51,6 @@ Zincirde `ortak`: `kod`, `kisi` (geldiği görülenler, uid -> ad), `hafta` (kut
 `profil` (`ad`, `resim`): yalnızca Google'dakinden farklı seçilen alan yazılır. Resim ya Google adresi ya `cizim:<ad>` (`ortak/profil.js`).
 - Arkadaş haberleri için gönderici, haber alacak biri varsa `arkadaslik` ve `birlikte` koleksiyonlarını da her turda okur. Yukarıdaki okuma sınırı bu belgelerle birlikte sayılır; yaklaşık 60 kişide yeniden bakılmalı.
 - Gönderici değişince: `npm run build:bildirim`, Supabase'e yükleme, yüklenenin `islev.js` ile aynı olduğunun kontrolü. GitHub'daki yedek (`bildirim/gonder.ts`) aynı kodu çalıştırır; `deneme=evet` ile elle başlatılırsa kayıtlı her cihaza deneme bildirimi gider.
+
+## Yedek dosyası (30 Aralık 2026)
+`src/lib/backup.ts`: `gunebakan-<gün>.json`, içinde `zincirler` ve `yan` (`gecer/v1`, `ingilizce/v1`, `kitap/v1`). `uid`, `ortak`, profil ve ses kayıtları girmez. Geri yüklenince zincirler `mergeChains` ile tamamlanır, şimdiki kayıt önde kalır. Yan uygulamanın kaydı `<anahtar>/yedek` olarak bırakılır, uygulama ilk açılışta kendi `birlestir` kuralıyla alır (`ortak/kayit.js`, `yedekAl`). `gonderilen` içindeki günlük hatırlatma anahtarı saatini de taşır: `2027-03-18-daily-0840`.

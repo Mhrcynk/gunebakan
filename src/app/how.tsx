@@ -13,7 +13,7 @@ const ART = 88;
 const STEPS: { art: ReactNode; title: string; body: string }[] = [
   { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yaptığın ya da uzak durduğun günü işaretle. Bugünün parçası turuncudur.' },
   { art: <Ring size={ART} n={4} goal={4} seed={4} />, title: 'Hedefine varınca kapanır', body: 'Dört gün seçtiysen dört parça. Hangi günler olduğu fark etmez.' },
-  { art: <Ring size={ART} n={2} goal={4} seed={6} />, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. Pazartesi yeni halka başlar.' },
+  { art: <Ring size={ART} n={2} goal={4} seed={6} />, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. O hafta yaptığın her gün yine sayılır, pazartesi yeni halka başlar.' },
   { art: <YearSun size={ART} n={10} total={52} />, title: 'Kapanan halka yılın ışını', body: '52 hafta, bir güneş. Boş hafta kazandığını silmez.' },
 ];
 /** Dört adım açık durur, gerisi merak edince açılır */
@@ -47,7 +47,7 @@ export default function How() {
           <Txt>Alttaki Uygulamalar'da üç küçük uygulama durur: Geçer sigarayı bırakırken, Dile Gel İngilizce konuşurken, Sayfa Arası kitap okurken yanında durur. Google ile giriş yaptıysan orada yaptığın gün buradaki zincirine kendiliğinden işlenir. Alttaki Bugün'e dokununca Günebakan'a dönersin.</Txt>
         </Fold>
         <Fold title="Bildirimler ve ana ekran">
-          <Txt>Hatırlatma için alttan Ben'e, oradan Bildirimler'e gir ve bu cihazı aç. iPhone bunun için uygulamanın ana ekranda durmasını ister: Safari'de önce giriş yap, sonra Paylaş düğmesine ve Ana Ekrana Ekle'ye dokun. Ana ekrandaki simgede bir kez daha giriş yaparsın, kayıtların gelir.</Txt>
+          <Txt>Her zincir seçtiğin saatte hatırlatır. Bunun için alttan Ben'e, oradan Bildirimler'e gir ve bu cihazı aç. iPhone bunun için uygulamanın ana ekranda durmasını ister: Safari'de önce giriş yap, sonra Paylaş düğmesine ve Ana Ekrana Ekle'ye dokun. Ana ekrandaki simgede bir kez daha giriş yaparsın, kayıtların gelir.</Txt>
         </Fold>
         <Fold title="Gün sayısı ve ışınlar">
           <Txt>Haftada 1 günden her güne kadar seçersin, Düzenle'den değiştirirsin; eski halkaların bozulmaz. Haftanın kalan günleri ışındır, hedefinden fazla her gün birini koyulaştırır. Her gün seçtiysen halka yedi parçadır, ışını yoktur.</Txt>
@@ -59,7 +59,7 @@ export default function How() {
           <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>
         </Fold>
         <Fold title="Günler ve sayılar">
-          <Txt>Ana ekranın başındaki günler bütün zincirlerin içindir: işin bir kısmı tamamsa halka yarım, hepsi tamamsa dolu. Unuttuğun geçmiş güne dokunup işaretlersin. Zincirin içindeki sayı o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.</Txt>
+          <Txt>Ana ekranın başındaki günler bütün zincirlerin içindir: işin bir kısmı tamamsa halka yarım, hepsi tamamsa dolu. Unuttuğun geçmiş güne dokunup işaretlersin, pazartesi geçen haftanın pazarına Dün düğmesinden gidersin. Gece dörde kadar uygulama günün dün için mi bugün için mi olduğunu sorar. Zincirin içindeki sayı o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.</Txt>
         </Fold>
       </View>
       <Txt kind="note" style={{ marginTop: 22 }}>Çizim, Barış Özcan'ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.</Txt>

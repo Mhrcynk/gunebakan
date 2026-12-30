@@ -17,7 +17,7 @@ import { Button, fit, IconButton, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
-import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, weeksOfYear, yearOf } from '@/lib/calendar';
+import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, weekday, weeksOfYear, yearOf } from '@/lib/calendar';
 import { asOf, BLANK, Chain, goalOf, isLive, isWaiting, nextMoment, nextNudge } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
@@ -58,15 +58,18 @@ function Today() {
 
   // Geçmiş bir güne dokunulunca güneşler o günü gösterir. Gün dönünce kendiliğinden bugüne gelir.
   const [picked, setPicked] = useState<{ day: Day; on: Day } | null>(null);
-  const past = picked && picked.on === today && picked.day >= week && picked.day < today ? picked.day : null;
+  // Dün her zaman erişilir: pazartesi geçen haftanın zincirine dönülür
+  const past = picked && picked.on === today && picked.day >= mondayOf(today - DAY) && picked.day < today ? picked.day : null;
+  const shownWeek = past === null ? week : mondayOf(past);
+  const lastWeek = weekday(today) === 0 && past === null && state.chains.some((c) => isLive(c, today) && toDay(c.start) < today);
   const openDay = (d: Day) => {
     setPicked(d === today || d === past ? null : { day: d, on: today });
   };
   const togglePast = (c: Chain, d: Day) => {
     if (c.days[toISO(d)]) return dispatch({ type: 'mark', id: c.id, day: toISO(d), mark: null });
     const r = markDay(c.id, 1, d);
-    if (r.closes) return router.push({ pathname: '/closing/[id]', params: { id: c.id, play: String(r.index) } });
-    playDrawing(r.index, false, state.sound, arcsOf(goalOf(c, week)));
+    if (r.closes) return router.push({ pathname: '/closing/[id]', params: { id: c.id, play: String(r.index), gun: toISO(d) } });
+    playDrawing(r.index, false, state.sound, arcsOf(goalOf(c, mondayOf(d))));
   };
 
   const add = () => router.push('/new');
@@ -104,7 +107,7 @@ function Today() {
       return;
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') || toDay(day) > today) return;
-    if (toDay(day) === today) mark(c);
+    if (toDay(day) === today) mark(c, true);
     else if (!c.days[day]) markDay(c.id, 1, toDay(day));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isaret, ac, state.chains]);
@@ -143,11 +146,14 @@ function Today() {
         {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
       </View>
       {/* Alttaki yedi günün tarihi. Yıl, haftanın bittiği günün yılıdır: 28 Aralık – 3 Ocak 2027 */}
-      <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 24, marginBottom: 8, gap: 7 }}>
-        <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26 }}>{formatWeek(week)}</Txt>
-        <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26, color: color.own }}>{yearOf(week + 6 * DAY)}</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, marginBottom: 8 }}>
+        <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7 }}>
+          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26 }}>{formatWeek(shownWeek)}</Txt>
+          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26, color: color.own }}>{yearOf(shownWeek + 6 * DAY)}</Txt>
+        </View>
+        {lastWeek && <Button small look="outline" title="Dün" accessibilityLabel="Dünü aç, geçen haftanın pazarı" onPress={() => openDay(today - DAY)} style={{ marginVertical: -8 }} />}
       </View>
-      <WeekChain chains={state.chains} week={week} today={today} width={lane} picked={past} onDay={openDay} />
+      <WeekChain chains={state.chains} week={shownWeek} today={today} width={lane} picked={past} onDay={openDay} />
       {past !== null && (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 50, marginTop: 14, paddingHorizontal: 24 }}>
           <Txt kind="title" accessibilityLiveRegion="polite" numberOfLines={1} style={[{ flexShrink: 1 }, fit(dayTitle(past, today), lane - 138, 18.5)]}>{dayTitle(past, today)}</Txt>
@@ -176,7 +182,7 @@ function Today() {
             <Sun
               key={past === null ? c.id : `${c.id}-${past}`}
               chain={past === null ? c : asOf(c, past)}
-              week={week}
+              week={shownWeek}
               today={past ?? today}
               past={past !== null}
               width={live.length === 1 ? lane - 24 : tile}

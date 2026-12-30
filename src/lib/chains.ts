@@ -154,11 +154,32 @@ const lastMarked = (c: Chain, before: Day): Day | null => {
 };
 export const lastDay = (c: Chain, today: Day) => lastMarked(c, today);
 
-/** Beş günden uzun aradan sonra gelen gün, geri dönüştür */
-export const isComeback = (c: Chain, today: Day): boolean => {
-  const last = lastMarked(c, today);
-  return last !== null && today - last > 5 * DAY;
+/**
+ * Halkasını her hafta kapatan birinin iki işareti arasındaki en uzun boşluk: bir haftanın ilk günleri, ötekinin son günleri.
+ * Haftada 4 ve üstünde 7 gün, haftada 1 günde 13 gün. Bundan uzunu aradır
+ */
+const longestGap = (goal: number) => Math.max(7, 15 - 2 * goal) * DAY;
+/** since: hiç işaret yoksa sayılmaya başlanan gün */
+export const isAway = (c: Chain, day: Day, since: Day | null = null): boolean => {
+  const last = lastMarked(c, day) ?? since;
+  return last !== null && day - last > longestGap(goalOf(c, mondayOf(day)));
 };
+/** Aradan sonra gelen gün, geri dönüştür */
+export const isComeback = (c: Chain, today: Day): boolean => isAway(c, today);
+
+/** O haftada bugünden sonra daha işaretlenebilecek gün. Bugün işaretliyse bugün sayılmaz */
+export const freeDays = (c: Chain, week: Day, today: Day): number => {
+  const from = Math.max(week, today, toDay(c.start));
+  return Math.max(0, (week + WEEK - from) / DAY - (c.days[toISO(from)] ? 1 : 0));
+};
+/** Kalan günler yetmiyor: halka yarım kalacak. Unutulan gün işaretlenirse kendiliğinden düzelir */
+export const slips = (c: Chain, week: Day, today: Day): boolean => goalOf(c, week) - countIn(c, week) > freeDays(c, week, today);
+
+/** Gece yarısından bu saate kadar "bugün" demek dünü de anlatabilir */
+export const NIGHT_ENDS = 4;
+/** İşaretlemeden önce hangi gün olduğu sorulsun mu? */
+export const nightAsk = (c: Chain, now: Date, today: Day): boolean =>
+  now.getHours() < NIGHT_ENDS && toDay(c.start) < today && endOf(c) > today && !c.days[toISO(today)] && !c.days[toISO(today - DAY)];
 
 export type Total = { days: number; amount: Measure | null };
 /** Düğmede ve bildirimde yazan. Bırakan biri "yaptım" demez. */
@@ -191,7 +212,7 @@ export const aheadOf = (c: Chain, today: Day): { done: Total; total: Total; year
   let days = 0;
   for (const w of rings) {
     if (w < current || w < firstWeek(c)) continue;
-    const free = w === current ? 7 - weekday(today) - (c.days[toISO(today)] ? 1 : 0) : 7;
+    const free = w === current ? freeDays(c, w, today) : 7;
     days += Math.max(0, Math.min(free, goalOf(c, w) - countIn(c, w)));
   }
   const full = measureOf(c);
@@ -255,6 +276,7 @@ export const statusText = (c: Chain, week: Day, today: Day): string => {
   if (week < firstWeek(c)) return toDay(c.start) > today ? startsOn(c) : 'Zincir başlamamıştı';
   if (n >= goal) return n === 7 && goal < 7 ? 'Haftanın her günü tamam' : n > goal ? `Halka kapandı, ${n - goal} gün fazladan` : 'Halka kapandı';
   if (c.archived) return n ? `${n} gün` : 'Boş kaldı';
+  if (week === current && slips(c, week, today)) return n ? `${n} gün oldu, yarım kalacak` : 'Bu halka yarım kalacak';
   if (week === current) return n ? `${n} gün oldu, ${goal - n} kaldı` : `Bu hafta ${goal} gün`;
   return n ? `${n} günde yarım kaldı` : 'Boş kaldı';
 };

@@ -667,7 +667,8 @@
     sure.addEventListener('focus', () => sure.select());
     sure.addEventListener('input', () => { sure.value = sure.value.replace(/\D/g, ''); o.dk = Math.min(1440, Number(sure.value) || 0); ciz(true); });
     const satir = metinAlani(eski ? eski.satir : '', 'Örneğin: mektubu kimin yazdığı belli değil', { id: 'satir', rows: '2', maxlength: '120' });
-    const gunler = !duzelt && !surer && Kayit.fark(k.bas || bugun(), bugun()) >= 0 && el('div', { class: 'satir gunSatiri' }, el('b', {}, 'Ne zaman'), secenek('Ne zaman', o.g, [[bugun(), 'Bugün'], [Kayit.ekle(bugun(), -1), 'Dün']], (g) => { const ayni = o.s === once(); o.g = g; if (ayni) o.s = once(); ciz(); }));
+    // Süre tutulurken gün bellidir; gece yarısı geçtiyse o da sorulur
+    const gunler = !duzelt && (!surer || Dock.geceMi()) && Kayit.fark(k.bas || bugun(), bugun()) >= 0 && el('div', { class: 'satir gunSatiri' }, el('b', {}, 'Ne zaman'), secenek('Ne zaman', o.g, [[bugun(), 'Bugün'], [Kayit.ekle(bugun(), -1), 'Dün']], (g) => { const ayni = o.s === once(); o.g = g; if (ayni) o.s = once(); ciz(); }));
     const kaydet = () => {
       const kim = duzelt || kimlik();
       const m = satir.value.trim().replace(/\s+/g, ' ');
@@ -956,7 +957,7 @@
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kitapların hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
-            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın.'), giris], hata),
+            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla gir, zincirin de kendiliğinden bağlansın.`), giris], hata),
           Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
           Dock.ayarSatiri({ ad: 'ara', baslik: 'Kitap araması', not: 'Kitaplar nereden geliyor?', on: () => sayfa('Kitap araması', el('h2', {}, 'Kitap araması'), el('p', { class: 'sola' }, 'Aradığın ad ya da ISBN, herkese açık Open Library kütüphanesine sorulur. Adın ve hesabın gönderilmez.')) }),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
@@ -1003,6 +1004,7 @@
   });
   logoCizim = document.getElementById('logo').innerHTML;
   S = oku();
+  Dock.yedekAl(KEY, S, Kayit);
   ana(null);
   // Süre işlerken kapanıp açıldıysa doğrudan oraya döner
   if (S.sure && S.kitap[S.sure.k] && !S.kitap[S.sure.k].sil) okurken(S.sure.k);

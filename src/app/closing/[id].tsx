@@ -11,7 +11,7 @@ import { SketchRing } from '@/components/SketchRing';
 import { YearRays } from '@/components/YearSun';
 import { Button, Field, Txt } from '@/components/ui';
 import { aimState, isNewlyReady } from '@/lib/aim';
-import { dateOf, formatWeek, mondayOf, toISO } from '@/lib/calendar';
+import { dateOf, formatWeek, mondayOf, toDay, toISO } from '@/lib/calendar';
 import { countIn, daysIn, goalOf, raysOf, totalOf, totalText, yearAt } from '@/lib/chains';
 import { drawingPlan } from '@/lib/drawing';
 import { arcsOf } from '@/lib/pencil';
@@ -24,8 +24,9 @@ import { color, font } from '@/theme';
 
 /** Haftanın en güzel anı: son çizgi, doğan güneş ve tarama */
 function Closing() {
-  const { id, play, comeback } = useLocalSearchParams<{ id: string; play?: string; comeback?: string }>();
-  const { state, today, dispatch, together } = useStore();
+  const { id, play, comeback, gun } = useLocalSearchParams<{ id: string; play?: string; comeback?: string; /** Bugün değil, geçmiş bir gün kapattıysa */ gun?: string }>();
+  const { state, today: now, dispatch, together } = useStore();
+  const today = gun ? toDay(gun) : now;
   const chain = useChain(id);
   const [line, setLine] = useState(chain?.lines[toISO(mondayOf(today))] ?? '');
   const insets = useSafeAreaInsets();

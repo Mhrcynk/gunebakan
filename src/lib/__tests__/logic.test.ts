@@ -77,9 +77,9 @@ describe('zincir', () => {
 
 describe('özel anlar', () => {
   const today = toDay('2027-03-18');
-  test('beş günden uzun ara geri dönüştür', () => {
-    expect(isComeback(chain({ days: mark('2027-03-12') }), today)).toBe(true);
-    expect(isComeback(chain({ days: mark('2027-03-13') }), today)).toBe(false);
+  test('bir haftadan uzun ara geri dönüştür', () => {
+    expect(isComeback(chain({ days: mark('2027-03-10') }), today)).toBe(true);
+    expect(isComeback(chain({ days: mark('2027-03-11') }), today)).toBe(false);
     expect(isComeback(chain(), today)).toBe(false);
   });
   test('ara verince bir kez gösterilir', () => {
@@ -129,16 +129,18 @@ describe('özel anlar', () => {
 
 describe('hatırlatma', () => {
   const today = toDay('2027-03-18'); // perşembe
-  test('günde en çok bir bildirim', () => {
+  test('her zincir günde en çok bir kez, kendi saatinde', () => {
     const cs = [chain({ days: mark('2027-03-17') }), chain({ id: 'b', time: '18:30', days: mark('2027-03-17') }), chain({ id: 'c', goal: 7, time: '07:30', days: mark('2027-03-17') })];
     const plan = planReminders(cs, at('2027-03-18', 6), today);
-    expect(new Set(plan.map((r) => r.day)).size).toBe(plan.length);
+    expect(plan.filter((r) => r.day === '2027-03-18').map((r) => r.chainId)).toEqual(['c', 'a', 'b']);
+    expect(new Set(plan.map((r) => r.day + r.chainId)).size).toBe(plan.length);
   });
-  test('riskteki halka öne geçer', () => {
+  test('payı azalan halka bunu söyler, ötekinin hatırlatması yine gelir', () => {
     const safe = chain({ days: mark('2027-03-15', '2027-03-16', '2027-03-17') });
     const risky = chain({ id: 'b', time: '18:30', days: mark('2027-03-17') });
-    const first = planReminders([safe, risky], at('2027-03-18', 6), today)[0];
-    expect(first).toMatchObject({ chainId: 'b', kind: 'risk', title: 'Halkana 3 gün kaldı' });
+    const plan = planReminders([safe, risky], at('2027-03-18', 6), today);
+    expect(plan[0]).toMatchObject({ chainId: 'a', kind: 'day' });
+    expect(plan[1]).toMatchObject({ chainId: 'b', kind: 'risk', title: 'Halkana 3 gün kaldı' });
   });
   test('kapanan halka ve işaretli gün için bildirim yok', () => {
     const c = chain({ days: mark('2027-03-15', '2027-03-16', '2027-03-17', '2027-03-18') });

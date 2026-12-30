@@ -229,3 +229,13 @@ Dört seçenek çizildi: Halkalar, Zincir, Kapsül, Kalem çizgisi. Kullanıcı 
 | bencho.dev, beui.dev, uiarc.dev, affectui.com | Tab bar, Icon bar, Arc Dock, Tabs, Icon Button | Bakıldı, simgeler uygulamanın kendi çiziminden geldi |
 | kobra.systems, boardui.com, horizonx.so | Morphing Icons, simge kitaplıkları | Alınmadı, hazır simge kullanılmaz |
 | evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Yedek sayfası ve "Hangi gün için?" (30 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | File dropzone, Text states swap | Alındı: dosya işi bitince sakin bir tik ve tek cümle. Sürükle bırak alanı alınmadı |
+| kobra.systems | Sheet, Question Card | Alındı: alttan açılan sayfada tek soru, iki düğme (var olan `Sheet`) |
+| affectui.com | Message Actions | Alındı: sonuç düğmenin hemen altında yazar |
+| boardui.com | File Upload | Alınmadı, tek düğme yeter |
+| beui.dev, uiarc.dev, bencho.dev, horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |

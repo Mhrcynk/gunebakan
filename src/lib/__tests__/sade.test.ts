@@ -30,7 +30,7 @@ test('hesaptaki eski alanlar silinir, işaretler ve yan uygulamaların alanları
 });
 test('ara verince çağıran bildirim günlük hatırlatmayla birlikte açılıp kapanır', () => {
   const c = [chain({ days: { '2027-03-10': 1 } })];
-  expect(planReminders(c, new Date(2027, 2, 17, 9), T)[0]).toMatchObject({ kind: 'comeback', slot: 'daily' });
+  expect(planReminders(c, new Date(2027, 2, 17, 9), T).some((r) => r.kind === 'comeback' && r.slot === 'daily')).toBe(true);
   expect(planReminders(c, new Date(2027, 2, 17, 9), T, { daily: false, weekly: true, friends: true })).toEqual([]);
 });
 test('geçmiş gün, sonraki işaretleri göstermez', () => {

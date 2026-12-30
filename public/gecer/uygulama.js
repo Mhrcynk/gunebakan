@@ -692,7 +692,7 @@
     const d = Kayit.gunDurumu(S, b);
     const eksik = Kayit.unutulan(S, b);
     const gunSatiri = d === null
-      ? dugme('Bugün içmedim', () => icmedim(b), 'dugme bos')
+      ? dugme('Bugün içmedim', () => (Dock.geceMi() && eksik && Kayit.fark(eksik, b) === 1 ? geceSor(b) : icmedim(b)), 'dugme bos')
       : el('button', { type: 'button', class: 'durum', on: () => gunSayfasi(b) }, el('span', { class: d ? 'kutucuk dolu' : 'kutucuk acik', html: d ? ikon('tik', 20) : '' }), el('div', {}, el('b', {}, d ? 'Bugün içmedin' : 'Bugün içtin'), el('span', {}, d ? 'Yarın yine buradayız' : 'Yarın yeni bir parça')), el('span', {}, 'Değiştir'));
     const sira = bedenSirada();
     goster(yon, bas,
@@ -732,6 +732,13 @@
       clearTimeout(bekleyenEsitleme);
       Promise.resolve(esitliyor).then(() => esitle()).then((oldu) => { yazi.textContent = oldu && !(g in S.bekleyen) ? 'Günebakan’da işaretlendi' : 'İnternet gelince Günebakan’da işaretlenecek'; });
     }
+  }
+  /** Gece yarısı geçti ve dün boş: "bugün" dünü de anlatabilir */
+  function geceSor(b) {
+    const dun = Kayit.ekle(b, -1);
+    const kapat = sayfa('Hangi gün için?', el('h2', {}, 'Hangi gün için?'), el('p', {}, 'Gece yarısı geçti, içmediğin gün hangisi?'), el('div', { class: 'yigin' },
+      dugme(`Dün, ${tarih(dun)} ${haftaGunu(dun)}`, () => { kapat(); icmedim(dun); }),
+      dugme(`Bugün, ${tarih(b)} ${haftaGunu(b)}`, () => { kapat(); icmedim(b); }, 'dugme bos')));
   }
   /** Bugünü ya da unutulan günü düzeltme */
   function gunSayfasi(g) {
@@ -1129,7 +1136,7 @@
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kaydın hesabında durur. Kendi sesin yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
-            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : 'Günebakan’da kullandığın hesapla gir, zincirin kendiliğinden bağlansın.'), giris], hata),
+            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla gir, zincirin de kendiliğinden bağlansın.`), giris], hata),
           Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ciz(null)) }),
           Dock.ayarSatiri({ ad: 'takvim', baslik: 'Bırakma günü', not: `${tarih(S.tek.birak.g)} ${haftaGunu(S.tek.birak.g)}`, on: () => gunDegistir(() => ciz(null)) }),
           Dock.ayarSatiri({ ad: 'etiket', baslik: 'Sigara fiyatı', not: `Günde ${x.adet} adet, paketi ${tl(x.tl)}`, on: () => sigaraSayfasi(() => ciz(null)) }),
@@ -1183,6 +1190,7 @@
   });
   logoCizim = document.getElementById('logo').innerHTML;
   S = oku();
+  Dock.yedekAl(KEY, S, Kayit);
   ana(null);
   // Dalganın ortasında kapanıp açıldıysa doğrudan oraya döner
   if (S.dalga && S.tek.birak && Date.now() - S.dalga.t < 15 * 60e3) dalgaAc(false);

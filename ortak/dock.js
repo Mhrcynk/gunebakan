@@ -10,6 +10,7 @@ export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
 export { halkaSvg } from './halka.js';
 export { surumIzle } from './surum.js';
+export { geceMi, kayip, yedekAl } from './kayit.js';
 
 /** Yan uygulamaların sırası */
 export const SIRA = ['gecer', 'ingilizce', 'kitap'];

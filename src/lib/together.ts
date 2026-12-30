@@ -6,7 +6,7 @@
 import { kimlik } from '../../ortak/profil';
 import { type Aim, type Done, readAim, readDone } from './aim';
 import { DAY, Day, formatDay, ISODate, mondayOf, MONTHS, toDay, toISO, WEEK } from './calendar';
-import { BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, startsOn } from './chains';
+import { BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, slips, startsOn } from './chains';
 
 /** 30 Aralık 2026'da altıdan dörde indi. Daha kalabalık eski grup bozulmaz, yalnızca yeni kişi çağrılamaz */
 export const MOST = 4;
@@ -176,6 +176,8 @@ export const friendLine = (c: Chain, week: Day, day: Day, past = false): string 
   if (past) return on ? (c.quit ? 'o gün uzak durdu' : 'o gün yaptı') : 'o gün boş';
   if (isResting(c, week)) return 'ara verdi';
   if (left <= 0) return 'halkasını kapattı';
+  // Kapanamayacak halkada kalan gün söylenmez, yalnızca yaptığı
+  if (slips(c, week, day)) return on ? `bugün ${c.quit ? 'uzak durdu' : 'yaptı'}` : n ? `${n} gün oldu` : goalText(goalOf(c, week)).toLocaleLowerCase('tr');
   if (on) return `bugün ${c.quit ? 'uzak durdu' : 'yaptı'}, ${left}\u00A0günü\u00A0kaldı`;
   return n ? `${n} gün oldu, ${left}\u00A0kaldı` : goalText(goalOf(c, week)).toLocaleLowerCase('tr');
 };

@@ -5,6 +5,7 @@ import { AppState as Lifecycle, Platform } from 'react-native';
 import { Day, localToday, toISO } from '@/lib/calendar';
 import { goalOf, isComeback, countIn, Mark } from '@/lib/chains';
 import { mondayOf } from '@/lib/calendar';
+import { keepStorage } from '@/lib/backupFile';
 import { openCloud, type Account, type Cloud, type Extra } from '@/lib/cloud';
 import { cloudConfig } from '@/lib/cloudConfig';
 import { clearDevice, stopPush } from '@/lib/push';
@@ -231,6 +232,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then(() => setSaveFailed(false))
       .catch(() => setSaveFailed(true));
   }, [state, synced.uid, synced.base, ready]);
+
+  // Giriş yapılmadıysa kaydın tek yeri bu cihazdır: tarayıcıdan silmemesi istenir
+  const kept = ready && state.chains.length > 0;
+  useEffect(() => {
+    if (kept) keepStorage();
+  }, [kept]);
 
   const markDay = useCallback<Store['markDay']>(
     (id, mark, day = today) => {

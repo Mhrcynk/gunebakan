@@ -16,7 +16,7 @@ describe('özetler', () => {
   const plan = (cs: Chain[], over = {}) => planSummaries(cs, at('2027-03-18'), today, { ...ALL_ON, ...over });
   test('pazar akşamı haftalık özet', () => {
     const r = plan([chain({ days: week }), chain({ id: 'b', name: 'Yürüyüş' })])[0];
-    expect(r).toMatchObject({ day: '2027-03-21', kind: 'weekly', title: 'Hafta batıyor', body: '2 zincirden 1 tanesinin halkası kapandı. Yarın yeni halkalar.' });
+    expect(r).toMatchObject({ day: '2027-03-21', kind: 'weekly', title: '1 halkan kapandı', body: '2 zincirde toplam 4 gün. Yarın yeni halkalar.' });
     expect(r.at.getHours()).toBe(20);
   });
   test('yalnızca pazarları gelir, kapatılınca gelmez', () => {
@@ -27,7 +27,7 @@ describe('özetler', () => {
   });
   test('süreli zincirin son pazarında yeni halka denmez', () => {
     const all = plan([chain({ start: '2027-03-01', weeks: 3 })]);
-    expect(all.map((r) => [r.day, r.body])).toEqual([['2027-03-21', '10 sayfa kitap bu hafta 0 gün.']]);
+    expect(all.map((r) => [r.day, r.body])).toEqual([['2027-03-21', '10 sayfa kitap bu hafta boş kaldı, öyle kalsın.']]);
   });
   test('zincir yoksa hiç bildirim yok', () => expect(planAll([], at('2027-03-18'), today)).toEqual([]));
 });
@@ -36,13 +36,13 @@ describe('gönderici', () => {
   const account = (c: Partial<Chain> = {}, over = {}) => ({ chains: { a: chain({ days: mark('2027-03-17'), ...c }) }, ...over });
   test('yalnızca saati yaklaşan gönderilir', () => {
     expect(due(account(), at('2027-03-18', 8, 0), 20 * 60_000)).toEqual([]);
-    expect(due(account(), at('2027-03-18', 8, 25), 20 * 60_000).map(keyOf)).toEqual(['2027-03-18-daily']);
+    expect(due(account(), at('2027-03-18', 8, 25), 20 * 60_000).map(keyOf)).toEqual(['2027-03-18-daily-0840']);
     expect(due(account(), at('2027-03-18', 8, 25), 0)).toEqual([]);
   });
   test('gecikince yakalar, çok gecikince bırakır, ikinci kez göndermez', () => {
     expect(due(account(), at('2027-03-18', 9, 30), 0)).toHaveLength(1);
     expect(due(account(), at('2027-03-18', 10, 30), 0)).toEqual([]);
-    expect(due(account({}, { gonderilen: { '2027-03-18-daily': 'x' } }), at('2027-03-18', 9, 0), 0)).toEqual([]);
+    expect(due(account({}, { gonderilen: { '2027-03-18-daily-0840': 'x' } }), at('2027-03-18', 9, 0), 0)).toEqual([]);
   });
   test('o gün işaretlendiyse gönderilmez, eksik alanlı kayıt bozmaz', () => {
     expect(due(account({ days: mark('2027-03-17', '2027-03-18') }), at('2027-03-18', 9, 0), 0)).toEqual([]);

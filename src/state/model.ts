@@ -1,6 +1,7 @@
 import { chainYear, Day, ISODate, mondayOf, toISO } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
 import type { Aim, Done } from '@/lib/aim';
+import { mergeChains } from '@/lib/backup';
 import type { Tie } from '@/lib/together';
 import { Chain, Goal, Mark, Seen, startFor, warmWeek, withGoal, yearAt } from '@/lib/chains';
 
@@ -43,6 +44,7 @@ export type Action =
   | { type: 'profile'; profile: Profile }
   | { type: 'enter' }
   | { type: 'tip'; id: string }
+  | { type: 'restore'; chains: Chain[] }
   | { type: 'merge'; marks: { id: string; day: ISODate }[] };
 
 const edit = (s: AppState, id: string, change: (c: Chain) => Chain): AppState => ({ ...s, chains: s.chains.map((c) => (c.id === id ? change(c) : c)) });
@@ -124,6 +126,8 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return { ...s, seen: { ...s.seen, tips: { ...s.seen.tips, [a.id]: 1 } } };
     case 'enter':
       return { ...s, entered: true };
+    case 'restore':
+      return { ...s, chains: mergeChains(s.chains, a.chains), entered: true };
     case 'merge': {
       // Widget ve bildirimden gelen işaretler. Var olan işaretin üstüne yazılmaz.
       const fresh = a.marks.filter((m) => s.chains.some((c) => c.id === m.id && !c.days[m.day]));

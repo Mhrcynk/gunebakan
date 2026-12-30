@@ -7,6 +7,7 @@ import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Icon, Txt } from '@/components/ui';
+import { canBackup, LOSS } from '@/lib/backupFile';
 import { openPrivacy } from '@/lib/openSister';
 import { pagesOf } from '@/lib/chains';
 import { chainYear } from '@/lib/calendar';
@@ -52,7 +53,7 @@ export default function Settings() {
       {cloud.status !== 'in' && cloud.status !== 'none' && (
         <Card style={{ marginTop: 12 }}>
           <Txt kind="strong">Kayıtların yalnızca bu cihazda</Txt>
-          <Txt style={{ marginTop: 2 }}>Giriş yaparsan zincirlerin hesabında saklanır, her cihazda açılır.</Txt>
+          <Txt style={{ marginTop: 2 }}>{state.chains.length ? `${LOSS} ` : ''}Giriş yaparsan zincirlerin hesabında saklanır, her cihazda açılır.</Txt>
           <Button title="Google ile giriş yap" onPress={cloud.signIn} disabled={cloud.status === 'loading'} style={{ marginTop: 14 }} />
         </Card>
       )}
@@ -63,6 +64,7 @@ export default function Settings() {
       <Head>Uygulama</Head>
       <Row icon="zil" title="Bildirimler" note={bell} onPress={() => router.push('/notifications')} />
       <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
+      {canBackup && <Row icon="dosya" title="Yedek" note="Kayıtlarını dosyaya al ya da geri yükle" onPress={() => router.push('/backup')} />}
       <Row icon="soru" title="Nasıl çalışır?" onPress={() => router.push('/how')} />
       <Row icon="paylas" title="Uygulamayı paylaş" note={sent || undefined} onPress={() => shareApp().then((r) => setSent(r === 'copied' ? 'Bağlantı kopyalandı, istediğin yere yapıştır' : ''))} />
       <Row icon="kilit" title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />

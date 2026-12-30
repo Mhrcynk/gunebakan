@@ -1,64 +1,67 @@
 import { atLocalTime, DAY, Day, mondayOf, toDay, toISO, WEEK, weekday } from './calendar';
 import { readAim } from './aim';
-import { Chain, countIn, endOf, goalOf, isClosed, lastDay, lineFor } from './chains';
+import { Chain, countIn, endOf, goalOf, isAway, isClosed, lineFor, slips } from './chains';
+import { andList } from './together';
 
 export type Kind = 'day' | 'risk' | 'comeback' | 'weekly' | 'aim';
-/** Günde en çok bir hatırlatma (daily), pazar akşamı bir de özet (summary). Zincirin ucundakinin günü gelince o sabah bir kez (aim) */
+/** Her zincir kendi saatinde hatırlatır (daily), aynı saattekiler tek bildirimde birleşir. Pazar akşamı özet (summary). Zincirin ucundakinin günü gelince o sabah bir kez (aim) */
 export type Slot = 'daily' | 'summary' | 'aim';
-export type Reminder = { chainId: string; day: string; at: Date; slot: Slot; kind: Kind; /** Bırakma zinciri: düğmede "Uzak durdum" yazar */ quit?: boolean; /** Zincirin ucundakinin kimliği */ aim?: string; title: string; body: string };
+export type Reminder = { /** Birkaç zinciri birden hatırlatıyorsa boş */ chainId: string; day: string; at: Date; slot: Slot; kind: Kind; /** Bırakma zinciri: düğmede "Uzak durdum" yazar */ quit?: boolean; /** Zincirin ucundakinin kimliği */ aim?: string; title: string; body: string };
 
 /** Kullanıcının açıp kapattığı türler */
 export type Notify = { daily: boolean; weekly: boolean; /** Arkadaş haberleri: yalnızca tarayıcıda, sunucudan gelir (friendNews.ts) */ friends: boolean };
 export const ALL_ON: Notify = { daily: true, weekly: true, friends: true };
 
 const HORIZON = 14;
-const AWAY_AFTER = 7;
 const EVENING = '20:00';
 export const MORNING = '09:00';
 
 const running = (chains: Chain[], day: Day) => chains.filter((c) => !c.archived && toDay(c.start) <= day && endOf(c) > day);
 
-/** Gün hatırlatması. Kaç zincir olursa olsun en çok ihtiyacı olan seçilir. */
+/** Gün hatırlatması: halkası açık ve o gün işaretlenmemiş her zincir, kendi saatinde */
 export const planReminders = (chains: Chain[], now: Date, today: Day, notify: Notify = ALL_ON): Reminder[] => {
   const out: Reminder[] = [];
   if (!notify.daily) return out;
-  const touched = Math.max(...chains.map((c) => Math.max(lastDay(c, today + DAY) ?? 0, Math.min(today, toDay(c.start)))), 0);
   for (let i = 0; i < HORIZON; i++) {
     const day = today + i * DAY;
-    // Bir haftadır işaret yoksa ısrar etme: yalnızca pazartesi hatırlat
-    if (day - touched > AWAY_AFTER * DAY && weekday(day) !== 0) continue;
     const week = mondayOf(day);
     const daysLeft = 7 - weekday(day);
     const open = running(chains, day)
       .filter((c) => !c.days[toISO(day)])
-      .map((c) => ({ c, need: goalOf(c, week) - countIn(c, week), at: atLocalTime(day, c.time) }))
-      .filter((o) => o.need > 0 && o.at.getTime() > now.getTime());
-    if (!open.length) continue;
-    const slack = (o: (typeof open)[number]) => (o.c.goal === 7 ? 3 : Math.max(0, daysLeft - o.need));
-    const urgent = open.filter((o) => daysLeft >= o.need && slack(o) <= 1).sort((a, b) => slack(a) - slack(b) || +a.at - +b.at)[0];
-    const sorted = [...open].sort((a, b) => +a.at - +b.at);
-    const pick = urgent ?? sorted[Math.floor(day / DAY) % sorted.length];
-    const last = lastDay(pick.c, day);
-    const away = last !== null && day - last > 5 * DAY;
-    const kind = away ? 'comeback' : pick === urgent ? 'risk' : 'day';
-    const own = lineFor(pick.c, day);
-    out.push({
-      chainId: pick.c.id,
-      day: toISO(day),
-      at: pick.at,
-      slot: 'daily',
-      kind,
-      ...(pick.c.quit ? { quit: true } : null),
-      title: kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${pick.need} gün kaldı` : pick.c.quit ? 'Bugün uzak durabildin mi?' : 'Bugün yaptın mı?',
-      // Kendine bıraktığın satır varsa en iyi hatırlatma odur
-      body: own
-        ? `${pick.c.name}: ${own}`
-        : kind === 'comeback'
-          ? `${pick.c.name}. Bugün yeniden başlayabilirsin.`
-          : kind === 'risk'
-            ? `${pick.c.name}. ${daysLeft === pick.need ? 'Bugün dahil her gün gerekli.' : 'Bir gün payın var.'}`
-            : `${pick.c.name}. İşaretle, halkana bir parça eklensin.`,
-    });
+      .map((c) => ({ c, need: goalOf(c, week) - countIn(c, week), at: atLocalTime(day, c.time), away: isAway(c, day, Math.min(today, toDay(c.start))), own: lineFor(c, day) }))
+      // Ara verene ısrar etme: yalnızca pazartesi hatırlat
+      .filter((o) => o.need > 0 && o.at.getTime() > now.getTime() && (!o.away || weekday(day) === 0));
+    for (const time of [...new Set(open.map((o) => +o.at))].sort((a, b) => a - b)) {
+      const same = open.filter((o) => +o.at === time);
+      const base = { day: toISO(day), at: same[0].at, slot: 'daily' as const };
+      if (same.length > 1) {
+        const own = same.some((o) => o.own);
+        out.push({ ...base, chainId: '', kind: 'day', title: `${same.length} zincirin bugünü bekliyor`, body: own ? same.map((o) => (o.own ? `${o.c.name}: ${o.own}` : o.c.name)).join('\n') : `${andList(same.map((o) => o.c.name))}.` });
+        continue;
+      }
+      const { c, need, away, own } = same[0];
+      const slipped = slips(c, week, day);
+      // Her gün hedefinde "her gün gerekli" demek her gün sıkıştırmak olur
+      // Hiç işaret yoksa dönülecek bir şey de yoktur
+      const kind = away && isAway(c, day) ? 'comeback' : c.goal !== 7 && !slipped && daysLeft - need <= 1 ? 'risk' : 'day';
+      out.push({
+        ...base,
+        chainId: c.id,
+        kind,
+        ...(c.quit ? { quit: true } : null),
+        title: kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${need} gün kaldı` : c.quit ? 'Bugün uzak durabildin mi?' : 'Bugün yaptın mı?',
+        // Kendine bıraktığın satır varsa en iyi hatırlatma odur
+        body: own
+          ? `${c.name}: ${own}`
+          : kind === 'comeback'
+            ? `${c.name}. Bugün yeniden başlayabilirsin.`
+            : kind === 'risk'
+              ? `${c.name}. ${daysLeft === need ? (need === 1 ? 'Bugün yaparsan kapanır.' : 'Bugün dahil her gün gerekli.') : 'Bir gün payın var.'}`
+              : slipped
+                ? `${c.name}. Halka yarım kalsa da bugün sayılır.`
+                : `${c.name}. İşaretle, halkana bir parça eklensin.`,
+      });
+    }
   }
   return out;
 };
@@ -74,18 +77,19 @@ export const planSummaries = (chains: Chain[], now: Date, today: Day, notify: No
     const week = mondayOf(day);
     const done = live.filter((c) => isClosed(c, week)).length;
     const one = live.length === 1 ? live[0] : null;
+    const n = live.reduce((sum, c) => sum + countIn(c, week), 0);
     // Süreli zincirin son pazarıysa yeni halka gelmez
     const more = live.some((c) => endOf(c) > day + DAY);
-    const tail = !more ? '' : one ? ' Yarın yeni halka.' : ' Yarın yeni halkalar.';
-    out.push({
-      chainId: '',
-      day: toISO(day),
-      at,
-      slot: 'summary',
-      kind: 'weekly',
-      title: done === live.length ? 'Bu haftanın halkaları kapandı' : 'Hafta batıyor',
-      body: one ? (done ? `${one.name} tamam.${tail}` : `${one.name} bu hafta ${countIn(one, week)} gün.${tail}`) : `${live.length} zincirden ${done} tanesinin halkası kapandı.${tail}`,
-    });
+    const fresh = one ? 'Yarın yeni halka' : 'Yarın yeni halkalar';
+    const tail = more ? ` ${fresh}.` : '';
+    const open = one && !one.days[toISO(day)];
+    // Önce yapılan söylenir, eksik kalan değil
+    const [title, body] =
+      done === live.length ? [`Bu haftanın ${one ? 'halkası' : 'halkaları'} kapandı`, one ? `${one.name} tamam.${tail}` : `${live.length} zincirde toplam ${n} gün.${tail}`]
+      : !n ? [more ? fresh : 'Haftan bitiyor', one ? `${one.name} bu hafta boş kaldı, öyle kalsın.` : 'Bu hafta boş kaldı, öyle kalsın.']
+      : one ? [`Bu hafta ${n} gün`, `${one.name}.${open ? (slips(one, week, day) ? ' Bugün de sayılır.' : ` Bugün de ${one.quit ? 'uzak durursan' : 'yaparsan'} halka kapanır.`) : ''}${open && !slips(one, week, day) ? '' : tail}`]
+      : [done ? `${done} halkan kapandı` : `Bu hafta ${n} gün`, `${live.length} zincirde toplam ${n} gün.${tail}`];
+    out.push({ chainId: '', day: toISO(day), at, slot: 'summary', kind: 'weekly', title, body });
   }
   return out;
 };
