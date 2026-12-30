@@ -106,3 +106,4 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 5. Yeni ekransa `ARAYUZ-KAYNAKLARI.md` içindeki sitelere bakıldı mı? Sonuç oraya ekran adıyla yazıldı mı?
 6. Bir şey siliniyorsa ya sorulur ya da yerinde "Geri al" durur mu?
 7. Yazı ile zemin farkı 4,5'in, dokunma yeri 44 px'in altında kalan var mı?
+- Her ekran koyu görünümde ve büyük yazıyla da bakılır (320 ve 390 genişlik)

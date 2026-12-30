@@ -18,21 +18,24 @@
     <link rel="preload" as="font" type="font/woff2" href="/gunebakan/ortak/nunito-600.woff2?v=1" crossorigin />
     <link rel="manifest" href="/gunebakan/manifest.json" />
     <link rel="apple-touch-icon" href="/gunebakan/icon-180.png?v=3" />
+    <!-- Görünüm ve yazı boyu ilk çizimden önce belli olur (ortak/gorunum.js) -->
+    <script src="/gunebakan/ortak/gorunum.js?v=1"></script>
     <style id="expo-reset">
       html, body { height: 100%; }
-      body { overflow: hidden; background: #fff; }
+      body { overflow: hidden; background: var(--g-white); }
       #root { display: flex; height: 100%; flex: 1; }
       @font-face { font-family: Nunito_600SemiBold; font-display: swap; src: url(/gunebakan/ortak/nunito-600.woff2?v=1) format('woff2'); }
       @font-face { font-family: Nunito_900Black; font-display: swap; src: url(/gunebakan/ortak/nunito-900.woff2?v=1) format('woff2'); }
-      #acilis { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: #fff; transition: opacity .2s linear; }
+      #acilis { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--g-white); transition: opacity .2s linear; }
       #acilis.gider { opacity: 0; pointer-events: none; }
       /* Yan uygulamadan dönülünce alttaki çubuk yerinde kalır, işaret araya girmez. Ölçüler ortak/dock.js içindeki OLCU */
+      #acilis [stroke="#2A2418"] { stroke: var(--g-ink); }
       #acilis i { display: none; }
       #acilis.donus svg { display: none; }
-      #acilis.donus i { display: block; position: absolute; left: 50%; bottom: 0; width: min(100%, 460px); height: calc(56px + var(--dkAlt, max(8px, env(safe-area-inset-bottom)))); transform: translateX(-50%); box-sizing: border-box; border-top: 1px solid #e4dfd3; view-transition-name: cubuk; }
+      #acilis.donus i { display: block; position: absolute; left: 50%; bottom: 0; width: min(100%, 460px); height: calc(56px + var(--dkAlt, max(8px, env(safe-area-inset-bottom)))); transform: translateX(-50%); box-sizing: border-box; border-top: 1px solid var(--g-line); view-transition-name: cubuk; }
       @view-transition { navigation: auto; }
       @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
-      :focus-visible { outline: 3px solid #C2712A; outline-offset: 2px; }
+      :focus-visible { outline: 3px solid var(--g-deep); outline-offset: 2px; }
       input:focus-visible, textarea:focus-visible { outline: none; }
     </style>
   </head>

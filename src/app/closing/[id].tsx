@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { withChain } from '@/components/Gone';
@@ -64,11 +64,13 @@ function Closing() {
   };
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'position' : undefined} contentContainerStyle={{ flex: 1 }} style={{ flex: 1, backgroundColor: color.white }}>
+      {/* Büyük yazıda ve kısa ekranda sığmazsa sayfa kayar */}
+      <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
       <View style={{ height: sky, backgroundColor: color.sand, overflow: 'hidden', borderBottomWidth: 3, borderColor: color.ink }}>
         <YearRays width={width} height={sky} cx={width / 2} cy={cy} r={r} n={sun.n} total={sun.total} delay={plan.end * 1000} />
         <SketchRing bare width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} hot play={show} rise={sky - cy + r + 10} onDone={celebrate} />
       </View>
-      <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 18, alignItems: 'center' }}>
+      <View style={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 14, alignItems: 'center' }}>
         <Enter y={12} slow delay={at}><Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>
           {comeback === '1' ? 'Döndün ve kapattın' : 'Halka kapandı'}
         </Txt></Enter>
@@ -82,6 +84,7 @@ function Closing() {
         <Enter y={12} slow delay={plan.end * 1000}><Field label={ASK.line.label} value={line} onChangeText={setLine} onBlur={keep} maxLength={LINE_MAX} placeholder={ASK.line.hint} /></Enter>
         <Button title="Tamam" onPress={done} style={{ marginTop: 16 }} />
       </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

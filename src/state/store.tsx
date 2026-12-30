@@ -6,6 +6,7 @@ import { Day, localToday, toISO } from '@/lib/calendar';
 import { goalOf, isComeback, countIn, Mark } from '@/lib/chains';
 import { mondayOf } from '@/lib/calendar';
 import { keepStorage } from '@/lib/backupFile';
+import { useLook } from '@/lib/look';
 import { openCloud, type Account, type Cloud, type Extra } from '@/lib/cloud';
 import { cloudConfig } from '@/lib/cloudConfig';
 import { clearDevice, stopPush } from '@/lib/push';
@@ -258,7 +259,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Zincirler hesaptan gelmeden ortak kayda yazılmaz
   const together = useTogether({ cloud: opened.ref, uid: opened.erasing || !synced.base || synced.uid !== opened.uid ? undefined : opened.uid, account: cloud, state, today, dispatch });
 
-  const value = useMemo(() => ({ cloud, together, state, dispatch, ready, saveFailed, today, markDay }), [cloud, together, state, dispatch, ready, saveFailed, today, markDay]);
+  // Başlıkların sığdığı boy ekran çizilirken hesaplanır: yazı boyu değişince bütün ekranlar yeniden çizilir
+  const { scale } = useLook();
+  const value = useMemo(() => ({ cloud, together, state, dispatch, ready, saveFailed, today, markDay }), [cloud, together, state, dispatch, ready, saveFailed, today, markDay, scale]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

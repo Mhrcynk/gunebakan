@@ -48,7 +48,7 @@ export function Sheet({ head, children, onClosed }: { head: ReactNode; children:
   const slide = useAnimatedStyle(() => (desk ? { opacity: shown.value, transform: [{ scale: 0.96 + 0.04 * shown.value }] } : { transform: [{ translateY: y.value }] }));
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(42,36,24,0.45)' }, shade]} />
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color.veil }, shade]} />
       <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={close} style={desk ? StyleSheet.absoluteFill : { flex: 1, minHeight: 60 }} />
       <View pointerEvents="box-none" style={desk ? styles.middle : styles.bottom}>
         <Animated.View onLayout={(e) => (tall.value = e.nativeEvent.layout.height)} style={[styles.sheet, desk && styles.card, slide]}>
@@ -71,8 +71,8 @@ export function Sheet({ head, children, onClosed }: { head: ReactNode; children:
 const styles = StyleSheet.create({
   bottom: { flexShrink: 1, maxHeight: '92%', justifyContent: 'flex-end' },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  sheet: { backgroundColor: color.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, flexShrink: 1 },
-  card: { width: COLUMN, maxHeight: '100%', borderRadius: 28, overflow: 'hidden' },
+  sheet: { backgroundColor: color.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, flexShrink: 1, borderWidth: 1, borderBottomWidth: 0, borderColor: color.edge },
+  card: { width: COLUMN, maxHeight: '100%', borderRadius: 28, borderBottomWidth: 1, overflow: 'hidden' },
   grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: color.faint, marginBottom: 6 },
   under: { position: 'absolute', left: 0, right: 0, bottom: -80, height: 80, backgroundColor: color.white },
 });

@@ -29,7 +29,7 @@ test('Ben ekranındaki her satırın simgesi var', () => {
   expect(satir.filter((s) => !s.includes('icon='))).toEqual([]);
 });
 test('geri oku olan her ekranın başlığı büyüktür', () => {
-  for (const a of YAN) expect(oku(`public/${a}/stil.css`)).toContain('.ust > .yuvarlak:first-child ~ h1, .altBas { font-size: 37px; line-height: 45px;');
+  for (const a of YAN) expect(oku(`public/${a}/stil.css`)).toContain('.ust > .yuvarlak:first-child ~ h1, .altBas { font-size: calc(37px * var(--g-y2, 1)); line-height: calc(45px * var(--g-y2, 1));');
 });
 test('arkadaş ekleme ve paylaşma yalnızca Günebakan’da durur', () => {
   expect(oku('src/app/(tabs)/friends.tsx')).toContain('Arkadaş ekle');

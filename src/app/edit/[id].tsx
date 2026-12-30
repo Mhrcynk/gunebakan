@@ -69,8 +69,10 @@ function Edit() {
       <GoalPicker value={goal} onChange={setGoal} />
       {goal !== chain.goal && <Txt kind="note" style={{ marginTop: 6 }}>Bu haftadan geçerli olur, eski halkaların değişmez.</Txt>}
       <Press accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>
-        <Txt kind="label" style={{ flex: 1 }}>Başlangıç</Txt>
-        <Swap value={formatDayLong(start)}>{(t) => <Txt style={{ fontFamily: font.heavy }}>{t}</Txt>}</Swap>
+        <View style={{ flex: 1 }}>
+          <Txt kind="label">Başlangıç</Txt>
+          <Swap value={formatDayLong(start)}>{(t) => <Txt kind="note">{t}</Txt>}</Swap>
+        </View>
         <View style={{ marginLeft: 12, minHeight: 36, borderRadius: 18, borderWidth: 2, borderColor: color.ink, paddingHorizontal: 14, justifyContent: 'center' }}>
           <Txt style={{ fontFamily: font.heavy, fontSize: 13.5 }}>{open ? 'Kapat' : 'Değiştir'}</Txt>
         </View>
@@ -102,7 +104,7 @@ function Edit() {
           </Card>
         </Collapse>
         <Collapse open={asking === 'remove'}>
-          <Card style={{ backgroundColor: '#FBEAE5' }}>
+          <Card style={{ backgroundColor: color.blush }}>
             <Txt kind="strong">{chain.name} silinsin mi?</Txt>
             <Txt style={{ marginTop: 2 }}>Bütün günleri ve notları silinir, geri alınamaz.{mate ? ` ${mate} ile birlikte yapmanız da biter.` : ''}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>

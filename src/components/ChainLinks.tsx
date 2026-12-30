@@ -6,6 +6,7 @@ import { logoSvg } from '../../ortak/dock';
 import { aimLine, aimState, doneList } from '@/lib/aim';
 import { Day, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, pagesOf } from '@/lib/chains';
+import { useLook } from '@/lib/look';
 import { openSister } from '@/lib/openSister';
 import { sisterOf } from '@/lib/sisters';
 import { freeChains, friendLine, groupLine, namesOf, partsOf, startsLine } from '@/lib/together';
@@ -15,6 +16,7 @@ import { Row } from './Row';
 /** Zincirin bağları, haftanın altında sırayla: birlikte, ucundaki, defter ve bağlı uygulama. week: seçilen halkanın haftası */
 export function ChainLinks({ chain, year, week }: { chain: Chain; year: number; week: Day }) {
   const { today, cloud, together } = useStore();
+  const { dark } = useLook();
   const params = { id: chain.id };
   const g = together.groupOf(chain);
   const now = mondayOf(today);
@@ -39,7 +41,7 @@ export function ChainLinks({ chain, year, week }: { chain: Chain; year: number; 
       )}
       {pages > 0 && <Row icon="kitap" title="Defter" note={`Kapanan haftalardan ${pages} cümle`} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
       {chain.archived && <Row icon="bayrak" title="Bu zincir bitti" note="Yeniden sürdürebilir ya da silebilirsin" onPress={() => router.push({ pathname: '/edit/[id]', params })} />}
-      {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
+      {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id, dark)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
     </View>
   );
 }

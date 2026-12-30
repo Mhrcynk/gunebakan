@@ -3,11 +3,8 @@
  * Boş yerler basılı takvim gibi düz (template), yapılan günler kalemle çizilir.
  */
 export type Point = [number, number];
-export type Stroke = { d: string; length: number; width: number; color: string; opacity: number };
-
-const INK = '#2A2418';
-const SUN = '#DD8B3F';
-const DEEP = '#C2712A';
+export type Stroke = { d: string; length: number; width: number; /** Rengin adı (ortak/renk.js), görünüme göre çizen yer çözer */ color: Tone; opacity: number };
+export type Tone = 'ink' | 'sun' | 'deep' | 'hatch' | 'hatchDeep';
 
 const rng = (seed: number) => () => {
   seed |= 0;
@@ -23,7 +20,7 @@ const wave = (r: Rnd) => {
 };
 const round = (n: number) => Math.round(n * 10) / 10;
 
-const stroke = (pts: Point[], width: number, color: string, opacity = 1): Stroke => {
+const stroke = (pts: Point[], width: number, color: Tone, opacity = 1): Stroke => {
   let length = 0;
   let d = '';
   pts.forEach(([x, y], i) => {
@@ -88,7 +85,7 @@ export const dayStroke = (cx: number, cy: number, r: number, k: number, dir: num
   const amp = Math.max(0.35, 1.9 * s);
   if (k < arcs) {
     const pts = arc(cx, cy, r, k, arcs, 5, amp, 0, rnd).concat(arc(cx, cy, r, k, arcs, 7, amp, off, rnd).reverse(), arc(cx, cy, r, k, arcs, 6, amp, -off, rnd));
-    return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), INK, r < 34 ? 0.92 : 1);
+    return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), 'ink', r < 34 ? 0.92 : 1);
   }
   const a = ((dir + rayAt(arcs, k - arcs, days) - 90) * Math.PI) / 180;
   const pts: Point[] = [];
@@ -101,7 +98,7 @@ export const dayStroke = (cx: number, cy: number, r: number, k: number, dir: num
     });
     pts.push(...(j === 1 ? row.reverse() : row));
   });
-  return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), INK, r < 34 ? 0.92 : 1);
+  return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), 'ink', r < 34 ? 0.92 : 1);
 };
 
 /** Grup halkasında kişi payı. İlk pay üstte ortalanır. trim: basılı izin çizgiden kısa kalan payı */
@@ -125,7 +122,7 @@ export const shareStroke = (cx: number, cy: number, r: number, k: number, parts:
     const n = wave(rnd);
     return Array.from({ length: steps + 1 }, (_, i) => polar(cx, cy, r + o + amp * n(((i * 24) / parts / steps) * q), from + ((to - from) * i) / steps));
   };
-  return stroke(pass(0).concat(pass(off).reverse(), pass(-off)), penWidth(r), hot ? SUN : INK, r < 34 && !hot ? 0.92 : 1);
+  return stroke(pass(0).concat(pass(off).reverse(), pass(-off)), penWidth(r), hot ? 'sun' : 'ink', r < 34 && !hot ? 0.92 : 1);
 };
 export const shareTrack = (cx: number, cy: number, r: number, k: number, parts: number): string => {
   const [a, b] = shareSpan(r, k, parts, 50 / r);
@@ -135,13 +132,13 @@ export const shareTrack = (cx: number, cy: number, r: number, k: number, parts: 
 export const sharePoint = (cx: number, cy: number, r: number, k: number, parts: number): Point => polar(cx, cy, r, (k * 360) / parts);
 
 /** Halkanın içini tarayan iki katman */
-export const hatchStrokes = (cx: number, cy: number, r: number, seed: number): Stroke[] => {
+export const hatchStrokes = (cx: number, cy: number, r: number, seed: number, /** Üstünde sayı ya da yazı duruyor: koyuda tarama geri çekilir */ under = false): Stroke[] => {
   const s = r / 92;
   const m = r < 16 ? 0.4 : Math.max(s, 0.5);
   const rnd = rng(seed * 31 + 7);
   return [
-    stroke(zigzag(cx, cy, r - 4 * s - 0.8, 9 * m, -42, 7 * s, rnd), Math.max(1.5, 4.2 * m), SUN),
-    stroke(zigzag(cx, cy, r - 9 * s - 0.8, 17 * m, 28, 6 * s, rnd), 2.6 * m, DEEP, 0.6),
+    stroke(zigzag(cx, cy, r - 4 * s - 0.8, 9 * m, -42, 7 * s, rnd), Math.max(1.5, 4.2 * m), under ? 'hatch' : 'sun'),
+    stroke(zigzag(cx, cy, r - 9 * s - 0.8, 17 * m, 28, 6 * s, rnd), 2.6 * m, under ? 'hatchDeep' : 'deep', 0.6),
   ];
 };
 
@@ -153,7 +150,7 @@ const cached = <T,>(key: string, make: () => T): T => {
   return memo.get(key) as T;
 };
 const zigzagCached = (cx: number, cy: number, r: number, seed: number) =>
-  cached(`z${cx},${cy},${r},${seed}`, () => stroke(zigzag(cx, cy, r, 4.6, -42, 1.6, rng(seed * 41 + 3)), 1, SUN).d);
+  cached(`z${cx},${cy},${r},${seed}`, () => stroke(zigzag(cx, cy, r, 4.6, -42, 1.6, rng(seed * 41 + 3)), 1, 'sun').d);
 
 const p2 = ([x, y]: Point) => `${round(x)} ${round(y)}`;
 /** Basılı şablon: henüz yapılmamış günlerin ince yayları ve ışınları */

@@ -8,6 +8,7 @@ import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Icon, Txt } from '@/components/ui';
 import { canBackup, LOSS } from '@/lib/backupFile';
+import { canGrow, useLook } from '@/lib/look';
 import { openPrivacy } from '@/lib/openSister';
 import { pagesOf } from '@/lib/chains';
 import { chainYear } from '@/lib/calendar';
@@ -18,12 +19,14 @@ import { usePush } from '@/state/usePush';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
 
+const LOOKS = { cihaz: 'Cihaza uyar', acik: 'Açık', koyu: 'Koyu' };
 const Head = ({ children }: { children: string }) => <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>{children}</Txt>;
 
 /** Ben: adın ve resmin, birikmiş emeğin, uygulamanın ayarları. Hesaptan çıkış en altta durur */
 export default function Settings() {
   const { state, today, dispatch, cloud, together } = useStore();
   const push = usePush();
+  const look = useLook();
   const kinds = [state.notify.daily && 'günlük', state.notify.weekly && 'haftalık', push.web && state.notify.friends && 'arkadaş haberleri'].filter((k): k is string => !!k);
   // Satır bu cihazın gerçek durumunu söyler
   const bell = push.mode === null ? ' ' : !push.on ? 'Bu cihazda kapalı' : kinds.length ? `Açık: ${andList(kinds)}` : 'Hiçbiri seçili değil';
@@ -63,6 +66,7 @@ export default function Settings() {
       <Row icon="kitap" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Halkan kapanınca yazdığın cümleler'} onPress={() => router.push('/book')} />
       <Head>Uygulama</Head>
       <Row icon="zil" title="Bildirimler" note={bell} onPress={() => router.push('/notifications')} />
+      <Row icon="gorunum" title="Görünüm" note={`${LOOKS[look.g]}${canGrow ? `, ${look.y === 'buyuk' ? 'büyük' : 'normal'} yazı` : ''}`} onPress={() => router.push('/look')} />
       <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
       {canBackup && <Row icon="dosya" title="Yedek" note="Kayıtlarını dosyaya al ya da geri yükle" onPress={() => router.push('/backup')} />}
       <Row icon="soru" title="Nasıl çalışır?" onPress={() => router.push('/how')} />

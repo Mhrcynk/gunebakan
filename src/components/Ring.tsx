@@ -13,7 +13,7 @@ export function Fresh({ stroke, tint, delay = 0, duration }: { stroke: Stroke; t
     p.value = withDelay(delay, withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }));
   }, [p, delay, duration]);
   const props = useAnimatedProps(() => ({ strokeDashoffset: stroke.length * (1 - p.value), strokeOpacity: p.value > 0 ? stroke.opacity : 0 }));
-  return <APath d={stroke.d} fill="none" stroke={tint ?? stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
+  return <APath d={stroke.d} fill="none" stroke={tint ?? color[stroke.color]} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
 }
 
 type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean; /** Yarıda başlayan ilk haftada yediden az */ days?: number; /** Son parça bugünün: turuncu */ hot?: boolean };
@@ -29,28 +29,29 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
     setFresh(n === seen + 1 && !still);
   }
   const live = fresh && n > 0;
+  const under = num !== undefined;
   const art = ringArt(cx, cy, r, n, goal, dir, seed, days);
   const before = live ? ringArt(cx, cy, r, n - 1, goal, dir, seed, days) : art;
   const closes = live && n === goal;
   const track = bare ? art.track : art.template;
   // Halka kapanınca turuncu içeri geçer, bütün parçalar koyulaşır
-  const last = hot && n > 0 && n < goal ? { ...dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days), color: color.sun, opacity: 1 } : null;
+  const last = hot && n > 0 && n < goal ? { ...dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days), color: 'sun' as const, opacity: 1 } : null;
   const ink = last && !live ? ringArt(cx, cy, r, n - 1, goal, dir, seed, days).ink : before.ink;
   const size = r * (r < 16 ? 0.92 : 0.84);
   return (
     <G>
       {halo && <Circle cx={cx} cy={cy} r={r + Math.max(4, r * 0.14)} fill={color.tint} />}
       <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.tint : color.white} />
-      {art.hatch.map((h, i) =>
+      {art.hatch.map((s) => (under ? { ...s, color: s.color === 'sun' ? ('hatch' as const) : ('hatchDeep' as const) } : s)).map((h, i) =>
         closes ? (
           <Fresh key={`f${n}-${i}`} stroke={h} delay={i ? 1500 : 650} duration={i ? 600 : 850} />
         ) : (
-          <Path key={i} d={h.d} fill="none" stroke={h.color} strokeWidth={h.width} strokeOpacity={h.opacity} strokeLinecap="round" strokeLinejoin="round" />
+          <Path key={i} d={h.d} fill="none" stroke={color[h.color]} strokeWidth={h.width} strokeOpacity={h.opacity} strokeLinecap="round" strokeLinejoin="round" />
         ),
       )}
       {track !== '' && <Path d={track} fill="none" stroke={dim ? color.faint : color.template} strokeWidth={templateWidth ?? (r < 16 ? 1.6 : 2.6)} strokeLinecap="round" />}
       {ink !== '' && <Path d={ink} fill="none" stroke={color.ink} strokeOpacity={r < 34 ? 0.92 : 1} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
-      {last && !live && <Path d={last.d} fill="none" stroke={last.color} strokeWidth={last.width} strokeLinecap="round" strokeLinejoin="round" />}
+      {last && !live && <Path d={last.d} fill="none" stroke={color[last.color]} strokeWidth={last.width} strokeLinecap="round" strokeLinejoin="round" />}
       {live && <Fresh key={`d${n}`} stroke={last ?? dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} tint={hot && closes ? color.sun : undefined} duration={650} />}
       {closes && hot && <Fresh key={`k${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} delay={900} duration={500} />}
       {num !== undefined && (

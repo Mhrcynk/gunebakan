@@ -1,19 +1,12 @@
-export const color = {
-  ink: '#2A2418',
-  sun: '#DD8B3F',
-  /** Kendi yazdığın satır: turuncunun beyazda okunan koyusu */
-  own: '#A85F1B',
-  tint: '#F8D3A2',
-  sand: '#FCEFDD',
-  template: '#A79B80',
-  danger: '#A3341A',
-  line: '#E4DFD3',
-  faint: '#CFC7B5',
-  mute: '#6B6250',
-  /** Bilgisayarda sütunun iki yanı */
-  side: '#EFE7D6',
-  white: '#FFFFFF',
-} as const;
+import { type ColorValue, DynamicColorIOS, Platform } from 'react-native';
+
+import { ACIK, KOYU } from '../ortak/renk';
+
+export type Shade = keyof typeof ACIK;
+/** Renkler ortak/renk.js içinde, iki görünümle. iPhone geçerli görünümü kendisi seçer (lib/look.ts). Tarayıcıdaki karşılığı theme.web.ts */
+export const color = Object.fromEntries(
+  (Object.keys(ACIK) as Shade[]).map((k) => [k, Platform.OS === 'ios' ? (DynamicColorIOS({ light: ACIK[k], dark: KOYU[k] }) as ColorValue) : ACIK[k]]),
+) as unknown as Record<Shade, string>;
 
 /** Tek yazı ailesi: düz, okunaklı, uçları logodaki parçalar gibi yuvarlak */
 export const font = {

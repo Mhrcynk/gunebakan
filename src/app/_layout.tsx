@@ -111,7 +111,7 @@ export default function Layout() {
   return (
     <Root>
       <StoreProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="auto" />
         <SafeAreaInsetsContext.Provider value={{ ...insets, bottom: Math.max(insets.bottom, HOME_BAR) }}>
           <Screens />
         </SafeAreaInsetsContext.Provider>

@@ -3,25 +3,25 @@ import { simge } from './simge.js';
 
 const STIL = `
 .im { flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--pale); color: var(--ink); }
-.serit > .im { background: #fff; }
+.serit > .im { background: var(--g-white); }
 .serit > .im + span { flex: 1; min-width: 0; }
 .ayarBas { font-size: 37px; line-height: 45px; margin: 0 0 14px; }
 .ayarGeri { margin: -8px 0 0 -12px; }
 .ayarKart { background: var(--pale); border-radius: 20px; padding: 18px 20px; margin-bottom: 8px; }
 .ayarKart > b { display: block; font-size: 17.5px; line-height: 24px; }
 .ayarKart .dugme { margin-top: 14px; min-height: 54px; }
-.ayarKart .kucuk { margin-top: 12px; background: #fff; }
+.ayarKart .kucuk { margin-top: 12px; background: var(--g-white); }
 .ayarKart .kisi { margin-bottom: 0; }
-.ayarSatir { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 10px 0; text-align: left; border-bottom: 1px solid #e4dfd3; color: var(--ink); text-decoration: none; }
+.ayarSatir { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 10px 0; text-align: left; border-bottom: 1px solid var(--g-line); color: var(--ink); text-decoration: none; }
 .ayarSatir > span { flex: 1; min-width: 0; }
 .ayarSatir b { display: block; font-size: 16px; line-height: 23px; }
 .ayarSatir > span > span { display: block; font-size: 14px; line-height: 20px; color: var(--mute); }
 .ayarSatir > .ik { flex: none; }
-.anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: #fff; position: relative; transition: background-color .2s; }
+.anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: var(--g-white); position: relative; transition: background-color .2s; }
 .anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
 .vaatler { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
 .vaatler li { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 23px; }
-.vaatler .im { background: #fff; }
+.vaatler .im { background: var(--g-white); }
 [data-karsila] .buyukLogo { width: min(44vw, 176px, 24dvh); }
 @media (max-height: 620px) { .vaatler { gap: 6px; margin-top: 10px; } .vaatler li { font-size: 15.5px; line-height: 20px; } .vaatler .im { width: 36px; height: 36px; } [data-karsila] .buyukLogo { width: 92px; } }
 [aria-checked=true] > .anahtar2 { background: var(--tint); }

@@ -5,6 +5,7 @@
  */
 import { CUBUK } from './cubuk.js';
 import { LOGOLAR } from './logolar.js';
+import { cizgiRengi } from './renk.js';
 
 export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
@@ -27,12 +28,12 @@ export const yerAdi = (y, cagri) => (y.id === 'birlikte' && cagri ? `${y.ad}, ${
 
 // ---- çizim ----
 /** Uygulamanın kendi logosu, ana ekranının başındakiyle aynı çizim. Dock için sadeleştirilmez */
-export const logoSvg = (id) => LOGOLAR[id];
-const KOYU = '#2A2418';
+export const logoSvg = (id, koyu) => cizgiRengi(LOGOLAR[id], koyu);
 /** Çubuktaki yerin simgesi. Seçili olan boyanır, ötekiler yalnızca çizgidir. Çizimi araclar/cubuk.mjs */
-export const yerSvg = (id, secili) => {
+export const yerSvg = (id, secili, koyu) => {
   const c = CUBUK[id];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${c.kare}" aria-hidden="true">${(secili ? c.dolu : c.bos).replaceAll('RENK', secili ? KOYU : '#6B6250')}</svg>`;
+  // Ben'de çizgi doğrudan zeminin üstündedir, zemin de görünüme uyar
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${c.kare}" aria-hidden="true">${cizgiRengi((secili ? c.dolu : c.bos).replaceAll('RENK', secili ? '#2A2418' : '#6B6250'), koyu, id === 'ben')}</svg>`;
 };
 /** boy: çubuğun boyu, ekranın alt boşluğu ayrıca eklenir. simge: çizimin boyu */
 export const OLCU = { boy: 56, alt: 8, simge: 30 };
@@ -79,18 +80,18 @@ export const hesapVar = () => !!oku().hesap;
 /** Hareketin kuralı: yalnızca yer, boy ve saydamlık değişir, sayfa yeniden dizilmez */
 const STIL = `
 :root { --dkAlt: max(${OLCU.alt}px, env(safe-area-inset-bottom)); }
-.dock { position: fixed; z-index: 4; left: var(--dkX, 50%); bottom: 0; width: min(100%, var(--dkEn, 460px)); height: calc(${OLCU.boy}px + var(--dkAlt)); transform: translateX(-50%); box-sizing: border-box; padding: 0 6px var(--dkAlt); display: flex; background: var(--dkZemin, #fff); border-top: 1px solid #e4dfd3; view-transition-name: cubuk; transition: opacity .16s, visibility 0s; }
+.dock { position: fixed; z-index: 4; left: var(--dkX, 50%); bottom: 0; width: min(100%, var(--dkEn, 460px)); height: calc(${OLCU.boy}px + var(--dkAlt)); transform: translateX(-50%); box-sizing: border-box; padding: 0 6px var(--dkAlt); display: flex; background: var(--dkZemin, var(--g-white)); border-top: 1px solid var(--g-line); view-transition-name: cubuk; transition: opacity .16s, visibility 0s; }
 .dock.yok { opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
 body:has(#ekran.renkli) .dock { --dkZemin: var(--pale); }
-.dock a { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: Nunito, Nunito_600SemiBold, sans-serif; font-synthesis: none; font-size: 12.5px; line-height: 16px; font-weight: 600; color: #6b6250; text-decoration: none; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.dock a[aria-current] { font-family: Nunito, Nunito_900Black, sans-serif; font-weight: 900; color: #2a2418; }
+.dock a { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: Nunito, Nunito_600SemiBold, sans-serif; font-synthesis: none; font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--g-mute); text-decoration: none; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.dock a[aria-current] { font-family: Nunito, Nunito_900Black, sans-serif; font-weight: 900; color: var(--g-ink); }
 .dock i { position: relative; display: block; width: ${OLCU.simge}px; height: ${OLCU.simge}px; transition: transform .16s; }
 .dock a:active i { transform: scale(.9); }
 .dock svg { display: block; width: 100%; height: 100%; }
 .dock svg + svg { position: absolute; inset: 0; opacity: 0; transform: scale(.86); transition: opacity .18s, transform .22s cubic-bezier(.22, 1, .36, 1); }
 .dock a[aria-current] svg { opacity: 0; }
 .dock a[aria-current] svg + svg { opacity: 1; transform: none; }
-.dock b { position: absolute; top: -2px; right: -8px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--dkZemin, #fff); background: #c2712a; }
+.dock b { position: absolute; top: -2px; right: -8px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--dkZemin, var(--g-white)); background: var(--g-deep); }
 #ekran.dockta { padding-bottom: calc(${OLCU.boy + 14}px + var(--dkAlt)) !important; }
 ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(cubuk), ::view-transition-new(cubuk) { animation-duration: .2s; }
 @media (prefers-reduced-motion: reduce) { .dock, .dock * { transition: none !important; } }

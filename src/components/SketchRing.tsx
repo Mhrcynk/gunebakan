@@ -20,16 +20,16 @@ function Drawn({ item, t, tint }: { item: Timed; t: SharedValue<number>; tint?: 
     const p = Math.min(1, Math.max(0, (t.value - from) / Math.max(0.001, to - from)));
     return { strokeDashoffset: length * (1 - p), strokeOpacity: p > 0 ? stroke.opacity : 0 };
   });
-  return <APath d={stroke.d} fill="none" stroke={tint ?? stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[length, length + 20]} animatedProps={props} />;
+  return <APath d={stroke.d} fill="none" stroke={tint ?? color[stroke.color]} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[length, length + 20]} animatedProps={props} />;
 }
 /** Halka kapanınca turuncu parça koyulaşır, turuncu içeri geçer */
 function Turn({ item, t }: { item: Timed; t: SharedValue<number> }) {
   const { stroke, to } = item;
   const props = useAnimatedProps(() => ({ strokeOpacity: Math.min(1, Math.max(0, (t.value - to - 0.35) / 0.7)) }));
-  return <APath d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" animatedProps={props} />;
+  return <APath d={stroke.d} fill="none" stroke={color[stroke.color]} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" animatedProps={props} />;
 }
 const Still = ({ stroke }: { stroke: Stroke }) => (
-  <Path d={stroke.d} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeOpacity={stroke.opacity} strokeLinecap="round" strokeLinejoin="round" />
+  <Path d={stroke.d} fill="none" stroke={color[stroke.color]} strokeWidth={stroke.width} strokeOpacity={stroke.opacity} strokeLinecap="round" strokeLinejoin="round" />
 );
 
 export type Play = { key: number; index: number; closes: boolean };
@@ -67,7 +67,7 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
   const t = useSharedValue(running ? 0 : plan.total);
 
   const { days, hatch } = useMemo(
-    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5, arcs, length)).map((d, i) => (hot && n < goal && i === n - 1 ? { ...d, color: color.sun, opacity: 1 } : d)), hatch: hatchStrokes(cx, cy, r, 5) }),
+    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5, arcs, length)).map((d, i) => (hot && n < goal && i === n - 1 ? { ...d, color: 'sun' as const, opacity: 1 } : d)), hatch: hatchStrokes(cx, cy, r, 5) }),
     [cx, cy, r, n, arcs, length, hot, goal],
   );
   const timed = useMemo<Timed[]>(() => {

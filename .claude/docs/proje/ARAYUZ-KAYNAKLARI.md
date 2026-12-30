@@ -239,3 +239,15 @@ Dört seçenek çizildi: Halkalar, Zincir, Kapsül, Kalem çizgisi. Kullanıcı 
 | affectui.com | Message Actions | Alındı: sonuç düğmenin hemen altında yazar |
 | boardui.com | File Upload | Alınmadı, tek düğme yeter |
 | beui.dev, uiarc.dev, bencho.dev, horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Koyu görünüm, yazı boyu ve Görünüm sayfası (31 Aralık 2026)
+
+İki seçenek çizildi: Gece, Akşam. Kullanıcı Gece'yi seçti.
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | Appearance: Light, Dark, System | Alındı: üç seçenek, ilki cihazın ayarı |
+| boardui.com | Dark mode tokens, Theme Toggle | Alındı: ekranda renk kodu yok, her rengin iki hâli tek dosyada (`ortak/renk.js`) |
+| uiarc.dev | Semantic color tokens | Aynı düzen |
+| beui.dev | Tabs | Bakıldı, seçim için var olan `Chips` kullanıldı |
+| kobra.systems, affectui.com, bencho.dev, horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |

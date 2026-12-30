@@ -173,7 +173,7 @@
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, null ince çizgi. bugun: renkli parça */
   const halka = (parca, sayi, alt, { bugun: gun = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
-    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: '#A24B5C', acik: '#F0C7CC' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: 'var(--sea)', acik: 'var(--tint)', tarama: 'var(--tarama)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   let no = 0;
   const sayac = (soru, birim, deger, { adim = 1, az = 1, cok = 99 }, degisti) => {
     const id = `s-${++no}`;
@@ -393,7 +393,7 @@
       ana('ileri');
     });
     goster(yon,
-      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:42px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px;margin-top:8px' }, 'Kaldığın yer hep belli.'), Dock.vaatler([['kitap', 'Kaldığın sayfayı yaz, unutma.'], ['takvim', 'Kitabın ne gün biteceğini gör.'], ['tirnak', 'Altını çizdiğin cümleyi sakla.']])),
+      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(42px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1));margin-top:8px' }, 'Kaldığın yer hep belli.'), Dock.vaatler([['kitap', 'Kaldığın sayfayı yaz, unutma.'], ['takvim', 'Kitabın ne gün biteceğini gör.'], ['tirnak', 'Altını çizdiğin cümleyi sakla.']])),
       el('div', { class: 'yigin' }, icerden ? basla : [g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')]),
       hata,
       !icerden && el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik'));
@@ -408,9 +408,9 @@
     let c = '';
     for (let x = -h; x < w; x += 12) c += `M${x} ${h}L${x + h} 0`;
     const kim = `k${++no}`;
-    return el('span', { class: 'kitapCizim', 'aria-hidden': 'true', html: `<svg width="${w}" height="${h + 10}" viewBox="0 -10 ${w} ${h + 10}"><clipPath id="${kim}"><rect x="6" y="${y.toFixed(1)}" width="${w - 12}" height="${(h - 6 - y).toFixed(1)}" rx="5"/></clipPath><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="9" fill="#fff"/><g clip-path="url(#${kim})"><path d="M0 0H${w}V${h}H0Z" fill="#F0C7CC"/><path d="${c}" stroke="#A24B5C" stroke-width="4"/></g><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="9" fill="none" stroke="#2A2418" stroke-width="5"/><path d="M17 6V${h - 6}" stroke="#2A2418" stroke-width="4"/><path d="M${w - 27} -7V${Math.max(y, 22).toFixed(1)}l6.500 -6 6.500 6V-7Z" fill="#DD8B3F" stroke="#2A2418" stroke-width="4" stroke-linejoin="round"/></svg>` });
+    return el('span', { class: 'kitapCizim', 'aria-hidden': 'true', html: `<svg width="${w}" height="${h + 10}" viewBox="0 -10 ${w} ${h + 10}"><clipPath id="${kim}"><rect x="6" y="${y.toFixed(1)}" width="${w - 12}" height="${(h - 6 - y).toFixed(1)}" rx="5"/></clipPath><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="9" fill="var(--g-white)"/><g clip-path="url(#${kim})"><path d="M0 0H${w}V${h}H0Z" fill="var(--tint)"/><path d="${c}" stroke="var(--sea)" stroke-width="4"/></g><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="9" fill="none" stroke="var(--ink)" stroke-width="5"/><path d="M17 6V${h - 6}" stroke="var(--ink)" stroke-width="4"/><path d="M${w - 27} -7V${Math.max(y, 22).toFixed(1)}l6.500 -6 6.500 6V-7Z" fill="var(--g-sun)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/></svg>` });
   };
-  const RENK = ['#FFFFFF', '#F0C7CC', '#F8D9B4', '#E9E2D2'];
+  const RENK = ['var(--raf1)', 'var(--tint)', 'var(--raf2)', 'var(--raf3)'];
   const karma = (t) => [...t].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);
   /** Bitmiş kitabın sırtı: eni ve boyu sayfa sayısından gelir */
   const sirt = (k, yeniMi) => {
@@ -428,7 +428,7 @@
     while (en(ad, f) > yerYazi && ad.length > 4) ad = `${ad.replace(/…$/, '').slice(0, -1).trimEnd()}…`;
     const kim = `r${++no}`;
     const guvenli = ad.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-    return el('button', { type: 'button', class: yeniMi ? 'sirt yeni' : 'sirt', 'aria-label': `${k.ad}${k.yazar ? `, ${k.yazar}` : ''}`, on: () => kitapSayfasi(k.id), html: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><clipPath id="${kim}"><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="8"/></clipPath><g clip-path="url(#${kim})"><path d="M0 0H${w}V${h}H0Z" fill="${RENK[n % 4]}"/>${cizgili ? `<path d="M0 20H${w}M0 30H${w}" stroke="#A24B5C" stroke-width="4"/>` : ''}</g><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="8" fill="none" stroke="#2A2418" stroke-width="5"/><text transform="translate(${w / 2 + f * 0.35} ${h - 18}) rotate(-90)" font-size="${f.toFixed(1)}" fill="#2A2418">${guvenli}</text></svg>` });
+    return el('button', { type: 'button', class: yeniMi ? 'sirt yeni' : 'sirt', 'aria-label': `${k.ad}${k.yazar ? `, ${k.yazar}` : ''}`, on: () => kitapSayfasi(k.id), html: `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><clipPath id="${kim}"><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="8"/></clipPath><g clip-path="url(#${kim})"><path d="M0 0H${w}V${h}H0Z" fill="${RENK[n % 4]}"/>${cizgili ? `<path d="M0 20H${w}M0 30H${w}" stroke="var(--sea)" stroke-width="4"/>` : ''}</g><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="8" fill="none" stroke="var(--ink)" stroke-width="5"/><text transform="translate(${w / 2 + f * 0.35} ${h - 18}) rotate(-90)" font-size="${f.toFixed(1)}" fill="var(--ink)">${guvenli}</text></svg>` });
   };
   const rafCizim = (l, yeniId, bosYer) => el('div', { class: 'raf', tabindex: l.length > 5 ? '0' : null }, l.map((k) => sirt(k, k.id === yeniId)), bosYer && el('span', { class: 'bosYer', 'aria-hidden': 'true' }));
   /** Okurken her beş dakikada bir satır dolar, son satırın ucundaki nokta kaldığın yerdir */
@@ -440,9 +440,9 @@
       const y = 26 + i * 25;
       const en = i === N - 1 ? 120 : 196 - (i % 3) * 14;
       const d = Math.max(0, Math.min(1, (t - i * 5) / 5));
-      o += `<path d="M22 ${y}h${en}" stroke="#E9CFD3" stroke-width="10"/>`;
-      if (d > 0) o += `<path d="M22 ${y}h${(en * d).toFixed(1)}" stroke="#A24B5C" stroke-width="10"/>`;
-      if (d < 1 && t >= i * 5) o += `<circle cx="${(22 + en * d + (d ? 14 : 0)).toFixed(1)}" cy="${y}" r="7.5" fill="#DD8B3F"/>`;
+      o += `<path d="M22 ${y}h${en}" stroke="var(--satir)" stroke-width="10"/>`;
+      if (d > 0) o += `<path d="M22 ${y}h${(en * d).toFixed(1)}" stroke="var(--sea)" stroke-width="10"/>`;
+      if (d < 1 && t >= i * 5) o += `<circle cx="${(22 + en * d + (d ? 14 : 0)).toFixed(1)}" cy="${y}" r="7.5" fill="var(--g-sun)"/>`;
     }
     return `<svg viewBox="0 0 240 226" fill="none" stroke-linecap="round" aria-hidden="true">${o}</svg>`;
   };
@@ -480,7 +480,7 @@
     if (!id) {
       const bekleyen = Kayit.kitaplar(S, 'sirada').slice(0, 3);
       return goster(yon, bas, halkaCiz(String(Kayit.halka(S, b).n), 'gün okudun'),
-        el('div', { class: 'ortali', style: 'margin-top:22px' }, el('b', { style: 'font-size:22px' }, Kayit.kitaplar(S).length ? 'Sırada ne var?' : 'Hangi kitabı okuyorsun?'), el('p', { style: 'margin-top:6px' }, bekleyen.length ? 'Sıradakilerden birini aç ya da yenisini ekle.' : 'Kitabı ekle, kaldığın sayfayı burada tut.')),
+        el('div', { class: 'ortali', style: 'margin-top:22px' }, el('b', { style: 'font-size:calc(22px * var(--g-y2, 1))' }, Kayit.kitaplar(S).length ? 'Sırada ne var?' : 'Hangi kitabı okuyorsun?'), el('p', { style: 'margin-top:6px' }, bekleyen.length ? 'Sıradakilerden birini aç ya da yenisini ekle.' : 'Kitabı ekle, kaldığın sayfayı burada tut.')),
         bekleyen.map((x) => serit(x.ad, [x.yazar, `${x.sayfa} sayfa`].filter(Boolean).join(', '), () => kitapSayfasi(x.id), 'serit', 'kitap')),
         el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme('Kitap ekle', () => kitapAra())), uyari, kapali, cumle);
     }
@@ -622,7 +622,7 @@
       const kapat = sayfa('Süreyi bırak', el('h2', {}, 'Süre silinsin mi?'), el('p', { class: 'sola' }, `${Math.floor(gecenDk())} dakika kaydedilmeyecek.`), el('div', { class: 'yigin' }, dugme('Sil ve çık', () => { S.sure = null; yaz(true); kapat(); eve(); }), dugme('Okumaya dön', () => kapat(), 'dugme bos')));
     } });
     iceri(el('div', { class: 'ust', 'data-okurken': '1' }, el('h1', { style: 'padding-left:12px' }, S.kitap[id].ad), el('span', {}, vazgec)),
-      el('div', { class: 'bitti' }, cizim, el('div', { class: 'buyukSayi', role: 'timer' }, sayi, el('span', {}, 'dakika')), el('p', { style: 'font-size:18px;margin-top:16px' }, `${Kayit.yer(S, id)}. sayfadan başladın.`), satir && el('p', { style: 'font-size:17px' }, 'Geçen sefer: ', el('b', { class: 'koyu' }, satir))),
+      el('div', { class: 'bitti' }, cizim, el('div', { class: 'buyukSayi', role: 'timer' }, sayi, el('span', {}, 'dakika')), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:16px' }, `${Kayit.yer(S, id)}. sayfadan başladın.`), satir && el('p', { style: 'font-size:calc(17px * var(--g-y1, 1))' }, 'Geçen sefer: ', el('b', { class: 'koyu' }, satir))),
       el('div', { class: 'alt' }, dugme('Burada kaldım', () => nerede(id)), ara, alt));
     ekran.classList.add('renkli');
     birakirken = () => clearInterval(saat);
@@ -642,7 +642,7 @@
       return ondan.length ? ondan[ondan.length - 1].s : k.ilk || 0;
     };
     o.s = eski ? eski.s : once();
-    const bilgi = el('p', { role: 'status', style: 'font-size:18px;margin-top:14px' });
+    const bilgi = el('p', { role: 'status', style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:14px' });
     const kaydetD = dugme('Kaydet', () => kaydet());
     const kutu = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '4', 'aria-label': 'Kaçıncı sayfadasın', value: String(o.s) });
     const eksi = el('button', { type: 'button', 'aria-label': 'Bir sayfa azalt', html: ikon('eksi', 26) });
@@ -731,7 +731,7 @@
     iceri(el('div', { class: 'bitti' },
       halkaCiz(n > 0 ? String(n) : String(dk), n > 0 ? 'sayfa' : 'dakika', { yeni: ilkMi && h.n <= h.hedef ? h.n - 1 : -1, sinif: 'genis' }),
       el('h1', {}, kapandi ? 'Halkan kapandı.' : `${Kayit.yer(S, id)}. sayfadasın.`),
-      el('p', { style: 'font-size:18px;margin-top:8px' }, `${kapandi ? `${Kayit.yer(S, id)}. sayfadasın, ` : ''}${kalanYazi(id)}.`),
+      el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, `${kapandi ? `${Kayit.yer(S, id)}. sayfadasın, ` : ''}${kalanYazi(id)}.`),
       isaretKutusu(g)),
       el('div', { class: 'alt' }, dugme('Tamam', eve), dugme('Alıntı ekle', () => alintiEkle(id), 'yazi')));
     ekran.classList.add('renkli');
@@ -857,7 +857,7 @@
       eve();
     };
     const bugunMu = k.son === bugun() && l.some((o) => o.g === bugun());
-    iceri(el('div', { class: 'bitti' }, rafCizim(yilinda(yil).slice(-6), id), el('h1', {}, 'Kitabın bitti.'), el('p', { style: 'font-size:18px;margin-top:8px' }, `${[`${k.sayfa} sayfa`, gun > 0 && `${gun} gün`, dk > 0 && Kayit.sureYazi(dk)].filter(Boolean).join(', ')}.`, el('br'), `${yil} rafına kondu.`), bugunMu && isaretKutusu(bugun())),
+    iceri(el('div', { class: 'bitti' }, rafCizim(yilinda(yil).slice(-6), id), el('h1', {}, 'Kitabın bitti.'), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, `${[`${k.sayfa} sayfa`, gun > 0 && `${gun} gün`, dk > 0 && Kayit.sureYazi(dk)].filter(Boolean).join(', ')}.`, el('br'), `${yil} rafına kondu.`), bugunMu && isaretKutusu(bugun())),
       el('label', { class: 'etiket', for: 'kalan' }, 'Bu kitaptan kalan bir cümle'), cumle, el('div', { class: 'alt' }, dugme('Tamam', bitir)));
     ekran.classList.add('renkli');
   }

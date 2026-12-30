@@ -89,7 +89,7 @@ export default function NewChain() {
                 onChangeText={(v) => (setMissing(0), set({ name: v }))}
                 onSubmitEditing={next}
                 placeholder={quit ? 'Sigara' : '10 sayfa kitap'}
-                placeholderTextColor="#7D735F"
+                placeholderTextColor={color.hint}
                 maxLength={40}
                 returnKeyType="done"
                 style={styles.input}

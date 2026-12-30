@@ -37,3 +37,12 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Kimi çağıracağın seçilmeden önce halkada kesikli bir boş yer durur.
 - Arkadaş ekle ve arkadaşla yap: iki resim, üç numaralı adım, sonra "Seni böyle görecek". Uzun liste "Senden neyi görür?" satırının içindedir.
 - Yalnızca ortak zincirden tanınan kişi de başka zincire çağrılabilir.
+
+## Renkler ve görünüm (31 Aralık 2026)
+- Bütün renkler `ortak/renk.js` içinde, açık ve koyu (Gece) hâliyle. Ekrana ve stile renk kodu yazılmaz; `gorunum.test.ts` bunu ve okunurluğu (en az 4,5) denetler.
+- Tarayıcıda renkler değişkendir (`--g-ink`). `public/ortak/gorunum.js` her sayfanın başında, ilk çizimden önce kurar. Kaynağı `ortak/gorunum.js`, derlemesi `npm run build:dock`. Değişince sayfalardaki `?v=` artırılır.
+- Günebakan `color.ink`, yan uygulamalar `var(--ink)` ve kendi renkleri için `stil.css` başındaki iki blok.
+- Renk değişimi canlandırılan yerde (`interpolateColor`) değişken çalışmaz, `useShades()` kullanılır.
+- Üstünde sayı duran tarama koyuda geri çekilir (`hatch`). Logoların ve profil çizimlerinin içi iki görünümde aynıdır.
+- Seçim cihazda durur (`gorunum/v1`): cihaza uy, açık, koyu; yazı normal, büyük. Büyük yazı 1,2 kat, başlıklar 1,1-1,15 kat. Yeni yazı `Txt` ile yazılır, yan uygulamada `calc(16px * var(--g-y1, 1))`.
+- iPhone uygulamasında renkleri telefon seçer (`DynamicColorIOS`), gerçek telefonda daha denenmedi. Widget şimdilik açık renktedir.

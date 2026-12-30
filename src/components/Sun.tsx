@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { DAY, Day, toISO } from '@/lib/calendar';
 import { asOf, Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isWaiting, lineFor, slips, startsOn } from '@/lib/chains';
+import { useLook, useShades } from '@/lib/look';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { friendLine, type Group, groupLine, partsOf, startsLine } from '@/lib/together';
@@ -37,6 +38,8 @@ type Props = { chain: Chain; week: Day; today: Day; width: number; /** Bilgisaya
 /** Ana ekranda bir zincir: bu haftanın güneşi. İçine basınca bugün işaretlenir, adına basınca zincir açılır. */
 export function Sun({ chain, week, today, width, on, fresh, alone, past, group, invited, onFriend, onSeen, onMark, onOpen }: Props) {
   const still = useReducedMotion();
+  const shades = useShades();
+  const { scale } = useLook();
   // Küçük telefonda ışınlar kenarda kesilmesin
   const k = alone ? 1.55 : Math.min(1, width / 174);
   const { R, TALL, CY, DISK } = sizes(k);
@@ -87,7 +90,7 @@ export function Sun({ chain, week, today, width, on, fresh, alone, past, group, 
     glow.value = withDelay(300, withTiming(0, { duration: 1400 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const back = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(Math.max(on ? 1 : 0, glow.value), [0, 1], [color.white, color.sand]) }), [on]);
+  const back = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(Math.max(on ? 1 : 0, glow.value), [0, 1], [shades.white, shades.sand]) }), [on, shades]);
   return (
     <Tile width={width}>
       <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 26, margin: 3, marginBottom: 14 }, back]} />
@@ -129,7 +132,7 @@ export function Sun({ chain, week, today, width, on, fresh, alone, past, group, 
       )}
       <Press accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={[styles.name, ask && { minHeight: 0 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-          <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: alone ? 20 : width < 160 ? 14 : 15.5, lineHeight: alone ? 28 : 23, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
+          <Txt numberOfLines={scale > 1 ? 3 : 2} style={{ fontFamily: font.heavy, fontSize: alone ? 20 : width < 160 ? 14 : 15.5, lineHeight: alone ? 28 : 23, textAlign: 'center', flexShrink: 1 }}>{chain.name}{'\u00A0›'}</Txt>
         </View>
         {!ask && <Swap value={line}>{(t) => <Txt kind="note" numberOfLines={t === own ? 3 : 1} style={{ textAlign: 'center', marginTop: 1, ...(t.startsWith('Oldu') && { fontFamily: font.heavy, color: color.ink }), ...(mine && t === line && { fontFamily: font.heavy, fontSize: alone ? 16.5 : 14, lineHeight: alone ? 23 : 20, color: color.own }) }}>{t}</Txt>}</Swap>}
       </Press>

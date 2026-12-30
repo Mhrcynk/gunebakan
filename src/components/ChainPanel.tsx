@@ -13,6 +13,7 @@ import { aimLine, aimState, aimWeek } from '@/lib/aim';
 import { DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
 import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
+import { useLook } from '@/lib/look';
 import { sharedWeeks } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
@@ -27,6 +28,7 @@ type Props = { chain: Chain; width: number; height: number; insets: EdgeInsets; 
 export function ChainPanel({ chain, width, height, insets, bare, onClose }: Props) {
   const { today, dispatch, markDay, cloud, together } = useStore();
   const mark = useMark();
+  const { scale } = useLook();
   const [year, setYear] = useState(() => {
     if (!chain.archived) return yearAt(chain, today);
     const last = Object.keys(chain.days).sort().pop();
@@ -208,7 +210,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
             <View style={{ flex: 1 }}>
               <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 15.5, lineHeight: 22 }}>{t}</Txt>}</Swap>
-              <Swap value={note || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={1}>{t}</Txt>}</Swap>
+              <Swap value={note || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={scale > 1 ? 2 : 1}>{t}</Txt>}</Swap>
             </View>
             {can && <Button small icon={done ? 'check' : undefined} title={width < 350 ? (done ? 'Tamam' : chain.quit ? 'Uzak durdum' : 'Yaptım') : done ? 'Bugün tamam' : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} style={width < 360 && { paddingHorizontal: 10 }} />}
           </View>

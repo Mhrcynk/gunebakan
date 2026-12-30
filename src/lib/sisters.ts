@@ -2,11 +2,11 @@
 import type { ISODate } from './calendar';
 
 export type SisterId = 'gecer' | 'ingilizce' | 'kitap';
-export type Sister = { id: SisterId; name: string; about: string; /** Kartının zemini, uygulamanın kendi açık rengi */ pale: string; path: string };
+export type Sister = { id: SisterId; name: string; about: string; path: string };
 export const SISTERS: Sister[] = [
-  { id: 'gecer', name: 'Geçer', about: 'Sigarayı bırakırken', pale: '#EDF5E6', path: 'gecer/' },
-  { id: 'ingilizce', name: 'Dile Gel', about: 'Seviyene göre İngilizce konuşma', pale: '#E6F1F5', path: 'ingilizce/' },
-  { id: 'kitap', name: 'Sayfa Arası', about: 'Basılı kitap okurken', pale: '#FBEEF0', path: 'kitap/' },
+  { id: 'gecer', name: 'Geçer', about: 'Sigarayı bırakırken', path: 'gecer/' },
+  { id: 'ingilizce', name: 'Dile Gel', about: 'Seviyene göre İngilizce konuşma', path: 'ingilizce/' },
+  { id: 'kitap', name: 'Sayfa Arası', about: 'Basılı kitap okurken', path: 'kitap/' },
 ];
 
 /** Belgenin "yan" alanı. Yan uygulama yazar, Günebakan yalnızca okur (ortak/bulut.mjs) */

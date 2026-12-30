@@ -3,6 +3,7 @@ import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextProps, Text
 import Svg, { Path } from 'react-native-svg';
 
 import { SIMGELER } from '../../ortak/simge';
+import { textScale, useLook } from '@/lib/look';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 
@@ -17,17 +18,28 @@ const kinds: Record<Kind, TextStyle> = {
   strong: { fontFamily: font.heavy, fontSize: 17.5, lineHeight: 24 },
   note: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: color.mute },
 };
+const TITLE_CAP = 1.15;
+/** Tarayıcıda telefonun yazı ayarı yoktur: Görünüm'deki seçim yazıyı büyütür. İç içe yazıda boy vermeyen parça olduğu gibi kalır */
+export const grow = (style: StyleProp<TextStyle>, scale: number, cap: number): StyleProp<TextStyle> => {
+  const k = Math.min(scale, cap);
+  if (k <= 1) return style;
+  const f = StyleSheet.flatten(style) ?? {};
+  return { ...f, ...(typeof f.fontSize === 'number' && { fontSize: f.fontSize * k }), ...(typeof f.lineHeight === 'number' && { lineHeight: f.lineHeight * k }) };
+};
 export function Txt({ kind = 'body', style, ...rest }: TextProps & { kind?: Kind }) {
   // Büyük yazı ayarına uyar, ama düzen kırılmasın diye üst sınırı var
   // Tarayıcıda bölüm başlığı ikinci düzeydir, ekranın adı birinci
   const level = kind === 'label' && rest.accessibilityRole === 'header' ? { 'aria-level': 2 } : null;
-  return <Text maxFontSizeMultiplier={kind === 'display' || kind === 'title' ? 1.15 : 1.35} style={[{ color: color.ink }, kinds[kind], style]} {...rest} {...level} />;
+  const { scale } = useLook();
+  const cap = kind === 'display' || kind === 'title' ? TITLE_CAP : 1.35;
+  return <Text maxFontSizeMultiplier={cap} style={grow([{ color: color.ink }, kinds[kind], style], scale, rest.maxFontSizeMultiplier ?? cap)} {...rest} {...level} />;
 }
 
 /** Başlığı genişliğe sığdırır. adjustsFontSizeToFit tarayıcıda çalışmadığı için harf sayısından hesaplanır. */
 export const fit = (text: string, width: number, size: number, lines = 1): TextStyle => {
   const perLine = lines === 1 ? text.length : Math.max(...text.split(/\s+/).map((w) => w.length), Math.ceil(text.length / lines) + 3);
-  const fontSize = Math.min(size, Math.floor(width / (perLine * 0.58)));
+  // Büyük yazıda başlık ayrıca büyür (Txt), sığacağı yer ona göre hesaplanır
+  const fontSize = Math.min(size, Math.floor(width / (perLine * 0.58) / Math.min(textScale(), TITLE_CAP)));
   return { fontSize, lineHeight: Math.round(fontSize * 1.22) };
 };
 
@@ -35,6 +47,7 @@ type IconName = keyof typeof ICONS;
 type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; /** Koyu zeminde yazının rengi */ tint?: string };
 export function Button({ title, onPress, look = 'solid', small, icon, iconAfter, accessibilityLabel, style, disabled, tint: own }: ButtonProps) {
   const tint = own ?? (look === 'solid' ? color.white : look === 'danger' ? color.danger : color.ink);
+  const { scale } = useLook();
   const mark = icon && <Icon name={icon} size={small ? 18 : 22} tint={tint} />;
   return (
     <Press
@@ -44,10 +57,10 @@ export function Button({ title, onPress, look = 'solid', small, icon, iconAfter,
       onPress={onPress}
       hitSlop={small ? 4 : 0}
       style={[styles.button, styles[look], small && styles.small, small && look === 'text' && { paddingHorizontal: 8 }, disabled && { opacity: 0.4 }, style]}
-      hoverStyle={look === 'solid' ? { backgroundColor: '#443B28' } : look === 'danger' ? { backgroundColor: '#FBEAE5' } : { backgroundColor: color.sand }}
+      hoverStyle={look === 'solid' ? { backgroundColor: color.hover } : look === 'danger' ? { backgroundColor: color.blush } : { backgroundColor: color.sand }}
     >
       {!iconAfter && mark}
-      <Text maxFontSizeMultiplier={1.25} style={{ fontFamily: font.heavy, fontSize: small ? 14.5 : look === 'text' ? 15.5 : 17, color: tint, textAlign: 'center' }}>
+      <Text maxFontSizeMultiplier={1.25} style={grow({ fontFamily: font.heavy, fontSize: small ? 14.5 : look === 'text' ? 15.5 : 17, color: tint, textAlign: 'center' }, scale, small ? 1.12 : 1.25)}>
         {title}
       </Text>
       {iconAfter && mark}
@@ -83,17 +96,18 @@ export const Line = ({ name, size = 24, tint = color.ink }: { name: LineName; si
 );
 export function IconButton({ icon, label, onPress, style }: { icon: keyof typeof ICONS; label: string; onPress: () => void; style?: StyleProp<ViewStyle> }) {
   return (
-    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, style]} hoverStyle={{ backgroundColor: 'rgba(42,36,24,0.07)' }}>
+    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, style]} hoverStyle={{ backgroundColor: color.press }}>
       <Icon name={icon} />
     </Press>
   );
 }
 
 export function Field({ label, style, ...rest }: TextInputProps & { label: string }) {
+  const { scale } = useLook();
   return (
     <View style={style as StyleProp<ViewStyle>}>
       <Txt kind="label">{label}</Txt>
-      <TextInput accessibilityLabel={label} placeholderTextColor="#7D735F" maxFontSizeMultiplier={1.3} returnKeyType="done" submitBehavior="blurAndSubmit" style={styles.input} {...rest} />
+      <TextInput accessibilityLabel={label} placeholderTextColor={color.hint} maxFontSizeMultiplier={1.3} returnKeyType="done" submitBehavior="blurAndSubmit" style={grow(styles.input, scale, 1.3)} {...rest} />
     </View>
   );
 }

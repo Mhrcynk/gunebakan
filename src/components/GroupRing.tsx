@@ -24,7 +24,7 @@ export function GroupShape({ cx, cy, r, slices, seed = 4, play }: ShapeProps) {
     <G>
       <Circle cx={cx} cy={cy} r={r} fill={color.white} fillOpacity={full ? 0 : 1} />
       {full && !play && <Circle cx={cx} cy={cy} r={r} fill={color.tint} />}
-      {full && hatchStrokes(cx, cy, r, seed).map((h, i) => (play ? <Fresh key={i} stroke={h} delay={after + i * 700} duration={i ? 500 : 800} /> : <Path key={i} d={h.d} fill="none" stroke={h.color} strokeWidth={h.width} strokeOpacity={h.opacity} strokeLinecap="round" strokeLinejoin="round" />))}
+      {full && hatchStrokes(cx, cy, r, seed).map((h, i) => (play ? <Fresh key={i} stroke={h} delay={after + i * 700} duration={i ? 500 : 800} /> : <Path key={i} d={h.d} fill="none" stroke={color[h.color]} strokeWidth={h.width} strokeOpacity={h.opacity} strokeLinecap="round" strokeLinejoin="round" />))}
       {slices.map((s, k) => {
         const end = Math.max(s.q, 0.12);
         const from = s.hot ? Math.max(0, end - Math.max(s.hot, 0.12)) : end;
@@ -34,7 +34,7 @@ export function GroupShape({ cx, cy, r, slices, seed = 4, play }: ShapeProps) {
         return (
           <G key={k}>
             {s.q < 1 && <Path d={shareTrack(cx, cy, r, k, slices.length)} fill="none" stroke={color.template} strokeWidth={r < 16 ? 1.6 : r < 34 ? 2 : 3} strokeLinecap="round" />}
-            {pens.map((pen, i) => (play ? <Fresh key={i} stroke={pen} delay={k * STEP} duration={420} /> : <Path key={i} d={pen.d} fill="none" stroke={pen.color} strokeWidth={pen.width * bold} strokeOpacity={pen.opacity} strokeLinecap="round" strokeLinejoin="round" />))}
+            {pens.map((pen, i) => (play ? <Fresh key={i} stroke={pen} delay={k * STEP} duration={420} /> : <Path key={i} d={pen.d} fill="none" stroke={color[pen.color]} strokeWidth={pen.width * bold} strokeOpacity={pen.opacity} strokeLinecap="round" strokeLinejoin="round" />))}
           </G>
         );
       })}

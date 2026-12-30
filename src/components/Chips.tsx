@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LayoutRectangle, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
+import { useLook, useShades } from '@/lib/look';
 import { SPRING, TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { aria } from './motion';
@@ -9,20 +10,22 @@ import { aria } from './motion';
 export type Option<T> = { value: T; label: string };
 
 function Label({ text, on }: { text: string; on: boolean }) {
+  const shades = useShades();
+  const k = useLook().scale;
   const p = useSharedValue(on ? 1 : 0);
   useEffect(() => {
     p.value = withTiming(on ? 1 : 0, TIME.quick);
   }, [on, p]);
-  const tint = useAnimatedStyle(() => ({ color: interpolateColor(p.value, [0, 1], [color.ink, color.white]) }));
+  const tint = useAnimatedStyle(() => ({ color: interpolateColor(p.value, [0, 1], [shades.ink, shades.white]) }), [shades]);
   return (
-    <Animated.Text maxFontSizeMultiplier={1.2} style={[{ fontFamily: font.heavy, fontSize: 14.5, textAlign: 'center' }, tint]}>
+    <Animated.Text maxFontSizeMultiplier={1.2} style={[{ fontFamily: font.heavy, fontSize: 14.5 * Math.min(k, 1.2), textAlign: 'center' }, tint]}>
       {text}
     </Animated.Text>
   );
 }
 
 /** Tek seçimlik düğmeler. Koyu zemin seçilenin altına kayar. */
-export function Chips<T extends string | number | null>({ options, value, onChange }: { options: Option<T>[]; value: T; onChange: (v: T) => void }) {
+export function Chips<T extends string | number | null>({ options, value, onChange, columns = 2 }: { options: Option<T>[]; value: T; onChange: (v: T) => void; /** Yan yana kaç düğme */ columns?: number }) {
   const [spots, setSpots] = useState<Record<string, LayoutRectangle>>({});
   const at = spots[String(value)];
   const x = useSharedValue(0);
@@ -58,7 +61,7 @@ export function Chips<T extends string | number | null>({ options, value, onChan
             const { layout } = e.nativeEvent;
             setSpots((s) => ({ ...s, [String(o.value)]: layout }));
           }}
-          style={styles.cell}
+          style={[styles.cell, columns !== 2 && { flexBasis: `${Math.floor(100 / columns) - 1}%` }]}
         >
           <Label text={o.label} on={o.value === value} />
         </Pressable>

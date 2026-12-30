@@ -324,7 +324,7 @@
   const kare = (baslik, yazi, on, ad) => el('button', { type: 'button', class: 'kare', on }, el('span', { html: Dock.simge(ad, 25) }), el('b', {}, baslik), el('span', {}, yazi));
   /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, 0 noktalı, null ince çizgi. bugun: renkli parça */
   const halka = (parca, sayi, alt, { bugun: gun = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
-    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: '#5B8F47', acik: '#CDE3BC' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: 'var(--sea)', acik: 'var(--tint)', tarama: 'var(--tarama)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   /** Tek seçimli ya da çok seçimli etiketler */
   const cipler = (secili, degisti, cok = false) => {
     const kutu = el('div', { class: 'cipler', role: cok ? 'group' : 'radiogroup', 'aria-label': 'Ne çektirdi' });
@@ -550,7 +550,7 @@
       ana('ileri');
     });
     goster(yon,
-      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:44px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px;margin-top:8px' }, 'Canın çeker, büyür, sonra geçer.'), Dock.vaatler([['dalga', 'İstek gelince dalgayı izle, geçsin.'], ['kumbara', 'İçmediğin gün kumbaran dolsun.'], ['nabiz', 'Bedeninin toparlanışını gör.']])),
+      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(44px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1));margin-top:8px' }, 'Canın çeker, büyür, sonra geçer.'), Dock.vaatler([['dalga', 'İstek gelince dalgayı izle, geçsin.'], ['kumbara', 'İçmediğin gün kumbaran dolsun.'], ['nabiz', 'Bedeninin toparlanışını gör.']])),
       el('div', { class: 'yigin' }, icerden ? basla : [g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')]),
       hata,
       !icerden && el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik'));
@@ -724,7 +724,7 @@
     iceri(el('div', { class: 'bitti' },
       halka(parca, String(toplam), 'gün içmedin', { bugun: Kayit.fark(Kayit.haftaBasi(S, g), g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
       el('h1', {}, parca.every((d) => d === 1) ? 'Halkan kapandı.' : toplam > 1 ? 'Bugün de içmedin.' : 'Bugün içmedin.'),
-      el('p', { style: 'font-size:18px;margin-top:8px' }, `Kumbarana ${tl(Kayit.gunluk(S, g))} girdi.`),
+      el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, `Kumbarana ${tl(Kayit.gunluk(S, g))} girdi.`),
       bagla),
       el('div', { class: 'alt' }, dugme('Tamam', eve)));
     ekran.classList.add('renkli');
@@ -782,7 +782,7 @@
     const egri = (a, b) => { const p = []; for (let x = a; x < b; x += 3) p.push(`${x} ${tepe(x, h).toFixed(1)}`); p.push(`${b} ${tepe(b, h).toFixed(1)}`); return p.join('L'); };
     let tara = '';
     for (let x = -260; x < 400; x += 20) tara += `M${x} ${YUK}L${x + YUK} 0`;
-    const kutu = el('div', { class: 'dalga', html: `<svg viewBox="0 0 ${G} ${YUK}" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="dc"><path d="M0 ${YUK}L${egri(0, G)}L${G} ${YUK}Z"/></clipPath><clipPath id="dg"><rect width="0" height="${YUK}"/></clipPath></defs><path d="M0 ${YUK}L${egri(0, G)}L${G} ${YUK}Z" fill="#CDE3BC"/><g clip-path="url(#dg)"><g clip-path="url(#dc)"><path d="${tara}" stroke="#5B8F47" stroke-width="8"/></g></g><path d="M${egri(0, G)}" fill="none" stroke="#A79B80" stroke-width="5"/><g clip-path="url(#dg)"><path d="M${egri(0, G)}" fill="none" stroke="#2A2418" stroke-width="7"/></g></svg><i></i>` });
+    const kutu = el('div', { class: 'dalga', html: `<svg viewBox="0 0 ${G} ${YUK}" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="dc"><path d="M0 ${YUK}L${egri(0, G)}L${G} ${YUK}Z"/></clipPath><clipPath id="dg"><rect width="0" height="${YUK}"/></clipPath></defs><path d="M0 ${YUK}L${egri(0, G)}L${G} ${YUK}Z" fill="var(--tint)"/><g clip-path="url(#dg)"><g clip-path="url(#dc)"><path d="${tara}" stroke="var(--sea)" stroke-width="8"/></g></g><path d="M${egri(0, G)}" fill="none" stroke="var(--line)" stroke-width="5"/><g clip-path="url(#dg)"><path d="M${egri(0, G)}" fill="none" stroke="var(--ink)" stroke-width="7"/></g></svg><i></i>` });
     const kare = kutu.querySelector('#dg rect');
     const nk = kutu.querySelector('i');
     /** p: 0 ile 1 arası, noktanın yolu */
@@ -801,8 +801,8 @@
     const sakla = () => { if (!prova) { S.dalga = w; yaz(true); } };
     sakla();
     const [cizim, git] = dalgaCizimi(Math.max(80, 170 - w.n * 20));
-    const baslik = el('h2', { class: 'buyukBaslik', 'aria-live': 'polite', style: 'font-size:29px' });
-    const govde = el('p', { style: 'font-size:17px;margin-top:8px;min-height:4.3em' });
+    const baslik = el('h2', { class: 'buyukBaslik', 'aria-live': 'polite', style: 'font-size:calc(29px * var(--g-y2, 1))' });
+    const govde = el('p', { style: 'font-size:calc(17px * var(--g-y1, 1));margin-top:8px;min-height:4.3em' });
     const sure = el('p', { class: 'sure' });
     let evre = -1;
     const SOZ = [
@@ -847,7 +847,7 @@
     birakirken = () => { clearInterval(saat); sus(); };
   }
   function provaBitti() {
-    iceri(el('div', { class: 'bitti' }, el('span', { class: 'logo', style: 'width:150px;height:150px', html: logoCizim, 'aria-hidden': 'true' }), el('h1', {}, 'Böyle çalışıyor.'), el('p', { style: 'font-size:18px;margin-top:8px' }, 'Canın çektiğinde “Canım çekti”ye bas, dalga geçene kadar burada kal.')), el('div', { class: 'alt' }, dugme('Tamam', eve)));
+    iceri(el('div', { class: 'bitti' }, el('span', { class: 'logo', style: 'width:150px;height:150px', html: logoCizim, 'aria-hidden': 'true' }), el('h1', {}, 'Böyle çalışıyor.'), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, 'Canın çektiğinde “Canım çekti”ye bas, dalga geçene kadar burada kal.')), el('div', { class: 'alt' }, dugme('Tamam', eve)));
     ekran.classList.add('renkli');
   }
   function sesDinle() {
@@ -882,8 +882,8 @@
     const [cizim, git] = dalgaCizimi(150);
     const dk = Math.round(sn / 60);
     const bitir = () => { if (t) koy('istek', id, { ...kayitli, n: t }); eve(); };
-    iceri(cizim, el('div', { class: 'orta' }, el('h1', { style: 'font-size:38px;line-height:1.1;margin-top:24px' }, 'Geçti.'), el('p', { style: 'font-size:18px;margin-top:6px' }, dk < 1 ? 'Bir dakikadan kısa sürdü.' : `${dk} dakika sürdü.`),
-      el('h2', { style: 'margin-top:26px;font-size:19px' }, 'Ne çektirdi?'), cipler(null, (k, v) => { t = v ? k : null; tamam.textContent = t ? 'Kaydet' : 'Tamam'; })));
+    iceri(cizim, el('div', { class: 'orta' }, el('h1', { style: 'font-size:calc(38px * var(--g-y2, 1));line-height:1.1;margin-top:24px' }, 'Geçti.'), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:6px' }, dk < 1 ? 'Bir dakikadan kısa sürdü.' : `${dk} dakika sürdü.`),
+      el('h2', { style: 'margin-top:26px;font-size:calc(19px * var(--g-y1, 1))' }, 'Ne çektirdi?'), cipler(null, (k, v) => { t = v ? k : null; tamam.textContent = t ? 'Kaydet' : 'Tamam'; })));
     const tamam = dugme('Tamam', bitir);
     ekran.append(el('div', { class: 'alt' }, tamam));
     ekran.classList.add('renkli');
@@ -898,7 +898,7 @@
     const v = Kayit.varis(S, bugun());
     const x = Kayit.sigaraOl(S, bugun());
     const tam = h && b >= h.tl;
-    const halkaSvg = `<svg class="hedef" viewBox="0 0 360 360" role="img" aria-label="${h ? `${tl(b)}, hedefin ${tl(h.tl)}` : `${tl(b)} birikti`}"><circle cx="180" cy="180" r="135" fill="none" stroke="#EDF5E6" stroke-width="22"/>${h ? `<circle class="yol" cx="180" cy="180" r="135" fill="none" stroke="#5B8F47" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 180 180)"${oran > 0 ? '' : ' visibility="hidden"'}/>` : ''}<text x="180" y="${h ? 180 : 192}" text-anchor="middle" font-weight="900" font-size="${tl(b).length > 9 ? 44 : 54}" fill="#2A2418">${tl(b)}</text>${h ? `<text x="180" y="218" text-anchor="middle" font-weight="600" font-size="25" fill="#6B6250">hedefin ${tl(h.tl)}</text>` : ''}</svg>`;
+    const halkaSvg = `<svg class="hedef" viewBox="0 0 360 360" role="img" aria-label="${h ? `${tl(b)}, hedefin ${tl(h.tl)}` : `${tl(b)} birikti`}"><circle cx="180" cy="180" r="135" fill="none" stroke="var(--pale)" stroke-width="22"/>${h ? `<circle class="yol" cx="180" cy="180" r="135" fill="none" stroke="var(--sea)" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 180 180)"${oran > 0 ? '' : ' visibility="hidden"'}/>` : ''}<text x="180" y="${h ? 180 : 192}" text-anchor="middle" font-weight="900" font-size="${tl(b).length > 9 ? 44 : 54}" fill="var(--ink)">${tl(b)}</text>${h ? `<text x="180" y="218" text-anchor="middle" font-weight="600" font-size="25" fill="var(--mute)">hedefin ${tl(h.tl)}</text>` : ''}</svg>`;
     const kutu = el('div', { html: halkaSvg });
     const govde = [docklu(ust('Kumbara')), el('div', { class: 'orta' }, kutu,
       el('p', { class: 'ortali' }, h ? [el('b', {}, h.ad), el('br'), tam ? 'Hedefin hazır.' : v ? `Bu gidişle ${tarihte(v)}` : ''] : 'Biriken para neye gitsin?'),
@@ -1059,7 +1059,7 @@
       el('p', { class: 'ana' }, 'Hekimin uygun gördüğü ilaçlar bırakma şansını artırır. Bunlara tek başına başlama.'),
       hat('171’i ara', 'Sigara Bırakma Danışma Hattı, her gün 24 saat', '171'),
       hat('Poliklinik randevusu', '182’yi ara ya da MHRS’den al', '182'),
-      el('h2', { style: 'margin-top:26px;font-size:19px' }, 'Düzenli ilaç kullanıyor musun?'), ilacSorusu(Kayit.kacinci(S, bugun()) > 0),
+      el('h2', { style: 'margin-top:26px;font-size:calc(19px * var(--g-y1, 1))' }, 'Düzenli ilaç kullanıyor musun?'), ilacSorusu(Kayit.kacinci(S, bugun()) > 0),
       el('p', { class: 'sola', style: 'margin-top:14px' }, 'Cevabın kaydedilmez. Bu uygulama hekim yerine geçmez.')),
       el('div', { class: 'alt' }, dugme('Tamam', () => { if (!tek('destek').d) koy('tek', 'destek', { d: 1 }); eve(); })));
   }

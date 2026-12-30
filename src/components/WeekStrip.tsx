@@ -34,7 +34,7 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, plain }: Pr
             </Text>}
             <Svg width={size} height={size} viewBox="0 0 40 40">
               <Circle cx={20} cy={20} r={isToday ? 18.4 : 19} fill={marked ? color.tint : color.white} stroke={isToday || marked ? color.ink : color.faint} strokeWidth={isToday ? 2.8 : marked ? 2 : 1.6} />
-              {marked && <Path d={scribble(20, 20, 16.5, i + dateOf(week))} fill="none" stroke={color.sun} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />}
+              {marked && <Path d={scribble(20, 20, 16.5, i + dateOf(week))} fill="none" stroke={color.hatch} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />}
             </Svg>
             {size >= 28 && <Text allowFontScaling={false} style={{ position: 'absolute', bottom: 0, height: size, lineHeight: size, fontFamily: font.heavy, fontSize: Math.min(14.5, size * 0.42), color: off ? color.mute : color.ink }}>
               {dateOf(day)}
