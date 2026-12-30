@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { withChain } from '@/components/Gone';
 import { AimRings, Waiting } from '@/components/Aim';
 import { Press, Shake, Swap } from '@/components/motion';
 import { Screen } from '@/components/Screen';
@@ -16,7 +17,7 @@ import { color, font } from '@/theme';
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Zincir ve ortak kayıt gelmeden form kurulmaz: yoksa var olan hedefin üstüne boş form yazılırdı */
-export default function AimWriteScreen() {
+function AimWriteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { together } = useStore();
   const chain = useChain(id);
@@ -102,3 +103,5 @@ function AimWrite({ id }: { id: string }) {
     </Screen>
   );
 }
+
+export default withChain(AimWriteScreen);

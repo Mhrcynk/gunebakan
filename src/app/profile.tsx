@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -12,6 +12,14 @@ import { color } from '@/theme';
 
 /** Ad soyad ve resim. Google'dakiyle aynı bırakılan alan kaydedilmez, orada değişince burada da değişir. */
 export default function ProfileScreen() {
+  const { cloud } = useStore();
+  // Hesap gelmeden kurulan form adı "Adsız" sanır, Kaydet de onu yazardı
+  if (cloud.status === 'loading' || cloud.fetching) return <Screen><Txt accessibilityLiveRegion="polite" style={{ marginTop: 40, textAlign: 'center', color: color.mute }}>Profilin geliyor…</Txt></Screen>;
+  if (cloud.status !== 'in') return <Redirect href="/settings" />;
+  return <Profile />;
+}
+
+function Profile() {
   const { state, dispatch, cloud, together } = useStore();
   const google = kimlik({}, { ad: cloud.name, resim: cloud.photo, eposta: cloud.email });
   const [ad, setAd] = useState(state.profile.ad ?? google.ad);

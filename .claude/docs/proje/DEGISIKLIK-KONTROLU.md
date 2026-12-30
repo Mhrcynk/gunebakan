@@ -74,6 +74,12 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Yıl hesabı değişirse: 28 Aralık ile 4 Ocak arasında başlayan zincir, yeni zincir metni, zincir ekranı, kapanış, defter, yeni yıl
 - Bildirimin açık olup olmadığı `usePush` ile gerçek durumdan yazılır (Ayarlar, Düzenle, Yeni zincir)
 
+## Bulunamayan, bozuk, geç gelen
+- Tek zincirin ekranı `withChain` ile açılır (`Gone.tsx`): zincir yoksa çıkış yolu, hesaptan geliyorsa bekleme yazısı durur. Formu olan ekran (profil, düzenle) kayıt gelmeden kurulmaz
+- Yanlış adres `+not-found.tsx`, beklenmedik hata `Oops.tsx`. Bozuk kayıt `model.ts` içindeki `whole` ile tamamlanır
+- Durumu olan her düğme (işaretli, açık, seçili) `Press` ile yapılır ya da `aria(...)` alır: tarayıcıda `accessibilityState` tek başına okunmaz
+- Yan tutulan telefon: ana ekran ikiye bölünür (`lying`), 844x390 ve 667x375
+
 ## Gizlilik ve hesap
 - `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı dört karşılama ekranında ve ayarlarda durur
 - Hesabı silme: yeni yan uygulamanın anahtarı `clearDevice` içine eklenir

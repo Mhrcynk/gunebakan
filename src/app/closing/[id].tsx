@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { withChain } from '@/components/Gone';
 import { Enter } from '@/components/motion';
 import { Avatar } from '@/components/Avatar';
 import { GroupRing } from '@/components/GroupRing';
@@ -22,7 +23,7 @@ import { COLUMN, useStage } from '@/lib/stage';
 import { color, font } from '@/theme';
 
 /** Haftanın en güzel anı: son çizgi, doğan güneş ve tarama */
-export default function Closing() {
+function Closing() {
   const { id, play, comeback } = useLocalSearchParams<{ id: string; play?: string; comeback?: string }>();
   const { state, today, dispatch, together } = useStore();
   const chain = useChain(id);
@@ -83,3 +84,5 @@ export default function Closing() {
     </KeyboardAvoidingView>
   );
 }
+
+export default withChain(Closing);

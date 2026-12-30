@@ -6,6 +6,13 @@ import { SPRING, TIME } from '@/lib/motion';
 
 const APressable = Animated.createAnimatedComponent(Pressable);
 
+/**
+ * Tarayıcıda react-native-web accessibilityState'i okumaz, ekran okuyucu her şeye "işaretli değil" der. Aynı bilgi aria adlarıyla da yazılır.
+ * Düğmede "seçili" yoktur, sıradaki yer (aria-current) denir
+ */
+export const aria = (s: PressableProps['accessibilityState'], role?: PressableProps['accessibilityRole']): object =>
+  Platform.OS !== 'web' || !s ? {} : { ...(s.checked !== undefined && { 'aria-checked': s.checked }), ...(s.expanded !== undefined && { 'aria-expanded': s.expanded }), ...(s.selected !== undefined && (role === 'button' ? s.selected && { 'aria-current': true } : { 'aria-selected': s.selected })) };
+
 type PressProps = Omit<PressableProps, 'style' | 'children'> & { children: ReactNode; style?: StyleProp<ViewStyle>; hoverStyle?: StyleProp<ViewStyle>; to?: number };
 /** Parmağın altında hafifçe içeri giren düğme. Fareyle üstüne gelinince hoverStyle eklenir. */
 export function Press({ children, style, hoverStyle, to = 0.97, onPressIn, onPressOut, onHoverIn, onHoverOut, ...rest }: PressProps) {
@@ -17,6 +24,7 @@ export function Press({ children, style, hoverStyle, to = 0.97, onPressIn, onPre
   return (
     <APressable
       {...rest}
+      {...aria(rest.accessibilityState, rest.accessibilityRole)}
       onPressIn={(e) => {
         if (still) dim.value = 0.7;
         else scale.value = withSpring(to, SPRING.press);

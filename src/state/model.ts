@@ -137,6 +137,25 @@ export const reduce = (s: AppState, a: Action): AppState => {
   }
 };
 
+const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+/** Eksik ya da bozuk alanı tamamlar ki tek bozuk zincir uygulamayı açılmaz hâle getirmesin. Sağlam zincir olduğu gibi döner */
+const whole = (c: Chain, today: Day): Chain => {
+  const days = c.days && typeof c.days === 'object' ? c.days : {};
+  const kept = Object.keys(days).filter(isDay).sort();
+  const good = typeof c.name === 'string' && isDay(c.start) && c.goal >= 1 && c.goal <= 7 && typeof c.time === 'string' && typeof c.why === 'string' && (c.weeks == null || c.weeks > 0) && kept.length === Object.keys(days).length;
+  if (good) return c;
+  return {
+    ...c,
+    name: typeof c.name === 'string' && c.name ? c.name : 'Zincirim',
+    start: isDay(c.start) ? c.start : (kept[0] ?? toISO(today)),
+    goal: c.goal >= 1 && c.goal <= 7 ? c.goal : 4,
+    time: typeof c.time === 'string' ? c.time : '20:00',
+    why: typeof c.why === 'string' ? c.why : '',
+    weeks: typeof c.weeks === 'number' && c.weeks > 0 ? c.weeks : null,
+    days: Object.fromEntries(kept.map((k) => [k, days[k]])),
+  };
+};
+
 /** Eski kayıtta "küçük hali", "neyin ardından" ve "söz ver" vardı. Küçük hali de günden sayılırdı, öyle kalır. */
 const tidy = (c: Chain): Chain => {
   const { tiny: _tiny, cue: _cue, vow: _vow, quit, ...rest } = c as Chain & { tiny?: string; cue?: string; vow?: string };
@@ -158,9 +177,10 @@ export const restore = (raw: string | null, today: Day): AppState => {
   try {
     const p = JSON.parse(raw) as Partial<AppState>;
     if (p.version !== 1 || !Array.isArray(p.chains)) return base;
+    const chains = p.chains.filter((c) => typeof c?.id === 'string' && !!c.id).map((c) => whole(c, today)).map(tidy);
     // Zincir yokken yıl değiştiyse soru sorma
-    const year = p.chains.some((c) => !c.weeks && !c.archived) ? (p.seen?.year ?? base.seen.year) : base.seen.year;
-    return { ...base, ...p, notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly, friends: p.notify?.friends ?? base.notify.friends }, seen: { ...base.seen, ...p.seen, year }, dock: Object.fromEntries(SISTERS.filter((x) => typeof p.dock?.[x.id] === 'boolean').map((x) => [x.id, p.dock![x.id]])) as DockChoice, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains: p.chains.map(tidy) };
+    const year = chains.some((c) => !c.weeks && !c.archived) ? (p.seen?.year ?? base.seen.year) : base.seen.year;
+    return { ...base, ...p, notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly, friends: p.notify?.friends ?? base.notify.friends }, seen: { ...base.seen, ...p.seen, year }, dock: Object.fromEntries(SISTERS.filter((x) => typeof p.dock?.[x.id] === 'boolean').map((x) => [x.id, p.dock![x.id]])) as DockChoice, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains };
   } catch {
     return base;
   }

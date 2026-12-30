@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { withChain } from '@/components/Gone';
 import { AimCard, DoneList } from '@/components/Aim';
 import { Screen } from '@/components/Screen';
 import { Button, fit, IconButton, Txt } from '@/components/ui';
@@ -9,7 +10,7 @@ import { useStage } from '@/lib/stage';
 import { useChain, useStore } from '@/state/store';
 
 /** Zincirin ucundaki: hedef, kalan halkalar ve yapılanlar. Birlikte yürüyen zincirde aynı kart birlikte zincirinizin üstündedir */
-export default function AimScreen() {
+function AimScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { today, together } = useStore();
   const { width } = useStage();
@@ -36,3 +37,5 @@ export default function AimScreen() {
     </Screen>
   );
 }
+
+export default withChain(AimScreen);

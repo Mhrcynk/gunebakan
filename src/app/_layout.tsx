@@ -7,6 +7,7 @@ import { AppState, Platform, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { surumIzle } from '../../ortak/surum';
+import { Oops } from '@/components/Oops';
 import { Root } from '@/components/Root';
 import { Txt } from '@/components/ui';
 import { useFontsReady } from '@/lib/fonts';
@@ -15,6 +16,8 @@ import { toDay } from '@/lib/calendar';
 import { collectWidgetMarks, syncWidget } from '@/lib/widget';
 import { StoreProvider, useStore } from '@/state/store';
 import { color } from '@/theme';
+
+export { Oops as ErrorBoundary };
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Tarayıcıda yeni sürüm, ana ekranda ya da tanıtımda kimse dokunmadan dururken gelir

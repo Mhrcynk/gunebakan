@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { withChain } from '@/components/Gone';
 import { Calendar } from '@/components/Calendar';
 import { Collapse, Press, Swap } from '@/components/motion';
 import { GoalPicker } from '@/components/GoalPicker';
@@ -17,13 +18,8 @@ import { withNames } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
-/** Doğrudan bağlantıyla açılınca kayıt sonradan gelir: form ancak zincir elindeyken kurulur, yoksa boş hâli kaydedilirdi */
-export default function EditScreen() {
+function Edit() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return useChain(id) ? <Edit key={id} id={id} /> : null;
-}
-
-function Edit({ id }: { id: string }) {
   const { today, dispatch, together, cloud } = useStore();
   const chain = useChain(id);
   const [start, setStart] = useState<Day>(chain ? toDay(chain.start) : today);
@@ -117,3 +113,5 @@ function Edit({ id }: { id: string }) {
     </Screen>
   );
 }
+
+export default withChain(Edit);

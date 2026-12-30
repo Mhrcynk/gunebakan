@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
+import { withChain } from '@/components/Gone';
 import { Waiting } from '@/components/Aim';
 import { Calendar } from '@/components/Calendar';
 import { Screen } from '@/components/Screen';
@@ -14,7 +15,7 @@ import { color } from '@/theme';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-export default function AimDayScreen() {
+function AimDayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { together } = useStore();
   const chain = useChain(id);
@@ -67,3 +68,5 @@ function AimDay({ id }: { id: string }) {
     </Screen>
   );
 }
+
+export default withChain(AimDayScreen);

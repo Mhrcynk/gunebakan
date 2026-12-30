@@ -24,9 +24,10 @@ export const formatAmount = ({ amount, unit }: Measure): string => {
 };
 const trim = (n: number) => (n >= 100 ? Math.round(n).toLocaleString('tr-TR') : String(Math.round(n * 10) / 10).replace('.', ','));
 
-/** Ufuk ve widget için tek sözcüklük ad */
+/** Widget için kısa ad: sığıyorsa olduğu gibi, uzunsa ayırt edici sözcük */
 export const shortName = (name: string): string => {
   const words = name.trim().split(/\s+/);
+  if (name.trim().length <= 12) return words.join(' ');
   // "Sigarasız gün" gibi adlarda ayırt edici olan ilk kelimedir
   const last = words[words.length - 1] ?? '';
   const word = /^gün/i.test(last) ? words[0] : last;

@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { withChain } from '@/components/Gone';
 import { GroupRing, groupSize, playTime } from '@/components/GroupRing';
 import { Enter } from '@/components/motion';
 import { Screen } from '@/components/Screen';
@@ -16,7 +17,7 @@ import { useChain, useStore } from '@/state/store';
 import { color } from '@/theme';
 
 /** Herkes haftayı kapatınca: paylar sırayla çizilir, grup halkası boyanır. Her hafta için bir kez */
-export default function Linked() {
+function Linked() {
   const { id, week: asked } = useLocalSearchParams<{ id: string; week?: string }>();
   const { today, dispatch, together } = useStore();
   const chain = useChain(id);
@@ -52,3 +53,5 @@ export default function Linked() {
     </Screen>
   );
 }
+
+export default withChain(Linked);

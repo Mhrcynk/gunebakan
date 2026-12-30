@@ -49,7 +49,7 @@ export function Sheet({ head, children, onClosed }: { head: ReactNode; children:
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(42,36,24,0.45)' }, shade]} />
-      <Pressable accessibilityLabel="Kapat" onPress={close} style={desk ? StyleSheet.absoluteFill : { flex: 1, minHeight: 60 }} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={close} style={desk ? StyleSheet.absoluteFill : { flex: 1, minHeight: 60 }} />
       <View pointerEvents="box-none" style={desk ? styles.middle : styles.bottom}>
         <Animated.View onLayout={(e) => (tall.value = e.nativeEvent.layout.height)} style={[styles.sheet, desk && styles.card, slide]}>
           <Pull y={y} tall={tall} enabled={!desk} onClose={close}>

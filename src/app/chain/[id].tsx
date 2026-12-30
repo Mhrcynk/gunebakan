@@ -4,13 +4,14 @@ import { useCallback } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { withChain } from '@/components/Gone';
 import { ChainPanel } from '@/components/ChainPanel';
 import { Dock, dockRoom } from '@/components/Dock';
 import { useStage } from '@/lib/stage';
 import { useChain } from '@/state/store';
 import { color } from '@/theme';
 
-export default function ChainYear() {
+function ChainYear() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const chain = useChain(id);
   const insets = useSafeAreaInsets();
@@ -37,3 +38,5 @@ export default function ChainYear() {
     </View>
   );
 }
+
+export default withChain(ChainYear);

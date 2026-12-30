@@ -196,3 +196,13 @@ Aynı gün arkadaş ekranları da bu kaynaklarla elden geçti: boş yer (affectu
 | transitions.dev | Toast, Tooltip | Hafifçe yükselerek gelme zaten var (`Enter`) |
 | bencho.dev, uiarc.dev, beui.dev | Toast stack | Alınmadı, üst üste kart istemiyoruz |
 | boardui.com, horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Bulunamayan sayfa ve hata ekranı (30 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Empty State | Alındı: ortada tek çizim, başlık, tek cümle, tek düğme. Çizim yerine boş halka |
+| kobra.systems | Empty | Bakıldı, aynı düzen |
+| transitions.dev | Error state shake | Alınmadı, hata ekranı sakin durmalı |
+| bencho.dev | Form error, Loading state | Bakıldı, formlar için |
+| boardui.com, uiarc.dev, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |

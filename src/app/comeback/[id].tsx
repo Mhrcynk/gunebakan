@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import Svg, { Path } from 'react-native-svg';
 
+import { withChain } from '@/components/Gone';
 import { OwnLine } from '@/components/OwnLine';
 import { RingShape } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
@@ -11,7 +12,7 @@ import { countIn, doneToday, daysIn, goalOf, lastDay, lineFor } from '@/lib/chai
 import { useChain, useStore } from '@/state/store';
 import { color } from '@/theme';
 
-export default function Comeback() {
+function Comeback() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { today, dispatch, markDay } = useStore();
   const live = useChain(id);
@@ -63,3 +64,5 @@ export default function Comeback() {
     </Screen>
   );
 }
+
+export default withChain(Comeback);

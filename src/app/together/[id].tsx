@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { withChain } from '@/components/Gone';
 import { AimRow } from '@/components/Aim';
 import { EmptySeat, FaceRing } from '@/components/Duo';
 import { GroupRing, groupSize } from '@/components/GroupRing';
@@ -23,7 +24,7 @@ const small1 = (t: string) => t[0].toLocaleLowerCase('tr') + t.slice(1);
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Zincirin birlikte ekranı: grubun bu haftaki halkası ve herkes */
-export default function TogetherScreen() {
+function TogetherScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { cloud, together } = useStore();
   const chain = useChain(id);
@@ -103,3 +104,5 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
     </Screen>
   );
 }
+
+export default withChain(TogetherScreen);

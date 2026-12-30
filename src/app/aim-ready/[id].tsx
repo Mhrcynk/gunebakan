@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { withChain } from '@/components/Gone';
 import { Tip, Waiting } from '@/components/Aim';
 import { Avatar } from '@/components/Avatar';
 import { GroupShape } from '@/components/GroupRing';
@@ -21,7 +22,7 @@ import { color, font } from '@/theme';
 const BOX = { circle: 412, eight: 640, one: 430 } as const;
 
 /** Son halka da kapandı: ucundakinin zamanı geldi. Herkese bir kez çıkar */
-export default function AimReadyScreen() {
+function AimReadyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { together } = useStore();
   const chain = useChain(id);
@@ -91,3 +92,5 @@ function AimReady({ id }: { id: string }) {
     </Screen>
   );
 }
+
+export default withChain(AimReadyScreen);

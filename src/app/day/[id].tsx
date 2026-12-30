@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { withChain } from '@/components/Gone';
 import { Avatar } from '@/components/Avatar';
 import { GroupRing } from '@/components/GroupRing';
 import { Swap } from '@/components/motion';
@@ -19,7 +20,7 @@ import { friendLine, groupLine, partsOf, seatsOf, startsLine } from '@/lib/toget
 import { useChain, useStore } from '@/state/store';
 import { font } from '@/theme';
 
-export default function DaySheet() {
+function DaySheet() {
   const { id, play: first, comeback } = useLocalSearchParams<{ id: string; play?: string; comeback?: string }>();
   const { state, today, dispatch, markDay, together } = useStore();
   const chain = useChain(id);
@@ -113,3 +114,5 @@ export default function DaySheet() {
     </Sheet>
   );
 }
+
+export default withChain(DaySheet);

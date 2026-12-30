@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { withChain } from '@/components/Gone';
 import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
 import { PersonRow, WhatTheySee } from '@/components/Person';
@@ -19,7 +20,7 @@ import { color, font } from '@/theme';
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Bu zinciri kimlerle yürüteceksin: listeden seçilir, seçtikçe halkada payları belirir */
-export default function CallFriends() {
+function CallFriends() {
   const { id, kisi } = useLocalSearchParams<{ id: string; kisi?: string }>();
   const { today, cloud, together } = useStore();
   const chain = useChain(id);
@@ -75,3 +76,5 @@ export default function CallFriends() {
     </Screen>
   );
 }
+
+export default withChain(CallFriends);

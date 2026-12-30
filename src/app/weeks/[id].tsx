@@ -1,8 +1,9 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { withChain } from '@/components/Gone';
 import { AimCard, DoneList } from '@/components/Aim';
 import { GroupShape } from '@/components/GroupRing';
 import { Screen } from '@/components/Screen';
@@ -19,7 +20,7 @@ const SOME = 12;
 const COLUMNS = 3;
 
 /** Birlikte geçen haftalar: grup halkaları birbirine bağlanır, en yenisi sonda */
-export default function Weeks() {
+function Weeks() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { today, together } = useStore();
   const chain = useChain(id);
@@ -27,6 +28,8 @@ export default function Weeks() {
   const [all, setAll] = useState(false);
   const g = chain && together.withOthers(chain);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // Zincir artık tek yürüyorsa beklenecek bir şey yoktur
+  if (chain && !chain.ortak?.kod) return <Redirect href={{ pathname: '/together/[id]', params: { id } }} />;
   if (!chain || !g)
     return (
       <Screen>
@@ -79,3 +82,5 @@ export default function Weeks() {
     </Screen>
   );
 }
+
+export default withChain(Weeks);

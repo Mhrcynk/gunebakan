@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { withChain } from '@/components/Gone';
 import { CROP, Figure, FIGURE } from '@/components/Figure';
 import { Screen } from '@/components/Screen';
 import { Button, fit, Txt } from '@/components/ui';
@@ -16,7 +17,7 @@ import { newId, useChain, useStore } from '@/state/store';
 import { useStage } from '@/lib/stage';
 import { font } from '@/theme';
 
-export default function Finish() {
+function Finish() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { today, dispatch, together } = useStore();
   const chain = useChain(id);
@@ -89,3 +90,5 @@ export default function Finish() {
     </Screen>
   );
 }
+
+export default withChain(Finish);

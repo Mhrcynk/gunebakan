@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { withChain } from '@/components/Gone';
 import { Fold } from '@/components/Fold';
 import { Collapse } from '@/components/motion';
 import { Person, WhatTheySee } from '@/components/Person';
@@ -13,7 +14,7 @@ import { andList, roomIn, shortNames } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 
 /** Birlikte yürüyen zincirin seyrek kullanılan işleri: çağır, çıkar, ne görünür, bırak */
-export default function GroupSettings() {
+function GroupSettings() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { together } = useStore();
   const chain = useChain(id);
@@ -69,3 +70,5 @@ export default function GroupSettings() {
     </Screen>
   );
 }
+
+export default withChain(GroupSettings);

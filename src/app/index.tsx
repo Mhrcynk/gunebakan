@@ -51,7 +51,10 @@ function Today() {
   const week = mondayOf(today);
   const live = state.chains.filter((c) => isLive(c, today));
   const active = live.filter((c) => !isWaiting(c, today));
-  const tile = Math.floor((width - 24) / 2);
+  // Yan tutulan telefonda ekran ikiye bölünür: solda hafta ve dock, sağda güneşler
+  const lying = !split && width > height && height < 480;
+  const lane = lying ? Math.floor((width - insets.left - insets.right) / 2) : width;
+  const tile = Math.floor((lane - 24) / 2);
 
   // Geçmiş bir güne dokunulunca güneşler o günü gösterir. Gün dönünce kendiliğinden bugüne gelir.
   const [picked, setPicked] = useState<{ day: Day; on: Day } | null>(null);
@@ -132,74 +135,91 @@ function Today() {
   );
 
   const shown = live.find((c) => c.id === open) ?? live[0];
+  const head = (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
+        <View style={{ flex: 1 }}><Brand size={Math.min(24, (lane - 136) / 7.2)} /></View>
+        {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
+        <IconButton icon="settings" label="Ayarlar" onPress={() => router.push('/settings')} />
+      </View>
+      {/* Alttaki yedi günün tarihi. Yıl, haftanın bittiği günün yılıdır: 28 Aralık – 3 Ocak 2027 */}
+      <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 24, marginBottom: 8, gap: 7 }}>
+        <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26 }}>{formatWeek(week)}</Txt>
+        <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26, color: color.own }}>{yearOf(week + 6 * DAY)}</Txt>
+      </View>
+      <WeekChain chains={state.chains} week={week} today={today} width={lane} picked={past} onDay={openDay} />
+      {past !== null && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 50, marginTop: 14, paddingHorizontal: 24 }}>
+          <Txt kind="title" accessibilityLiveRegion="polite" numberOfLines={1} style={[{ flexShrink: 1 }, fit(dayTitle(past, today), lane - 138, 18.5)]}>{dayTitle(past, today)}</Txt>
+          <Button small look="outline" title="Bugün" accessibilityLabel="Bugüne dön" onPress={() => setPicked(null)} />
+        </View>
+      )}
+    </>
+  );
+  const suns = (
+    <>
+      <News />
+      {past === null && <HomeTipCard tip={tip} onClose={close} />}
+      {live.length === 0 && !cloud.fetching && (
+        <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
+          <Ring size={168} n={3} goal={4} hot />
+          <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>İlk halkana başla</Txt>
+          <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.</Txt>
+          <Button title="Yeni zincir ekle" icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
+          <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} style={{ marginTop: 6 }} />
+        </View>
+      )}
+      {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>Zincirlerin geliyor…</Txt>}
+      {live.length > 0 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingTop: 18 }}>
+          {live.map((c) => (
+            <Sun
+              key={past === null ? c.id : `${c.id}-${past}`}
+              chain={past === null ? c : asOf(c, past)}
+              week={week}
+              today={past ?? today}
+              past={past !== null}
+              width={live.length === 1 ? lane - 24 : tile}
+              alone={live.length === 1}
+              group={together.withOthers(c)}
+              invited={!!together.groupOf(c) && !together.withOthers(c)}
+              onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
+              on={split && c.id === shown?.id}
+              fresh={!known.current.has(c.id)}
+              onSeen={() => {
+                if (!known.current.has(c.id)) setOpen(c.id);
+                known.current.add(c.id);
+              }}
+              onMark={() => {
+                setOpen(c.id);
+                if (past === null) mark(c);
+                else togglePast(c, past);
+              }}
+              onOpen={() => enter(c)}
+            />
+          ))}
+        </View>
+      )}
+      {(saveFailed || !!cloud.error) && (
+        <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: 24 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
+      )}
+    </>
+  );
+  const room = { paddingTop: insets.top + 14, paddingBottom: dockRoom(insets.bottom) + 12 };
   const list = (
-    <View style={{ flex: 1, backgroundColor: color.white }}>
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: dockRoom(insets.bottom) + 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
-          <View style={{ flex: 1 }}><Brand size={Math.min(24, (width - 136) / 7.2)} /></View>
-          {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
-          <IconButton icon="settings" label="Ayarlar" onPress={() => router.push('/settings')} />
+    <View style={{ flex: 1, backgroundColor: color.white, paddingLeft: lying ? insets.left : 0 }}>
+      {lying ? (
+        <View style={{ flex: 1, flexDirection: 'row' }}>
+          <ScrollView style={{ width: lane, flexGrow: 0 }} contentContainerStyle={room}>{head}</ScrollView>
+          <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ ...room, paddingBottom: Math.max(20, insets.bottom), width: lane }}>{suns}</ScrollView>
         </View>
-        {/* Alttaki yedi günün tarihi. Yıl, haftanın bittiği günün yılıdır: 28 Aralık – 3 Ocak 2027 */}
-        <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 24, marginBottom: 8, gap: 7 }}>
-          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26 }}>{formatWeek(week)}</Txt>
-          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26, color: color.own }}>{yearOf(week + 6 * DAY)}</Txt>
-        </View>
-        <WeekChain chains={state.chains} week={week} today={today} width={width} picked={past} onDay={openDay} />
-        {past !== null && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 50, marginTop: 14, paddingHorizontal: 24 }}>
-            <Txt kind="title" accessibilityLiveRegion="polite" numberOfLines={1} style={[{ flexShrink: 1 }, fit(dayTitle(past, today), width - 138, 18.5)]}>{dayTitle(past, today)}</Txt>
-            <Button small look="outline" title="Bugün" accessibilityLabel="Bugüne dön" onPress={() => setPicked(null)} />
-          </View>
-        )}
-        <News />
-        {past === null && <HomeTipCard tip={tip} onClose={close} />}
-        {live.length === 0 && !cloud.fetching && (
-          <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
-            <Ring size={168} n={3} goal={4} hot />
-            <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>İlk halkana başla</Txt>
-            <Txt style={{ textAlign: 'center', marginTop: 8 }}>Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.</Txt>
-            <Button title="Yeni zincir ekle" icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
-            <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} style={{ marginTop: 6 }} />
-          </View>
-        )}
-        {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>Zincirlerin geliyor…</Txt>}
-        {live.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingTop: 18 }}>
-            {live.map((c) => (
-              <Sun
-                key={past === null ? c.id : `${c.id}-${past}`}
-                chain={past === null ? c : asOf(c, past)}
-                week={week}
-                today={past ?? today}
-                past={past !== null}
-                width={live.length === 1 ? width - 24 : tile}
-                alone={live.length === 1}
-                group={together.withOthers(c)}
-                invited={!!together.groupOf(c) && !together.withOthers(c)}
-                onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
-                on={split && c.id === shown?.id}
-                fresh={!known.current.has(c.id)}
-                onSeen={() => {
-                  if (!known.current.has(c.id)) setOpen(c.id);
-                  known.current.add(c.id);
-                }}
-                onMark={() => {
-                  setOpen(c.id);
-                  if (past === null) mark(c);
-                  else togglePast(c, past);
-                }}
-                onOpen={() => enter(c)}
-              />
-            ))}
-          </View>
-        )}
-        {(saveFailed || !!cloud.error) && (
-          <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: 24 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
-        )}
-      </ScrollView>
-      {tip?.id === 'gunes' && past === null && <DockTip bottom={insets.bottom} onClose={close} />}
-      <Dock width={width} bottom={insets.bottom} middle={split ? COLUMN / 2 : undefined} onHome={() => { setPicked(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
+      ) : (
+        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={room}>{head}{suns}</ScrollView>
+      )}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: lying ? insets.left : 0, top: 0, bottom: 0, width: lane }}>
+        {tip?.id === 'gunes' && past === null && <DockTip bottom={insets.bottom} onClose={close} />}
+      </View>
+      <Dock width={lane} bottom={insets.bottom} middle={split ? COLUMN / 2 : lying ? insets.left + lane / 2 : undefined} onHome={() => { setPicked(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
     </View>
   );
   if (!split) return <Frame>{list}</Frame>;

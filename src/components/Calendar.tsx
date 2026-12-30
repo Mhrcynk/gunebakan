@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { DAY, Day, DAYS_SHORT, formatDayLong, monthOf, MONTHS, weekday, yearOf } from '@/lib/calendar';
 import { SPRING, TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
-import { Swap } from './motion';
+import { aria, Swap } from './motion';
 import { IconButton, Txt } from './ui';
 
 type Props = { value: Day; min: Day; max: Day; today: Day; onChange: (d: Day) => void };
@@ -66,7 +66,7 @@ export function Calendar({ value, min, max, today, onChange }: Props) {
           const on = day === value;
           const off = day < min || day > max;
           return (
-            <Pressable key={i} disabled={off} accessibilityRole="button" accessibilityLabel={formatDayLong(day)} accessibilityState={{ selected: on, disabled: off }} onPress={() => onChange(day)} style={styles.cell}>
+            <Pressable key={i} disabled={off} accessibilityRole="button" accessibilityLabel={formatDayLong(day)} accessibilityState={{ selected: on, disabled: off }} {...aria({ selected: on }, 'button')} onPress={() => onChange(day)} style={styles.cell}>
               <View style={[styles.day, day === today && { borderColor: color.ink }]}>
                 <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, color: on ? color.white : color.ink, opacity: off ? 0.3 : 1 }}>{i + 1}</Txt>
               </View>
