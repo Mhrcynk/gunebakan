@@ -3,7 +3,7 @@ const { readdirSync, readFileSync } = jest.requireActual('fs') as { readdirSync:
 const join = (a: string, b: string) => `${a}/${b}`;
 
 /** Kaldırılan sözler. Bir şey uygulamadan kalkınca buraya eklenir ki hiçbir ekranda kalmasın. */
-const GONE = [/Unuttuğun günün üstüne/, /\} gün daha`/, /Önce bunlar otursun/, /'\/brake'/, /[Hh]alkalar(ınız)?(\n| )?birbirine geç/, /Daveti(n yolda|n hazır| geri çek)/, /ikinizin de kendi zinciri/i, /[Aa]lt çubu/, /haftada dört gün/i, />Zincir</, /Zincir'i (açmak|oradan)/, /name": "Zincir"/, /Bugünden bir satır/, /Bugün nasıl geçti/, /Caveat|Sofia ?Sans/, /# Zinciri Kırma/, /["'>]Zinciri Kırma(?!" yöntem)/, /Zinciri Kırma('yı| için)/, /Güneşi (Boya|Kaçırma)/, /font\.(display|number|bold|semibold|hand|medium)\b/, /neyin ardından\?/i, /en azı/i, /küçük hali\b.*>/i, /'#(5F5644|FBE6C8|F9D9AE|F6D9B5)'/];
+const GONE = [/Birlikte zinciriniz/, /Yarınki sana bir satır/, /Ucunda bir şey olsun/, /note="Günlük ve haftalık"/, /yıl boyunca sürer/, /Unuttuğun günün üstüne/, /\} gün daha`/, /Önce bunlar otursun/, /'\/brake'/, /[Hh]alkalar(ınız)?(\n| )?birbirine geç/, /Daveti(n yolda|n hazır| geri çek)/, /ikinizin de kendi zinciri/i, /[Aa]lt çubu/, /haftada dört gün/i, />Zincir</, /Zincir'i (açmak|oradan)/, /name": "Zincir"/, /Bugünden bir satır/, /Bugün nasıl geçti/, /Caveat|Sofia ?Sans/, /# Zinciri Kırma/, /["'>]Zinciri Kırma(?!" yöntem)/, /Zinciri Kırma('yı| için)/, /Güneşi (Boya|Kaçırma)/, /font\.(display|number|bold|semibold|hand|medium)\b/, /neyin ardından\?/i, /en azı/i, /küçük hali\b.*>/i, /'#(5F5644|FBE6C8|F9D9AE|F6D9B5)'/];
 
 const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.name === '__tests__' ? [] : f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));

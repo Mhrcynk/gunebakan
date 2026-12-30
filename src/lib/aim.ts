@@ -2,7 +2,7 @@
  * Zincirin ucunda: halkalar kapanınca yapılacak şey. Tek yürüyen zincirde zincirin kendisinde (uc), birlikte yürüyende ortak kayıtta durur.
  * Kaçan hafta sıfırlamaz, yalnızca ileri kaydırır. Uygulama ne yapılacağını önermez.
  */
-import { chainYear, DAY, Day, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, yearOf } from './calendar';
+import { DAY, Day, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, yearOf } from './calendar';
 import { Chain, countIn, endOf, firstWeek, goalOf, isClosed } from './chains';
 import { chainOf, Group, isResting, sideOf } from './together';
 
@@ -107,6 +107,4 @@ export const won = (s: AimState | null): Aim | null => (s && s.kind !== 'going' 
 /** Yapılanlar, en yenisi üstte */
 export const doneList = (c: Chain) => Object.entries(readDone(c.yapilan)).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.gun < b.gun ? 1 : -1));
 export const doneNote = (d: Done, today: Day) => `${formatDay(toDay(d.gun))}${yearOf(toDay(d.gun)) === yearOf(today) ? '' : ` ${yearOf(toDay(d.gun))}`}, ${d.n} halkanın ucunda`;
-/** Hedef zincirin çiziminde bu yılın sayfasında durur */
-export const showsIn = (year: number, today: Day) => year === chainYear(today);
 export const lastDayOfWeek = (week: Day) => week + 6 * DAY;

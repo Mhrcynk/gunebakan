@@ -3,7 +3,7 @@
 Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine uygulanır. Bir metin, renk, çizim ya da davranış değişince bu liste geçilir.
 
 ## İlk görülenler
-- Karşılama (`Welcome`, `Slides`): yedi slogan, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
+- Karşılama (`Welcome`, `Slides`): dört slogan, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
 - Boş ana ekran (`index.tsx`, "İlk halkana başla")
 - Nasıl çalışır (`how.tsx`)
 - Yeni zincir ve Düzenle (`new.tsx`, `edit`), gün seçici (`GoalPicker`)
@@ -68,6 +68,11 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 ## Zincirin ucunda (`aim.ts`)
 - Nerede görünür: zincir ekranı (alt göz, yatık şekil, süreli zincirin ortası, ışınlı halka), Birlikte, birlikte zinciriniz, `aim`, `aim-write`, `aim-day`, `aim-ready`, düzenle, bitiş, biten zincirler, gün seçildi haberi (`News`), karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, bildirimler
 - Hâlleri: yazılmadı, sayılıyor, zamanı geldi, gün seçildi, bugün, günü geçti. Tek başına, yalnızca çağrı bekleyen ve dört kişiyle
+
+## İpuçları ve yıl geçişi
+- Yeni ipucu `tips.ts` sırasına girer, aynı anda iki ipucu çıkmaz. Girişli, girişsiz, iPhone'da Safari ve ana ekran simgesinde denenir
+- Yıl hesabı değişirse: 28 Aralık ile 4 Ocak arasında başlayan zincir, yeni zincir metni, zincir ekranı, kapanış, defter, yeni yıl
+- Bildirimin açık olup olmadığı `usePush` ile gerçek durumdan yazılır (Ayarlar, Düzenle, Yeni zincir)
 
 ## Gizlilik ve hesap
 - `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı dört karşılama ekranında ve ayarlarda durur

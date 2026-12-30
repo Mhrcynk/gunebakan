@@ -6,10 +6,11 @@ import { Calendar } from '@/components/Calendar';
 import { GoalPicker } from '@/components/GoalPicker';
 import { Collapse, Enter, Shake, Swap } from '@/components/motion';
 import { Screen } from '@/components/Screen';
+import { ReminderNote } from '@/components/ReminderNote';
 import { TimeField } from '@/components/TimeField';
 import { Button, Chips, Field, IconButton, Txt } from '@/components/ui';
-import { chainYear, DAY, Day, formatDay, formatDayLong, mondayOf, WEEK, weeksOfYear } from '@/lib/calendar';
-import { MAX_WEEKS, startFor, startLimits } from '@/lib/chains';
+import { DAY, Day, formatDay, formatDayLong, mondayOf, toISO, WEEK } from '@/lib/calendar';
+import { BLANK, MAX_WEEKS, startFor, startLimits, weeksIn, yearAt } from '@/lib/chains';
 import { askPermission } from '@/lib/notifications';
 import { Draft } from '@/state/model';
 import { newId, useStore } from '@/state/store';
@@ -32,6 +33,8 @@ export default function NewChain() {
   const [d, setD] = useState<Omit<Draft, 'weeks'>>({ name: '', quit: false, time: '20:00', why: '', title: '', goal: 4 });
   // Dokunulmadıysa türe göre gelir: bırakmada her gün ve günün sonu
   const [own, setOwn] = useState({ goal: false, time: false });
+  /** Zincir başlayınca bildirimler sayfası açılsın */
+  const [remind, setRemind] = useState(false);
   const quit = !!d.quit;
   const turn = (to: boolean) => set({ quit: to, ...(own.goal ? null : { goal: to ? 7 : 4 }), ...(own.time ? null : { time: to ? '21:30' : '20:00' }) });
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
@@ -55,8 +58,9 @@ export default function NewChain() {
   const chosen: Begin = begin ?? (startFor(today, weeks) === today ? 'today' : 'monday');
   const start = chosen === 'today' ? today : chosen === 'monday' ? monday : Math.min(limits.max, Math.max(limits.min, day));
   const end = weeks ? mondayOf(start) + weeks * WEEK - DAY : null;
-  const rings = weeks ?? weeksOfYear(chainYear(start)).filter((w) => w >= mondayOf(start)).length;
-  const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : 'yıl boyunca sürer'}, ${rings} halka.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
+  const year = yearAt({ start: toISO(start), weeks }, start);
+  const rings = weeks ?? weeksIn({ ...BLANK, start: toISO(start), weeks }, year).filter((w) => w >= mondayOf(start)).length;
+  const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : `${year} boyunca sürer`}, ${rings} halka.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
   const name = d.name.trim();
 
   const next = () => {
@@ -64,6 +68,7 @@ export default function NewChain() {
     if (step === 1) return go(2);
     dispatch({ type: 'add', id: newId(), draft: { ...d, weeks, start }, today });
     router.dismissTo('/');
+    if (remind) return router.push('/notifications');
     // İzin, ne işe yarayacağı belli olduktan sonra istenir
     askPermission().catch(() => {});
   };
@@ -121,8 +126,8 @@ export default function NewChain() {
             <Swap value={span}>{(t) => <Txt kind="note" style={{ marginTop: 8 }}>{t}</Txt>}</Swap>
             <View style={{ marginTop: 18 }}>
               <TimeField value={d.time} onChange={(time) => (setOwn({ ...own, time: true }), set({ time }))} />
+              <ReminderNote later={remind} onLater={setRemind} />
             </View>
-            {!weeks && <Field label="Bir yıl sonra bu yılı hangi adla anacaksın?" value={d.title} onChangeText={(title) => set({ title })} maxLength={24} placeholder="İstersen boş bırak" style={{ marginTop: 18 }} />}
           </>
         )}
       </Enter>

@@ -3,7 +3,7 @@ import { ALL_ON, Notify } from '@/lib/reminders';
 import { DockChoice, SisterId, SISTERS } from '@/lib/sisters';
 import type { Aim, Done } from '@/lib/aim';
 import type { Tie } from '@/lib/together';
-import { Chain, Goal, Mark, Seen, startFor, withGoal } from '@/lib/chains';
+import { Chain, Goal, Mark, Seen, startFor, warmWeek, withGoal, yearAt } from '@/lib/chains';
 
 /** Seçilmeyen alan Google'daki gibi kalır */
 export type Profile = { ad?: string; resim?: string };
@@ -45,6 +45,7 @@ export type Action =
   | { type: 'dock'; id: SisterId; on: boolean }
   | { type: 'profile'; profile: Profile }
   | { type: 'enter' }
+  | { type: 'tip'; id: string }
   | { type: 'merge'; marks: { id: string; day: ISODate }[] };
 
 const edit = (s: AppState, id: string, change: (c: Chain) => Chain): AppState => ({ ...s, chains: s.chains.map((c) => (c.id === id ? change(c) : c)) });
@@ -64,7 +65,7 @@ export const reduce = (s: AppState, a: Action): AppState => {
         ...(d.quit ? { quit: true } : null),
         time: d.time,
         why: d.why.trim(),
-        titles: !d.weeks && d.title.trim() ? { [String(chainYear(start))]: d.title.trim() } : {},
+        titles: !d.weeks && d.title.trim() ? { [String(yearAt({ start: toISO(start), weeks: d.weeks }, start))]: d.title.trim() } : {},
         goal: d.goal,
         start: toISO(start),
         weeks: d.weeks,
@@ -124,6 +125,8 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return { ...s, dock: { ...s.dock, [a.id]: a.on } };
     case 'profile':
       return { ...s, profile: a.profile };
+    case 'tip':
+      return { ...s, seen: { ...s.seen, tips: { ...s.seen.tips, [a.id]: 1 } } };
     case 'enter':
       return { ...s, entered: true };
     case 'merge': {
@@ -137,7 +140,15 @@ export const reduce = (s: AppState, a: Action): AppState => {
 /** Eski kayıtta "küçük hali", "neyin ardından" ve "söz ver" vardı. Küçük hali de günden sayılırdı, öyle kalır. */
 const tidy = (c: Chain): Chain => {
   const { tiny: _tiny, cue: _cue, vow: _vow, quit, ...rest } = c as Chain & { tiny?: string; cue?: string; vow?: string };
-  return { ...rest, ...(quit ? { quit } : null), days: Object.fromEntries(Object.keys(c.days ?? {}).map((k) => [k, 1])), notes: c.notes ?? {}, next: c.next ?? {}, lines: c.lines ?? {}, titles: c.titles ?? {} };
+  // Yılın son haftasında başlayan zincirin adı eskiden biten yıla yazılırdı
+  const warm = typeof c.start === 'string' ? warmWeek(c) : null;
+  const titles = { ...c.titles };
+  if (warm !== null) {
+    const [last, next] = [String(chainYear(warm)), String(chainYear(warm) + 1)];
+    if (titles[last] && !titles[next]) titles[next] = titles[last];
+    delete titles[last];
+  }
+  return { ...rest, ...(quit ? { quit } : null), days: Object.fromEntries(Object.keys(c.days ?? {}).map((k) => [k, 1])), notes: c.notes ?? {}, next: c.next ?? {}, lines: c.lines ?? {}, titles };
 };
 
 /** Kayıt bozuksa ya da alan eksikse uygulama açılmaya devam eder */

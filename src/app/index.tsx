@@ -11,6 +11,7 @@ import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
 import { Sun } from '@/components/Sun';
 import { News } from '@/components/News';
+import { DockTip, HomeTipCard, useHomeTip } from '@/components/Tips';
 import { Button, fit, IconButton, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
@@ -66,6 +67,7 @@ function Today() {
   };
 
   const add = () => router.push('/new');
+  const { tip, close } = useHomeTip();
 
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
 
@@ -151,6 +153,7 @@ function Today() {
           </View>
         )}
         <News />
+        {past === null && <HomeTipCard tip={tip} onClose={close} />}
         {live.length === 0 && !cloud.fetching && (
           <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
             <Ring size={168} n={3} goal={4} hot />
@@ -195,6 +198,7 @@ function Today() {
           <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: 24 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
         )}
       </ScrollView>
+      {tip?.id === 'gunes' && past === null && <DockTip bottom={insets.bottom} onClose={close} />}
       <Dock width={width} bottom={insets.bottom} middle={split ? COLUMN / 2 : undefined} onHome={() => { setPicked(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
     </View>
   );
@@ -207,7 +211,7 @@ function Today() {
           <ChainPanel key={shown.id} chain={shown} width={full - COLUMN} height={height} insets={insets} />
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Figure chain={BLANK} weeks={weeksOfYear(chainYear(today))} today={today} scale={Math.min((full - COLUMN - 60) / WIDE.width, (height - 80) / WIDE.height)} wide />
+            <Figure chain={BLANK} weeks={weeksOfYear(chainYear(today + 7 * DAY))} today={today} scale={Math.min((full - COLUMN - 60) / WIDE.width, (height - 80) / WIDE.height)} wide />
           </View>
         )}
       </View>

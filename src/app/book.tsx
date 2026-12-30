@@ -7,7 +7,7 @@ import { Ring } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
 import { Button, Field, IconButton, Txt } from '@/components/ui';
 import { chainYear, formatWeek, toISO } from '@/lib/calendar';
-import { Chain, countIn, daysIn, goalOf, Page, pagesOf } from '@/lib/chains';
+import { Chain, countIn, daysIn, goalOf, Page, pagesOf, yearAt } from '@/lib/chains';
 import { LINE_MAX } from '@/lib/words';
 import { useStore } from '@/state/store';
 
@@ -53,9 +53,9 @@ function Week({ chain, page }: { chain: Chain; page: Page }) {
 export default function Book() {
   const { id, year: asked } = useLocalSearchParams<{ id?: string; year?: string }>();
   const { state, today } = useStore();
-  const year = Number(asked) || chainYear(today);
-  const books = state.chains.filter((c) => !id || c.id === id).map((c) => ({ c, pages: pagesOf(c, year) })).filter((b) => b.pages.length);
   const only = id ? state.chains.find((c) => c.id === id) : undefined;
+  const year = Number(asked) || (only ? yearAt(only, today) : chainYear(today));
+  const books = state.chains.filter((c) => !id || c.id === id).map((c) => ({ c, pages: pagesOf(c, year) })).filter((b) => b.pages.length);
   return (
     <Screen>
       <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginLeft: -14 }} />

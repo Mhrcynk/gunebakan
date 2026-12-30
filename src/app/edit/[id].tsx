@@ -7,11 +7,12 @@ import { Collapse, Press, Swap } from '@/components/motion';
 import { GoalPicker } from '@/components/GoalPicker';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
+import { ReminderNote } from '@/components/ReminderNote';
 import { TimeField } from '@/components/TimeField';
 import { Button, Card, Chips, Field, IconButton, Txt } from '@/components/ui';
 import { aimLine, aimState, doneList } from '@/lib/aim';
-import { chainYear, Day, formatDayLong, toDay, toISO } from '@/lib/calendar';
-import { Goal, startLimits } from '@/lib/chains';
+import { Day, formatDayLong, toDay, toISO } from '@/lib/calendar';
+import { Goal, startLimits, yearAt } from '@/lib/chains';
 import { withNames } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -28,7 +29,7 @@ function Edit({ id }: { id: string }) {
   const [start, setStart] = useState<Day>(chain ? toDay(chain.start) : today);
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
-  const year = String(chainYear(Math.max(today, start)));
+  const year = String(chain ? yearAt({ start: toISO(start), weeks: chain.weeks }, today) : '');
   const [d, setD] = useState({ name: chain?.name ?? '', quit: !!chain?.quit, time: chain?.time ?? '20:00', why: chain?.why ?? '' });
   const [goal, setGoal] = useState<Goal>(chain?.goal ?? 4);
   const [title, setTitle] = useState(chain?.titles[year] ?? '');
@@ -76,6 +77,7 @@ function Edit({ id }: { id: string }) {
       </Collapse>
       <View style={{ marginTop: 12 }}>
         <TimeField value={d.time} onChange={(time) => set({ time })} />
+        {!chain.archived && <ReminderNote />}
       </View>
       <Field label="Neden?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 16 }} />
       {!chain.weeks && <Field label={`${year} yılının adı`} value={title} onChangeText={setTitle} maxLength={24} placeholder="Bu yıla bir ad ver" style={{ marginTop: 18 }} />}

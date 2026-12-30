@@ -1,10 +1,10 @@
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
 const oku = (y: string) => readFileSync(y, 'utf8');
 
-test('Günebakan karşılamada yedi sloganla anlatılır', () => {
+test('Günebakan karşılamada dört sloganla anlatılır', () => {
   const kod = oku('src/components/Slides.tsx');
   const basliklar = [...kod.matchAll(/\{ title: '([^']+)'/g)].map((m) => m[1]);
-  expect(basliklar).toHaveLength(7);
+  expect(basliklar).toHaveLength(4);
   expect(basliklar.every((b) => b.endsWith('.'))).toBe(true);
   // Davetle ilk kez gelen de aynı tanıtımı görür
   for (const y of ['src/components/Welcome.tsx', 'src/app/join.tsx']) expect(oku(y)).toContain('<Slides');

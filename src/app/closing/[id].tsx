@@ -10,8 +10,8 @@ import { SketchRing } from '@/components/SketchRing';
 import { YearRays } from '@/components/YearSun';
 import { Button, Field, Txt } from '@/components/ui';
 import { aimState, isNewlyReady } from '@/lib/aim';
-import { dateOf, formatWeek, mondayOf, toISO, yearOf } from '@/lib/calendar';
-import { countIn, daysIn, goalOf, raysOf, totalOf, totalText } from '@/lib/chains';
+import { dateOf, formatWeek, mondayOf, toISO } from '@/lib/calendar';
+import { countIn, daysIn, goalOf, raysOf, totalOf, totalText, yearAt } from '@/lib/chains';
 import { drawingPlan } from '@/lib/drawing';
 import { arcsOf } from '@/lib/pencil';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
@@ -46,7 +46,7 @@ export default function Closing() {
   const plan = drawingPlan(index, true, arcsOf(goalOf(chain, week)));
   const at = plan.arc * 1000;
   // Güneş dolunca yılın güneşine bir ışın daha
-  const sun = raysOf(chain, yearOf(week));
+  const sun = raysOf(chain, yearAt(chain, week));
   // Herkes kapattıysa sıradaki ekran grubun kapanan halkası
   const group = together.withOthers(chain);
   const friend = group?.mates.length === 1 ? group.mates[0] : null;
@@ -71,7 +71,7 @@ export default function Closing() {
           {comeback === '1' ? 'Döndün ve kapattın' : 'Halka kapandı'}
         </Txt></Enter>
         <Enter y={12} slow delay={at + 80}><Txt style={{ textAlign: 'center', marginTop: 6 }}>{chain.name}, {formatWeek(week)}</Txt></Enter>
-        <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>Şimdiye kadar {totalText(totalOf(chain, yearOf(week)))}</Txt></Enter>
+        <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>Şimdiye kadar {totalText(totalOf(chain, yearAt(chain, week)))}</Txt></Enter>
         {sun.n > 0 && <Enter y={12} slow delay={plan.end * 1000}><Txt kind="strong" style={{ textAlign: 'center', marginTop: 10 }}>{chain.weeks ? 'Güneşine' : 'Yılın güneşine'} {sun.n}. ışın</Txt></Enter>}
         {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? 'da kapattı' : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
         {group && !friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 }}><GroupRing r={16} slices={partsOf(chain, together.me, group, week, today)} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{group.mates.length + 1} kişi{width < 360 ? '' : ' birlikte'}</Txt>, {groupLine(partsOf(chain, together.me, group, week), today)}</Txt></View></Enter>}

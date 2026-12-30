@@ -9,10 +9,11 @@ import { Button, fit, IconButton, Line, LineName, Txt } from './ui';
 import { Avatar } from './Avatar';
 import { EmptySeat } from './Duo';
 import { GroupRing } from './GroupRing';
+import { EyeTip, LineTip, useChainTip } from './Tips';
 import { WeekStrip } from './WeekStrip';
-import { aimLine, aimState, aimWeek, showsIn } from '@/lib/aim';
-import { chainYear, DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
-import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
+import { aimLine, aimState, aimWeek } from '@/lib/aim';
+import { DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
+import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { openSister } from '@/lib/openSister';
 import { sisterOf } from '@/lib/sisters';
@@ -28,16 +29,20 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const { today, dispatch, markDay, cloud, together } = useStore();
   const mark = useMark();
   const [year, setYear] = useState(() => {
-    if (!chain.archived) return chainYear(Math.max(today, toDay(chain.start)));
+    if (!chain.archived) return yearAt(chain, today);
     const last = Object.keys(chain.days).sort().pop();
-    return chainYear(last ? toDay(last) : today);
+    return yearAt(chain, last ? toDay(last) : today);
   });
   const [picked, setPicked] = useState<Day | null>(null);
 
   const weeks = useMemo(() => ringsOf(chain, year), [chain, year]);
 
   const current = mondayOf(today);
-  const selected = picked !== null && weeks.includes(picked) ? picked : weeks.includes(current) ? current : weeks[weeks.length - 1] < current ? weeks[weeks.length - 1] : weeks[0];
+  // Yılın son haftasında başlayan zincirde bu haftanın halkası çizimde değildir, altta yine de o durur
+  const warm = current === warmWeek(chain) && year === yearAt(chain, today);
+  const selected = picked !== null && weeks.includes(picked) ? picked : warm || weeks.includes(current) ? current : weeks[weeks.length - 1] < current ? weeks[weeks.length - 1] : weeks[0];
+  // Aynı halkaya ikinci dokunuş bu haftaya döner
+  const pick = (w: Day) => setPicked(w === picked ? null : w);
   const total = totalOf(chain, year);
   const kind = layoutFor(weeks.length).kind;
   const rule = chain.goal === 7 ? 'Her gün' : `Haftada en az ${chain.goal} gün`;
@@ -60,21 +65,24 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const withWhom = friend ? `${friend.ad} ile` : group ? `${group.mates.length + 1} kişi birlikte` : '';
 
   // Zincirin ucundaki, boş duran alt gözde yazar. Eski yılın sayfasında görünmez
-  const tip = chain.archived || showsIn(year, today) || chain.weeks ? aimState(chain, together.groupOf(chain), today) : null;
+  const tip = chain.archived || year === yearAt(chain, today) || chain.weeks ? aimState(chain, together.groupOf(chain), today) : null;
   const tipWeek = tip ? aimWeek(tip.aim, chain, together.groupOf(chain), today) : null;
+  const guide = useChainTip();
   const toTip = () => router.push({ pathname: '/aim/[id]', params: { id: chain.id } });
 
   /** Yatık sonsuzluk */
   const spread = (scale: number) => (
     <View>
-      <Figure chain={chain} weeks={weeks} today={today} scale={scale} wide shared={shared} tip={tipWeek} {...(infinity ? { selected, onSelect: setPicked } : null)} />
+      <Figure chain={chain} weeks={weeks} today={today} scale={scale} wide shared={shared} tip={tipWeek} {...(infinity ? { selected, onSelect: pick } : null)} />
       {!infinity && <Txt kind="title" style={{ position: 'absolute', top: 18 * scale, left: 0, right: 0, textAlign: 'center' }}>{chain.weeks ? durationName(chain.weeks) : year}</Txt>}
       <View pointerEvents="none" style={{ position: 'absolute', left: 95 * scale, width: 220 * scale, top: 150 * scale }}>
         <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 220 * scale, 29, 2)]}>{chain.name}</Txt>
         <Txt kind="note" style={{ textAlign: 'center' }}>{rule}</Txt>
         {!!withWhom && <Txt kind="note" style={{ textAlign: 'center' }}>{withWhom}</Txt>}
       </View>
-      {tip ? (
+      {guide.on && !bare ? (
+        <View style={{ position: 'absolute', left: 519 * scale, width: 240 * scale, top: 138 * scale }}><EyeTip size={16} onClose={guide.close} /></View>
+      ) : tip ? (
         <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 145 * scale }}>
           <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(tip.aim.ad, 220 * scale, 29, 2)]}>{tip.aim.ad}</Txt>
           <Txt kind="note" style={{ textAlign: 'center' }}>{aimLine(tip)}</Txt>
@@ -107,7 +115,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const link = sisterOf(cloud.sisters, chain.id, toISO(selected));
   const long = kind === 'eight';
   const column = Math.min(width, COLUMN);
-  const top = long ? 52 : 118;
+  const top = long ? 52 : guide.on ? 176 : 118;
   // Kısa ekranda arkadaşın haftası tek satıra sığar ki yılın şekli küçülmesin
   const tight = height - insets.top - insets.bottom < 740;
   const waiting = !group && !!together.groupOf(chain);
@@ -139,9 +147,11 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     );
     return (
       <View>
-        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={setPicked} shared={shared} tip={tipWeek} />
+        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} shared={shared} tip={tipWeek} />
         {words(112, chain.name, total.days ? `${days} ${chain.quit ? 'uzak durdun' : 'oldu'}${withWhom && `\n${withWhom}`}` : withWhom || rule)}
-        {tip ? (
+        {guide.on ? (
+          <View style={{ position: 'absolute', left: (scale < 0.76 ? 74 : 98) * scale, width: (scale < 0.76 ? 242 : 194) * scale, top: 443 * scale }}><EyeTip size={scale < 0.76 ? 12 : 14.5} tight={scale < 0.86} onClose={guide.close} /></View>
+        ) : tip ? (
           <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={[at(440), { minHeight: 64 }]}>
             <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 178 * scale, 23.5 * f)]}>{tip.aim.ad}</Txt>
             <Txt kind="note" style={{ textAlign: 'center', fontSize: 14 * f, lineHeight: 20 * f }}>{aimLine(tip)}</Txt>
@@ -155,7 +165,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     const scale = Math.min((width - 16) / FIGURE.width, room / CROP.height, 1.35);
     return (
       <View>
-        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={setPicked} crop shared={shared} tip={tipWeek} />
+        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} crop shared={shared} tip={tipWeek} />
         {kind === 'circle' && tip && (
           <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={{ position: 'absolute', left: 128 * scale, width: 134 * scale, top: (290 - CROP.top) * scale, minHeight: 92 * scale, justifyContent: 'center' }}>
             <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 134 * scale, 21)]}>{tip.aim.ad}</Txt>
@@ -189,6 +199,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             </View>
           </View>
         )}
+        {!long && guide.on && <View style={{ height: 58, justifyContent: 'center', paddingHorizontal: 24 }}><LineTip tight={width < 350} onClose={guide.close} /></View>}
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Enter key={`${chain.id}-${year}`} y={8}>

@@ -11,7 +11,7 @@ import { Button, Field, Txt } from '@/components/ui';
 import { OwnLine } from '@/components/OwnLine';
 import { WeekStrip } from '@/components/WeekStrip';
 import { DAY, mondayOf, toISO, yearOf } from '@/lib/calendar';
-import { closesOn, countIn, doneToday, daysIn, endOf, goalOf, lineFor, totalOf, totalText } from '@/lib/chains';
+import { closesOn, countIn, doneToday, daysIn, endOf, goalOf, lineFor, totalOf, totalText, yearAt } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
@@ -48,7 +48,7 @@ export default function DaySheet() {
   const body = back
     ? `Zor olan buydu. ${left > 0 ? `Bu halkaya ${left} gün kaldı.` : 'Üstelik halka da kapandı.'}`
     : n >= goal
-      ? `${chain.name}. Şimdiye kadar ${totalText(totalOf(chain, yearOf(week)))}.`
+      ? `${chain.name}. Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}.`
       : `${chain.name}. Kapanmasına ${left} gün var.`;
 
   const toggle = (day: number, was: boolean) => {

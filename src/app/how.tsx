@@ -43,6 +43,12 @@ export default function How() {
         <Fold title="Zincirin ucunda">
           <Txt>Düzenle'den, halkaların kapanınca yapacağın bir şey yazabilirsin: ne olduğunu ve kaç halka sonra olacağını sen belirlersin. Kaçan hafta onu silmez, bir hafta ileri kaydırır. Birlikte yürüyen zincirde herkesin kapattığı haftalar sayılır, hepiniz yazıp gününü seçebilirsiniz.</Txt>
         </Fold>
+        <Fold title="Yan uygulamalar">
+          <Txt>Alttaki güneşe dokununca üç uygulama açılır: Geçer sigarayı bırakırken, Dile Gel İngilizce konuşurken, Sayfa Arası kitap okurken yanında durur. Google ile giriş yaptıysan orada yaptığın gün buradaki zincirine kendiliğinden işlenir. Güneşe bir daha dokununca Günebakan'a dönersin.</Txt>
+        </Fold>
+        <Fold title="Bildirimler ve ana ekran">
+          <Txt>Hatırlatma için Ayarlar'daki Bildirimler'den bu cihazı aç. iPhone bunun için uygulamanın ana ekranda durmasını ister: Safari'de önce giriş yap, sonra Paylaş düğmesine ve Ana Ekrana Ekle'ye dokun. Ana ekrandaki simgede bir kez daha giriş yaparsın, kayıtların gelir.</Txt>
+        </Fold>
         <Fold title="Gün sayısı ve ışınlar">
           <Txt>Haftada 1 günden her güne kadar seçersin, Düzenle'den değiştirirsin; eski halkaların bozulmaz. Haftanın kalan günleri ışındır, hedefinden fazla her gün birini koyulaştırır. Her gün seçtiysen halka yedi parçadır, ışını yoktur.</Txt>
         </Fold>

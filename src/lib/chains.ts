@@ -50,6 +50,22 @@ export const endOf = (c: Chain): Day => (c.weeks ? firstWeek(c) + c.weeks * WEEK
 
 export const ringsOf = (c: Chain, year: number): Day[] =>
   c.weeks ? Array.from({ length: c.weeks }, (_, i) => firstWeek(c) + i * WEEK) : weeksOfYear(year);
+/** Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır. O haftanın halkası emeğe ve ışına girer, yılın çiziminde yeri yoktur */
+export const warmWeek = (c: Pick<Chain, 'start' | 'weeks'>): Day | null => {
+  const w = mondayOf(toDay(c.start));
+  return !c.weeks && chainYear(w + WEEK) > chainYear(w) ? w : null;
+};
+/** Zincirin o gün hangi yılın sayfasında olduğu */
+export const yearAt = (c: Pick<Chain, 'start' | 'weeks'>, day: Day): number => {
+  const w = Math.max(mondayOf(day), mondayOf(toDay(c.start)));
+  return chainYear(w === warmWeek(c) ? w + WEEK : w);
+};
+/** Yılın sayfasına sayılan haftalar: çizimdekiler ve varsa önündeki son hafta */
+export const weeksIn = (c: Chain, year: number): Day[] => {
+  const warm = warmWeek(c);
+  if (warm === null) return ringsOf(c, year);
+  return yearAt(c, warm) === year ? [warm, ...weeksOfYear(year)] : weeksOfYear(year).filter((w) => w !== warm);
+};
 
 /** İlk hafta yarıda başladıysa hedef, kalan günü aşmaz */
 export const goalOf = (c: Chain, week: Day): number => {
@@ -98,7 +114,7 @@ export type Page = { week: Day; line: string; old: string[] };
 export const pagesOf = (c: Chain, year: number): Page[] => {
   const notes = Object.keys(c.notes).sort();
   return [...new Set([...Object.keys(c.lines), ...notes].map((k) => mondayOf(toDay(k))))]
-    .filter((w) => !!c.weeks || chainYear(w) === year)
+    .filter((w) => !!c.weeks || weeksIn(c, year).includes(w))
     .sort((a, b) => b - a)
     .map((week) => ({ week, line: c.lines[toISO(week)] ?? '', old: notes.filter((k) => mondayOf(toDay(k)) === week).map((k) => `${DAYS_SHORT[weekday(toDay(k))]}: ${c.notes[k]}`) }));
 };
@@ -153,7 +169,7 @@ export const doneToday = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Bugün uzak durd
 const measureOf = (c: Chain): Measure | null => (c.quit ? null : parseMeasure(c.name));
 /** Biriken emek. Birim okunamazsa yalnızca gün sayılır. */
 export const totalOf = (c: Chain, year: number): Total => {
-  const rings = ringsOf(c, year);
+  const rings = weeksIn(c, year);
   const from = rings[0];
   const to = rings[rings.length - 1] + WEEK;
   const full = measureOf(c);
@@ -168,10 +184,10 @@ export const totalText = (t: Total) => (t.amount ? formatAmount(t.amount) : `${t
  * Bütün yıl süren zincirde year doludur, süreli zincirde end son gündür.
  */
 export const aheadOf = (c: Chain, today: Day): { done: Total; total: Total; year: number | null; end: Day } => {
-  const year = chainYear(Math.max(today, toDay(c.start)));
+  const year = yearAt(c, today);
   const current = mondayOf(today);
   const done = totalOf(c, year);
-  const rings = ringsOf(c, year);
+  const rings = weeksIn(c, year);
   let days = 0;
   for (const w of rings) {
     if (w < current || w < firstWeek(c)) continue;
@@ -187,14 +203,14 @@ export const aheadOf = (c: Chain, today: Day): { done: Total; total: Total; year
   };
 };
 
-export const closedCount = (c: Chain, year: number, until: Day = Infinity) => ringsOf(c, year).filter((w) => w < until && isClosed(c, w)).length;
+export const closedCount = (c: Chain, year: number, until: Day = Infinity) => weeksIn(c, year).filter((w) => w < until && isClosed(c, w)).length;
 
 /** Yılın güneşi: kapanan her halka bir ışın. Boş hafta ışın eklemez, var olanı da silmez. total, zincirin başladığı haftadan yılın sonuna. */
-export const raysOf = (c: Chain, year: number): { n: number; total: number } => ({ n: closedCount(c, year), total: ringsOf(c, year).filter((w) => w >= firstWeek(c)).length });
+export const raysOf = (c: Chain, year: number): { n: number; total: number } => ({ n: closedCount(c, year), total: weeksIn(c, year).filter((w) => w >= firstWeek(c)).length });
 
 /** Yılda bir kez: yeni zincir yılı başladıysa ve süren yıllık zincir varsa sorulur */
 export const needsNewYear = (chains: Chain[], seenYear: number | null, today: Day) =>
-  seenYear !== null && chainYear(today) > seenYear && chains.some((c) => !c.weeks && !c.archived && chainYear(toDay(c.start)) < chainYear(today));
+  seenYear !== null && chainYear(today) > seenYear && chains.some((c) => !c.weeks && !c.archived && yearAt(c, toDay(c.start)) < chainYear(today));
 
 export type Moment =
   | { kind: 'newYear' }
@@ -202,7 +218,7 @@ export type Moment =
   | { kind: 'comeback'; id: string }
   | { kind: 'sunday'; id: string };
 
-export type Seen = { year: number | null; sunday: ISODate | null; comeback: Record<string, ISODate> };
+export type Seen = { year: number | null; sunday: ISODate | null; comeback: Record<string, ISODate>; /** Okunan ipuçları (tips.ts) */ tips?: Record<string, 1> };
 
 /** Uygulama açılınca gösterilecek tek özel an. Sıra önem sırasıdır. */
 export const nextMoment = (chains: Chain[], seen: Seen, now: Date, today: Day): Moment | null => {

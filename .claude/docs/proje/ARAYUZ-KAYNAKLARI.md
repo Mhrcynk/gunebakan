@@ -186,3 +186,13 @@ Aynı gün arkadaş ekranları da bu kaynaklarla elden geçti: boş yer (affectu
 | boardui.com, uiarc.dev, kobra.systems | Date picker, Calendar | Bakıldı, uygulamanın takvimi yetiyor |
 | beui.dev | Wheel Picker | Alınmadı, düğmeler daha açık |
 | horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
+
+## İpuçları (30 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Popover, Tips Panel | Alındı: düğmenin üstünde küçük balon, her ipucunda tek iş |
+| kobra.systems | Popover, Alert | Alındı: bağlı olduğu yere bakan küçük kart |
+| transitions.dev | Toast, Tooltip | Hafifçe yükselerek gelme zaten var (`Enter`) |
+| bencho.dev, uiarc.dev, beui.dev | Toast stack | Alınmadı, üst üste kart istemiyoruz |
+| boardui.com, horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |

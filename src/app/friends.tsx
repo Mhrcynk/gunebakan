@@ -29,7 +29,7 @@ export default function Friends() {
   const none = !!friends && !friends.length && !links.length;
   const note = (uid: string) => {
     const shared = state.chains.flatMap((c) => { const m = together.withOthers(c)?.mates.find((x) => x.uid === uid); return m ? [{ name: c.name, chain: m.chain }] : []; });
-    if (!shared.length) return 'Birlikte zinciriniz yok';
+    if (!shared.length) return 'Birlikte yürüttüğünüz zincir yok';
     // Birkaç zincir varsa bugün yaptığı söylenir, kalan günler kendi sayfasındadır
     if (shared.length === 1) return `${shared[0].name}, ${friendLine(shared[0].chain, mondayOf(today), today)}`;
     return `${andList(shared.map((s) => s.name))} zincirlerinde birliktesiniz`;

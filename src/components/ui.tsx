@@ -30,9 +30,9 @@ export const fit = (text: string, width: number, size: number, lines = 1): TextS
 };
 
 type IconName = keyof typeof ICONS;
-type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean };
-export function Button({ title, onPress, look = 'solid', small, icon, iconAfter, accessibilityLabel, style, disabled }: ButtonProps) {
-  const tint = look === 'solid' ? color.white : look === 'danger' ? color.danger : color.ink;
+type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; /** Koyu zeminde yazının rengi */ tint?: string };
+export function Button({ title, onPress, look = 'solid', small, icon, iconAfter, accessibilityLabel, style, disabled, tint: own }: ButtonProps) {
+  const tint = own ?? (look === 'solid' ? color.white : look === 'danger' ? color.danger : color.ink);
   const mark = icon && <Icon name={icon} size={small ? 18 : 22} tint={tint} />;
   return (
     <Press

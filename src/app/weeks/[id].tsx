@@ -31,7 +31,7 @@ export default function Weeks() {
     return (
       <Screen>
         <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-        <Txt accessibilityLiveRegion="polite">Birlikte zinciriniz geliyor…</Txt>
+        <Txt accessibilityLiveRegion="polite">Haftalarınız geliyor…</Txt>
       </Screen>
     );
   const every = weeksOf(chain, g, today);
@@ -74,7 +74,6 @@ export default function Weeks() {
         })}
       </View>
       <Txt kind="strong" style={{ marginTop: 14 }}>{done.length ? `${done.length} haftayı hep birlikte kapattınız.` : 'Hepiniz aynı hafta kapatınca halka boyanır.'}</Txt>
-      {!s && <Button title="Zincirin ucuna yaz" look="outline" onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id } })} style={{ marginTop: 18 }} />}
       <DoneList chain={chain} many />
       <Txt kind="note" style={{ marginTop: 18 }}>Birinin kapatamadığı hafta zincirde durur, onun payı yarım kalır. İki hafta hiç işaretlemeyen ara vermiş sayılır, halka onsuz kapanır. Senin zincirin bunlardan etkilenmez.</Txt>
     </Screen>

@@ -41,11 +41,19 @@ Halkalar kapanınca yapılacak bir şey (30 Aralık 2026, kullanıcı istedi). T
 - Grupta herkes yazar, değiştirir ve gününü seçer
 - "Yaptık" deyince "Birlikte yaptıklarınız" listesine geçer, kişinin kendi kaydında da durur
 - Tek başınayken yazılan, zincir birlikte yürümeye başlayınca taşınır, kapanan halkalar sayılı kalır. Kazanılmış olan, birliktelik ya da zincir bitse de kişide durur; yarım kalan ortak hedef birliktelikle biter
-- Ana ekranda durmaz: zincirin alt gözünde (süreli zincirde ortasında), Birlikte ekranında "Birlikte zinciriniz" satırının yerinde, Düzenle'de. Tek halkalık zincirde yoktur
+- Ana ekranda durmaz: zincirin alt gözünde (süreli zincirde ortasında), Birlikte ekranında kendi satırında (yazılınca "Geçen haftalarınız" satırının da yerini alır), Düzenle'de. Tek halkalık zincirde yoktur
 - Bildirim: gün seçilince ötekilere, o sabah 09.00'da herkese bir kez. Son halkanın haberi "Zamanı geldi" olarak gider
 
+## Bir kez çıkan ipuçları
+Ayrı bir tanıtım turu yok, yeri gelince tek cümle çıkar ve "Tamam" deyince bir daha gelmez (30 Aralık 2026). Mantık `src/lib/tips.ts`, görünüş `src/components/Tips.tsx`, okunanlar `seen.tips`.
+- Ana ekranda aynı anda en çok biri, ilk gün işaretlenmeden hiçbiri: ana ekrana ekle (iPhone'da Safari) ya da kayıtların bu cihazda (girişsiz), alttaki güneş, ilk halka kapanınca zincirin ucu
+- Zincir ekranında alt gözde: her halka bir hafta, içindeki sayı pazartesi
+
+## Yılın son haftası
+Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır (`warmWeek`, `yearAt`, `weeksIn`). O haftanın halkası emeğe ve ışınlara girer, çizim yine yılın 52 halkasıdır. Altta o hafta seçili durur, yeni yıl sorusu bu zincir için çıkmaz (30 Aralık 2026).
+
 ## Ekranlar
-- Karşılama: yana kayan yedi slogan (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
+- Karşılama: yana kayan dört slogan (30 Aralık 2026'da yediden indi, gerisini ipuçları anlatır) (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
 - Bugün: başlık, hafta, güneşler. Kart, satır ve ayrı düğme yok.
 - Zincir: yılın şekli, haftanın günleri, "Bugün yaptım", "Düzenle".
 - Yeni zincir: iki ekran. İlkinde tür (Yapacağım, Bırakacağım), ad ve neden; ikincisinde gün sayısı, süre, başlangıç, saat ve yılın adı.
