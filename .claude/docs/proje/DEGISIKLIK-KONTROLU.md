@@ -107,3 +107,4 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 6. Bir şey siliniyorsa ya sorulur ya da yerinde "Geri al" durur mu?
 7. Yazı ile zemin farkı 4,5'in, dokunma yeri 44 px'in altında kalan var mı?
 - Her ekran koyu görünümde ve büyük yazıyla da bakılır (320 ve 390 genişlik)
+- Tarihin değiştiği ekranda (yıl oku, hafta seçme, defter, geçen hafta) her yıl ve hafta tek tek gezilir: zincir başlamadan önce, arkadaş gelmeden önce, bittikten sonra, gelecek yıl. Dört ayrı bugün ile denenir: yıl sonu, yılın ilk haftası, yıl ortası, sonraki yıl. Her yazı için sorulur: bu cümle o tarihte doğru muydu? Kurallar `zaman.test.ts` içinde

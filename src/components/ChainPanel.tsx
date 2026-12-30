@@ -10,11 +10,11 @@ import { ChainLinks } from './ChainLinks';
 import { EyeTip, LineTip, useChainTip } from './Tips';
 import { WeekStrip } from './WeekStrip';
 import { aimLine, aimState, aimWeek } from '@/lib/aim';
-import { DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
-import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt } from '@/lib/chains';
+import { chainYear, DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toISO, WEEK } from '@/lib/calendar';
+import { aheadOf, askedIn, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearsOf } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useLook } from '@/lib/look';
-import { sharedWeeks } from '@/lib/together';
+import { sharedWeeks, weeksWith } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
@@ -29,44 +29,59 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const { today, dispatch, markDay, cloud, together } = useStore();
   const mark = useMark();
   const { scale } = useLook();
-  const [year, setYear] = useState(() => {
-    if (!chain.archived) return yearAt(chain, today);
-    const last = Object.keys(chain.days).sort().pop();
-    return yearAt(chain, last ? toDay(last) : today);
-  });
+  const g = together.groupOf(chain);
+  const aim = aimState(chain, g, today);
+  const aimAt = aim ? aimWeek(aim.aim, chain, g, today) : null;
+  // Ucundaki seçilen günün, seçilmediyse son halkanın yılındadır
+  const aimYear = aim ? chainYear(aim.day ?? aimAt!) : null;
+  // Zincirin yaşamadığı yıla geçilmez. Ucu gelecek yıla düşüyorsa o yıl da açılır
+  const lived = yearsOf(chain, today);
+  const now = chain.archived ? lived[lived.length - 1] : yearAt(chain, today);
+  const years = Array.from({ length: Math.max(now, chain.archived || chain.weeks ? 0 : (aimYear ?? 0)) - lived[0] + 1 }, (_, i) => lived[0] + i);
+  const [turned, setTurned] = useState<number | null>(null);
+  const year = turned !== null && years.includes(turned) ? turned : now;
   const [picked, setPicked] = useState<Day | null>(null);
+  const turn = (to: number | null) => { setTurned(to); setPicked(null); };
 
   const weeks = useMemo(() => ringsOf(chain, year), [chain, year]);
 
   const current = mondayOf(today);
   // Yılın son haftasında başlayan zincirde bu haftanın halkası çizimde değildir, altta yine de o durur
-  const warm = current === warmWeek(chain) && year === yearAt(chain, today);
-  const selected = picked !== null && weeks.includes(picked) ? picked : warm || weeks.includes(current) ? current : weeks[weeks.length - 1] < current ? weeks[weeks.length - 1] : weeks[0];
+  const warm = current === warmWeek(chain) && year === now;
+  // Seçilmediyse bu hafta, o yılda yoksa zincirin o yıl yaşadığı son hafta, daha başlamadıysa ilk haftası
+  const own = weeks.filter((w) => livedIn(chain, w));
+  const still = !chain.archived && !isWaiting(chain, today);
+  const home = still && (warm || weeks.includes(current)) ? current : (own.filter((w) => w <= current).pop() ?? own[0] ?? weeks[0]);
+  const selected = picked !== null && weeks.includes(picked) ? picked : home;
   // Aynı halkaya ikinci dokunuş bu haftaya döner
   const pick = (w: Day) => setPicked(w === picked ? null : w);
   const total = totalOf(chain, year);
   const kind = layoutFor(weeks.length).kind;
-  const rule = chain.goal === 7 ? 'Her gün' : `Haftada en az ${chain.goal} gün`;
+  // Gün sayısı sonradan değiştiyse eski yılın sayfasında o yılınki yazar
+  const asked = year === now ? chain.goal : askedIn(chain, own[own.length - 1] ?? weeks[0]);
+  const rule = asked === 7 ? 'Her gün' : `Haftada en az ${asked} gün`;
   const days = `${total.days} gün${total.amount ? `, ${totalText(total)}` : ''}`;
   const range = formatRangeShort(weeks[0], weeks[weeks.length - 1] + WEEK - DAY);
-  // Yılın adı yoksa emeğin toplamı öne çıkar
+  const closed = closedCount(chain, year, current + WEEK);
   const titled = !!chain.titles[String(year)];
-  const label = chain.weeks ? durationName(chain.weeks) : titled ? chain.titles[String(year)] : total.days ? `${total.days} gün` : `${weeks.length} halka`;
-  const under = titled || chain.weeks ? (total.days ? days : `${weeks.length} halka hazır`) : total.days ? (total.amount ? totalText(total) : 'bu yıl') : 'seni bekliyor';
   // Yıl sonu hesabı yalnızca süren yılda anlamlı
   const ahead = !chain.archived && endOf(chain) > current ? aheadOf(chain, today) : null;
   const goal = ahead && (chain.weeks || ahead.year === year) ? totalText(ahead.total) : null;
+  /** Alt gözün yazısı: yılın adı varsa o, yoksa süren yılda varılacak yer, eski yılda kapanan halkalar */
+  const name = chain.titles[String(year)];
+  const low = goal ? { big: titled ? name : goal, small: titled ? `her halkayı kapatırsan\n${goal}` : 'her halkayı kapatırsan' } : { big: titled ? name : `${closed} halka`, small: titled ? `${closed} halka kapandı` : 'kapandı' };
   // Yer enine genişse şekil yatar
   const infinity = !bare && kind === 'eight' && width > height;
 
-  const group = together.withOthers(chain);
+  // Arkadaşlar, birlikte yürünen ilk haftanın yılından başlayarak yazar
+  const group = weeksWith(chain, together.withOthers(chain), weeks);
   const friend = group?.mates.length === 1 ? group.mates[0] : null;
   const shared = group ? sharedWeeks(chain, group, today) : undefined;
   const withWhom = friend ? `${friend.ad} ile` : group ? `${group.mates.length + 1} kişi birlikte` : '';
 
-  // Zincirin ucundaki, boş duran alt gözde yazar. Eski yılın sayfasında görünmez
-  const tip = chain.archived || year === yearAt(chain, today) || chain.weeks ? aimState(chain, together.groupOf(chain), today) : null;
-  const tipWeek = tip ? aimWeek(tip.aim, chain, together.groupOf(chain), today) : null;
+  // Zincirin ucundaki, boş duran alt gözde yazar: süren yılda ve ucun düştüğü yılda
+  const tip = chain.weeks || (!chain.archived && year === now) || year === aimYear ? aim : null;
+  const tipWeek = tip ? aimAt : null;
   const guide = useChainTip();
   const toTip = () => router.push({ pathname: '/aim/[id]', params: { id: chain.id } });
 
@@ -77,7 +92,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       {!infinity && <Txt kind="title" style={{ position: 'absolute', top: 18 * scale, left: 0, right: 0, textAlign: 'center' }}>{chain.weeks ? durationName(chain.weeks) : year}</Txt>}
       <View pointerEvents="none" style={{ position: 'absolute', left: 95 * scale, width: 220 * scale, top: 150 * scale }}>
         <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 220 * scale, 29, 2)]}>{chain.name}</Txt>
-        <Txt kind="note" style={{ textAlign: 'center' }}>{rule}</Txt>
+        <Txt kind="note" style={{ textAlign: 'center' }}>{total.days ? `${days} ${chain.quit ? 'uzak durdun' : 'oldu'}` : rule}</Txt>
         {!!withWhom && <Txt kind="note" style={{ textAlign: 'center' }}>{withWhom}</Txt>}
       </View>
       {guide.on && !bare ? (
@@ -89,9 +104,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         </Press>
       ) : (
       <View pointerEvents="none" style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 150 * scale }}>
-        {!chain.weeks && <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(label, 220 * scale, 29, 2)]}>{label}</Txt>}
-        <Txt kind="note" style={{ textAlign: 'center' }}>{under}</Txt>
-        {!!goal && <Txt kind="note" style={{ textAlign: 'center' }}>{`her halkayı kapatırsan\n${goal}`}</Txt>}
+        <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(low.big, 220 * scale, 29, 2)]}>{low.big}</Txt>
+        <Txt kind="note" style={{ textAlign: 'center' }}>{low.small}</Txt>
       </View>
       )}
     </View>
@@ -117,12 +131,13 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   // Haftanın paneli ve altındaki ilk satırın ucu görünür ki sayfanın aşağı kaydığı belli olsun
   const foot = WEEK_BOX + (infinity ? 72 : 44);
   const room = height - insets.top - Math.max(0, insets.bottom) - top - foot;
-  const closed = closedCount(chain, year, current + WEEK);
-  const years = (
+  const at = years.indexOf(year);
+  // Tek yılı olan zincirde ok durmaz
+  const turner = (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <IconButton icon="back" label="Önceki yıl" onPress={() => { setYear(year - 1); setPicked(null); }} style={{ width: width < 375 ? 36 : 44 }} />
+      {years.length > 1 && <IconButton icon="back" label="Önceki yıl" disabled={at <= 0} onPress={() => turn(year - 1)} style={{ width: width < 375 ? 36 : 44 }} />}
       <Swap value={String(year)}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ width: 74, textAlign: 'center', fontSize: 25, lineHeight: 34, color: color.own }}>{t}</Txt>}</Swap>
-      <IconButton icon="next" label="Sonraki yıl" onPress={() => { setYear(year + 1); setPicked(null); }} style={{ width: width < 375 ? 36 : 44 }} />
+      {years.length > 1 && <IconButton icon="next" label="Sonraki yıl" disabled={at >= years.length - 1} onPress={() => turn(year + 1)} style={{ width: width < 375 ? 36 : 44 }} />}
     </View>
   );
   const edit = <Button small icon={width < 350 ? undefined : 'edit'} title="Düzenle" look="outline" accessibilityLabel="Zinciri düzenle" onPress={() => router.push({ pathname: '/edit/[id]', params: { id: chain.id } })} style={{ paddingHorizontal: 11 }} />;
@@ -149,7 +164,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 178 * scale, 23.5 * f)]}>{tip.aim.ad}</Txt>
             <Txt kind="note" style={{ textAlign: 'center', fontSize: 14 * f, lineHeight: 20 * f }}>{aimLine(tip)}</Txt>
           </Press>
-        ) : goal ? words(452, titled ? chain.titles[String(year)] : goal, titled ? `her halkayı kapatırsan\n${goal}` : 'her halkayı kapatırsan') : words(452, titled ? chain.titles[String(year)] : `${closed} halka`, titled ? `${closed} halka kapandı` : 'kapandı')}
+        ) : words(452, low.big, low.small)}
       </View>
     );
   };
@@ -181,7 +196,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       <View style={{ height: top, width: '100%', maxWidth: infinity ? undefined : COLUMN, alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, paddingLeft: 8, paddingRight: 16, gap: 8 }}>
           <View style={{ width: long ? Math.min(104, Math.max(44, width - 316)) : 44 }}>{onClose && <IconButton icon="back" label="Bugüne dön" onPress={onClose} />}</View>
-          {long ? years : <Txt style={{ flex: 1, color: color.mute }}>{range}</Txt>}
+          {long ? turner : <Txt style={{ flex: 1, color: color.mute }}>{range}</Txt>}
           {edit}
         </View>
         {!long && (
@@ -212,7 +227,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
               <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 15.5, lineHeight: 22 }}>{t}</Txt>}</Swap>
               <Swap value={note || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={scale > 1 ? 2 : 1}>{t}</Txt>}</Swap>
             </View>
-            {can && <Button small icon={done ? 'check' : undefined} title={width < 350 ? (done ? 'Tamam' : chain.quit ? 'Uzak durdum' : 'Yaptım') : done ? 'Bugün tamam' : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} style={width < 360 && { paddingHorizontal: 10 }} />}
+            {can && selected !== current && <Button small look="outline" title="Bu hafta" accessibilityLabel="Bu haftaya dön" onPress={() => turn(null)} />}
+            {can && selected === current && <Button small icon={done ? 'check' : undefined} title={width < 350 ? (done ? 'Tamam' : chain.quit ? 'Uzak durdum' : 'Yaptım') : done ? 'Bugün tamam' : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} style={width < 360 && { paddingHorizontal: 10 }} />}
           </View>
           <WeekStrip
             chain={chain}
@@ -221,7 +237,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             size={36}
             onToggle={chain.archived ? undefined : (day, marked) => (marked ? dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null }) : markDay(chain.id, 1, day))}
           />
-          <View style={{ marginTop: 8 }}><ChainLinks chain={chain} year={year} week={selected} /></View>
+          <View style={{ marginTop: 8 }}><ChainLinks chain={chain} year={year} past={year !== now} week={selected} /></View>
         </View>
       </View>
     </View>

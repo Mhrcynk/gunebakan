@@ -7,7 +7,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Tür: yapma ya da bırakma (`quit`). Bırakmada düğme "Uzak durdum" der, her gün ve 21.30 seçili gelir, ölçü toplanmaz. Bütün yazı ve bildirimler türe göre değişir (`doneLabel`, `doneToday`).
 - Sıklık: haftada 1-7 gün.
 - 12 haftaya kadar çember, daha uzunu sekiz (PDF'teki sayfa). Halkaya dokununca o hafta altta açılır. Telefon yatırılınca sonsuzluk olur.
-- Ana ekran: üstte tek satırda küçük logo ve "Günebakan" (`Brand`), altında haftanın tarihi ve yıl ("15 – 21 Mart 2027"), hemen altında bu haftanın günleri tek bir zincir gibi (`WeekChain`): günün işinin bir kısmı yapıldıysa yarım, hepsi tamamsa dolu halka (`daySoFar`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Tek zincirin güneşi büyük durur. Yeni zincir düğmesi (artı) sağ üstte durur; aşağı konmaz.
+- Bugün ekranı (31 Aralık 2026, kullanıcı "Yedi gün" düzenini seçti): başlık ve tarih, altında haftanın yedi günü, her zincir bir satır (`WeekGrid`, `ChainWeek`). Satırda zincirin adı (basınca zincir açılır), yanında yürüyenlerin küçük resimleri (bugün işaretleyenin çevresi turuncu), haftanın durumu (`weekLine`) ve yedi yuvarlak. Bugünün sütunu bütün satırların arkasında boyalıdır. Logo, hafta şeridi, büyük güneşler ve köşedeki grup halkası kalktı: aynı şekil üç ayrı şey anlatıyordu
 - Logoyla bağ: büyük halkanın parçaları logodaki gibi kalın ve yuvarlaktır, bugünün parçası turuncudur (`hot`). Halka kapanınca parçalar koyulaşır, turuncu güneşin içine geçer.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
 
@@ -23,7 +23,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Pazar 17.00'den sonra, artık kapanamayacak halka için haftanın özeti: önce yapılan gün söylenir, yarın yenisi başlar.
 - Kalan gün yetmiyorsa halka söz vermez (`slips`): "2 gün oldu, bugün de say", "yarım kalacak, yaptığın günler sayılır". Arkadaşın satırında ve hatırlatmada da öyledir.
 - Gece payı: 00.00 ile 04.00 arasında dün boşsa "Bugün yaptım" hangi gün olduğunu sorar (`nightAsk`). Geçer, Dile Gel ve Sayfa Arası da sorar (`ortak/kayit.js`).
-- Dün her zaman erişilir: pazartesi ana ekranda Dün düğmesi geçen haftayı açar.
+- Dün her zaman erişilir: pazartesi Bugün ekranında Dün düğmesi geçen haftanın yedi gününü açar, dün biten süreli zincir de oradadır.
 - Giriş yapmayana kaydın silinebileceği iki kez söylenir: ilk günden sonra ve ilk halka kapanınca. Ben, Yedek sayfası kayıtları dosyaya alır, dosyadan geri yüklemek hiçbir şeyi silmez.
 - Yıl sayfası (Ben): bütün zincirlerin yılı A4 kâğıtta, her zincir kendi sekiziyle; süreli zincir kendi çizimiyle. Bir kâğıda en çok dört zincir, fazlası ikinci kâğıda. Not, cümle ve arkadaş yazmaz, zemin koyu görünümde de beyazdır. Görsel olarak paylaşılır ya da yazdırılır. Yeni yıl ekranından da açılır
 - Sıralama (Ben, en az iki süren zincir varsa): zincirler sürüklenerek ya da oklarla sıralanır, her bırakışta kaydedilir, bütün zincir listeleri bu sırayla durur
@@ -60,7 +60,7 @@ Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır (`warmWee
 
 ## Ekranlar
 - Karşılama: yana kayan dört slogan (30 Aralık 2026'da yediden indi, gerisini ipuçları anlatır) (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
-- Bugün: başlık, hafta, güneşler. Kart, satır ve ayrı düğme yok.
+- Bugün: başlık, yedi gün, zincir satırları. Satır başına ayrı düğme yok.
 - Zincir: yılın şekli, haftanın günleri, "Bugün yaptım". Zincirle ilgili her şey buradadır: aşağı kayınca Birlikte, Zincirin ucunda, Defter ve bağlı yan uygulama satırları gelir (`ChainLinks`). "Düzenle" yalnızca formdur, altında bitir ve sil durur. İkisi de önce sorulur. Biten zincir silinmez: Ben, Biten zincirler'den açılır ve "Zinciri sürdür" ile geri gelir (süresi dolmuşsa ne kadar uzayacağı sorulur). Birlikte yürüyen bağ ise geri gelmez.
 - Yeni zincir: iki ekran. İlkinde tür (Yapacağım, Bırakacağım), ad ve neden; ikincisinde gün sayısı, süre, başlangıç, saat ve yılın adı.
 - Alttaki çubuk (30 Aralık 2026, kullanıcı onayladı): Bugün, Birlikte, Uygulamalar, Ben. Aynı çubuk yan uygulamalarda da durur (`YAN-UYGULAMALAR.md`).
@@ -82,7 +82,20 @@ Hatırlatma iki türdür, ayrı ayrı kapatılır: günlük (en çok bir tane, t
 ## Öneri yok
 Uygulama konu, örnek ya da ipucu önermez (Aralık 2026'da kullanıcı isteğiyle kaldırıldı). Yıl sonu hesabı (`aheadOf`) zincirin içinde, alt gözde yazar: kullanıcının kendi hedefinden, her halka kapanırsa birikecek emek.
 - Not iki türlüdür ve hep işe yarayacağı anda geri gelir (29 Aralık 2026, kullanıcı seçti). Aynı anda iki soru çıkmaz (`closesOn`), ikisi de boş geçilebilir. Serbest not alanı eklenmez.
-  - Yarına bir satır (`next`, `lineFor`): gün işaretlenince bırakılır, bir sonraki işarete kadar güneşin altında, hatırlatmada, dönüş ekranında ve widget'ta durur.
+  - Yarına bir satır (`next`, `lineFor`): gün işaretlenince bırakılır, bir sonraki işarete kadar Bugün ekranında zincirin altında, hatırlatmada, dönüş ekranında ve widget'ta durur.
   - Haftanın cümlesi (`lines`): yalnızca halkayı kapatan gün sorulur. Defterde (`book.tsx`) birikir; defter zincir ekranından, bitişte ve yeni yılda açılır.
 - Söz ver kaldırıldı (29 Aralık 2026): "Yarına bir satır" ile aynı işi görüyordu, ana ekran sadeleşti.
-- Üstteki günler düğmedir: bugün ve bu haftanın geçmiş günleri. Dokunulan günde güneşler o günkü hâlini gösterir (`asOf`), işaret oradan konur ve kaldırılır. Gelecek günler basılmaz.
+- Yuvarlaklar düğmedir: bugün ve haftanın geçmiş günleri olduğu yerde işaretlenir, geçmiş gün ikinci dokunuşta kalkar, işaretli bugün gün sayfasını açar. Gelecek günler basılmaz. Zincirin başlamadığı ya da bittiği gün yalnızca nokta olur.
+
+## Zaman kuralı (31 Aralık 2026)
+
+Tarihte gezilen her ekran yalnızca o yıla ve haftaya ait olanı gösterir.
+
+- Zincirin yaşamadığı yıla geçilmez (`yearsOf`): başladığı yıldan bu yıla, bittiyse son işaretine kadar. Ucundaki gelecek yıla düşüyorsa o yıl da açılır. Tek yılı varsa ok durmaz
+- Arkadaşın adı, birlikte yürünen ilk haftanın yılından başlayarak yazar (`weeksWith`)
+- Ucundaki süren yılda ve ucun düştüğü yılda yazar. "Birlikte" ve "Zincirin ucunda" satırları bugünü anlatır, eski yılın sayfasında durmaz
+- Başka hafta seçiliyken "Bugün yaptım" yerine "Bu hafta" düğmesi durur
+- Başlamadan önceki ve bittikten sonraki halkalar soluktur, "Boş kaldı" denmez (`livedIn`)
+- Gün sayısı sonradan değiştiyse eski yılda o yılınki yazar (`askedIn`)
+- Defter cümlenin yılına göre ayrılır (`pageYear`), süreli zincirinki de; Ben'den bütün yıllar gezilir
+- Ortak hedefte sayım, ikinci kişinin de başladığı ilk haftayla başlar

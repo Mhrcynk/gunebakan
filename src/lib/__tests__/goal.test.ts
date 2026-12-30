@@ -1,5 +1,5 @@
 import { DAY, toDay, toISO, WEEK } from '../calendar';
-import { aheadOf, Chain, daysIn, daySoFar, raysOf, Goal, goalOf, isClosed, statusText, totalText, withGoal } from '../chains';
+import { aheadOf, Chain, daysIn, raysOf, Goal, goalOf, isClosed, statusText, totalText, weekLine, withGoal } from '../chains';
 import { parseMeasure } from '../measure';
 import { arcsOf, ringArt, templatePath } from '../pencil';
 import { emptyState, reduce, restore } from '../../state/model';
@@ -94,20 +94,22 @@ describe('her halka kapanırsa', () => {
   });
 });
 
-describe('ana ekrandaki günün hâli', () => {
+describe('Bugün ekranındaki cümle', () => {
   const d = toDay('2027-03-18');
+  const w = toDay('2027-03-15');
   const did = (...n: number[]) => Object.fromEntries(n.map((x) => [`2027-03-${x}`, 1 as const]));
-  test('boş, yarım, tamam', () => {
-    const a = chain({ days: did(18) });
-    const b = chain({ id: 'b' });
-    expect([daySoFar([b], d), daySoFar([a, b], d), daySoFar([a], d)]).toEqual([0, 1, 2]);
+  const say = (o: Partial<Chain>, day = d) => weekLine(chain(o), w, day);
+  test('kalan gün, kapanan halka, başlamamış ve ilk kez işaretlenecek zincir', () => {
+    expect(say({ days: did(15, 16) })).toBe('2 gün oldu, 2 kaldı');
+    expect(say({ days: did(15, 16, 17, 18) })).toBe('Halka kapandı');
+    expect(say({ start: '2027-03-22' })).toBe('22 Mart günü başlıyor');
+    expect(weekLine(chain({ start: '2027-03-15' }), w, d, true)).toBe('Bugünün yuvarlağına dokun');
+    expect(say({ start: '2027-03-15' })).toBe('4 gün yap, kapansın');
   });
-  test('halkası kapanan, bekleyen ve biten zincir günü yarım bırakmaz', () => {
-    const a = chain({ days: did(18) });
-    const closed = chain({ id: 'c', goal: 2, days: did(15, 16) });
-    const later = chain({ id: 'd', start: '2027-03-22' });
-    const old = chain({ id: 'e', archived: true });
-    expect(daySoFar([a, closed, later, old], d)).toBe(2);
+  test('geçen haftada kalan gün söylenmez', () => {
+    const monday = toDay('2027-03-22');
+    expect(say({ days: did(15, 16) }, monday)).toBe('2 gün');
+    expect(say({ days: { '2027-03-08': 1 } }, monday)).toBe('Boş kaldı');
   });
 });
 

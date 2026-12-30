@@ -3,22 +3,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Brand } from '@/components/Brand';
 import { ChainPanel } from '@/components/ChainPanel';
 import { Dock, dockRoom } from '@/components/Dock';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
-import { Sun } from '@/components/Sun';
+import { ChainWeek, WeekGrid } from '@/components/ChainWeek';
 import { News } from '@/components/News';
 import { MomentCard } from '@/components/Moment';
 import { HomeTipCard, useHomeTip } from '@/components/Tips';
 import { Button, fit, IconButton, Txt } from '@/components/ui';
-import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
-import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, weekday, weeksOfYear, yearOf } from '@/lib/calendar';
-import { asOf, BLANK, Chain, goalOf, isLive, isWaiting, nextMoment, nextNudge } from '@/lib/chains';
+import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear } from '@/lib/calendar';
+import { BLANK, Chain, endOf, goalOf, isLive, nextMoment, nextNudge } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
 import { toCelebrate } from '@/lib/together';
@@ -27,8 +25,6 @@ import { COLUMN, useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { color } from '@/theme';
-
-const dayTitle = (d: Day, today: Day) => `${d === today - DAY ? 'Dün, ' : ''}${formatDayLong(d)}`;
 
 /** Kapıda kim var: girmemişse karşılama, girmişse bugün */
 export default function Home() {
@@ -49,22 +45,20 @@ function Today() {
   const [open, setOpen] = useState<string | null>(null);
   // Sonradan eklenen zincir bir kez parlar, bilgisayarda sağda açılır
   const known = useRef(new Set(state.chains.map((c) => c.id)));
+  // Hesaptan hep birlikte gelen zincirler yeni eklenmiş sayılmaz
+  if (!known.current.size && state.chains.length > 1) state.chains.forEach((c) => known.current.add(c.id));
   const week = mondayOf(today);
   const live = state.chains.filter((c) => isLive(c, today));
-  // Yan tutulan telefonda ekran ikiye bölünür: solda hafta, sağda güneşler
-  const lying = !split && width > height && height < 480;
-  const lane = lying ? Math.floor((width - insets.left - insets.right) / 2) : width;
-  const tile = Math.floor((lane - 24) / 2);
+  // Yan tutulan telefonda yedi gün ekrana yayılmaz, ortada durur
+  const lane = Math.min(width - insets.left - insets.right, 560);
 
-  // Geçmiş bir güne dokunulunca güneşler o günü gösterir. Gün dönünce kendiliğinden bugüne gelir.
-  const [picked, setPicked] = useState<{ day: Day; on: Day } | null>(null);
-  // Dün her zaman erişilir: pazartesi geçen haftanın zincirine dönülür
-  const past = picked && picked.on === today && picked.day >= mondayOf(today - DAY) && picked.day < today ? picked.day : null;
-  const shownWeek = past === null ? week : mondayOf(past);
-  const lastWeek = weekday(today) === 0 && past === null && state.chains.some((c) => isLive(c, today) && toDay(c.start) < today);
-  const openDay = (d: Day) => {
-    setPicked(d === today || d === past ? null : { day: d, on: today });
-  };
+  // Pazartesi dün geçen haftada kalır: o gün geçen hafta da açılabilir. Gün dönünce kendiliğinden bu haftaya gelir
+  const [back, setBack] = useState<Day | null>(null);
+  const before = state.chains.filter((c) => !c.archived && toDay(c.start) < week && endOf(c) > week - WEEK);
+  const canBack = weekday(today) === 0 && before.length > 0;
+  const past = canBack && back === today;
+  const shownWeek = past ? week - WEEK : week;
+  /** Geçmiş gün olduğu yerde işaretlenir ya da işareti kalkar */
   const togglePast = (c: Chain, d: Day) => {
     if (c.days[toISO(d)]) return dispatch({ type: 'mark', id: c.id, day: toISO(d), mark: null });
     const r = markDay(c.id, 1, d);
@@ -72,6 +66,7 @@ function Today() {
     playDrawing(r.index, false, state.sound, arcsOf(goalOf(c, mondayOf(d))));
   };
 
+  const first = state.chains.every((c) => !Object.keys(c.days).length);
   const add = () => router.push('/new');
   const { tip, close } = useHomeTip();
   const nudge = nextNudge(state.chains, state.seen, new Date(), today);
@@ -140,32 +135,19 @@ function Today() {
 
   const shown = live.find((c) => c.id === open) ?? live[0];
   const head = (
-    <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, minHeight: 44, marginBottom: 20 }}>
-        <View style={{ flex: 1 }}><Brand size={Math.min(24, (lane - 136) / 7.2)} /></View>
-        {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 10 }}>
+      <View style={{ flex: 1 }}>
+        <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={past && fit('Geçen hafta', lane - 150, 37)}>{past ? 'Geçen hafta' : 'Bugün'}</Txt>
+        <Txt style={{ color: color.mute }}>{past ? formatWeek(shownWeek) : formatDayLong(today)}</Txt>
       </View>
-      {/* Alttaki yedi günün tarihi. Yıl, haftanın bittiği günün yılıdır: 28 Aralık – 3 Ocak 2027 */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, marginBottom: 8 }}>
-        <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', gap: 7 }}>
-          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26 }}>{formatWeek(shownWeek)}</Txt>
-          <Txt kind="title" maxFontSizeMultiplier={1.1} style={{ fontSize: 18.5, lineHeight: 26, color: color.own }}>{yearOf(shownWeek + 6 * DAY)}</Txt>
-        </View>
-        {lastWeek && <Button small look="outline" title="Dün" accessibilityLabel="Dünü aç, geçen haftanın pazarı" onPress={() => openDay(today - DAY)} style={{ marginVertical: -8 }} />}
-      </View>
-      <WeekChain chains={state.chains} week={shownWeek} today={today} width={lane} picked={past} onDay={openDay} />
-      {past !== null && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 50, marginTop: 14, paddingHorizontal: 24 }}>
-          <Txt kind="title" accessibilityLiveRegion="polite" numberOfLines={1} style={[{ flexShrink: 1 }, fit(dayTitle(past, today), lane - 138, 18.5)]}>{dayTitle(past, today)}</Txt>
-          <Button small look="outline" title="Bugün" accessibilityLabel="Bugüne dön" onPress={() => setPicked(null)} />
-        </View>
-      )}
-    </>
+      {canBack && <Button small look="outline" title={past ? 'Bu hafta' : 'Dün'} accessibilityLabel={past ? 'Bu haftaya dön' : 'Dünü aç, geçen haftanın pazarı'} onPress={() => setBack(past ? null : today)} />}
+      {live.length > 0 && !past && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
+    </View>
   );
-  const suns = (
+  const body = (
     <>
       <News />
-      {past === null && (nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />)}
+      {!past && (nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />)}
       {live.length === 0 && !cloud.fetching && (
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
           <Ring size={168} n={3} goal={4} hot />
@@ -176,34 +158,36 @@ function Today() {
         </View>
       )}
       {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>Zincirlerin geliyor…</Txt>}
-      {live.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingTop: 18 }}>
-          {live.map((c) => (
-            <Sun
-              key={past === null ? c.id : `${c.id}-${past}`}
-              chain={past === null ? c : asOf(c, past)}
-              week={shownWeek}
-              today={past ?? today}
-              past={past !== null}
-              width={live.length === 1 ? lane - 24 : tile}
-              alone={live.length === 1}
-              group={together.withOthers(c)}
-              invited={!!together.groupOf(c) && !together.withOthers(c)}
-              onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
-              on={split && c.id === shown?.id}
-              fresh={!known.current.has(c.id)}
-              onSeen={() => {
-                if (!known.current.has(c.id)) setOpen(c.id);
-                known.current.add(c.id);
-              }}
-              onMark={() => {
-                setOpen(c.id);
-                if (past === null) mark(c);
-                else togglePast(c, past);
-              }}
-              onOpen={() => enter(c)}
-            />
-          ))}
+      {(past ? before : live).length > 0 && (
+        <View style={{ marginTop: 12, alignSelf: 'center' }}>
+          <WeekGrid week={shownWeek} today={today} width={lane}>
+            {(past ? before : live).map((c) => (
+              <ChainWeek
+                key={`${c.id}-${shownWeek}`}
+                chain={c}
+                week={shownWeek}
+                today={today}
+                width={lane}
+                group={past ? null : together.withOthers(c)}
+                invited={!past && !!together.groupOf(c) && !together.withOthers(c)}
+                on={split && c.id === shown?.id}
+                fresh={!known.current.has(c.id)}
+                first={first}
+                onSeen={() => {
+                  if (!known.current.has(c.id)) setOpen(c.id);
+                  known.current.add(c.id);
+                }}
+                onDay={(d) => {
+                  setOpen(c.id);
+                  if (d === today) mark(c);
+                  else togglePast(c, d);
+                }}
+                onNote={() => mark(c)}
+                onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
+                onOpen={() => enter(c)}
+              />
+            ))}
+          </WeekGrid>
         </View>
       )}
       {(saveFailed || !!cloud.error) && (
@@ -213,16 +197,11 @@ function Today() {
   );
   const room = { paddingTop: insets.top + 14, paddingBottom: dockRoom(insets.bottom) + 12 };
   const list = (
-    <View style={{ flex: 1, backgroundColor: color.white, paddingLeft: lying ? insets.left : 0 }}>
-      {lying ? (
-        <View style={{ flex: 1, flexDirection: 'row' }}>
-          <ScrollView style={{ width: lane, flexGrow: 0 }} contentContainerStyle={room}>{head}</ScrollView>
-          <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ ...room, width: lane }}>{suns}</ScrollView>
-        </View>
-      ) : (
-        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={room}>{head}{suns}</ScrollView>
-      )}
-      <Dock width={width} bottom={insets.bottom} middle={split ? COLUMN / 2 : undefined} onAgain={() => { setPicked(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
+    <View style={{ flex: 1, backgroundColor: color.white, paddingLeft: insets.left, paddingRight: insets.right }}>
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={room}>
+        <View style={{ width: '100%', maxWidth: lane, alignSelf: 'center' }}>{head}{body}</View>
+      </ScrollView>
+      <Dock width={width} bottom={insets.bottom} middle={split ? COLUMN / 2 : undefined} onAgain={() => { setBack(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
     </View>
   );
   if (!split) return <Frame>{list}</Frame>;

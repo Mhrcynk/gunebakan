@@ -4,7 +4,7 @@
  */
 import { DAY, Day, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, yearOf } from './calendar';
 import { Chain, countIn, endOf, firstWeek, goalOf, isClosed } from './chains';
-import { chainOf, Group, isResting, sideOf } from './together';
+import { chainOf, firstShared, Group, isResting, sideOf } from './together';
 
 export type Aim = {
   id: string;
@@ -42,9 +42,16 @@ const walkers = (c: Chain, g: Group, week: Day): Chain[] => {
   const mine = chainOf(sideOf(c, { ad: '', resim: '' }, toISO(g.since)))!;
   return [{ chain: mine, since: Math.max(g.since, firstWeek(mine)) }, ...g.mates].filter((m) => week >= m.since && !isResting(m.chain, week)).map((m) => m.chain);
 };
+/** İki kişi zincire katıldı ama ikincisi daha başlamadı: ortak halka da ortak sayım da onun ilk haftasıyla başlar */
+const notYet = (c: Chain, g: Group, week: Day): boolean => {
+  const from = firstShared(c, g);
+  const joined = [g.since, ...g.mates.map((m) => m.met)].filter((d) => d <= week).length;
+  return joined > 1 && from !== undefined && week < from;
+};
 /** Hedefe sayılan halka: tek başınayken kendi haftan, birlikteyken o hafta yürüyen herkes */
 const counts = (c: Chain, g: Group | null, week: Day): boolean => {
   if (!g) return week >= firstWeek(c) && week < endOf(c) && isClosed(c, week);
+  if (notYet(c, g, week)) return false;
   const all = walkers(c, g, week);
   return all.length > 0 && all.every((x) => isClosed(x, week));
 };
@@ -63,7 +70,8 @@ const canClose = (c: Chain, today: Day) => {
 /** Yeni hedefte sayılacak ilk hafta: bu haftanın halkası kapandıysa sıradaki */
 export const firstCounted = (c: Chain, g: Group | null, today: Day): Day => {
   const start = g ? Math.min(...[{ since: Math.max(g.since, firstWeek(c)) }, ...g.mates].map((m) => m.since)) : firstWeek(c);
-  const week = Math.max(mondayOf(today), start);
+  let week = Math.max(mondayOf(today), start);
+  while (g && notYet(c, g, week)) week += WEEK;
   return counts(c, g, week) ? week + WEEK : week;
 };
 /** Hiç aksamazsa son halkanın haftası. Kapandıysa kapandığı hafta */

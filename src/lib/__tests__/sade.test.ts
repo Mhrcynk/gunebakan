@@ -1,7 +1,7 @@
 /** Sadeleştirme: "Söz ver" kalktı, bildirim günlük ve haftalık iki türe indi. Eski kayıtlar bozulmadan açılır. */
 import { emptyState, restore } from '@/state/model';
 import { toDay } from '../calendar';
-import { asOf, Chain, countIn } from '../chains';
+import type { Chain } from '../chains';
 import { apply, diff, fromTree, ownPart, toTree } from '../cloudDoc';
 import { ALL_ON, planReminders } from '../reminders';
 
@@ -32,9 +32,4 @@ test('ara verince çağıran bildirim günlük hatırlatmayla birlikte açılıp
   const c = [chain({ days: { '2027-03-10': 1 } })];
   expect(planReminders(c, new Date(2027, 2, 17, 9), T).some((r) => r.kind === 'comeback' && r.slot === 'daily')).toBe(true);
   expect(planReminders(c, new Date(2027, 2, 17, 9), T, { daily: false, weekly: true, friends: true })).toEqual([]);
-});
-test('geçmiş gün, sonraki işaretleri göstermez', () => {
-  const c = chain({ days: { '2027-03-15': 1, '2027-03-17': 1, '2027-03-18': 1 } });
-  expect(countIn(asOf(c, toDay('2027-03-16')), toDay('2027-03-15'))).toBe(1);
-  expect(Object.keys(c.days)).toHaveLength(3);
 });

@@ -11,7 +11,7 @@ import { Button, IconButton, Txt } from '@/components/ui';
 
 const ART = 88;
 const STEPS: { art: ReactNode; title: string; body: string }[] = [
-  { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yaptığın ya da uzak durduğun günü işaretle. Bugünün parçası turuncudur.' },
+  { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yaptığın ya da uzak durduğun gün Bugün ekranında bugünün yuvarlağına dokun. Halkana bir parça eklenir.' },
   { art: <Ring size={ART} n={4} goal={4} seed={4} />, title: 'Hedefine varınca kapanır', body: 'Dört gün seçtiysen dört parça. Hangi günler olduğu fark etmez.' },
   { art: <Ring size={ART} n={2} goal={4} seed={6} />, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. O hafta yaptığın her gün yine sayılır, pazartesi yeni halka başlar.' },
   { art: <YearSun size={ART} n={10} total={52} />, title: 'Kapanan halka yılın ışını', body: '52 hafta, bir güneş. Boş hafta kazandığını silmez.' },
@@ -37,7 +37,7 @@ export default function How() {
           <Txt>Alttaki Birlikte'den arkadaşını bağlantıyla bir kez eklersin, sonra zincirin içinden çağırırsın. En çok dört kişi. Herkesin hedefi kendine, kimsenin boş günü ötekini bozmaz.</Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
             <GroupRing r={34} slices={[{ q: 1 }, { q: 1 }, { q: 0.67, hot: 0.33 }, { q: 0 }]} />
-            <Txt style={{ flex: 1 }}>Güneşinin yanındaki küçük halkada herkesin bir payı vardır. Herkes kapatınca o da kapanır. İki hafta hiç işaretlemeyen ara vermiş sayılır, dönünce payı geri gelir.</Txt>
+            <Txt style={{ flex: 1 }}>Birlikte ekranındaki halkada herkesin bir payı vardır. Herkes kapatınca o da kapanır. İki hafta hiç işaretlemeyen ara vermiş sayılır, dönünce payı geri gelir.</Txt>
           </View>
         </Fold>
         <Fold title="Zincirin ucunda">
@@ -53,13 +53,13 @@ export default function How() {
           <Txt>Haftada 1 günden her güne kadar seçersin, Düzenle'den değiştirirsin; eski halkaların bozulmaz. Haftanın kalan günleri ışındır, hedefinden fazla her gün birini koyulaştırır. Her gün seçtiysen halka yedi parçadır, ışını yoktur.</Txt>
         </Fold>
         <Fold title="Yarına bir satır ve defter">
-          <Txt>Günü işaretleyince yarınki kendine bir satır bırakabilirsin. Yarın güneşin altında çıkar, o günü yapınca kaybolur. Halkan kapanınca haftadan aklında kalan sorulur; cümlelerin zincirin içinde, Defter'de birikir. Hepsi bir arada Ben ekranındadır. İkisini de boş geçebilirsin.</Txt>
+          <Txt>Günü işaretleyince yarınki kendine bir satır bırakabilirsin. Yarın Bugün ekranında zincirinin altında çıkar, o günü yapınca kaybolur. Halkan kapanınca haftadan aklında kalan sorulur; cümlelerin zincirin içinde, Defter'de birikir. Hepsi bir arada Ben ekranındadır. İkisini de boş geçebilirsin.</Txt>
         </Fold>
         <Fold title="Bir şeyi bırakmak">
           <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>
         </Fold>
         <Fold title="Günler ve sayılar">
-          <Txt>Ana ekranın başındaki günler bütün zincirlerin içindir: işin bir kısmı tamamsa halka yarım, hepsi tamamsa dolu. Unuttuğun geçmiş güne dokunup işaretlersin, pazartesi geçen haftanın pazarına Dün düğmesinden gidersin. Gece dörde kadar uygulama günün dün için mi bugün için mi olduğunu sorar. Zincirin içindeki sayı o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.</Txt>
+          <Txt>Bugün ekranında her zincirin yedi günü yan yana durur, bugünün sütunu boyalıdır. Bugüne ya da unuttuğun geçmiş güne dokunup işaretlersin, pazartesi geçen haftaya Dün düğmesinden gidersin. Arkadaşın bugün işaretlediyse resminin çevresi turuncu olur. Gece dörde kadar uygulama günün dün için mi bugün için mi olduğunu sorar. Zincirin içindeki sayı o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.</Txt>
         </Fold>
       </View>
       <Txt kind="note" style={{ marginTop: 22 }}>Çizim, Barış Özcan'ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.</Txt>

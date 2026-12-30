@@ -164,6 +164,13 @@ export const weeksOf = (mine: Chain, g: Group, today: Day): Day[] => {
   if (from !== undefined) for (let w = from; w <= mondayOf(today); w += WEEK) out.push(w);
   return out;
 };
+/** Verilen haftaların sonuna kadar birlikte yürümeye başlamış olanlar. Kimse yoksa null: arkadaşla geçmeyen yılda adı da yazmaz */
+export const weeksWith = (mine: Chain, g: Group | null, weeks: Day[]): Group | null => {
+  const last = weeks[weeks.length - 1];
+  if (!g || Math.max(g.since, firstWeek(mine)) > last) return null;
+  const mates = g.mates.filter((m) => m.since <= last);
+  return mates.length ? { ...g, mates } : null;
+};
 /** Herkesin kapattığı haftalar */
 export const sharedWeeks = (mine: Chain, g: Group, today: Day): Day[] => weeksOf(mine, g, today).filter((w) => together(partsOf(mine, NOBODY, g, w)));
 

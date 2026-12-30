@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
 import { dateOf, Day, formatWeek, mondayOf, toISO } from '@/lib/calendar';
-import { Chain, countIn, daysIn, goalOf } from '@/lib/chains';
+import { Chain, countIn, daysIn, goalOf, livedIn } from '@/lib/chains';
 import { arrowOf, layoutFor, linksOf, monthLabels } from '@/lib/layout';
 import { color, font } from '@/theme';
 import { Tip } from './Aim';
@@ -44,7 +44,7 @@ export function FigureArt({ chain, weeks, today, wide = false, selected, shared,
             num={paper && !paper.nums ? undefined : dateOf(w)}
             dir={(Math.atan2(s.ny, s.nx) * 180) / Math.PI + 90}
             seed={i + 11}
-            dim={w > current}
+            dim={w > current || !livedIn(chain, w)}
             hot={!paper && w === current && !!chain.days[toISO(today)]}
             halo={!paper && weeks.length > 1 && w === (selected ?? (wide ? current : null))}
             templateWidth={1.5 * k}

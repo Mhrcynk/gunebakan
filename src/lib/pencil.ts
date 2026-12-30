@@ -143,14 +143,16 @@ export const hatchStrokes = (cx: number, cy: number, r: number, seed: number, /*
 };
 
 /** Gün kutusunun küçük karalaması */
-export const scribble = (cx: number, cy: number, r: number, seed: number): string => zigzagCached(cx, cy, r, seed);
+export const scribble = (cx: number, cy: number, r: number, seed: number): string => scribbled(cx, cy, r, seed).d;
+/** Aynı karalama, çizilerek gelebilsin diye boyuyla */
+export const scribbled = (cx: number, cy: number, r: number, seed: number): Stroke => zigzagCached(cx, cy, r, seed);
 const memo = new Map<string, unknown>();
 const cached = <T,>(key: string, make: () => T): T => {
   if (!memo.has(key)) memo.set(key, make());
   return memo.get(key) as T;
 };
 const zigzagCached = (cx: number, cy: number, r: number, seed: number) =>
-  cached(`z${cx},${cy},${r},${seed}`, () => stroke(zigzag(cx, cy, r, 4.6, -42, 1.6, rng(seed * 41 + 3)), 1, 'sun').d);
+  cached(`z${cx},${cy},${r},${seed}`, () => stroke(zigzag(cx, cy, r, 4.6, -42, 1.6, rng(seed * 41 + 3)), 1, 'sun'));
 
 const p2 = ([x, y]: Point) => `${round(x)} ${round(y)}`;
 /** Basılı şablon: henüz yapılmamış günlerin ince yayları ve ışınları */

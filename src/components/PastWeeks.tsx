@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { dateOf, formatWeek, mondayOf, monthOf, MONTHS } from '@/lib/calendar';
+import { dateOf, formatWeek, mondayOf, monthOf, MONTHS, yearOf } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
 import { Group, partsOf, sharedWeeks, weeksOf } from '@/lib/together';
@@ -50,7 +50,7 @@ export function PastWeeks({ chain, g }: { chain: Chain; g: Group }) {
           const n = parts.filter((p) => p.q >= 1).length;
           return (
             <View key={week} accessible accessibilityLabel={`${formatWeek(week)}: ${n === parts.length ? 'hepiniz kapattınız' : `${parts.length} kişiden ${n} kişi kapattı`}`} style={{ position: 'absolute', left: spots[i].x - cell / 2, top: spots[i].y - r, width: cell, height: r * 2 + 34, justifyContent: 'flex-end', alignItems: 'center' }}>
-              <Txt style={{ fontSize: 14, lineHeight: 20, backgroundColor: color.white, paddingHorizontal: 5, ...(week === current ? { fontFamily: font.heavy } : { color: color.mute }) }}>{week === current ? 'Bu hafta' : `${dateOf(week)} ${MONTHS[monthOf(week)].slice(0, 3)}`}</Txt>
+              <Txt style={{ fontSize: 14, lineHeight: 20, backgroundColor: color.white, paddingHorizontal: 5, ...(week === current ? { fontFamily: font.heavy } : { color: color.mute }) }}>{week === current ? 'Bu hafta' : `${dateOf(week)} ${MONTHS[monthOf(week)].slice(0, 3)}${yearOf(week) === yearOf(today) ? '' : ` ’${String(yearOf(week)).slice(2)}`}`}</Txt>
             </View>
           );
         })}

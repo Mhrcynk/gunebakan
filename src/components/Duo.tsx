@@ -5,7 +5,6 @@ import { daysIn, countIn, goalOf, type Chain } from '@/lib/chains';
 import type { Day } from '@/lib/calendar';
 import { color, font } from '@/theme';
 import { Avatar } from './Avatar';
-import { Press } from './motion';
 import { RingShape } from './Ring';
 import { Txt } from './ui';
 
@@ -41,14 +40,5 @@ export function EmptySeat({ size, label }: { size: number; label?: string }) {
       </Svg>
       {!!label && <Txt style={{ fontFamily: font.heavy, fontSize: 19 }}>{label}</Txt>}
     </View>
-  );
-}
-
-/** Ana ekranda güneşin yanında duran arkadaş ya da grup: dokununca birlikte ekranı açılır */
-export function FriendBadge({ size, label, onPress, children, style }: { size: number; label: string; onPress: () => void; children: React.ReactNode; style?: object }) {
-  return (
-    <Press to={0.9} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} onPress={onPress} style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.white }, style]}>
-      {children}
-    </Press>
   );
 }

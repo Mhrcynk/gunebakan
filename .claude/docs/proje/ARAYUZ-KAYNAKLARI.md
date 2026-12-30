@@ -264,3 +264,16 @@ Yıl sayfası için iki seçenek çizildi: Sekizler, Satırlar. Kullanıcı Seki
 | evilcharts.com | Calendar heatmap | Alınmadı: yıl uygulamanın kendi sekiziyle çizilir |
 | kobra.systems, uiarc.dev | Kanban | Alınmadı |
 | beui.dev, boardui.com, horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Bugün ekranı, "Yedi gün" (31 Aralık 2026)
+
+Dört düzen çizildi: Tek güneş, Kalanlar, Yedi gün, Sade güneşler. Kullanıcı Yedi gün'ü seçti.
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Scheduled Runs, Calendar | Alındı: haftanın günleri tek başlıkta, altında satırlar |
+| bencho.dev | Week planner, Checklist | Alındı: işaret olduğu yerde konur. Sürükleme alınmadı |
+| transitions.dev | Success check | Alındı: bugünün işareti karalanır, üstünde tik durur |
+| boardui.com, uiarc.dev | Activity rings, Date reel | Alınmadı: halkaların karışması kaldırılan şeydi |
+| evilcharts.com | Heatmap | Alınmadı, çizelgeye benzerdi |
+| beui.dev, kobra.systems, horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |

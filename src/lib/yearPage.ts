@@ -1,5 +1,5 @@
-import { chainYear, Day, toDay, WEEK } from './calendar';
-import { Chain, closedCount, firstWeek, ringsOf, totalOf, totalText, yearAt } from './chains';
+import type { Day } from './calendar';
+import { Chain, closedCount, ringsOf, totalOf, totalText, yearsOf } from './chains';
 import { layoutFor } from './layout';
 
 /** A4, bir birim bir punto */
@@ -7,15 +7,6 @@ export const PAPER = { width: 595, height: 842 };
 /** Bir kâğıda sığan zincir. Fazlası ikinci kâğıda geçer */
 export const PER_PAPER = 4;
 
-/** Zincirin halkasının bulunduğu yıllar */
-export const yearsOf = (c: Chain, today: Day): number[] => {
-  // Yılbaşını aşan süreli zincir bölünmez, çoğunun geçtiği yıldadır
-  if (c.weeks) return [chainYear(firstWeek(c) + Math.floor((c.weeks - 1) / 2) * WEEK)];
-  const marks = Object.keys(c.days).map(toDay);
-  const first = yearAt(c, toDay(c.start));
-  const last = c.archived ? Math.max(first, ...marks.map((d) => yearAt(c, d))) : Math.max(first, yearAt(c, today));
-  return Array.from({ length: last - first + 1 }, (_, i) => first + i);
-};
 /** Yılın sayfasındaki zincirler. Bitirilen zincir ancak kapanmış halkası varsa yer alır */
 export const chainsIn = (chains: Chain[], year: number, today: Day): Chain[] =>
   chains.filter((c) => yearsOf(c, today).includes(year) && (!c.archived || closedCount(c, year) > 0));

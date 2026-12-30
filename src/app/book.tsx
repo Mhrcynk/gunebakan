@@ -6,9 +6,10 @@ import { Press } from '@/components/motion';
 import { Ring } from '@/components/Ring';
 import { Empty } from '@/components/Gone';
 import { Screen } from '@/components/Screen';
+import { YearTurner } from '@/components/YearTurner';
 import { Button, Field, IconButton, Txt } from '@/components/ui';
 import { chainYear, formatWeek, toISO } from '@/lib/calendar';
-import { Chain, countIn, daysIn, goalOf, Page, pagesOf, yearAt } from '@/lib/chains';
+import { Chain, countIn, daysIn, goalOf, Page, allPages, pageYear } from '@/lib/chains';
 import { LINE_MAX } from '@/lib/words';
 import { useStore } from '@/state/store';
 
@@ -55,12 +56,20 @@ export default function Book() {
   const { id, year: asked } = useLocalSearchParams<{ id?: string; year?: string }>();
   const { state, today } = useStore();
   const only = id ? state.chains.find((c) => c.id === id) : undefined;
-  const year = Number(asked) || (only ? yearAt(only, today) : chainYear(today));
-  const books = state.chains.filter((c) => !id || c.id === id).map((c) => ({ c, pages: pagesOf(c, year) })).filter((b) => b.pages.length);
+  // Tek zincirin süreli defteri bölünmez; ötekiler cümlenin yılına göre ayrılır
+  const all = state.chains.filter((c) => !id || c.id === id).map((c) => ({ c, pages: allPages(c) }));
+  const split = !only?.weeks;
+  const years = [...new Set(all.flatMap(({ c, pages }) => pages.map((p) => pageYear(c, p.week))))].sort((a, b) => a - b);
+  const [picked, setPicked] = useState<number | null>(null);
+  // Kayıt ekrandan sonra gelebilir: elle seçilmediyse yıl her çizimde yeniden bulunur
+  const year = [picked, Number(asked)].find((y) => !!y && years.includes(y)) ?? years[years.length - 1] ?? chainYear(today);
+  const at = years.indexOf(year);
+  const books = all.map(({ c, pages }) => ({ c, pages: split ? pages.filter((p) => pageYear(c, p.week) === year) : pages })).filter((x) => x.pages.length);
   return (
     <Screen>
       <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">{only?.weeks ? 'Defter' : `${year} defteri`}</Txt>
+      <Txt kind="display" accessibilityRole="header">{split && years.length === 1 ? `${year} defteri` : 'Defter'}</Txt>
+      {split && years.length > 1 && <YearTurner years={years} at={at} onTurn={setPicked} />}
       {only && <Txt kind="note" style={{ marginTop: 2, marginBottom: 8 }}>{only.name}</Txt>}
       {!books.length && <Empty title="Henüz cümle yok" body="Halkan kapanınca o haftadan aklında kalanı yazarsın, burada birikir." />}
       {books.map(({ c, pages }) => (

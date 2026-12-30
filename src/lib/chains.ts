@@ -78,16 +78,35 @@ export const weeksIn = (c: Chain, year: number): Day[] => {
   return yearAt(c, warm) === year ? [warm, ...weeksOfYear(year)] : weeksOfYear(year).filter((w) => w !== warm);
 };
 
-/** İlk hafta yarıda başladıysa hedef, kalan günü aşmaz */
-export const goalOf = (c: Chain, week: Day): number => {
-  let goal: number = c.goal;
+/** Zincirin yaşadığı yıllar: başladığı yıldan bu yıla, bittiyse son işaretine kadar. Bunların dışındaki yılın sayfası açılmaz */
+export const yearsOf = (c: Chain, today: Day): number[] => {
+  // Yılbaşını aşan süreli zincir bölünmez, çoğunun geçtiği yıldadır
+  if (c.weeks) return [chainYear(firstWeek(c) + Math.floor((c.weeks - 1) / 2) * WEEK)];
+  const first = yearAt(c, toDay(c.start));
+  const end = c.archived ? lastDay(c, Infinity) : today;
+  const last = end === null ? first : Math.max(first, yearAt(c, end));
+  return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+};
+/** O hafta zincirin ömrü içinde mi: başlamadan önceki ve bittikten sonraki hafta kaçırılmış sayılmaz */
+export const livedIn = (c: Chain, week: Day): boolean => {
+  if (week < firstWeek(c) || week >= endOf(c)) return false;
+  if (!c.archived || c.weeks) return true;
+  const last = lastDay(c, Infinity);
+  return week <= (last === null ? firstWeek(c) : mondayOf(last));
+};
+
+/** O hafta istenen gün sayısı */
+export const askedIn = (c: Chain, week: Day): Goal => {
+  let goal = c.goal;
   let until = Infinity;
   for (const key in c.past) {
     const t = toDay(key);
     if (t > week && t < until) [until, goal] = [t, c.past[key]];
   }
-  return Math.min(goal, daysIn(c, week));
+  return goal;
 };
+/** Halkanın kapandığı gün sayısı. İlk hafta yarıda başladıysa hedef, kalan günü aşmaz */
+export const goalOf = (c: Chain, week: Day): number => Math.min(askedIn(c, week), daysIn(c, week));
 /** Haftada işaretlenebilecek gün: yarıda başlayan ilk haftada yedi değil, kalan gün kadar */
 export const daysIn = (c: Chain, week: Day): number => (firstWeek(c) === week ? 7 - weekday(toDay(c.start)) : 7);
 /** Yeni gün sayısı bu haftadan geçerlidir, kapanmış eski halkalar değişmez */
@@ -118,26 +137,21 @@ export const lineFor = (c: Chain, day: Day): string => {
   if (!from) return '';
   return Object.keys(c.days).some((k) => k > from && toDay(k) <= day) ? '' : c.next[from];
 };
-/** Zincirin o günkü hâli: sonraki günlerin işaretleri görünmez */
-export const asOf = (c: Chain, day: Day): Chain => ({ ...c, days: Object.fromEntries(Object.entries(c.days).filter(([k]) => toDay(k) <= day)) });
 export type Page = { week: Day; line: string; old: string[] };
-/** Defterin sayfaları, en yenisi üstte */
-export const pagesOf = (c: Chain, year: number): Page[] => {
+/** O haftanın cümlesi hangi yılın defterinde durur */
+export const pageYear = (c: Chain, week: Day): number => chainYear(week === warmWeek(c) ? week + WEEK : week);
+/** Zincirin bütün cümleleri, en yenisi üstte */
+export const allPages = (c: Chain): Page[] => {
   const notes = Object.keys(c.notes).sort();
   return [...new Set([...Object.keys(c.lines), ...notes].map((k) => mondayOf(toDay(k))))]
-    .filter((w) => !!c.weeks || weeksIn(c, year).includes(w))
     .sort((a, b) => b - a)
     .map((week) => ({ week, line: c.lines[toISO(week)] ?? '', old: notes.filter((k) => mondayOf(toDay(k)) === week).map((k) => `${DAYS_SHORT[weekday(toDay(k))]}: ${c.notes[k]}`) }));
 };
+/** Zincirin o yılki defteri. Süreli zincirinki bölünmez */
+export const pagesOf = (c: Chain, year: number): Page[] => allPages(c).filter((p) => !!c.weeks || pageYear(c, p.week) === year);
 
 export const isFinished = (c: Chain, today: Day) => !c.archived && endOf(c) <= mondayOf(today);
 export const isLive = (c: Chain, today: Day) => !c.archived && endOf(c) > mondayOf(today);
-/** O günün hâli: 0 boş, 1 bir kısmı yapıldı, 2 hepsi tamam. O haftaki halkası zaten kapanan zincir gün beklemez. */
-export const daySoFar = (chains: Chain[], day: Day): 0 | 1 | 2 => {
-  const own = chains.filter((c) => !c.archived && toDay(c.start) <= day && endOf(c) > day);
-  if (!own.some((c) => c.days[toISO(day)])) return 0;
-  return own.every((c) => c.days[toISO(day)] || isClosed(c, mondayOf(day))) ? 2 : 1;
-};
 export const isWaiting = (c: Chain, today: Day) => toDay(c.start) > today;
 
 /** Gün seçilmediyse varsayılan: yıllık zincir perşembeye kadar hemen, sonrasında pazartesi. Süreli zincir pazartesi. */
@@ -283,13 +297,32 @@ export const statusText = (c: Chain, week: Day, today: Day): string => {
   const n = countIn(c, week);
   const goal = goalOf(c, week);
   const current = mondayOf(today);
+  if (isWaiting(c, today)) return startsOn(c);
   if (week > current) return 'Henüz gelmedi';
-  if (week < firstWeek(c)) return toDay(c.start) > today ? startsOn(c) : 'Zincir başlamamıştı';
+  if (week < firstWeek(c)) return 'Zincir başlamamıştı';
+  if (c.archived && !livedIn(c, week)) return 'Zincir bitmişti';
   if (n >= goal) return n === 7 && goal < 7 ? 'Haftanın her günü tamam' : n > goal ? `Halka kapandı, ${n - goal} gün fazladan` : 'Halka kapandı';
   if (c.archived) return n ? `${n} gün` : 'Boş kaldı';
   if (week === current && slips(c, week, today)) return n ? `${n} gün oldu, yarım kalacak` : 'Bu halka yarım kalacak';
   if (week === current) return n ? `${n} gün oldu, ${goal - n} kaldı` : `Bu hafta ${goal} gün`;
   return n ? `${n} günde yarım kaldı` : 'Boş kaldı';
+};
+
+/** Zincirin bugünkü hâli tek cümle */
+export const weekLine = (c: Chain, week: Day, today: Day, /** Daha hiçbir gün işaretlenmedi */ first = false): string => {
+  if (isWaiting(c, today)) return startsOn(c);
+  const n = countIn(c, week);
+  const left = goalOf(c, week) - n;
+  if (left <= 0) return n === 7 ? 'Haftanın her günü' : left < 0 ? `Kapandı, ${-left} gün fazla` : 'Halka kapandı';
+  // Geçen haftada kalan gün söylenmez
+  if (today >= week + WEEK) return n ? `${n} gün` : 'Boş kaldı';
+  // İlk işaret: neye dokunulacağı bir kez söylenir
+  if (first) return 'Bugünün yuvarlağına dokun';
+  // Kalan gün yetmiyorsa sayı söz vermez, bugünün yine de sayıldığı söylenir
+  if (slips(c, week, today)) return c.days[toISO(today)] ? `Bu hafta ${n} gün` : n ? `${n} gün oldu, bugün de say` : 'Bugün de sayılır';
+  // Hafta ortasında başladıysa hedef, pazara kadar kalan gündür
+  if (!n && left === daysIn(c, week) && left < 7) return `Pazara kadar ${left} gün`;
+  return n ? `${n} gün oldu, ${left} kaldı` : c.quit ? `${left} gün kaldı` : `${left} gün yap, kapansın`;
 };
 
 export const lastDayOf = (c: Chain) => endOf(c) - DAY;

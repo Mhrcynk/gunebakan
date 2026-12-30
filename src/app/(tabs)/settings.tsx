@@ -10,8 +10,7 @@ import { Button, Card, Icon, Txt } from '@/components/ui';
 import { canBackup, LOSS } from '@/lib/backupFile';
 import { canGrow, useLook } from '@/lib/look';
 import { openPrivacy } from '@/lib/openSister';
-import { isLive, pagesOf } from '@/lib/chains';
-import { chainYear } from '@/lib/calendar';
+import { allPages, isLive } from '@/lib/chains';
 import { deviceId, stopPush } from '@/lib/push';
 import { shareApp } from '@/lib/share';
 import { andList } from '@/lib/together';
@@ -38,7 +37,7 @@ export default function Settings() {
   const old = state.chains.filter((c) => c.archived).length;
   const mates = state.chains.filter((c) => c.ortak?.kod);
   const friends = together.friends ?? [];
-  const lines = state.chains.reduce((n, c) => n + pagesOf(c, chainYear(today)).length, 0);
+  const lines = state.chains.reduce((n, c) => n + allPages(c).length, 0);
   const leave = () => {
     // Çıkılan hesabın bildirimleri bu cihaza gelmeye devam etmesin. İnternet yoksa çıkış beklemez.
     stopPush().catch(() => {});
