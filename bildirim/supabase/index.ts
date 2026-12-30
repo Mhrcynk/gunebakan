@@ -11,7 +11,7 @@ Deno.serve(async () => {
   if (!raw) return json({ hata: 'GUNEBAKAN_FIREBASE eklenmemiş' }, 503);
   try {
     const out = await run(JSON.parse(raw), async (sub, body, key, topic) => {
-      const q = webpush.generateRequestDetails(sub, body, { TTL: ttlOf(topic), urgency: 'normal', topic, vapidDetails: { subject: 'https://mhrcynk.github.io/zincir/', ...key } });
+      const q = webpush.generateRequestDetails(sub, body, { TTL: ttlOf(topic), urgency: 'normal', topic, vapidDetails: { subject: 'https://mhrcynk.github.io/gunebakan/', ...key } });
       return (await fetch(q.endpoint, { method: 'POST', headers: q.headers, body: q.body })).status;
     });
     console.log(JSON.stringify(out));

@@ -5,7 +5,7 @@
 const ILK_AN = 8000;
 const UZAK = 120e3;
 /**
- * yol: hizmet çalışanının yeri, '/zincir/gecer/' gibi. rahat: şu an tazelenirse bir şey kaybolmaz mı
+ * yol: hizmet çalışanının yeri, '/gunebakan/gecer/' gibi. rahat: şu an tazelenirse bir şey kaybolmaz mı
  * @param {string} yol
  * @param {() => boolean} rahat
  */

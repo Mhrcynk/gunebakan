@@ -29,16 +29,16 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Karşılama, "Nereden başlayalım", seviye testi, sonuç, Seviyen, ana ekran, yeni kelimeler, üç alıştırma, beş konuşma adımı
 - Altı seviyenin her biri ayrı denenir (cümle uzunluğu ve soru dili değişir). Eski kayıtla, yeni hesapla, mikrofonsuz ve internetsiz de açılır
 - Gün ve hafta sonu, solan kelimeler, Kelimelerim, kelime sayfası, kelime testi, ayarlar
-- `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `INGILIZCE.md`
+- `index.html` (`?v=` sayıları), sekme simgesi, `INGILIZCE.md`
 
 ## Geçer (`public/gecer`)
 - Karşılama, üç adımlı kurulum, hazırlık haftası, ana ekran, dalga, Geçti, Sigara içtim, Kumbara, Bedenim, Zor anların, Destek al, ayarlar
 - Sağlık metni değişiyorsa `GECER.md` içindeki kaynak tablosu
-- `manifest.json`, `index.html` (`?v=` sayıları), simgeler
+- `index.html` (`?v=` sayıları), sekme simgesi
 
 ## Sayfa Arası (`public/kitap`)
 - Karşılama, kitap arama, kitabın bilgileri, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
-- `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `KITAP.md`
+- `index.html` (`?v=` sayıları), sekme simgesi, `KITAP.md`
 
 ## Dock
 - Turuncu ışın: yan uygulamada kendi yönü, öbürüne dokununca o yön, Günebakan'da hiçbiri. Hızlı çift dokunuş, açılırken dışına dokunma, hareketi azalt ayarı

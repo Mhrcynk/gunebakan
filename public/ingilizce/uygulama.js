@@ -1554,6 +1554,6 @@
     hepsiniIndir();
   });
   // Yeni sürüm gelince yalnızca ana ekranda ya da karşılamada, açık sayfa yokken tazelenir
-  Dock.surumIzle('/zincir/ingilizce/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-karsila]'));
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/zincir/ingilizce/sw.js').catch(() => {});
+  Dock.surumIzle('/gunebakan/ingilizce/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-karsila]'));
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/gunebakan/ingilizce/sw.js').catch(() => {});
 })();

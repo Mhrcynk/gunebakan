@@ -1,6 +1,6 @@
 # Sayfa Arası (yan uygulama)
 
-Basılı kitap takibi. `public/kitap/`, yayında `/zincir/kitap/`. Çatı kullanmaz. Adı, logoyu (halkanın içinde satırlar, turuncu nokta kaldığın yer) ve 12 ekranı kullanıcı onayladı (29 Aralık 2026). "Ayraç" ve "Okudukça" adları Google Play'de dolu. E-kitap ve sesli kitap yok.
+Basılı kitap takibi. `public/kitap/`, yayında `/gunebakan/kitap/`. Çatı kullanmaz. Adı, logoyu (halkanın içinde satırlar, turuncu nokta kaldığın yer) ve 12 ekranı kullanıcı onayladı (29 Aralık 2026). "Ayraç" ve "Okudukça" adları Google Play'de dolu. E-kitap ve sesli kitap yok.
 
 ## Mantık
 - **Yalnızca sayfa numarası girilir.** Okunan sayfa bir önceki kayıttan hesaplanır, geriye dönülürse sıfır sayılır. Kitabın ortasından başlanabilir (`ilk`).

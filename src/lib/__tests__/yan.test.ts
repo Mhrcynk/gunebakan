@@ -74,15 +74,28 @@ test('halkaya o haftanın işi yazılır', () => {
 });
 test('bağlı zincirin hatırlatması yan uygulamayı açar, düğmesi yine işaretler', () => {
   const [r] = due({ chains: { 'yan-gecer': sigara() } }, new Date(2027, 0, 5, 21, 30), 0);
-  const p = payloadOf(r, 'https://a/zincir/', { gecer: { zincir: 'yan-gecer' } });
-  expect(p.url).toBe('https://a/zincir/gecer/');
+  const p = payloadOf(r, 'https://a/gunebakan/', { gecer: { zincir: 'yan-gecer' } });
+  expect(p.url).toBe('https://a/gunebakan/gecer/');
   expect(p.actions[0].url).toContain('?isaret=yan-gecer~2027-01-05~1');
-  expect(payloadOf(r, 'https://a/zincir/').url).toBe('https://a/zincir/?ac=yan-gecer');
+  expect(payloadOf(r, 'https://a/gunebakan/').url).toBe('https://a/gunebakan/?ac=yan-gecer');
 });
 test('her yan uygulamanın sayfası, dönüş adresi ve Günebakan’dan muafiyeti vardır', () => {
   SISTERS.forEach((s) => {
     expect(existsSync(`public/${s.path}index.html`)).toBe(true);
-    expect(readFileSync('public/giris/index.html', 'utf8')).toContain(`${s.id}: '/zincir/${s.path}'`);
-    expect(readFileSync('public/sw.js', 'utf8')).toContain(`'/zincir/${s.path}'`);
+    expect(readFileSync('public/giris/index.html', 'utf8')).toContain(`${s.id}: '/gunebakan/${s.path}'`);
+    expect(readFileSync('public/sw.js', 'utf8')).toContain(`'/gunebakan/${s.path}'`);
   });
+});
+
+test('tek adres vardır: yan uygulama ayrı kurulmaz, kendi başına açılmaz, eski adres hiçbir yerde kalmaz', () => {
+  const fs = jest.requireActual('fs') as { existsSync: (f: string) => boolean; readFileSync: (f: string, e: 'utf8') => string };
+  for (const s of SISTERS) {
+    const html = fs.readFileSync(`public/${s.id}/index.html`, 'utf8');
+    expect([s.id, fs.existsSync(`public/${s.id}/manifest.json`)]).toEqual([s.id, false]);
+    expect(html).toContain('<link rel="manifest" href="../manifest.json">');
+    expect(html).toContain('content="Günebakan"');
+    expect(html).toContain(`getItem('${s.id}/v1')`);
+    expect(fs.readFileSync(`public/${s.id}/uygulama.js`, 'utf8')).not.toContain('/zincir/');
+  }
+  for (const f of ['app.json', 'public/index.html', 'public/manifest.json', 'public/davet/index.html', 'public/giris/index.html', 'public/gizlilik/index.html', 'ortak/giris.mjs', 'public/ortak/bulut.js', 'src/lib/share.ts', 'src/lib/together.ts', 'bildirim/gonderici.ts']) expect([f, /github\.io\/zincir|["'`(]\/zincir\//.test(fs.readFileSync(f, 'utf8'))]).toEqual([f, false]);
 });

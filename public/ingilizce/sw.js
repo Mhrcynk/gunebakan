@@ -3,10 +3,10 @@
  * Saklanan sayfa hemen açılır, yenisi arkada alınır ve ortak/surum.js sayfayı uygun anda tazeler. İnternet beklenmez, internetsiz de çalışır.
  */
 const AD = 'ingilizce';
-const CACHE = `${AD}-2`;
-const KOK = `/zincir/${AD}/`;
+const CACHE = `${AD}-3`;
+const KOK = `/gunebakan/${AD}/`;
 /** Bulut katmanı ve yazı tipleri dört uygulamada ortaktır, bir kez iner */
-const ORTAK = '/zincir/ortak/';
+const ORTAK = '/gunebakan/ortak/';
 const ORTAK_CACHE = 'ortak-1';
 const depo = (url) => caches.open(url.pathname.startsWith(ORTAK) ? ORTAK_CACHE : CACHE);
 const al = async (adres, ayar) => {
@@ -46,7 +46,7 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(tazele().catch(() => {}));
 });
-self.addEventListener('activate', (e) => e.waitUntil(Promise.all([caches.delete(`${AD}-1`), self.clients.claim()])));
+self.addEventListener('activate', (e) => e.waitUntil(Promise.all([caches.delete(`${AD}-1`), caches.delete(`${AD}-2`), self.clients.claim()])));
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin || !(url.pathname.startsWith(KOK) || url.pathname.startsWith(ORTAK))) return;

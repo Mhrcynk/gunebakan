@@ -129,10 +129,8 @@ export const dockHazirla = (aktif, ayar) => {
   const sw = navigator.serviceWorker;
   if (hazirlandi || !sw || location.protocol !== 'https:' || (navigator.connection && navigator.connection.saveData)) return;
   hazirlandi = true;
-  // Kaldırılan Devamı Var cihazda yer kaplamasın
-  sw.getRegistration('/zincir/izle/').then((k) => k && k.scope.endsWith('/izle/') && k.unregister()).catch(() => {});
   setTimeout(() => {
-    for (const id of ['gunebakan', ...gorunen(SIRA, ayar)]) if (id !== aktif) sw.register(id === 'gunebakan' ? '/zincir/sw.js' : `/zincir/${id}/sw.js`).catch(() => {});
+    for (const id of ['gunebakan', ...gorunen(SIRA, ayar)]) if (id !== aktif) sw.register(id === 'gunebakan' ? '/gunebakan/sw.js' : `/gunebakan/${id}/sw.js`).catch(() => {});
   }, 4000);
 };
 /** Günebakan kullanılıyor mu: yan uygulamanın karşılamasında da dock durur ki geri dönülebilsin */
@@ -188,7 +186,7 @@ const kur = () => {
     ayarla(false);
     if (duran.o.gunes) return duran.o.gunes();
     sec(null);
-    location.assign('/zincir/');
+    location.assign('/gunebakan/');
   });
   n.querySelector('.dkPerde').addEventListener('click', () => ayarla(false));
   document.addEventListener('keydown', (e) => {
@@ -248,7 +246,7 @@ const yenile = () => {
     duran.idler = idler;
     pano.style.setProperty('--en', `${kapsulEni(idler.length)}px`);
     pano.hidden = !idler.length;
-    pano.innerHTML = idler.map((id, i) => `<a href="/zincir/${id}/" data-id="${id}" style="--i:${i}"${id === o.aktif ? ' aria-current="page"' : ''}><i>${logoSvg(id)}</i>${ADLAR[id]}</a>`).join('');
+    pano.innerHTML = idler.map((id, i) => `<a href="/gunebakan/${id}/" data-id="${id}" style="--i:${i}"${id === o.aktif ? ' aria-current="page"' : ''}><i>${logoSvg(id)}</i>${ADLAR[id]}</a>`).join('');
     sec(o.aktif);
   }
   for (const a of pano.children) a.setAttribute('aria-label', sozle(a.dataset.id, duran.h[a.dataset.id]));

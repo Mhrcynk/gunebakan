@@ -18,7 +18,7 @@ import { color } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Tarayıcıda yeni sürüm, ana ekranda ya da tanıtımda kimse dokunmadan dururken gelir
-if (Platform.OS === 'web') surumIzle('/zincir/', () => window.location.pathname === '/zincir/' && !window.location.search);
+if (Platform.OS === 'web') surumIzle('/gunebakan/', () => window.location.pathname === '/gunebakan/' && !window.location.search);
 
 /** Kayıt değiştikçe bildirim ve widget'ı tazeler; dışarıdan gelen işaretleri içeri alır */
 function Sync() {

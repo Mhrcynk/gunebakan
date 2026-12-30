@@ -108,5 +108,5 @@ test('takvim hatırlatmaları her dilim için vardır', () => {
 });
 test('Günebakan bu klasöre karışmaz', () => {
   const sw = readFileSync('public/sw.js', 'utf8');
-  for (const p of ['/zincir/gecer/', '/zincir/ingilizce/', '/zincir/giris/']) expect(sw).toContain(`'${p}'`);
+  for (const p of ['/gunebakan/gecer/', '/gunebakan/ingilizce/', '/gunebakan/giris/']) expect(sw).toContain(`'${p}'`);
 });

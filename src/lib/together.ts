@@ -43,7 +43,7 @@ export type Bond = {
 export type Tie = { kod?: string; kisi?: Record<string, string>; ad?: string; hafta?: ISODate; gitti?: string };
 
 export const INVITE_DAYS = 7;
-export const INVITE_URL = 'https://mhrcynk.github.io/zincir/davet/#';
+export const INVITE_URL = 'https://mhrcynk.github.io/gunebakan/davet/#';
 const isISO = (v: unknown): v is ISODate => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 export const newGroup = (uid: string, side: Side, called: string[], today: Day, now: number): GroupDoc => ({ kisiler: [uid], acan: uid, bitis: now, ilk: toISO(mondayOf(today)), cagrilan: called, k: { [uid]: side } });

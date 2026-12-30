@@ -7,23 +7,23 @@
     <meta name="description" content="Haftada kaç gün seçtiysen o kadar parça, bir halka." />
     <meta property="og:title" content="Günebakan" />
     <meta property="og:description" content="Haftada kaç gün seçtiysen o kadar parça, bir halka." />
-    <meta property="og:image" content="https://mhrcynk.github.io/zincir/icon-512.png" />
+    <meta property="og:image" content="https://mhrcynk.github.io/gunebakan/icon-512.png" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="tr_TR" />
     <meta name="theme-color" content="#FFFFFF" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Günebakan" />
-    <link rel="preload" as="font" type="font/woff2" href="/zincir/ortak/nunito-900.woff2?v=1" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/zincir/ortak/nunito-600.woff2?v=1" crossorigin />
-    <link rel="manifest" href="/zincir/manifest.json" />
-    <link rel="apple-touch-icon" href="/zincir/icon-180.png?v=3" />
+    <link rel="preload" as="font" type="font/woff2" href="/gunebakan/ortak/nunito-900.woff2?v=1" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/gunebakan/ortak/nunito-600.woff2?v=1" crossorigin />
+    <link rel="manifest" href="/gunebakan/manifest.json" />
+    <link rel="apple-touch-icon" href="/gunebakan/icon-180.png?v=3" />
     <style id="expo-reset">
       html, body { height: 100%; }
       body { overflow: hidden; background: #fff; }
       #root { display: flex; height: 100%; flex: 1; }
-      @font-face { font-family: Nunito_600SemiBold; font-display: swap; src: url(/zincir/ortak/nunito-600.woff2?v=1) format('woff2'); }
-      @font-face { font-family: Nunito_900Black; font-display: swap; src: url(/zincir/ortak/nunito-900.woff2?v=1) format('woff2'); }
+      @font-face { font-family: Nunito_600SemiBold; font-display: swap; src: url(/gunebakan/ortak/nunito-600.woff2?v=1) format('woff2'); }
+      @font-face { font-family: Nunito_900Black; font-display: swap; src: url(/gunebakan/ortak/nunito-900.woff2?v=1) format('woff2'); }
       #acilis { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: #fff; transition: opacity .2s linear; }
       #acilis.gider { opacity: 0; pointer-events: none; }
       /* Yan uygulamadan dönülünce güneş dockta durduğu yerde kalır. Ölçüler ortak/dock.js içindeki OLCU */
@@ -42,11 +42,11 @@
     <script>
       // Dock güneşi hangi yükseklikteyse açılış işareti de orada başlar (ortak/dock.js, kur)
       if (navigator.standalone === true && Math.max(screen.width, screen.height) >= 812) document.documentElement.style.setProperty('--dkAlt', 'max(34px, env(safe-area-inset-bottom))');
-      if (document.referrer.indexOf(location.origin + '/zincir/') === 0 && innerWidth < 1040) document.getElementById('acilis').className = 'donus';
+      if (document.referrer.indexOf(location.origin + '/gunebakan/') === 0 && innerWidth < 1040) document.getElementById('acilis').className = 'donus';
     </script>
     <script>
       // İnternet yokken de açılsın
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/zincir/sw.js').catch(function () {});
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/gunebakan/sw.js').catch(function () {});
     </script>
   </body>
 </html>

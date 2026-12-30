@@ -1,6 +1,6 @@
 # Geçer (yan uygulama)
 
-Sigara bırakma uygulaması. Günebakan'dan ayrı, aynı adresin altında duran bir sayfa: `public/gecer/`, yayında `/zincir/gecer/`. Çatı kullanmaz. Adı, logoyu (halkanın içinde küçülen dalga) ve 12 ekranın tasarımını kullanıcı onayladı (29 Aralık 2026). Yalnızca sigara; sarma, ısıtılan tütün ve e-sigara yok.
+Sigara bırakma uygulaması. Günebakan'dan ayrı, aynı adresin altında duran bir sayfa: `public/gecer/`, yayında `/gunebakan/gecer/`. Çatı kullanmaz. Adı, logoyu (halkanın içinde küçülen dalga) ve 12 ekranın tasarımını kullanıcı onayladı (29 Aralık 2026). Yalnızca sigara; sarma, ısıtılan tütün ve e-sigara yok.
 
 ## Mantık
 - **Tek bırakma günü, öncesinde hazırlık.** Azaltma programı yok. Hazırlık beş iş: nedenler, zor anlar ve plan, kendi sesi, destek, evdeki sigarayı atmak.
@@ -32,7 +32,7 @@ Metin değişmeden önce kaynağa yeniden bakılır. Kaynaklar ayrılırsa aral�
 ## Kayıt ve hesap
 - Cihazda `gecer/v1`. Hesaplar ve birleştirme `kayit.js`, testi `src/lib/__tests__/gecer.test.ts`. Her kayıtta `z` (son değişme anı) vardır, birleştirmede son yazılan kazanır.
 - Google girişi aynı Firebase projesidir: `kullanicilar/{uid}.gecer`. Oturum Günebakan ile ortaktır (`YAN-UYGULAMALAR.md`). Kendi sesi yalnızca cihazda (IndexedDB `gecer`), çıkışta silinir.
-- **Ana ekran simgesinden giriş:** iPhone'da ana ekrana eklenen uygulamada açılan pencere sonucu geri veremez, `signInWithPopup` hiç bitmez. `navigator.standalone` ise aynı sayfa Google'a gider ve `public/giris/` üzerinden döner (`ortak/giris.mjs`). Google Cloud'daki web istemcisinde `https://mhrcynk.github.io/zincir/giris/` yönlendirme adresi kayıtlı olmalı. Sunucu olmadığı için Google'ın eski `response_type=token` yolu kullanılır; Google bunu yeni uygulamalara önermez, kaldırırsa giriş sunucuya ya da Firebase Hosting'e taşınır.
+- **Ana ekran simgesinden giriş:** iPhone'da ana ekrana eklenen uygulamada açılan pencere sonucu geri veremez, `signInWithPopup` hiç bitmez. `navigator.standalone` ise aynı sayfa Google'a gider ve `public/giris/` üzerinden döner (`ortak/giris.mjs`). Google Cloud'daki web istemcisinde `https://mhrcynk.github.io/gunebakan/giris/` yönlendirme adresi kayıtlı olmalı. Sunucu olmadığı için Google'ın eski `response_type=token` yolu kullanılır; Google bunu yeni uygulamalara önermez, kaldırırsa giriş sunucuya ya da Firebase Hosting'e taşınır.
 - **Günebakan'a işaret:** İki yönlüdür, "Sigara" zinciri yoksa kendisi açar. Sonradan "içtim" denirse gün silinir, Günebakan'dan gelen işaret "içtim" gününü ezmez. Halka Günebakan'ın haftasıdır: pazartesi başlar, hafta ortasında bırakılırsa ilk halka kalan gün kadar parçadır.
 - `../ortak/bulut.js` derlenmiş dosyadır: `ortak/bulut*.mjs` değişince `npm run build:bulut`.
 - Dosya değişince `index.html` içindeki `?v=` sayısı artırılır. Kendi `sw.js` dosyası var, Günebakan'ınki bu klasörü atlar.

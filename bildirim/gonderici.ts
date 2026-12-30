@@ -15,7 +15,7 @@ type Push = (sub: Subscription, body: string, key: { publicKey: string; privateK
 
 /** Hatırlatma 3 saatten sonra anlamını yitirir, arkadaş haberi kapalı telefonu bir gün bekler */
 export const ttlOf = (topic: string) => (topic === 'daily' || topic === 'summary' ? 3 : 24) * 3600;
-const BASE = 'https://mhrcynk.github.io/zincir/';
+const BASE = 'https://mhrcynk.github.io/gunebakan/';
 const b64 = (x: ArrayBuffer | string) => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 const tokenFor = async (sa: ServiceAccount, http: typeof fetch) => {

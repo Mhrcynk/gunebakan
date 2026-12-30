@@ -1175,6 +1175,6 @@
   if (S.dalga && S.tek.birak && Date.now() - S.dalga.t < 15 * 60e3) dalgaAc(false);
   bulutuAc();
   // Yeni sürüm gelince yalnızca ana ekranda ya da karşılamada, açık sayfa yokken tazelenir
-  Dock.surumIzle('/zincir/gecer/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-karsila]'));
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/zincir/gecer/sw.js').catch(() => {});
+  Dock.surumIzle('/gunebakan/gecer/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-karsila]'));
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/gunebakan/gecer/sw.js').catch(() => {});
 })();

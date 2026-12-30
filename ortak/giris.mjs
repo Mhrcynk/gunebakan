@@ -10,7 +10,7 @@ import { GoogleAuthProvider, signInWithCredential, signInWithPopup } from 'fireb
 /** Firebase'in kendi açtığı web istemcisi. Gizli değildir, giriş penceresinin adresinde görünür */
 const ISTEMCI = '899617575595-06p0o9oksn04irb5r6at2uq8i3g36f1m.apps.googleusercontent.com';
 /** Google Cloud > İstemciler içinde "Yetkilendirilen yönlendirme URI'leri" listesinde aynen durmalı */
-const DONUS = `${location.origin}/zincir/giris/`;
+const DONUS = `${location.origin}/gunebakan/giris/`;
 const SURE = 15 * 60e3;
 
 const hata = (code) => Object.assign(new Error(code), { code });

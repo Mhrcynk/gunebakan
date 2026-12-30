@@ -1,6 +1,6 @@
 # Dile Gel (yan uygulama)
 
-İngilizce öğrenme uygulaması. Günebakan'dan ayrı, aynı adresin altında duran bir sayfa: `public/ingilizce/`, yayında `/zincir/ingilizce/`. Çatı kullanmaz. Adı ve logoyu kullanıcı seçti (29 Aralık 2026): Dile Gel, konuşma balonu olan halka (`logo.svg`; simgeler ondan üretilir). "Çat Pat" ve "Dilbaz" adıyla İngilizce uygulamaları var, kullanılmaz.
+İngilizce öğrenme uygulaması. Günebakan'dan ayrı, aynı adresin altında duran bir sayfa: `public/ingilizce/`, yayında `/gunebakan/ingilizce/`. Çatı kullanmaz. Adı ve logoyu kullanıcı seçti (29 Aralık 2026): Dile Gel, konuşma balonu olan halka (`logo.svg`; simgeler ondan üretilir). "Çat Pat" ve "Dilbaz" adıyla İngilizce uygulamaları var, kullanılmaz.
 
 - **Seviyeler:** A1, A2, B1, B2, C1, C2 (`icerik.json` içinde `seviyeler`). Kullanıcı 30 Aralık 2026'da onayladı. Her seviyenin kendi haftaları ve halkası vardır; seviye değişince kelimeler ve bitmiş adımlar durur. Seçim `ayar.seviye` alanındadır.
 - **Seviye testi:** `test`, her seviyede 3 kelime, 3 boşluklu cümle, 2 dinleme (48 soru). `Kayit.siradaki` her cevaptan sonra kişinin yerini yeniden tahmin eder ve o seviyeden sorar: A2'den başlar, bir cevapla en çok bir seviye ilerler, 12 ile 24 soru arasında biter. "Bilmiyorum" tahminden sayılmaz. `seviyeBul` emin olunmayan yerde alttaki seviyeyi verir. Sonuç `sinav[tarih]` olarak hesaba yazılır. Son sözü kullanıcı söyler. Konuşma ölçülmez, sınav belgesi yerine geçmez, ekranda da böyle yazar.
@@ -23,7 +23,7 @@
 - Google girişi Günebakan ile aynı Firebase projesidir: `kullanicilar/{uid}.ingilizce`. Oturum Günebakan ile ortaktır (`YAN-UYGULAMALAR.md`). Günebakan bu alana dokunmaz (`ownPart`).
 - İki cihazın kaydı `Kayit.birlestir` ile birleşir, sıra sonucu değiştirmez: kelimede son yazılan, haftada ilerideki, baştan alınan haftada yeni tur kazanır.
 - Çıkışta önce hesaba yazılır, yazılamazsa çıkılmaz. Sonra cihazdaki kopya silinir.
-- **Ana ekran simgesinden giriş:** iPhone'da ana ekrana eklenen uygulamada açılan pencere sonucu geri veremez, `signInWithPopup` hiç bitmez. `navigator.standalone` ise aynı sayfa Google'a gider ve `public/giris/` üzerinden döner (`ortak/giris.mjs`). Google Cloud'daki web istemcisinde `https://mhrcynk.github.io/zincir/giris/` yönlendirme adresi kayıtlı olmalı. Sunucu olmadığı için Google'ın eski `response_type=token` yolu kullanılır; Google bunu yeni uygulamalara önermez, kaldırırsa giriş sunucuya ya da Firebase Hosting'e taşınır.
+- **Ana ekran simgesinden giriş:** iPhone'da ana ekrana eklenen uygulamada açılan pencere sonucu geri veremez, `signInWithPopup` hiç bitmez. `navigator.standalone` ise aynı sayfa Google'a gider ve `public/giris/` üzerinden döner (`ortak/giris.mjs`). Google Cloud'daki web istemcisinde `https://mhrcynk.github.io/gunebakan/giris/` yönlendirme adresi kayıtlı olmalı. Sunucu olmadığı için Google'ın eski `response_type=token` yolu kullanılır; Google bunu yeni uygulamalara önermez, kaldırırsa giriş sunucuya ya da Firebase Hosting'e taşınır.
 - **Günebakan'a işaret:** "İngilizce" zinciri yoksa kendisi açar (haftada 5 gün), ayarlardan başka zincir seçilebilir. Biten adımın günü zincire yazılır. Günebakan'da elle işaretlenen gün ders yapılmış saymaz. İnternet yoksa `bekleyen` listesinde durur.
 - `../ortak/bulut.js` derlenmiş dosyadır: `ortak/bulut*.mjs` değişince `npm run build:bulut`.
 

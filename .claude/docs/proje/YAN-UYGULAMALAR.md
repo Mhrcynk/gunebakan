@@ -2,6 +2,12 @@
 
 Günebakan ana uygulamadır, zincir yalnızca orada yaşar. Geçer, Dile Gel ve Sayfa Arası bir zincirin konuya özel ayrıntısıdır.
 
+## Adres
+Tek adres vardır: `mhrcynk.github.io/gunebakan` (30 Aralık 2026'da `/zincir`den taşındı, kullanıcı kararı). Yan uygulamalar onun içindeki sayfalardır (`/gunebakan/gecer/` gibi):
+- Kendi `manifest.json` dosyaları ve ana ekran simgeleri yoktur. Hangi sayfadan "Ana Ekrana Ekle" denirse denilsin Günebakan kurulur.
+- Bağlantıları paylaşılmaz. Bu cihazda ne Günebakan ne o uygulama kullanıldıysa sayfa Günebakan'a döner (`index.html` başındaki satır).
+- Eski adres `mhrcynk/zincir` deposunda yaşar: adresin devamını koruyup yenisine yönlendirir, eski bildirim aboneliklerini taşır. Silinmez.
+
 ## Kurallar
 1. Günde bir iş bir parçadır. Yan uygulamada iş bitince o günün parçası çizilir.
 2. Halka her yerde aynı haftadır, pazartesi başlar.
@@ -46,7 +52,7 @@ Geri oku olan ekranların başlığı alt satırda ve büyüktür (37 px, küç�
 Karşılama ekranında logo, ad, bir slogan ve uygulamanın yaptığı üç iş durur (`Dock.vaatler`, `ortak/ayar.js`). Yalnızca bugün çalışan şey yazılır.
 
 ## Devamı Var (kaldırıldı)
-Dizi ve film defteriydi, kullanıcı kaldırdı (29 Aralık 2026). `public/izle/` yalnızca Günebakan'a yönlendirir, eski hizmet çalışanı kendini siler. Hesaptaki `izle` alanı, `yan.izle` ve bağlı zincir durur, silinmedi. Geri getirmek için kod git geçmişindedir: `c14e51f` kaydındaki `public/izle`, `IZLE.md`, `izle.test.ts`.
+Dizi ve film defteriydi, kullanıcı kaldırdı (29 Aralık 2026). Eski adresteki sayfası Günebakan'a yönlendirir. Hesaptaki `izle` alanı, `yan.izle` ve bağlı zincir durur, silinmedi. Geri getirmek için kod git geçmişindedir: `c14e51f` kaydındaki `public/izle`, `IZLE.md`, `izle.test.ts`.
 
 ## Yeni yan uygulama eklerken
 Ayrıca `ortak/dock.js` (sıra, ad, renk, simge), `clearDevice`, `public/gizlilik/`, bildirim programının yeniden derlenip yüklenmesi (`build:bildirim`).

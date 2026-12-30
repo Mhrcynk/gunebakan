@@ -83,7 +83,7 @@
     ],
     "experiments": {
       "typedRoutes": true,
-      "baseUrl": "/zincir"
+      "baseUrl": "/gunebakan"
     }
   }
 }

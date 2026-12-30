@@ -1,8 +1,8 @@
 // Saklanan sayfa hemen açılır, yenisi arkada alınır, ortak/surum.js sayfayı uygun anda tazeler. İnternet beklenmez.
-const CACHE = 'zincir-4';
-const KOK = '/zincir/';
+const CACHE = 'gunebakan-1';
+const KOK = '/gunebakan/';
 // Yan uygulamalar aynı adresin altında durur ama kendi dosyalarıyla çalışır, buradan geçmez
-const mine = (path) => path.startsWith(KOK) && !['/zincir/ingilizce/', '/zincir/gecer/', '/zincir/kitap/', '/zincir/izle/', '/zincir/giris/', '/zincir/gizlilik/', '/zincir/davet/'].some((p) => path.startsWith(p));
+const mine = (path) => path.startsWith(KOK) && !['/gunebakan/ingilizce/', '/gunebakan/gecer/', '/gunebakan/kitap/', '/gunebakan/giris/', '/gunebakan/gizlilik/', '/gunebakan/davet/'].some((p) => path.startsWith(p));
 /** Yeni sürüm çıktıysa bütün dosyaları alınır, sayfa en son saklanır: yarım sürüm hiç açılmaz. Saklanandan farklıysa true */
 const tazele = async () => {
   const cache = await caches.open(CACHE);
@@ -47,9 +47,8 @@ self.addEventListener('activate', (e) =>
       await self.clients.claim();
       // Yeni sürüm alınamadıysa eskisi durur, internetsiz de açılır
       if (!(await (await caches.open(CACHE)).match(KOK))) return;
-      const silinen = await Promise.all(['zincir-1', 'zincir-2', 'zincir-3'].map((a) => caches.delete(a)));
-      // Bu habere kadarki sayfalar haberi dinlemiyordu: ana ekranda ya da tanıtımda duran bir kez tazelenir. Beklenmez, yoksa geçiş kilitlenir
-      if (silinen[2]) for (const c of await sayfalar()) if (new URL(c.url).pathname === KOK) c.navigate(c.url).catch(() => {});
+      // Eski adresin (/zincir/) sakladıkları, 30 Aralık 2026'da taşındı
+      await Promise.all(['zincir-1', 'zincir-2', 'zincir-3', 'zincir-4'].map((a) => caches.delete(a)));
     })(),
   ),
 );
@@ -89,10 +88,10 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(d.title || 'Günebakan', {
       body: d.body || 'Bugünü işaretledin mi?',
       tag: d.tag,
-      icon: '/zincir/icon-192.png?v=3',
-      badge: '/zincir/icon-192.png?v=3',
+      icon: '/gunebakan/icon-192.png?v=3',
+      badge: '/gunebakan/icon-192.png?v=3',
       lang: 'tr',
-      data: { url: d.url || '/zincir/', actions: d.actions || [] },
+      data: { url: d.url || '/gunebakan/', actions: d.actions || [] },
       actions: (d.actions || []).map((a) => ({ action: a.action, title: a.title })),
     }),
   );
@@ -101,7 +100,7 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const data = e.notification.data || {};
   const act = (data.actions || []).find((a) => a.action === e.action);
-  const url = new URL((act && act.url) || data.url || '/zincir/', self.location.origin);
+  const url = new URL((act && act.url) || data.url || '/gunebakan/', self.location.origin);
   if (url.origin !== self.location.origin) return;
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (all) => {

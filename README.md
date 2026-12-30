@@ -7,7 +7,7 @@ Haftada kaç gün seçtiysen o kadar parça, bir halka. Alışkanlık edinme ve 
 ## Tarayıcıda yayınlama
 
 `main` dalına gönderilen her değişiklik kendiliğinden yayınlanır. Bir kez: depoda Settings, Pages, Source: **GitHub Actions**.
-Depo adı `zincir` değilse `app.json` içindeki `baseUrl` ile `public` klasöründeki `/zincir/` adresleri değişmeli.
+Depo adı `gunebakan` değilse `app.json` içindeki `baseUrl` ile `public` klasöründeki `/gunebakan/` adresleri değişmeli.
 
 ## Google'a kaydetme
 
@@ -54,7 +54,7 @@ Gönderen: Supabase'deki `gunebakan-bildirim` işlevi (`bildirim/supabase`). 5 d
 
 iPhone'da sayfanın önce ana ekrana eklenmesi gerekir. Saati 90 dakikadan çok geçmiş hatırlatma gönderilmez.
 
-Yedek: `.github/workflows/bildirim.yml` (`FIREBASE_SERVICE_ACCOUNT` gizli değeriyle). GitHub görevi saatlerce geciktirebilir.
+Yedek: `mhrcynk/zincir` deposundaki `bildirim.yml` (`FIREBASE_SERVICE_ACCOUNT` gizli değeri orada). Kodu bu depodan alır. GitHub görevi saatlerce geciktirebilir.
 
 ## Kaynaklar
 

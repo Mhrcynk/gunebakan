@@ -995,6 +995,6 @@
   if (S.sure && S.kitap[S.sure.k] && !S.kitap[S.sure.k].sil) okurken(S.sure.k);
   bulutuAc();
   // Yeni sürüm gelince yalnızca ana ekranda ya da karşılamada, açık sayfa yokken tazelenir
-  Dock.surumIzle('/zincir/kitap/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-karsila]'));
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/zincir/kitap/sw.js').catch(() => {});
+  Dock.surumIzle('/gunebakan/kitap/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-karsila]'));
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/gunebakan/kitap/sw.js').catch(() => {});
 })();

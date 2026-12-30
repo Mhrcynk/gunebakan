@@ -4,7 +4,7 @@ import * as webpush from 'web-push';
 
 import { run, ttlOf } from './gonderici';
 
-const BASE = 'https://mhrcynk.github.io/zincir/';
+const BASE = 'https://mhrcynk.github.io/gunebakan/';
 
 type Device = { abone: string; dilim: string };
 type Doc = { cihazlar?: Record<string, Device> };

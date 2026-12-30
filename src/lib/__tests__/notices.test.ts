@@ -53,9 +53,9 @@ describe('gönderici', () => {
     expect(planReminders(c, at('2027-03-18'), toDay('2027-03-18')).map((r) => r.day)).toEqual(['2027-03-22', '2027-03-29']);
   });
   test('bildirimdeki düğmeler doğru günü işaretler', () => {
-    const p = payloadOf(due(account(), at('2027-03-18', 9, 0), 0)[0], 'https://x/zincir/');
-    expect(p.url).toBe('https://x/zincir/?ac=a');
-    expect(p.actions.map((a) => a.url)).toEqual(['https://x/zincir/?isaret=a~2027-03-18~1']);
+    const p = payloadOf(due(account(), at('2027-03-18', 9, 0), 0)[0], 'https://x/gunebakan/');
+    expect(p.url).toBe('https://x/gunebakan/?ac=a');
+    expect(p.actions.map((a) => a.url)).toEqual(['https://x/gunebakan/?isaret=a~2027-03-18~1']);
   });
   test('eski gönderim kaydı temizlenir', () => expect(stale({ gonderilen: { eski: '2027-01-01T00:00:00Z', yeni: '2027-03-17T00:00:00Z' } }, at('2027-03-18'))).toEqual(['eski']));
 });
