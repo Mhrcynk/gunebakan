@@ -2,7 +2,9 @@ import { cert, initializeApp } from 'firebase-admin/app';
 import { DocumentReference, FieldValue, getFirestore } from 'firebase-admin/firestore';
 import * as webpush from 'web-push';
 
-import { Account, due, keyOf, payloadOf, stale } from '../src/lib/dispatch';
+import { localToday, mondayOf, toDay, toISO } from '../src/lib/calendar';
+import { countIn, goalOf } from '../src/lib/chains';
+import { Account, chainsOf, due, keyOf, payloadOf, stale } from '../src/lib/dispatch';
 
 /** GitHub Actions 20 dakikada bir çalıştırır. Sırası gelene kadar bekler, tam saatinde gönderir. */
 const AHEAD = 20 * 60_000;
@@ -71,6 +73,14 @@ const main = async () => {
     if (!deviceOf(d).length) continue;
     devices += deviceOf(d).length;
     next += inZone(zoneOf(d), () => due(d, now, 86_400_000)).length;
+    inZone(zoneOf(d), () => {
+      const today = localToday(now);
+      const live = chainsOf(d).filter((c) => !c.archived);
+      const on = live.filter((c) => toDay(c.start) <= today);
+      const first = due(d, now, 14 * 86_400_000)[0];
+      const hours = first ? Math.round((first.at.getTime() - now.getTime()) / 3_600_000) : null;
+      log(`cihazlı hesap: ${live.length} zincir, ${on.length} başlamış, ${on.filter((c) => c.days[toISO(today)]).length} bugün işaretli, ${on.filter((c) => countIn(c, mondayOf(today)) >= goalOf(c, mondayOf(today))).length} bu hafta tamam, günlük ${d.notify?.daily === false ? 'kapalı' : 'açık'}, özet ${d.notify?.weekly === false ? 'kapalı' : 'açık'}, ilk bildirim ${hours === null ? 'yok' : `${hours} saat sonra`}`);
+    });
     const old = stale(d, now);
     if (old.length) await u.ref.update(Object.fromEntries(old.map((k) => [`gonderilen.${k}`, FieldValue.delete()])));
     inZone(zoneOf(d), () => due(d, now, AHEAD)).forEach((r) => queue.push({ at: r.at.getTime(), ref: u.ref }));
