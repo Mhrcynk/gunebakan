@@ -30,3 +30,10 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - "Google ile gir ve kabul et" tek dokunuştur: giriş bitince istek kabul edilir, bir daha sorulmaz. Zincir çağrısında zincir seçme ekranı gelir.
 - "Senden neyi görecek?" iki durumda da kartın içinde kapalı durur.
 - Google girişine izin vermeyen pencerede (Instagram gibi) `public/davet` uygulamayı tek cümleyle anlatır ve bağlantıyı kopyalatır.
+
+## Boş duran halka olmaz (30 Aralık 2026)
+- Ortak zincir daha başlamadıysa halkada herkesin yeri çizilir (`seatsOf`), ortasında başlayacağı hafta yazar. Hesap yine `partsOf` ile yapılır.
+- Başlamamış zincir her ekranda aynı cümleyle söylenir: "4 Ocak günü başlıyor" (`startsOn`).
+- Kimi çağıracağın seçilmeden önce halkada kesikli bir boş yer durur.
+- Arkadaş ekle ve arkadaşla yap: iki resim, üç numaralı adım, sonra "Seni böyle görecek". Uzun liste "Senden neyi görür?" satırının içindedir.
+- Yalnızca ortak zincirden tanınan kişi de başka zincire çağrılabilir.

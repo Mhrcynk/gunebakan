@@ -9,8 +9,8 @@ import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Icon, IconButton, Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
-import { goalText, isLive } from '@/lib/chains';
-import { friendLine, partsOf, roomIn, sinceMonth } from '@/lib/together';
+import { goalText, isLive, isWaiting } from '@/lib/chains';
+import { friendLine, roomIn, seatsOf, sinceMonth } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
@@ -50,10 +50,10 @@ export default function FriendScreen() {
       {!shared.length && !waiting.length && <Txt style={{ marginTop: 6 }}>Daha yok. {f.ad.split(' ')[0]} çağrını kabul edince burada belirir.</Txt>}
       {shared.map(({ c, g, m }) => (
         <Press key={c.id} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 84, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
-          <GroupRing r={26} slices={partsOf(c, together.me, g, week, today)} />
+          <GroupRing r={26} slices={seatsOf(c, together.me, g, week, today)} />
           <View style={{ flex: 1 }}>
             <Txt style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{c.name}</Txt>
-            <Txt kind="note">{g.mates.length > 1 ? `${g.mates.length + 1} kişi. ` : ''}{f.ad.split(' ')[0]} {friendLine(m.chain, week, today)}</Txt>
+            <Txt kind="note">{g.mates.length > 1 ? `${g.mates.length + 1} kişi. ` : ''}{isWaiting(m.chain, today) ? '' : `${f.ad.split(' ')[0]} `}{friendLine(m.chain, week, today)}</Txt>
           </View>
           <Icon name="next" />
         </Press>
@@ -61,9 +61,9 @@ export default function FriendScreen() {
       {waiting.map(({ c }) => (
         <Row key={c.id} icon="zincir" title={c.name} note="Çağırdın, yanıtı bekleniyor" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} />
       ))}
-      <Txt kind="note" style={{ marginTop: 14 }}>Yalnızca birlikte yürüttüğünüz zincirleri görürsünüz. Ötekiler sende kalır.</Txt>
-      {!!f.kod && (
-        <View style={{ marginTop: 22 }}>
+      {!f.kod && <Row icon="kisiEkle" title="Listende kalsın" note="Zincir bitse de arkadaş kalın, ona bir bağlantı gönder" onPress={() => router.push('/invite')} />}
+      {shared.length > 0 && <Txt kind="note" style={{ marginTop: 14 }}>{f.ad.split(' ')[0]} yalnızca bu zincirleri görür, ötekiler sende kalır.</Txt>}
+      <View style={{ marginTop: 22 }}>
           <Collapse open={!picking}><Button title="Bir zincirine çağır" onPress={() => setPicking(true)} /></Collapse>
           <Collapse open={picking}>
             <Txt kind="label" accessibilityRole="header">Hangi zincirine çağıracaksın?</Txt>
@@ -71,14 +71,7 @@ export default function FriendScreen() {
             {!open.length && <Txt style={{ marginTop: 6 }}>Çağırabileceğin başka zincir yok.</Txt>}
             <Row icon="zincir" title="Yeni zincir ekle" note="Sonra buradan çağırırsın" onPress={() => router.push('/new')} />
           </Collapse>
-        </View>
-      )}
-      {!f.kod && (
-        <View style={{ marginTop: 22 }}>
-          <Txt style={{ marginBottom: 10 }}>{f.ad.split(' ')[0]} ile yalnızca bu zincirden tanışıyorsunuz. Zincir bitse de listende kalsın ve onu başka zincirlere çağırabil diye bir kez bağlantı gönder.</Txt>
-          <Button title="Bağlantı gönder" onPress={() => router.push('/invite')} />
-        </View>
-      )}
+      </View>
       <View style={{ marginTop: 10 }}>
         <Collapse open={!asking}><Button title="Arkadaşlıktan çıkar" look="text" onPress={() => setAsking(true)} /></Collapse>
         <Collapse open={asking}>

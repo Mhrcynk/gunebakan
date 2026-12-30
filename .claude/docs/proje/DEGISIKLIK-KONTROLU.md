@@ -44,6 +44,9 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Yan uygulamadan Günebakan'a dönünce güneş yerinden oynamaz
 - Dört ana ekran ve iç ekranlar (`YAN-UYGULAMALAR.md` listesi), 320 ve 390 genişlik, kapalı ve açık hâli, bir ve iki uygulama gizliyken, karşılamadaki son slogan (aynı kapsül), "Uygulamalar" ayarı. Yeni bir iç ekranda dock olacak mı karar verilir. Dışına dokununca ve Esc ile kapanıyor mu? Yeni bir şerit ya da düğme eklenince son satır dockun altında kalmıyor mu?
 
+## Zincirin hâli
+- Her ekran üç hâlde denenir: daha başlamamış, süren, bitmiş zincir. Arkadaş ekranları ayrıca ikisi de başlamamışken
+
 ## Tanıtım
 - `Slides` hem açılış ekranında hem davet bağlantısında görünür (`/join`); ikisine de bakılır, `public/davet` içindeki cümleye de
 

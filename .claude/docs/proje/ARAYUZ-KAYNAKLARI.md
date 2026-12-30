@@ -151,3 +151,5 @@ Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, çağr�
 | bencho.dev | FAQ accordion, Step player | Alındı: "Senden neyi görecek?" dokununca açılır |
 | boardui.com | Welcome back kartı | Bakıldı, giriş düzeni zaten böyle |
 | transitions.dev, uiarc.dev, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
+
+Aynı gün arkadaş ekranları da bu kaynaklarla elden geçti: boş yer (affectui.com Team Invite), numaralı adımlar (bencho.dev Step player), açılan satır (bencho.dev FAQ accordion).

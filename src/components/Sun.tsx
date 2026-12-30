@@ -3,11 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { DAY, Day, formatDay, toDay, toISO } from '@/lib/calendar';
-import { asOf, Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isWaiting, lineFor } from '@/lib/chains';
+import { DAY, Day, toISO } from '@/lib/calendar';
+import { asOf, Chain, countIn, doneLabel, doneToday, daysIn, closesOn, endOf, goalOf, isWaiting, lineFor, startsOn } from '@/lib/chains';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
-import { friendLine, type Group, groupLine, partsOf } from '@/lib/together';
+import { friendLine, type Group, groupLine, partsOf, startsLine } from '@/lib/together';
 import { Burst } from './Burst';
 import { Avatar } from './Avatar';
 import { EmptySeat, FriendBadge } from './Duo';
@@ -19,7 +19,7 @@ import { Txt } from './ui';
 const sizes = (k: number) => ({ R: 62 * k, TALL: 164 * k, CY: 96 * k, DISK: 84 * k });
 
 const sentence = (c: Chain, week: Day, today: Day) => {
-  if (isWaiting(c, today)) return `${formatDay(toDay(c.start))} günü başlıyor`;
+  if (isWaiting(c, today)) return startsOn(c);
   const n = countIn(c, week);
   const left = goalOf(c, week) - n;
   if (left <= 0) return n === 7 ? 'Haftanın her günü' : left < 0 ? `Kapandı, ${-left} gün fazla` : 'Halka kapandı';
@@ -74,7 +74,7 @@ export function Sun({ chain, week, today, width, on, fresh, alone, past, group, 
   const parts = seenBy ? partsOf(chain, { ad: '', resim: '' }, seenBy, week, today) : [];
   const single = group?.mates.length === 1 ? group.mates[0] : null;
   const who = !group ? '' : single ? single.ad : `${group.mates.length + 1} kişi birlikte`;
-  const mate = !group ? '' : single ? friendLine(single.chain, week, today, past) : groupLine(parts, today, past);
+  const mate = !group || waiting ? '' : single ? friendLine(single.chain, week, today, past) : startsLine(chain, group, week) || groupLine(parts, today, past);
   const FACE = Math.round(SEAT * 0.56);
   const disk = useAnimatedStyle(() => ({ opacity: 1 - p.value, transform: [{ scale: 1 - 0.35 * p.value }] }));
   const tick = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: 0.6 + 0.4 * p.value }] }));

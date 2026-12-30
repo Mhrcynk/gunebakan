@@ -20,7 +20,7 @@ export function Screen({ children, footer, top, style, ground = color.white }: {
       <ScrollView
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[{ paddingHorizontal: 24, paddingTop: top ? 20 : insets.top + 16, paddingBottom: footer ? 20 : dockRoom(insets.bottom) + 12 }, style]}
+        contentContainerStyle={[{ paddingHorizontal: 24, paddingTop: top ? 20 : insets.top + (insets.top > 20 ? 4 : 16), paddingBottom: footer ? 20 : dockRoom(insets.bottom) + 12 }, style]}
       >
         {/* iPhone'da sayfa geçişini sistem yapar, tarayıcıda içerik yerine oturur */}
         {Platform.OS === 'web' ? <Enter y={10}>{children}</Enter> : children}

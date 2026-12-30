@@ -5,7 +5,7 @@
  */
 import { kimlik } from '../../ortak/profil';
 import { DAY, Day, formatDay, ISODate, mondayOf, MONTHS, toDay, toISO, WEEK } from './calendar';
-import { BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive } from './chains';
+import { BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, startsOn } from './chains';
 
 export const MOST = 6;
 export type Card = { ad: string; resim: string };
@@ -83,14 +83,14 @@ export const chainOf = (s: Side | undefined): Chain | null => {
 };
 
 /** Zincirde yan yana yürünen kişi. since: halkası grubun halkasına bu haftadan sonra girer */
-export type Mate = Card & { uid: string; chain: Chain; since: Day };
+export type Mate = Card & { uid: string; chain: Chain; since: Day; /** Zincire katıldığı hafta */ met: Day };
 export type Group = { kod: string; mates: Mate[]; called: string[]; /** Zinciri ben başlattım, çağırabilirim */ mine: boolean; since: Day };
 export const groupIn = (kod: string, p: GroupDoc | null | undefined, uid: string): Group | null => {
   if (!p || !p.kisiler.includes(uid)) return null;
   const from = (id: string) => toDay(isISO(p.k[id]?.gir) ? p.k[id].gir! : p.ilk);
   const mates = p.kisiler.flatMap((id): Mate[] => {
     const chain = id === uid ? null : chainOf(p.k[id]);
-    return chain ? [{ ...kimlik(p.k[id], null), uid: id, chain, since: Math.max(from(id), firstWeek(chain)) }] : [];
+    return chain ? [{ ...kimlik(p.k[id], null), uid: id, chain, since: Math.max(from(id), firstWeek(chain)), met: from(id) }] : [];
   });
   return { kod, mates, called: (p.cagrilan ?? []).filter((id) => !p.kisiler.includes(id)), mine: p.acan === uid, since: from(uid) };
 };
@@ -106,7 +106,7 @@ export const friendsFrom = (bonds: Record<string, Bond>, groups: Group[], uid: s
     if (!other || all.has(other)) continue;
     all.set(other, { ...kimlik(b.k[other], null), uid: other, kod, since: isISO(b.ilk) ? toDay(b.ilk) : null, fresh: b.acan === uid && !b.k[uid]?.gordu });
   }
-  for (const g of groups) if (g.mates.length === 1 && !all.has(g.mates[0].uid)) all.set(g.mates[0].uid, { uid: g.mates[0].uid, ad: g.mates[0].ad, resim: g.mates[0].resim, kod: '', since: g.mates[0].since, fresh: false });
+  for (const g of groups) if (g.mates.length === 1 && !all.has(g.mates[0].uid)) all.set(g.mates[0].uid, { uid: g.mates[0].uid, ad: g.mates[0].ad, resim: g.mates[0].resim, kod: '', since: Math.max(g.since, g.mates[0].met), fresh: false });
   return [...all.values()].sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 };
 /** Gönderilmiş, daha kabul edilmemiş bağlantı */
@@ -133,11 +133,27 @@ export const partsOf = (mine: Chain, me: Card, g: Group, week: Day, day?: Day): 
       const q = Math.min(1, countIn(m.chain, week) / goal);
       return { uid: m.uid, ad: m.ad, pic: m.resim, chain: m.chain, q, hot: q < 1 && day !== undefined && m.chain.days[toISO(day)] ? 1 / goal : 0 };
     });
+/** Ekranda çizilecek paylar. Henüz iki kişi başlamadıysa halka boş kalmaz: başlamayı bekleyenlerin yeri de durur */
+export const seatsOf = (mine: Chain, me: Card, g: Group, week: Day, day?: Day): Part[] => {
+  const parts = partsOf(mine, me, g, week, day);
+  if (parts.length > 1) return parts;
+  return [{ uid: '', ...me, chain: mine }, ...g.mates].flatMap((m) => {
+    const part = parts.find((p) => p.uid === m.uid);
+    return part ? [part] : m.uid && isResting(m.chain, week) ? [] : [{ uid: m.uid, ad: m.ad, pic: m.resim, chain: m.chain, q: 0, hot: 0 }];
+  });
+};
 const NOBODY: Card = { ad: '', resim: '' };
 const together = (parts: Part[]) => parts.length > 1 && parts.every((p) => p.q >= 1);
+/** Halkanın iki kişi olduğu ilk hafta */
+export const firstShared = (mine: Chain, g: Group): Day | undefined => [Math.max(g.since, firstWeek(mine)), ...g.mates.map((m) => m.since)].sort((a, b) => a - b)[1];
+/** Ortak halka daha başlamadıysa ne zaman başlayacağı, başladıysa boş */
+export const startsLine = (mine: Chain, g: Group, week: Day): string => {
+  const from = firstShared(mine, g);
+  return from !== undefined && from > week ? `halkanız ${formatDay(from)} haftasında başlıyor` : '';
+};
 /** İki kişi olunan haftadan bugüne bütün haftalar */
 export const weeksOf = (mine: Chain, g: Group, today: Day): Day[] => {
-  const from = [Math.max(g.since, firstWeek(mine)), ...g.mates.map((m) => m.since)].sort((a, b) => a - b)[1];
+  const from = firstShared(mine, g);
   const out: Day[] = [];
   if (from !== undefined) for (let w = from; w <= mondayOf(today); w += WEEK) out.push(w);
   return out;
@@ -150,6 +166,7 @@ export const friendLine = (c: Chain, week: Day, day: Day, past = false): string 
   const n = countIn(c, week);
   const left = goalOf(c, week) - n;
   const on = !!c.days[toISO(day)];
+  if (toDay(c.start) > day) return past ? 'daha başlamamıştı' : startsOn(c);
   if (past) return on ? (c.quit ? 'o gün uzak durdu' : 'o gün yaptı') : 'o gün boş';
   if (isResting(c, week)) return 'ara verdi';
   if (left <= 0) return 'halkasını kapattı';

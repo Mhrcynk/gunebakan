@@ -1,11 +1,11 @@
 /** Arkadaşlar ve birlikte yürüyen zincirler: kim neyi görür, grup halkası, birlikte kapanan haftalar ve Firebase kuralları */
 import { CIZIMLER, kimlik, resimSec, VARSAYILAN } from '../../../ortak/profil';
 import { emptyState, reduce, restore } from '@/state/model';
-import { DAY, toDay, toISO, WEEK } from '../calendar';
-import type { Chain } from '../chains';
+import { DAY, mondayOf, toDay, toISO, WEEK } from '../calendar';
+import { BLANK, statusText, type Chain } from '../chains';
 import { diff, fromTree, ownPart, toTree } from '../cloudDoc';
 import { allows, Ask } from '../testing/rules';
-import { andList, Bond, chainOf, freeChains, friendLine, friendsFrom, GroupDoc, groupIn, groupLine, inviteState, isResting, linksFrom, MOST, mySide, newBond, newGroup, partsOf, roomIn, sameSide, sharedWeeks, shortNames, sideOf, sinceMonth, toCelebrate, weeksOf, withNames } from '../together';
+import { andList, Bond, chainOf, freeChains, friendLine, friendsFrom, GroupDoc, groupIn, groupLine, inviteState, isResting, linksFrom, MOST, mySide, newBond, newGroup, partsOf, roomIn, sameSide, seatsOf, sharedWeeks, shortNames, sideOf, sinceMonth, startsLine, toCelebrate, weeksOf, withNames } from '../together';
 
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
 const RULES = readFileSync('firestore.rules', 'utf8');
@@ -303,4 +303,21 @@ describe('firestore.rules', () => {
     expect(ask({ op: 'delete', before: raw(two()) })).toBe(true);
     expect(ask({ op: 'delete', before: raw(two()), uid: 'mert' })).toBe(false);
   });
+});
+
+describe('daha başlamamış ortak zincir', () => {
+  const now = toDay('2026-12-30');
+  const week = mondayOf(now);
+  const mine = { ...BLANK, id: 'k', name: '10 Sayfa Kitap', goal: 4 as const, start: '2027-01-04' };
+  const kart = { ad: 'Ben', resim: '' };
+  const kayit: GroupDoc = { kisiler: ['ben', 'elif'], acan: 'ben', bitis: 0, ilk: '2026-12-28', k: { ben: sideOf(mine, kart, '2026-12-28', false), elif: sideOf(mine, { ad: 'Elif', resim: '' }, '2026-12-28', false) } };
+  const g = groupIn('kod', kayit, 'ben')!;
+  test('halkada iki yer de çizilir', () => expect(seatsOf(mine, kart, g, week, now).map((p) => [p.uid, p.q])).toEqual([['', 0], ['elif', 0]]));
+  test('ne zaman başlayacağı söylenir', () => {
+    expect(startsLine(mine, g, week)).toBe('halkanız 4 Ocak haftasında başlıyor');
+    expect(startsLine(mine, g, toDay('2027-01-04'))).toBe('');
+    expect(friendLine(g.mates[0].chain, week, now)).toBe('4 Ocak günü başlıyor');
+    expect(statusText(mine, week, now)).toBe('4 Ocak günü başlıyor');
+  });
+  test('arkadaşlık zincirin başına değil katıldığı haftaya yazılır', () => expect(toISO(friendsFrom({}, [g], 'ben')[0].since!)).toBe('2026-12-28'));
 });

@@ -6,10 +6,11 @@ import Svg, { Circle, G, Path } from 'react-native-svg';
 import { hatchStrokes, penWidth, sharePoint, shareStroke, shareTrack } from '@/lib/pencil';
 import { color } from '@/theme';
 import { Avatar } from './Avatar';
+import { EmptySeat } from './Duo';
 import { Enter } from './motion';
 import { Fresh } from './Ring';
 
-export type Slice = { q: number; /** Dolanın bugünkü kısmı */ hot?: number; pic?: string };
+export type Slice = { q: number; /** Dolanın bugünkü kısmı */ hot?: number; pic?: string; /** Daha kimse yok: kesikli boş yer */ empty?: boolean };
 type ShapeProps = { cx: number; cy: number; r: number; slices: Slice[]; seed?: number; /** Paylar sırayla çizilir, sonra içi boyanır */ play?: boolean };
 /** Paylar bu aralıkla çizilir, milisaniye */
 const STEP = 340;
@@ -64,10 +65,11 @@ export function GroupRing({ r, slices, face = 0, seed, edged, children, play, la
         <GroupShape cx={c} cy={c} r={r} slices={slices} seed={seed} play={live && !painted} />
       </Svg>
       {face > 0 && slices.map((s, k) => {
-        if (s.pic === undefined) return null;
+        if (s.pic === undefined && !s.empty) return null;
         const [x, y] = sharePoint(c, c, around, k, slices.length);
+        if (s.empty) return <View key={k} style={{ position: 'absolute', left: x - face * 0.6, top: y - face * 0.6 }}><EmptySeat size={face * 1.2} /></View>;
         const edge = edged ? 3 : 0;
-        const pic = <View style={{ borderRadius: face, borderWidth: edge, borderColor: color.white }}><Avatar pic={s.pic} size={face} /></View>;
+        const pic = <View style={{ borderRadius: face, borderWidth: edge, borderColor: color.white }}><Avatar pic={s.pic ?? ''} size={face} /></View>;
         return <View key={k} style={{ position: 'absolute', left: x - face / 2 - edge, top: y - face / 2 - edge }}>{live ? <Enter delay={k * STEP} y={6}>{pic}</Enter> : pic}</View>;
       })}
       {children}

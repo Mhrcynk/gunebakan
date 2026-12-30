@@ -220,12 +220,14 @@ export const nextMoment = (chains: Chain[], seen: Seen, now: Date, today: Day): 
   return null;
 };
 
+/** Başlamamış zincir her yerde aynı cümleyle söylenir */
+export const startsOn = (c: Chain) => `${formatDay(toDay(c.start))} günü başlıyor`;
 export const statusText = (c: Chain, week: Day, today: Day): string => {
   const n = countIn(c, week);
   const goal = goalOf(c, week);
   const current = mondayOf(today);
   if (week > current) return 'Henüz gelmedi';
-  if (week < firstWeek(c)) return 'Zincir başlamamıştı';
+  if (week < firstWeek(c)) return toDay(c.start) > today ? startsOn(c) : 'Zincir başlamamıştı';
   if (n >= goal) return n === 7 && goal < 7 ? 'Haftanın her günü tamam' : n > goal ? `Halka kapandı, ${n - goal} gün fazladan` : 'Halka kapandı';
   if (week === current) return n ? `${n} gün oldu, ${goal - n} kaldı` : `Bu hafta ${goal} gün`;
   return n ? `${n} günde yarım kaldı` : 'Boş kaldı';

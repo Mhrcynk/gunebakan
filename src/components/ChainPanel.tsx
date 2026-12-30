@@ -15,7 +15,7 @@ import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, isLive, is
 import { layoutFor } from '@/lib/layout';
 import { openSister } from '@/lib/openSister';
 import { sisterOf } from '@/lib/sisters';
-import { freeChains, friendLine, groupLine, partsOf, sharedWeeks } from '@/lib/together';
+import { freeChains, friendLine, groupLine, partsOf, seatsOf, sharedWeeks, startsLine } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
@@ -203,16 +203,16 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${friend.ad}: ${friendLine(friend.chain, selected, selected === current ? today : selected + 6 * DAY)}. Birlikte ekranını aç`} onPress={toFriend} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: tight ? 44 : 34, marginTop: tight ? 2 : 6 }}>
               <Avatar pic={friend.resim} size={26} />
               <Txt numberOfLines={1} style={{ flex: 1, fontFamily: font.heavy, fontSize: 15 }}>{friend.ad}</Txt>
-              {tight ? <View style={{ width: Math.min(160, width * 0.42) }}><WeekStrip plain chain={friend.chain} week={selected} today={today} size={19} /></View> : <Txt kind="note" numberOfLines={1}>{selected >= friend.since ? statusText(friend.chain, selected, today) : ''}</Txt>}
+              {tight ? <View style={{ width: Math.min(160, width * 0.42) }}><WeekStrip plain chain={friend.chain} week={selected} today={today} size={19} /></View> : <Txt kind="note" numberOfLines={1}>{selected >= friend.since && selected <= current ? statusText(friend.chain, selected, today) : ''}</Txt>}
             </Press>
           )}
           {friend && !tight && <WeekStrip plain chain={friend.chain} week={selected} today={today} size={34} />}
           {group && !friend && (() => {
             const parts = partsOf(chain, together.me, group, selected, today);
-            const line = parts.length > 1 || selected === current ? groupLine(parts, selected < current ? null : today) : 'o hafta birlikte değildiniz';
+            const line = selected >= current && startsLine(chain, group, selected) ? startsLine(chain, group, selected) : parts.length > 1 || selected === current ? groupLine(parts, selected < current ? null : today) : 'o hafta birlikte değildiniz';
             return (
               <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${group.mates.length + 1} kişi birlikte: ${line}. Birlikte ekranını aç`} onPress={toFriend} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 50, marginTop: 4 }}>
-                <GroupRing r={18} slices={parts} />
+                <GroupRing r={18} slices={seatsOf(chain, together.me, group, selected, today)} />
                 <View style={{ flex: 1 }}>
                   <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 21 }}>{group.mates.length + 1} kişi birlikte</Txt>
                   <Txt kind="note" numberOfLines={1}>{line}</Txt>

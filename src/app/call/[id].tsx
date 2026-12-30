@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
 import { PersonRow, WhatTheySee } from '@/components/Person';
 import { Row } from '@/components/Row';
@@ -10,10 +11,10 @@ import { SignInFirst } from '@/components/SignInFirst';
 import { Button, fit, IconButton, Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
 import { useStage } from '@/lib/stage';
-import { MOST, partsOf } from '@/lib/together';
+import { MOST, seatsOf } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { whyNot } from '@/state/together';
-import { color } from '@/theme';
+import { color, font } from '@/theme';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -30,12 +31,11 @@ export default function CallFriends() {
   if (cloud.status !== 'in') return <SignInFirst onBack={back} body={`${chain.name} zincirini arkadaşlarınla yan yana yürütebilirsin.`} />;
   const g = together.groupOf(chain);
   const inside = g ? [...g.mates.map((m) => m.uid), ...g.called] : [];
-  // Kaydı olmayan kişi yalnızca eski ortak zincirden tanınır, çağrı için arkadaş kaydı gerekir
-  const list = (together.friends ?? []).filter((f) => f.kod && !inside.includes(f.uid));
+  const list = (together.friends ?? []).filter((f) => !inside.includes(f.uid));
   const chosen = list.filter((f) => picked.includes(f.uid));
   const room = MOST - 1 - inside.length;
-  const mine = g ? partsOf(chain, together.me, g, mondayOf(today), today) : partsOf(chain, together.me, { kod: '', mates: [], called: [], mine: true, since: 0 }, mondayOf(today), today);
-  const slices = [...mine, ...(g?.called ?? []).map((uid) => ({ q: 0, pic: together.friends?.find((f) => f.uid === uid)?.resim })), ...chosen.map((f) => ({ q: 0, pic: f.resim }))];
+  const mine = seatsOf(chain, together.me, g ?? { kod: '', mates: [], called: [], mine: true, since: 0 }, mondayOf(today), today);
+  const slices = [...mine, ...(g?.called ?? []).map((uid) => ({ q: 0, pic: together.friends?.find((f) => f.uid === uid)?.resim })), ...chosen.map((f) => ({ q: 0, pic: f.resim })), ...(!chosen.length && room > 0 ? [{ q: 0, empty: true }] : [])];
   const send = async () => {
     setBusy(true);
     setError('');
@@ -60,18 +60,18 @@ export default function CallFriends() {
       }
     >
       <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={fit(`${chain.name} zincirini kimlerle yapacaksın?`, (width - 48) * 1.1, 32, 2)}>{`${chain.name} zincirini\nkimlerle yapacaksın?`}</Txt>
-      <View style={{ alignItems: 'center', marginTop: 8 }}><GroupRing r={small ? 42 : 50} face={small ? 34 : 38} slices={slices} label={`${slices.length} kişilik halka`} /></View>
+      <Txt kind="display" accessibilityRole="header" style={fit('Kimi çağıracaksın?', width - 48, 38)}>Kimi çağıracaksın?</Txt>
+      <Txt style={{ marginTop: 4 }}><Txt style={{ fontFamily: font.heavy }}>{chain.name}</Txt> zincirini yan yana yürütürsünüz, herkes kendi halkasını kapatır.</Txt>
+      <View style={{ alignItems: 'center', marginTop: 10, marginBottom: 4 }}><GroupRing r={small ? 42 : 50} face={small ? 34 : 38} slices={slices} label={`${slices.filter((s) => !('empty' in s)).length} kişilik halka`} /></View>
       {!together.friends && <Txt style={{ color: color.mute }}>Arkadaşların geliyor…</Txt>}
       {list.map((f) => {
         const on = picked.includes(f.uid);
         return <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={on ? 'Kendi halkasını kapatır' : undefined} on={on} disabled={!on && chosen.length >= room} onPress={() => setPicked(on ? picked.filter((x) => x !== f.uid) : [...picked, f.uid])} />;
       })}
-      {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? 'Listendeki herkes bu zincirde ya da çağrıldı.' : 'Listende daha arkadaşın yok. Bir bağlantı gönder, açan hem arkadaşın olur hem bu zincire katılır.'}</Txt>}
+      {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? 'Listendeki herkes zaten burada. Başka birini bağlantıyla çağırabilirsin.' : 'Listende daha arkadaşın yok. Bağlantıyı açan hem arkadaşın olur hem bu zincire katılır.'}</Txt>}
       {list.length > 0 && chosen.length >= room && <Txt kind="note" style={{ marginTop: 10 }}>Bir zinciri en çok {MOST} kişi yürütür.</Txt>}
-      {!!together.friends && room > 0 && <Row icon="kisiEkle" title="Listede olmayan birini çağır" note="Bağlantı gönderirsin" onPress={() => router.push({ pathname: '/invite', params: { id } })} />}
-      <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>Katılanlar neyi görür?</Txt>
-      <WhatTheySee />
+      {!!together.friends && room > 0 && <Row icon="kisiEkle" title={list.length ? 'Listede olmayan birini çağır' : 'Bağlantıyla çağır'} note="WhatsApp’tan ya da mesajla gönder" onPress={() => router.push({ pathname: '/invite', params: { id } })} />}
+      <Fold icon="kilit" title="Senden neyi görürler?" note="Adın, resmin ve bu zincirin günleri"><WhatTheySee /></Fold>
     </Screen>
   );
 }

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { EmptySeat } from '@/components/Duo';
+import { Fold } from '@/components/Fold';
 import { Enter } from '@/components/motion';
 import { Avatar } from '@/components/Avatar';
 import { Person, WhatTheySee } from '@/components/Person';
@@ -15,7 +16,7 @@ import { copyLink, shareLink } from '@/lib/share';
 import type { Link } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { linkUrl, whyNot } from '@/state/together';
-import { color } from '@/theme';
+import { color, font } from '@/theme';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 const textFor = (name?: string, quit?: boolean) => (!name ? 'Günebakan’da arkadaş olalım, zincirlerimizi yan yana yürütelim:' : quit ? 'Bir şeyi birlikte bırakalım mı? Günebakan’da yan yana gidelim:' : `${name} zincirimi Günebakan’da birlikte yürütelim mi?`);
@@ -67,19 +68,22 @@ function Ready({ chain }: { chain?: Chain }) {
     >
       <IconButton icon="close" label="Kapat" onPress={back} style={{ marginLeft: -14 }} />
       <Txt kind="display" accessibilityRole="header">{chain ? 'Arkadaşla yap' : 'Arkadaş ekle'}</Txt>
-      <Txt style={{ marginTop: 8 }}>
-        {chain ? `Bağlantıyı açan hem arkadaşın olur hem ${chain.name} zincirine katılır. Herkes kendi halkasını kapatır, birinin boş günü ötekininkini bozmaz.` : 'Bağlantıyı açan arkadaşın olur ve listende kalır. Onu istediğin zincirine sonra uygulamanın içinden çağırırsın.'}
-      </Txt>
-      <Txt kind="label" style={{ marginTop: 24, marginBottom: 10 }}>Seni böyle görecek</Txt>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginVertical: 14 }}>
+        <Avatar pic={together.me.resim} size={92} />
+        <View style={{ marginLeft: -14 }}><EmptySeat size={114} /></View>
+      </View>
+      {(chain
+        ? ['Bağlantıyı arkadaşına gönder.', `Açınca arkadaşın olur ve ${chain.name} zincirine katılır.`, 'Herkes kendi halkasını kapatır, boş gün ötekininkini bozmaz.']
+        : ['Bağlantıyı arkadaşına gönder.', 'Açıp girince listende belirir.', 'Onu istediğin zincirine çağır.']
+      ).map((t, i) => (
+        <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 }}>
+          <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: color.sand, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 20 }}>{i + 1}</Txt></View>
+          <Txt style={{ flex: 1 }}>{t}</Txt>
+        </View>
+      ))}
+      <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>Seni böyle görecek</Txt>
       <Person pic={together.me.resim} name={together.me.ad} note={google ? 'Google’daki adın ve resmin' : 'Seçtiğin ad ve resim'} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
-      {chain ? (
-        <>
-          <Txt kind="label" style={{ marginTop: 24 }}>Arkadaşın neyi görür?</Txt>
-          <WhatTheySee />
-        </>
-      ) : (
-        <Txt kind="note" style={{ marginTop: 18 }}>Arkadaşın yalnızca adını ve resmini görür. Günlerini, bir zincire çağırınca ve yalnızca o zincir için görür.</Txt>
-      )}
+      <View style={{ marginTop: 10, borderTopWidth: 1, borderColor: color.line }}><Fold icon="kilit" title="Senden neyi görür?" note={chain ? 'Adın, resmin ve bu zincirin günleri' : 'Yalnızca adın ve resmin'}><WhatTheySee friend={!chain} /></Fold></View>
     </Screen>
   );
 }
