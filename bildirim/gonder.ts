@@ -59,6 +59,15 @@ const main = async () => {
   const key = await signing();
   webpush.setVapidDetails(BASE, key.publicKey, key.privateKey);
   const users = await db.collection('kullanicilar').get();
+  // Elle başlatılan deneme: kayıtlı her cihaza bir bildirim gider, kayda yalnızca sonuç kodu yazılır
+  if (process.env.DENEME === 'evet') {
+    for (const u of users.docs)
+      for (const [, device] of deviceOf(u.data() as Doc)) {
+        const code = await webpush.sendNotification(JSON.parse(device.abone), JSON.stringify({ title: 'Deneme bildirimi', body: 'Bunu görüyorsan Günebakan bildirimleri çalışıyor.', tag: 'deneme', url: BASE, actions: [] }), { TTL: 3600, urgency: 'high', topic: 'deneme' }).then((r) => r.statusCode, (e: { statusCode?: number }) => e.statusCode ?? 0);
+        log(`deneme (${new URL((JSON.parse(device.abone) as { endpoint: string }).endpoint).hostname}): ${code}`);
+      }
+    return;
+  }
   const queue: { at: number; ref: DocumentReference }[] = [];
   let devices = 0;
   let next = 0;
