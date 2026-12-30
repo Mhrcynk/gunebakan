@@ -13,7 +13,7 @@ export { DOCK_SPACE, dockRoom } from './dockSize';
 let leaving: ReturnType<typeof setTimeout> | undefined;
 
 /** Tarayıcıda yan uygulamalarla aynı çubuk (ortak/dock.js): sayfada bir tane durur, ekran değişince yerinden oynamaz. Telefon uygulamasındaki karşılığı Dock.tsx */
-export function Dock({ width, ground = color.white, middle, onAgain }: DockProps) {
+export function Dock({ width, ground = color.white, middle, tab: own, onAgain }: DockProps) {
   const { state, cloud, together } = useStore();
   const focused = useIsFocused();
   const path = usePathname();
@@ -26,7 +26,7 @@ export function Dock({ width, ground = color.white, middle, onAgain }: DockProps
   }, [waiting, inside, cloud.status, calls]);
   const go = useRef<(id: TabId) => void>(() => {});
   go.current = (id) => goTab(id, path, onAgain);
-  const tab = tabOf(path);
+  const tab = own ?? tabOf(path);
   useEffect(() => {
     if (!focused) return;
     clearTimeout(leaving);

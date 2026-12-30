@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import { gunesSvg, OLCU, yerAdi } from '../../ortak/dock';
-import { goTab, tabOf, TABS } from '@/lib/tabs';
+import { goTab, TabId, tabOf, TABS } from '@/lib/tabs';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 import { dockRoom } from './dockSize';
@@ -11,13 +11,13 @@ import { Press } from './motion';
 import { Line, LineName, Txt } from './ui';
 
 export { DOCK_SPACE, dockRoom } from './dockSize';
-export type DockProps = { width: number; /** Ekranın alt boşluğu */ bottom: number; /** Zemin rengi */ ground?: string; /** Tarayıcıda çubuğun ortası, verilmezse ekranın ortası */ middle?: number; /** Zaten bu yerdeyken dokunulunca */ onAgain?: () => void };
+export type DockProps = { width: number; /** Ekranın alt boşluğu */ bottom: number; /** Zemin rengi */ ground?: string; /** Tarayıcıda çubuğun ortası, verilmezse ekranın ortası */ middle?: number; /** Seçili yer, verilmezse adresten bulunur */ tab?: TabId; /** Zaten bu yerdeyken dokunulunca */ onAgain?: () => void };
 
 /** Alttaki dört yer, telefon uygulamasında. Tarayıcıdaki karşılığı Dock.web.tsx */
-export function Dock({ bottom, ground = color.white, onAgain }: DockProps) {
+export function Dock({ bottom, ground = color.white, tab: own, onAgain }: DockProps) {
   const { together } = useStore();
   const path = usePathname();
-  const tab = tabOf(path);
+  const tab = own ?? tabOf(path);
   const calls = together.calls.length;
   return (
     <View accessibilityRole="tablist" accessibilityLabel="Ana bölümler" style={[styles.bar, { height: dockRoom(bottom), paddingBottom: Math.max(OLCU.alt, bottom), backgroundColor: ground }]}>

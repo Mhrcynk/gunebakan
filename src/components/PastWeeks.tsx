@@ -28,14 +28,12 @@ export function PastWeeks({ chain, g }: { chain: Chain; g: Group }) {
   const cell = w / COLUMNS;
   const r = Math.min(40, cell * 0.33);
   const tall = r * 2 + 48;
-  // Yılan gibi dolanır: çift satır soldan sağa, tek satır sağdan sola
-  const at = (i: number) => {
-    const row = Math.floor(i / COLUMNS);
-    const col = row % 2 ? COLUMNS - 1 - (i % COLUMNS) : i % COLUMNS;
-    return { x: cell * (col + 0.5), y: tall * row + r + 8 };
-  };
-  const spots = weeks.map((_, i) => at(i));
-  const height = tall * Math.ceil(weeks.length / COLUMNS);
+  const spots = weeks.map((_, i) => ({ x: cell * ((i % COLUMNS) + 0.5), y: tall * Math.floor(i / COLUMNS) + r + 8 }));
+  const rows = Math.ceil(weeks.length / COLUMNS);
+  const height = tall * rows;
+  // Her satır soldan sağa okunur. Zincir kenardan çıkar, alt satırın başından girer (ana ekrandaki hafta gibi)
+  const last = spots[spots.length - 1];
+  const line = Array.from({ length: rows }, (_, row) => `M${row || every.length > weeks.length ? 0 : spots[0].x} ${tall * row + r + 8}H${row < rows - 1 ? w : last.x}`).join('');
   if (!every.length) return null;
   return (
     <View style={{ marginTop: 26 }}>
@@ -44,7 +42,7 @@ export function PastWeeks({ chain, g }: { chain: Chain; g: Group }) {
       {every.length > weeks.length && <Button small look="text" title={`Önceki ${every.length - weeks.length} haftayı göster`} onPress={() => setAll(true)} style={{ alignSelf: 'center', marginBottom: 8 }} />}
       <View style={{ width: w, height, alignSelf: 'center' }}>
         <Svg width={w} height={height} style={{ position: 'absolute' }}>
-          <Path d={spots.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join('')} fill="none" stroke={color.ink} strokeWidth={5} strokeLinejoin="round" />
+          <Path d={line} fill="none" stroke={color.ink} strokeWidth={5} strokeLinejoin="round" />
           {weeks.map((week, i) => <GroupShape key={week} cx={spots[i].x} cy={spots[i].y} r={r} slices={partsOf(chain, together.me, g, week, today)} seed={i + 3} />)}
         </Svg>
         {weeks.map((week, i) => {

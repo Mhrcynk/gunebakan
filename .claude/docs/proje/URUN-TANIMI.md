@@ -55,7 +55,7 @@ Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır (`warmWee
 ## Ekranlar
 - Karşılama: yana kayan dört slogan (30 Aralık 2026'da yediden indi, gerisini ipuçları anlatır) (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
 - Bugün: başlık, hafta, güneşler. Kart, satır ve ayrı düğme yok.
-- Zincir: yılın şekli, haftanın günleri, "Bugün yaptım". Zincirle ilgili her şey buradadır: aşağı kayınca Birlikte, Zincirin ucunda, Defter ve bağlı yan uygulama satırları gelir (`ChainLinks`). "Düzenle" yalnızca formdur, altında bitir ve sil durur.
+- Zincir: yılın şekli, haftanın günleri, "Bugün yaptım". Zincirle ilgili her şey buradadır: aşağı kayınca Birlikte, Zincirin ucunda, Defter ve bağlı yan uygulama satırları gelir (`ChainLinks`). "Düzenle" yalnızca formdur, altında bitir ve sil durur. İkisi de önce sorulur. Biten zincir silinmez: Ben, Biten zincirler'den açılır ve "Zinciri sürdür" ile geri gelir (süresi dolmuşsa ne kadar uzayacağı sorulur). Birlikte yürüyen bağ ise geri gelmez.
 - Yeni zincir: iki ekran. İlkinde tür (Yapacağım, Bırakacağım), ad ve neden; ikincisinde gün sayısı, süre, başlangıç, saat ve yılın adı.
 - Alttaki çubuk (30 Aralık 2026, kullanıcı onayladı): Bugün, Birlikte, Uygulamalar, Ben. Aynı çubuk yan uygulamalarda da durur (`YAN-UYGULAMALAR.md`).
 - Birlikte: gelen çağrılar, ortak zincirler, arkadaşlar. Uygulamalar: üç yan uygulama. Ben: hesap, biten zincirler, defter, bildirimler, ses, nasıl çalışır, paylaş, gizlilik.

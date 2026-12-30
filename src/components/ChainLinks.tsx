@@ -35,9 +35,10 @@ export function ChainLinks({ chain, year, week }: { chain: Chain; year: number; 
       {cloud.status !== 'none' && !chain.archived && canCall && <Row icon="kisiler" title="Birlikte" note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
       {/* Tek halkalık zincirin ucu kendisidir */}
       {(tip || doneList(chain).length > 0 || (!chain.archived && chain.weeks !== 1)) && (
-        <Row icon="bayrak" title="Zincirin ucunda" note={tip ? `${tip.aim.ad}, ${aimLine(tip)}` : 'Halkaların kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
+        <Row icon="uc" title="Zincirin ucunda" note={tip ? `${tip.aim.ad}, ${aimLine(tip)}` : 'Halkaların kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
       )}
       {pages > 0 && <Row icon="kitap" title="Defter" note={`Kapanan haftalardan ${pages} cümle`} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
+      {chain.archived && <Row icon="bayrak" title="Bu zincir bitti" note="Yeniden sürdürebilir ya da silebilirsin" onPress={() => router.push({ pathname: '/edit/[id]', params })} />}
       {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
     </View>
   );

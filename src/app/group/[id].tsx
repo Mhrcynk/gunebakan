@@ -57,7 +57,7 @@ function GroupSettings() {
         <Person pic={together.me.resim} name={together.me.ad} note={`${chain.name} zinciri`} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
         <View style={{ marginTop: 6 }}><WhatTheySee /></View>
       </Fold>
-      <Fold icon="bayrak" title={alone ? 'Çağrıyı kapat' : 'Birlikte yapmayı bırak'} note="Zincirin ve günlerin sende kalır">
+      <Fold icon="cikis" title={alone ? 'Çağrıyı kapat' : 'Birlikte yapmayı bırak'} note="Zincirin ve günlerin sende kalır">
         <Txt>
           {alone
             ? 'Çağırdıkların artık katılamaz. Zincirin olduğu gibi sürer.'

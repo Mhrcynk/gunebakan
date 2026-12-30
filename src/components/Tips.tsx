@@ -42,7 +42,7 @@ export function HomeTipCard({ tip, onClose }: { tip: HomeTip | null; onClose: ()
   if (tip?.id === 'kur') {
     const out = cloud.status === 'out';
     return (
-      <TipCard icon="ekran" title="Ana ekranına ekle" body={out ? 'Önce Google ile giriş yap ki kayıtların oraya da gelsin. Sonra nasıl ekleneceğini söyleriz.' : 'Safari’de Paylaş düğmesine, sonra Ana Ekrana Ekle’ye dokun. Uygulama gibi açılır, hatırlatma da gönderebilir.'}>
+      <TipCard icon="ekran" title="Ana ekranına ekle" body={out ? 'Önce Google ile giriş yap ki kayıtların oraya da gelsin. Nasıl ekleneceği girişten sonra burada yazar.' : 'Safari’de Paylaş düğmesine, sonra Ana Ekrana Ekle’ye dokun. Uygulama gibi açılır, hatırlatma da gönderebilir.'}>
         {out ? <Button small title="Google ile giriş yap" onPress={cloud.signIn} style={grow} /> : <Button small title="Tamam" onPress={onClose} style={grow} />}
         {out && <Button small look="text" title="Şimdi değil" onPress={onClose} />}
       </TipCard>
@@ -57,7 +57,7 @@ export function HomeTipCard({ tip, onClose }: { tip: HomeTip | null; onClose: ()
     );
   if (tip?.id === 'uc')
     return (
-      <TipCard icon="bayrak" title="Zincirin ucunda ne olsun?" body="Halkaların kapandıkça yaklaşacağın bir şey yazabilirsin. Kaç halka sonra olacağını sen seçersin.">
+      <TipCard icon="uc" title="Zincirin ucunda ne olsun?" body="Halkaların kapandıkça yaklaşacağın bir şey yazabilirsin. Kaç halka sonra olacağını sen seçersin.">
         <Button small title="Ucuna yaz" onPress={() => (onClose(), router.push({ pathname: '/aim-write/[id]', params: { id: tip.chain } }))} style={grow} />
         <Button small look="text" title="Şimdi değil" onPress={onClose} />
       </TipCard>

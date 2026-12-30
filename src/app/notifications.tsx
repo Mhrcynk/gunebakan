@@ -35,7 +35,7 @@ export default function Notifications() {
         <Card>
           <Txt kind="strong">{block.title}</Txt>
           <Txt style={{ marginTop: 4 }}>{block.body}</Txt>
-          {web && cloud.status === 'out' && mode !== 'install' && mode !== 'none' && <Button title="Google ile giriş yap" onPress={cloud.signIn} style={{ marginTop: 14 }} />}
+          {web && cloud.status === 'out' && mode !== 'install' && mode !== 'none' && mode !== 'denied' && <Button title="Google ile giriş yap" onPress={cloud.signIn} style={{ marginTop: 14 }} />}
         </Card>
       ) : (
         <Row title="Bu cihazda bildirim al" note={on ? 'Açık' : 'Kapalı'} on={on} disabled={busy || mode === null} onPress={toggle} />

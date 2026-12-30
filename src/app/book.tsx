@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { Press } from '@/components/motion';
 import { Ring } from '@/components/Ring';
+import { Empty } from '@/components/Gone';
 import { Screen } from '@/components/Screen';
 import { Button, Field, IconButton, Txt } from '@/components/ui';
 import { chainYear, formatWeek, toISO } from '@/lib/calendar';
@@ -61,7 +62,7 @@ export default function Book() {
       <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginLeft: -14 }} />
       <Txt kind="display" accessibilityRole="header">{only?.weeks ? 'Defter' : `${year} defteri`}</Txt>
       {only && <Txt kind="note" style={{ marginTop: 2, marginBottom: 8 }}>{only.name}</Txt>}
-      {!books.length && <Txt style={{ marginTop: 8 }}>Burada henüz cümle yok. Halkan kapandığı gün yazarsın.</Txt>}
+      {!books.length && <Empty title="Henüz cümle yok" body="Halkan kapanınca o haftadan aklında kalanı yazarsın, burada birikir." />}
       {books.map(({ c, pages }) => (
         <View key={c.id}>
           {!only && <Txt kind="title" style={{ marginTop: 18 }}>{c.name}</Txt>}

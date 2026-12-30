@@ -210,7 +210,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
               <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 15.5, lineHeight: 22 }}>{t}</Txt>}</Swap>
               <Swap value={note || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={1}>{t}</Txt>}</Swap>
             </View>
-            {can && <Button small icon={done ? 'check' : undefined} title={done ? (width < 350 ? 'Tamam' : 'Bugün tamam') : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} style={width < 360 && { paddingHorizontal: 10 }} />}
+            {can && <Button small icon={done ? 'check' : undefined} title={width < 350 ? (done ? 'Tamam' : chain.quit ? 'Uzak durdum' : 'Yaptım') : done ? 'Bugün tamam' : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} style={width < 360 && { paddingHorizontal: 10 }} />}
           </View>
           <WeekStrip
             chain={chain}

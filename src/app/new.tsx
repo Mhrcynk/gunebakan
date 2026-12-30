@@ -80,7 +80,7 @@ export default function NewChain() {
         <Txt kind="display" accessibilityRole="header" numberOfLines={2} style={{ fontSize: 34, lineHeight: 42, marginBottom: 14 }}>{step === 1 ? 'Yeni zincir' : name}</Txt>
         {step === 1 ? (
           <>
-            <Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => turn(v === 'quit')} options={[{ value: 'do', label: 'Yapacağım' }, { value: 'quit', label: 'Bırakacağım' }]} />
+            <Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => (setMissing(0), turn(v === 'quit'))} options={[{ value: 'do', label: 'Yapacağım' }, { value: 'quit', label: 'Bırakacağım' }]} />
             <Shake times={missing}>
               <Txt kind="label" style={styles.gap}>{quit ? 'Neyi bırakıyorsun?' : 'Neyi yapacaksın?'}</Txt>
               <TextInput
@@ -97,7 +97,7 @@ export default function NewChain() {
               {(missing > 0 || !quit) && <Txt kind="note" style={{ marginTop: 6, color: missing ? color.danger : color.mute }}>{missing ? (quit ? 'Önce neyi bıraktığını yaz.' : 'Önce ne yapacağını yaz.') : 'Ne kadar yapacağını da yazarsan emeğin toplanır.'}</Txt>}
             </Shake>
             <Field label="Neden?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 26 }} />
-            <Txt kind="note" style={{ marginTop: 6 }}>İstersen boş bırak. Ara verirsen sana gösteririm.</Txt>
+            <Txt kind="note" style={{ marginTop: 6 }}>İstersen boş bırak. Ara verip dönünce karşına çıkar.</Txt>
           </>
         ) : (
           <>

@@ -138,7 +138,7 @@ function Today() {
   const shown = live.find((c) => c.id === open) ?? live[0];
   const head = (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, minHeight: 44, marginBottom: 20 }}>
         <View style={{ flex: 1 }}><Brand size={Math.min(24, (lane - 136) / 7.2)} /></View>
         {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
       </View>

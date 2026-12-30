@@ -19,7 +19,9 @@ const kinds: Record<Kind, TextStyle> = {
 };
 export function Txt({ kind = 'body', style, ...rest }: TextProps & { kind?: Kind }) {
   // Büyük yazı ayarına uyar, ama düzen kırılmasın diye üst sınırı var
-  return <Text maxFontSizeMultiplier={kind === 'display' || kind === 'title' ? 1.15 : 1.35} style={[{ color: color.ink }, kinds[kind], style]} {...rest} />;
+  // Tarayıcıda bölüm başlığı ikinci düzeydir, ekranın adı birinci
+  const level = kind === 'label' && rest.accessibilityRole === 'header' ? { 'aria-level': 2 } : null;
+  return <Text maxFontSizeMultiplier={kind === 'display' || kind === 'title' ? 1.15 : 1.35} style={[{ color: color.ink }, kinds[kind], style]} {...rest} {...level} />;
 }
 
 /** Başlığı genişliğe sığdırır. adjustsFontSizeToFit tarayıcıda çalışmadığı için harf sayısından hesaplanır. */

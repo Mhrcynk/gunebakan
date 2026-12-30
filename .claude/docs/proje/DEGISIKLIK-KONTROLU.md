@@ -81,6 +81,12 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Durumu olan her düğme (işaretli, açık, seçili) `Press` ile yapılır ya da `aria(...)` alır: tarayıcıda `accessibilityState` tek başına okunmaz
 - Yan tutulan telefon: ana ekran ikiye bölünür (`lying`), 844x390 ve 667x375
 
+## Boş ekranlar, sorular, dil
+- Boş liste `Empty` (Gone.tsx) ile çizilir: boş halka, ne olduğu, ne zaman dolacağı
+- Geri dönüşü zor her düğme (bitir, sil, bırak, çıkar, çıkış) önce sorar, "Vazgeç" yanında durur
+- Metin "ben" ya da "biz" diye konuşmaz (gösteririm, sorarız), ne olacağını söyler
+- Simge tek anlam taşır: bayrak biten zincir, `uc` zincirin ucunda, `cikis` ayrılmak
+
 ## Gizlilik ve hesap
 - `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı dört karşılama ekranında ve ayarlarda durur
 - Hesabı silme: yeni yan uygulamanın anahtarı `clearDevice` içine eklenir

@@ -12,6 +12,7 @@ import { mondayOf } from '@/lib/calendar';
 import { goalText, isLive, isWaiting } from '@/lib/chains';
 import { friendLine, roomIn, seatsOf, sinceMonth } from '@/lib/together';
 import { useStore } from '@/state/store';
+import { Empty } from '@/components/Gone';
 import { color, font } from '@/theme';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/friends'));
@@ -27,7 +28,7 @@ export default function FriendScreen() {
     return (
       <Screen>
         <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-        <Txt accessibilityLiveRegion="polite">{together.friends ? 'Bu kişi arkadaş listende değil.' : 'Arkadaşların geliyor…'}</Txt>
+        {together.friends ? <Empty main title="Bu kişi listende yok" body="Arkadaşlıktan çıkmış ya da hesabını silmiş olabilir." /> : <Txt accessibilityLiveRegion="polite" style={{ marginTop: 40, textAlign: 'center', color: color.mute }}>Arkadaşların geliyor…</Txt>}
       </Screen>
     );
   const week = mondayOf(today);

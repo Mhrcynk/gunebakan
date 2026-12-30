@@ -7,6 +7,6 @@ import { Row } from './Row';
 export function ReminderNote({ later, onLater }: { later?: boolean; onLater?: (on: boolean) => void }) {
   const { mode, on } = usePush();
   if (mode === null || on) return null;
-  if (onLater) return <Row icon="zil" title="Bildirimler kapalı" note="Zinciri başlatınca açalım" on={!!later} onPress={() => onLater(!later)} />;
+  if (onLater) return <Row icon="zil" title="Bildirimler kapalı" note="Açarsan zincir başlayınca izin istenir" on={!!later} onPress={() => onLater(!later)} />;
   return <Row icon="zil" title="Bildirimler kapalı" note="Hatırlatma gelmesi için aç" onPress={() => router.push('/notifications')} />;
 }

@@ -8,15 +8,20 @@ import { Ring } from './Ring';
 import { Screen } from './Screen';
 import { Button, Txt } from './ui';
 
+/** Boş yer: boş halka, ne olduğu ve ne zaman dolacağı. Bütün boş ekranlar böyle görünür */
+export const Empty = ({ title, body, main }: { title: string; body: string; /** Ekranın tek başlığı buysa */ main?: boolean }) => (
+  <View style={{ alignItems: 'center', paddingTop: 48 }}>
+    <Ring size={150} n={0} goal={4} />
+    <Txt kind="title" accessibilityRole={main ? 'header' : undefined} style={{ textAlign: 'center', marginTop: 20 }}>{title}</Txt>
+    <Txt style={{ textAlign: 'center', marginTop: 8 }}>{body}</Txt>
+  </View>
+);
+
 /** Bulunamayan yer: ne olduğu ve çıkış yolu. Beyaz ekran kalmaz */
 export function Missing({ title, body }: { title: string; body: string }) {
   return (
     <Screen footer={<Button title="Günebakan’a geç" onPress={() => router.replace('/')} />}>
-      <View style={{ alignItems: 'center', paddingTop: 48 }}>
-        <Ring size={150} n={0} goal={4} />
-        <Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 20 }}>{title}</Txt>
-        <Txt style={{ textAlign: 'center', marginTop: 8 }}>{body}</Txt>
-      </View>
+      <Empty main title={title} body={body} />
     </Screen>
   );
 }

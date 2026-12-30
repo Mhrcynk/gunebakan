@@ -31,7 +31,10 @@ export default function Friends() {
   return (
     <Screen>
       <Title />
-      <Txt style={{ marginTop: 8 }}>Bir zinciri en çok dört kişi yan yana yürütür, herkes kendi halkasını kapatır. Birbirinizi görebilmeniz için ikinizin de Google ile girmesi gerekir.</Txt>
+      <View style={{ alignItems: 'center', paddingVertical: 8 }}>
+        <EmptySeat size={150} />
+        <Txt style={{ textAlign: 'center', marginTop: 10 }}>Bir zinciri en çok dört kişi yan yana yürütür, herkes kendi halkasını kapatır. Birbirinizi görebilmeniz için ikinizin de Google ile girmesi gerekir.</Txt>
+      </View>
       {cloud.status !== 'none' && <Button title="Google ile giriş yap" onPress={cloud.signIn} disabled={cloud.status === 'loading'} style={{ marginTop: 20 }} />}
       {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 14 }}>{cloud.error}</Txt>}
     </Screen>

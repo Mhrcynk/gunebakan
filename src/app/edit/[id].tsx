@@ -10,8 +10,8 @@ import { Screen } from '@/components/Screen';
 import { ReminderNote } from '@/components/ReminderNote';
 import { TimeField } from '@/components/TimeField';
 import { Button, Card, Chips, Field, IconButton, Txt } from '@/components/ui';
-import { Day, formatDayLong, toDay, toISO } from '@/lib/calendar';
-import { Goal, startLimits, yearAt } from '@/lib/chains';
+import { Day, formatDayLong, mondayOf, toDay, toISO } from '@/lib/calendar';
+import { endOf, Goal, startLimits, yearAt } from '@/lib/chains';
 import { withNames } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -22,7 +22,8 @@ function Edit() {
   const chain = useChain(id);
   const [start, setStart] = useState<Day>(chain ? toDay(chain.start) : today);
   const [open, setOpen] = useState(false);
-  const [asking, setAsking] = useState(false);
+  /** Bitirme ve silme önce sorulur */
+  const [asking, setAsking] = useState<'finish' | 'remove' | null>(null);
   const year = String(chain ? yearAt({ start: toISO(start), weeks: chain.weeks }, today) : '');
   const [d, setD] = useState({ name: chain?.name ?? '', quit: !!chain?.quit, time: chain?.time ?? '20:00', why: chain?.why ?? '' });
   const [goal, setGoal] = useState<Goal>(chain?.goal ?? 4);
@@ -40,6 +41,17 @@ function Edit() {
     if (goal !== chain.goal) dispatch({ type: 'goal', id: chain.id, goal, today });
     router.back();
   };
+  const finish = () => {
+    together.end(chain);
+    dispatch({ type: 'archive', id: chain.id });
+    router.dismissTo('/');
+  };
+  // Süresi dolmuş zincirde ne kadar uzayacağı da sorulur
+  const resume = () => {
+    if (endOf(chain) <= mondayOf(today)) return router.replace({ pathname: '/finish/[id]', params: { id: chain.id } });
+    dispatch({ type: 'extend', id: chain.id, weeks: chain.weeks });
+    router.dismissTo('/');
+  };
   const remove = () => {
     together.end(chain);
     router.dismissTo('/');
@@ -53,7 +65,7 @@ function Edit() {
       <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 18 }}>Zinciri düzenle</Txt>
       <Chips<string> value={d.quit ? 'quit' : 'do'} onChange={(v) => set({ quit: v === 'quit' })} options={[{ value: 'do', label: 'Yapıyorum' }, { value: 'quit', label: 'Bırakıyorum' }]} />
       <Field label={d.quit ? 'Neyi bırakıyorsun?' : 'Ne yapıyorsun?'} value={d.name} onChangeText={(name) => set({ name })} maxLength={40} style={{ marginTop: 20 }} />
-      <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>Halka haftada kaç günde kapansın?</Txt>
+      <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{d.quit ? 'Haftada kaç gün uzak duracaksın?' : 'Haftada kaç gün?'}</Txt>
       <GoalPicker value={goal} onChange={setGoal} />
       {goal !== chain.goal && <Txt kind="note" style={{ marginTop: 6 }}>Bu haftadan geçerli olur, eski halkaların değişmez.</Txt>}
       <Press accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>
@@ -74,23 +86,28 @@ function Edit() {
       <Field label="Neden?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 16 }} />
       {!chain.weeks && <Field label={`${year} yılının adı`} value={title} onChangeText={setTitle} maxLength={24} placeholder="Bu yıla bir ad ver" style={{ marginTop: 18 }} />}
       <View style={{ marginTop: 30, paddingTop: 20, borderTopWidth: 1, borderColor: color.line }}>
-        <Txt kind="strong" style={{ marginBottom: 12 }}>Bu zincirle işin bitti mi?</Txt>
-        {!chain.archived && (
-          <>
-            <Button title="Zinciri bitir" icon="flag" look="outline" onPress={() => (together.end(chain), dispatch({ type: 'archive', id: chain.id }), router.dismissTo('/'))} />
-            <Txt kind="note" style={{ marginTop: 6, marginBottom: 16 }}>Günlerin silinmez. Ben ekranında, Biten zincirler’in içinde durur.{mate ? ` ${mate} ile birlikte yapmanız da biter.` : ''}</Txt>
-          </>
-        )}
         <Collapse open={!asking}>
-          <Button title="Zinciri sil" icon="trash" look="danger" onPress={() => setAsking(true)} />
+          <Txt kind="strong" style={{ marginBottom: 12 }}>{chain.archived ? 'Bu zincir bitti' : 'Bu zincirle işin bitti mi?'}</Txt>
+          {chain.archived ? <Button title="Zinciri sürdür" icon="undo" look="outline" onPress={resume} /> : <Button title="Zinciri bitir" icon="flag" look="outline" onPress={() => setAsking('finish')} />}
+          <Button title="Zinciri sil" icon="trash" look="danger" onPress={() => setAsking('remove')} style={{ marginTop: 10 }} />
         </Collapse>
-        <Collapse open={asking}>
+        <Collapse open={asking === 'finish'}>
+          <Card>
+            <Txt kind="strong">{chain.name} bitsin mi?</Txt>
+            <Txt style={{ marginTop: 2 }}>Ana ekrandan kalkar, günlerin silinmez. Ben ekranında, Biten zincirler’den yeniden sürdürebilirsin.{mate ? ` ${mate} ile birlikte yapmanız biter, o geri gelmez.` : ''}</Txt>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+              <Button small title="Evet, bitir" icon="flag" onPress={finish} />
+              <Button small title="Vazgeç" look="text" onPress={() => setAsking(null)} />
+            </View>
+          </Card>
+        </Collapse>
+        <Collapse open={asking === 'remove'}>
           <Card style={{ backgroundColor: '#FBEAE5' }}>
             <Txt kind="strong">{chain.name} silinsin mi?</Txt>
             <Txt style={{ marginTop: 2 }}>Bütün günleri ve notları silinir, geri alınamaz.{mate ? ` ${mate} ile birlikte yapmanız da biter.` : ''}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
               <Button small title="Evet, sil" icon="trash" look="danger" onPress={remove} />
-              <Button small title="Vazgeç" look="text" onPress={() => setAsking(false)} />
+              <Button small title="Vazgeç" look="text" onPress={() => setAsking(null)} />
             </View>
           </Card>
         </Collapse>

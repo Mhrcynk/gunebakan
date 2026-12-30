@@ -1193,7 +1193,7 @@
             Promise.resolve(esitliyor).then(() => { if (ekran.querySelector('[data-ayar]')) { ciz(null); zincirSec(); } });
           });
         });
-        const kapat0 = sayfa('Zincir seç', el('h2', {}, 'Önce giriş yap'), el('p', { class: 'sola' }, 'Zincirlerini görebilmem için Günebakan’da kullandığın Google hesabıyla giriş yapmalısın.'), el('div', { class: 'yigin' }, g), hata);
+        const kapat0 = sayfa('Zincir seç', el('h2', {}, 'Önce giriş yap'), el('p', { class: 'sola' }, 'Zincirlerinin burada görünmesi için Günebakan’da kullandığın Google hesabıyla gir.'), el('div', { class: 'yigin' }, g), hata);
         return;
       }
       const kutu = el('div', { class: 'yigin' }, el('p', { class: 'sola' }, 'Zincirlerin getiriliyor'));
