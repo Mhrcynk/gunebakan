@@ -141,3 +141,13 @@ Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, çağr�
 | affectui.com | Settings ekranları, Tips Panel | Alındı: Geçer'de iki kısa kart yan yana |
 | boardui.com | Settings şablonu | Bakıldı, bölüm bölüm ayar burada fazla |
 | uiarc.dev, beui.dev, libraries.dev, horizonx.so, evilcharts.com | Bakıldı | Uygun parça yok |
+
+## Davet bağlantısının açılışı (30 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Team Invite | Alındı: çağıranın yanında boş yer |
+| kobra.systems | Card, Carousel | Alındı: istek kartta, tanıtım altında yana kayar |
+| bencho.dev | FAQ accordion, Step player | Alındı: "Senden neyi görecek?" dokununca açılır |
+| boardui.com | Welcome back kartı | Bakıldı, giriş düzeni zaten böyle |
+| transitions.dev, uiarc.dev, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |

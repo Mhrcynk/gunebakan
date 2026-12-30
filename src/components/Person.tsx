@@ -22,15 +22,19 @@ export function Person({ pic, name, note, size = 52, right, noteLines, big }: { 
 
 const SEES = ['Adın, soyadın ve resmin', 'Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'Boş geçen günlerin'];
 const HIDDEN = ['Öteki zincirlerin ve daha eski günlerin', 'Notların, nedenin, e-posta adresin', 'Yan uygulamalara yazdıkların'];
+/** Yalnızca arkadaş olunca: ortak zincir yokken */
+const FRIEND_SEES = ['Adın, soyadın ve resmin'];
+const FRIEND_HIDDEN = ['Günlerin. Yalnızca birlikte yürüttüğünüz zincirde görür', 'Notların, e-posta adresin ve yan uygulamalara yazdıkların'];
 /** Arkadaşın neyi görüp neyi görmediği. Davet eden, katılan ve sonradan bakan aynı listeyi görür */
-export function WhatTheySee() {
+export function WhatTheySee({ friend }: { friend?: boolean }) {
+  const [sees, hidden] = friend ? [FRIEND_SEES, FRIEND_HIDDEN] : [SEES, HIDDEN];
   const line = (t: string, on: boolean, last: boolean) => (
     <View key={t} accessible accessibilityLabel={`${on ? 'Görür' : 'Görmez'}: ${t}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderColor: color.line }}>
       <Icon name={on ? 'check' : 'close'} size={22} tint={on ? color.ink : color.mute} />
       <Txt style={{ flex: 1 }}>{t}</Txt>
     </View>
   );
-  return <View>{SEES.map((t) => line(t, true, false))}{HIDDEN.map((t, i) => line(t, false, i === HIDDEN.length - 1))}</View>;
+  return <View>{sees.map((t) => line(t, true, false))}{hidden.map((t, i) => line(t, false, i === hidden.length - 1))}</View>;
 }
 
 /** Dokununca açılan kişi satırı. on verilirse seçim kutusudur */

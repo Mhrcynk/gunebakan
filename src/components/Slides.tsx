@@ -1,6 +1,6 @@
-import { ComponentRef, ReactNode, useRef, useState } from 'react';
+import { ComponentRef, ReactNode, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 
 import { gunesSvg, kapsulEni, OLCU, SIRA } from '../../ortak/dock';
@@ -67,9 +67,15 @@ function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () =
   );
 }
 /** Karşılamada yana kayan anlatım. Kendi kendine ilerlemez */
-export function Slides({ width, art }: { width: number; /** Çizimin boyu */ art: number }) {
+export function Slides({ width, art, small = false }: { width: number; /** Çizimin boyu */ art: number; /** Üstünde bir şey açıldı: çizim yarıya iner */ small?: boolean }) {
   const [at, setAt] = useState(0);
   const [play] = useState({ key: 1, index: 3, closes: true });
+  const p = useSharedValue(small ? 1 : 0);
+  useEffect(() => {
+    p.value = withTiming(small ? 1 : 0, TIME.fast);
+  }, [small, p]);
+  const box = useAnimatedStyle(() => ({ height: art * (1 - 0.5 * p.value) }));
+  const pic = useAnimatedStyle(() => ({ transform: [{ translateY: -0.25 * art * p.value }, { scale: 1 - 0.5 * p.value }] }));
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const go = (i: number) => {
     setAt(i);
@@ -80,9 +86,11 @@ export function Slides({ width, art }: { width: number; /** Çizimin boyu */ art
       <ScrollView ref={list} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32} onScroll={(e) => { const i = Math.round(e.nativeEvent.contentOffset.x / width); if (i !== at && i >= 0 && i < SLIDES.length) setAt(i); }}>
         {SLIDES.map((s, i) => (
           <View key={s.title} style={{ width }}>
-            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ height: art, alignItems: 'center', justifyContent: 'center' }}>
+            <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={box}>
+              <Animated.View style={[{ height: art, alignItems: 'center', justifyContent: 'center' }, pic]}>
               {i === 0 ? <SketchRing width={width} height={art} cx={width / 2} cy={art * 0.56} r={art * 0.33} n={4} goal={4} hot play={play} /> : s.art({ w: width - 32, h: art })}
-            </View>
+              </Animated.View>
+            </Animated.View>
             <View style={{ paddingHorizontal: 24, paddingTop: 10, minHeight: 142 }}>
               <Txt accessibilityRole="header" style={{ fontFamily: font.heavy, fontSize: width < 350 ? 22 : 27, lineHeight: width < 350 ? 28 : 34, textAlign: 'center' }}>{s.title}</Txt>
               <Txt style={{ marginTop: 6, fontSize: 17, lineHeight: 24, textAlign: 'center' }}>{s.body}</Txt>

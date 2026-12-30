@@ -1,19 +1,26 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useEffect, useRef, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { Brand } from '@/components/Brand';
 import { Chips } from '@/components/Chips';
 import { EmptySeat } from '@/components/Duo';
+import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
 import { GoalPicker } from '@/components/GoalPicker';
 import { Enter, Press, Shake } from '@/components/motion';
 import { Person, WhatTheySee } from '@/components/Person';
+import { Ring } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
+import { Slides } from '@/components/Slides';
 import { Button, Card, Field, Icon, IconButton, Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
 import { Chain, countIn, Goal, goalOf, goalText } from '@/lib/chains';
-import { dropInvite, pendingInvite } from '@/lib/pendingInvite';
+import { openPrivacy } from '@/lib/openSister';
+import { dropInvite, pendingInvite, saidYes, sayYes } from '@/lib/pendingInvite';
+import { useStage } from '@/lib/stage';
 import { andList, chainOf, freeChains, inviteState, shortNames } from '@/lib/together';
 import { kimlik } from '../../ortak/profil';
 import { Action, Draft, emptyState, reduce } from '@/state/model';
@@ -66,7 +73,12 @@ function FromLink() {
   const [kod] = useState(pendingInvite);
   const [seen, setSeen] = useState<Seen | null>(null);
   const [again, setAgain] = useState(0);
-  const [picking, setPicking] = useState(false);
+  // Girişten önce verilen evet, giriş bitince uygulanır
+  const [yes, setYes] = useState(() => saidYes(kod));
+  const [picking, setPicking] = useState(yes);
+  const [open, setOpen] = useState(false);
+  const { width, height } = useStage();
+  const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   // Arkadaşlık bir kez kabul edilir, zincire katılma yeniden denense de
@@ -74,11 +86,15 @@ function FromLink() {
   const ready = cloud.status !== 'loading';
   const inside = cloud.status === 'in';
   const { read } = together;
+  // Günebakan'ı ilk kez gören önce uygulamayı tanır. Girince ekran değişmesin diye bir kez karar verilir
+  const [fresh, setFresh] = useState<boolean | null>(null);
+  if (fresh === null && ready) setFresh(!inside && !state.entered && !state.chains.length);
 
   useEffect(() => {
     if (!kod || !ready) return;
     let old = false;
-    setSeen(null);
+    // Girince yeniden okunur, eldeki ekranda kalır
+    setSeen((s) => (s?.it ? s : null));
     read(kod).then(
       (it) => !old && setSeen({ it, error: it ? '' : 'gone' }),
       (e) => !old && setSeen({ it: null, error: (e as { code?: string })?.code === 'permission-denied' ? 'closed' : 'offline' }),
@@ -171,36 +187,91 @@ function FromLink() {
     }
   };
   const go = () => {
-    if (!inside) cloud.signIn();
+    if (!inside) {
+      sayYes(kod);
+      setYes(true);
+      cloud.signIn();
+    }
     if (to) setPicking(true);
     else if (inside) accept();
   };
   const verb = to ? 'katıl' : 'kabul et';
+  const late = height < 720;
+  const title = !inside ? `Google ile gir ve ${verb}` : !to && !settle ? 'Hesabın açılıyor' : busy ? 'Ekleniyor' : verb[0].toLocaleUpperCase('tr') + verb.slice(1);
+  const links = (
+    <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+      <Button small title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} />
+      <Button small title="Gizlilik" look="text" onPress={openPrivacy} />
+    </View>
+  );
+  const footer = (
+    <>
+      {!!(error || cloud.error) && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger }}>{error || cloud.error}</Txt>}
+      <Button title={title} disabled={cloud.status === 'none' || busy || (inside && !to && !settle)} onPress={go} />
+      <Button title="Şimdi değil" look="text" onPress={leave} />
+      {fresh && !late && links}
+    </>
+  );
+  const sees = <Fold bare title="Senden neyi görecek?" onOpen={setOpen}><WhatTheySee friend={!to} /></Fold>;
+  if (fresh)
+    return (
+      <Screen ground={color.sand} footer={footer}>
+        <Yes when={yes && inside && !to && settle && where === 'open' && !error} run={accept} />
+        <Brand size={26} />
+        <Card style={{ backgroundColor: color.white, marginTop: 14, paddingTop: 14, paddingBottom: 0 }}>
+          <View accessible accessibilityRole="header" accessibilityLabel={`${who.ad} ${to ? 'seni zincirine çağırıyor' : 'arkadaşın olmak istiyor'}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Avatar pic={who.resim} size={58} />
+              <View style={{ marginLeft: -16, marginRight: -6 }}><EmptySeat size={72} /></View>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 23 }}>{who.ad}</Txt>
+              <Txt style={{ fontSize: 15.5, lineHeight: 21 }}>{to ? 'seni zincirine çağırıyor' : 'arkadaşın olmak istiyor'}</Txt>
+            </View>
+          </View>
+          {to && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: color.sand, borderRadius: 18, paddingVertical: 8, paddingHorizontal: 12, marginTop: 12 }}>
+              <Ring size={46} n={0} goal={to.hedef} seed={3} bare />
+              <View style={{ flex: 1 }}>
+                <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 16.5, lineHeight: 22 }}>{to.ad}</Txt>
+                <Txt kind="note">{to.birakma ? 'Bırakma zinciri, ' : ''}{goalText(to.hedef).toLocaleLowerCase('tr')}</Txt>
+              </View>
+            </View>
+          )}
+          <View style={{ borderTopWidth: 1, borderColor: color.line, marginTop: 12 }}>{sees}</View>
+        </Card>
+        <View style={{ marginHorizontal: -24, marginTop: 12 }}>
+          <Slides width={width} art={Math.max(110, Math.min(230, height - insets.top - (to ? 696 : 580)))} small={open} />
+        </View>
+        {late && links}
+      </Screen>
+    );
   return (
-    <Screen
-      ground={color.sand}
-      footer={
-        <>
-          {!!(error || cloud.error) && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger }}>{error || cloud.error}</Txt>}
-          <Button title={!inside ? (to ? 'Google ile gir ve katıl' : 'Google ile gir') : !to && !settle ? 'Hesabın açılıyor' : busy ? 'Ekleniyor' : verb[0].toLocaleUpperCase('tr') + verb.slice(1)} disabled={cloud.status === 'none' || busy || (inside && !to && !settle)} onPress={go} />
-          <Button title="Şimdi değil" look="text" onPress={leave} />
-        </>
-      }
-    >
-      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, paddingTop: 18 }}>
+    <Screen ground={color.sand} footer={footer}>
+      <Yes when={yes && inside && !to && settle && where === 'open' && !error} run={accept} />
+      <Brand size={26} />
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingTop: late ? 14 : 34 }}>
         <Enter x={-14}><View style={{ borderRadius: 70, borderWidth: 4, borderColor: color.white }}><Avatar pic={who.resim} size={116} /></View></Enter>
-        <Enter x={14} delay={120}>{inside ? <View style={{ borderRadius: 70, borderWidth: 4, borderColor: color.white }}><Avatar pic={together.me.resim} size={116} /></View> : <EmptySeat size={132} />}</Enter>
+        <Enter x={14} delay={120} style={{ marginLeft: -18 }}>{inside ? <View style={{ borderRadius: 70, borderWidth: 4, borderColor: color.white }}><Avatar pic={together.me.resim} size={116} /></View> : <EmptySeat size={140} />}</Enter>
       </View>
       <Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 16 }}>{who.ad}{'\n'}{to ? 'seni çağırıyor' : 'arkadaşın olmak istiyor'}</Txt>
       <Txt style={{ textAlign: 'center', marginTop: 8 }}>
         {to ? <>Zinciri: <Txt style={{ fontFamily: font.heavy }}>{to.ad}</Txt>, {goalText(to.hedef).toLocaleLowerCase('tr')}. Sen de kendi halkanı kapatırsın, boş gün ötekilerinkini bozmaz.</> : 'Kabul edince listenizde görünürsünüz. Sonra istediğiniz zinciri yan yana yürütürsünüz.'}
       </Txt>
-      <Card style={{ backgroundColor: color.white, marginTop: 20, paddingVertical: 8 }}>
-        <Txt kind="label" style={{ marginTop: 6 }}>Senden neyi görecek?</Txt>
-        {to ? <WhatTheySee /> : <Txt style={{ marginVertical: 8 }}>Yalnızca adını, soyadını ve resmini. Günlerini, bir zinciri birlikte yürütmeye başlayınca ve yalnızca o zincir için görür.</Txt>}
-      </Card>
+      <Card style={{ backgroundColor: color.white, marginTop: 20, paddingVertical: 0 }}>{sees}</Card>
     </Screen>
   );
+}
+
+/** Koşul sağlanınca bir kez çalışır */
+function Yes({ when, run }: { when: boolean; run: () => void }) {
+  const done = useRef(false);
+  useEffect(() => {
+    if (!when || done.current) return;
+    done.current = true;
+    run();
+  });
+  return null;
 }
 
 /** Yeni bir zincir ya da sürenlerden biri */

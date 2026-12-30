@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Günebakan daveti</title>
-<meta name="description" content="Arkadaşın seni Günebakan’a çağırıyor. Zincirlerinizi yan yana yürütürsünüz, herkes kendi halkasını kapatır.">
-<meta property="og:title" content="Seni Günebakan’a çağırıyor">
-<meta property="og:description" content="Arkadaş olun, zincirlerinizi yan yana yürütün. Herkes kendi halkasını kapatır.">
+<meta name="description" content="Günebakan, alışkanlıklarını halka halka tutan sade bir takvim. Arkadaşınla zincirlerinizi yan yana yürütürsünüz.">
+<meta property="og:title" content="Arkadaşın seni Günebakan’a çağırıyor">
+<meta property="og:description" content="Haftada kaç gün, sen seç. Yaptığın her gün bir parça, dolunca bir halka. Zincirlerinizi yan yana yürütün.">
 <meta property="og:image" content="https://mhrcynk.github.io/zincir/icon-512.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
@@ -51,7 +51,7 @@ button, a.dugme { display: block; width: 100%; min-height: 54px; margin-top: 20p
   }
   // Google, bazı uygulamaların kendi penceresinde girişe izin vermez
   if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok|musical_ly/.test(navigator.userAgent)) {
-    de('Tarayıcıda aç', 'Bu pencerede Google girişi açılmaz. Bağlantıyı kopyalayıp Safari ya da Chrome’a yapıştır.');
+    de('Arkadaşın seni Günebakan’a çağırıyor', 'Haftada kaç gün, sen seç. Yaptığın her gün bir parça, dolunca bir halka. Bu pencerede Google girişi açılmaz: bağlantıyı kopyalayıp Safari ya da Chrome’a yapıştır.');
     $('kopya').hidden = false;
     $('kopya').onclick = function () {
       var bitti = function () { $('oldu').textContent = 'Kopyalandı.'; };

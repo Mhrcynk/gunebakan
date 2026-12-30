@@ -6,7 +6,8 @@ test('Günebakan karşılamada altı sloganla anlatılır', () => {
   const basliklar = [...kod.matchAll(/\{ title: '([^']+)'/g)].map((m) => m[1]);
   expect(basliklar).toHaveLength(6);
   expect(basliklar.every((b) => b.endsWith('.'))).toBe(true);
-  expect(oku('src/components/Welcome.tsx')).toContain('<Slides');
+  // Davetle ilk kez gelen de aynı tanıtımı görür
+  for (const y of ['src/components/Welcome.tsx', 'src/app/join.tsx']) expect(oku(y)).toContain('<Slides');
 });
 test('yan uygulamaların karşılamasında üç iş yazar', () => {
   for (const a of ['gecer', 'ingilizce', 'kitap']) {

@@ -8,7 +8,7 @@ import { Collapse, Press } from './motion';
 import { Icon, Line, LineName, Txt } from './ui';
 
 /** Dokununca altında açılan satır. Ok aşağı döner */
-export function Fold({ title, note, icon, children }: { title: string; note?: string; icon?: LineName; children: ReactNode }) {
+export function Fold({ title, note, icon, bare, onOpen, children }: { title: string; note?: string; icon?: LineName; /** Kartın içinde: alt çizgisi olmaz */ bare?: boolean; onOpen?: (open: boolean) => void; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const still = useReducedMotion();
   const p = useSharedValue(0);
@@ -17,8 +17,8 @@ export function Fold({ title, note, icon, children }: { title: string; note?: st
   }, [open, still, p]);
   const turn = useAnimatedStyle(() => ({ transform: [{ rotate: `${90 - 180 * p.value}deg` }] }));
   return (
-    <View style={{ borderBottomWidth: 1, borderColor: color.line }}>
-      <Press to={0.985} accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={[styles.row, icon && { minHeight: 66 }]}>
+    <View style={!bare && { borderBottomWidth: 1, borderColor: color.line }}>
+      <Press to={0.985} accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => (setOpen(!open), onOpen?.(!open))} style={[styles.row, icon && { minHeight: 66 }]}>
         {icon && <View style={styles.icon}><Line name={icon} /></View>}
         <View style={{ flex: 1, paddingRight: 14 }}>
           <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{title}</Txt>
@@ -26,7 +26,7 @@ export function Fold({ title, note, icon, children }: { title: string; note?: st
         </View>
         <Animated.View style={turn}><Icon name="next" /></Animated.View>
       </Press>
-      <Collapse open={open}><View style={{ paddingBottom: 16 }}>{children}</View></Collapse>
+      <Collapse open={open}><View style={{ paddingBottom: bare ? 8 : 16 }}>{children}</View></Collapse>
     </View>
   );
 }

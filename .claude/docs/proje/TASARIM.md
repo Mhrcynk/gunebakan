@@ -23,3 +23,10 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Seyrek kullanılan iş ana ekrana ya da birlikte ekranına konmaz: "Birlikte ayarları" gibi tek satırın arkasında, `Fold` ile açılır.
 - Nasıl çalışır: dört çizimli adım açık, gerisi kapalı. Yeni açıklama buraya kapalı satır olarak eklenir.
 - Zincirin en alt satırında yalnızca düğmeler durur, ipucu yazılmaz.
+
+## Davet bağlantısı (30 Aralık 2026)
+- Günebakan'ı ilk kez gören: logo, istek kartı, açılış ekranının tanıtımı (`Slides`, aynı dosya), "Google ile gir ve kabul et". Tanıtım değişirse davet de değişir.
+- Zaten kullanan: tanıtım çıkmaz, istek büyük durur.
+- "Google ile gir ve kabul et" tek dokunuştur: giriş bitince istek kabul edilir, bir daha sorulmaz. Zincir çağrısında zincir seçme ekranı gelir.
+- "Senden neyi görecek?" iki durumda da kartın içinde kapalı durur.
+- Google girişine izin vermeyen pencerede (Instagram gibi) `public/davet` uygulamayı tek cümleyle anlatır ve bağlantıyı kopyalatır.
