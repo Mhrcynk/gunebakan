@@ -30,7 +30,7 @@ Saklanan sayfa hemen açılır, hizmet çalışanı yenisini arkada alıp sayfay
 
 ## Alttaki çubuk (`ortak/dock.js`)
 Dört yer: Bugün, Birlikte, Uygulamalar, Ben. Dört uygulamada aynı çubuktur; yan uygulamada "Uygulamalar" seçilidir, ötekiler Günebakan'ın o ekranına götürür. Önceden altta yalnızca güneş duruyor, yan uygulamalar dokununca açılıyordu; menü gizli kaldığı için kaldırıldı (30 Aralık 2026, kullanıcı onayladı).
-- Seçili yer: koyu simge ve yazı, üstünde kısa turuncu çizgi. "Bugün"ün simgesi logodur, seçili değilken grileşir. Gelen çağrı varsa "Birlikte"nin simgesinde turuncu nokta durur, ekran okuyucu sayıyı söyler.
+- Simgeler uygulamanın halkasındandır (kullanıcı seçti, 30 Aralık 2026, "Halkalar"): Bugün logo, Birlikte iç içe iki halka, Uygulamalar üç küçük halka, Ben halkanın içinde kişi. Seçili yer boyanır, ötekiler çizgi kalır; ayrıca çizgi ya da zemin konmaz. `node araclar/cubuk.mjs` çizer ve `ortak/cubuk.js` içine yazar, elle değiştirilmez. Birlikte'nin küçük satır simgesi de aynı iki halkadır (`birlikte`, `ortak/simge.js`). Gelen çağrı varsa Birlikte'nin üstünde turuncu nokta durur, ekran okuyucu sayıyı söyler.
 - Hangi ekran hangi yere bağlı: `src/lib/tabs.ts` (`tabOf`). İç ekrandan seçili yere dokununca o yerin başına dönülür (`goTab`).
 - Nerede durur: dört ana yer ve bakılan bütün iç ekranlar. Günebakan'da altta düğmesi olmayan her `Screen` ile zincir ekranı; yan uygulamalarda başlığı `docklu(...)` olan ekranlar ve (Günebakan kullanılıyorsa) karşılama.
 - Nerede durmaz: bir işin ortasında. Zincir ekleme ve düzenleme, profil, davet, çağırma, kapanış ve kutlama ekranları, giriş ekranı; canım çekti, ses kaydı, ders, alıştırma, kelime testi, kitap ekleme, okuma süresi, "Nerede kaldın?", alıntı yazma.

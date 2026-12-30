@@ -3,9 +3,8 @@
  * Yan uygulamadayken Uygulamalar seçilidir, öteki yerler Günebakan'a götürür. Sayfada tek çubuk vardır, ekran değişince yerinde kalır (dockKoy).
  * Yan uygulamalar bunun kopyasını okur: değişince "npm run build:dock". Testi dock.test.ts içinde.
  */
-import { LOGO_CIZGI, LOGO_KARE, logoIci } from './logo.js';
+import { CUBUK } from './cubuk.js';
 import { LOGOLAR } from './logolar.js';
-import { simge } from './simge.js';
 
 export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
@@ -17,10 +16,10 @@ export const SIRA = ['gecer', 'ingilizce', 'kitap'];
 export const ADLAR = { gunebakan: 'Günebakan', gecer: 'Geçer', ingilizce: 'Dile Gel', kitap: 'Sayfa Arası' };
 /** Çubuktaki yerler. yol: /gunebakan/ altındaki adresi */
 export const YERLER = [
-  { id: 'bugun', ad: 'Bugün', yol: '', simge: '' },
-  { id: 'birlikte', ad: 'Birlikte', yol: 'friends', simge: 'kisiler' },
-  { id: 'uygulamalar', ad: 'Uygulamalar', yol: 'apps', simge: 'uygulamalar' },
-  { id: 'ben', ad: 'Ben', yol: 'settings', simge: 'kisi' },
+  { id: 'bugun', ad: 'Bugün', yol: '' },
+  { id: 'birlikte', ad: 'Birlikte', yol: 'friends' },
+  { id: 'uygulamalar', ad: 'Uygulamalar', yol: 'apps' },
+  { id: 'ben', ad: 'Ben', yol: 'settings' },
 ];
 /** Yerin söylenişi: bekleyen çağrı varsa Birlikte'de belli olur */
 export const yerAdi = (y, cagri) => (y.id === 'birlikte' && cagri ? `${y.ad}, ${cagri} çağrı bekliyor` : y.ad);
@@ -29,14 +28,13 @@ export const yerAdi = (y, cagri) => (y.id === 'birlikte' && cagri ? `${y.ad}, ${
 /** Uygulamanın kendi logosu, ana ekranının başındakiyle aynı çizim. Dock için sadeleştirilmez */
 export const logoSvg = (id) => LOGOLAR[id];
 const KOYU = '#2A2418';
-const TURUNCU = '#DD8B3F';
-/** Günebakan'ın logosu, zeminsiz. Başka bir çizim yapılmaz, yoksa ayrı bir uygulama sanılıyor */
-export const gunesSvg = () => {
-  const { d, kalin } = LOGO_CIZGI[2];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_KARE.x} ${LOGO_KARE.y} ${LOGO_KARE.en} ${LOGO_KARE.boy}">${logoIci(2)}<path d="${d}" fill="none" stroke="#2A2418" stroke-width="${kalin}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/** Çubuktaki yerin simgesi. Seçili olan boyanır, ötekiler yalnızca çizgidir. Çizimi araclar/cubuk.mjs */
+export const yerSvg = (id, secili) => {
+  const c = CUBUK[id];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${c.kare}" aria-hidden="true">${(secili ? c.dolu : c.bos).replaceAll('RENK', secili ? KOYU : '#6B6250')}</svg>`;
 };
 /** boy: çubuğun boyu, ekranın alt boşluğu ayrıca eklenir. simge: çizimin boyu */
-export const OLCU = { boy: 54, alt: 8, simge: 25 };
+export const OLCU = { boy: 56, alt: 8, simge: 30 };
 
 // ---- sayfadaki çubuk ----
 const YER = 'dock/v1';
@@ -85,14 +83,13 @@ const STIL = `
 body:has(#ekran.renkli) .dock { --dkZemin: var(--pale); }
 .dock a { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: Nunito, Nunito_600SemiBold, sans-serif; font-synthesis: none; font-size: 12.5px; line-height: 16px; font-weight: 600; color: #6b6250; text-decoration: none; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .dock a[aria-current] { font-family: Nunito, Nunito_900Black, sans-serif; font-weight: 900; color: #2a2418; }
-.dock a::before { content: ""; position: absolute; top: -1px; left: 50%; width: 34px; height: 3px; margin-left: -17px; border-radius: 0 0 4px 4px; background: #dd8b3f; transform: scaleX(0); transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
-.dock a[aria-current]::before { transform: none; }
 .dock i { position: relative; display: block; width: ${OLCU.simge}px; height: ${OLCU.simge}px; transition: transform .16s; }
 .dock a:active i { transform: scale(.9); }
 .dock svg { display: block; width: 100%; height: 100%; }
-.dock .dkGunes { filter: grayscale(1); opacity: .6; }
-.dock a[aria-current] .dkGunes { filter: none; opacity: 1; }
-.dock b { position: absolute; top: -2px; right: -4px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--dkZemin, #fff); background: #c2712a; }
+.dock svg + svg { position: absolute; inset: 0; opacity: 0; transform: scale(.86); transition: opacity .18s, transform .22s cubic-bezier(.22, 1, .36, 1); }
+.dock a[aria-current] svg { opacity: 0; }
+.dock a[aria-current] svg + svg { opacity: 1; transform: none; }
+.dock b { position: absolute; top: -2px; right: -8px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--dkZemin, #fff); background: #c2712a; }
 #ekran.dockta { padding-bottom: calc(${OLCU.boy + 14}px + var(--dkAlt)) !important; }
 ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(cubuk), ::view-transition-new(cubuk) { animation-duration: .2s; }
 @media (prefers-reduced-motion: reduce) { .dock, .dock * { transition: none !important; } }
@@ -106,7 +103,7 @@ const kur = () => {
   const n = document.createElement('nav');
   n.className = 'dock';
   n.setAttribute('aria-label', 'Ana bölümler');
-  n.innerHTML = YERLER.map((y) => `<a href="/gunebakan/${y.yol}" data-id="${y.id}"><i${y.simge ? '' : ' class="dkGunes"'}>${y.simge ? simge(y.simge, 25, 2) : gunesSvg()}</i><span>${y.ad}</span></a>`).join('');
+  n.innerHTML = YERLER.map((y) => `<a href="/gunebakan/${y.yol}" data-id="${y.id}"><i>${yerSvg(y.id, false)}${yerSvg(y.id, true)}</i><span>${y.ad}</span></a>`).join('');
   duran = { n, o: null, secili: null };
   n.addEventListener('click', (e) => {
     const a = e.target.closest('a');

@@ -1,5 +1,5 @@
 /** Alttaki çubuk: dört yer, çizimi ve yan uygulamalardaki kopyaları */
-import { ADLAR, gunesSvg, logoSvg, OLCU, SIRA, yerAdi, YERLER } from '../../../ortak/dock';
+import { ADLAR, logoSvg, OLCU, SIRA, yerAdi, YERLER, yerSvg } from '../../../ortak/dock';
 import { LOGO_CIZGI, LOGO_DAIRE } from '../../../ortak/logo';
 import { emptyState } from '@/state/model';
 import { ownPart, toTree } from '../cloudDoc';
@@ -19,6 +19,15 @@ test('çubuk ile yan uygulama listesi aynı uygulamaları tanır', () => {
 test('dört yer vardır, her birinin ekranı durur', () => {
   expect(YERLER.map((y) => y.ad)).toEqual(['Bugün', 'Birlikte', 'Uygulamalar', 'Ben']);
   for (const y of YERLER) expect(fs.existsSync(`src/app/(tabs)/${y.yol || 'index'}.tsx`)).toBe(true);
+});
+test('her yerin boş ve boyalı simgesi vardır, seçili olan koyudur', () => {
+  for (const y of YERLER) {
+    const [bos, dolu] = [yerSvg(y.id, false), yerSvg(y.id, true)];
+    for (const x of [bos, dolu]) expect(x).not.toMatch(/RENK|NaN|undefined/);
+    expect(bos).toContain('#6B6250');
+    expect(bos).not.toMatch(/fill="#(F8D3A2|CFE3C0|BFDCE8|F0C6CD)"/);
+    expect(dolu).toMatch(/fill="#(F8D3A2|CFE3C0|BFDCE8|F0C6CD)"/);
+  }
 });
 test('dört yer sekmelerde tek tek yazılıdır, yazılmayan boş açılır', () => {
   const src = readFileSync('src/app/(tabs)/_layout.tsx', 'utf8');
@@ -98,6 +107,6 @@ test('yan uygulamalardaki kopyalar aynıdır ve günceldir', () => {
 test('Günebakan her yerde aynı işareti taşır: simge, ana ekran, açılış, çubuk', () => {
   const logo = readFileSync('assets/logo.svg', 'utf8');
   const cizgiler = [LOGO_DAIRE, ...LOGO_CIZGI.map((p) => p.d)];
-  for (const d of cizgiler) for (const yer of [logo, gunesSvg(), readFileSync('public/index.html', 'utf8')]) expect(yer).toContain(d);
+  for (const d of cizgiler) for (const yer of [logo, yerSvg('bugun', true), readFileSync('public/index.html', 'utf8')]) expect(yer).toContain(d);
   expect(readFileSync('src/components/Brand.tsx', 'utf8')).toContain("from '../../ortak/logo'");
 });

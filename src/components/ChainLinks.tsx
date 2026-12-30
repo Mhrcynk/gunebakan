@@ -32,7 +32,7 @@ export function ChainLinks({ chain, year, week }: { chain: Chain; year: number; 
   };
   return (
     <View>
-      {cloud.status !== 'none' && !chain.archived && canCall && <Row icon="kisiler" title="Birlikte" note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
+      {cloud.status !== 'none' && !chain.archived && canCall && <Row icon="birlikte" title="Birlikte" note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
       {/* Tek halkalık zincirin ucu kendisidir */}
       {(tip || doneList(chain).length > 0 || (!chain.archived && chain.weeks !== 1)) && (
         <Row icon="uc" title="Zincirin ucunda" note={tip ? `${tip.aim.ad}, ${aimLine(tip)}` : 'Halkaların kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />

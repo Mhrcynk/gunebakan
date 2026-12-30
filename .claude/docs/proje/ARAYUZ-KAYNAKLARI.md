@@ -218,3 +218,14 @@ Aynı gün arkadaş ekranları da bu kaynaklarla elden geçti: boş yer (affectu
 | uiarc.dev, beui.dev | Tabs, Arc Dock, RN Tabs | Bakıldı, düz çubuk seçildi |
 | boardui.com | Settings menu list | Alındı: satırların iki başlık altında toplanması |
 | horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Alt çubuğun simgeleri (30 Aralık 2026)
+
+Dört seçenek çizildi: Halkalar, Zincir, Kapsül, Kalem çizgisi. Kullanıcı Halkalar'ı seçti.
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | Tabs sliding, Icon swap | Kayan zemin "Kapsül" seçeneğinde denendi, seçilmedi. Simge değişirken hafifçe büyüyerek belirme alındı |
+| bencho.dev, beui.dev, uiarc.dev, affectui.com | Tab bar, Icon bar, Arc Dock, Tabs, Icon Button | Bakıldı, simgeler uygulamanın kendi çiziminden geldi |
+| kobra.systems, boardui.com, horizonx.so | Morphing Icons, simge kitaplıkları | Alınmadı, hazır simge kullanılmaz |
+| evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
