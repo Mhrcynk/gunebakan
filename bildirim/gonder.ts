@@ -60,16 +60,23 @@ const main = async () => {
   webpush.setVapidDetails(BASE, key.publicKey, key.privateKey);
   const users = await db.collection('kullanicilar').get();
   const queue: { at: number; ref: DocumentReference }[] = [];
+  let devices = 0;
+  let next = 0;
+  let sent = 0;
   for (const u of users.docs) {
     const d = u.data() as Doc;
     const now = new Date();
     if (d.anahtar !== key.publicKey) await u.ref.update({ anahtar: key.publicKey });
+    sent += Object.keys(d.gonderilen ?? {}).length;
     if (!deviceOf(d).length) continue;
+    devices += deviceOf(d).length;
+    next += inZone(zoneOf(d), () => due(d, now, 86_400_000)).length;
     const old = stale(d, now);
     if (old.length) await u.ref.update(Object.fromEntries(old.map((k) => [`gonderilen.${k}`, FieldValue.delete()])));
     inZone(zoneOf(d), () => due(d, now, AHEAD)).forEach((r) => queue.push({ at: r.at.getTime(), ref: u.ref }));
   }
-  log(`${users.size} hesap, ${queue.length} bildirim sırada`);
+  // Yalnızca sayılar: bildirim gelmiyorsa cihaz mı kayıtlı değil, sıra mı boş, buradan anlaşılır
+  log(`${users.size} hesap, ${devices} cihaz, ${queue.length} bildirim sırada, 24 saatte ${next}, son 40 günde ${sent}`);
   for (const q of queue.sort((a, b) => a.at - b.at)) {
     const wait = q.at - Date.now();
     if (wait > 0) await new Promise((ok) => setTimeout(ok, wait + 500));

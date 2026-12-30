@@ -66,7 +66,8 @@ export const run = async (sa: ServiceAccount, push: Push, now = new Date(), http
   };
 
   const key = decodeAll(((await api(`${root}/sistem/push`)).fields ?? {}) as Fields) as { publicKey: string; privateKey: string };
-  const out = { hesap: 0, gonderildi: 0, olmadi: 0, silinen: 0 };
+  // sirada: bildirime açık hesapların önündeki 24 saatte çıkacak bildirimleri
+  const out = { hesap: 0, cihaz: 0, sirada: 0, gonderildi: 0, olmadi: 0, silinen: 0 };
   let page = '';
   do {
     const list = await api(`${root}/kullanicilar?pageSize=100${page && `&pageToken=${encodeURIComponent(page)}`}`);
@@ -78,6 +79,8 @@ export const run = async (sa: ServiceAccount, push: Push, now = new Date(), http
         const devices = Object.entries(d.cihazlar ?? {});
         const wall = wallClock(now, devices[0]?.[1].dilim || 'Europe/Istanbul');
         const ready = devices.length ? due(d, wall, 0) : [];
+        out.cihaz += devices.length;
+        if (devices.length) out.sirada += due(d, wall, 86_400_000).length - ready.length;
         const old = stale(d, now);
         const keys = [...ready.map((r) => ['gonderilen', keyOf(r)]), ...old.map((k) => ['gonderilen', k]), ...(d.anahtar === key.publicKey ? [] : [['anahtar']])];
         if (!keys.length) continue;
