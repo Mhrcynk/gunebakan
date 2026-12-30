@@ -83,6 +83,8 @@ export const openCloud = async (): Promise<Cloud | null> => {
       open: (kod, until) => fs.updateDoc(group(kod), { bitis: time(until) }),
       join: (kod, uid, side) => fs.updateDoc(group(kod), new fs.FieldPath('k', uid), side, 'kisiler', fs.arrayUnion(uid), 'cagrilan', fs.arrayRemove(uid)),
       write: (kod, uid, side) => fs.updateDoc(group(kod), new fs.FieldPath('k', uid), side),
+      aim: (kod, aim) => fs.updateDoc(group(kod), { uc: aim }),
+      did: (kod, key, done) => fs.updateDoc(group(kod), 'uc', null, new fs.FieldPath('yapilan', key), done),
       leave,
       remove: (kod) => fs.deleteDoc(group(kod)),
     },

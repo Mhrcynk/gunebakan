@@ -34,11 +34,14 @@ export default function How() {
       ))}
       <View style={{ marginTop: 8 }}>
         <Fold title="Arkadaşla yapmak">
-          <Txt>Arkadaşını bağlantıyla bir kez eklersin, sonra listenden zincirine çağırırsın. En çok altı kişi. Herkesin hedefi kendine, kimsenin boş günü ötekini bozmaz.</Txt>
+          <Txt>Arkadaşını bağlantıyla bir kez eklersin, sonra listenden zincirine çağırırsın. En çok dört kişi. Herkesin hedefi kendine, kimsenin boş günü ötekini bozmaz.</Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
             <GroupRing r={34} slices={[{ q: 1 }, { q: 1 }, { q: 0.67, hot: 0.33 }, { q: 0 }]} />
             <Txt style={{ flex: 1 }}>Güneşinin yanındaki küçük halkada herkesin bir payı vardır. Herkes kapatınca o da kapanır. İki hafta hiç işaretlemeyen ara vermiş sayılır, dönünce payı geri gelir.</Txt>
           </View>
+        </Fold>
+        <Fold title="Zincirin ucunda">
+          <Txt>Düzenle'den, halkaların kapanınca yapacağın bir şey yazabilirsin: ne olduğunu ve kaç halka sonra olacağını sen belirlersin. Kaçan hafta onu silmez, bir hafta ileri kaydırır. Birlikte yürüyen zincirde herkesin kapattığı haftalar sayılır, hepiniz yazıp gününü seçebilirsiniz.</Txt>
         </Fold>
         <Fold title="Gün sayısı ve ışınlar">
           <Txt>Haftada 1 günden her güne kadar seçersin, Düzenle'den değiştirirsin; eski halkaların bozulmaz. Haftanın kalan günleri ışındır, hedefinden fazla her gün birini koyulaştırır. Her gün seçtiysen halka yedi parçadır, ışını yoktur.</Txt>

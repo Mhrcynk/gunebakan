@@ -41,7 +41,7 @@ export const syncReminders = (chains: Chain[], today: Day, enabled: boolean, not
         await Notifications.setNotificationCategoryAsync(name, [{ identifier: DONE, buttonTitle: doneLabel({ quit }), options: { opensAppToForeground: false } }]);
       for (const r of planAll(chains, new Date(), today, notify).slice(0, 60)) {
         await Notifications.scheduleNotificationAsync({
-          identifier: `zincir.${r.day}.${r.slot}`,
+          identifier: `zincir.${r.day}.${r.slot}${r.aim ?? ''}`,
           content: { title: r.title, body: r.body, sound: true, ...(r.slot === 'daily' ? { categoryIdentifier: r.quit ? QUIT : CATEGORY } : null), data: { chainId: r.chainId, day: r.day } },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: 'hatirlatma' },
         });

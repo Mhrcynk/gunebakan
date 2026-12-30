@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { aimState, seenKey } from '@/lib/aim';
+import { formatDayLong } from '@/lib/calendar';
 import { goalText } from '@/lib/chains';
 import { andList, shortNames } from '@/lib/together';
 import { useStage } from '@/lib/stage';
@@ -53,7 +55,7 @@ export function Calls() {
 
 /** Arkadaşın geldi ya da ayrıldı: bir kez söylenir, okununca gider */
 export function News() {
-  const { state, dispatch, together } = useStore();
+  const { state, dispatch, together, today } = useStore();
   const narrow = useStage().width < 375;
   const tied = state.chains.map((c) => ({ c, g: together.groupOf(c) }));
   // Aynı kişi hem arkadaş olup hem zincire katıldıysa tek haber yeter
@@ -65,6 +67,12 @@ export function News() {
       {(together.friends ?? []).filter((f) => f.fresh && !joined.has(f.uid)).map((f) => (
         <Say key={f.uid} pic={f.resim} title={`${f.ad} arkadaşın oldu`} note="Onu istediğin zincirine çağırabilirsin.">{ok(() => together.greet(f))}</Say>
       ))}
+      {/* Zincirin ucundakinin gününü başkası seçti ya da değiştirdi */}
+      {tied.map(({ c, g }) => {
+        const s = g?.mates.length ? aimState(c, g, today) : null;
+        if (!s?.day || s.kind === 'past' || c.ucGordu === seenKey(s.aim)) return null;
+        return <Say key={`uc-${c.id}`} title={`Gün belli: ${formatDayLong(s.day)}`} note={`${s.aim.ad}. ${c.name} zinciri.`}>{ok(() => dispatch({ type: 'sawAim', id: c.id, key: seenKey(s.aim) }))}</Say>;
+      })}
       {tied.map(({ c, g }) => {
         const tie = c.ortak;
         if (tie?.gitti)

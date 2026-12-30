@@ -1,6 +1,7 @@
 import { chainYear, Day, ISODate, mondayOf, toISO } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
 import { DockChoice, SisterId, SISTERS } from '@/lib/sisters';
+import type { Aim, Done } from '@/lib/aim';
 import type { Tie } from '@/lib/together';
 import { Chain, Goal, Mark, Seen, startFor, withGoal } from '@/lib/chains';
 
@@ -38,6 +39,9 @@ export type Action =
   | { type: 'reminders'; on: boolean }
   | { type: 'notify'; kind: keyof Notify; on: boolean }
   | { type: 'together'; id: string; tie: Tie | null }
+  | { type: 'aim'; id: string; aim: Aim | null }
+  | { type: 'did'; id: string; key: string; done: Done }
+  | { type: 'sawAim'; id: string; key: string }
   | { type: 'dock'; id: SisterId; on: boolean }
   | { type: 'profile'; profile: Profile }
   | { type: 'enter' }
@@ -110,6 +114,12 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return { ...s, notify: { ...s.notify, [a.kind]: a.on } };
     case 'together':
       return edit(s, a.id, ({ ortak: _old, ...c }) => (a.tie ? { ...c, ortak: a.tie } : c));
+    case 'aim':
+      return edit(s, a.id, ({ uc: _old, ...c }) => (a.aim ? { ...c, uc: a.aim } : c));
+    case 'did':
+      return edit(s, a.id, ({ uc, ...c }) => ({ ...c, ...(uc && uc.id !== a.key ? { uc } : null), yapilan: { ...c.yapilan, [a.key]: a.done } }));
+    case 'sawAim':
+      return edit(s, a.id, (c) => ({ ...c, ucGordu: a.key }));
     case 'dock':
       return { ...s, dock: { ...s.dock, [a.id]: a.on } };
     case 'profile':

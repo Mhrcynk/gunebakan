@@ -3,7 +3,7 @@
 Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine uygulanır. Bir metin, renk, çizim ya da davranış değişince bu liste geçilir.
 
 ## İlk görülenler
-- Karşılama (`Welcome`, `Slides`): altı slogan, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
+- Karşılama (`Welcome`, `Slides`): yedi slogan, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
 - Boş ana ekran (`index.tsx`, "İlk halkana başla")
 - Nasıl çalışır (`how.tsx`)
 - Yeni zincir ve Düzenle (`new.tsx`, `edit`), gün seçici (`GoalPicker`)
@@ -60,10 +60,14 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 
 ## Arkadaşlar ve birlikte zincir
 - Nerede görünür: ana ekran (bugün ve geçmiş gün, gelen çağrı ve haberler), zincir ekranı, gün sayfası, kapanış, halkanız kapandı, bitiş, yeni yıl, düzenle, ayarlar, arkadaş listesi, arkadaşının sayfası, birlikte, birlikte ayarları (`group`), birlikte zinciriniz, karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, davet sayfası
-- Tek arkadaş, kalabalık grup (6), çağrı bekleyen, eski iki kişilik kayıt ve başkasının başlattığı zincir ayrı ayrı denenir
+- Tek arkadaş, kalabalık grup (4), çağrı bekleyen, eski iki kişilik kayıt ve başkasının başlattığı zincir ayrı ayrı denenir
 - Zincir biten, silinen ya da arşivlenen her yerde önce `together.end` çağrılır
 - Ortak kayda alan eklenirse: `together.ts`, `firestore.rules` (Firebase'de yeniden yayımlanır), `WhatTheySee` listesi, `public/gizlilik/`
 - Ad ve resim: dört uygulamanın hesap bölümü (`ortak/profil.js`)
+
+## Zincirin ucunda (`aim.ts`)
+- Nerede görünür: zincir ekranı (alt göz, yatık şekil, süreli zincirin ortası, ışınlı halka), Birlikte, birlikte zinciriniz, `aim`, `aim-write`, `aim-day`, `aim-ready`, düzenle, bitiş, biten zincirler, gün seçildi haberi (`News`), karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, bildirimler
+- Hâlleri: yazılmadı, sayılıyor, zamanı geldi, gün seçildi, bugün, günü geçti. Tek başına, yalnızca çağrı bekleyen ve dört kişiyle
 
 ## Gizlilik ve hesap
 - `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı dört karşılama ekranında ve ayarlarda durur

@@ -54,7 +54,7 @@ service cloud.firestore {
       allow delete: if girdi() && uye(resource.data);
     }
 
-    // Birlikte yürüyen zincir: en çok altı kişi. Herkes yalnızca kendi tarafını yazar
+    // Birlikte yürüyen zincir: en çok dört kişi. Herkes yalnızca kendi tarafını yazar, zincirin ucundakini hepsi yazar
     match /birlikte/{kod} {
       function girdi() {
         return request.auth != null;
@@ -81,11 +81,29 @@ service cloud.firestore {
           && s.gunler is map && s.gunler.size() <= 1500;
       }
       function uygun(d) {
-        return d.keys().hasOnly(['kisiler', 'acan', 'bitis', 'ilk', 'cagrilan', 'k'])
+        return d.keys().hasOnly(['kisiler', 'acan', 'bitis', 'ilk', 'cagrilan', 'uc', 'yapilan', 'k'])
           && d.ilk is string && d.ilk.size() == 10
-          && d.kisiler.size() + cagri(d).size() <= 6
           && d.k.keys().hasOnly(d.kisiler)
           && taraf(d.k[request.auth.uid]);
+      }
+      // En çok dört kişi. Eskiden kalan daha kalabalık grup sürer, ama büyüyemez
+      function sayi(d) {
+        return d.kisiler.size() + cagri(d).size();
+      }
+      function yer() {
+        return sayi(request.resource.data) <= 4 || sayi(request.resource.data) <= sayi(resource.data);
+      }
+      function ucu(u) {
+        return u.keys().hasOnly(['id', 'ad', 'n', 'bas', 'on', 'gun'])
+          && u.id is string && u.id.size() <= 40
+          && u.ad is string && u.ad.size() > 0 && u.ad.size() <= 60
+          && u.n is int && u.n >= 1 && u.n <= 52
+          && u.bas is string && u.bas.size() == 10
+          && u.get('on', 0) is int
+          && u.get('gun', '2027-01-04').size() == 10;
+      }
+      function yapilan(d) {
+        return d.get('yapilan', {});
       }
       // Arkadaşının tarafına dokunamaz
       function yalnizKendi() {
@@ -103,22 +121,30 @@ service cloud.firestore {
         && request.resource.data.acan == request.auth.uid
         && request.resource.data.bitis is timestamp
         && request.resource.data.bitis <= request.time + duration.value(8, 'd')
+        && sayi(request.resource.data) <= 4
         && uygun(request.resource.data);
       // Kendi günleri ya da adı değişti
       allow update: if girdi() && uye(resource.data) && degisen().hasOnly(['k']) && yalnizKendi() && uygun(request.resource.data);
+      // Zincirin ucuna yazma, gününü seçme, kaldırma ve yapıldı deme. Yapılanlardan bir şey silinmez
+      allow update: if girdi() && uye(resource.data) && degisen().hasOnly(['uc', 'yapilan'])
+        && (request.resource.data.get('uc', null) == null || ucu(request.resource.data.uc))
+        && yapilan(request.resource.data).size() <= 200
+        && yapilan(request.resource.data).size() <= yapilan(resource.data).size() + 1
+        && yapilan(request.resource.data).keys().hasAll(yapilan(resource.data).keys())
+        && uygun(request.resource.data);
       // Zinciri başlatan çağırır, çağrıyı geri çeker, bağlantıyla girişi açar
       allow update: if girdi() && resource.data.acan == request.auth.uid && uye(resource.data)
         && degisen().hasOnly(['cagrilan', 'bitis'])
         && request.resource.data.bitis is timestamp
         && request.resource.data.bitis <= request.time + duration.value(8, 'd')
-        && uygun(request.resource.data);
+        && yer() && uygun(request.resource.data);
       // Katılma: çağrılan ya da bağlantısı olan, listeye yalnızca kendini ekler
       allow update: if girdi() && !uye(resource.data)
         && (request.auth.uid in cagri(resource.data) || request.time < resource.data.bitis)
         && degisen().hasOnly(['kisiler', 'k', 'cagrilan'])
         && request.resource.data.kisiler == resource.data.kisiler.concat([request.auth.uid])
         && cagri(request.resource.data) == cagri(resource.data).removeAll([request.auth.uid])
-        && yalnizKendi() && uygun(request.resource.data);
+        && yalnizKendi() && yer() && uygun(request.resource.data);
       // Bir önceki sürümle katılma, ilk haftayı da yazar
       allow update: if girdi() && acik(resource.data) && !uye(resource.data)
         && degisen().hasOnly(['kisiler', 'k', 'ilk'])

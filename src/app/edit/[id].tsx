@@ -9,14 +9,20 @@ import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { TimeField } from '@/components/TimeField';
 import { Button, Card, Chips, Field, IconButton, Txt } from '@/components/ui';
+import { aimLine, aimState, doneList } from '@/lib/aim';
 import { chainYear, Day, formatDayLong, toDay, toISO } from '@/lib/calendar';
 import { Goal, startLimits } from '@/lib/chains';
 import { withNames } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
-export default function Edit() {
+/** Doğrudan bağlantıyla açılınca kayıt sonradan gelir: form ancak zincir elindeyken kurulur, yoksa boş hâli kaydedilirdi */
+export default function EditScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return useChain(id) ? <Edit key={id} id={id} /> : null;
+}
+
+function Edit({ id }: { id: string }) {
   const { today, dispatch, together, cloud } = useStore();
   const chain = useChain(id);
   const [start, setStart] = useState<Day>(chain ? toDay(chain.start) : today);
@@ -28,6 +34,8 @@ export default function Edit() {
   const [title, setTitle] = useState(chain?.titles[year] ?? '');
   if (!chain) return null;
   const mate = withNames(chain.ortak);
+  const tip = aimState(chain, together.groupOf(chain), today);
+  const hasTip = !!tip || doneList(chain).length > 0;
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
   // İşaretli bir gün zincirin dışında kalmasın
   const marked = Object.keys(chain.days).sort()[0];
@@ -73,7 +81,13 @@ export default function Edit() {
       {!chain.weeks && <Field label={`${year} yılının adı`} value={title} onChangeText={setTitle} maxLength={24} placeholder="Bu yıla bir ad ver" style={{ marginTop: 18 }} />}
       {!chain.archived && cloud.status !== 'none' && (
         <View style={{ marginTop: 14 }}>
-          <Row title={chain.ortak?.kod ? 'Birlikte' : 'Arkadaşla yap'} note={mate || (chain.ortak?.kod ? 'Arkadaşın bekleniyor' : 'En çok altı kişi, herkes kendi halkasını kapatır')} onPress={() => router.push({ pathname: '/together/[id]', params: { id: chain.id } })} />
+          <Row title={chain.ortak?.kod ? 'Birlikte' : 'Arkadaşla yap'} note={mate || (chain.ortak?.kod ? 'Arkadaşın bekleniyor' : 'En çok dört kişi, herkes kendi halkasını kapatır')} onPress={() => router.push({ pathname: '/together/[id]', params: { id: chain.id } })} />
+        </View>
+      )}
+      {/* Tek halkalık zincirin ucu kendisidir */}
+      {(hasTip || (!chain.archived && chain.weeks !== 1)) && (
+        <View style={{ marginTop: chain.archived || cloud.status === 'none' ? 14 : 0 }}>
+          <Row title="Zincirin ucunda" note={tip ? `${tip.aim.ad}, ${aimLine(tip)}` : 'Halkalar kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: hasTip ? '/aim/[id]' : '/aim-write/[id]', params: { id: chain.id } })} />
         </View>
       )}
       <View style={{ marginTop: 30, paddingTop: 20, borderTopWidth: 1, borderColor: color.line }}>

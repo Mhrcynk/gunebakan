@@ -14,7 +14,7 @@ type Doc = Account & { cihazlar?: Record<string, Device>; anahtar?: string };
 type Push = (sub: Subscription, body: string, key: { publicKey: string; privateKey: string }, topic: string) => Promise<number>;
 
 /** Hatırlatma 3 saatten sonra anlamını yitirir, arkadaş haberi kapalı telefonu bir gün bekler */
-export const ttlOf = (topic: string) => (topic === 'daily' || topic === 'summary' ? 3 : 24) * 3600;
+export const ttlOf = (topic: string) => (topic === 'daily' || topic === 'summary' ? 3 : topic.startsWith('u-') ? 10 : 24) * 3600;
 const BASE = 'https://mhrcynk.github.io/gunebakan/';
 const b64 = (x: ArrayBuffer | string) => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -95,7 +95,7 @@ export const run = async (sa: ServiceAccount, push: Push, now = new Date(), http
         const devices = Object.entries(d.cihazlar ?? {});
         const wall = wallClock(now, devices[0]?.[1].dilim || 'Europe/Istanbul');
         out.cihaz += devices.length;
-        const ready = devices.length ? due(d, wall, 0).map((r) => ({ key: keyOf(r), topic: r.slot as string, body: payloadOf(r, BASE, d.yan) as object })) : [];
+        const ready = devices.length ? due(d, wall, 0).map((r) => ({ key: keyOf(r), topic: r.aim ? topicOf(keyOf(r)) : (r.slot as string), body: payloadOf(r, BASE, d.yan) as object })) : [];
         const old = stale(d, now);
         if (devices.length && d.notify?.friends !== false && !isQuiet(wall)) {
           const [bonds, docs] = await friendsNow();

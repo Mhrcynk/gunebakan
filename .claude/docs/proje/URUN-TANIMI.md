@@ -25,15 +25,27 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 
 ## Arkadaşlar ve birlikte zincir
 İsteğe bağlı. Arkadaş bir kez bağlantıyla eklenir, zincir bitse de listede kalır. Sonra zincire uygulamanın içinden çağrılır. Bağlantı zincirin içinden gönderilirse açan hem arkadaş olur hem zincire katılır.
-- Bir zinciri en çok altı kişi yürütür. Yeni kişiyi yalnızca zinciri başlatan çağırır
+- Bir zinciri en çok dört kişi yürütür (30 Aralık 2026, kullanıcı istedi: kalabalık ekran olmasın; önce altıydı). Eskiden kalan daha kalabalık grup sürer, büyüyemez. Yeni kişiyi yalnızca zinciri başlatan çağırır
 - Herkes kendi halkasını kapatır, hedefler farklı olabilir, birinin boş günü ötekilerinkini bozmaz
 - Grup halkasında kişi sayısı kadar pay vardır. Pay kişinin kendi günleriyle dolar; turuncu her yerde yalnızca bugündür. Herkes kapatınca grup halkası boyanır, her hafta için bir kez kutlanır. İki kişide de aynıdır (halkaların iç içe geçmesi 29 Aralık 2026'da kaldırıldı)
 - İki haftadır hiç işareti olmayan ve bu hafta başlamayan "ara verdi" görünür, halka onsuz kapanır; işaretleyince payı geri gelir (30 Aralık 2026)
 - Puan, sıralama, dürtme ve ek bildirim yok. Kapatmayan değil, kapatan sayılır
 - Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, birlikte, birlikte ayarları, birlikte zinciriniz, halkanız kapandı
 
+## Zincirin ucunda
+Halkalar kapanınca yapılacak bir şey (30 Aralık 2026, kullanıcı istedi). Tek başına da, 2-4 kişilik grupla da olur. Kod `src/lib/aim.ts`.
+- Ne yapılacağı ve kaç halka sonra olacağı yazılır. Aynı anda tek hedef. Uygulama ne yapılacağını önermez, örnek göstermez
+- Tek başına kendi halkaların, grupta herkesin kapattığı haftalar sayılır. Kaçan hafta sıfırlamaz, bir hafta ileri kaydırır. Ara veren saymayı durdurmaz
+- Yazıldığı haftadan sayılır; o haftanın halkası kapandıysa sıradakinden
+- Son halka kapanınca "Zamanı geldi" herkese bir kez çıkar, gün seçilir. Gün seçilince kazanılmıştır, işaret kalksa da geri gitmez
+- Grupta herkes yazar, değiştirir ve gününü seçer
+- "Yaptık" deyince "Birlikte yaptıklarınız" listesine geçer, kişinin kendi kaydında da durur
+- Tek başınayken yazılan, zincir birlikte yürümeye başlayınca taşınır, kapanan halkalar sayılı kalır. Kazanılmış olan, birliktelik ya da zincir bitse de kişide durur; yarım kalan ortak hedef birliktelikle biter
+- Ana ekranda durmaz: zincirin alt gözünde (süreli zincirde ortasında), Birlikte ekranında "Birlikte zinciriniz" satırının yerinde, Düzenle'de. Tek halkalık zincirde yoktur
+- Bildirim: gün seçilince ötekilere, o sabah 09.00'da herkese bir kez. Son halkanın haberi "Zamanı geldi" olarak gider
+
 ## Ekranlar
-- Karşılama: yana kayan altı slogan (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
+- Karşılama: yana kayan yedi slogan (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
 - Bugün: başlık, hafta, güneşler. Kart, satır ve ayrı düğme yok.
 - Zincir: yılın şekli, haftanın günleri, "Bugün yaptım", "Düzenle".
 - Yeni zincir: iki ekran. İlkinde tür (Yapacağım, Bırakacağım), ad ve neden; ikincisinde gün sayısı, süre, başlangıç, saat ve yılın adı.

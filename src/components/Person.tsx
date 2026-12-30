@@ -20,7 +20,7 @@ export function Person({ pic, name, note, size = 52, right, noteLines, big }: { 
   );
 }
 
-const SEES = ['Adın, soyadın ve resmin', 'Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'Boş geçen günlerin'];
+const SEES = ['Adın, soyadın ve resmin', 'Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'Boş geçen günlerin', 'Zincirin ucuna yazdığın ve seçtiğin gün'];
 const HIDDEN = ['Öteki zincirlerin ve daha eski günlerin', 'Notların, nedenin, e-posta adresin', 'Yan uygulamalara yazdıkların'];
 /** Yalnızca arkadaş olunca: ortak zincir yokken */
 const FRIEND_SEES = ['Adın, soyadın ve resmin'];
@@ -38,10 +38,10 @@ export function WhatTheySee({ friend }: { friend?: boolean }) {
 }
 
 /** Dokununca açılan kişi satırı. on verilirse seçim kutusudur */
-export function PersonRow({ pic, name, note, onPress, on, disabled, right, label }: { pic: string; name: string; note?: string; onPress?: () => void; on?: boolean; disabled?: boolean; right?: ReactNode; label?: string }) {
+export function PersonRow({ pic, name, note, onPress, on, disabled, right, label, tight }: { /** Kalabalık ekranda biraz daha alçak */ tight?: boolean; pic: string; name: string; note?: string; onPress?: () => void; on?: boolean; disabled?: boolean; right?: ReactNode; label?: string }) {
   const body = (
     <>
-      <Avatar pic={pic} size={48} />
+      <Avatar pic={pic} size={tight ? 44 : 48} />
       <View style={{ flex: 1 }}>
         <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{name}</Txt>
         {!!note && <Txt kind="note">{note}</Txt>}
@@ -53,7 +53,7 @@ export function PersonRow({ pic, name, note, onPress, on, disabled, right, label
       ))}
     </>
   );
-  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14, minHeight: 68, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line };
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14, minHeight: tight ? 60 : 68, paddingVertical: tight ? 4 : 8, borderBottomWidth: 1, borderColor: color.line };
   if (!onPress) return <View style={row}>{body}</View>;
   return (
     <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'checkbox'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} accessibilityLabel={label} onPress={onPress} style={[row, disabled && { opacity: 0.45 }]}>

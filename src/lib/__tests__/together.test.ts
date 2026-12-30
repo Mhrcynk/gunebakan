@@ -251,7 +251,7 @@ describe('firestore.rules', () => {
     expect(ask({ op: 'create', uid: 'ben', after: raw({ ...called(), fazla: 1 }) })).toBe(false);
     expect(ask({ op: 'create', uid: 'ben', after: raw({ ...called(), cagrilan: ['1', '2', '3', '4', '5', '6'] }) })).toBe(false);
   });
-  test('yalnızca başlatan çağırır, altı kişiyi geçemez', () => {
+  test('yalnızca başlatan çağırır, dört kişiyi geçemez', () => {
     const more = change(two(), (d) => { d.cagrilan!.push('can'); });
     expect(upd('ben', two(), more)).toBe(true);
     expect(upd('elif', two(), more)).toBe(false);

@@ -1,6 +1,7 @@
 import type { Tree } from './cloudDoc';
 import type { ISODate } from './calendar';
 import type { SisterNotes } from './sisters';
+import type { Aim, Done } from './aim';
 import type { Bond, Card, GroupDoc, Side } from './together';
 
 /** name ve photo Google'daki ad soyad ve resim adresi, yoksa boş */
@@ -30,6 +31,10 @@ export type Groups = {
   open: (kod: string, until: number) => Promise<void>;
   join: (kod: string, uid: string, side: Side) => Promise<void>;
   write: (kod: string, uid: string, side: Side) => Promise<void>;
+  /** Zincirin ucundakini yazar, null kaldırır */
+  aim: (kod: string, aim: Aim | null) => Promise<void>;
+  /** Ucundaki yapıldı: listeye geçer */
+  did: (kod: string, key: string, done: Done) => Promise<void>;
   /** Biri çıkar, ötekiler sürdürür. starter: başlatan ayrılıyorsa yerine geçen */
   leave: (kod: string, uid: string, starter?: string) => Promise<void>;
   remove: (kod: string) => Promise<void>;

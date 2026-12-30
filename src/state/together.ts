@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { kimlik } from '../../ortak/profil';
+import { type Aim, aimState, carry, type Done, won } from '@/lib/aim';
 import { Day, mondayOf, toISO } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import type { Cloud } from '@/lib/cloud';
@@ -40,12 +41,18 @@ export type Together = {
   drop: (c: Chain, uid: string) => void;
   /** Birlikte yapmayı bitirir. Zincir ve günler durur */
   end: (c: Chain) => void;
+  /** Zincirin ucundakini yazar, null kaldırır. Birlikte yürüyorsa herkeste değişir */
+  setAim: (c: Chain, aim: Aim | null) => Promise<void>;
+  /** Ucundaki yapıldı */
+  didAim: (c: Chain, aim: Aim, gun: string) => Promise<void>;
   unfriend: (f: Friend) => void;
   /** Arkadaşın geldiği haberi okundu */
   greet: (f: Friend) => void;
 };
 type Props = { cloud: { current: Cloud | null }; uid: string | undefined; account: { name: string; photo: string; email: string }; state: AppState; today: Day; dispatch: (a: Action) => void };
 
+/** İnternetsiz yazma sırada bekler, cevabı gelmez: hata hemen gelmediyse yazılmış sayılır */
+const soon = (job: Promise<void>) => Promise.race([job, new Promise<void>((ok) => setTimeout(ok, 2500))]);
 const quiet = (what: string) => (e: unknown) => console.warn(what, (e as { code?: string })?.code ?? e);
 
 /** Arkadaşlıkları, birlikte yürüyen zincirleri ve çağrıları dinler; kendi tarafını güncel tutar */
@@ -59,6 +66,7 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
   const me = useMemo(() => kimlik(state.profile, { ad: account.name, resim: account.photo, eposta: account.email }), [state.profile, account.name, account.photo, account.email]);
   const codes = [...new Set(state.chains.flatMap((c) => c.ortak?.kod ?? []))].sort().join();
   const tidied = useRef(new Set<string>());
+  const seeded = useRef(new Set<string>());
   const latest = useRef({ chains: state.chains, docs });
   latest.current = { chains: state.chains, docs };
 
@@ -95,6 +103,8 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
       if (lost || !p || !p.kisiler.includes(uid)) {
         const names = tieNames(c.ortak);
         dispatch({ type: 'together', id: c.id, tie: names.length ? { gitti: andList(shortNames(names)) } : null });
+        // Kazanılmış hedef kişide kalır
+        if (c.ortak!.uc && !c.yapilan?.[c.ortak!.uc.id]) dispatch({ type: 'aim', id: c.id, aim: c.ortak!.uc });
         continue;
       }
       const g = groupIn(kod, p, uid)!;
@@ -118,9 +128,26 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
       if ((c.ortak!.ad && g.mates[0]) || !sameSide(kisi, old)) {
         const { ad: _old, ...tie } = c.ortak!;
         dispatch({ type: 'together', id: c.id, tie: { ...tie, kisi } });
+        continue;
+      }
+      // Birlikte yapılanlar kişinin kendi kaydına da geçer: birliktelik bitse de silinmez
+      const fresh = Object.entries(g.did).filter(([key, d]) => !c.yapilan?.[key] && d.gun >= toISO(g.since));
+      if (fresh.length) {
+        for (const [key, done] of fresh) dispatch({ type: 'did', id: c.id, key, done });
+        continue;
+      }
+      // Tek başınayken yazılan hedef, zincir birlikte yürümeye başlayınca ortak kayda taşınır
+      if (g.blank && g.mine && c.uc && !seeded.current.has(kod)) {
+        seeded.current.add(kod);
+        cloud.current?.groups.aim(kod, carry(c.uc, c, null, today)).catch(quiet('Hedef ortak kayda yazılamadı'));
+      }
+      const keep = won(aimState(c, g, today));
+      if (!sameSide(keep ?? undefined, c.ortak!.uc)) {
+        const { uc: _uc, ...tie } = c.ortak!;
+        dispatch({ type: 'together', id: c.id, tie: keep ? { ...tie, uc: keep } : tie });
       }
     }
-  }, [docs, shut, bonds, state.chains, uid, dispatch, cloud]);
+  }, [docs, shut, bonds, state.chains, uid, dispatch, cloud, today]);
 
   // Kendi tarafım değiştiyse gönder. Kısa beklenir ki başka cihazdaki işaret önce buraya gelsin
   useEffect(() => {
@@ -247,8 +274,11 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
         for (const l of linksFrom(bonds ?? {}, uid)) if (l.grup === kod) cloud.current.bonds.remove(l.kod).catch(quiet('Bağlantı silinemedi'));
       }
       dispatch({ type: 'together', id: chain.id, tie: null });
+      const p = kod ? latest.current.docs[kod] : null;
+      const keep = p && uid ? won(aimState(chain, groupIn(kod!, p, uid), today)) : null;
+      if (keep) dispatch({ type: 'aim', id: chain.id, aim: keep });
     },
-    [cloud, uid, bonds, dispatch],
+    [cloud, uid, bonds, dispatch, today],
   );
 
   return useMemo(() => {
@@ -292,6 +322,20 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
       },
       drop,
       end,
+      setAim: async (c, aim) => {
+        const kod = c.ortak?.kod;
+        if (!kod) return dispatch({ type: 'aim', id: c.id, aim });
+        const old = groupOf(c)?.aim;
+        await soon(need().c.groups.aim(kod, aim));
+        // Kendi kaydındaki eski kopya da kalkar, yoksa birliktelik bitince geri gelirdi
+        if (!aim && c.uc && c.uc.id === old?.id) dispatch({ type: 'aim', id: c.id, aim: null });
+      },
+      didAim: async (c, aim, gun) => {
+        const done: Done = { ad: aim.ad, n: aim.n, gun };
+        const kod = c.ortak?.kod;
+        if (kod) await soon(need().c.groups.did(kod, aim.id, done));
+        dispatch({ type: 'did', id: c.id, key: aim.id, done });
+      },
       unfriend: (f) => {
         for (const c of state.chains) {
           const g = withOthers(c);
@@ -304,7 +348,7 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
         if (uid && f.kod) cloud.current?.bonds.write(f.kod, uid, { ...me, gordu: true }).catch(quiet('Haber işaretlenemedi'));
       },
     };
-  }, [me, uid, docs, bonds, closed, asked, state.chains, invite, unlink, read, befriend, join, call, end, cloud, dispatch]);
+  }, [me, uid, docs, bonds, closed, asked, state.chains, invite, unlink, read, befriend, join, call, end, need, cloud, dispatch]);
 }
 export const linkUrl = (kod: string) => INVITE_URL + kod;
 export { INVITE_DAYS };

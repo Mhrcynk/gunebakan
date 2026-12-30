@@ -1,10 +1,11 @@
 import { atLocalTime, DAY, Day, mondayOf, toDay, toISO, WEEK, weekday } from './calendar';
+import { readAim } from './aim';
 import { Chain, countIn, endOf, goalOf, isClosed, lastDay, lineFor } from './chains';
 
-export type Kind = 'day' | 'risk' | 'comeback' | 'weekly';
-/** Günde en çok bir hatırlatma (daily), pazar akşamı bir de özet (summary) */
-export type Slot = 'daily' | 'summary';
-export type Reminder = { chainId: string; day: string; at: Date; slot: Slot; kind: Kind; /** Bırakma zinciri: düğmede "Uzak durdum" yazar */ quit?: boolean; title: string; body: string };
+export type Kind = 'day' | 'risk' | 'comeback' | 'weekly' | 'aim';
+/** Günde en çok bir hatırlatma (daily), pazar akşamı bir de özet (summary). Zincirin ucundakinin günü gelince o sabah bir kez (aim) */
+export type Slot = 'daily' | 'summary' | 'aim';
+export type Reminder = { chainId: string; day: string; at: Date; slot: Slot; kind: Kind; /** Bırakma zinciri: düğmede "Uzak durdum" yazar */ quit?: boolean; /** Zincirin ucundakinin kimliği */ aim?: string; title: string; body: string };
 
 /** Kullanıcının açıp kapattığı türler */
 export type Notify = { daily: boolean; weekly: boolean; /** Arkadaş haberleri: yalnızca tarayıcıda, sunucudan gelir (friendNews.ts) */ friends: boolean };
@@ -13,6 +14,7 @@ export const ALL_ON: Notify = { daily: true, weekly: true, friends: true };
 const HORIZON = 14;
 const AWAY_AFTER = 7;
 const EVENING = '20:00';
+export const MORNING = '09:00';
 
 const running = (chains: Chain[], day: Day) => chains.filter((c) => !c.archived && toDay(c.start) <= day && endOf(c) > day);
 
@@ -88,5 +90,15 @@ export const planSummaries = (chains: Chain[], now: Date, today: Day, notify: No
   return out;
 };
 
+/** Zincirin ucundakinin günü: o sabah tek hatırlatma. Birlikte yürüyenin haberi ortak kayıttan gelir (friendNews.ts). Biten zincirin günü de gelir */
+export const planAims = (chains: Chain[], now: Date, today: Day, notify: Notify = ALL_ON): Reminder[] =>
+  chains.flatMap((c): Reminder[] => {
+    const aim = c.ortak?.kod ? null : readAim(c.uc);
+    if (!notify.daily || !aim?.gun || toDay(aim.gun) < today) return [];
+    const at = atLocalTime(toDay(aim.gun), MORNING);
+    return at <= now ? [] : [{ chainId: c.id, day: aim.gun, at, slot: 'aim', kind: 'aim', aim: aim.id, ...aimWords(aim.ad, c.name) }];
+  });
+export const aimWords = (ad: string, name: string) => ({ title: `Bugün: ${ad}`, body: `${name} zincirinin ucundaki gün geldi.` });
+
 export const planAll = (chains: Chain[], now: Date, today: Day, notify: Notify = ALL_ON) =>
-  [...planReminders(chains, now, today, notify), ...planSummaries(chains, now, today, notify)].sort((a, b) => +a.at - +b.at);
+  [...planReminders(chains, now, today, notify), ...planSummaries(chains, now, today, notify), ...planAims(chains, now, today, notify)].sort((a, b) => +a.at - +b.at);

@@ -1,13 +1,15 @@
 /**
  * Arkadaşlar ve birlikte yürüyen zincirler (VERI.md).
  * arkadaslik/{kod}: iki kişinin arkadaşlığı, zincirden bağımsız durur.
- * birlikte/{kod}: en çok altı kişinin yan yana yürüttüğü zincir. Herkes kendi zincirini tutar ve yalnızca kendi tarafını yazar.
+ * birlikte/{kod}: en çok dört kişinin yan yana yürüttüğü zincir. Herkes kendi zincirini tutar ve yalnızca kendi tarafını yazar.
  */
 import { kimlik } from '../../ortak/profil';
+import { type Aim, type Done, readAim, readDone } from './aim';
 import { DAY, Day, formatDay, ISODate, mondayOf, MONTHS, toDay, toISO, WEEK } from './calendar';
 import { BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, startsOn } from './chains';
 
-export const MOST = 6;
+/** 30 Aralık 2026'da altıdan dörde indi. Daha kalabalık eski grup bozulmaz, yalnızca yeni kişi çağrılamaz */
+export const MOST = 4;
 export type Card = { ad: string; resim: string };
 /** gir: zincire katıldığı haftanın pazartesisi. Öncesi paylaşılmaz */
 export type Side = Card & { zincir: string; birakma: boolean; hedef: Goal; gecmis: Record<ISODate, Goal>; bas: ISODate; gunler: Record<ISODate, 1>; gir?: ISODate };
@@ -21,6 +23,10 @@ export type GroupDoc = {
   ilk: ISODate;
   /** Uygulama içinden çağrılan, daha katılmamış arkadaşlar */
   cagrilan?: string[];
+  /** Zincirin ucundaki, herkes yazar. null: kaldırıldı ya da yapıldı, yoksa hiç yazılmadı */
+  uc?: Aim | null;
+  /** Birlikte yapılanlar */
+  yapilan?: Record<string, Done>;
   k: Record<string, Side>;
 };
 export type Bond = {
@@ -40,7 +46,7 @@ export type Bond = {
  * Zincirde duran bağ. kisi: geldiği görülen arkadaşlar, uid -> ad. hafta: kutlanan son ortak hafta.
  * gitti: biten birlikteliğin adları, haber okununca silinir. ad: iki kişilik eski kayıtlarda arkadaşın adı
  */
-export type Tie = { kod?: string; kisi?: Record<string, string>; ad?: string; hafta?: ISODate; gitti?: string };
+export type Tie = { kod?: string; kisi?: Record<string, string>; ad?: string; hafta?: ISODate; gitti?: string; /** Kazanılmış ortak hedefin kopyası: kaydı arkadaşı silerse de kişide kalsın */ uc?: Aim };
 
 export const INVITE_DAYS = 7;
 export const INVITE_URL = 'https://mhrcynk.github.io/gunebakan/davet/#';
@@ -84,7 +90,7 @@ export const chainOf = (s: Side | undefined): Chain | null => {
 
 /** Zincirde yan yana yürünen kişi. since: halkası grubun halkasına bu haftadan sonra girer */
 export type Mate = Card & { uid: string; chain: Chain; since: Day; /** Zincire katıldığı hafta */ met: Day };
-export type Group = { kod: string; mates: Mate[]; called: string[]; /** Zinciri ben başlattım, çağırabilirim */ mine: boolean; since: Day };
+export type Group = { kod: string; mates: Mate[]; called: string[]; /** Zinciri ben başlattım, çağırabilirim */ mine: boolean; since: Day; aim: Aim | null; /** Ortak kayda daha hiç hedef yazılmadı */ blank: boolean; did: Record<string, Done> };
 export const groupIn = (kod: string, p: GroupDoc | null | undefined, uid: string): Group | null => {
   if (!p || !p.kisiler.includes(uid)) return null;
   const from = (id: string) => toDay(isISO(p.k[id]?.gir) ? p.k[id].gir! : p.ilk);
@@ -92,10 +98,10 @@ export const groupIn = (kod: string, p: GroupDoc | null | undefined, uid: string
     const chain = id === uid ? null : chainOf(p.k[id]);
     return chain ? [{ ...kimlik(p.k[id], null), uid: id, chain, since: Math.max(from(id), firstWeek(chain)), met: from(id) }] : [];
   });
-  return { kod, mates, called: (p.cagrilan ?? []).filter((id) => !p.kisiler.includes(id)), mine: p.acan === uid, since: from(uid) };
+  return { kod, mates, called: (p.cagrilan ?? []).filter((id) => !p.kisiler.includes(id)), mine: p.acan === uid, since: from(uid), aim: readAim(p.uc), blank: p.uc === undefined, did: readDone(p.yapilan) };
 };
 /** Boş yer: katılan ve çağrılan herkes sayılır */
-export const roomIn = (g: Group) => MOST - 1 - g.mates.length - g.called.length;
+export const roomIn = (g: Group) => Math.max(0, MOST - 1 - g.mates.length - g.called.length);
 
 export type Friend = Card & { uid: string; /** arkadaslik kaydı. Yalnızca ortak zincirden tanınıyorsa boş */ kod: string; since: Day | null; /** Kabul ettiği daha görülmedi */ fresh: boolean };
 /** Kişi kişi arkadaşlar, ada göre. Eskiden iki kişilik zincirle başlayanlar da görünür */

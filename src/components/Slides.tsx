@@ -1,12 +1,13 @@
 import { ComponentRef, ReactNode, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { SvgXml } from 'react-native-svg';
+import Svg, { SvgXml } from 'react-native-svg';
 
 import { gunesSvg, kapsulEni, OLCU, SIRA } from '../../ortak/dock';
 import { SisterId } from '@/lib/sisters';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
+import { Tip } from './Aim';
 import { Capsule } from './Capsule';
 import { Press } from './motion';
 import { GroupRing } from './GroupRing';
@@ -17,13 +18,13 @@ import { YearSun } from './YearSun';
 
 type Art = { w: number; h: number };
 /** Üç hafta: kapandı, yarım kaldı, yenisi sürüyor. Çizgi hiç kopmaz */
-const Weeks = ({ w, h }: Art) => {
+const Weeks = ({ w, h, tip }: Art & { /** Üçü de kapandı, sonuncusu zincirin ucu */ tip?: boolean }) => {
   const s = Math.min(w * 0.3, h * 0.72);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ position: 'absolute', left: 0, right: 0, top: s * 0.5625 - 2, height: 4, borderRadius: 2, backgroundColor: color.ink }} />
       {/* Sarmalanmazsa çizgi halkaların üstüne çıkar */}
-      {[4, 2, 4].map((n, i) => <View key={i}><Ring size={s} n={n} goal={4} seed={i + 3} bare /></View>)}
+      {(tip ? [4, 4, 4] : [4, 2, 4]).map((n, i) => <View key={i}><Ring size={s} n={n} goal={4} seed={i + 3} bare />{tip && i === 2 && <Svg width={s} height={s} viewBox="0 0 80 80" style={{ position: 'absolute' }}><Tip cx={40} cy={45} r={33} width={4} /></Svg>}</View>)}
     </View>
   );
 };
@@ -49,13 +50,14 @@ const Apps = ({ w, h }: Art) => {
     </View>
   );
 };
-/** Uygulamanın yaptığı altı iş, her biri bir cümlede. Yeni özellik eklenince buraya da bakılır */
+/** Uygulamanın yaptığı yedi iş, her biri bir cümlede. Yeni özellik eklenince buraya da bakılır */
 export const SLIDES: { title: string; body: string; art: (a: Art) => ReactNode }[] = [
   { title: 'Her gün bir parça.', body: 'Haftada kaç gün, sen seç. Yaptığın ya da uzak durduğun her gün bir parça olur.', art: () => null },
   { title: 'Boş gün zinciri bozmaz.', body: 'Ceza yok, sıfırlanma yok. Pazartesi yeni halkayla başlarsın.', art: (a) => <Weeks {...a} /> },
   { title: '52 hafta, bir güneş.', body: 'Kapanan her halka, yılına bir ışın ekler.', art: ({ h }) => <YearSun size={h} n={31} total={52} /> },
   { title: 'Yarınki sana bir satır.', body: 'Kaldığın yeri yaz, yarın karşına çıksın. Haftadan aklında kalan defterinde birikir.', art: (a) => <Note {...a} /> },
   { title: 'Yan yana daha kolay.', body: 'Bir zinciri arkadaşlarınla yürüt. Herkes kendi haftasını kapatınca ortak halkanız da kapanır.', art: (a) => <Together {...a} /> },
+  { title: 'Ucunda bir şey olsun.', body: 'Halkalar kapanınca ne yapacağını yaz, zamanı gelince gününü seç.', art: (a) => <Weeks {...a} tip /> },
   { title: 'Bir güneş, üç uygulama.', body: 'Sigarayı bırak, İngilizce konuş, kitabını oku. Hepsi zincirine işlenir.', art: (a) => <Apps {...a} /> },
 ];
 function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {

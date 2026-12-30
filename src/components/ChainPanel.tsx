@@ -10,6 +10,7 @@ import { Avatar } from './Avatar';
 import { EmptySeat } from './Duo';
 import { GroupRing } from './GroupRing';
 import { WeekStrip } from './WeekStrip';
+import { aimLine, aimState, aimWeek, showsIn } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
 import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
@@ -58,21 +59,33 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const shared = group ? sharedWeeks(chain, group, today) : undefined;
   const withWhom = friend ? `${friend.ad} ile` : group ? `${group.mates.length + 1} kişi birlikte` : '';
 
+  // Zincirin ucundaki, boş duran alt gözde yazar. Eski yılın sayfasında görünmez
+  const tip = chain.archived || showsIn(year, today) || chain.weeks ? aimState(chain, together.groupOf(chain), today) : null;
+  const tipWeek = tip ? aimWeek(tip.aim, chain, together.groupOf(chain), today) : null;
+  const toTip = () => router.push({ pathname: '/aim/[id]', params: { id: chain.id } });
+
   /** Yatık sonsuzluk */
   const spread = (scale: number) => (
     <View>
-      <Figure chain={chain} weeks={weeks} today={today} scale={scale} wide shared={shared} {...(infinity ? { selected, onSelect: setPicked } : null)} />
+      <Figure chain={chain} weeks={weeks} today={today} scale={scale} wide shared={shared} tip={tipWeek} {...(infinity ? { selected, onSelect: setPicked } : null)} />
       {!infinity && <Txt kind="title" style={{ position: 'absolute', top: 18 * scale, left: 0, right: 0, textAlign: 'center' }}>{chain.weeks ? durationName(chain.weeks) : year}</Txt>}
       <View pointerEvents="none" style={{ position: 'absolute', left: 95 * scale, width: 220 * scale, top: 150 * scale }}>
         <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 220 * scale, 29, 2)]}>{chain.name}</Txt>
         <Txt kind="note" style={{ textAlign: 'center' }}>{rule}</Txt>
         {!!withWhom && <Txt kind="note" style={{ textAlign: 'center' }}>{withWhom}</Txt>}
       </View>
+      {tip ? (
+        <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 145 * scale }}>
+          <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(tip.aim.ad, 220 * scale, 29, 2)]}>{tip.aim.ad}</Txt>
+          <Txt kind="note" style={{ textAlign: 'center' }}>{aimLine(tip)}</Txt>
+        </Press>
+      ) : (
       <View pointerEvents="none" style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 150 * scale }}>
         {!chain.weeks && <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(label, 220 * scale, 29, 2)]}>{label}</Txt>}
         <Txt kind="note" style={{ textAlign: 'center' }}>{under}</Txt>
         {!!goal && <Txt kind="note" style={{ textAlign: 'center' }}>{`her halkayı kapatırsan\n${goal}`}</Txt>}
       </View>
+      )}
     </View>
   );
 
@@ -126,9 +139,14 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     );
     return (
       <View>
-        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={setPicked} shared={shared} />
+        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={setPicked} shared={shared} tip={tipWeek} />
         {words(112, chain.name, total.days ? `${days} ${chain.quit ? 'uzak durdun' : 'oldu'}${withWhom && `\n${withWhom}`}` : withWhom || rule)}
-        {goal ? words(452, titled ? chain.titles[String(year)] : goal, titled ? `her halkayı kapatırsan\n${goal}` : 'her halkayı kapatırsan') : words(452, titled ? chain.titles[String(year)] : `${closed} halka`, titled ? `${closed} halka kapandı` : 'kapandı')}
+        {tip ? (
+          <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={[at(440), { minHeight: 64 }]}>
+            <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 178 * scale, 23.5 * f)]}>{tip.aim.ad}</Txt>
+            <Txt kind="note" style={{ textAlign: 'center', fontSize: 14 * f, lineHeight: 20 * f }}>{aimLine(tip)}</Txt>
+          </Press>
+        ) : goal ? words(452, titled ? chain.titles[String(year)] : goal, titled ? `her halkayı kapatırsan\n${goal}` : 'her halkayı kapatırsan') : words(452, titled ? chain.titles[String(year)] : `${closed} halka`, titled ? `${closed} halka kapandı` : 'kapandı')}
       </View>
     );
   };
@@ -137,8 +155,14 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     const scale = Math.min((width - 16) / FIGURE.width, room / CROP.height, 1.35);
     return (
       <View>
-        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={setPicked} crop shared={shared} />
-        {kind === 'circle' && (
+        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={setPicked} crop shared={shared} tip={tipWeek} />
+        {kind === 'circle' && tip && (
+          <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={{ position: 'absolute', left: 128 * scale, width: 134 * scale, top: (290 - CROP.top) * scale, minHeight: 92 * scale, justifyContent: 'center' }}>
+            <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 134 * scale, 21)]}>{tip.aim.ad}</Txt>
+            <Txt kind="note" style={{ textAlign: 'center' }}>{aimLine(tip)}</Txt>
+          </Press>
+        )}
+        {kind === 'circle' && !tip && (
           <View pointerEvents="none" style={{ position: 'absolute', left: 133 * scale, width: 124 * scale, top: (294 - CROP.top) * scale }}>
             <Txt kind="title" numberOfLines={1} style={[{ textAlign: 'center' }, fit(`${total.days} gün`, 124 * scale, 29)]}>{total.days} gün</Txt>
             {total.amount && <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', fontSize: Math.min(14, 16 * scale), lineHeight: Math.min(20, 23 * scale) }}>{totalText(total)}</Txt>}
@@ -250,6 +274,12 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     </View>
   );
 }
+
+/** İki satıra sığmayan uzun ad küçülmek yerine üçüncü satıra iner */
+const tipFit = (text: string, width: number, size: number) => {
+  const two = fit(text, width, size, 2);
+  return (two.fontSize as number) >= 14 ? two : { fontSize: 14, lineHeight: 17 };
+};
 
 /** Alt satırdaki kısa yol: simge ve adı */
 const Tag = ({ icon, title }: { icon: LineName; title: string }) => (

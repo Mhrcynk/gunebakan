@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { AimRow } from '@/components/Aim';
 import { EmptySeat, FaceRing } from '@/components/Duo';
 import { GroupRing, groupSize } from '@/components/GroupRing';
 import { Press } from '@/components/motion';
@@ -9,6 +10,7 @@ import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { SignInFirst } from '@/components/SignInFirst';
 import { Button, fit, Icon, IconButton, Txt } from '@/components/ui';
+import { aimState } from '@/lib/aim';
 import { formatDay, formatWeek, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, statusText } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
@@ -57,8 +59,11 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
   const [big, small] = alone ? ['Çağrın', 'yolda'] : soon ? [formatDay(first), 'haftası başlıyor'] : parts.length < 2 ? ['Şimdilik', 'tek başına'] : closed === parts.length ? ['Hepiniz', 'kapattınız'] : closed ? [`${closed} kişi`, 'kapattı'] : ['Bu hafta', 'sürüyor'];
   const weeks = weeksOf(chain, g, today);
   const done = sharedWeeks(chain, g, today).length;
-  const face = width < 360 ? 40 : 48;
-  const r = Math.min(g.mates.length > 2 ? 66 : 76, (Math.min(width, 430) - 40 - groupSize(0, face)) / 2);
+  const s = aimState(chain, g, today);
+  // Dört kişi ve zincirin ucundaki de tek ekrana sığsın
+  const full = g.mates.length > 2;
+  const face = width < 360 || full ? 40 : 48;
+  const r = Math.min(full ? 58 : 76, (Math.min(width, 430) - 40 - groupSize(0, face)) / 2);
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -77,9 +82,9 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
         </GroupRing>
       </View>
       {closed === parts.length && parts.length > 1 && <Txt kind="strong" style={{ textAlign: 'center' }}>Halkanız kapandı</Txt>}
-      <PersonRow pic={together.me.resim} name={together.me.ad} note={`Sen, ${small1(statusText(chain, week, today))}`} right={<FaceRing chain={chain} week={week} today={today} size={52} />} />
+      <PersonRow tight={full} pic={together.me.resim} name={together.me.ad} note={`Sen, ${small1(statusText(chain, week, today))}`} right={<FaceRing chain={chain} week={week} today={today} size={full ? 48 : 52} />} />
       {g.mates.map((m) => (
-        <PersonRow key={m.uid} pic={m.resim} name={m.ad} note={friendLine(m.chain, week, today)} label={`${m.ad}: ${friendLine(m.chain, week, today)}`} onPress={friend(m.uid) ? () => router.push({ pathname: '/friend/[uid]', params: { uid: m.uid } }) : undefined} right={<FaceRing chain={m.chain} week={week} today={today} size={52} hot={!!m.chain.days[toISO(today)]} />} />
+        <PersonRow key={m.uid} tight={full} pic={m.resim} name={m.ad} note={friendLine(m.chain, week, today)} label={`${m.ad}: ${friendLine(m.chain, week, today)}`} onPress={friend(m.uid) ? () => router.push({ pathname: '/friend/[uid]', params: { uid: m.uid } }) : undefined} right={<FaceRing chain={m.chain} week={week} today={today} size={full ? 48 : 52} hot={!!m.chain.days[toISO(today)]} />} />
       ))}
       {g.called.map((uid) => {
         const f = friend(uid);
@@ -92,7 +97,7 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
           <Icon name="next" />
         </Press>
       ))}
-      {weeks.length > 0 && <Row icon="zincir" title="Birlikte zinciriniz" note={done ? `${done} haftayı hep birlikte kapattınız` : 'Hepiniz kapatınca o hafta boyanır'} onPress={() => router.push({ pathname: '/weeks/[id]', params: { id: chain.id } })} />}
+      {s ? <AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: alone ? '/aim/[id]' : '/weeks/[id]', params: { id: chain.id } })} /> : weeks.length > 0 && <Row icon="zincir" title="Birlikte zinciriniz" note={done ? `${done} haftayı hep birlikte kapattınız` : 'Hepiniz kapatınca o hafta boyanır'} onPress={() => router.push({ pathname: '/weeks/[id]', params: { id: chain.id } })} />}
       <Row icon="ayar" title="Birlikte ayarları" note={g.mine ? 'Çağır, çıkar, ne görünür' : 'Ne görünür, bırak'} onPress={() => router.push({ pathname: '/group/[id]', params: { id: chain.id } })} />
     </Screen>
   );

@@ -1,4 +1,5 @@
 import { chainYear, DAY, Day, DAYS_SHORT, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
+import type { Aim, Done } from './aim';
 import type { Tie } from './together';
 import { formatAmount, Measure, parseMeasure } from './measure';
 
@@ -31,6 +32,12 @@ export type Chain = {
   archived: boolean;
   /** Arkadaşla yürüyorsa ortak kaydın bağı (together.ts) */
   ortak?: Tie;
+  /** Zincirin ucundaki (aim.ts). Birlikte yürürken ortak kayıttaki geçerlidir */
+  uc?: Aim;
+  /** Ucunda olup yapılanlar */
+  yapilan?: Record<string, Done>;
+  /** Görülen "zamanı geldi" ya da seçilen gün (seenKey) */
+  ucGordu?: string;
 };
 
 /** Boş yılı göstermek için */

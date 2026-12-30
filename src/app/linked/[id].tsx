@@ -6,6 +6,7 @@ import { GroupRing, groupSize, playTime } from '@/components/GroupRing';
 import { Enter } from '@/components/motion';
 import { Screen } from '@/components/Screen';
 import { Button, Txt } from '@/components/ui';
+import { aimState, isNewlyReady } from '@/lib/aim';
 import { formatWeek, mondayOf, toDay, toISO } from '@/lib/calendar';
 import { countIn } from '@/lib/chains';
 import { celebrate } from '@/lib/sound';
@@ -32,12 +33,14 @@ export default function Linked() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (!chain || !g) return null;
+  // Ucundakinin de zamanı geldiyse sıradaki ekran odur
+  const next = () => (isNewlyReady(chain, aimState(chain, together.groupOf(chain), today)) ? router.replace({ pathname: '/aim-ready/[id]', params: { id } }) : router.canGoBack() ? router.back() : router.replace('/'));
   const nth = sharedWeeks(chain, g, today).filter((w) => w <= week).length;
   const face = width < 360 ? 46 : 58;
   const r = Math.min(94, (width - 40 - groupSize(0, face)) / 2);
   const names = shortNames(parts.slice(1).map((p) => p.ad));
   return (
-    <Screen ground={color.sand} style={{ flexGrow: 1, justifyContent: 'center' }} footer={<Button title="Tamam" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
+    <Screen ground={color.sand} style={{ flexGrow: 1, justifyContent: 'center' }} footer={<Button title="Tamam" onPress={next} />}>
       <View style={{ alignItems: 'center' }}>
         <GroupRing r={r} face={face} slices={parts} edged play label={`${parts.length} kişilik halka kapandı`} />
         <Enter y={12} slow delay={after}><Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 14 }}>Halkanız kapandı</Txt></Enter>

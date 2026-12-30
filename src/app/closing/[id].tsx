@@ -9,6 +9,7 @@ import { GroupRing } from '@/components/GroupRing';
 import { SketchRing } from '@/components/SketchRing';
 import { YearRays } from '@/components/YearSun';
 import { Button, Field, Txt } from '@/components/ui';
+import { aimState, isNewlyReady } from '@/lib/aim';
 import { dateOf, formatWeek, mondayOf, toISO, yearOf } from '@/lib/calendar';
 import { countIn, daysIn, goalOf, raysOf, totalOf, totalText } from '@/lib/chains';
 import { drawingPlan } from '@/lib/drawing';
@@ -53,6 +54,7 @@ export default function Closing() {
   const done = () => {
     keep();
     if (linked) router.replace({ pathname: '/linked/[id]', params: { id: chain.id, week: toISO(linked) } });
+    else if (isNewlyReady(chain, aimState(chain, together.groupOf(chain), today))) router.replace({ pathname: '/aim-ready/[id]', params: { id: chain.id } });
     else router.back();
   };
   const keep = () => {

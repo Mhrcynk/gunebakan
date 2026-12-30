@@ -6,16 +6,17 @@ import { dateOf, Day, formatWeek, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, countIn, daysIn, goalOf } from '@/lib/chains';
 import { arrowOf, layoutFor, linksOf, monthLabels } from '@/lib/layout';
 import { color, font } from '@/theme';
+import { Tip } from './Aim';
 import { RingShape } from './Ring';
 
-type Props = { chain: Chain; weeks: Day[]; today: Day; scale: number; wide?: boolean; selected?: Day | null; onSelect?: (w: Day) => void; crop?: boolean; /** Arkadaşla birlikte kapanan haftalar: halkaya takılı küçük bir halka */ shared?: Day[] };
+type Props = { chain: Chain; weeks: Day[]; today: Day; scale: number; wide?: boolean; selected?: Day | null; onSelect?: (w: Day) => void; crop?: boolean; /** Arkadaşla birlikte kapanan haftalar: halkaya takılı küçük bir halka */ shared?: Day[]; /** Zincirin ucu: ucundakinin haftası üç ışınla durur */ tip?: Day | null };
 export const FIGURE = { width: 390, height: 648 };
 export const WIDE = { width: 844, height: 390 };
 /** Süreli zincirin çemberi için daha alçak kadraj */
 export const CROP = { top: 122, height: 404 };
 
 /** Zincirin tamamı: kum saati, sonsuzluk ya da çember */
-export function Figure({ chain, weeks, today, scale, wide = false, selected, onSelect, crop, shared }: Props) {
+export function Figure({ chain, weeks, today, scale, wide = false, selected, onSelect, crop, shared, tip }: Props) {
   const box = wide ? WIDE : FIGURE;
   const cx = wide ? 422 : 195;
   const cy = wide ? 200 : 324;
@@ -65,6 +66,11 @@ export function Figure({ chain, weeks, today, scale, wide = false, selected, onS
             </G>
           );
         })}
+        {tip != null && weeks.includes(tip) && (() => {
+          const s = l.spots[weeks.indexOf(tip)];
+          const big = l.kind === 'eight' ? 1.55 : 1.28;
+          return <Tip cx={cx + s.x} cy={cy + s.y} r={l.radius * big} dir={(Math.atan2(s.ny, s.nx) * 180) / Math.PI + 90} width={2.6 * k} />;
+        })()}
         {fixed.months.map((m) => (
           <SvgText key={m.label} x={m.x} y={m.y} textAnchor="middle" fontFamily={font.heavy} fontSize={12} fill={color.ink}>
             {m.label}
@@ -80,7 +86,7 @@ export function Figure({ chain, weeks, today, scale, wide = false, selected, onS
               onPress={() => onSelect(w)}
               accessibilityRole="button"
               accessibilityState={{ selected: w === selected }}
-              accessibilityLabel={`${formatWeek(w)}, ${countIn(chain, w)} gün${shared?.includes(w) ? ', birlikte kapandı' : ''}`}
+              accessibilityLabel={`${formatWeek(w)}, ${countIn(chain, w)} gün${shared?.includes(w) ? ', birlikte kapandı' : ''}${w === tip ? ', zincirin ucu' : ''}`}
               style={{ position: 'absolute', left: (cx + s.x - hit) * scale, top: (cy + s.y - hit - top) * scale, width: hit * 2 * scale, height: hit * 2 * scale, borderRadius: hit }}
             />
           );

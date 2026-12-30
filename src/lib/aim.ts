@@ -1,0 +1,112 @@
+/**
+ * Zincirin ucunda: halkalar kapanınca yapılacak şey. Tek yürüyen zincirde zincirin kendisinde (uc), birlikte yürüyende ortak kayıtta durur.
+ * Kaçan hafta sıfırlamaz, yalnızca ileri kaydırır. Uygulama ne yapılacağını önermez.
+ */
+import { chainYear, DAY, Day, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, yearOf } from './calendar';
+import { Chain, countIn, endOf, firstWeek, goalOf, isClosed } from './chains';
+import { chainOf, Group, isResting, sideOf } from './together';
+
+export type Aim = {
+  id: string;
+  ad: string;
+  /** Kaç halka sonra */
+  n: number;
+  /** Sayılan ilk haftanın pazartesisi */
+  bas: ISODate;
+  /** Zincir birlikte yürümeye başlamadan önce kapanmış halkalar */
+  on?: number;
+  /** Seçilen gün. Seçilince iş kazanılmıştır, artık halka sayılmaz */
+  gun?: ISODate;
+};
+/** Yapılan: Aim'in kimliğiyle durur */
+export type Done = { ad: string; n: number; gun: ISODate };
+
+export const AIM_MAX = 52;
+export const NAME_MAX = 32;
+const isISO = (v: unknown): v is ISODate => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** Ortak kayıttan gelen hedef bozuksa yok sayılır */
+export const readAim = (v: unknown): Aim | null => {
+  const a = v as Aim | null | undefined;
+  if (!a || typeof a !== 'object' || typeof a.id !== 'string' || typeof a.ad !== 'string' || !a.ad.trim() || !Number.isInteger(a.n) || a.n < 1 || !isISO(a.bas)) return null;
+  return { id: a.id, ad: a.ad.trim().slice(0, 60), n: Math.min(a.n, AIM_MAX), bas: a.bas, ...(Number.isInteger(a.on) && a.on! > 0 ? { on: a.on } : null), ...(isISO(a.gun) ? { gun: a.gun } : null) };
+};
+export const readDone = (v: unknown): Record<string, Done> =>
+  Object.fromEntries(Object.entries((v && typeof v === 'object' ? v : {}) as Record<string, Done>).filter(([, d]) => typeof d?.ad === 'string' && Number.isInteger(d.n) && isISO(d.gun)));
+
+/** Zincirin geçerli hedefi. Birlikte yürüyorsa grubunki, o gelene kadar yok */
+export const aimOf = (c: Chain, g: Group | null): Aim | null => (g ? g.aim : c.ortak?.kod ? null : readAim(c.uc));
+
+/** O hafta zincirde olanlar. Herkes aynı sonuca varsın diye kendi tarafım da arkadaşların gördüğü gibi okunur */
+const walkers = (c: Chain, g: Group, week: Day): Chain[] => {
+  const mine = chainOf(sideOf(c, { ad: '', resim: '' }, toISO(g.since)))!;
+  return [{ chain: mine, since: Math.max(g.since, firstWeek(mine)) }, ...g.mates].filter((m) => week >= m.since && !isResting(m.chain, week)).map((m) => m.chain);
+};
+/** Hedefe sayılan halka: tek başınayken kendi haftan, birlikteyken o hafta yürüyen herkes */
+const counts = (c: Chain, g: Group | null, week: Day): boolean => {
+  if (!g) return week >= firstWeek(c) && week < endOf(c) && isClosed(c, week);
+  const all = walkers(c, g, week);
+  return all.length > 0 && all.every((x) => isClosed(x, week));
+};
+const closedWeeks = (a: Aim, c: Chain, g: Group | null, today: Day): Day[] => {
+  const out: Day[] = [];
+  for (let w = Math.max(toDay(a.bas), g ? 0 : firstWeek(c)); w <= mondayOf(today); w += WEEK) if (counts(c, g, w)) out.push(w);
+  return out;
+};
+export const closedFor = (a: Aim, c: Chain, g: Group | null, today: Day) => (a.on ?? 0) + closedWeeks(a, c, g, today).length;
+
+/** Bu haftanın halkası bugünden sonra hâlâ kapanabilir mi */
+const canClose = (c: Chain, today: Day) => {
+  const week = mondayOf(today);
+  return countIn(c, week) + 7 - weekday(today) - (c.days[toISO(today)] ? 1 : 0) >= goalOf(c, week);
+};
+/** Yeni hedefte sayılacak ilk hafta: bu haftanın halkası kapandıysa sıradaki */
+export const firstCounted = (c: Chain, g: Group | null, today: Day): Day => {
+  const start = g ? Math.min(...[{ since: Math.max(g.since, firstWeek(c)) }, ...g.mates].map((m) => m.since)) : firstWeek(c);
+  const week = Math.max(mondayOf(today), start);
+  return counts(c, g, week) ? week + WEEK : week;
+};
+/** Hiç aksamazsa son halkanın haftası. Kapandıysa kapandığı hafta */
+export const aimWeek = (a: Aim, c: Chain, g: Group | null, today: Day): Day => {
+  const weeks = closedWeeks(a, c, g, today);
+  const left = a.n - (a.on ?? 0) - weeks.length;
+  if (left <= 0) return weeks[a.n - (a.on ?? 0) - 1] ?? toDay(a.bas);
+  let w = Math.max(firstCounted(c, g, today), toDay(a.bas));
+  if (w === mondayOf(today) && !(g ? walkers(c, g, w) : [c]).every((x) => canClose(x, today))) w += WEEK;
+  return w + (left - 1) * WEEK;
+};
+/** Süreli zincirde hedef zincirden uzun olamaz */
+export const mostFor = (c: Chain, g: Group | null, today: Day, a?: Aim | null) =>
+  c.weeks ? Math.max(1, (a ? closedFor(a, c, g, today) : 0) + Math.round((endOf(c) - firstCounted(c, g, today)) / WEEK)) : AIM_MAX;
+
+export type AimState = { aim: Aim; done: number; left: number; /** Seçilen gün */ day: Day | null; kind: 'going' | 'ready' | 'set' | 'today' | 'past' };
+export const aimState = (c: Chain, g: Group | null, today: Day): AimState | null => {
+  const aim = aimOf(c, g);
+  if (!aim) return null;
+  const done = Math.min(aim.n, closedFor(aim, c, g, today));
+  const day = aim.gun ? toDay(aim.gun) : null;
+  return { aim, done, left: aim.n - done, day, kind: day === null ? (done >= aim.n ? 'ready' : 'going') : day > today ? 'set' : day === today ? 'today' : 'past' };
+};
+/** Tek satırda hâli: "2 halka kaldı", "28 Mart Pazar" */
+export const aimLine = (s: AimState): string => (s.kind === 'going' ? `${s.left} halka kaldı` : s.kind === 'ready' ? 'zamanı geldi' : s.kind === 'today' ? 'bugün' : formatDayLong(s.day!));
+/** Görülen an: hedefin kimliği, gün seçildiyse günüyle */
+export const seenKey = (a: Aim) => (a.gun ? `${a.id}~${a.gun}` : a.id);
+/** "Zamanı geldi" bu kişiye daha gösterilmedi */
+export const isNewlyReady = (c: Chain, s: AimState | null) => s?.kind === 'ready' && c.ucGordu?.split('~')[0] !== s.aim.id;
+
+/** Zincir birlikte yürümeye başlarken hedef de taşınır, kapanan halkalar sayılı kalır */
+export const carry = (a: Aim, c: Chain, g: Group | null, today: Day): Aim => {
+  const week = mondayOf(today);
+  const on = closedFor(a, c, g, today);
+  const from = Math.max(toDay(a.bas), counts(c, g, week) ? week + WEEK : week);
+  return { id: a.id, ad: a.ad, n: a.n, bas: toISO(from), ...(on ? { on } : null), ...(a.gun ? { gun: a.gun } : null) };
+};
+/** Kazanılmış hedef, birliktelik bitse de kişide kalır */
+export const won = (s: AimState | null): Aim | null => (s && s.kind !== 'going' ? { id: s.aim.id, ad: s.aim.ad, n: s.aim.n, bas: s.aim.bas, on: s.aim.n, ...(s.aim.gun ? { gun: s.aim.gun } : null) } : null);
+
+/** Yapılanlar, en yenisi üstte */
+export const doneList = (c: Chain) => Object.entries(readDone(c.yapilan)).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.gun < b.gun ? 1 : -1));
+export const doneNote = (d: Done, today: Day) => `${formatDay(toDay(d.gun))}${yearOf(toDay(d.gun)) === yearOf(today) ? '' : ` ${yearOf(toDay(d.gun))}`}, ${d.n} halkanın ucunda`;
+/** Hedef zincirin çiziminde bu yılın sayfasında durur */
+export const showsIn = (year: number, today: Day) => year === chainYear(today);
+export const lastDayOfWeek = (week: Day) => week + 6 * DAY;

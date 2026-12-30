@@ -1,7 +1,8 @@
-import { localToday, mondayOf, toISO, WEEK, weekday } from './calendar';
+import { aimState, seenKey } from './aim';
+import { formatDayLong, localToday, mondayOf, toISO, WEEK, weekday } from './calendar';
 import { goalText } from './chains';
-import { type Account, chainsOf } from './dispatch';
-import { ALL_ON } from './reminders';
+import { type Account, chainsOf, keyOf } from './dispatch';
+import { aimWords, ALL_ON, MORNING } from './reminders';
 import { andList, type Bond, friendsFrom, type Group, type GroupDoc, groupIn, shortNames, toCelebrate } from './together';
 
 /** Arkadaştan gelen haberin bildirimi. Aynı haber uygulamada kart olarak da durur (News.tsx); burada yalnızca görülmemiş olanlar vardır */
@@ -16,10 +17,11 @@ const FRESH_DAYS = 3;
 export const newsFor = (uid: string, a: Account, bonds: Record<string, Bond>, docs: Record<string, GroupDoc>, now: Date): News[] => {
   if (!{ ...ALL_ON, ...a.notify }.friends) return [];
   const today = localToday(now);
-  const tied = chainsOf(a).flatMap((c) => {
+  const shared = chainsOf(a).flatMap((c) => {
     const g: Group | null = c.ortak?.kod ? groupIn(c.ortak.kod, docs[c.ortak.kod], uid) : null;
-    return g?.mates.length ? [{ c, g }] : [];
+    return g ? [{ c, g }] : [];
   });
+  const tied = shared.filter((t) => t.g.mates.length);
   const friends = friendsFrom(bonds, tied.map((t) => t.g), uid);
   const out: News[] = [];
 
@@ -45,14 +47,26 @@ export const newsFor = (uid: string, a: Account, bonds: Record<string, Bond>, do
   }
   for (const { c, g } of tied) {
     const week = c.archived ? null : toCelebrate(c, g, today);
+    const s = aimState(c, g, today);
     // Geçen haftanın halkası yalnızca pazartesi haber verilir
     if (week === null || (week < mondayOf(today) && weekday(today) !== 0)) continue;
+    if (s?.kind === 'ready') {
+      out.push({ key: `halka-${g.kod}-${toISO(week)}`, title: 'Zamanı geldi', body: `${s.aim.ad}. ${s.aim.n} halkayı birlikte kapattınız, gününü seçin.`, go: '' });
+      continue;
+    }
     out.push({ key: `halka-${g.kod}-${toISO(week)}`, title: 'Halkanız kapandı', body: g.mates.length > 1 ? `${c.name}. ${andList(shortNames(g.mates.map((m) => m.ad)))} ile hep birlikte kapattınız.` : `${c.name}. ${g.mates[0].ad.split(' ')[0]} de haftasını kapattı.`, go: '' });
+  }
+  // Zincirin ucundakinin günü: seçilince ötekilere, o sabah herkese
+  for (const { c, g } of shared) {
+    const s = aimState(c, g, today);
+    if (!s?.day) continue;
+    if (s.kind === 'today' && now.getHours() >= Number(MORNING.slice(0, 2))) out.push({ key: keyOf({ day: s.aim.gun!, slot: 'aim', aim: s.aim.id }), ...aimWords(s.aim.ad, c.name), go: `?uc=${c.id}` });
+    if (s.kind === 'set' && c.ucGordu !== seenKey(s.aim)) out.push({ key: `gun-${s.aim.id}-${s.aim.gun}`, title: `Gün belli: ${formatDayLong(s.day)}`, body: `${s.aim.ad}. ${c.name} zinciri.`, go: `?uc=${c.id}` });
   }
   return out.filter((n) => !a.gonderilen?.[n.key]);
 };
 /** Geri çekilen ya da yanıtlanan çağrının kaydı silinir ki yeniden çağrılınca yine haber gitsin */
 export const goneCalls = (uid: string, a: Account, docs: Record<string, GroupDoc>) => Object.keys(a.gonderilen ?? {}).filter((k) => k.startsWith('cagri-') && !docs[k.slice(6)]?.cagrilan?.includes(uid));
 /** Aynı konudaki bekleyen bildirim yenisiyle değişir. En çok 32 harf olabilir */
-export const topicOf = (key: string) => key.replace(/[^A-Za-z0-9_-]/g, '').replace(/^([a-z])[a-z]*-/, '$1-').replace(/^(.{20}).*(.{12})$/, '$1$2').slice(0, 32);
+export const topicOf = (key: string) => key.replace(/^[\d-]+-aim-/, 'uc-').replace(/[^A-Za-z0-9_-]/g, '').replace(/^([a-z])[a-z]*-/, '$1-').replace(/^(.{20}).*(.{12})$/, '$1$2').slice(0, 32);
 export const newsPayload = (n: News, base: string) => ({ title: n.title, body: n.body, tag: n.key, url: base + n.go, actions: [] });

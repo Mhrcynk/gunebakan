@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { AimCard, DoneList } from '@/components/Aim';
 import { GroupShape } from '@/components/GroupRing';
 import { Screen } from '@/components/Screen';
 import { Button, fit, IconButton, Txt } from '@/components/ui';
+import { aimState } from '@/lib/aim';
 import { dateOf, formatWeek, mondayOf, monthOf, MONTHS } from '@/lib/calendar';
 import { useStage } from '@/lib/stage';
 import { partsOf, sharedWeeks, sinceWeek, weeksOf } from '@/lib/together';
@@ -47,12 +49,14 @@ export default function Weeks() {
     return { x: cell * (col + 0.5), y: tall * row + r + 8 };
   };
   const spots = weeks.map((_, i) => at(i));
+  const s = aimState(chain, g, today);
   const height = tall * Math.ceil(weeks.length / COLUMNS);
   return (
     <Screen>
       <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
       <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(`${chain.name}, birlikte`, width - 48, 34)}>{chain.name}, birlikte</Txt>
       <Txt kind="note" style={{ marginBottom: 12 }}>{every.length ? sinceWeek(every[0]) : ''}{every.length > 1 ? `, ${every.length} hafta` : ''}</Txt>
+      {s && <View style={{ marginBottom: 18 }}><AimCard chain={chain} g={g} s={s} /></View>}
       {every.length > weeks.length && <Button small look="text" title={`Önceki ${every.length - weeks.length} haftayı göster`} onPress={() => setAll(true)} style={{ alignSelf: 'center', marginBottom: 8 }} />}
       <View style={{ width: w, height, alignSelf: 'center' }}>
         <Svg width={w} height={height} style={{ position: 'absolute' }}>
@@ -70,7 +74,9 @@ export default function Weeks() {
         })}
       </View>
       <Txt kind="strong" style={{ marginTop: 14 }}>{done.length ? `${done.length} haftayı hep birlikte kapattınız.` : 'Hepiniz aynı hafta kapatınca halka boyanır.'}</Txt>
-      <Txt kind="note" style={{ marginTop: 6 }}>Birinin kapatamadığı hafta zincirde durur, onun payı yarım kalır. İki hafta hiç işaretlemeyen ara vermiş sayılır, halka onsuz kapanır. Senin zincirin bunlardan etkilenmez.</Txt>
+      {!s && <Button title="Zincirin ucuna yaz" look="outline" onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id } })} style={{ marginTop: 18 }} />}
+      <DoneList chain={chain} many />
+      <Txt kind="note" style={{ marginTop: 18 }}>Birinin kapatamadığı hafta zincirde durur, onun payı yarım kalır. İki hafta hiç işaretlemeyen ara vermiş sayılır, halka onsuz kapanır. Senin zincirin bunlardan etkilenmez.</Txt>
     </Screen>
   );
 }

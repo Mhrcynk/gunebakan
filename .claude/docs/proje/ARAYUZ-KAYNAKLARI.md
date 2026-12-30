@@ -175,3 +175,14 @@ Aynı gün arkadaş ekranları da bu kaynaklarla elden geçti: boş yer (affectu
 | transitions.dev | Yana kayan ekran, onay, sallanan yanlış | Zaten kullanılıyor, yeni ekranlarda da aynı |
 | affectui.com | Stepper Form, Progress Tracker | Alınmadı: test uyarlandığı için adım sayısı baştan bilinmez, ince çizgi yeter |
 | boardui.com, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Test, seçim, ilerleme | Bu ekranlara uygun bir şey bulunmadı |
+
+## Zincirin ucunda (30 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Number Input, Date Picker, Project Card | Alındı: artı ve eksi düğmesi, tek aylık takvim, her adıma bir parça düşen ilerleme (halka dizisi) |
+| bencho.dev | Drag stepper, Progress ticks, Roadmap | Bakıldı, aynı işi halkalar görüyor |
+| transitions.dev | Number pop-in, Stepper progress, Confetti | Sayının değişmesi zaten var (`Swap`), konfeti alınmadı |
+| boardui.com, uiarc.dev, kobra.systems | Date picker, Calendar | Bakıldı, uygulamanın takvimi yetiyor |
+| beui.dev | Wheel Picker | Alınmadı, düğmeler daha açık |
+| horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |

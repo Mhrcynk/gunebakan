@@ -14,6 +14,7 @@ import { News } from '@/components/News';
 import { Button, fit, IconButton, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
+import { aimState, isNewlyReady } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, weeksOfYear, yearOf } from '@/lib/calendar';
 import { asOf, BLANK, Chain, goalOf, isLive, isWaiting, nextMoment } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
@@ -69,14 +70,15 @@ function Today() {
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
 
   // Arkadaş haberinden gelinmişse ilgili ekran açılır
-  const go = useLocalSearchParams<{ kisi?: string; cagri?: string; birlikte?: string }>();
+  const go = useLocalSearchParams<{ kisi?: string; cagri?: string; birlikte?: string; uc?: string }>();
   useEffect(() => {
-    const { kisi, cagri, birlikte } = go;
-    if (!kisi && !cagri && !birlikte) return;
-    router.setParams({ kisi: undefined, cagri: undefined, birlikte: undefined });
+    const { kisi, cagri, birlikte, uc } = go;
+    if (!kisi && !cagri && !birlikte && !uc) return;
+    router.setParams({ kisi: undefined, cagri: undefined, birlikte: undefined, uc: undefined });
     if (kisi) router.push({ pathname: '/friend/[uid]', params: { uid: kisi } });
     else if (cagri) router.push({ pathname: '/join', params: { cagri } });
     else if (birlikte) router.push({ pathname: '/together/[id]', params: { id: birlikte } });
+    else if (uc) router.push({ pathname: '/aim/[id]', params: { id: uc } });
   }, [go]);
 
   // Bildirimden gelinmişse: ?isaret=zincir~gün~1 işaretler, ?ac=zincir açar
@@ -112,9 +114,12 @@ function Today() {
       const m = nextMoment(state.chains, state.seen, new Date(), today);
       // Herkes haftayı kapattıysa grup halkası kapanır. Yeni yıl ve biten zincir sorusu önce gelir
       const linked = m && m.kind !== 'sunday' && m.kind !== 'comeback' ? null : live.map((c) => { const g = together.withOthers(c); const w = g && toCelebrate(c, g, today); return w ? { id: c.id, week: toISO(w) } : null; }).find(Boolean);
-      if ((!m && !linked) || isaret || ac) return;
+      // Zincir bittiyse de ucundaki önce söylenir
+      const ready = m?.kind === 'newYear' || linked ? undefined : state.chains.find((c) => !c.archived && isNewlyReady(c, aimState(c, together.groupOf(c), today)));
+      if ((!m && !linked && !ready) || isaret || ac) return;
       const timer = setTimeout(() => {
         if (linked) return router.push({ pathname: '/linked/[id]', params: linked });
+        if (ready) return router.push({ pathname: '/aim-ready/[id]', params: { id: ready.id } });
         if (!m) return;
         if (m.kind === 'newYear') router.push('/new-year');
         else router.push({ pathname: `/${m.kind}/[id]`, params: { id: m.id } });
