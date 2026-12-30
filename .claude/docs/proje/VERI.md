@@ -46,7 +46,7 @@ Zincirde `ortak`: `kod`, `kisi` (geldiği görülenler, uid -> ad), `hafta` (kut
 - Bağlantı `/gunebakan/davet/#kod`: kod adresin # sonrasındadır, sunucuya gitmez. Sayfa kodu `zincir/davet` anahtarına bırakır, `/join` açılır. Uygulama içindeki çağrı `/join?cagri=kod`
 - Kurallar `src/lib/testing/rules.ts` ile denenir. Bu, Firebase'in kendi denetleyicisi değildir
 
-`dock` (`gecer`, `ingilizce`, `kitap`): docktan kaldırılan uygulama `false` durur.
+`dock`: eski kayıtlarda durabilir, artık okunmaz ve yazılmaz (uygulama gizleme 30 Aralık 2026'da kaldırıldı).
 
 `profil` (`ad`, `resim`): yalnızca Google'dakinden farklı seçilen alan yazılır. Resim ya Google adresi ya `cizim:<ad>` (`ortak/profil.js`).
 - Arkadaş haberleri için gönderici, haber alacak biri varsa `arkadaslik` ve `birlikte` koleksiyonlarını da her turda okur. Yukarıdaki okuma sınırı bu belgelerle birlikte sayılır; yaklaşık 60 kişide yeniden bakılmalı.

@@ -331,11 +331,11 @@
   const goster = (yon, ...cocuk) => {
     ekran.classList.remove('ileri', 'geri', 'renkli');
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
-    // Dock ana ekranda, karşılamada ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
+    // Alttaki çubuk ana ekranda, karşılamada ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
     const evde = !!ekran.querySelector('[data-ev]');
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
-    Dock.dockKoy(dockta ? { aktif: 'ingilizce', bugun: bugun(), kendi: evde || icte ? kendiHalkam : null, eve: icte ? () => eve() : null } : null);
+    Dock.dockKoy(dockta ? { aktif: 'uygulamalar', uygulama: 'ingilizce' } : null);
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
@@ -599,7 +599,7 @@
       window.DileGelBulut.dinle(hesabaBaglan);
       window.DileGelBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=2', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=3', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -628,19 +628,31 @@
       });
     });
     g.disabled = donuyor;
+    // Günebakan'da nasıl gireceğini zaten seçti, burada yeniden sorulmaz. Girişliyse önce hesabındaki kayda bakılır
+    const icerden = Dock.dockVar() && !donuyor;
+    const basla = dugme('Başla', async () => {
+      if (Dock.hesapVar()) {
+        basla.disabled = true;
+        basla.textContent = 'Kaydına bakılıyor';
+        await hesabiBekle();
+        if (!ekran.querySelector('[data-karsila]')) return;
+      }
+      S.girdi = true;
+      yaz(true);
+      ana('ileri');
+    });
     goster(yon,
       el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:42px;line-height:1.1' }, AD), el('p', { style: 'font-size:19px' }, 'Haftada bir konuşma, günde dört kelime.'), Dock.vaatler([['liste', 'Seviyeni bul, dersler ona göre gelsin.'], ['ses', 'Önce dinle, sonra sen söyle.'], ['kelime', 'Öğrendiğin kelimeler birikir.']])),
       el('div', {},
-        el('div', { class: 'yigin', style: 'margin-top:24px' }, g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')),
+        el('div', { class: 'yigin', style: 'margin-top:24px' }, icerden ? basla : [g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')]),
         hata,
-        el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik')),
+        !icerden && el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik')),
     );
     ekran.classList.add('renkli');
   }
 
   // ---- ana ekran ----
   /** Docktaki kendi halkası */
-  const kendiHalkam = () => ({ hedef: H.gunler.length, n: bitenGun(), bugun: bugunBitti() });
   const bitenGun = () => hafta().adim.length;
   const bugunBitti = () => hafta().adim[bitenGun() - 1] === bugun();
   /** Günün kelimeleri. Bilinenlerin yerine önce geçmiş günlerde kalanlar, sonra yedekten yenileri gelir */

@@ -5,7 +5,7 @@
 - proje/INGILIZCE.md: Dile Gel, İngilizce yan uygulaması, `public/ingilizce`
 - proje/GECER.md: Geçer, sigara bırakma yan uygulaması, `public/gecer`
 - proje/KITAP.md: Sayfa Arası, kitap yan uygulaması, `public/kitap`
-- proje/YAN-UYGULAMALAR.md: dock ve yan uygulamaların zincire, oturuma ve hatırlatmaya bağı
+- proje/YAN-UYGULAMALAR.md: alttaki çubuk ve yan uygulamaların zincire, oturuma ve hatırlatmaya bağı
 - proje/VERI.md: kayıt biçimi
 - proje/TASARIM.md: renk, yazı, çizim ve ses
 - proje/DEGISIKLIK-KONTROLU.md: her değişiklikten sonra geçilecek ekran listesi

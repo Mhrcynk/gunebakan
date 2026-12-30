@@ -211,6 +211,8 @@ export const shortNames = (names: string[]) => {
 };
 /** Bulut gelmeden de bilinen adlar: zincirin kendi bağından */
 export const tieNames = (t: Tie | undefined): string[] => (t?.kisi ? Object.values(t.kisi) : t?.ad ? [t.ad] : []);
+/** Arkadaşların ilk adları: Elif, Deniz ve Mert */
+export const namesOf = (g: Group) => andList(shortNames(g.mates.map((m) => m.ad)));
 export const withNames = (t: Tie | undefined) => andList(shortNames(tieNames(t)));
 /** "Mart 2027’den beri" */
 export const sinceMonth = (d: Day) => {

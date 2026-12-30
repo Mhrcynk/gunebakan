@@ -214,19 +214,21 @@ export const needsNewYear = (chains: Chain[], seenYear: number | null, today: Da
 
 export type Moment =
   | { kind: 'newYear' }
-  | { kind: 'finish'; id: string }
-  | { kind: 'comeback'; id: string }
-  | { kind: 'sunday'; id: string };
+  | { kind: 'finish'; id: string };
 
 export type Seen = { year: number | null; sunday: ISODate | null; comeback: Record<string, ISODate>; /** Okunan ipuçları (tips.ts) */ tips?: Record<string, 1> };
 
-/** Uygulama açılınca gösterilecek tek özel an. Sıra önem sırasıdır. */
-export const nextMoment = (chains: Chain[], seen: Seen, now: Date, today: Day): Moment | null => {
+/** Uygulama açılınca tam ekran gösterilecek tek özel an: yeni yıl ya da biten zincir */
+export const nextMoment = (chains: Chain[], seen: Seen, today: Day): Moment | null => {
   if (needsNewYear(chains, seen.year, today)) return { kind: 'newYear' };
   const finished = chains.find((c) => isFinished(c, today));
-  if (finished) return { kind: 'finish', id: finished.id };
+  return finished ? { kind: 'finish', id: finished.id } : null;
+};
+/** Ana ekranda kart olarak durur, araya tam ekran girmez */
+export type Nudge = { kind: 'comeback' | 'sunday'; id: string };
+export const nextNudge = (chains: Chain[], seen: Seen, now: Date, today: Day): Nudge | null => {
   const live = chains.filter((c) => isLive(c, today) && !isWaiting(c, today));
-  // Dönüş ekranı günde en çok bir kez çıkar; aynı zincir için bir hafta sonra yeniden sorar
+  // Dönüş kartı günde en çok bir kez çıkar; aynı zincir için bir hafta sonra yeniden sorar
   const quiet = Object.values(seen.comeback).includes(toISO(today));
   const away = live.find((c) => {
     if (quiet || c.days[toISO(today)] || !isComeback(c, today)) return false;

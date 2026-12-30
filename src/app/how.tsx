@@ -33,27 +33,27 @@ export default function How() {
         </View>
       ))}
       <View style={{ marginTop: 8 }}>
-        <Fold title="Arkadaşla yapmak">
-          <Txt>Arkadaşını bağlantıyla bir kez eklersin, sonra listenden zincirine çağırırsın. En çok dört kişi. Herkesin hedefi kendine, kimsenin boş günü ötekini bozmaz.</Txt>
+        <Fold title="Birlikte yapmak">
+          <Txt>Alttaki Birlikte'den arkadaşını bağlantıyla bir kez eklersin, sonra zincirin içinden çağırırsın. En çok dört kişi. Herkesin hedefi kendine, kimsenin boş günü ötekini bozmaz.</Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
             <GroupRing r={34} slices={[{ q: 1 }, { q: 1 }, { q: 0.67, hot: 0.33 }, { q: 0 }]} />
             <Txt style={{ flex: 1 }}>Güneşinin yanındaki küçük halkada herkesin bir payı vardır. Herkes kapatınca o da kapanır. İki hafta hiç işaretlemeyen ara vermiş sayılır, dönünce payı geri gelir.</Txt>
           </View>
         </Fold>
         <Fold title="Zincirin ucunda">
-          <Txt>Düzenle'den, halkaların kapanınca yapacağın bir şey yazabilirsin: ne olduğunu ve kaç halka sonra olacağını sen belirlersin. Kaçan hafta onu silmez, bir hafta ileri kaydırır. Birlikte yürüyen zincirde herkesin kapattığı haftalar sayılır, hepiniz yazıp gününü seçebilirsiniz.</Txt>
+          <Txt>Zincirin içinde, aşağıda durur. Halkaların kapanınca yapacağın bir şey yazabilirsin: ne olduğunu ve kaç halka sonra olacağını sen belirlersin. Kaçan hafta onu silmez, bir hafta ileri kaydırır. Birlikte yürüyen zincirde herkesin kapattığı haftalar sayılır, hepiniz yazıp gününü seçebilirsiniz.</Txt>
         </Fold>
         <Fold title="Yan uygulamalar">
-          <Txt>Alttaki güneşe dokununca üç uygulama açılır: Geçer sigarayı bırakırken, Dile Gel İngilizce konuşurken, Sayfa Arası kitap okurken yanında durur. Google ile giriş yaptıysan orada yaptığın gün buradaki zincirine kendiliğinden işlenir. Güneşe bir daha dokununca Günebakan'a dönersin.</Txt>
+          <Txt>Alttaki Uygulamalar'da üç küçük uygulama durur: Geçer sigarayı bırakırken, Dile Gel İngilizce konuşurken, Sayfa Arası kitap okurken yanında durur. Google ile giriş yaptıysan orada yaptığın gün buradaki zincirine kendiliğinden işlenir. Alttaki Bugün'e dokununca Günebakan'a dönersin.</Txt>
         </Fold>
         <Fold title="Bildirimler ve ana ekran">
-          <Txt>Hatırlatma için Ayarlar'daki Bildirimler'den bu cihazı aç. iPhone bunun için uygulamanın ana ekranda durmasını ister: Safari'de önce giriş yap, sonra Paylaş düğmesine ve Ana Ekrana Ekle'ye dokun. Ana ekrandaki simgede bir kez daha giriş yaparsın, kayıtların gelir.</Txt>
+          <Txt>Hatırlatma için alttaki Ben'de Bildirimler'i seç, bu cihazı aç. iPhone bunun için uygulamanın ana ekranda durmasını ister: Safari'de önce giriş yap, sonra Paylaş düğmesine ve Ana Ekrana Ekle'ye dokun. Ana ekrandaki simgede bir kez daha giriş yaparsın, kayıtların gelir.</Txt>
         </Fold>
         <Fold title="Gün sayısı ve ışınlar">
           <Txt>Haftada 1 günden her güne kadar seçersin, Düzenle'den değiştirirsin; eski halkaların bozulmaz. Haftanın kalan günleri ışındır, hedefinden fazla her gün birini koyulaştırır. Her gün seçtiysen halka yedi parçadır, ışını yoktur.</Txt>
         </Fold>
         <Fold title="Yarına bir satır ve defter">
-          <Txt>Günü işaretleyince yarınki kendine bir satır bırakabilirsin. Yarın güneşin altında çıkar, o günü yapınca kaybolur. Halkan kapandığında haftadan aklında kalanı sorarız, cümlelerin zincirin içindeki Defter'de birikir. İkisi de boş geçilebilir.</Txt>
+          <Txt>Günü işaretleyince yarınki kendine bir satır bırakabilirsin. Yarın güneşin altında çıkar, o günü yapınca kaybolur. Halkan kapandığında haftadan aklında kalanı sorarız, cümlelerin zincirin içindeki Defter'de birikir, hepsi Ben'dedir. İkisi de boş geçilebilir.</Txt>
         </Fold>
         <Fold title="Bir şeyi bırakmak">
           <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>

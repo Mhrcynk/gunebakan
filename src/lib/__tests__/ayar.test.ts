@@ -23,20 +23,16 @@ test('kullanılan her simge ortak takımda var', () => {
   expect([...adlar].filter((ad) => !(ad in SIMGELER))).toEqual([]);
   expect(simge('zil')).toContain('stroke="currentColor"');
 });
-test('ayarlardaki her satırın simgesi var', () => {
-  const satir = oku('src/app/settings.tsx').match(/<Row [^>]*?title/g) ?? [];
+test('Ben ekranındaki her satırın simgesi var', () => {
+  const satir = oku('src/app/(tabs)/settings.tsx').match(/<Row [^>]*?title/g) ?? [];
   expect(satir.length).toBeGreaterThan(5);
   expect(satir.filter((s) => !s.includes('icon='))).toEqual([]);
-});
-test('dock kapalı açılır, güneş uygulamanın kendi logosudur', () => {
-  expect(oku('src/components/Dock.tsx')).toContain('useState(false)');
-  expect(oku('ortak/dock.js')).toContain("sozle('gunebakan'");
 });
 test('geri oku olan her ekranın başlığı büyüktür', () => {
   for (const a of YAN) expect(oku(`public/${a}/stil.css`)).toContain('.ust > .yuvarlak:first-child ~ h1, .altBas { font-size: 37px; line-height: 45px;');
 });
-test('arkadaş ekleme ve paylaşma yalnızca Günebakan ayarlarında durur', () => {
-  const ana = oku('src/app/settings.tsx');
-  for (const t of ["'Arkadaş ekle'", 'title="Uygulamayı paylaş"']) expect(ana).toContain(t);
+test('arkadaş ekleme ve paylaşma yalnızca Günebakan’da durur', () => {
+  expect(oku('src/app/(tabs)/friends.tsx')).toContain('Arkadaş ekle');
+  expect(oku('src/app/(tabs)/settings.tsx')).toContain('title="Uygulamayı paylaş"');
   for (const a of YAN) expect(oku(`public/${a}/uygulama.js`)).not.toMatch(/baslik: '(Arkadaş ekle|Uygulamayı paylaş)'/);
 });

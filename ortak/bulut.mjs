@@ -6,7 +6,6 @@
  *   chains        Günebakan'ın zincirleri
  *   <uygulama>    yan uygulamanın kendi kaydı
  *   profil        seçilen ad ve resim, yalnızca okunur (ortak/profil.js)
- *   dock          alttaki dockta gizlenen uygulamalar, yalnızca okunur
  *   yan.<uygulama>  Günebakan'da gösterilen özet: { zincir, haftalar: { pazartesi: 'o hafta ne yapıldı' } }
  */
 import { initializeApp } from 'firebase/app';
@@ -41,10 +40,6 @@ export const kur = (uygulama, eskiAd) => {
   const hazir = donus.then(() => tasi(), () => {}).catch(() => {});
 
   const Dock = window.Dock;
-  const bugun = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
 
   /** Zincir bir arkadaşla yürüyorsa günler ortak kayda da yazılır, arkadaşı Günebakan'ın açılmasını beklemez */
   const arkadasa = async (uid, bagKod, gunler) => {
@@ -73,14 +68,13 @@ export const kur = (uygulama, eskiAd) => {
       const s = await getDoc(belge(uid));
       const d = s.exists() ? s.data() : {};
       const zincirler = Object.values(d.chains || {}).filter((c) => c && c.id && c.name && c.start);
-      Dock.dockSakla({ veri: Dock.dockVerisi(zincirler, d.yan, bugun()), ayar: d.dock || null });
+      Dock.dockSakla({ hesap: true });
       return { profil: d.profil || null, kayit: d[uygulama] || null, zincirler, ozet: (d.yan || {})[uygulama] || null };
     },
     yaz: (uid, agac) => yaz(uid, { [uygulama]: agac }),
     /** gunler: gün -> 1 işaretle, 0 işareti kaldır */
     isaretle: async (uid, zincir, gunler, arkadas) => {
       await yaz(uid, { chains: { [zincir]: { days: Object.fromEntries(Object.entries(gunler).map(([g, v]) => [g, v ? 1 : deleteField()])) } } });
-      Dock.dockIsle(uygulama, gunler, bugun());
       // Olmazsa kayıt kaybolmaz: Günebakan açılınca kendi tarafını yeniden gönderir
       if (arkadas && arkadas.kod) await arkadasa(uid, arkadas.kod, gunler).catch(() => {});
     },

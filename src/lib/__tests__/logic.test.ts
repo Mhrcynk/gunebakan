@@ -1,5 +1,5 @@
 import { chainYear, dateOf, formatWeek, mondayOf, toDay, toISO, weeksOfYear, DAY } from '../calendar';
-import { Chain, countIn, durationName, endOf, goalOf, isComeback, isFinished, isLive, nextMoment, ringsOf, startFor, startLimits, statusText, totalOf, totalText } from '../chains';
+import { Chain, countIn, durationName, endOf, goalOf, isComeback, isFinished, isLive, nextMoment, nextNudge, ringsOf, startFor, startLimits, statusText, totalOf, totalText } from '../chains';
 import { layoutFor, monthLabels } from '../layout';
 import { parseMeasure, shortName } from '../measure';
 import { ringArt } from '../pencil';
@@ -84,29 +84,29 @@ describe('özel anlar', () => {
   });
   test('ara verince bir kez gösterilir', () => {
     const c = chain({ days: mark('2027-03-10') });
-    expect(nextMoment([c], NONE, at('2027-03-18'), today)).toEqual({ kind: 'comeback', id: 'a' });
-    expect(nextMoment([c], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-18'), today)).toBeNull();
+    expect(nextNudge([c], NONE, at('2027-03-18'), today)).toEqual({ kind: 'comeback', id: 'a' });
+    expect(nextNudge([c], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-18'), today)).toBeNull();
   });
-  test('dönüş ekranı günde birden çok çıkmaz, bir hafta sonra yeniden sorar', () => {
+  test('dönüş kartı günde birden çok çıkmaz, bir hafta sonra yeniden sorar', () => {
     const a = chain({ days: mark('2027-03-10') });
     const b = chain({ id: 'b', days: mark('2027-03-10') });
-    expect(nextMoment([a, b], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-18'), today)).toBeNull();
-    expect(nextMoment([a, b], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-19'), toDay('2027-03-19'))).toEqual({ kind: 'comeback', id: 'b' });
-    expect(nextMoment([a], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-20'), toDay('2027-03-20'))).toBeNull();
-    expect(nextMoment([a], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-25'), toDay('2027-03-25'))).toEqual({ kind: 'comeback', id: 'a' });
+    expect(nextNudge([a, b], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-18'), today)).toBeNull();
+    expect(nextNudge([a, b], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-19'), toDay('2027-03-19'))).toEqual({ kind: 'comeback', id: 'b' });
+    expect(nextNudge([a], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-20'), toDay('2027-03-20'))).toBeNull();
+    expect(nextNudge([a], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-25'), toDay('2027-03-25'))).toEqual({ kind: 'comeback', id: 'a' });
   });
   test('bugün kapanabilecek halka pazar akşamı sorulmaz', () => {
     const c = chain({ days: mark('2027-03-18', '2027-03-19', '2027-03-20') });
-    expect(nextMoment([c], NONE, at('2027-03-21', 18), toDay('2027-03-21'))).toBeNull();
+    expect(nextNudge([c], NONE, at('2027-03-21', 18), toDay('2027-03-21'))).toBeNull();
   });
   test('yeni yıl yalnızca yeni halka başlayınca sorulur', () => {
     const c = chain({ days: mark('2028-01-01') });
-    expect(nextMoment([c], NONE, at('2028-01-02', 9), toDay('2028-01-02'))).toBeNull();
-    expect(nextMoment([c], NONE, at('2028-01-03'), toDay('2028-01-03'))).toEqual({ kind: 'newYear' });
+    expect(nextMoment([c], NONE, toDay('2028-01-02'))).toBeNull();
+    expect(nextMoment([c], NONE, toDay('2028-01-03'))).toEqual({ kind: 'newYear' });
   });
   test('yeni yılda başlayacak zincir için yeni yıl sorusu çıkmaz', () => {
     const c = chain({ start: '2028-01-03' });
-    expect(nextMoment([c], NONE, at('2028-01-03'), toDay('2028-01-03'))).toBeNull();
+    expect(nextMoment([c], NONE, toDay('2028-01-03'))).toBeNull();
   });
   test('en erken seçilen süreli zincir hâlâ sürüyor', () => {
     for (const weeks of [1, 4, 6]) {
@@ -117,13 +117,13 @@ describe('özel anlar', () => {
   test('pazar akşamı yarım kalan zinciri sorar, sabah sormaz', () => {
     const c = chain({ days: mark('2027-03-19', '2027-03-20') });
     const sun = toDay('2027-03-21');
-    expect(nextMoment([c], NONE, at('2027-03-21', 18), sun)).toEqual({ kind: 'sunday', id: 'a' });
-    expect(nextMoment([c], NONE, at('2027-03-21', 10), sun)).toBeNull();
-    expect(nextMoment([c], { ...NONE, sunday: '2027-03-15' }, at('2027-03-21', 18), sun)).toBeNull();
+    expect(nextNudge([c], NONE, at('2027-03-21', 18), sun)).toEqual({ kind: 'sunday', id: 'a' });
+    expect(nextNudge([c], NONE, at('2027-03-21', 10), sun)).toBeNull();
+    expect(nextNudge([c], { ...NONE, sunday: '2027-03-15' }, at('2027-03-21', 18), sun)).toBeNull();
   });
   test('süresi dolan zincir bitiş ekranını açar', () => {
     const c = chain({ start: '2027-03-01', weeks: 2, days: mark('2027-03-14') });
-    expect(nextMoment([c], NONE, at('2027-03-18'), today)).toEqual({ kind: 'finish', id: 'a' });
+    expect(nextMoment([c], NONE, today)).toEqual({ kind: 'finish', id: 'a' });
   });
 });
 

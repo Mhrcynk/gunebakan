@@ -1,0 +1,44 @@
+import { router } from 'expo-router';
+import { View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+
+import { logoSvg } from '../../ortak/dock';
+import { aimLine, aimState, doneList } from '@/lib/aim';
+import { Day, mondayOf, toISO } from '@/lib/calendar';
+import { Chain, pagesOf } from '@/lib/chains';
+import { openSister } from '@/lib/openSister';
+import { sisterOf } from '@/lib/sisters';
+import { freeChains, friendLine, groupLine, namesOf, partsOf, startsLine } from '@/lib/together';
+import { useStore } from '@/state/store';
+import { Row } from './Row';
+
+/** Zincirin bağları, haftanın altında sırayla: birlikte, ucundaki, defter ve bağlı uygulama. week: seçilen halkanın haftası */
+export function ChainLinks({ chain, year, week }: { chain: Chain; year: number; week: Day }) {
+  const { today, cloud, together } = useStore();
+  const params = { id: chain.id };
+  const g = together.groupOf(chain);
+  const now = mondayOf(today);
+  const tip = aimState(chain, g, today);
+  const pages = pagesOf(chain, year).length;
+  const link = sisterOf(cloud.sisters, chain.id, toISO(week));
+  const shared = !!chain.ortak?.kod;
+  const canCall = shared || freeChains([chain], today).length > 0;
+  const mates = () => {
+    if (!shared) return 'Bir arkadaşını çağır, herkes kendi halkasını kapatır';
+    if (!g?.mates.length) return 'Arkadaşın bekleniyor';
+    const soon = startsLine(chain, g, now);
+    if (soon) return `${namesOf(g)}, ${soon}`;
+    return g.mates.length === 1 ? `${namesOf(g)}, ${friendLine(g.mates[0].chain, now, today)}` : `${namesOf(g)}. ${groupLine(partsOf(chain, together.me, g, now, today), today)}`;
+  };
+  return (
+    <View>
+      {cloud.status !== 'none' && !chain.archived && canCall && <Row icon="kisiler" title="Birlikte" note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
+      {/* Tek halkalık zincirin ucu kendisidir */}
+      {(tip || doneList(chain).length > 0 || (!chain.archived && chain.weeks !== 1)) && (
+        <Row icon="bayrak" title="Zincirin ucunda" note={tip ? `${tip.aim.ad}, ${aimLine(tip)}` : 'Halkaların kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
+      )}
+      {pages > 0 && <Row icon="kitap" title="Defter" note={`Kapanan haftalardan ${pages} cümle`} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
+      {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
+    </View>
+  );
+}

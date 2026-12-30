@@ -1,0 +1,96 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { Collapse, Enter, Press } from '@/components/motion';
+import { Person } from '@/components/Person';
+import { Row } from '@/components/Row';
+import { Screen } from '@/components/Screen';
+import { Button, Card, Icon, Txt } from '@/components/ui';
+import { openPrivacy } from '@/lib/openSister';
+import { pagesOf } from '@/lib/chains';
+import { chainYear } from '@/lib/calendar';
+import { deviceId, stopPush } from '@/lib/push';
+import { shareApp } from '@/lib/share';
+import { andList } from '@/lib/together';
+import { usePush } from '@/state/usePush';
+import { useStore } from '@/state/store';
+import { color } from '@/theme';
+
+const Head = ({ children }: { children: string }) => <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>{children}</Txt>;
+
+/** Ben: adın ve resmin, birikmiş emeğin, uygulamanın ayarları. Hesaptan çıkış en altta durur */
+export default function Settings() {
+  const { state, today, dispatch, cloud, together } = useStore();
+  const push = usePush();
+  const kinds = [state.notify.daily && 'günlük', state.notify.weekly && 'haftalık', push.web && state.notify.friends && 'arkadaş haberleri'].filter((k): k is string => !!k);
+  // Satır bu cihazın gerçek durumunu söyler
+  const bell = push.mode === null ? ' ' : !push.on ? 'Bu cihazda kapalı' : kinds.length ? `Açık: ${andList(kinds)}` : 'Hiçbiri seçili değil';
+  const [asking, setAsking] = useState(false);
+  /** Bilgisayarda bağlantı kopyalanınca satırın altında yazar */
+  const [sent, setSent] = useState('');
+  const [erase, setErase] = useState<'' | 'ask' | 'busy'>('');
+  const old = state.chains.filter((c) => c.archived).length;
+  const mates = state.chains.filter((c) => c.ortak?.kod);
+  const friends = together.friends ?? [];
+  const lines = state.chains.reduce((n, c) => n + pagesOf(c, chainYear(today)).length, 0);
+  const leave = () => {
+    // Çıkılan hesabın bildirimleri bu cihaza gelmeye devam etmesin. İnternet yoksa çıkış beklemez.
+    stopPush().catch(() => {});
+    if (cloud.devices.includes(deviceId())) cloud.saveDevice(deviceId(), null).catch(() => {});
+    cloud.signOut();
+    router.dismissTo('/');
+  };
+  return (
+    <Screen>
+      <View style={{ minHeight: 48, justifyContent: 'center' }}><Txt kind="display" accessibilityRole="header">Ben</Txt></View>
+      {cloud.status === 'in' && (
+        <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${together.me.ad}, adını ve resmini değiştir`} onPress={() => router.push('/profile')} style={{ paddingVertical: 14, borderBottomWidth: 1, borderColor: color.line }}>
+          <Person pic={together.me.resim} name={together.me.ad} note={cloud.email} noteLines={1} right={<Icon name="next" />} />
+        </Press>
+      )}
+      {cloud.status !== 'in' && cloud.status !== 'none' && (
+        <Card style={{ marginTop: 12 }}>
+          <Txt kind="strong">Kayıtların yalnızca bu cihazda</Txt>
+          <Txt style={{ marginTop: 2 }}>Giriş yaparsan zincirlerin hesabında saklanır, her cihazda açılır.</Txt>
+          <Button title="Google ile giriş yap" onPress={cloud.signIn} disabled={cloud.status === 'loading'} style={{ marginTop: 14 }} />
+        </Card>
+      )}
+      {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
+      <Head>Emeğin</Head>
+      <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
+      <Row icon="kitap" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Halkan kapanınca yazdığın cümleler'} onPress={() => router.push('/book')} />
+      <Head>Uygulama</Head>
+      <Row icon="zil" title="Bildirimler" note={bell} onPress={() => router.push('/notifications')} />
+      <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
+      <Row icon="soru" title="Nasıl çalışır?" onPress={() => router.push('/how')} />
+      <Row icon="paylas" title="Uygulamayı paylaş" note={sent || undefined} onPress={() => shareApp().then((r) => setSent(r === 'copied' ? 'Bağlantı kopyalandı, istediğin yere yapıştır' : ''))} />
+      <Row icon="kilit" title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
+      {cloud.status === 'in' && (
+        <View style={{ marginTop: 18 }}>
+          <Collapse open={!asking && !erase}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginLeft: -8 }}>
+              <Button small title="Çıkış yap" look="text" onPress={() => setAsking(true)} />
+              <Button small title="Hesabımı sil" look="text" tint={color.mute} onPress={() => setErase('ask')} />
+            </View>
+          </Collapse>
+          <Collapse open={!!erase}>
+            <Txt kind="strong">Hesabın silinsin mi?</Txt>
+            <Txt style={{ marginTop: 2 }}>Zincirlerin, notların ve yan uygulamalardaki kayıtların Google’dan ve bu cihazdan silinir.{mates.length || friends.length ? ' Arkadaşların artık seni göremez, listelerinden çıkarsın.' : ''} Geri alınamaz. Google ile bir kez daha girmen istenebilir.</Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+              <Button small title={erase === 'busy' ? 'Siliniyor' : 'Evet, hepsini sil'} icon="trash" look="danger" disabled={erase === 'busy'} onPress={() => { setErase('busy'); cloud.erase().then((ok) => !ok && setErase('ask')); }} />
+              <Button small title="Vazgeç" look="text" disabled={erase === 'busy'} onPress={() => setErase('')} />
+            </View>
+          </Collapse>
+          <Collapse open={asking}>
+            <Txt>Yan uygulamalardan da çıkılır. Zincirlerin Google hesabında kalır, bu cihazdan kaldırılır.</Txt>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+              <Button small title="Evet, çık" onPress={leave} />
+              <Button small title="Vazgeç" look="text" onPress={() => setAsking(false)} />
+            </View>
+          </Collapse>
+        </View>
+      )}
+    </Screen>
+  );
+}

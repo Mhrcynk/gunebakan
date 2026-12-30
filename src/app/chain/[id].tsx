@@ -26,15 +26,16 @@ function ChainYear() {
     }, []),
   );
   if (!chain) return null;
-  const bare = !desk && full > height;
+  // On iki haftadan uzun zincir yan tutulunca sonsuzluk olur, kısası çember kalır ve sayfa kayar
+  const bare = !desk && full > height && (!chain.weeks || chain.weeks > 12);
   const panel = (h: number) => <ChainPanel key={chain.id} chain={chain} width={full} height={h} insets={bare ? insets : { ...insets, bottom: 0 }} bare={bare} onClose={() => router.back()} />;
   if (bare) return <View style={{ flex: 1, backgroundColor: color.white }}>{panel(height)}</View>;
-  // Kısa ekranda yılın şekli küçülmesin: sayfa kayar
-  const tall = Math.max(height - dockRoom(insets.bottom), Math.min(height, 620));
+  // Kısa ya da yan duran ekranda zincirin şekli küçülmesin: sayfa kayar
+  const tall = Math.max(height - dockRoom(insets.bottom), 596);
   return (
     <View style={{ flex: 1, backgroundColor: color.white }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: dockRoom(insets.bottom) }}><View style={{ height: tall }}>{panel(tall)}</View></ScrollView>
-      <Dock width={full} bottom={insets.bottom} onHome={() => router.dismissTo('/')} />
+      <ScrollView contentContainerStyle={{ paddingBottom: dockRoom(insets.bottom) }}>{panel(tall)}</ScrollView>
+      <Dock width={full} bottom={insets.bottom} />
     </View>
   );
 }

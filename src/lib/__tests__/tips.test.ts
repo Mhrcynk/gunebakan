@@ -40,7 +40,7 @@ describe('yılın son haftası', () => {
 });
 
 describe('ipuçları', () => {
-  const base = { today, install: false, out: false, apps: true, seen: emptyState(today).seen };
+  const base = { today, install: false, out: false, seen: emptyState(today).seen };
   const marked = chain({ days: days('2026-12-30') });
   const see = (...ids: string[]) => ({ ...base.seen, tips: Object.fromEntries(ids.map((i) => [i, 1 as const])) });
   test('ilk gün işaretlenmeden hiçbiri çıkmaz', () => {
@@ -50,20 +50,19 @@ describe('ipuçları', () => {
   test('sırayla ve birer birer gelir', () => {
     expect(homeTip({ ...base, install: true, out: true, chains: [marked] })?.id).toBe('kur');
     expect(homeTip({ ...base, out: true, chains: [marked] })?.id).toBe('giris');
-    expect(homeTip({ ...base, out: true, seen: see('giris'), chains: [marked] })?.id).toBe('gunes');
-    expect(homeTip({ ...base, seen: see('gunes'), chains: [marked] })).toBeNull();
-    expect(homeTip({ ...base, apps: false, chains: [marked] })).toBeNull();
+    expect(homeTip({ ...base, out: true, seen: see('giris'), chains: [marked] })).toBeNull();
+    expect(homeTip({ ...base, chains: [marked] })).toBeNull();
   });
   test('zincirin ucu ilk halka kapanınca, hedefi olmayana sorulur', () => {
     const closed = chain({ days: days('2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02') });
-    const at = { ...base, today: toDay('2027-01-02'), seen: see('gunes') };
+    const at = { ...base, today: toDay('2027-01-02') };
     expect(homeTip({ ...at, chains: [closed] })).toEqual({ id: 'uc', chain: 'a' });
     expect(homeTip({ ...at, chains: [{ ...closed, uc: { id: 'u', ad: 'x', n: 2, bas: '2026-12-28' } }] })).toBeNull();
     expect(homeTip({ ...at, chains: [{ ...closed, weeks: 1 }] })).toBeNull();
-    expect(homeTip({ ...at, seen: see('gunes', 'uc'), chains: [closed] })).toBeNull();
+    expect(homeTip({ ...at, seen: see('uc'), chains: [closed] })).toBeNull();
   });
   test('okunan ipucu kaydedilir, hesaba gider ve geri gelir', () => {
-    const s = reduce(reduce(emptyState(today), { type: 'tip', id: 'zincir' }), { type: 'tip', id: 'gunes' });
-    expect(fromTree(toTree(s), s, today).seen.tips).toEqual({ zincir: 1, gunes: 1 });
+    const s = reduce(reduce(emptyState(today), { type: 'tip', id: 'zincir' }), { type: 'tip', id: 'uc' });
+    expect(fromTree(toTree(s), s, today).seen.tips).toEqual({ zincir: 1, uc: 1 });
   });
 });

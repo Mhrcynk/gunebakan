@@ -5,23 +5,22 @@ import { EdgeInsets } from 'react-native-safe-area-context';
 
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
 import { Enter, Press, Swap } from './motion';
-import { Button, fit, IconButton, Line, LineName, Txt } from './ui';
-import { Avatar } from './Avatar';
-import { EmptySeat } from './Duo';
-import { GroupRing } from './GroupRing';
+import { Button, fit, IconButton, Txt } from './ui';
+import { ChainLinks } from './ChainLinks';
 import { EyeTip, LineTip, useChainTip } from './Tips';
 import { WeekStrip } from './WeekStrip';
 import { aimLine, aimState, aimWeek } from '@/lib/aim';
 import { DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toDay, toISO, WEEK } from '@/lib/calendar';
 import { aheadOf, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
-import { openSister } from '@/lib/openSister';
-import { sisterOf } from '@/lib/sisters';
-import { freeChains, friendLine, groupLine, partsOf, seatsOf, sharedWeeks, startsLine } from '@/lib/together';
+import { sharedWeeks } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
-import { color, font } from '@/theme';
+import { color } from '@/theme';
+
+/** Haftanın adı, düğmesi ve günleri */
+const WEEK_BOX = 142;
 
 /** Zincirin içi. PDF'teki sayfa: yılın bütün halkaları, gözlerin içinde ne yaptığı ve yılın adı. Yan çevrilince sonsuzluk olur. Süreli zincirde çember. */
 type Props = { chain: Chain; width: number; height: number; insets: EdgeInsets; /** Yan çevrilmiş telefon: yalnızca şekil */ bare?: boolean; onClose?: () => void };
@@ -59,7 +58,6 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const infinity = !bare && kind === 'eight' && width > height;
 
   const group = together.withOthers(chain);
-  // Tek arkadaşın haftası açık yazılır, kalabalık grubun halkası tek satırda durur
   const friend = group?.mates.length === 1 ? group.mates[0] : null;
   const shared = group ? sharedWeeks(chain, group, today) : undefined;
   const withWhom = friend ? `${friend.ad} ile` : group ? `${group.mates.length + 1} kişi birlikte` : '';
@@ -111,19 +109,12 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const pages = pagesOf(chain, year);
   const page = pages.find((p) => p.week === selected);
   const note = page && (page.line || page.old[page.old.length - 1]);
-  // Yan uygulamaya bağlıysa halkaya dokununca o hafta orada ne yapıldığı yazar
-  const link = sisterOf(cloud.sisters, chain.id, toISO(selected));
   const long = kind === 'eight';
   const column = Math.min(width, COLUMN);
   const top = long ? 52 : guide.on ? 176 : 118;
-  // Kısa ekranda arkadaşın haftası tek satıra sığar ki yılın şekli küçülmesin
-  const tight = height - insets.top - insets.bottom < 740;
-  const waiting = !group && !!together.groupOf(chain);
-  const foot = 164 + (friend ? (tight ? 46 : 102) : group ? 54 : waiting ? 46 : 0);
-  const toFriend = () => router.push({ pathname: '/together/[id]', params: { id: chain.id } });
-  // Başka bağ yoksa çağırma bağlantısı alttaki satırda durur. Dar ekranda Düzenle'nin içindedir
-  const canInvite = !group && !chain.ortak?.kod && cloud.status !== 'none' && freeChains([chain], today).length > 0;
-  const room = height - insets.top - Math.max(8, insets.bottom) - top - foot;
+  // Haftanın paneli ve altındaki ilk satırın ucu görünür ki sayfanın aşağı kaydığı belli olsun
+  const foot = WEEK_BOX + (infinity ? 72 : 44);
+  const room = height - insets.top - Math.max(0, insets.bottom) - top - foot;
   const closed = closedCount(chain, year, current + WEEK);
   const years = (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -184,7 +175,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: color.white, paddingTop: insets.top, paddingBottom: Math.max(8, insets.bottom) }}>
+    <View style={{ backgroundColor: color.white, paddingTop: insets.top, paddingBottom: Math.max(16, insets.bottom) }}>
       <View style={{ height: top, width: '100%', maxWidth: infinity ? undefined : COLUMN, alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, paddingLeft: 8, paddingRight: 16, gap: 8 }}>
           <View style={{ width: long ? Math.min(104, Math.max(44, width - 316)) : 44 }}>{onClose && <IconButton icon="back" label="Bugüne dön" onPress={onClose} />}</View>
@@ -201,7 +192,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         )}
         {!long && guide.on && <View style={{ height: 58, justifyContent: 'center', paddingHorizontal: 24 }}><LineTip tight={width < 350} onClose={guide.close} /></View>}
       </View>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ height: room, alignItems: 'center', justifyContent: 'center' }}>
         <Enter key={`${chain.id}-${year}`} y={8}>
           {infinity ? (
             spread(Math.min((width - 48) / WIDE.width, room / WIDE.height, 1.9))
@@ -212,7 +203,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           )}
         </Enter>
       </View>
-      <View style={{ height: foot, borderTopWidth: infinity ? 0 : 3, borderColor: color.ink, width: '100%', maxWidth: infinity ? COLUMN : undefined, alignSelf: 'center' }}>
+      <View style={{ borderTopWidth: infinity ? 0 : 3, borderColor: color.ink, width: '100%', maxWidth: infinity ? COLUMN : undefined, alignSelf: 'center' }}>
         <View style={{ paddingHorizontal: 24, paddingTop: 10, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
             <View style={{ flex: 1 }}>
@@ -221,12 +212,6 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             </View>
             {can && <Button small icon={done ? 'check' : undefined} title={done ? (width < 350 ? 'Tamam' : 'Bugün tamam') : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} style={width < 360 && { paddingHorizontal: 10 }} />}
           </View>
-          {friend && !tight && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: 28, marginBottom: 4 }}>
-              <Avatar pic={together.me.resim} size={26} />
-              <Txt numberOfLines={1} style={{ flex: 1, fontFamily: font.heavy, fontSize: 15 }}>{together.me.ad}</Txt>
-            </View>
-          )}
           <WeekStrip
             chain={chain}
             week={selected}
@@ -234,52 +219,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             size={36}
             onToggle={chain.archived ? undefined : (day, marked) => (marked ? dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null }) : markDay(chain.id, 1, day))}
           />
-          {friend && (
-            <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${friend.ad}: ${friendLine(friend.chain, selected, selected === current ? today : selected + 6 * DAY)}. Birlikte ekranını aç`} onPress={toFriend} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: tight ? 44 : 34, marginTop: tight ? 2 : 6 }}>
-              <Avatar pic={friend.resim} size={26} />
-              <Txt numberOfLines={1} style={{ flex: 1, fontFamily: font.heavy, fontSize: 15 }}>{friend.ad}</Txt>
-              {tight ? <View style={{ width: Math.min(160, width * 0.42) }}><WeekStrip plain chain={friend.chain} week={selected} today={today} size={19} /></View> : <Txt kind="note" numberOfLines={1}>{selected >= friend.since && selected <= current ? statusText(friend.chain, selected, today) : ''}</Txt>}
-            </Press>
-          )}
-          {friend && !tight && <WeekStrip plain chain={friend.chain} week={selected} today={today} size={34} />}
-          {group && !friend && (() => {
-            const parts = partsOf(chain, together.me, group, selected, today);
-            const line = selected >= current && startsLine(chain, group, selected) ? startsLine(chain, group, selected) : parts.length > 1 || selected === current ? groupLine(parts, selected < current ? null : today) : 'o hafta birlikte değildiniz';
-            return (
-              <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${group.mates.length + 1} kişi birlikte: ${line}. Birlikte ekranını aç`} onPress={toFriend} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 50, marginTop: 4 }}>
-                <GroupRing r={18} slices={seatsOf(chain, together.me, group, selected, today)} />
-                <View style={{ flex: 1 }}>
-                  <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 21 }}>{group.mates.length + 1} kişi birlikte</Txt>
-                  <Txt kind="note" numberOfLines={1}>{line}</Txt>
-                </View>
-                <View style={{ flexDirection: 'row' }}>{group.mates.slice(0, 5).map((m, i) => <View key={m.uid} style={{ marginLeft: i ? -9 : 0, borderRadius: 20, borderWidth: 2, borderColor: color.white }}><Avatar pic={m.resim} size={28} /></View>)}</View>
-              </Press>
-            );
-          })()}
-          {waiting && (
-            <Press to={0.985} accessibilityRole="button" onPress={toFriend} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: 44, marginTop: 2 }}>
-              <EmptySeat size={34} />
-              <Txt style={{ flex: 1, fontFamily: font.heavy, fontSize: 15 }}>Arkadaşın bekleniyor</Txt>
-              <Txt style={{ fontFamily: font.heavy, fontSize: 15 }}>{'Çağrı\u00A0›'}</Txt>
-            </Press>
-          )}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4, minHeight: 22 }}>
-          {canInvite && !(width < 375 && (link || pages.length > 0)) && (
-            <Press accessibilityRole="button" accessibilityLabel="Arkadaşla yap" hitSlop={{ top: 10, bottom: 14, left: 12, right: 12 }} onPress={toFriend}>
-              <Tag icon="kisiler" title="Arkadaşla yap" />
-            </Press>
-          )}
-          {pages.length > 0 && (
-            <Press accessibilityRole="button" accessibilityLabel={`${chain.name} defterini aç`} hitSlop={{ top: 10, bottom: 14, left: 12, right: 20 }} onPress={() => router.push({ pathname: '/book', params: { id: chain.id, year: String(year) } })}>
-              <Tag icon="kitap" title="Defter" />
-            </Press>
-          )}
-          {link && (
-            <Press accessibilityRole="link" accessibilityLabel={`${link.sister.name} uygulamasını aç`} hitSlop={{ top: 10, bottom: 14, left: 8, right: 20 }} onPress={() => openSister(link.sister)}>
-              <Tag icon="uygulamalar" title={link.week && !pages.length ? `${link.sister.name}, ${link.week.split(',')[0]}` : link.sister.name} />
-            </Press>
-          )}
-          </View>
+          <View style={{ marginTop: 8 }}><ChainLinks chain={chain} year={year} week={selected} /></View>
         </View>
       </View>
     </View>
@@ -291,11 +231,3 @@ const tipFit = (text: string, width: number, size: number) => {
   const two = fit(text, width, size, 2);
   return (two.fontSize as number) >= 14 ? two : { fontSize: 14, lineHeight: 17 };
 };
-
-/** Alt satırdaki kısa yol: simge ve adı */
-const Tag = ({ icon, title }: { icon: LineName; title: string }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-    <Line name={icon} size={20} />
-    <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 22 }}>{title.replace(/ /g, '\u00A0')}</Txt>
-  </View>
-);

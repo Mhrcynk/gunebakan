@@ -118,8 +118,7 @@ function FromLink() {
   useEffect(() => {
     if (!mine) return;
     dropInvite();
-    router.replace('/');
-    router.push('/friends');
+    router.replace('/friends');
   }, [mine]);
   if (mine) return null;
 
@@ -179,8 +178,7 @@ function FromLink() {
       await befriend();
       dispatch({ type: 'enter' });
       dropInvite();
-      router.replace('/');
-      router.push('/friends');
+      router.replace('/friends');
     } catch (e) {
       setError((e as { code?: string })?.code === 'permission-denied' ? 'Bağlantı bu arada kapanmış. Arkadaşından yenisini iste.' : whyNot(e));
       setBusy(false);
@@ -323,7 +321,7 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
       <IconButton icon="back" label="Geri" onPress={onBack} style={{ marginLeft: -14 }} />
       <Txt kind="display" accessibilityRole="header" style={{ fontSize: 34, lineHeight: 42 }}>Hangi zincirinle?</Txt>
       {ring && <View style={{ alignItems: 'center', marginTop: 6 }}>{ring}</View>}
-      <Txt style={{ marginTop: 6 }}>{from}{names.length ? `, ${andList(shortNames(names))}` : ''} ile {theirs.name} zincirini yürüteceksin. Adı ve gün sayısı aynı olmak zorunda değil.</Txt>
+      <Txt style={{ marginTop: 6 }}>{andList([from, ...shortNames(names)])} ile {theirs.name} zincirini yürüteceksin. Adı ve gün sayısı aynı olmak zorunda değil.</Txt>
       {free.length > 0 && <View accessibilityRole="radiogroup" accessibilityLabel="Zincir" style={{ gap: 8, marginTop: 18 }}>{option('', 'Yeni zincir aç')}{free.map((c) => option(c.id, c.name, goalText(c.goal)))}</View>}
       {!pick && (
         <Enter y={8}>

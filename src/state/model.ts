@@ -1,13 +1,12 @@
 import { chainYear, Day, ISODate, mondayOf, toISO } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
-import { DockChoice, SisterId, SISTERS } from '@/lib/sisters';
 import type { Aim, Done } from '@/lib/aim';
 import type { Tie } from '@/lib/together';
 import { Chain, Goal, Mark, Seen, startFor, warmWeek, withGoal, yearAt } from '@/lib/chains';
 
 /** Seçilmeyen alan Google'daki gibi kalır */
 export type Profile = { ad?: string; resim?: string };
-export type AppState = { version: 1; chains: Chain[]; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Docktan kaldırılan yan uygulamalar */ dock: DockChoice; /** Kendi seçtiği ad ve resim */ profile: Profile; /** Karşılama ekranı geçildi */ entered: boolean };
+export type AppState = { version: 1; chains: Chain[]; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Kendi seçtiği ad ve resim */ profile: Profile; /** Karşılama ekranı geçildi */ entered: boolean };
 export const emptyState = (today: Day): AppState => ({
   version: 1,
   chains: [],
@@ -15,7 +14,6 @@ export const emptyState = (today: Day): AppState => ({
   sound: true,
   reminders: true,
   notify: ALL_ON,
-  dock: {},
   profile: {},
   entered: false,
 });
@@ -42,7 +40,6 @@ export type Action =
   | { type: 'aim'; id: string; aim: Aim | null }
   | { type: 'did'; id: string; key: string; done: Done }
   | { type: 'sawAim'; id: string; key: string }
-  | { type: 'dock'; id: SisterId; on: boolean }
   | { type: 'profile'; profile: Profile }
   | { type: 'enter' }
   | { type: 'tip'; id: string }
@@ -121,8 +118,6 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return edit(s, a.id, ({ uc, ...c }) => ({ ...c, ...(uc && uc.id !== a.key ? { uc } : null), yapilan: { ...c.yapilan, [a.key]: a.done } }));
     case 'sawAim':
       return edit(s, a.id, (c) => ({ ...c, ucGordu: a.key }));
-    case 'dock':
-      return { ...s, dock: { ...s.dock, [a.id]: a.on } };
     case 'profile':
       return { ...s, profile: a.profile };
     case 'tip':
@@ -180,7 +175,7 @@ export const restore = (raw: string | null, today: Day): AppState => {
     const chains = p.chains.filter((c) => typeof c?.id === 'string' && !!c.id).map((c) => whole(c, today)).map(tidy);
     // Zincir yokken yıl değiştiyse soru sorma
     const year = chains.some((c) => !c.weeks && !c.archived) ? (p.seen?.year ?? base.seen.year) : base.seen.year;
-    return { ...base, ...p, notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly, friends: p.notify?.friends ?? base.notify.friends }, seen: { ...base.seen, ...p.seen, year }, dock: Object.fromEntries(SISTERS.filter((x) => typeof p.dock?.[x.id] === 'boolean').map((x) => [x.id, p.dock![x.id]])) as DockChoice, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains };
+    return { ...base, ...p, notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly, friends: p.notify?.friends ?? base.notify.friends }, seen: { ...base.seen, ...p.seen, year }, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains };
   } catch {
     return base;
   }

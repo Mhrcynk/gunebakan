@@ -1,0 +1,40 @@
+import { View } from 'react-native';
+
+import { formatDayLong, mondayOf, weekday } from '@/lib/calendar';
+import { countIn, goalOf, lastDay, type Nudge } from '@/lib/chains';
+import { useStore } from '@/state/store';
+import { color, font } from '@/theme';
+import { Enter } from './motion';
+import { Button, Card, Txt } from './ui';
+
+/** Uzun aradan sonra ya da yarım kalan haftanın pazarında ana ekranda duran kart. Gün işaretlenince ya da "Tamam" deyince gider */
+export function MomentCard({ nudge }: { nudge: Nudge | null }) {
+  const { state, today, dispatch } = useStore();
+  const chain = nudge && state.chains.find((c) => c.id === nudge.id);
+  if (!nudge || !chain) return null;
+  const week = mondayOf(today);
+  const n = countIn(chain, week);
+  const need = goalOf(chain, week) - n;
+  const left = 7 - weekday(today);
+  const away = nudge.kind === 'comeback';
+  const body = away
+    ? `Son işaretin ${formatDayLong(lastDay(chain, today) ?? today)}. ${left > need ? `Bu halka hâlâ kapanabilir, ${need} gün yeter.` : left === need ? `Bu halka hâlâ kapanabilir, pazara kadar tam ${left} gün var.` : 'Bu halka yarım kalabilir, olsun. Zincir dönünce sürer.'}`
+    : `Bu hafta ${n ? `${n} günde kaldı` : 'boş kaldı'}, öyle kalsın. Yarın yeni halka başlıyor.`;
+  return (
+    <Enter y={10} style={{ paddingHorizontal: 24 }}>
+      <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 }}>
+        <View accessibilityLiveRegion="polite">
+          <Txt kind="strong">{away ? `${chain.name} seni bekliyor` : chain.name}</Txt>
+          <Txt style={{ marginTop: 2 }}>{body}</Txt>
+          {away && !!chain.why && (
+            <>
+              <Txt kind="note" style={{ marginTop: 10 }}>Başlarken yazmıştın</Txt>
+              <Txt style={{ fontFamily: font.heavy, color: color.own }}>{chain.why}</Txt>
+            </>
+          )}
+        </View>
+        <Button small look="text" title="Tamam" accessibilityLabel={`${chain.name} kartını kapat`} onPress={() => dispatch(away ? { type: 'sawComeback', id: chain.id, today } : { type: 'sawSunday', today })} style={{ alignSelf: 'flex-start', marginLeft: -8, marginTop: 4 }} />
+      </Card>
+    </Enter>
+  );
+}

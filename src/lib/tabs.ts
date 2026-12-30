@@ -1,0 +1,20 @@
+import { router } from 'expo-router';
+
+import { YERLER } from '../../ortak/dock';
+
+/** Alttaki dört yer. Listesi ve adları ortak/dock.js içinde, yan uygulamalarda da aynısı durur */
+export type TabId = 'bugun' | 'birlikte' | 'uygulamalar' | 'ben';
+export const TABS = YERLER.map((y) => ({ ...y, id: y.id as TabId, path: `/${y.yol}` as '/' | '/friends' | '/apps' | '/settings' }));
+
+const INNER: Partial<Record<string, TabId>> = { friend: 'birlikte', together: 'birlikte', group: 'birlikte', call: 'birlikte', invite: 'birlikte', notifications: 'ben', profile: 'ben', how: 'ben', archive: 'ben', book: 'ben' };
+/** Açık olan ekran hangi yerin içinde. Zincir ve gününe ait her şey Bugün'dedir */
+export const tabOf = (path: string): TabId => TABS.find((t) => t.path === path)?.id ?? INNER[path.split('/')[1]] ?? 'bugun';
+export const isRoot = (path: string) => TABS.some((t) => t.path === path);
+
+/** Yer değiştirir. İç ekrandaysa üstündekiler kapanır, zaten o yerdeyse again çalışır */
+export const goTab = (id: TabId, path: string, again?: () => void) => {
+  const to = TABS.find((t) => t.id === id)!.path;
+  if (path === to) return again?.();
+  if (isRoot(path)) router.navigate(to);
+  else router.dismissTo(to);
+};

@@ -1,14 +1,10 @@
 import { router } from 'expo-router';
-import { ReactNode, useEffect } from 'react';
+import { ReactNode } from 'react';
 import { Platform, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
-import { SISTERS } from '@/lib/sisters';
 import { homeTip, HomeTip, isSeen, TipId } from '@/lib/tips';
 import { usePush } from '@/state/usePush';
 import { useStore } from '@/state/store';
-import { color } from '@/theme';
-import { dockRoom } from './Capsule';
 import { Enter, Press } from './motion';
 import { Button, Card, Line, LineName, Txt } from './ui';
 
@@ -18,7 +14,7 @@ export const useHomeTip = (): { tip: HomeTip | null; close: () => void } => {
   const { mode } = usePush();
   // Bildirim durumu ve hesap belli olmadan karar verilmez
   const ready = (Platform.OS !== 'web' || mode !== null) && cloud.status !== 'loading' && !cloud.fetching;
-  const tip = ready ? homeTip({ chains: state.chains, seen: state.seen, today, install: mode === 'install', out: cloud.status === 'out', apps: SISTERS.some((s) => state.dock[s.id] !== false) }) : null;
+  const tip = ready ? homeTip({ chains: state.chains, seen: state.seen, today, install: mode === 'install', out: cloud.status === 'out' }) : null;
   return { tip, close: () => tip && dispatch({ type: 'tip', id: tip.id }) };
 };
 
@@ -67,27 +63,6 @@ export function HomeTipCard({ tip, onClose }: { tip: HomeTip | null; onClose: ()
       </TipCard>
     );
   return null;
-}
-
-/** Alttaki güneşin üstünde duran balon. Güneşe dokunulunca da okunmuş sayılır */
-export function DockTip({ bottom, onClose }: { bottom: number; onClose: () => void }) {
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const look = (e: Event) => (e.target as Element | null)?.closest?.('.dkGunes') && onClose();
-    document.addEventListener('click', look, true);
-    return () => document.removeEventListener('click', look, true);
-  });
-  return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: dockRoom(bottom) - 4, alignItems: 'center' }}>
-      <Enter y={8}>
-        <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: color.ink, borderRadius: 22, paddingLeft: 18, paddingRight: 6, minHeight: 52 }}>
-          <Txt style={{ color: color.white, flexShrink: 1, paddingVertical: 8 }}>Diğer uygulamalar bu güneşte</Txt>
-          <Button small look="text" title="Tamam" accessibilityLabel="Diğer uygulamalar ipucunu kapat" onPress={onClose} tint={color.white} />
-        </View>
-      </Enter>
-      <Svg width={22} height={10}><Path d="M1 0h20l-10 10z" fill={color.ink} /></Svg>
-    </View>
-  );
 }
 
 /** Zincir ekranında, alt gözde bir kez */

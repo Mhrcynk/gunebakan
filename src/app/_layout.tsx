@@ -85,7 +85,7 @@ function Screens() {
     <>
       <Sync />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.white } }}>
-        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="day/[id]" options={{ presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
         <Stack.Screen name="closing/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="linked/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
@@ -93,8 +93,6 @@ function Screens() {
         <Stack.Screen name="chain/[id]" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="new-year" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="finish/[id]" options={{ gestureEnabled: false, animation: 'fade' }} />
-        <Stack.Screen name="comeback/[id]" options={{ animation: 'fade' }} />
-        <Stack.Screen name="sunday/[id]" options={{ animation: 'fade' }} />
       </Stack>
     </>
   );

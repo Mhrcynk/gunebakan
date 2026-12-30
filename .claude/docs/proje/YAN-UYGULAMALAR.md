@@ -28,23 +28,21 @@ Hepsi aynı Firebase oturumunu kullanır: birinde giriş yapınca hepsinde açı
 ## Yeni sürüm (`ortak/surum.js`)
 Saklanan sayfa hemen açılır, hizmet çalışanı yenisini arkada alıp sayfaya haber verir. Kimse dokunmadıysa ve ana ekran ya da karşılama duruyorsa sayfa bir kez tazelenir; kullanılıyorsa uygulamaya dönüşü bekler. Kaldırılan bir şey telefonda görünmeye devam etmesin diye eklendi (29 Aralık 2026).
 
-## Dock (`ortak/dock.js`)
-Ekranların altında kapalı durur: yalnızca Günebakan'ın küçük logosu, yazısı yoktur. Dokununca üstünde ince çizgili beyaz bir kapsül belirir, üç yan uygulama onun içindedir. Logonun kendi üç ışını onları gösterir, ayrıca çizgi çizilmez. Arka plan kararmaz, beyaz bir tülle hafifler. Kullanıcı kararı: önce büyük güneşli hâli yayındaydı, "daha kibar" istedi, üç örnekten Kapsül'ü seçti (29 Aralık 2026). Açıkken logoya dokununca Günebakan'a gidilir; dışına dokununca ya da Esc ile kapanır. Ölçüler `OLCU` içindedir, gözler eşittir.
-- Işın, o uygulamanın bugünkü işi yapıldıysa turuncudur. Simgelerin çevresinde haftalık halka yoktur, hafta ekran okuyucuya söylenir.
-- Logo `ortak/logo.js` içindeki işaretin aynısıdır, çevresine halka çizilmez: başka bir uygulama sanılıyordu.
-- Nerede durur: ana ekranlar ve bakılan bütün iç ekranlar (kullanıcı kararı). Günebakan'da altta düğmesi olmayan her `Screen` ile zincir ekranı; yan uygulamalarda başlığı `docklu(...)` olan ekranlar: Kumbara, Bedenim, Zor anların, Nedenlerin, Destek al, Kelimelerim, test sonucu, kitap, Alıntılar, Raf, ayarlar. Yan uygulamanın karşılamasında da (Günebakan kullanılıyorsa) durur.
-- Nerede durmaz: bir işin ortasında. Zincir ekleme ve düzenleme, profil, davet, kapanış ve kutlama ekranları, Günebakan'ın giriş ekranı; canım çekti, ses kaydı, ders, alıştırma, kelime testi, kitap ekleme, okuma süresi, "Nerede kaldın?", alıntı yazma.
-- İç ekranda açık olan uygulamaya dokununca onun ana ekranına dönülür (`eve`).
-- Çizim ve hesap tek yerdedir. Tarayıcıda dört uygulama da aynı `dockKoy` ile çizer (Günebakan `src/components/Dock.web.tsx`, yan uygulamalar `public/<ad>/dock.js` kopyası: `npm run build:dock`). Telefon uygulamasındaki karşılığı `src/components/Dock.tsx`.
-- Turuncu ışın yalnızca seçili uygulamayı gösterir (kullanıcı kararı, 29 Aralık 2026): yan uygulamada kendisi, öbürüne dokununca hemen o. Günebakan'da hiçbiri yanmaz. "Bugün yapıldı" bilgisi dockta görünmez, ekran okuyucu haftayı söyler.
-- Logolar ve adlar uygulamanın kendisindekiyle aynıdır (`public/<ad>/logo.svg`, Nunito 900, -.01em), dock için sadeleştirilmez. `araclar/logolar.mjs` bunları `ortak/logolar.js` içine yazar, `dock.test.ts` karşılaştırır.
-- Hareket: sayfada tek dock vardır, ekran değişince yerinde kalır, kayıt yenilenince açık kapsül kapanmaz. Yalnızca `transform`, `opacity` ve ışının rengi değişir. Hepsi `transition`, yarıda dokunulunca olduğu yerden döner. 300 ms içindeki ikinci dokunuş sayılmaz.
-- Uygulamadan uygulamaya geçişte güneş yerinde durur (`view-transition-name: gunes`). Günebakan'a dönüşte açılış işareti de dockun yerinde başlar (`public/index.html`, `#acilis.donus`), ölçüsü `OLCU` ile birlikte değişir. Dile Gel içeriği `veri.js` ile gelir, ilk çizim beklemez.
-- Son hâl `localStorage` içinde `dock/v1` olarak paylaşılır, sayfa açılır açılmaz çizilir. Yan uygulamada işaret atılınca `dockIsle` onu günceller. Çıkışta silinir.
-- Ayarlar, Uygulamalar (`src/app/apps.tsx`): uygulamayı docktan kaldırır, kaydı silmez. Hesapta `dock` alanı.
+## Alttaki çubuk (`ortak/dock.js`)
+Dört yer: Bugün, Birlikte, Uygulamalar, Ben. Dört uygulamada aynı çubuktur; yan uygulamada "Uygulamalar" seçilidir, ötekiler Günebakan'ın o ekranına götürür. Önceden altta yalnızca güneş duruyor, yan uygulamalar dokununca açılıyordu; menü gizli kaldığı için kaldırıldı (30 Aralık 2026, kullanıcı onayladı).
+- Seçili yer: koyu simge ve yazı, üstünde kısa turuncu çizgi. "Bugün"ün simgesi logodur, seçili değilken grileşir. Gelen çağrı varsa "Birlikte"nin simgesinde turuncu nokta durur, ekran okuyucu sayıyı söyler.
+- Hangi ekran hangi yere bağlı: `src/lib/tabs.ts` (`tabOf`). İç ekrandan seçili yere dokununca o yerin başına dönülür (`goTab`).
+- Nerede durur: dört ana yer ve bakılan bütün iç ekranlar. Günebakan'da altta düğmesi olmayan her `Screen` ile zincir ekranı; yan uygulamalarda başlığı `docklu(...)` olan ekranlar ve (Günebakan kullanılıyorsa) karşılama.
+- Nerede durmaz: bir işin ortasında. Zincir ekleme ve düzenleme, profil, davet, çağırma, kapanış ve kutlama ekranları, giriş ekranı; canım çekti, ses kaydı, ders, alıştırma, kelime testi, kitap ekleme, okuma süresi, "Nerede kaldın?", alıntı yazma.
+- Çizim tek yerdedir: tarayıcıda dört uygulama da `dockKoy` ile çizer (Günebakan `src/components/Dock.web.tsx`, yan uygulamalar `public/<ad>/dock.js` kopyası: `npm run build:dock`). Telefon uygulamasındaki karşılığı `src/components/Dock.tsx`. Ölçüler `OLCU` içindedir.
+- Günebakan'da dört yer `src/app/(tabs)` altındadır. Yeni yer `_layout.tsx` içinde ayrıca yazılmazsa boş görünür.
+- Uygulamadan uygulamaya geçerken çubuk yerinde durur (`view-transition-name: cubuk`), açılış işareti de (`public/index.html`, `#acilis.donus`) çubuğun yerini boş tutar.
+- `localStorage` içindeki `dock/v1` yalnızca Günebakan'ın kullanıldığını, hesabı ve bekleyen çağrı sayısını taşır. Çıkışta silinir.
+- Günebakan zaten kullanılıyorsa yan uygulama giriş sormaz, tek "Başla" düğmesi çıkar.
+- Logolar `araclar/logolar.mjs` ile `ortak/logolar.js` içine yazılır, `dock.test.ts` karşılaştırır.
 
 ## Ayarlar ve simgeler
-Dört uygulamanın ayarları aynı düzendedir: geri oku, büyük başlık, uygulamanın renginde hesap kartı, sonra simgeli satırlar. Ölçü Günebakan'daki `Row` ve `Card`. Yan uygulamalar `ortak/ayar.js` ile kurar (`Dock.ayarBasi`, `ayarKarti`, `ayarSatiri`), metin uygulamanın kendisindedir. "Günebakan zinciri" hep ilk, "Gizlilik" hep son satırdır. "Arkadaş ekle" ve "Uygulamayı paylaş" yalnızca Günebakan'dadır, yan uygulamalara konmaz (kullanıcı kararı, 29 Aralık 2026). Paylaşılan bağlantı `src/lib/share.ts` içindedir, kişisel bilgi taşımaz; önizlemesi `public/index.html` içindeki `og:` satırlarından gelir.
+Dört uygulamanın ayarları aynı düzendedir (Günebakan'da "Ben", geri oku yok): geri oku, büyük başlık, uygulamanın renginde hesap kartı, sonra simgeli satırlar. Ölçü Günebakan'daki `Row` ve `Card`. Yan uygulamalar `ortak/ayar.js` ile kurar (`Dock.ayarBasi`, `ayarKarti`, `ayarSatiri`), metin uygulamanın kendisindedir. "Günebakan zinciri" hep ilk, "Gizlilik" hep son satırdır. "Arkadaş ekle" ve "Uygulamayı paylaş" yalnızca Günebakan'dadır, yan uygulamalara konmaz (kullanıcı kararı, 29 Aralık 2026). Paylaşılan bağlantı `src/lib/share.ts` içindedir, kişisel bilgi taşımaz; önizlemesi `public/index.html` içindeki `og:` satırlarından gelir.
 Çizgi simgeler tek yerdedir: `ortak/simge.js`. Günebakan `Line`, yan uygulamalar `Dock.im` ve `Dock.simge` ile kullanır. Uygulamanın kendine ait yeri (Kumbara, Raf, Kelimeler) ana ekranın başında, ayarların solunda durur.
 
 Geri oku olan ekranların başlığı alt satırda ve büyüktür (37 px, küçük telefonda 30), Günebakan'daki `display` ile aynı. Sayaç ("1 / 4", "9. gün") geri okunun sağında kalır. Dalga ve okuma sayacı gibi tam ekran işlerde küçük başlık durur.

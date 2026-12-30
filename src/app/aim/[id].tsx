@@ -17,7 +17,7 @@ function AimScreen() {
   const chain = useChain(id);
   if (!chain) return null;
   const g = together.groupOf(chain);
-  if (g?.mates.length) return <Redirect href={{ pathname: '/weeks/[id]', params: { id } }} />;
+  if (g?.mates.length) return <Redirect href={{ pathname: '/together/[id]', params: { id } }} />;
   const s = aimState(chain, g, today);
   const waiting = !!chain.ortak?.kod && !g;
   return (

@@ -1,13 +1,10 @@
 import { ComponentRef, ReactNode, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { SvgXml } from 'react-native-svg';
 
-import { gunesSvg, kapsulEni, OLCU, SIRA } from '../../ortak/dock';
-import { SisterId } from '@/lib/sisters';
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
-import { Capsule } from './Capsule';
+import { CAPSULE, Capsule } from './Capsule';
 import { Press } from './motion';
 import { GroupRing } from './GroupRing';
 import { SketchRing } from './SketchRing';
@@ -17,22 +14,13 @@ import { YearSun } from './YearSun';
 type Art = { w: number; h: number };
 /** Dört kişinin halkası */
 const Together = ({ h }: Art) => <GroupRing edged r={h * 0.27} face={Math.round(h * 0.17)} slices={[{ q: 1, pic: 'cizim:dag' }, { q: 1, pic: 'cizim:gunes' }, { q: 1, pic: 'cizim:dalga' }, { q: 1, pic: 'cizim:fincan' }]} />;
-/** Dockun açık hâli: logonun üç ışınının gösterdiği üç uygulama */
-const Apps = ({ w, h }: Art) => {
-  const k = Math.min(1.1, w / kapsulEni(3), h / 200);
-  return (
-    <View style={{ alignItems: 'center' }}>
-      <Capsule ids={SIRA as SisterId[]} k={k} />
-      <SvgXml xml={gunesSvg(1)} width={OLCU.logoEn * 1.6 * k} height={OLCU.logoBoy * 1.6 * k} style={{ marginTop: 16 * k }} />
-    </View>
-  );
-};
+const Apps = ({ w, h }: Art) => <Capsule k={Math.min(1.1, w / CAPSULE.w, h / 160)} />;
 /** Uygulamanın işini anlatan dört sayfa. Gerisini yeri gelince çıkan ipuçları söyler (Tips.tsx) */
 export const SLIDES: { title: string; body: string; art: (a: Art) => ReactNode }[] = [
   { title: 'Her gün bir parça.', body: 'Haftada kaç gün, sen seç. Yaptığın ya da uzak durduğun her gün bir parça olur.', art: () => null },
   { title: '52 hafta, bir güneş.', body: 'Kapanan her halka yılına bir ışın ekler. Boş gün zinciri bozmaz, pazartesi yeni halka başlar.', art: ({ h }) => <YearSun size={h} n={31} total={52} /> },
   { title: 'Yan yana daha kolay.', body: 'Bir zinciri arkadaşlarınla yürüt. Herkes haftasını kapatınca ortak halkanız da kapanır.', art: (a) => <Together {...a} /> },
-  { title: 'Bir güneş, üç uygulama.', body: 'Sigarayı bırak, İngilizce konuş, kitabını oku. Hepsi zincirine işlenir.', art: (a) => <Apps {...a} /> },
+  { title: 'Yanında üç uygulama.', body: 'Sigarayı bırak, İngilizce konuş, kitabını oku. Hepsi zincirine işlenir.', art: (a) => <Apps {...a} /> },
 ];
 function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const look = useAnimatedStyle(() => ({ width: withTiming(on ? 26 : 9, TIME.fast), backgroundColor: on ? color.ink : color.template }));

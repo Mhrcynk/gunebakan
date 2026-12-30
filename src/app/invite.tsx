@@ -15,21 +15,20 @@ import { formatDay, localToday } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import { copyLink, shareLink } from '@/lib/share';
 import type { Link } from '@/lib/together';
-import { useChain, useStore } from '@/state/store';
+import { useStore } from '@/state/store';
+import { inviteText, useInvite } from '@/state/useInvite';
 import { usePush } from '@/state/usePush';
 import { linkUrl, whyNot } from '@/state/together';
 import { color, font } from '@/theme';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
-const textFor = (name?: string, quit?: boolean) => (!name ? 'Günebakan’da arkadaş olalım, zincirlerimizi yan yana yürütelim:' : quit ? 'Bir şeyi birlikte bırakalım mı? Günebakan’da yan yana gidelim:' : `${name} zincirimi Günebakan’da birlikte yürütelim mi?`);
 
-/** Arkadaş ekleme bağlantısı: hazırla, gönder, bekle. id verilirse kabul eden o zincire de çağrılır */
+/** Arkadaş ekleme bağlantısı: gönder, bekle. Zincire çağıran bağlantı zincirin çağırma ekranından gönderilir */
 export default function Invite() {
-  const { id, kod } = useLocalSearchParams<{ id?: string; kod?: string }>();
+  const { kod } = useLocalSearchParams<{ kod?: string }>();
   const { cloud, together, state } = useStore();
-  const chain = useChain(id);
-  if (cloud.status !== 'in') return <SignInFirst onBack={back} body={chain ? `${chain.name} zincirini arkadaşlarınla yan yana yürütebilirsin.` : 'Arkadaşını bir kez eklersin, sonra istediğin zinciri yan yana yürütürsünüz.'} />;
-  if (!kod) return <Ready chain={chain} />;
+  if (cloud.status !== 'in') return <SignInFirst onBack={back} body="Arkadaşını bir kez eklersin, sonra istediğin zinciri yan yana yürütürsünüz." />;
+  if (!kod) return <Ready />;
   const link = together.links.find((l) => l.kod === kod);
   if (link) return <Waiting link={link} chain={state.chains.find((c) => c.ortak?.kod === link.grup)} />;
   return (
@@ -37,47 +36,31 @@ export default function Invite() {
       <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
       <Txt kind="display" accessibilityRole="header">Bağlantı</Txt>
       <Txt style={{ marginTop: 10 }}>{together.friends ? 'Bu bağlantı kabul edilmiş ya da geri çekilmiş.' : 'Bağlantın geliyor…'}</Txt>
-      {!!together.friends && <Button title="Arkadaşlarına bak" look="outline" onPress={() => router.replace('/friends')} style={{ marginTop: 18 }} />}
+      {!!together.friends && <Button title="Arkadaşlarına bak" look="outline" onPress={() => router.dismissTo('/friends')} style={{ marginTop: 18 }} />}
     </Screen>
   );
 }
 
-function Ready({ chain }: { chain?: Chain }) {
+function Ready() {
   const { state, together } = useStore();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const { busy, error, send } = useInvite();
   const google = !state.profile.ad && !state.profile.resim;
-  const send = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const kod = await together.invite(chain);
-      const sent = (await shareLink(textFor(chain?.name, chain?.quit), linkUrl(kod))) !== 'no';
-      router.setParams({ kod, id: undefined, ...(sent ? { sent: '1' } : null) });
-    } catch (e) {
-      setError(whyNot(e));
-      setBusy(false);
-    }
-  };
   return (
     <Screen
       footer={
         <>
           {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger }}>{error}</Txt>}
-          <Button title={busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder'} disabled={busy} onPress={send} />
+          <Button title={busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder'} disabled={busy} onPress={() => send()} />
         </>
       }
     >
       <IconButton icon="close" label="Kapat" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">{chain ? 'Arkadaşla yap' : 'Arkadaş ekle'}</Txt>
+      <Txt kind="display" accessibilityRole="header">Arkadaş ekle</Txt>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginVertical: 14 }}>
         <Avatar pic={together.me.resim} size={92} />
         <View style={{ marginLeft: -14 }}><EmptySeat size={114} /></View>
       </View>
-      {(chain
-        ? ['Bağlantıyı arkadaşına gönder.', `Açınca arkadaşın olur ve ${chain.name} zincirine katılır.`, 'Herkes kendi halkasını kapatır, boş gün ötekininkini bozmaz.']
-        : ['Bağlantıyı arkadaşına gönder.', 'Açıp girince listende belirir.', 'Onu istediğin zincirine çağır.']
-      ).map((t, i) => (
+      {['Bağlantıyı arkadaşına gönder.', 'Açıp girince listende belirir.', 'Onu istediğin zincirine çağır.'].map((t, i) => (
         <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 }}>
           <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: color.sand, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 20 }}>{i + 1}</Txt></View>
           <Txt style={{ flex: 1 }}>{t}</Txt>
@@ -85,7 +68,7 @@ function Ready({ chain }: { chain?: Chain }) {
       ))}
       <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>Seni böyle görecek</Txt>
       <Person pic={together.me.resim} name={together.me.ad} note={google ? 'Google’daki adın ve resmin' : 'Seçtiğin ad ve resim'} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
-      <View style={{ marginTop: 10, borderTopWidth: 1, borderColor: color.line }}><Fold icon="kilit" title="Senden neyi görür?" note={chain ? 'Adın, resmin ve bu zincirin günleri' : 'Yalnızca adın ve resmin'}><WhatTheySee friend={!chain} /></Fold></View>
+      <View style={{ marginTop: 10, borderTopWidth: 1, borderColor: color.line }}><Fold icon="kilit" title="Senden neyi görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></View>
     </Screen>
   );
 }
@@ -99,7 +82,7 @@ function Waiting({ link, chain }: { link: Link; chain?: Chain }) {
   const late = Date.now() >= link.until;
   const url = linkUrl(link.kod);
   const send = async () => {
-    const r = await shareLink(textFor(link.zincir, chain?.quit), url);
+    const r = await shareLink(inviteText(link.zincir, chain?.quit), url);
     if (r === 'copied') setNote('Bağlantı kopyalandı. Arkadaşına yapıştırıp gönder.');
     if (r !== 'no') router.setParams({ sent: '1' });
   };

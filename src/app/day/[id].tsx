@@ -10,20 +10,22 @@ import { Sheet } from '@/components/Sheet';
 import { Play, SketchRing } from '@/components/SketchRing';
 import { Button, Field, Txt } from '@/components/ui';
 import { OwnLine } from '@/components/OwnLine';
-import { WeekStrip } from '@/components/WeekStrip';
 import { DAY, mondayOf, toISO, yearOf } from '@/lib/calendar';
 import { closesOn, countIn, doneToday, daysIn, endOf, goalOf, lineFor, totalOf, totalText, yearAt } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
 import { friendLine, groupLine, partsOf, seatsOf, startsLine } from '@/lib/together';
+import { useStage } from '@/lib/stage';
 import { useChain, useStore } from '@/state/store';
 import { font } from '@/theme';
 
 function DaySheet() {
-  const { id, play: first, comeback } = useLocalSearchParams<{ id: string; play?: string; comeback?: string }>();
+  const { id, play: first, comeback, zincir } = useLocalSearchParams<{ id: string; play?: string; comeback?: string; zincir?: string }>();
   const { state, today, dispatch, markDay, together } = useStore();
   const chain = useChain(id);
+  // Geniş ekranda zincir zaten yanda durur
+  const { split } = useStage();
   const key = useRef(1);
   const [play, setPlay] = useState<Play | null>(first ? { key: 1, index: Number(first), closes: false } : null);
   const iso = toISO(today);
@@ -52,19 +54,19 @@ function DaySheet() {
       ? `${chain.name}. Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}.`
       : `${chain.name}. Kapanmasına ${left} gün var.`;
 
-  const toggle = (day: number, was: boolean) => {
+  const toggle = (was: boolean) => {
     if (was) {
       setPlay(null);
-      return dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null });
+      return dispatch({ type: 'mark', id: chain.id, day: iso, mark: null });
     }
-    const r = markDay(chain.id, 1, day);
+    const r = markDay(chain.id, 1);
     setPlay({ key: ++key.current, index: r.index, closes: r.closes });
   };
-  const leave = () => {
+  const save = () => {
     if (next.trim() !== (chain.next[iso] ?? '')) dispatch({ type: 'next', id: chain.id, day: iso, text: next });
     if (line.trim() !== (chain.lines[toISO(week)] ?? '')) dispatch({ type: 'line', id: chain.id, week: toISO(week), text: line });
-    router.back();
   };
+  const leave = () => (save(), router.back());
 
   return (
     <Sheet
@@ -81,7 +83,6 @@ function DaySheet() {
     >
       {(close) => (
         <>
-          <WeekStrip chain={chain} week={week} today={today} onToggle={toggle} />
           {friend && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}>
               <Avatar pic={friend.resim} size={28} />
@@ -104,10 +105,13 @@ function DaySheet() {
           {marked ? (
             <>
               <Button title="Tamam" onPress={close} style={{ marginTop: 20 }} />
-              <Button title="Bugünü geri al" icon="undo" look="text" onPress={() => toggle(today, true)} style={{ marginTop: 4 }} />
+              <View style={{ flexDirection: 'row', justifyContent: zincir ? 'center' : 'space-between', marginTop: 4, marginHorizontal: -10 }}>
+                <Button title="Bugünü geri al" icon="undo" look="text" onPress={() => toggle(true)} style={{ paddingHorizontal: 10 }} />
+                {!zincir && !split && <Button title="Zincire git ›" accessibilityLabel={`${chain.name} zincirine git`} look="text" onPress={() => { save(); router.replace({ pathname: '/chain/[id]', params: { id: chain.id } }); }} style={{ paddingHorizontal: 10 }} />}
+              </View>
             </>
           ) : (
-            <Button title={doneToday(chain)} onPress={() => toggle(today, false)} style={{ marginTop: 20 }} />
+            <Button title={doneToday(chain)} onPress={() => toggle(false)} style={{ marginTop: 20 }} />
           )}
         </>
       )}

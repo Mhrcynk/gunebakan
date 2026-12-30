@@ -24,16 +24,16 @@ const prune = (t: Tree): Tree => {
 };
 
 /** "Bu cihazda hatırlat" ayarı cihaza özeldir, buluta gitmez */
-export const toTree = (s: AppState): Tree => prune({ chains: Object.fromEntries(s.chains.map((c) => [c.id, c])), seen: s.seen, sound: s.sound, notify: s.notify, dock: s.dock, profil: s.profile });
+export const toTree = (s: AppState): Tree => prune({ chains: Object.fromEntries(s.chains.map((c) => [c.id, c])), seen: s.seen, sound: s.sound, notify: s.notify, profil: s.profile });
 /** Belgede bildirim göndericisinin alanları da durur, eşitleme onlara dokunmaz */
-export const ownPart = (t: Tree): Tree => Object.fromEntries(['chains', 'seen', 'sound', 'notify', 'dock', 'profil'].filter((k) => t[k] !== undefined).map((k) => [k, t[k]]));
+export const ownPart = (t: Tree): Tree => Object.fromEntries(['chains', 'seen', 'sound', 'notify', 'profil'].filter((k) => t[k] !== undefined).map((k) => [k, t[k]]));
 
 export const fromTree = (t: Tree, local: AppState, today: Day): AppState => {
   const chains = Object.values(isTree(t.chains) ? t.chains : {})
     // Bir cihazda silinip ötekinde işaretlenen zincirden artakalan parçalar atlanır
     .filter((c): c is Chain => isTree(c) && typeof c.name === 'string' && typeof c.start === 'string' && typeof c.id === 'string')
     .sort((a, b) => (a.id < b.id ? -1 : 1));
-  const next = restore(JSON.stringify({ ...emptyState(today), chains, seen: t.seen, sound: t.sound ?? true, notify: t.notify, dock: t.dock, profile: t.profil }), today);
+  const next = restore(JSON.stringify({ ...emptyState(today), chains, seen: t.seen, sound: t.sound ?? true, notify: t.notify, profile: t.profil }), today);
   return { ...next, reminders: local.reminders, entered: true };
 };
 

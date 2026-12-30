@@ -50,7 +50,7 @@ Gönderen: Supabase'deki `gunebakan-bildirim` işlevi (`bildirim/supabase`). 5 d
 1. `npm run build:bildirim`, çıkan dosya işleve yüklenir. `zamanlayici.sql` bir kez çalıştırılır.
 2. Firebase, Project settings, Service accounts: **Generate new private key**. İnen dosya şifre gibidir, kimseyle paylaşılmaz.
 3. Supabase, Edge Functions, Secrets. Ad: `GUNEBAKAN_FIREBASE`, değer: dosyanın içeriğinin tamamı. Sonra dosyayı bilgisayardan sil.
-4. Uygulamada Ayarlar, Bildirimler'den aç.
+4. Uygulamada Ben, Bildirimler'den aç.
 
 iPhone'da sayfanın önce ana ekrana eklenmesi gerekir. Saati 90 dakikadan çok geçmiş hatırlatma gönderilmez.
 

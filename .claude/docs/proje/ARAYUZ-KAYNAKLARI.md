@@ -206,3 +206,15 @@ Aynı gün arkadaş ekranları da bu kaynaklarla elden geçti: boş yer (affectu
 | transitions.dev | Error state shake | Alınmadı, hata ekranı sakin durmalı |
 | bencho.dev | Form error, Loading state | Bakıldı, formlar için |
 | boardui.com, uiarc.dev, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
+
+## Alttaki çubuk, Birlikte, Uygulamalar, Ben (30 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Profile Menu, App Directory, Segmented Control | Alındı: Ben'in başında hesap satırı, Uygulamalar'da her uygulamaya kendi renginde tek kart |
+| bencho.dev | Tab bar | Alındı: simgenin altında her zaman görünen ad |
+| transitions.dev | Tabs sliding, page side-by-side | Kayan çizgi alınmadı: ekran değişince çubuk yeniden çizilir, sakin durması seçildi |
+| kobra.systems | Tabs, Item, Avatar | Satır düzeni zaten aynı (`Row`) |
+| uiarc.dev, beui.dev | Tabs, Arc Dock, RN Tabs | Bakıldı, düz çubuk seçildi |
+| boardui.com | Settings menu list | Alındı: satırların iki başlık altında toplanması |
+| horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |

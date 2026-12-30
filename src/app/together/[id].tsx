@@ -2,7 +2,8 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { withChain } from '@/components/Gone';
-import { AimRow } from '@/components/Aim';
+import { AimCard, AimRow, DoneList } from '@/components/Aim';
+import { PastWeeks } from '@/components/PastWeeks';
 import { EmptySeat, FaceRing } from '@/components/Duo';
 import { GroupRing, groupSize } from '@/components/GroupRing';
 import { Press } from '@/components/motion';
@@ -15,7 +16,7 @@ import { aimState } from '@/lib/aim';
 import { formatDay, formatWeek, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, statusText } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
-import { firstShared, friendLine, Group, partsOf, seatsOf, sharedWeeks, startsLine, weeksOf } from '@/lib/together';
+import { firstShared, friendLine, Group, partsOf, seatsOf, startsLine } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
@@ -58,8 +59,6 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
   const soon = !alone && first > week;
   const closed = parts.filter((p) => p.q >= 1).length;
   const [big, small] = alone ? ['Çağrın', 'yolda'] : soon ? [formatDay(first), 'haftası başlıyor'] : parts.length < 2 ? ['Şimdilik', 'tek başına'] : closed === parts.length ? ['Hepiniz', 'kapattınız'] : closed ? [`${closed} kişi`, 'kapattı'] : ['Bu hafta', 'sürüyor'];
-  const weeks = weeksOf(chain, g, today);
-  const done = sharedWeeks(chain, g, today).length;
   const s = aimState(chain, g, today);
   // Dört kişi ve zincirin ucundaki de tek ekrana sığsın
   const full = g.mates.length > 2;
@@ -98,8 +97,9 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
           <Icon name="next" />
         </Press>
       ))}
-      {s ? <AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: alone ? '/aim/[id]' : '/weeks/[id]', params: { id: chain.id } })} /> : <Row icon="bayrak" title="Zincirin ucunda" note={alone ? 'Halkalar kapanınca yapacağın bir şey yaz' : 'Halkalar kapanınca ne yapacaksınız?'} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} />}
-      {!s && weeks.length > 0 && <Row icon="zincir" title="Geçen haftalarınız" note={done ? `${done} haftayı hep birlikte kapattınız` : 'Hepiniz kapatınca o hafta boyanır'} onPress={() => router.push({ pathname: '/weeks/[id]', params: { id: chain.id } })} />}
+      {s?.kind === 'going' ? <AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /> : s ? <View style={{ marginTop: 14, marginBottom: 6 }}><AimCard chain={chain} g={g} s={s} /></View> : <Row icon="bayrak" title="Zincirin ucunda" note={alone ? 'Halkalar kapanınca yapacağın bir şey yaz' : 'Halkalar kapanınca ne yapacaksınız?'} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} />}
+      <DoneList chain={chain} many={!alone} />
+      <PastWeeks chain={chain} g={g} />
       <Row icon="ayar" title="Birlikte ayarları" note={g.mine ? 'Çağır, çıkar, ne görünür' : 'Ne görünür, bırak'} onPress={() => router.push({ pathname: '/group/[id]', params: { id: chain.id } })} />
     </Screen>
   );

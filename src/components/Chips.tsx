@@ -4,6 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSprin
 
 import { SPRING, TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
+import { aria } from './motion';
 
 export type Option<T> = { value: T; label: string };
 
@@ -51,6 +52,7 @@ export function Chips<T extends string | number | null>({ options, value, onChan
           key={String(o.value)}
           accessibilityRole="radio"
           accessibilityState={{ checked: o.value === value }}
+          {...aria({ checked: o.value === value })}
           onPress={() => onChange(o.value)}
           onLayout={(e) => {
             const { layout } = e.nativeEvent;

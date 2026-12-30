@@ -7,7 +7,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Tür: yapma ya da bırakma (`quit`). Bırakmada düğme "Uzak durdum" der, her gün ve 21.30 seçili gelir, ölçü toplanmaz. Bütün yazı ve bildirimler türe göre değişir (`doneLabel`, `doneToday`).
 - Sıklık: haftada 1-7 gün.
 - 12 haftaya kadar çember, daha uzunu sekiz (PDF'teki sayfa). Halkaya dokununca o hafta altta açılır. Telefon yatırılınca sonsuzluk olur.
-- Ana ekran: üstte tek satırda küçük logo ve "Günebakan" (`Brand`), altında haftanın tarihi ve yıl ("15 – 21 Mart 2027"), hemen altında bu haftanın günleri tek bir zincir gibi (`WeekChain`): günün işinin bir kısmı yapıldıysa yarım, hepsi tamamsa dolu halka (`daySoFar`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Tek zincirin güneşi büyük durur. Yeni zincir düğmesi (artı) sağ üstte, ayarların yanındadır; aşağı konmaz.
+- Ana ekran: üstte tek satırda küçük logo ve "Günebakan" (`Brand`), altında haftanın tarihi ve yıl ("15 – 21 Mart 2027"), hemen altında bu haftanın günleri tek bir zincir gibi (`WeekChain`): günün işinin bir kısmı yapıldıysa yarım, hepsi tamamsa dolu halka (`daySoFar`), altında her zincir büyük bir güneş (`Sun`). Güneşin içi düğmedir: basınca parça olduğu yerde karalanır, yapılmış günde ayrıntı açılır. Ada basınca zincire girilir. Tek zincirin güneşi büyük durur. Yeni zincir düğmesi (artı) sağ üstte durur; aşağı konmaz.
 - Logoyla bağ: büyük halkanın parçaları logodaki gibi kalın ve yuvarlaktır, bugünün parçası turuncudur (`hot`). Halka kapanınca parçalar koyulaşır, turuncu güneşin içine geçer.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
 
@@ -30,7 +30,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Grup halkasında kişi sayısı kadar pay vardır. Pay kişinin kendi günleriyle dolar; turuncu her yerde yalnızca bugündür. Herkes kapatınca grup halkası boyanır, her hafta için bir kez kutlanır. İki kişide de aynıdır (halkaların iç içe geçmesi 29 Aralık 2026'da kaldırıldı)
 - İki haftadır hiç işareti olmayan ve bu hafta başlamayan "ara verdi" görünür, halka onsuz kapanır; işaretleyince payı geri gelir (30 Aralık 2026)
 - Puan, sıralama, dürtme ve ek bildirim yok. Kapatmayan değil, kapatan sayılır
-- Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, birlikte, birlikte ayarları, birlikte zinciriniz, halkanız kapandı
+- Ekranlar: Birlikte (arkadaşların ve ortak zincirleriniz), arkadaşının sayfası, bağlantı, "Kitap, kiminle?" (tek ekranda seç ve çağır), "Kitap, birlikte" (bu hafta, kişiler, zincirin ucunda, geçen haftalarınız, birlikte ayarları), halkanız kapandı
 
 ## Zincirin ucunda
 Halkalar kapanınca yapılacak bir şey (30 Aralık 2026, kullanıcı istedi). Tek başına da, 2-4 kişilik grupla da olur. Kod `src/lib/aim.ts`.
@@ -41,12 +41,12 @@ Halkalar kapanınca yapılacak bir şey (30 Aralık 2026, kullanıcı istedi). T
 - Grupta herkes yazar, değiştirir ve gününü seçer
 - "Yaptık" deyince "Birlikte yaptıklarınız" listesine geçer, kişinin kendi kaydında da durur
 - Tek başınayken yazılan, zincir birlikte yürümeye başlayınca taşınır, kapanan halkalar sayılı kalır. Kazanılmış olan, birliktelik ya da zincir bitse de kişide durur; yarım kalan ortak hedef birliktelikle biter
-- Ana ekranda durmaz: zincirin alt gözünde (süreli zincirde ortasında), Birlikte ekranında kendi satırında (yazılınca "Geçen haftalarınız" satırının da yerini alır), Düzenle'de. Tek halkalık zincirde yoktur
+- Ana ekranda durmaz: zincirin alt gözünde (süreli zincirde ortasında), zincir ekranının altındaki satırda, birlikte ekranında kendi satırında. Tek halkalık zincirde yoktur
 - Bildirim: gün seçilince ötekilere, o sabah 09.00'da herkese bir kez. Son halkanın haberi "Zamanı geldi" olarak gider
 
 ## Bir kez çıkan ipuçları
 Ayrı bir tanıtım turu yok, yeri gelince tek cümle çıkar ve "Tamam" deyince bir daha gelmez (30 Aralık 2026). Mantık `src/lib/tips.ts`, görünüş `src/components/Tips.tsx`, okunanlar `seen.tips`.
-- Ana ekranda aynı anda en çok biri, ilk gün işaretlenmeden hiçbiri: ana ekrana ekle (iPhone'da Safari) ya da kayıtların bu cihazda (girişsiz), alttaki güneş, ilk halka kapanınca zincirin ucu
+- Ana ekranda aynı anda en çok biri, ilk gün işaretlenmeden hiçbiri: ana ekrana ekle (iPhone'da Safari) ya da kayıtların bu cihazda (girişsiz), ilk halka kapanınca zincirin ucu
 - Zincir ekranında alt gözde: her halka bir hafta, içindeki sayı pazartesi
 
 ## Yılın son haftası
@@ -55,10 +55,12 @@ Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır (`warmWee
 ## Ekranlar
 - Karşılama: yana kayan dört slogan (30 Aralık 2026'da yediden indi, gerisini ipuçları anlatır) (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
 - Bugün: başlık, hafta, güneşler. Kart, satır ve ayrı düğme yok.
-- Zincir: yılın şekli, haftanın günleri, "Bugün yaptım", "Düzenle".
+- Zincir: yılın şekli, haftanın günleri, "Bugün yaptım". Zincirle ilgili her şey buradadır: aşağı kayınca Birlikte, Zincirin ucunda, Defter ve bağlı yan uygulama satırları gelir (`ChainLinks`). "Düzenle" yalnızca formdur, altında bitir ve sil durur.
 - Yeni zincir: iki ekran. İlkinde tür (Yapacağım, Bırakacağım), ad ve neden; ikincisinde gün sayısı, süre, başlangıç, saat ve yılın adı.
-- Ana ekranda ve bakılan iç ekranlarda dock: kapalıyken yalnızca Günebakan'ın logosu, dokununca yan uygulamalar üstünde bir kapsülde açılır (`YAN-UYGULAMALAR.md`).
-- Ayarlar: hesap, bildirimler, arkadaşların, uygulamayı paylaş, ses, uygulamalar, biten zincirler, nasıl çalışır.
+- Alttaki çubuk (30 Aralık 2026, kullanıcı onayladı): Bugün, Birlikte, Uygulamalar, Ben. Aynı çubuk yan uygulamalarda da durur (`YAN-UYGULAMALAR.md`).
+- Birlikte: gelen çağrılar, ortak zincirler, arkadaşlar. Uygulamalar: üç yan uygulama. Ben: hesap, biten zincirler, defter, bildirimler, ses, nasıl çalışır, paylaş, gizlilik.
+- Uzun aradan dönüş ve yarım kalan haftanın pazarı ayrı ekran değildir, ana ekranda bir karttır (`Moment.tsx`, `nextNudge`). Tam ekran yalnızca kutlamalar, zincirin bitişi ve yeni yıl içindir.
+- Gün sayfasında hafta şeridi yoktur; "Bugünü geri al" ve ana ekrandan gelindiyse "Zincire git" durur.
 
 ## Bildirimler
 Arkadaş haberleri (30 Aralık 2026, `friendNews.ts`): arkadaşın oldu, seni çağırıyor, zincirine katıldı, halkanız kapandı. Uygulamada görülmüşse gitmez, her haber bir kez gider, en geç 5 dakikada gelir, 23.00 ile 08.00 arasında sabaha kalır. Arkadaşın her işareti haber verilmez, dürtme yoktur. Bildirimi kapalı olan, bağlantı gönderdikten sonra "Kabul edince haber ver" satırından açar.

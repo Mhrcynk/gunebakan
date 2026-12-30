@@ -7,11 +7,12 @@ import { Press } from './motion';
 import { Switch } from './Switch';
 import { Line, LineName, Txt } from './ui';
 
-type Props = { title: string; /** Baştaki simge */ icon?: LineName; note?: string; onPress?: () => void; /** Verilirse satır bir anahtardır */ on?: boolean; right?: ReactNode; disabled?: boolean; /** Kartın içinde: alt çizgisi olmaz */ bare?: boolean };
+type Props = { title: string; /** Baştaki simge */ icon?: LineName; /** Simge yerine kendi çizimi */ pic?: ReactNode; note?: string; onPress?: () => void; /** Verilirse satır bir anahtardır */ on?: boolean; right?: ReactNode; disabled?: boolean; /** Kartın içinde: alt çizgisi olmaz */ bare?: boolean };
 /** Ayar satırı: ya açılıp kapanır ya da başka bir ekrana götürür */
-export function Row({ title, icon, note, onPress, on, right, disabled, bare }: Props) {
+export function Row({ title, icon, pic, note, onPress, on, right, disabled, bare }: Props) {
   const body = (
     <>
+      {pic && <View style={[styles.icon, { backgroundColor: 'transparent' }]}>{pic}</View>}
       {icon && <View style={styles.icon}><Line name={icon} /></View>}
       <View style={{ flex: 1, paddingRight: 14 }}>
         <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{title}</Txt>

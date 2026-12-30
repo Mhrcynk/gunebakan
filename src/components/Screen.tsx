@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleProp, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,7 +25,7 @@ export function Screen({ children, footer, top, style, ground = color.white }: {
         {Platform.OS === 'web' ? <Enter y={10}>{children}</Enter> : children}
       </ScrollView>
       {footer && <View style={{ paddingHorizontal: 24, paddingTop: 10, paddingBottom: Math.max(16, insets.bottom), gap: 8 }}>{footer}</View>}
-      {!footer && <Dock width={width} bottom={insets.bottom} ground={ground} onHome={() => router.dismissTo('/')} />}
+      {!footer && <Dock width={width} bottom={insets.bottom} ground={ground} />}
     </KeyboardAvoidingView>
     </Frame>
   );

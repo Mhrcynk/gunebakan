@@ -11,13 +11,14 @@ import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
 import { Sun } from '@/components/Sun';
 import { News } from '@/components/News';
-import { DockTip, HomeTipCard, useHomeTip } from '@/components/Tips';
+import { MomentCard } from '@/components/Moment';
+import { HomeTipCard, useHomeTip } from '@/components/Tips';
 import { Button, fit, IconButton, Txt } from '@/components/ui';
 import { WeekChain } from '@/components/WeekChain';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, weeksOfYear, yearOf } from '@/lib/calendar';
-import { asOf, BLANK, Chain, goalOf, isLive, isWaiting, nextMoment } from '@/lib/chains';
+import { asOf, BLANK, Chain, goalOf, isLive, isWaiting, nextMoment, nextNudge } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
 import { toCelebrate } from '@/lib/together';
@@ -50,8 +51,7 @@ function Today() {
   const known = useRef(new Set(state.chains.map((c) => c.id)));
   const week = mondayOf(today);
   const live = state.chains.filter((c) => isLive(c, today));
-  const active = live.filter((c) => !isWaiting(c, today));
-  // Yan tutulan telefonda ekran ikiye bölünür: solda hafta ve dock, sağda güneşler
+  // Yan tutulan telefonda ekran ikiye bölünür: solda hafta, sağda güneşler
   const lying = !split && width > height && height < 480;
   const lane = lying ? Math.floor((width - insets.left - insets.right) / 2) : width;
   const tile = Math.floor((lane - 24) / 2);
@@ -71,6 +71,7 @@ function Today() {
 
   const add = () => router.push('/new');
   const { tip, close } = useHomeTip();
+  const nudge = nextNudge(state.chains, state.seen, new Date(), today);
 
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
 
@@ -79,7 +80,7 @@ function Today() {
   useEffect(() => {
     const { kisi, cagri, birlikte, uc } = go;
     if (!kisi && !cagri && !birlikte && !uc) return;
-    router.setParams({ kisi: undefined, cagri: undefined, birlikte: undefined, uc: undefined });
+    router.replace('/');
     if (kisi) router.push({ pathname: '/friend/[uid]', params: { uid: kisi } });
     else if (cagri) router.push({ pathname: '/join', params: { cagri } });
     else if (birlikte) router.push({ pathname: '/together/[id]', params: { id: birlikte } });
@@ -93,7 +94,7 @@ function Today() {
     const ask = isaret ?? ac;
     if (!ask || handled.current === ask || !state.chains.length) return;
     handled.current = ask;
-    router.setParams({ isaret: undefined, ac: undefined });
+    router.replace('/');
     const [id, day] = ask.split('~');
     const c = state.chains.find((x) => x.id === id);
     if (!c) return;
@@ -116,9 +117,9 @@ function Today() {
   }, []);
   useFocusEffect(
     useCallback(() => {
-      const m = nextMoment(state.chains, state.seen, new Date(), today);
+      const m = nextMoment(state.chains, state.seen, today);
       // Herkes haftayı kapattıysa grup halkası kapanır. Yeni yıl ve biten zincir sorusu önce gelir
-      const linked = m && m.kind !== 'sunday' && m.kind !== 'comeback' ? null : live.map((c) => { const g = together.withOthers(c); const w = g && toCelebrate(c, g, today); return w ? { id: c.id, week: toISO(w) } : null; }).find(Boolean);
+      const linked = m ? null : live.map((c) => { const g = together.withOthers(c); const w = g && toCelebrate(c, g, today); return w ? { id: c.id, week: toISO(w) } : null; }).find(Boolean);
       // Zincir bittiyse de ucundaki önce söylenir
       const ready = m?.kind === 'newYear' || linked ? undefined : state.chains.find((c) => !c.archived && isNewlyReady(c, aimState(c, together.groupOf(c), today)));
       if ((!m && !linked && !ready) || isaret || ac) return;
@@ -127,7 +128,7 @@ function Today() {
         if (ready) return router.push({ pathname: '/aim-ready/[id]', params: { id: ready.id } });
         if (!m) return;
         if (m.kind === 'newYear') router.push('/new-year');
-        else router.push({ pathname: `/${m.kind}/[id]`, params: { id: m.id } });
+        else router.push({ pathname: '/finish/[id]', params: { id: m.id } });
       }, 350);
       return () => clearTimeout(timer);
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -140,7 +141,6 @@ function Today() {
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 20 }}>
         <View style={{ flex: 1 }}><Brand size={Math.min(24, (lane - 136) / 7.2)} /></View>
         {live.length > 0 && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
-        <IconButton icon="settings" label="Ayarlar" onPress={() => router.push('/settings')} />
       </View>
       {/* Alttaki yedi günün tarihi. Yıl, haftanın bittiği günün yılıdır: 28 Aralık – 3 Ocak 2027 */}
       <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 24, marginBottom: 8, gap: 7 }}>
@@ -159,7 +159,7 @@ function Today() {
   const suns = (
     <>
       <News />
-      {past === null && <HomeTipCard tip={tip} onClose={close} />}
+      {past === null && (nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />)}
       {live.length === 0 && !cloud.fetching && (
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
           <Ring size={168} n={3} goal={4} hot />
@@ -211,15 +211,12 @@ function Today() {
       {lying ? (
         <View style={{ flex: 1, flexDirection: 'row' }}>
           <ScrollView style={{ width: lane, flexGrow: 0 }} contentContainerStyle={room}>{head}</ScrollView>
-          <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ ...room, paddingBottom: Math.max(20, insets.bottom), width: lane }}>{suns}</ScrollView>
+          <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ ...room, width: lane }}>{suns}</ScrollView>
         </View>
       ) : (
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={room}>{head}{suns}</ScrollView>
       )}
-      <View pointerEvents="box-none" style={{ position: 'absolute', left: lying ? insets.left : 0, top: 0, bottom: 0, width: lane }}>
-        {tip?.id === 'gunes' && past === null && <DockTip bottom={insets.bottom} onClose={close} />}
-      </View>
-      <Dock width={lane} bottom={insets.bottom} middle={split ? COLUMN / 2 : lying ? insets.left + lane / 2 : undefined} onHome={() => { setPicked(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
+      <Dock width={width} bottom={insets.bottom} middle={split ? COLUMN / 2 : undefined} onAgain={() => { setPicked(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />
     </View>
   );
   if (!split) return <Frame>{list}</Frame>;
@@ -228,7 +225,7 @@ function Today() {
       <View style={{ width: COLUMN, borderRightWidth: 3, borderColor: color.ink }}>{list}</View>
       <View style={{ flex: 1 }}>
         {shown ? (
-          <ChainPanel key={shown.id} chain={shown} width={full - COLUMN} height={height} insets={insets} />
+          <ScrollView key={shown.id}><ChainPanel chain={shown} width={full - COLUMN} height={height} insets={insets} /></ScrollView>
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Figure chain={BLANK} weeks={weeksOfYear(chainYear(today + 7 * DAY))} today={today} scale={Math.min((full - COLUMN - 60) / WIDE.width, (height - 80) / WIDE.height)} wide />
