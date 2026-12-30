@@ -56,7 +56,7 @@ test('kapsül en dar ekrana sığar, gözler eşittir, ışınlara değmez', () 
 test('dock bakılan ekranlarda da durur, bir işin ortasında durmaz', () => {
   const docklu = (a: string) => [...readFileSync(`public/${a}/uygulama.js`, 'utf8').matchAll(/docklu\((ust\('?([^',)]+)|Dock\.ayarBasi)/g)].map((m) => m[2] ?? 'Ayarlar');
   expect(docklu('gecer')).toEqual(['Kumbara', 'Bedenim', 'Zor anların', 'Nedenlerin', 'Destek al', 'Ayarlar']);
-  expect(docklu('ingilizce')).toEqual(['Kelimelerim', 'Kelime testi', 'Ayarlar']);
+  expect(docklu('ingilizce')).toEqual(['Kelimelerim', 'Kelime testi', 'Seviyen', 'Ayarlar']);
   expect(docklu('kitap')).toEqual(['k.ad', 'Alıntılar', 'Raf', 'Ayarlar']);
   // Günebakan'da altta düğmesi olmayan her ekran
   expect(readFileSync('src/components/Screen.tsx', 'utf8')).toContain('{!footer && <Dock');

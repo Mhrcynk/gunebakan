@@ -26,7 +26,8 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - `README.md`, `CLAUDE.md`, `.claude/docs`
 
 ## Dile Gel (`public/ingilizce`)
-- Karşılama, ana ekran, yeni kelimeler, üç alıştırma, beş konuşma adımı
+- Karşılama, "Nereden başlayalım", seviye testi, sonuç, Seviyen, ana ekran, yeni kelimeler, üç alıştırma, beş konuşma adımı
+- Altı seviyenin her biri ayrı denenir (cümle uzunluğu ve soru dili değişir). Eski kayıtla, yeni hesapla, mikrofonsuz ve internetsiz de açılır
 - Gün ve hafta sonu, solan kelimeler, Kelimelerim, kelime sayfası, kelime testi, ayarlar
 - `manifest.json`, `index.html` (`?v=` sayıları), simgeler, `INGILIZCE.md`
 

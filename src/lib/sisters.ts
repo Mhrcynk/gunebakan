@@ -5,7 +5,7 @@ export type SisterId = 'gecer' | 'ingilizce' | 'kitap';
 export type Sister = { id: SisterId; name: string; about: string; path: string };
 export const SISTERS: Sister[] = [
   { id: 'gecer', name: 'Geçer', about: 'Sigarayı bırakırken', path: 'gecer/' },
-  { id: 'ingilizce', name: 'Dile Gel', about: 'Haftada bir İngilizce konuşma', path: 'ingilizce/' },
+  { id: 'ingilizce', name: 'Dile Gel', about: 'Seviyene göre İngilizce konuşma', path: 'ingilizce/' },
   { id: 'kitap', name: 'Sayfa Arası', about: 'Kitap okurken', path: 'kitap/' },
 ];
 

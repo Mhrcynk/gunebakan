@@ -164,3 +164,14 @@ Aynı gün arkadaş ekranları da bu kaynaklarla elden geçti: boş yer (affectu
 | transitions.dev | Toggle, Notification badge | Bakıldı, anahtarın hareketi zaten var |
 | bencho.dev, uiarc.dev, beui.dev | Toast stack | Alınmadı, haberler ana ekranda kart olarak duruyor |
 | horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Dile Gel seviyeleri ve yeni hafta (30 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| uiarc.dev | Seçim kartları | Alındı: "Nereden başlayalım" ve Seviyen kartları |
+| bencho.dev | Step player, Voice recording | Alındı: hikâyedeki üç tur, biten tur dolu daire olur |
+| kobra.systems | Radio Group, Progress | Alındı: şık seçilir, sonra İleri'ye basılır; yanlış dokunuş geri alınabilir |
+| transitions.dev | Yana kayan ekran, onay, sallanan yanlış | Zaten kullanılıyor, yeni ekranlarda da aynı |
+| affectui.com | Stepper Form, Progress Tracker | Alınmadı: test uyarlandığı için adım sayısı baştan bilinmez, ince çizgi yeter |
+| boardui.com, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Test, seçim, ilerleme | Bu ekranlara uygun bir şey bulunmadı |

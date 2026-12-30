@@ -2,7 +2,7 @@
 (function (kok) {
   'use strict';
   const nesne = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
-  const bos = () => ({ v: 2, girdi: false, uid: null, kelime: {}, hafta: {}, olcum: {}, ayar: { zincir: null, yavas: false, z: 0 }, bekleyen: [], gun: null });
+  const bos = () => ({ v: 2, girdi: false, uid: null, kelime: {}, hafta: {}, olcum: {}, sinav: {}, ayar: { zincir: null, yavas: false, seviye: null, z: 0 }, bekleyen: [], gun: null });
   /** Eski ya da bozuk kayıttan çalışan bir kayıt çıkarır */
   const onar = (s) => {
     const b = bos();
@@ -17,13 +17,20 @@
       kelime: nesne(s.kelime) ? s.kelime : {},
       hafta,
       olcum: nesne(s.olcum) ? s.olcum : {},
+      sinav: nesne(s.sinav) ? s.sinav : {},
       ayar: { ...b.ayar, ...(nesne(s.ayar) ? s.ayar : null) },
       bekleyen: Array.isArray(s.bekleyen) ? s.bekleyen : [],
-      gun: nesne(s.gun) && Array.isArray(s.gun.kelime) ? s.gun : null,
+      // Seviyelerden önce yarım kalan ders A1'indir, adımların içi değiştiği için adım baştan açılır
+      gun: nesne(s.gun) && Array.isArray(s.gun.kelime) ? (s.gun.s ? s.gun : { ...s.gun, s: 'A1', adimda: 0 }) : null,
     };
   };
+  const SEVIYELER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  /** Haftanın kayıttaki adı. Seviyelerden önceki tek hafta '1' adıyla duruyordu, o A1'in ilk haftasıdır */
+  const haftaAdi = (seviye, no = 1) => (seviye === 'A1' ? String(no) : `${seviye}-${no}`);
+  /** Seçilen seviye. Seçmeden önce ders yapmış olan A1'dedir, hiç başlamamış olanda null */
+  const seviye = (s) => (SEVIYELER.includes(s.ayar.seviye) ? s.ayar.seviye : (s.hafta['1'] && s.hafta['1'].adim.length) || Object.keys(s.kelime).length ? 'A1' : null);
   /** Hesaba giden kısım. Yarım kalan alıştırma cihazda kalır */
-  const agac = (s) => ({ kelime: s.kelime, hafta: s.hafta, olcum: s.olcum, ayar: s.ayar });
+  const agac = (s) => ({ kelime: s.kelime, hafta: s.hafta, olcum: s.olcum, sinav: s.sinav, ayar: s.ayar });
   const yeniKelime = (a, b) => ((a.z || 0) !== (b.z || 0) ? ((a.z || 0) > (b.z || 0) ? a : b) : a.d >= b.d ? a : b);
   /** Baştan alınan hafta (n) kazanır, aynı turda ilerideki kazanır */
   const yeniHafta = (a, b) => ((a.n || 0) !== (b.n || 0) ? ((a.n || 0) > (b.n || 0) ? a : b) : a.adim.length >= b.adim.length ? a : b);
@@ -36,7 +43,7 @@
   const birlestir = (a, b) => {
     if (!nesne(b)) return a;
     const ayar = nesne(b.ayar) && (b.ayar.z || 0) > (a.ayar.z || 0) ? b.ayar : a.ayar;
-    return { kelime: kat(a.kelime, b.kelime, yeniKelime), hafta: kat(a.hafta, b.hafta, yeniHafta), olcum: kat(a.olcum, b.olcum, (x) => x), ayar };
+    return { kelime: kat(a.kelime, b.kelime, yeniKelime), hafta: kat(a.hafta, b.hafta, yeniHafta), olcum: kat(a.olcum, b.olcum, (x) => x), sinav: kat(a.sinav || {}, b.sinav, (x, y) => ((x.z || 0) >= (y.z || 0) ? x : y)), ayar };
   };
   const sirali = (v) => (Array.isArray(v) ? v.map(sirali) : nesne(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sirali(v[k])])) : v);
   const ayni = (a, b) => JSON.stringify(sirali(a)) === JSON.stringify(sirali(b));
@@ -56,6 +63,53 @@
     const olur = (x) => x !== w && !uyar.includes(x);
     return [...new Set([...karis(gun), ...karis(bildigi), ...karis(hepsi)])].filter(olur).slice(0, 3);
   };
+
+  // ---- seviye testi ----
+  // Her sorunun zorluğu seviyesidir (A1 0, C2 5). Kişinin yeri -1 ile 6 arasında bir sayı olarak tahmin edilir:
+  // her cevap bütün olası yerlerin ağırlığını değiştirir, sıradaki soru o anki tahmine en yakın seviyeden gelir.
+  const YER = Array.from({ length: 29 }, (_, i) => -1 + i * 0.25);
+  const SINAV_EN_COK = 24;
+  const SINAV_EN_AZ = 12;
+  const TURLER = ['kelime', 'bosluk', 'dinle'];
+  const SANS = { kelime: 1 / 4, bosluk: 1 / 3, dinle: 1 / 3 };
+  /** cevaplar: [{ s: 0-5, t: tür, c: 'dogru' | 'yanlis' | 'bos' }] -> { orta, sapma } */
+  const yer = (cevaplar, duz = false) => {
+    let w = YER.map((a) => (duz ? 1 : Math.exp(-((a - 1.5) ** 2) / 12.5)));
+    for (const { s, t, c } of cevaplar) {
+      w = w.map((x, i) => {
+        const bilir = 1 / (1 + Math.exp(-2.2 * (YER[i] - s)));
+        // "Bilmiyorum" diyen tahmin etmemiştir, şans payı düşülmez
+        if (c === 'bos') return x * Math.max(0.02, 1 - bilir);
+        const p = Math.min(0.97, SANS[t] + (1 - SANS[t]) * bilir);
+        return x * (c === 'dogru' ? p : 1 - p);
+      });
+      const top = w.reduce((a, b) => a + b, 0);
+      w = w.map((x) => x / top);
+    }
+    const top = w.reduce((a, b) => a + b, 0);
+    const orta = w.reduce((a, x, i) => a + x * YER[i], 0) / top;
+    return { orta, sapma: Math.sqrt(w.reduce((a, x, i) => a + x * (YER[i] - orta) ** 2, 0) / top) };
+  };
+  /** Rahat yapabildiği en yüksek seviye. Emin olunmayan yerde alttaki seçilir */
+  const seviyeBul = (cevaplar) => SEVIYELER[Math.max(0, Math.min(5, Math.floor(yer(cevaplar).orta - 0.35)))];
+  /** Sıradaki soru: { s, t, i } ya da test bittiyse null. havuz: { A1: { kelime: [...], ... } } */
+  const siradaki = (cevaplar, havuz) => {
+    const { orta, sapma } = yer(cevaplar);
+    if (cevaplar.length >= SINAV_EN_COK || (cevaplar.length >= SINAV_EN_AZ && sapma < 0.42)) return null;
+    const kalan = (s, t) => havuz[SEVIYELER[s]][t].map((_, i) => i).filter((i) => !cevaplar.some((c) => c.s === s && c.t === t && c.i === i));
+    const say = (t) => cevaplar.filter((c) => c.t === t).length;
+    const turler = [...TURLER].sort((a, b) => say(a) - say(b));
+    // İlk sorular A2'den başlar, kimse zor soruyla karşılanmaz
+    // Tek cevapla iki seviye birden atlanmaz
+    const son = cevaplar.length ? cevaplar[cevaplar.length - 1].s : 1;
+    const hedef = cevaplar.length ? Math.max(0, son - 1, Math.min(5, son + 1, Math.round(orta))) : 1;
+    const seviyeler = [0, 1, 2, 3, 4, 5].sort((a, b) => Math.abs(a - hedef) - Math.abs(b - hedef) || a - b).slice(0, 3);
+    for (const s of seviyeler) for (const t of turler) if (kalan(s, t).length) return { s, t, i: kalan(s, t)[0] };
+    return null;
+  };
+  /** Sonuç ekranındaki çubuklar: her tür kendi cevaplarından, 0 ile 1 arası */
+  const turPuani = (cevaplar) => Object.fromEntries(TURLER.map((t) => [t, Math.round(Math.max(0.04, Math.min(1, (yer(cevaplar.filter((c) => c.t === t), true).orta + 0.5) / 6)) * 100) / 100]));
+
   const GUN = 864e5;
   /** Günebakan'da halkaya dokununca görünen satırlar: pazartesi -> o hafta yapılan dersler */
   const haftalar = (s, adlar) => {
@@ -68,7 +122,7 @@
       });
     return Object.fromEntries(Object.entries(h).map(([p, l]) => [p, l.length === adlar.length ? `${l.length} dersin hepsi` : `Dersler: ${[...new Set(l)].join(', ')}`]));
   };
-  const Kayit = { haftalar, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
+  const Kayit = { SEVIYELER, SINAV_EN_COK, haftaAdi, seviye, yer, seviyeBul, siradaki, turPuani, haftalar, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
