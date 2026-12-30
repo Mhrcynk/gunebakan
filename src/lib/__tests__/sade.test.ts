@@ -16,7 +16,7 @@ const eskiBildirim = { daily: false, comeback: true, weekly: true, monthly: fals
 test('eski kayıttaki söz ve kalkan bildirim türleri atılır, seçim korunur', () => {
   const s = restore(JSON.stringify({ ...emptyState(T), chains: [eskiZincir], notify: eskiBildirim }), T);
   expect(s.chains).toEqual([chain()]);
-  expect(s.notify).toEqual({ daily: false, weekly: true });
+  expect(s.notify).toEqual({ daily: false, weekly: true, friends: true });
   expect(restore(JSON.stringify({ ...emptyState(T), notify: undefined }), T).notify).toEqual(ALL_ON);
 });
 test('hesaptaki eski alanlar silinir, işaretler ve yan uygulamaların alanları kalır', () => {
@@ -25,13 +25,13 @@ test('hesaptaki eski alanlar silinir, işaretler ve yan uygulamaların alanları
   const son = apply(bulut, diff(ownPart(bulut), yeni)) as { chains: { a: Record<string, unknown> }; notify: unknown; gecer: unknown };
   expect(son.chains.a).not.toHaveProperty('vow');
   expect(son.chains.a.days).toEqual(chain().days);
-  expect(son.notify).toEqual({ daily: false, weekly: true });
+  expect(son.notify).toEqual({ daily: false, weekly: true, friends: true });
   expect(son.gecer).toEqual({ x: 1 });
 });
 test('ara verince çağıran bildirim günlük hatırlatmayla birlikte açılıp kapanır', () => {
   const c = [chain({ days: { '2027-03-10': 1 } })];
   expect(planReminders(c, new Date(2027, 2, 17, 9), T)[0]).toMatchObject({ kind: 'comeback', slot: 'daily' });
-  expect(planReminders(c, new Date(2027, 2, 17, 9), T, { daily: false, weekly: true })).toEqual([]);
+  expect(planReminders(c, new Date(2027, 2, 17, 9), T, { daily: false, weekly: true, friends: true })).toEqual([]);
 });
 test('geçmiş gün, sonraki işaretleri göstermez', () => {
   const c = chain({ days: { '2027-03-15': 1, '2027-03-17': 1, '2027-03-18': 1 } });

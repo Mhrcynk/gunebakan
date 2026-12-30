@@ -41,7 +41,9 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Ayarlar: hesap, bildirimler, arkadaşların, uygulamayı paylaş, ses, uygulamalar, biten zincirler, nasıl çalışır.
 
 ## Bildirimler
-İki tür vardır, ayrı ayrı kapatılır: günlük (en çok bir tane, tehlikedeki halka öncelikli, uzun arada geri çağırır) ve haftalık özet (pazar 20.00). Aylık, yıllık ve "zincir biterken" bildirimleri kaldırıldı (29 Aralık 2026); o anların ekranı uygulama açılınca çıkar. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.
+Arkadaş haberleri (30 Aralık 2026, `friendNews.ts`): arkadaşın oldu, seni çağırıyor, zincirine katıldı, halkanız kapandı. Uygulamada görülmüşse gitmez, her haber bir kez gider, en geç 5 dakikada gelir, 23.00 ile 08.00 arasında sabaha kalır. Arkadaşın her işareti haber verilmez, dürtme yoktur. Bildirimi kapalı olan, bağlantı gönderdikten sonra "Kabul edince haber ver" satırından açar.
+
+Hatırlatma iki türdür, ayrı ayrı kapatılır: günlük (en çok bir tane, tehlikedeki halka öncelikli, uzun arada geri çağırır) ve haftalık özet (pazar 20.00). Aylık, yıllık ve "zincir biterken" bildirimleri kaldırıldı (29 Aralık 2026); o anların ekranı uygulama açılınca çıkar. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.
 
 ## Karar verilmedi
 - Uygulamanın adı "Günebakan" (29 Aralık 2026, kullanıcı seçti): ayçiçeği, ışınlı halkaya benzer. Önceki adlar "Zinciri Kırma" (mağazalarda aynı adla başka uygulama var) ve "Güneşi Kaçırma". Mağaza ve TÜRKPATENT araması yapılmadı. Tasarım Barış Özcan'ın yönteminden geldiği için mağazaya çıkmadan önce izin alınması gerekir.

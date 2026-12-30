@@ -68,6 +68,17 @@ function Today() {
 
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
 
+  // Arkadaş haberinden gelinmişse ilgili ekran açılır
+  const go = useLocalSearchParams<{ kisi?: string; cagri?: string; birlikte?: string }>();
+  useEffect(() => {
+    const { kisi, cagri, birlikte } = go;
+    if (!kisi && !cagri && !birlikte) return;
+    router.setParams({ kisi: undefined, cagri: undefined, birlikte: undefined });
+    if (kisi) router.push({ pathname: '/friend/[uid]', params: { uid: kisi } });
+    else if (cagri) router.push({ pathname: '/join', params: { cagri } });
+    else if (birlikte) router.push({ pathname: '/together/[id]', params: { id: birlikte } });
+  }, [go]);
+
   // Bildirimden gelinmişse: ?isaret=zincir~gün~1 işaretler, ?ac=zincir açar
   const { isaret, ac } = useLocalSearchParams<{ isaret?: string; ac?: string }>();
   const handled = useRef('');

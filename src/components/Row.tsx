@@ -7,9 +7,9 @@ import { Press } from './motion';
 import { Switch } from './Switch';
 import { Line, LineName, Txt } from './ui';
 
-type Props = { title: string; /** Baştaki simge */ icon?: LineName; note?: string; onPress?: () => void; /** Verilirse satır bir anahtardır */ on?: boolean; right?: ReactNode; disabled?: boolean };
+type Props = { title: string; /** Baştaki simge */ icon?: LineName; note?: string; onPress?: () => void; /** Verilirse satır bir anahtardır */ on?: boolean; right?: ReactNode; disabled?: boolean; /** Kartın içinde: alt çizgisi olmaz */ bare?: boolean };
 /** Ayar satırı: ya açılıp kapanır ya da başka bir ekrana götürür */
-export function Row({ title, icon, note, onPress, on, right, disabled }: Props) {
+export function Row({ title, icon, note, onPress, on, right, disabled, bare }: Props) {
   const body = (
     <>
       {icon && <View style={styles.icon}><Line name={icon} /></View>}
@@ -27,9 +27,9 @@ export function Row({ title, icon, note, onPress, on, right, disabled }: Props) 
         ) : null)}
     </>
   );
-  if (!onPress) return <View style={styles.row}>{body}</View>;
+  if (!onPress) return <View style={[styles.row, bare && { borderBottomWidth: 0 }]}>{body}</View>;
   return (
-    <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'switch'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} onPress={onPress} style={[styles.row, disabled && { opacity: 0.45 }]}>
+    <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'switch'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} onPress={onPress} style={[styles.row, bare && { borderBottomWidth: 0 }, disabled && { opacity: 0.45 }]}>
       {body}
     </Press>
   );

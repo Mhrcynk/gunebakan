@@ -19,7 +19,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Ayarlar, Bildirimler, Biten zincirler
 
 ## Uygulamanın dışı
-- Bildirim metinleri ve düğmeleri: `reminders.ts`, `dispatch.ts`, `notifications.ts`, `public/sw.js`
+- Bildirim metinleri ve düğmeleri: `reminders.ts`, `friendNews.ts` (uygulamadaki kartı `News.tsx`), `dispatch.ts`, `notifications.ts`, `public/sw.js`
 - iPhone widget'ı: `widgets/ZincirWidget.tsx`, `widgetData.ts`
 - Ad ve logo: `Brand.tsx`, `app.json`
 - Simge, açılış resmi, `manifest.json`, `index.html`

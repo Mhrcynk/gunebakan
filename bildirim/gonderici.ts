@@ -4,6 +4,8 @@
  * Kayda (log) kişi, zincir adı ya da adres yazılmaz.
  */
 import { Account, due, keyOf, payloadOf, stale } from '../src/lib/dispatch';
+import { goneCalls, isQuiet, newsFor, newsPayload, topicOf } from '../src/lib/friendNews';
+import type { Bond, GroupDoc } from '../src/lib/together';
 
 export type ServiceAccount = { project_id: string; client_email: string; private_key: string };
 export type Subscription = { endpoint: string; keys: { p256dh: string; auth: string } };
@@ -11,6 +13,8 @@ type Device = { abone: string; dilim?: string };
 type Doc = Account & { cihazlar?: Record<string, Device>; anahtar?: string };
 type Push = (sub: Subscription, body: string, key: { publicKey: string; privateKey: string }, topic: string) => Promise<number>;
 
+/** Hatırlatma 3 saatten sonra anlamını yitirir, arkadaş haberi kapalı telefonu bir gün bekler */
+export const ttlOf = (topic: string) => (topic === 'daily' || topic === 'summary' ? 3 : 24) * 3600;
 const BASE = 'https://mhrcynk.github.io/zincir/';
 const b64 = (x: ArrayBuffer | string) => btoa(typeof x === 'string' ? x : String.fromCharCode(...new Uint8Array(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -66,7 +70,20 @@ export const run = async (sa: ServiceAccount, push: Push, now = new Date(), http
   };
 
   const key = decodeAll(((await api(`${root}/sistem/push`)).fields ?? {}) as Fields) as { publicKey: string; privateKey: string };
-  const out = { hesap: 0, gonderildi: 0, olmadi: 0, silinen: 0 };
+  /** Bütün koleksiyon, belge adına göre. Yalnızca haber alacak biri varsa okunur */
+  const readAll = async <T,>(name: string): Promise<Record<string, T>> => {
+    const all: Record<string, T> = {};
+    let next = '';
+    do {
+      const list = await api(`${root}/${name}?pageSize=300${next && `&pageToken=${encodeURIComponent(next)}`}`);
+      next = (list.nextPageToken as string) ?? '';
+      for (const x of (list.documents ?? []) as { name: string; fields?: Fields }[]) all[x.name.split('/').pop()!] = decodeAll(x.fields ?? {}) as T;
+    } while (next);
+    return all;
+  };
+  let shared: Promise<[Record<string, Bond>, Record<string, GroupDoc>]> | null = null;
+  const friendsNow = () => (shared ??= Promise.all([readAll<Bond>('arkadaslik'), readAll<GroupDoc>('birlikte')]));
+  const out = { hesap: 0, cihaz: 0, gonderildi: 0, olmadi: 0, silinen: 0 };
   let page = '';
   do {
     const list = await api(`${root}/kullanicilar?pageSize=100${page && `&pageToken=${encodeURIComponent(page)}`}`);
@@ -77,15 +94,22 @@ export const run = async (sa: ServiceAccount, push: Push, now = new Date(), http
       try {
         const devices = Object.entries(d.cihazlar ?? {});
         const wall = wallClock(now, devices[0]?.[1].dilim || 'Europe/Istanbul');
-        const ready = devices.length ? due(d, wall, 0) : [];
+        out.cihaz += devices.length;
+        const ready = devices.length ? due(d, wall, 0).map((r) => ({ key: keyOf(r), topic: r.slot as string, body: payloadOf(r, BASE, d.yan) as object })) : [];
         const old = stale(d, now);
-        const keys = [...ready.map((r) => ['gonderilen', keyOf(r)]), ...old.map((k) => ['gonderilen', k]), ...(d.anahtar === key.publicKey ? [] : [['anahtar']])];
+        if (devices.length && d.notify?.friends !== false && !isQuiet(wall)) {
+          const [bonds, docs] = await friendsNow();
+          const uid = u.name.split('/').pop()!;
+          ready.push(...newsFor(uid, d, bonds, docs, wall).map((n) => ({ key: n.key, topic: topicOf(n.key), body: newsPayload(n, BASE) })));
+          old.push(...goneCalls(uid, d, docs).filter((k) => !old.includes(k)));
+        }
+        const keys = [...ready.map((r) => ['gonderilen', r.key]), ...old.map((k) => ['gonderilen', k]), ...(d.anahtar === key.publicKey ? [] : [['anahtar']])];
         if (!keys.length) continue;
         // Önce yazılır: tur yarıda kalırsa ya da iki tur çakışırsa aynı bildirim iki kez gitmesin
         await write(u.name, keys.map((k, i) => ({ v: k[0] === 'anahtar' ? key.publicKey : i < ready.length ? now.toISOString() : undefined })), keys, u.updateTime);
         for (const r of ready)
           for (const [id, device] of devices) {
-            const code = await push(JSON.parse(device.abone), JSON.stringify(payloadOf(r, BASE, d.yan)), key, r.slot).catch(() => 0);
+            const code = await push(JSON.parse(device.abone), JSON.stringify(r.body), key, r.topic).catch(() => 0);
             if (code >= 200 && code < 300) out.gonderildi++;
             else out.olmadi++;
             // Abonelik artık yok: cihaz kaydı silinir

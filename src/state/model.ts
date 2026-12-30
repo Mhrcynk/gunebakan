@@ -139,7 +139,7 @@ export const restore = (raw: string | null, today: Day): AppState => {
     if (p.version !== 1 || !Array.isArray(p.chains)) return base;
     // Zincir yokken yıl değiştiyse soru sorma
     const year = p.chains.some((c) => !c.weeks && !c.archived) ? (p.seen?.year ?? base.seen.year) : base.seen.year;
-    return { ...base, ...p, notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly }, seen: { ...base.seen, ...p.seen, year }, dock: Object.fromEntries(SISTERS.filter((x) => typeof p.dock?.[x.id] === 'boolean').map((x) => [x.id, p.dock![x.id]])) as DockChoice, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains: p.chains.map(tidy) };
+    return { ...base, ...p, notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly, friends: p.notify?.friends ?? base.notify.friends }, seen: { ...base.seen, ...p.seen, year }, dock: Object.fromEntries(SISTERS.filter((x) => typeof p.dock?.[x.id] === 'boolean').map((x) => [x.id, p.dock![x.id]])) as DockChoice, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains: p.chains.map(tidy) };
   } catch {
     return base;
   }

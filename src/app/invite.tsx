@@ -7,14 +7,16 @@ import { Fold } from '@/components/Fold';
 import { Enter } from '@/components/motion';
 import { Avatar } from '@/components/Avatar';
 import { Person, WhatTheySee } from '@/components/Person';
+import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { SignInFirst } from '@/components/SignInFirst';
-import { Button, IconButton, Txt } from '@/components/ui';
+import { Button, Card, IconButton, Txt } from '@/components/ui';
 import { formatDay, localToday } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import { copyLink, shareLink } from '@/lib/share';
 import type { Link } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
+import { usePush } from '@/state/usePush';
 import { linkUrl, whyNot } from '@/state/together';
 import { color, font } from '@/theme';
 
@@ -147,7 +149,30 @@ function Waiting({ link, chain }: { link: Link; chain?: Chain }) {
             : `Arkadaşın dokunup girince listende belirir${link.zincir ? ` ve ${link.zincir} zincirine katılır` : ''}. Bağlantı tek kişi içindir, ${formatDay(localToday(new Date(link.until)))} gününe kadar açık.`}
         </Txt>
       </View>
+      {!late && !asking && <Haber />}
       <View style={{ marginTop: 14 }}>{!asking && <Button title={late ? 'Bağlantıyı sil' : 'Bağlantıyı geri çek'} look="text" onPress={() => setAsking(true)} />}</View>
     </Screen>
+  );
+}
+
+/** Bildirimi kapalı olan, arkadaşı kabul edince haber almayı buradan açar. Zaten açıksa hiç görünmez */
+function Haber() {
+  const { state, dispatch } = useStore();
+  const push = usePush();
+  const open = push.on && state.notify.friends;
+  const [seen, setSeen] = useState(false);
+  if (!seen && push.web && push.ready && !open) setSeen(true);
+  if (!seen) return null;
+  const change = async () => {
+    if (open) return dispatch({ type: 'notify', kind: 'friends', on: false });
+    if (!state.notify.friends) dispatch({ type: 'notify', kind: 'friends', on: true });
+    if (!push.on) await push.toggle();
+  };
+  return (
+    <Enter y={8}>
+      <Card style={{ marginTop: 20, paddingVertical: 0 }}>
+        <Row bare title="Kabul edince haber ver" note={push.error || (open ? 'Bu telefona bildirim gelecek' : 'Bu telefona bildirim gelir')} on={open} disabled={push.busy} onPress={change} />
+      </Card>
+    </Enter>
   );
 }

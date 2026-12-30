@@ -7,8 +7,8 @@ export type Slot = 'daily' | 'summary';
 export type Reminder = { chainId: string; day: string; at: Date; slot: Slot; kind: Kind; /** Bırakma zinciri: düğmede "Uzak durdum" yazar */ quit?: boolean; title: string; body: string };
 
 /** Kullanıcının açıp kapattığı türler */
-export type Notify = { daily: boolean; weekly: boolean };
-export const ALL_ON: Notify = { daily: true, weekly: true };
+export type Notify = { daily: boolean; weekly: boolean; /** Arkadaş haberleri: yalnızca tarayıcıda, sunucudan gelir (friendNews.ts) */ friends: boolean };
+export const ALL_ON: Notify = { daily: true, weekly: true, friends: true };
 
 const HORIZON = 14;
 const AWAY_AFTER = 7;

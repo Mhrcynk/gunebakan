@@ -46,3 +46,5 @@ Zincirde `ortak`: `kod`, `kisi` (geldiği görülenler, uid -> ad), `hafta` (kut
 `dock` (`gecer`, `ingilizce`, `kitap`): docktan kaldırılan uygulama `false` durur.
 
 `profil` (`ad`, `resim`): yalnızca Google'dakinden farklı seçilen alan yazılır. Resim ya Google adresi ya `cizim:<ad>` (`ortak/profil.js`).
+- Arkadaş haberleri için gönderici, haber alacak biri varsa `arkadaslik` ve `birlikte` koleksiyonlarını da her turda okur. Yukarıdaki okuma sınırı bu belgelerle birlikte sayılır; yaklaşık 60 kişide yeniden bakılmalı.
+- Gönderici değişince: `npm run build:bildirim`, Supabase'e yükleme, yüklenenin `islev.js` ile aynı olduğunun kontrolü. GitHub'daki yedek (`bildirim/gonder.ts`) aynı kodu çalıştırır; `deneme=evet` ile elle başlatılırsa kayıtlı her cihaza deneme bildirimi gider.

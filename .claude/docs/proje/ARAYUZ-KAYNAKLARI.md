@@ -153,3 +153,14 @@ Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, çağr�
 | transitions.dev, uiarc.dev, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
 
 Aynı gün arkadaş ekranları da bu kaynaklarla elden geçti: boş yer (affectui.com Team Invite), numaralı adımlar (bencho.dev Step player), açılan satır (bencho.dev FAQ accordion).
+
+## Arkadaş bildirimleri (30 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Settings / Notifications | Alındı: tür tür satır, en altta sessiz saatler |
+| boardui.com | Notifications satırı | Alındı: başlık, tek satır açıklama, anahtar |
+| kobra.systems | Item, Switch | Alındı: satır ve anahtar aynı kartta |
+| transitions.dev | Toggle, Notification badge | Bakıldı, anahtarın hareketi zaten var |
+| bencho.dev, uiarc.dev, beui.dev | Toast stack | Alınmadı, haberler ana ekranda kart olarak duruyor |
+| horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
