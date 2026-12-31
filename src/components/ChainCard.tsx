@@ -143,7 +143,7 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
           <Svg width={46} height={46} viewBox={lit ? '1 5 62 62' : '4 3 56 56'}>{lit && <Rays cx={32} cy={36} r={20} />}<RingShape bare cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} hot={done && !past} seed={goal + 3} /></Svg>
         </View>
         <View style={{ flex: 1 }}>
-          <Txt accessibilityRole="header" numberOfLines={4} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 22 }}>{chain.name}</Txt>
+          <Txt accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 22 }}>{chain.name}</Txt>
           <View accessibilityLiveRegion="polite"><Swap value={status}>{(t) => <Txt kind="note" style={(t.startsWith('Oldu') || t === 'Halka kapandı' || t === ray) && { fontFamily: font.heavy, color: color.ink }}>{t}</Txt>}</Swap></View>
         </View>
         {group ? <Mates chain={chain} group={group} week={week} today={today} onPress={onFriend} /> : invited && <Press hitSlop={8} accessibilityRole="button" accessibilityLabel="Arkadaşın bekleniyor. Çağrıyı aç" onPress={onFriend}><EmptySeat size={32} /></Press>}

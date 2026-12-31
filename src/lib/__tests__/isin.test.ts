@@ -55,16 +55,16 @@ describe('gelen ışın', () => {
   test('halka kapalıyken yazar, işaret kalkarsa yazmaz', () => {
     const c = chain(FULL);
     const g = seen(doc(c, chain({}), { isin: { ben: '2027-04-05' } }));
-    expect(rayLine(c, g, MON, MON + 3 * DAY)).toBe('Elif Demir sana ışın gönderdi');
+    expect(rayLine(c, g, MON, MON + 3 * DAY)).toBe('Elif Demir ışın gönderdi');
     expect(rayLine(chain(on('04-05')), g, MON, MON + 3 * DAY)).toBe('');
     // Haftası geçince geçen haftanın kutusunda durur, yeni haftaya taşınmaz
-    expect(rayLine(c, g, MON, MON + WEEK + 4 * DAY)).toBe('Elif Demir sana ışın gönderdi');
+    expect(rayLine(c, g, MON, MON + WEEK + 4 * DAY)).toBe('Elif Demir ışın gönderdi');
     expect(rayLine(c, g, MON + WEEK, MON + WEEK + 4 * DAY)).toBe('');
   });
   test('geçen haftanınki çarşambaya kadar bu haftada da görünür', () => {
     const c = chain(LAST);
     const g = seen(doc(c, chain({}), { isin: { ben: '2027-03-29' } }));
-    expect(rayLine(c, g, MON, MON + 2 * DAY)).toBe('Elif Demir geçen haftana ışın gönderdi');
+    expect(rayLine(c, g, MON, MON + 2 * DAY)).toBe('Elif Demir ışın gönderdi');
     expect(rayLine(c, g, MON, MON + 3 * DAY)).toBe('');
   });
   test('iki kişiden gelirse ikisi de yazar', () => {
@@ -72,7 +72,7 @@ describe('gelen ışın', () => {
     const p = doc(c, chain({}), { isin: { ben: '2027-04-05' } });
     p.kisiler.push('can');
     p.k.can = { ...p.k.elif, ad: 'Deniz Kaya' };
-    expect(rayLine(c, seen(p), MON, MON)).toBe('Elif ve Deniz sana ışın gönderdi');
+    expect(rayLine(c, seen(p), MON, MON)).toBe('Elif ve Deniz ışın gönderdi');
   });
   test('tek başına ya da bozuk kayıtta bir şey yazmaz', () => {
     const c = chain(FULL);

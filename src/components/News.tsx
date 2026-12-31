@@ -65,7 +65,7 @@ export function News() {
     <View style={{ paddingHorizontal: 24 }}>
       <Calls />
       {(together.friends ?? []).filter((f) => f.fresh && !joined.has(f.uid)).map((f) => (
-        <Say key={f.uid} pic={f.resim} title={`${f.ad} arkadaşın oldu`} note="Zincirine çağırabilirsin.">{ok(() => together.greet(f))}</Say>
+        <Say key={f.uid} pic={f.resim} title={f.ad} note="Arkadaşın oldu">{ok(() => together.greet(f))}</Say>
       ))}
       {/* Zincirin ucundakinin günü geldi ya da geçti: yapılana ya da başka gün seçilene kadar durur */}
       {tied.map(({ c, g }) => {

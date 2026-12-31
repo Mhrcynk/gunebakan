@@ -240,9 +240,9 @@ export const withRay = (g: Group, uid: string, week: Day): Record<string, ISODat
 export const rayLine = (mine: Chain, g: Group | null, week: Day, today: Day): string => {
   const from = (w: Day) => (g && closedIn(mine, w) ? andList(shortNames(g.mates.filter((m) => m.ray === toISO(w)).map((m) => m.ad))) : '');
   const now = from(week);
-  if (now) return `${now} sana ışın gönderdi`;
+  if (now) return `${now} ışın gönderdi`;
   const last = week === mondayOf(today) && today < week + 3 * DAY ? from(week - WEEK) : '';
-  return last ? `${last} geçen haftana ışın gönderdi` : '';
+  return last ? `${last} ışın gönderdi` : '';
 };
 const OF = ['', '1’i', '2’si', '3’ü', '4’ü', '5’i', '6’sı'];
 /** Grubun haftası tek satırda. Kapatmayan değil, kapatan sayılır. day boşsa hafta bitmiştir */
