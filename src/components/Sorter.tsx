@@ -8,6 +8,7 @@ import { moveTo } from '@/lib/chains';
 import { color } from '@/theme';
 import { Grip } from './Grip';
 import { IconButton } from './ui';
+import { iki } from '../../ortak/dil';
 
 type Item = { id: string; name: string };
 type RowProps = { item: Item; at: number; count: number; tall: number; held: boolean; y: SharedValue<number>; open: boolean; children: ReactNode; onTap: () => void; onStart: () => void; onMove: (dy: number) => void; onEnd: () => void; onStep: (d: 1 | -1) => void };
@@ -32,11 +33,11 @@ function Slot({ item, at, count, tall, held, y, open, children, ...on }: RowProp
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>{children}</View>
       {open && !held && (
         <>
-          <IconButton icon="up" label={`${item.name}, yukarı taşı`} disabled={at === 0} onPress={() => on.onStep(-1)} />
-          <IconButton icon="down" label={`${item.name}, aşağı taşı`} disabled={at === count - 1} onPress={() => on.onStep(1)} />
+          <IconButton icon="up" label={iki(`${item.name}, yukarı taşı`, `${item.name}, move up`)} disabled={at === 0} onPress={() => on.onStep(-1)} />
+          <IconButton icon="down" label={iki(`${item.name}, aşağı taşı`, `${item.name}, move down`)} disabled={at === count - 1} onPress={() => on.onStep(1)} />
         </>
       )}
-      <Grip label={`${item.name}, ${at + 1}. sırada. Yerini değiştir`} open={open} {...on} />
+      <Grip label={iki(`${item.name}, ${at + 1}. sırada. Yerini değiştir`, `${item.name}, number ${at + 1}. Change its place`)} open={open} {...on} />
     </Animated.View>
   );
 }

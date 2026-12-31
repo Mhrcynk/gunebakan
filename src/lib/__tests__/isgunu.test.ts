@@ -381,6 +381,6 @@ describe('izin girişinin yeri', () => {
     expect(showsLeave([], leave('2027-08-09'), today)).toBe(true);
   });
   test('yeni zincirde ve Düzenle’de satır anahtara bağlıdır', () => {
-    for (const f of ['src/app/new.tsx', 'src/app/edit/[id].tsx']) expect(readFileSync(f, 'utf8')).toMatch(/title="Yalnızca iş günleri"[^\n]*\n\s*<LeaveRow open=\{work\} \/>/);
+    for (const f of ['src/app/new.tsx', 'src/app/edit/[id].tsx']) expect(readFileSync(f, 'utf8')).toMatch(/title=\{iki\('Yalnızca iş günleri'[^\n]*\n\s*<LeaveRow open=\{work\} \/>/);
   });
 });

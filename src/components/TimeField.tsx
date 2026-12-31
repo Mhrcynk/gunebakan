@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { color, font } from '@/theme';
 import { Collapse, Press } from './motion';
 import { Txt } from './ui';
+import { iki } from '../../ortak/dil';
 
 const two = (n: number) => String(n).padStart(2, '0');
 const HOURS = Array.from({ length: 24 }, (_, i) => two(i));
@@ -31,15 +32,15 @@ export function TimeField({ value, onChange }: { value: string; onChange: (v: st
   return (
     <View>
       <View style={styles.row}>
-        <Txt kind="label" style={{ flex: 1 }}>Hatırlatma saati</Txt>
-        <Press accessibilityRole="button" accessibilityLabel={`Hatırlatma saati ${value}, değiştir`} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={[styles.box, open && { borderColor: color.ink }]}>
+        <Txt kind="label" style={{ flex: 1 }}>{iki('Hatırlatma saati', 'Reminder time')}</Txt>
+        <Press accessibilityRole="button" accessibilityLabel={iki(`Hatırlatma saati ${value}, değiştir`, `Reminder time ${value}, change`)} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={[styles.box, open && { borderColor: color.ink }]}>
           <Txt style={styles.text}>{value}</Txt>
         </Press>
       </View>
       <Collapse open={open}>
         <View style={styles.sheet}>
-          <Cells title="Saat" items={HOURS} value={h} onPick={(v) => onChange(`${v}:${m}`)} />
-          <Cells title="Dakika" items={MINUTES} value={m} onPick={(v) => onChange(`${h}:${v}`)} />
+          <Cells title={iki('Saat', 'Hour')} items={HOURS} value={h} onPick={(v) => onChange(`${v}:${m}`)} />
+          <Cells title={iki('Dakika', 'Minute')} items={MINUTES} value={m} onPick={(v) => onChange(`${h}:${v}`)} />
         </View>
       </Collapse>
     </View>

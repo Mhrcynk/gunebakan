@@ -148,6 +148,7 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 
 ## Yazı değiştiyse
 
+- İki dili de yazıldı mı? Ekrana Türkçe ve İngilizce bakılır: 320, 390, büyük yazı. Bildirim, davet, gizlilik ve yan uygulama özeti de (DIL.md)
 - Cümle ekranda, 320, 390 ve büyük yazıda okunur: tek başına kalan kelime, kesilen yazı, sayısından ayrılan kelime var mı?
 - Aynı iş her ekranda aynı sözle mi anlatılıyor (Bugün, zincir, Birlikte, bildirim, nasıl çalışır, gizlilik, yan uygulamalar)?
 - Uygulamayı bilmeyen biri cümleyi ilk okuyuşta anlar mı?

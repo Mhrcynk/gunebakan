@@ -1,3 +1,4 @@
+import { dil, iki } from '../../ortak/dil';
 import Kayit from '../../public/gecer/kayit.js';
 
 import { localToday, toISO } from './calendar';
@@ -17,5 +18,5 @@ export const hardHour = (raw: unknown, sent: Record<string, string> | undefined,
   if (minute === null || sent?.[key]) return null;
   const late = wall.getTime() - (new Date(wall).setHours(0, 0, 0, 0) + minute * 60_000);
   if (late < 0 || late > WINDOW) return null;
-  return { key, topic: 'zor', body: { title: 'Zor saatin yaklaşıyor', body: Kayit.haberSozu(s, today), tag: key, url: `${base}gecer/`, actions: [] } };
+  return { key, topic: 'zor', body: { title: iki('Zor saatin yaklaşıyor', 'Your hard hour is coming'), body: Kayit.haberSozu(s, today), tag: key, url: `${base}gecer/`, lang: dil(), actions: [] } };
 };

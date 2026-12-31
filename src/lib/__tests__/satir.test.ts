@@ -1,3 +1,4 @@
+import { dilIle } from '../../../ortak/dil';
 import { SISTERS } from '../sisters';
 
 const { readdirSync, readFileSync } = jest.requireActual('fs') as { readdirSync: (d: string, o: { withFileTypes: true }) => { name: string; isDirectory: () => boolean }[]; readFileSync: (f: string, e: 'utf8') => string };
@@ -25,12 +26,13 @@ test('Günebakan satırlarının açıklaması tek satıra sığar', () => {
       const yer = (/\bon=/.test(m[1]) ? ANAHTAR : OK) + (/\bicon=|\bpic=/.test(m[1]) ? 0 : 56);
       for (const y of yazilar(not[1])) if (en(y, 14) > yer) uzun.push(`${f}: ${y}`);
     }
-  for (const m of readFileSync('src/app/notifications.tsx', 'utf8').matchAll(/\bnote: '([^']+)'/g)) if (en(m[1], 14) > ANAHTAR) uzun.push(m[1]);
+  for (const m of readFileSync('src/app/notifications.tsx', 'utf8').matchAll(/\bnote: iki\('([^']+)', '([^']+)'\)/g)) for (const y of [m[1], m[2]]) if (en(y, 14) > ANAHTAR) uzun.push(y);
   expect(uzun).toEqual([]);
 });
 
 test('Uygulamalar ekranındaki üç kutunun açıklaması tek satıra sığar', () => {
-  expect(SISTERS.filter((s) => en(s.about, 14) > 120).map((s) => s.about)).toEqual([]);
+  const adlar = (d: string) => dilIle(d, () => SISTERS.map((s) => s.about));
+  expect([...adlar('tr'), ...adlar('en')].filter((a) => en(a, 14) > 120)).toEqual([]);
 });
 
 test('yan uygulamaların ayar satırları ve şeritleri tek satıra sığar, kullanıcının yazdığı ad kesilir', () => {
@@ -44,7 +46,7 @@ test('yan uygulamaların ayar satırları ve şeritleri tek satıra sığar, kul
       for (const y of yazilar(not)) if (en(y, 14) > (/\bacik: (?!undefined)/.test(s) ? ANAHTAR : OK)) uzun.push(`${a}: ${y}`);
       if (/zincir(\(\))?\.ad/.test(s)) expect(s).toContain('kisa: true');
     }
-    for (const m of kod.matchAll(/\bserit\((?:'[^']*'|`[^`]*`), '([^']+)'/g)) if (en(m[1], 15) > 207) uzun.push(`${a}: ${m[1]}`);
+    for (const m of kod.matchAll(/\bserit\(iki\([^()]*\), iki\('([^']+)', '([^']+)'\)/g)) for (const y of [m[1], m[2]]) if (en(y, 15) > 207) uzun.push(`${a}: ${y}`);
   }
   expect(uzun).toEqual([]);
 });

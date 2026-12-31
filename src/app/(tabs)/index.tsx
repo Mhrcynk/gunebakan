@@ -31,6 +31,7 @@ import { COLUMN, useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { color } from '@/theme';
+import { iki } from '../../../ortak/dil';
 
 /** Kapıda kim var: girmemişse karşılama, girmişse bugün */
 export default function Home() {
@@ -160,16 +161,16 @@ function Today() {
 
   // Eski haftada bitmiş zincire de girilir
   const shown = (past ? rows : live).find((c) => c.id === open) ?? live[0];
-  const title = ago === 1 ? 'Geçen hafta' : past ? `${ago} hafta önce` : 'Bugün';
+  const title = ago === 1 ? iki('Geçen hafta', 'Last week') : past ? iki(`${ago} hafta önce`, `${ago} weeks ago`) : iki('Bugün', 'Today');
   // Uzun tarih dar ekranda alt satıra inip satırları oynatmasın
-  const done = `${formatDayLong(today)}, bugün tamam`;
-  const note = past ? formatWeek(shownWeek) : !all ? formatDayLong(today) : done.length * 8.2 * scale < lane - 140 ? done : `${formatDay(today)}, tamam`;
+  const done = iki(`${formatDayLong(today)}, bugün tamam`, `${formatDayLong(today)}, all done`);
+  const note = past ? formatWeek(shownWeek) : !all ? formatDayLong(today) : done.length * 8.2 * scale < lane - 140 ? done : iki(`${formatDay(today)}, tamam`, `${formatDay(today)}, all done`);
   const buttons = [older, past, !past && (live.length > 0 || together.calls.length > 0)].filter(Boolean).length;
   const head = (
     <TabHead title={title} note={note} room={buttons * 48 + (sun ? DAY_SUN + 6 : 0)} ring={!past} mark={sun && <DaySun n={due.length - left.length} total={due.length} hot={due.some((c) => c.days[toISO(today)])} />} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
-      {older && <IconButton icon="back" label="Önceki hafta" onPress={() => go(ago + 1)} />}
-      {past && <IconButton icon="next" label={ago === 1 ? 'Bu haftaya dön' : 'Sonraki hafta'} onPress={() => go(ago - 1)} />}
-      {!past && (live.length > 0 || together.calls.length > 0) && <IconButton ring="full" icon="plus" label="Yeni zincir ekle" onPress={add} />}
+      {older && <IconButton icon="back" label={iki('Önceki hafta', 'Previous week')} onPress={() => go(ago + 1)} />}
+      {past && <IconButton icon="next" label={ago === 1 ? iki('Bu haftaya dön', 'Back to this week') : iki('Sonraki hafta', 'Next week')} onPress={() => go(ago - 1)} />}
+      {!past && (live.length > 0 || together.calls.length > 0) && <IconButton ring="full" icon="plus" label={iki('Yeni zincir ekle', 'Add a new chain')} onPress={add} />}
     </TabHead>
   );
   const body = (
@@ -179,14 +180,14 @@ function Today() {
       {!past && live.length === 0 && !cloud.fetching && !together.calls.length && (
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
           <Ring bare size={168} n={3} goal={4} hot />
-          <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>{state.chains.length ? 'Yeni bir halkaya başla' : 'İlk halkana başla'}</Txt>
-          <Txt style={{ textAlign: 'center', marginTop: 8 }}>{state.chains.length ? 'Şu an süren zincirin yok. Bitirdiklerin Ben’de, Biten zincirler’de durur; oradan yeniden sürdürebilirsin.' : 'Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.'}</Txt>
-          <Button title="Yeni zincir ekle" icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
-          <Button title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} style={{ marginTop: 6 }} />
+          <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>{state.chains.length ? iki('Yeni bir halkaya başla', 'Start a new ring') : iki('İlk halkana başla', 'Start your first ring')}</Txt>
+          <Txt style={{ textAlign: 'center', marginTop: 8 }}>{state.chains.length ? iki('Şu an süren zincirin yok. Bitirdiklerin Ben’de, Biten zincirler’de durur; oradan yeniden sürdürebilirsin.', 'You have no chain running right now. The ones you finished are in Me, under Ended chains, and you can continue them from there.') : iki('Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.', 'Pick one thing you want to do or quit. You decide how many days a week, and the ring closes when that many days are filled.')}</Txt>
+          <Button title={iki('Yeni zincir ekle', 'Add a new chain')} icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
+          <Button title={iki('Nasıl çalışır?', 'How it works')} look="text" onPress={() => router.push('/how')} style={{ marginTop: 6 }} />
         </View>
       )}
-      {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>Zincirlerin geliyor…</Txt>}
-      {past && !rows.length && <Txt style={{ textAlign: 'center', paddingTop: 40, paddingHorizontal: 24, color: color.mute }}>Bu haftada süren zincirin yoktu.</Txt>}
+      {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>{iki('Zincirlerin geliyor…', 'Your chains are loading…')}</Txt>}
+      {past && !rows.length && <Txt style={{ textAlign: 'center', paddingTop: 40, paddingHorizontal: 24, color: color.mute }}>{iki('Bu haftada süren zincirin yoktu.', 'You had no chain running this week.')}</Txt>}
       {rows.length > 0 && (
         <View style={{ marginHorizontal: EDGE }}>
             {rows.map((c, i) => (
@@ -221,7 +222,7 @@ function Today() {
         </View>
       )}
       {(saveFailed || !!cloud.error) && (
-        <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: EDGE }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
+        <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: EDGE }}>{saveFailed ? iki('Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.', 'The last change couldn’t be saved. Make sure there’s free space on your device.') : cloud.error}</Txt>
       )}
     </>
   );

@@ -1,5 +1,6 @@
 /** İş günü zincirinin günleri. Tatil listesi ve hesap ortak/isgunu.js içinde, bildirim göndericisi ve yan uygulamalar da oradan alır */
-import { haftaGunu, isHaftasi, kapali, SON_YIL, tatil } from '../../ortak/isgunu';
+import { cogul, iki } from '../../ortak/dil';
+import { bayram, haftaGunu, isHaftasi, kapali, SON_YIL, tatil } from '../../ortak/isgunu';
 import { DAY, Day, formatDay, formatRange, ISODate, mondayOf, toDay, toISO, weekday, yearOf } from './calendar';
 
 /** hafta: hafta sonu */
@@ -69,6 +70,8 @@ export const setWorking = (leave: Leave, day: Day, on: boolean): Leave => {
   const { [toISO(day)]: _old, ...rest } = leave;
   return on && holidayOf(day) ? { ...rest, [toISO(day)]: 0 } : rest;
 };
+/** Üç günden uzun süren bayram: Ramazan ve Kurban */
+export const longHoliday = (day: Day): boolean => bayram(day);
 export const holidaysOf = (year: number): (Span & { name: string })[] => {
   const out: (Span & { name: string })[] = [];
   for (let d = Date.UTC(year, 0, 1); yearOf(d) === year; d += DAY) {
@@ -99,13 +102,13 @@ export const withWork = <T extends Works>(c: T, on: boolean, today: Day): T => {
 /** İzin satırının altında: süren ya da sıradaki izin */
 export const leaveNote = (leave: Leave, today: Day): string => {
   const next = leavesOf(leave).filter((l) => l.to >= today).pop();
-  return next ? `${spanText(next)}, ${next.n} iş günü` : 'Yıllık iznini ekle';
+  return next ? iki(`${spanText(next)}, ${next.n} iş günü`, `${spanText(next)}, ${cogul(next.n, 'workday')}`) : iki('Yıllık iznini ekle', 'Add your annual leave');
 };
 /** Zincir kurulurken ve düzenlenirken anahtarın altındaki satır */
 export const leaveAsk = (leave: Leave, today: Day): { has: boolean; title: string; note: string } =>
   leavesOf(leave).some((l) => l.to >= today)
-    ? { has: true, title: 'İzin günlerin', note: leaveNote(leave, today) }
-    : { has: false, title: 'İzin ekle', note: 'Şimdi ya da sonra girebilirsin' };
+    ? { has: true, title: iki('İzin günlerin', 'Your days off'), note: leaveNote(leave, today) }
+    : { has: false, title: iki('İzin ekle', 'Add days off'), note: iki('Şimdi ya da sonra girebilirsin', 'Now or later, up to you') };
 /** Ben'de izin satırı durur mu: iş günü zinciri varsa ya da zincir başlamadan izin girildiyse */
 export const showsLeave = (chains: (Works & { archived?: boolean })[], leave: Leave, today: Day): boolean => chains.some((c) => !c.archived && isWork(c, today)) || Object.keys(leave).length > 0;
 export const spanText = (l: Pick<Span, 'from' | 'to'>) => (l.from === l.to ? formatDay(l.from) : formatRange(l.from, l.to));

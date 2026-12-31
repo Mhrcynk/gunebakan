@@ -1,4 +1,4 @@
-import { Day, monthOf, MONTHS } from './calendar';
+import { Day, monthOf, months } from './calendar';
 
 /** Halkaların dizilişi. x, y merkeze göre; nx, ny ışınların baktığı dış yön. */
 export type Spot = { x: number; y: number; nx: number; ny: number };
@@ -109,7 +109,7 @@ export const monthLabels = (l: Layout, weeks: Day[], cx: number, cy: number, wid
     if (seen.has(m)) return;
     seen.add(m);
     const s = l.spots[i];
-    const half = MONTHS[m].length * 3.3 * big;
+    const half = months()[m].length * 3.3 * big;
     let x: number;
     let y: number;
     if (l.kind === 'eight' && i === 0) [x, y] = wide ? [0, -46] : [50 + (big - 1) * 24, 0];
@@ -120,7 +120,7 @@ export const monthLabels = (l: Layout, weeks: Day[], cx: number, cy: number, wid
       const clear = () => Math.hypot(Math.max(0, Math.abs(x - s.x) - half), Math.max(0, Math.abs(y - s.y) - 6));
       while (l.kind === 'circle' && clear() < l.radius + 12) [x, y] = [x - s.nx, y - s.ny];
     }
-    out.push({ label: MONTHS[m], x: cx + x, y: cy + y + 5, i });
+    out.push({ label: months()[m], x: cx + x, y: cy + y + 5, i });
   });
   return out;
 };

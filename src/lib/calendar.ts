@@ -3,15 +3,17 @@
  * Hafta pazartesi başlar. Bir hafta, pazartesisi hangi yıldaysa o yılın halkasıdır.
  * Günler UTC gece yarısı olarak tutulur, böylece yaz saati kaymaz.
  */
+import { aralik, aylar, gunYaz, gundeYaz, gunler, kisaAralik, kisaGun, kisaGunler, uzunGun } from '../../ortak/dil';
 export type ISODate = string; // YYYY-MM-DD
 export type Day = number; // UTC ms
 
 export const DAY = 86_400_000;
 export const WEEK = 7 * DAY;
 
-export const DAYS_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-export const DAYS_LONG = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
-export const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+/** Gün ve ay adları seçilen dilde (ortak/dil.js). Dil sonradan belli olabildiği için liste değil işlevdir */
+export const daysShort = (): string[] => kisaGunler();
+export const daysLong = (): string[] => gunler();
+export const months = (): string[] => aylar();
 
 export const toDay = (iso: ISODate): Day => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -50,16 +52,13 @@ export const weeksOfYear = (year: number): Day[] => {
 /** Günün ait olduğu zincir yılı. 1-3 Ocak 2027, 2026 zincirine aittir. */
 export const chainYear = (day: Day) => yearOf(mondayOf(day));
 
-export const formatDay = (day: Day) => `${dateOf(day)} ${MONTHS[monthOf(day)]}`;
-/** "11 Nisan’da" */
-export const formatDayIn = (day: Day) => `${formatDay(day)}’${['ta', 'ta', 'ta', 'da', 'ta', 'da', 'da', 'ta', 'de', 'de', 'da', 'ta'][monthOf(day)]}`;
-export const formatDayLong = (day: Day) => `${formatDay(day)} ${DAYS_LONG[weekday(day)]}`;
-export const formatRange = (from: Day, to: Day) =>
-  monthOf(from) === monthOf(to) && yearOf(from) === yearOf(to)
-    ? `${dateOf(from)} – ${formatDay(to)}`
-    : `${formatDay(from)} – ${formatDay(to)}`;
+/** "11 Nisan" ya da "April 11" */
+export const formatDay = (day: Day): string => gunYaz(day);
+/** "11 Nis" ya da "Apr 11" */
+export const formatDayShort = (day: Day): string => kisaGun(day);
+/** "11 Nisan’da" ya da "on April 11" */
+export const formatDayIn = (day: Day): string => gundeYaz(day);
+export const formatDayLong = (day: Day): string => uzunGun(day);
+export const formatRange = (from: Day, to: Day): string => aralik(from, to);
 export const formatWeek = (monday: Day) => formatRange(monday, monday + 6 * DAY);
-export const formatRangeShort = (from: Day, to: Day) =>
-  monthOf(from) === monthOf(to) && yearOf(from) === yearOf(to)
-    ? `${dateOf(from)} – ${formatDay(to)}`
-    : `${dateOf(from)} ${MONTHS[monthOf(from)].slice(0, 3)} – ${dateOf(to)} ${MONTHS[monthOf(to)].slice(0, 3)}`;
+export const formatRangeShort = (from: Day, to: Day): string => kisaAralik(from, to);

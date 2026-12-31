@@ -1,4 +1,5 @@
-import { chainYear, DAY, Day, DAYS_SHORT, formatDay, formatDayIn, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
+import { basHarf, cogul, iki } from '../../ortak/dil';
+import { chainYear, DAY, Day, daysShort, formatDay, formatDayIn, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
 import type { Aim, Done } from './aim';
 import type { Tie } from './together';
 import { formatAmount, Measure, parseMeasure } from './measure';
@@ -167,7 +168,7 @@ export const allPages = (c: Chain): Page[] => {
   const notes = Object.keys(c.notes).sort();
   return [...new Set([...Object.keys(c.lines), ...notes].map((k) => mondayOf(toDay(k))))]
     .sort((a, b) => b - a)
-    .map((week) => ({ week, line: c.lines[toISO(week)] ?? '', old: notes.filter((k) => mondayOf(toDay(k)) === week).map((k) => `${DAYS_SHORT[weekday(toDay(k))]}: ${c.notes[k]}`) }));
+    .map((week) => ({ week, line: c.lines[toISO(week)] ?? '', old: notes.filter((k) => mondayOf(toDay(k)) === week).map((k) => `${daysShort()[weekday(toDay(k))]}: ${c.notes[k]}`) }));
 };
 /** Zincirin o yılki defteri. Süreli zincirinki bölünmez */
 export const pagesOf = (c: Chain, year: number): Page[] => allPages(c).filter((p) => !!c.weeks || pageYear(c, p.week) === year);
@@ -185,7 +186,7 @@ export const startLimits = (today: Day, weeks: number | null): { min: Day; max: 
   max: today + 52 * WEEK,
 });
 
-export const durationName = (weeks: number | null) => (!weeks ? 'Bütün yıl' : weeks === 1 ? '1 hafta' : weeks === 4 ? '1 ay' : `${weeks} hafta`);
+export const durationName = (weeks: number | null) => (!weeks ? iki('Bütün yıl', 'The whole year') : weeks === 1 ? iki('1 hafta', '1 week') : weeks === 4 ? iki('1 ay', '1 month') : iki(`${weeks} hafta`, `${weeks} weeks`));
 
 const lastMarked = (c: Chain, before: Day): Day | null => {
   let last: Day | null = null;
@@ -237,11 +238,11 @@ export const nightAsk = (c: Chain, now: Date, today: Day): boolean =>
 
 export type Total = { days: number; amount: Measure | null };
 /** Düğmede ve bildirimde yazan. Bırakan biri "yaptım" demez. */
-export const doneLabel = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Direndim' : 'Yaptım');
-export const doneToday = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Bugün direndim' : 'Bugün yaptım');
+export const doneLabel = (c: Pick<Chain, 'quit'>) => (c.quit ? iki('Direndim', 'I resisted') : iki('Yaptım', 'I did it'));
+export const doneToday = (c: Pick<Chain, 'quit'>) => (c.quit ? iki('Bugün direndim', 'I resisted today') : iki('Bugün yaptım', 'I did it today'));
 /** Gün işaretlendikten sonra yazan */
-export const didLabel = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Direndin' : 'Yaptın');
-export const didToday = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Bugün direndin' : 'Bugün yaptın');
+export const didLabel = (c: Pick<Chain, 'quit'>) => (c.quit ? iki('Direndin', 'Resisted') : iki('Yaptın', 'Done'));
+export const didToday = (c: Pick<Chain, 'quit'>) => (c.quit ? iki('Bugün direndin', 'Resisted today') : iki('Bugün yaptın', 'Done today'));
 
 /** Adındaki ölçü. "2 saat telefon" bırakılıyorsa saat toplanmaz, gün sayılır. */
 const measureOf = (c: Chain): Measure | null => (c.quit ? null : parseMeasure(c.name));
@@ -254,10 +255,10 @@ export const totalOf = (c: Chain, year: number): Total => {
   const days = Object.keys(c.days).filter((k) => toDay(k) >= from && toDay(k) < to).length;
   return { days, amount: full && days ? { amount: days * full.amount, unit: full.unit } : null };
 };
-export const goalText = (goal: number, work = false) => (work ? (goal >= 5 ? 'Her iş günü' : `Haftada ${goal} iş günü`) : goal === 7 ? 'Her gün' : `Haftada ${goal} gün`);
+export const goalText = (goal: number, work = false) => (work ? (goal >= 5 ? iki('Her iş günü', 'Every workday') : iki(`Haftada ${goal} iş günü`, `${cogul(goal, 'workday')} a week`)) : goal === 7 ? iki('Her gün', 'Every day') : iki(`Haftada ${goal} gün`, `${cogul(goal, 'day')} a week`));
 /** Zincirin bugünkü düzeni */
 export const ruleOf = (c: Chain, today: Day) => goalText(c.goal, isWork(c, today));
-export const totalText = (t: Total) => (t.amount ? formatAmount(t.amount) : `${t.days} gün`);
+export const totalText = (t: Total) => (t.amount ? formatAmount(t.amount) : iki(`${t.days} gün`, cogul(t.days, 'day')));
 
 /**
  * Bundan sonraki her halka kapanırsa zincirin sonunda birikecek emek. Yapılanlar olduğu gibi sayılır, kalan haftalara hedef kadar gün eklenir.
@@ -367,31 +368,34 @@ export const nextNudge = (chains: Chain[], seen: Seen, now: Date, today: Day): N
 };
 
 /** Başlamamış zincir her yerde aynı cümleyle söylenir */
-export const startsOn = (c: Chain) => `${formatDay(toDay(c.start))} günü başlıyor`;
+export const startsOn = (c: Chain) => iki(`${formatDay(toDay(c.start))} günü başlıyor`, `Starts ${formatDayIn(toDay(c.start))}`);
 /** Bugün iş günü değilse düğmenin yerinde yazan */
-export const offWord = { hafta: 'Hafta sonu', tatil: 'Tatil', izin: 'İzinlisin' };
+export type OffKind = 'hafta' | 'tatil' | 'izin';
+export const offWord = (kind: OffKind): string => (kind === 'hafta' ? iki('Hafta sonu', 'Weekend') : kind === 'tatil' ? iki('Tatil', 'Holiday') : iki('İzinlisin', 'Day off'));
 /** O hafta bir günü bile izinliyse söz izindir, yoksa tatil */
 const onLeave = (c: Chain, week: Day) => [0, 1, 2, 3, 4].some((i) => offOf(c, week + i * DAY) === 'izin');
+const wasOff = (c: Chain, week: Day) => (onLeave(c, week) ? iki('İzindeydin', 'You were off') : iki('Tatildi', 'It was a holiday'));
+const restWord = (c: Chain, week: Day) => offWord(onLeave(c, week) ? 'izin' : 'tatil');
 const restLine = (c: Chain, week: Day, today: Day) => {
   const back = formatDayIn(backOn(c, Math.max(today, toDay(c.start))));
   // Hafta sonu kurulduysa dinlenmez, ilk iş gününü bekler
-  if (offOf(c, toDay(c.start)) === 'hafta' && firstWeek(c) === week) return `${back} başlıyor`;
-  return `${back} devam`;
+  if (offOf(c, toDay(c.start)) === 'hafta' && firstWeek(c) === week) return iki(`${back} başlıyor`, `starts ${back}`);
+  return iki(`${back} devam`, `back ${back}`);
 };
 export const statusText = (c: Chain, week: Day, today: Day): string => {
   const n = countIn(c, week);
   const goal = goalOf(c, week);
   const current = mondayOf(today);
   if (isWaiting(c, today)) return startsOn(c);
-  if (week > current) return restsIn(c, week) ? 'Bu hafta izinlisin' : worksIn(c, week) && daysIn(c, week) < 5 ? `${daysIn(c, week)} iş günü var` : 'Henüz gelmedi';
-  if (week < firstWeek(c)) return 'Zincir başlamamıştı';
-  if (restsIn(c, week)) return week < current ? `${onLeave(c, week) ? 'İzindeydin' : 'Tatildi'}, bu hafta sayılmaz` : restLine(c, week, today);
-  if (c.archived && !livedIn(c, week)) return 'Zincir bitmişti';
-  if (n >= goal) return n === 7 && goal < 7 ? 'Haftanın her günü tamam' : n > goal ? `Halka kapandı, ${n - goal} gün fazladan` : 'Halka kapandı';
-  if (c.archived) return n ? `${n} gün` : 'Boş kaldı';
-  if (week === current && slips(c, week, today)) return n ? `${n} gün oldu, yarım kalacak` : 'Bu halka yarım kalacak';
-  if (week === current) return n ? `${n} gün oldu, ${goal - n} kaldı` : `Bu hafta ${goal} ${worksIn(c, week) ? 'iş günü' : 'gün'}`;
-  return n ? `${n} günde yarım kaldı` : 'Boş kaldı';
+  if (week > current) return restsIn(c, week) ? iki('Bu hafta izinlisin', 'You’re off this week') : worksIn(c, week) && daysIn(c, week) < 5 ? iki(`${daysIn(c, week)} iş günü var`, `Has ${cogul(daysIn(c, week), 'workday')}`) : iki('Henüz gelmedi', 'Not here yet');
+  if (week < firstWeek(c)) return iki('Zincir başlamamıştı', 'The chain hadn’t started');
+  if (restsIn(c, week)) return week < current ? iki(`${wasOff(c, week)}, bu hafta sayılmaz`, `${wasOff(c, week)}, this week doesn’t count`) : basHarf(restLine(c, week, today));
+  if (c.archived && !livedIn(c, week)) return iki('Zincir bitmişti', 'The chain had ended');
+  if (n >= goal) return n === 7 && goal < 7 ? iki('Haftanın her günü tamam', 'Every day of the week done') : n > goal ? iki(`Halka kapandı, ${n - goal} gün fazladan`, `Ring closed, ${cogul(n - goal, 'extra day')}`) : iki('Halka kapandı', 'Ring closed');
+  if (c.archived) return n ? iki(`${n} gün`, cogul(n, 'day')) : iki('Boş kaldı', 'Left empty');
+  if (week === current && slips(c, week, today)) return n ? iki(`${n} gün oldu, yarım kalacak`, `${cogul(n, 'day')} done, won’t close`) : iki('Bu halka yarım kalacak', 'This ring won’t close');
+  if (week === current) return n ? iki(`${n} gün oldu, ${goal - n} kaldı`, `${cogul(n, 'day')} done, ${goal - n} to go`) : iki(`Bu hafta ${goal} ${worksIn(c, week) ? 'iş günü' : 'gün'}`, `${cogul(goal, worksIn(c, week) ? 'workday' : 'day')} this week`);
+  return n ? iki(`${n} günde yarım kaldı`, `Stopped at ${cogul(n, 'day')}`) : iki('Boş kaldı', 'Left empty');
 };
 
 /** Zincirin bugünkü hâli tek cümle */
@@ -400,26 +404,26 @@ export const weekLine = (c: Chain, week: Day, today: Day, /** Daha hiçbir gün 
   const n = countIn(c, week);
   const left = goalOf(c, week) - n;
   const work = worksIn(c, week);
-  if (restsIn(c, week)) return today < week + WEEK ? `${toDay(c.start) > week && !onLeave(c, week) ? '' : `${onLeave(c, week) ? offWord.izin : offWord.tatil}, `}${restLine(c, week, today)}` : onLeave(c, week) ? 'İzindeydin' : 'Tatildi';
-  if (left <= 0) return n === 7 ? 'Haftanın her günü' : left < 0 ? `Kapandı, ${-left} gün fazla` : 'Halka kapandı';
+  if (restsIn(c, week)) return today < week + WEEK ? basHarf(`${toDay(c.start) > week && !onLeave(c, week) ? '' : `${restWord(c, week)}, `}${restLine(c, week, today)}`) : wasOff(c, week);
+  if (left <= 0) return n === 7 ? iki('Haftanın her günü', 'Every day of the week') : left < 0 ? iki(`Kapandı, ${-left} gün fazla`, `Closed, ${cogul(-left, 'extra day')}`) : iki('Halka kapandı', 'Ring closed');
   // Geçen haftada kalan gün söylenmez
-  if (today >= week + WEEK) return n ? `${n} gün` : 'Boş kaldı';
+  if (today >= week + WEEK) return n ? iki(`${n} gün`, cogul(n, 'day')) : iki('Boş kaldı', 'Left empty');
   if (work && freeDays(c, week, today) === 0) {
     // Haftanın iş günleri bitti: hafta sonu ya da sonuna kadar tatil
     const back = backOn(c, today + DAY);
-    const had = n ? `${n} gün oldu` : 'Bu hafta boş kaldı';
+    const had = n ? iki(`${n} gün oldu`, `${cogul(n, 'day')} done`) : iki('Bu hafta boş kaldı', 'Empty this week');
     if (endOf(c) <= week + WEEK) return had;
-    return back > week + WEEK ? `${onLeave(c, week + WEEK) ? offWord.izin : offWord.tatil}, ${formatDayIn(back)} devam` : `${had}, pazartesi yenisi`;
+    return back > week + WEEK ? iki(`${restWord(c, week + WEEK)}, ${formatDayIn(back)} devam`, `${restWord(c, week + WEEK)}, back ${formatDayIn(back)}`) : iki(`${had}, pazartesi yenisi`, `${had}, new ring on Monday`);
   }
   // İlk gün: halkanın nasıl kapandığı söylenir, neye dokunulacağını kutunun altındaki açıklama anlatır (ChainCard)
-  if (first) return `${left} gün dolunca halka kapanır`;
+  if (first) return iki(`${left} gün dolunca halka kapanır`, `${cogul(left, 'day')} closes the ring`);
   // Kalan gün yetmiyorsa sayı söz vermez, bugünün yine de sayıldığı söylenir
-  if (slips(c, week, today)) return c.days[toISO(today)] ? `Bu hafta ${n} gün` : n ? `${n} gün oldu, bugün de sayılır` : 'Bugün de sayılır';
+  if (slips(c, week, today)) return c.days[toISO(today)] ? iki(`Bu hafta ${n} gün`, `${cogul(n, 'day')} this week`) : n ? iki(`${n} gün oldu, bugün de sayılır`, `${cogul(n, 'day')} done, today counts too`) : iki('Bugün de sayılır', 'Today still counts');
   // Tatil ya da izinle kısalan hafta
-  if (work && !n && daysIn(c, week) < 5) return left === 1 ? 'Bu hafta tek iş günü var' : `Bu hafta ${left} iş günü ${left === daysIn(c, week) ? 'var' : 'yeter'}`;
+  if (work && !n && daysIn(c, week) < 5) return left === 1 ? iki('Bu hafta tek iş günü var', 'Only 1 workday this week') : left === daysIn(c, week) ? iki(`Bu hafta ${left} iş günü var`, `${cogul(left, 'workday')} this week`) : iki(`Bu hafta ${left} iş günü yeter`, `${cogul(left, 'workday')} is enough this week`);
   // Hafta ortasında başladıysa hedef, pazara kadar kalan gündür
-  if (!n && left === daysIn(c, week) && left < 7) return `Pazara kadar ${left} gün`;
-  return n ? `${n} gün oldu, ${left} kaldı` : c.quit ? `${left} gün kaldı` : `${left} gün yap, kapansın`;
+  if (!n && left === daysIn(c, week) && left < 7) return iki(`Pazara kadar ${left} gün`, `${cogul(left, 'day')} until Sunday`);
+  return n ? iki(`${n} gün oldu, ${left} kaldı`, `${cogul(n, 'day')} done, ${left} to go`) : c.quit ? iki(`${left} gün kaldı`, `${cogul(left, 'day')} to go`) : iki(`${left} gün yap, kapansın`, `Do ${cogul(left, 'day')} to close it`);
 };
 
 export const lastDayOf = (c: Chain) => endOf(c) - DAY;

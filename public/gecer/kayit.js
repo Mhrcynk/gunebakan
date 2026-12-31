@@ -1,6 +1,8 @@
 /* Geçer: kayıt biçimi, hesaplar ve iki cihazın kaydını birleştirme. Ekran bilmez, testleri gecer.test.ts içinde. */
 (function (kok) {
   'use strict';
+  // Sayfada Dock'tan, testlerde ve bildirim göndericisinde dosyadan gelir
+  const { cogul, iki } = typeof Dock === 'undefined' ? require('../../ortak/dil.js') : Dock;
   const nesne = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
   const GUN = 864e5;
   const say = (g) => Math.round(Date.parse(g + 'T00:00:00Z') / GUN);
@@ -113,6 +115,7 @@
   };
   /** Bu haftanın sayılan ilk günü */
   const haftaBasi = (s, bugun) => (pazartesi(bugun) > s.tek.birak.g ? pazartesi(bugun) : s.tek.birak.g);
+  const ingilizcesi = (n, g) => `${cogul(n, 'craving')}, ${g === n ? (n === 1 ? 'it passed' : 'all passed') : `${g} passed`}`;
   /** Günebakan'da halkaya dokununca görünen satırlar: pazartesi -> metin. Para yazılmaz, gün sayısı oradan da değişebilir */
   const haftalar = (s) => {
     const h = {};
@@ -122,7 +125,7 @@
       h[p][0] += 1;
       if (x.son === 'gecti') h[p][1] += 1;
     }
-    return Object.fromEntries(Object.entries(h).map(([p, [n, g]]) => [p, `${n} kez canın çekti, ${g === n ? 'hepsi' : g} geçti`]));
+    return Object.fromEntries(Object.entries(h).map(([p, [n, g]]) => [p, iki(`${n} kez canın çekti, ${g === n ? 'hepsi' : g} geçti`, ingilizcesi(n, g))]));
   };
   /** Günebakan'ın ay sayfası için: ay -> metin. Hafta, pazartesisinin ayına sayılır */
   const aylar = (s) => {
@@ -133,7 +136,7 @@
       h[p][0] += 1;
       if (x.son === 'gecti') h[p][1] += 1;
     }
-    return Object.fromEntries(Object.entries(h).map(([p, [n, g]]) => [p, `${n} kez canın çekti, ${g === n ? (n === 1 ? 'geçti' : 'hepsi geçti') : `${g} kez geçti`}`]));
+    return Object.fromEntries(Object.entries(h).map(([p, [n, g]]) => [p, iki(`${n} kez canın çekti, ${g === n ? (n === 1 ? 'geçti' : 'hepsi geçti') : `${g} kez geçti`}`, ingilizcesi(n, g))]));
   };
   /** Son iki günde işaretlenmeden kalan gün */
   const unutulan = (s, bugun) => {
@@ -158,16 +161,16 @@
   };
 
   // ---- zor anlar ----
-  /** İsteği çeken şey: adı ve cümlede geçişi */
+  /** İsteği çeken şey: adı ve cümlede geçişi. Her okunuşta o anki dildedir, gönderici iki dilde de yazar */
   const TETIK = {
-    kahve: ['Kahve, çay', 'kahve ya da çayla'],
-    yemek: ['Yemek sonrası', 'yemekten sonra'],
-    stres: ['Stres', 'stresliyken'],
-    mola: ['Mola', 'molada'],
-    arkadas: ['Arkadaşlar', 'arkadaşlarınlayken'],
-    alkol: ['Alkol', 'alkolle'],
-    sikinti: ['Can sıkıntısı', 'canın sıkılınca'],
-    baska: ['Başka', null],
+    get kahve() { return iki(['Kahve, çay', 'kahve ya da çayla'], ['Coffee, tea', 'with coffee or tea']); },
+    get yemek() { return iki(['Yemek sonrası', 'yemekten sonra'], ['After meals', 'after a meal']); },
+    get stres() { return iki(['Stres', 'stresliyken'], ['Stress', 'when you’re stressed']); },
+    get mola() { return iki(['Mola', 'molada'], ['Break', 'on a break']); },
+    get arkadas() { return iki(['Arkadaşlar', 'arkadaşlarınlayken'], ['Friends', 'with friends']); },
+    get alkol() { return iki(['Alkol', 'alkolle'], ['Alcohol', 'with alcohol']); },
+    get sikinti() { return iki(['Can sıkıntısı', 'canın sıkılınca'], ['Boredom', 'when you’re bored']); },
+    get baska() { return [iki('Başka', 'Other'), null]; },
   };
   const DILIM = [6, 9, 12, 15, 18, 21];
   /** İsteğin sayıldığı gün -> kaç kez. Gece yarısından sonrası önceki gecenin parçasıdır */
@@ -208,7 +211,7 @@
   const haberSozu = (s, bugun) => {
     const plan = (t) => t && TETIK[t] && s.zor[t] && s.zor[t].sec && s.zor[t].plan;
     const t = [harita(s, bugun).tetik, ...Object.keys(TETIK)].find(plan);
-    return t ? `${TETIK[t][0]}: ${plan(t)}` : 'Canın çekerse “Canım çekti”ye dokun.';
+    return t ? `${TETIK[t][0]}: ${plan(t)}` : iki('Canın çekerse “Canım çekti”ye dokun.', 'If a craving comes, tap “I have a craving”.');
   };
 
   const Kayit = { DILIM, TETIK, haberSaati, haberSozu, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, aylar, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, istekGunleri, temiz };

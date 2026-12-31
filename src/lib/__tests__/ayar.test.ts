@@ -44,6 +44,6 @@ test('geri oku olan her ekranın başlığı büyüktür', () => {
 });
 test('arkadaş ekleme ve paylaşma yalnızca Günebakan’da durur', () => {
   expect(oku('src/app/(tabs)/friends.tsx')).toContain('Arkadaş ekle');
-  expect(oku('src/app/(tabs)/settings.tsx')).toContain('title="Uygulamayı paylaş"');
+  expect(oku('src/app/(tabs)/settings.tsx')).toContain("title={iki('Uygulamayı paylaş'");
   for (const a of YAN) expect(oku(`public/${a}/uygulama.js`)).not.toMatch(/baslik: '(Arkadaş ekle|Uygulamayı paylaş)'/);
 });

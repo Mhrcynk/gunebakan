@@ -14,7 +14,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FCEFDD" data-zemin="sand">
 <link rel="icon" type="image/png" href="/gunebakan/icon-192.png?v=3">
-<script src="/gunebakan/ortak/gorunum.js?v=4"></script>
+<script src="/gunebakan/ortak/gorunum.js?v=5"></script>
 <style>
 @font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(/gunebakan/ortak/nunito-600.woff2?v=1) format('woff2'); }
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(/gunebakan/ortak/nunito-900.woff2?v=1) format('woff2'); }
@@ -39,34 +39,44 @@ h1 { font-weight: 900; font-size: calc(28px * var(--g-y2, 1)); line-height: 1.25
 <button class="dugme" id="kopya" type="button" hidden>Bağlantıyı kopyala</button>
 <a class="dugme" id="git" href="/gunebakan/" hidden>Günebakan’a geç</a>
 <p id="oldu" role="status"></p>
-<noscript><p>Daveti açmak için tarayıcıda JavaScript açık olmalı.</p></noscript>
+<noscript><p>Daveti açmak için tarayıcıda JavaScript açık olmalı. <span lang="en">JavaScript has to be on in your browser.</span></p></noscript>
 </main>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
+  // Dili gorunum.js belirler: telefonun dili ya da Günebakan'da seçilen
+  var en = document.documentElement.lang === 'en';
+  var iki = function (tr, ing) { return en ? ing : tr; };
+  if (en) {
+    document.title = 'Günebakan invite';
+    $('baslik').textContent = 'Opening your invite';
+    $('yazi').textContent = 'You’ll be taken to Günebakan in a moment.';
+    $('kopya').textContent = 'Copy the link';
+    $('git').textContent = 'Go to Günebakan';
+  }
   var de = function (b, y) { $('baslik').textContent = b; $('yazi').textContent = y; };
   // Kod adresin # işaretinden sonrasındadır, sunucuya gitmez
   var kod = location.hash.slice(1);
   if (!/^[a-z0-9]{16,40}$/.test(kod)) {
-    de('Bağlantı eksik', 'Davet bağlantısının bir kısmı kopmuş görünüyor. Arkadaşından yeniden iste.');
+    de(iki('Bağlantı eksik', 'Incomplete link'), iki('Davet bağlantısının bir kısmı kopmuş görünüyor. Arkadaşından yeniden iste.', 'Part of the invite link seems to be missing. Ask your friend for a new one.'));
     $('git').hidden = false;
     return;
   }
   // Google, bazı uygulamaların kendi penceresinde girişe izin vermez
   if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok|musical_ly/.test(navigator.userAgent)) {
-    de('Arkadaşın seni Günebakan’a çağırıyor', 'Haftada kaç gün, sen seç. Yaptığın her gün bir parça, dolunca bir halka. Bu pencerede Google girişi açılmaz: bağlantıyı kopyalayıp Safari ya da Chrome’a yapıştır.');
+    de(iki('Arkadaşın seni Günebakan’a çağırıyor', 'Your friend invites you to Günebakan'), iki('Haftada kaç gün, sen seç. Yaptığın her gün bir parça, dolunca bir halka. Bu pencerede Google girişi açılmaz: bağlantıyı kopyalayıp Safari ya da Chrome’a yapıştır.', 'You choose how many days a week. Each day you do it is a piece, a full week is a ring. Google sign-in doesn’t open in this window: copy the link and paste it into Safari or Chrome.'));
     $('kopya').hidden = false;
     $('kopya').onclick = function () {
-      var bitti = function () { $('oldu').textContent = 'Kopyalandı.'; };
-      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(bitti, function () { $('oldu').textContent = 'Kopyalanamadı. Sağ üstteki menüden tarayıcıda aç.'; });
-      else $('oldu').textContent = 'Kopyalanamadı. Sağ üstteki menüden tarayıcıda aç.';
+      var bitti = function () { $('oldu').textContent = iki('Kopyalandı.', 'Copied.'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(bitti, function () { $('oldu').textContent = iki('Kopyalanamadı. Sağ üstteki menüden tarayıcıda aç.', 'Couldn’t copy it. Open it in your browser from the menu at the top right.'); });
+      else $('oldu').textContent = iki('Kopyalanamadı. Sağ üstteki menüden tarayıcıda aç.', 'Couldn’t copy it. Open it in your browser from the menu at the top right.');
     };
     return;
   }
   try {
     localStorage.setItem('zincir/davet', kod);
   } catch (e) {
-    de('Davet açılamadı', 'Tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
+    de(iki('Davet açılamadı', 'Couldn’t open the invite'), iki('Tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.', 'Your browser doesn’t allow saving data. If you’re in a private tab, open it in a normal one.'));
     return;
   }
   location.replace('/gunebakan/');

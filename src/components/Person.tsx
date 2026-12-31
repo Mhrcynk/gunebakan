@@ -7,6 +7,7 @@ import { Avatar } from './Avatar';
 import { Press } from './motion';
 import { Chevron } from './Head';
 import { Icon, Txt } from './ui';
+import { iki } from '../../ortak/dil';
 
 /** Resim, ad soyad ve altında tek satır bilgi */
 export function Person({ pic, name, note, size = 52, right, noteLines, big, lines = big ? 2 : 1 }: { pic: string; name: string; note?: string; noteLines?: number; /** Adın satırı: listede bir, kendi sayfasında iki */ lines?: number; size?: number; right?: ReactNode; /** Kişinin kendi sayfasında başlık gibi */ big?: boolean }) {
@@ -22,16 +23,16 @@ export function Person({ pic, name, note, size = 52, right, noteLines, big, line
   );
 }
 
-const SEES = ['Adın, soyadın ve resmin', 'Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'Boş geçen günlerin', 'İş günü zincirinde izinli olduğun hafta, tarihi yazmadan', 'Zincirin ucuna yazdığın ve seçtiğin gün', 'Gönderdiğin ışınlar'];
-const HIDDEN = ['Öteki zincirlerin ve daha eski günlerin', 'Notların, nedenin, e-posta adresin', 'Yan uygulamalara yazdıkların'];
+const SEES = () => [iki('Adın, soyadın ve resmin', 'Your first and last name and your picture'), iki('Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'This chain’s name and the days you mark from the week you joined'), iki('Boş geçen günlerin', 'Your empty days'), iki('İş günü zincirinde izinli olduğun hafta, tarihi yazmadan', 'In a workday chain, the weeks you’re off, without dates'), iki('Zincirin ucuna yazdığın ve seçtiğin gün', 'What you wrote at the end of the chain and the day you picked'), iki('Gönderdiğin ışınlar', 'The rays you send')];
+const HIDDEN = () => [iki('Öteki zincirlerin ve daha eski günlerin', 'Your other chains and older days'), iki('Notların, nedenin, e-posta adresin', 'Your notes, your reason, your e-mail address'), iki('Yan uygulamalara yazdıkların', 'What you write in the side apps')];
 /** Yalnızca arkadaş olunca: ortak zincir yokken */
-const FRIEND_SEES = ['Adın, soyadın ve resmin'];
-const FRIEND_HIDDEN = ['Günlerin. Yalnızca birlikte yürüttüğünüz zincirde görür', 'Notların, e-posta adresin ve yan uygulamalara yazdıkların'];
+const FRIEND_SEES = () => [iki('Adın, soyadın ve resmin', 'Your first and last name and your picture')];
+const FRIEND_HIDDEN = () => [iki('Günlerin. Yalnızca birlikte yürüttüğünüz zincirde görür', 'Your days. They only see them in a chain you share'), iki('Notların, e-posta adresin ve yan uygulamalara yazdıkların', 'Your notes, your e-mail address and what you write in the side apps')];
 /** Arkadaşın neyi görüp neyi görmediği. Davet eden, katılan ve sonradan bakan aynı listeyi görür */
 export function WhatTheySee({ friend }: { friend?: boolean }) {
-  const [sees, hidden] = friend ? [FRIEND_SEES, FRIEND_HIDDEN] : [SEES, HIDDEN];
+  const [sees, hidden] = friend ? [FRIEND_SEES(), FRIEND_HIDDEN()] : [SEES(), HIDDEN()];
   const line = (t: string, on: boolean, last: boolean) => (
-    <View key={t} accessible accessibilityLabel={`${on ? 'Görür' : 'Görmez'}: ${t}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderColor: color.line }}>
+    <View key={t} accessible accessibilityLabel={`${on ? iki('Görür', 'Sees') : iki('Görmez', 'Doesn’t see')}: ${t}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderColor: color.line }}>
       <Icon name={on ? 'check' : 'close'} size={22} tint={on ? color.ink : color.mute} />
       <Txt style={{ flex: 1 }}>{t}</Txt>
     </View>

@@ -1,3 +1,4 @@
+import { dil } from '../../ortak/dil';
 import { localToday } from './calendar';
 import { Chain, doneLabel } from './chains';
 import { type Leave, readLeave } from './workdays';
@@ -33,6 +34,7 @@ export const payloadOf = (r: Reminder, base: string, yan: SisterNotes = {}) => {
     body: r.body,
     tag: keyOf(r),
     url: r.slot === 'aim' ? `${base}?uc=${r.chainId}` : link ? `${base}${link.sister.path}` : r.chainId ? `${base}?ac=${r.chainId}` : base,
+    lang: dil(),
     actions: daily ? [{ action: 'full', title: doneLabel(r), url: `${base}?isaret=${r.chainId}~${r.day}~1` }] : [],
   };
 };

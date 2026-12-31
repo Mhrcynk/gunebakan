@@ -3,9 +3,10 @@
  * arkadaslik/{kod}: iki kişinin arkadaşlığı, zincirden bağımsız durur.
  * birlikte/{kod}: en çok dört kişinin yan yana yürüttüğü zincir. Herkes kendi zincirini tutar ve yalnızca kendi tarafını yazar.
  */
+import { cogul, iki, kucult, vele } from '../../ortak/dil';
 import { kimlik } from '../../ortak/profil';
 import { type Aim, type Done, readAim, readDone } from './aim';
-import { DAY, Day, formatDay, ISODate, mondayOf, MONTHS, toDay, toISO, WEEK } from './calendar';
+import { DAY, Day, formatDay, ISODate, mondayOf, months, toDay, toISO, WEEK } from './calendar';
 import { askedIn, BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, restsIn, slips, startsOn } from './chains';
 import { roomOf, worksIn } from './workdays';
 
@@ -50,7 +51,8 @@ export type Bond = {
 export type Tie = { kod?: string; kisi?: Record<string, string>; ad?: string; hafta?: ISODate; gitti?: string; /** Kazanılmış ortak hedefin kopyası: kaydı arkadaşı silerse de kişide kalsın */ uc?: Aim };
 
 export const INVITE_DAYS = 7;
-export const INVITE_URL = 'https://mhrcynk.github.io/gunebakan/davet/#';
+/** Sohbette görünen önizleme gönderenin dilindedir (public/davet/en/), sayfanın kendisi açanın dilinde */
+export const inviteUrl = () => `https://mhrcynk.github.io/gunebakan/davet/${iki('', 'en/')}#`;
 const isISO = (v: unknown): v is ISODate => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 export const newGroup = (uid: string, side: Side, called: string[], today: Day, now: number): GroupDoc => ({ kisiler: [uid], acan: uid, bitis: now, ilk: toISO(mondayOf(today)), cagrilan: called, k: { [uid]: side } });
@@ -182,7 +184,7 @@ export const firstShared = (mine: Chain, g: Group): Day | undefined => [Math.max
 /** Ortak halka daha başlamadıysa ne zaman başlayacağı, başladıysa boş */
 export const startsLine = (mine: Chain, g: Group, week: Day): string => {
   const from = firstShared(mine, g);
-  return from !== undefined && from > week ? `halkanız ${formatDay(from)} haftasında başlıyor` : '';
+  return from !== undefined && from > week ? iki(`halkanız ${formatDay(from)} haftasında başlıyor`, `your ring starts the week of ${formatDay(from)}`) : '';
 };
 /** İki kişi olunan haftadan bugüne bütün haftalar */
 export const weeksOf = (mine: Chain, g: Group, today: Day): Day[] => {
@@ -210,16 +212,18 @@ export const friendLine = (c: Chain, week: Day, day: Day, past = false): string 
   const left = goalOf(c, week) - n;
   const on = !!c.days[toISO(day)];
   // Bu hafta işareti yoksa düzeni söylenir
-  const usual = `${(worksIn(c, week) ? goalText(askedIn(c, week), true) : goalText(goalOf(c, week))).toLocaleLowerCase('tr')} ${c.quit ? 'direniyor' : 'yapıyor'}`;
-  if (toDay(c.start) > day) return past ? 'daha başlamamıştı' : startsOn(c);
-  if (past) return on ? (c.quit ? 'o gün direndi' : 'o gün yaptı') : 'o gün boş';
-  if (restsIn(c, week)) return 'bu hafta izinli';
-  if (isResting(c, week)) return 'ara verdi';
-  if (left <= 0) return 'halkasını kapattı';
+  const rule = kucult(worksIn(c, week) ? goalText(askedIn(c, week), true) : goalText(goalOf(c, week)));
+  const usual = iki(`${rule} ${c.quit ? 'direniyor' : 'yapıyor'}`, `${c.quit ? 'resists' : 'aims for'} ${rule}`);
+  if (toDay(c.start) > day) return past ? iki('daha başlamamıştı', 'hadn’t started yet') : iki(startsOn(c), kucult(startsOn(c).charAt(0)) + startsOn(c).slice(1));
+  if (past) return on ? (c.quit ? iki('o gün direndi', 'resisted that day') : iki('o gün yaptı', 'did it that day')) : iki('o gün boş', 'nothing that day');
+  if (restsIn(c, week)) return iki('bu hafta izinli', 'off this week');
+  if (isResting(c, week)) return iki('ara verdi', 'taking a break');
+  if (left <= 0) return iki('halkasını kapattı', 'closed their ring');
+  const did = iki(`bugün ${c.quit ? 'direndi' : 'yaptı'}`, c.quit ? 'resisted today' : 'did it today');
   // Kapanamayacak halkada kalan gün söylenmez, yalnızca yaptığı
-  if (slips(c, week, day)) return on ? `bugün ${c.quit ? 'direndi' : 'yaptı'}` : n ? `${n} gün oldu` : usual;
-  if (on) return `bugün ${c.quit ? 'direndi' : 'yaptı'}, ${left}\u00A0günü\u00A0kaldı`;
-  return n ? `${n} gün oldu, ${left}\u00A0kaldı` : usual;
+  if (slips(c, week, day)) return on ? did : n ? iki(`${n} gün oldu`, `${cogul(n, 'day')} done`) : usual;
+  if (on) return iki(`${did}, ${left}\u00A0günü\u00A0kaldı`, `${did}, ${left}\u00A0to\u00A0go`);
+  return n ? iki(`${n} gün oldu, ${left}\u00A0kaldı`, `${cogul(n, 'day')} done, ${left}\u00A0to\u00A0go`) : usual;
 };
 /** Işın: arkadaşın kapattığı haftaya bir dokunuşluk karşılık. Kapatmayana gitmez, bildirimi ve sayısı yoktur */
 export const closedIn = (c: Chain, week: Day) => week >= firstWeek(c) && !restsIn(c, week) && countIn(c, week) >= goalOf(c, week);
@@ -240,27 +244,27 @@ export const withRay = (g: Group, uid: string, week: Day): Record<string, ISODat
 export const rayLine = (mine: Chain, g: Group | null, week: Day, today: Day): string => {
   const from = (w: Day) => (g && closedIn(mine, w) ? andList(shortNames(g.mates.filter((m) => m.ray === toISO(w)).map((m) => m.ad))) : '');
   const now = from(week);
-  if (now) return `${now} ışın gönderdi`;
+  if (now) return iki(`${now} ışın gönderdi`, `${now} sent you a ray`);
   const last = week === mondayOf(today) && today < week + 3 * DAY ? from(week - WEEK) : '';
-  return last ? `${last} ışın gönderdi` : '';
+  return last ? iki(`${last} ışın gönderdi`, `${last} sent you a ray`) : '';
 };
 const OF = ['', '1’i', '2’si', '3’ü', '4’ü', '5’i', '6’sı'];
 /** Grubun haftası tek satırda. Kapatmayan değil, kapatan sayılır. day boşsa hafta bitmiştir */
 export const groupLine = (parts: Part[], day: Day | null, past = false): string => {
-  if (parts.length < 2) return 'ötekiler ara verdi';
+  if (parts.length < 2) return iki('ötekiler ara verdi', 'the others are on a break');
   const all = parts.filter((p) => p.q >= 1).length;
-  if (day === null) return all === parts.length ? 'hepiniz kapattınız' : all ? `${OF[all]} halkasını kapattı` : 'yarım kaldı';
+  if (day === null) return all === parts.length ? iki('hepiniz kapattınız', 'you all closed it') : all ? iki(`${OF[all]} halkasını kapattı`, `${all} of you closed the ring`) : iki('yarım kaldı', 'didn’t close');
   const did = parts.filter((p) => p.chain.days[toISO(day)]).length;
-  if (past) return did === parts.length ? 'o gün hepiniz' : did ? `o gün ${OF[did]}` : 'o gün boş';
+  if (past) return did === parts.length ? iki('o gün hepiniz', 'all of you that day') : did ? iki(`o gün ${OF[did]}`, `${did} of you that day`) : iki('o gün boş', 'nothing that day');
   if (all) return groupLine(parts, null);
-  return did === parts.length ? 'bugün hepiniz yaptınız' : did ? `bugün ${OF[did]} yaptı` : 'halkanız sürüyor';
+  return did === parts.length ? iki('bugün hepiniz yaptınız', 'you all did it today') : did ? iki(`bugün ${OF[did]} yaptı`, `${did} of you did it today`) : iki('halkanız sürüyor', 'your ring is under way');
 };
 
 /** Kalabalık grubun haftası, izinli olan varsa onu da bilerek */
 export const groupSay = (mine: Chain, me: Card, g: Group, week: Day, day: Day): string => {
-  if (restsIn(mine, week)) return 'bu hafta izinlisin';
+  if (restsIn(mine, week)) return iki('bu hafta izinlisin', 'you’re off this week');
   const parts = partsOf(mine, me, g, week, day);
-  return parts.length < 2 && g.mates.some((m) => restsIn(m.chain, week)) ? 'ötekiler bu hafta yok' : groupLine(parts, day);
+  return parts.length < 2 && g.mates.some((m) => restsIn(m.chain, week)) ? iki('ötekiler bu hafta yok', 'the others are off this week') : groupLine(parts, day);
 };
 
 /** Bu hafta ya da geçen hafta herkes kapattıysa ve daha kutlanmadıysa o hafta */
@@ -274,7 +278,7 @@ export const toCelebrate = (mine: Chain, g: Group, today: Day): Day | null => {
 export const freeChains = (chains: Chain[], today: Day) => chains.filter((c) => isLive(c, today) && !c.ortak?.kod);
 
 /** "Elif, Deniz ve Mert" */
-export const andList = (names: string[]) => (names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} ve ${names[names.length - 1]}`);
+export const andList = (names: string[]): string => vele(names);
 /** Bir kişiyse tam adı, kalabalıksa ilk adlar. İki kişinin ilk adı aynıysa ikisi de tam yazılır */
 export const shortNames = (names: string[]) => {
   if (names.length < 2) return names;
@@ -290,9 +294,10 @@ export const withNames = (t: Tie | undefined) => andList(shortNames(tieNames(t))
 export const sinceMonth = (d: Day) => {
   const year = String(new Date(d).getUTCFullYear());
   const tail: Record<string, string> = { '0': 'dan', '1': 'den', '2': 'den', '3': 'ten', '4': 'ten', '5': 'ten', '6': 'dan', '7': 'den', '8': 'den', '9': 'dan' };
-  return `${MONTHS[new Date(d).getUTCMonth()]} ${year}’${tail[year[3]]} beri`;
+  const month = `${months()[new Date(d).getUTCMonth()]} ${year}`;
+  return iki(`${month}’${tail[year[3]]} beri`, `since ${month}`);
 };
-export const sinceWeek = (d: Day) => `${formatDay(d)} haftasından beri`;
+export const sinceWeek = (d: Day) => iki(`${formatDay(d)} haftasından beri`, `since the week of ${formatDay(d)}`);
 
 const flat = (v: unknown): string => (v && typeof v === 'object' ? `{${Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => `${k}:${flat(x)}`).join()}}` : JSON.stringify(v) ?? '');
 export const sameSide = (a: unknown, b: unknown) => flat(a) === flat(b);

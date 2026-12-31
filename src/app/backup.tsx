@@ -10,6 +10,7 @@ import { backupName, gained, makeBackup, mergeChains, readBackup } from '@/lib/b
 import { canBackup, leaveSisters, pickFile, readSisters, saveFile } from '@/lib/backupFile';
 import { restore } from '@/state/model';
 import { useStore } from '@/state/store';
+import { cogul, iki } from '../../ortak/dil';
 
 type Note = { ok: boolean; text: string } | null;
 const Result = ({ note }: { note: Note }) =>
@@ -30,34 +31,34 @@ export default function BackupPage() {
   if (!canBackup) return <Redirect href="/settings" />;
   const save = async () => {
     const ok = await saveFile(backupName(today), JSON.stringify(makeBackup(state.chains, readSisters(), today, state.izin), null, 1));
-    setSaved(ok ? { ok: true, text: 'Dosya hazır. Telefonun ya da bilgisayarın değişirse buradan geri yüklersin.' } : null);
+    setSaved(ok ? { ok: true, text: iki('Dosya hazır. Telefonun ya da bilgisayarın değişirse buradan geri yüklersin.', 'The file is ready. If you change your phone or computer, you can restore it here.') } : null);
   };
   const load = async () => {
     const text = await pickFile();
     if (text === null) return;
     const b = readBackup(text);
-    if (!b) return setLoaded({ ok: false, text: 'Bu dosyada Günebakan kaydı bulunamadı. Hiçbir şey değişmedi.' });
+    if (!b) return setLoaded({ ok: false, text: iki('Bu dosyada Günebakan kaydı bulunamadı. Hiçbir şey değişmedi.', 'No Günebakan record was found in this file. Nothing changed.') });
     // Dosya da uygulamanın kendi kaydı gibi süzülür: bozuk zincir ekranı bozmaz
     const chains = restore(JSON.stringify({ version: 1, chains: b.zincirler }), today).chains;
     const after = mergeChains(state.chains, chains);
     const { chains: c, days: d } = gained(state.chains, after);
     dispatch({ type: 'restore', chains, izin: b.izin });
     const sisters = leaveSisters(b.yan);
-    const got = [c ? `${c} zincir` : '', d ? `${d} gün` : ''].filter(Boolean).join(' ve ');
-    setLoaded({ ok: true, text: `${got ? `${got} eklendi.` : 'Zincirlerin zaten tamdı.'}${sisters ? ' Yan uygulamaların kaydı, onları açınca gelir.' : ''}` });
+    const got = [c ? iki(`${c} zincir`, cogul(c, 'chain')) : '', d ? iki(`${d} gün`, cogul(d, 'day')) : ''].filter(Boolean).join(iki(' ve ', ' and '));
+    setLoaded({ ok: true, text: `${got ? `${got} eklendi.` : iki('Zincirlerin zaten tamdı.', 'Your chains were already complete.')}${sisters ? iki(' Yan uygulamaların kaydı, onları açınca gelir.', ' The side apps’ records arrive when you open them.') : ''}` });
   };
   return (
     <Screen>
-      <PageHead title="Yedek" onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
-      <Txt>Zincirlerin, yazdığın cümleler ve yan uygulamalardaki kayıtların tek dosyada durur. Özel notların da içindedir, dosyayı kendine sakla.</Txt>
-      <Button title="Dosyaya kaydet" disabled={!any} onPress={save} style={{ marginTop: 18 }} />
+      <PageHead title={iki('Yedek', 'Backup')} onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
+      <Txt>{iki('Zincirlerin, yazdığın cümleler ve yan uygulamalardaki kayıtların tek dosyada durur. Özel notların da içindedir, dosyayı kendine sakla.', 'Your chains, the sentences you wrote and your records in the side apps go into one file. Your private notes are in it too, so keep the file to yourself.')}</Txt>
+      <Button title={iki('Dosyaya kaydet', 'Save to a file')} disabled={!any} onPress={save} style={{ marginTop: 18 }} />
       <Result note={saved} />
-      <Txt kind="label" accessibilityRole="header" style={{ marginTop: 30 }}>Geri yükle</Txt>
-      <Txt style={{ marginTop: 4 }}>Eksik olanlar eklenir, şimdiki kayıtların silinmez.</Txt>
-      <Button title="Dosya seç" look="outline" onPress={load} style={{ marginTop: 14 }} />
+      <Txt kind="label" accessibilityRole="header" style={{ marginTop: 30 }}>{iki('Geri yükle', 'Restore')}</Txt>
+      <Txt style={{ marginTop: 4 }}>{iki('Eksik olanlar eklenir, şimdiki kayıtların silinmez.', 'What’s missing is added, your current record isn’t deleted.')}</Txt>
+      <Button title={iki('Dosya seç', 'Choose a file')} look="outline" onPress={load} style={{ marginTop: 14 }} />
       <Result note={loaded} />
       <View style={{ flex: 1 }} />
-      <Txt kind="note" style={{ marginTop: 26 }}>Dile Gel ve Geçer’deki ses kayıtların dosyaya girmez. Arkadaşların da girmez, onlar hesabında durur.</Txt>
+      <Txt kind="note" style={{ marginTop: 26 }}>{iki('Dile Gel ve Geçer’deki ses kayıtların dosyaya girmez. Arkadaşların da girmez, onlar hesabında durur.', 'Your voice recordings in Dile Gel and Geçer don’t go into the file. Neither do your friends, they stay in your account.')}</Txt>
     </Screen>
   );
 }

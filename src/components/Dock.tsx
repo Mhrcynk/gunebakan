@@ -10,6 +10,7 @@ import { color, font } from '@/theme';
 import { dockRoom } from './dockSize';
 import { Press } from './motion';
 import { Txt } from './ui';
+import { iki } from '../../ortak/dil';
 
 export { DOCK_SPACE, dockRoom } from './dockSize';
 export type DockProps = { width: number; /** Ekranın alt boşluğu */ bottom: number; /** Zemin rengi */ ground?: string; /** Tarayıcıda çubuğun ortası, verilmezse ekranın ortası */ middle?: number; /** Seçili yer, verilmezse adresten bulunur */ tab?: TabId; /** Zaten bu yerdeyken dokunulunca */ onAgain?: () => void };
@@ -22,7 +23,7 @@ export function Dock({ bottom, ground = color.white, tab: own, onAgain }: DockPr
   const tab = own ?? tabOf(path);
   const calls = together.calls.length;
   return (
-    <View accessibilityRole="tablist" accessibilityLabel="Ana bölümler" style={[styles.bar, { height: dockRoom(bottom), paddingBottom: Math.max(OLCU.alt, bottom), backgroundColor: ground }]}>
+    <View accessibilityRole="tablist" accessibilityLabel={iki('Ana bölümler', 'Main sections')} style={[styles.bar, { height: dockRoom(bottom), paddingBottom: Math.max(OLCU.alt, bottom), backgroundColor: ground }]}>
       {TABS.map((t) => {
         const on = t.id === tab;
         return (

@@ -1,3 +1,4 @@
+import { cogul, iki } from '../../ortak/dil';
 import type { Day } from './calendar';
 import { Chain, closedCount, ringsOf, totalOf, totalText, yearsOf } from './chains';
 import { layoutFor } from './layout';
@@ -23,7 +24,7 @@ export const papersOf = (chains: Chain[]): Chain[][] =>
 export const sumOf = (c: Chain, year: number): string => {
   // Yılın son haftasında başlayan zincirin o haftası da sayılır, çizimde yeri yoktur
   const n = closedCount(c, year);
-  return `${totalText(totalOf(c, year))}, ${n} halka`;
+  return `${totalText(totalOf(c, year))}, ${iki(`${n} halka`, cogul(n, 'ring'))}`;
 };
 
 /** Harf sayısından tahmini en. Kâğıtta yazı kendiliğinden bölünmez */

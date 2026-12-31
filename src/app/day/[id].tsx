@@ -19,6 +19,7 @@ import { friendLine, groupSay, seatsOf, startsLine } from '@/lib/together';
 import { useStage } from '@/lib/stage';
 import { useChain, useStore } from '@/state/store';
 import { font } from '@/theme';
+import { cogul, iki } from '../../../ortak/dil';
 
 function DaySheet() {
   const { id, play: first, comeback, zincir, sor } = useLocalSearchParams<{ id: string; play?: string; comeback?: string; zincir?: string; /** Gece yarısı geçti: önce hangi gün olduğu sorulur */ sor?: string }>();
@@ -56,16 +57,16 @@ function DaySheet() {
   const lost = slips(chain, week, today);
   /** Zaten yapılmış güne yeniden bakılıyor: kutlama yok, ne olduğu yazar */
   const seen = !!marked && !play && !asking;
-  const title = asking ? 'Hangi gün için?' : seen ? didToday(chain) : !marked ? (n ? `Bu hafta ${n} gün` : chain.quit ? 'Bugün direnebildin mi?' : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? 'Haftanın her günü' : 'Bir ışın daha') : 'Halka kapandı') : `${n}. gün tamam`;
+  const title = asking ? iki('Hangi gün için?', 'For which day?') : seen ? didToday(chain) : !marked ? (n ? iki(`Bu hafta ${n} gün`, `${cogul(n, 'day')} this week`) : chain.quit ? iki('Bugün direnebildin mi?', 'Did you resist today?') : iki('Bugün yaptın mı?', 'Did you do it today?')) : back ? iki('Geri döndün', 'You’re back') : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? iki('Haftanın her günü', 'Every day of the week') : iki('Bir ışın daha', 'One more ray')) : iki('Halka kapandı', 'Ring closed')) : iki(`${n}. gün tamam`, `Day ${n} done`);
   const body = asking
-    ? 'Gece yarısı geçti, yaptığın gün hangisi?'
+    ? iki('Gece yarısı geçti, yaptığın gün hangisi?', 'It’s past midnight. Which day did you do it?')
     : back
-    ? `Zor olan buydu. ${lost ? 'Zincir kaldığı yerden sürüyor.' : left > 0 ? `Bu halkaya ${left} gün kaldı.` : 'Üstelik halka da kapandı.'}`
+    ? iki(`Zor olan buydu. ${lost ? 'Zincir kaldığı yerden sürüyor.' : left > 0 ? `Bu halkaya ${left} gün kaldı.` : 'Üstelik halka da kapandı.'}`, `That was the hard part. ${lost ? 'The chain goes on from where it was.' : left > 0 ? `${cogul(left, 'day')} to go for this ring.` : 'And the ring closed too.'}`)
     : n >= goal
-      ? `${seen ? 'Halka kapandı. ' : ''}Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}.`
+      ? iki(`${seen ? 'Halka kapandı. ' : ''}Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}.`, `${seen ? 'Ring closed. ' : ''}${totalText(totalOf(chain, yearAt(chain, week)))} so far.`)
       : lost
-        ? `Bu halka yarım kalacak ama ${chain.quit ? 'direndiğin' : 'yaptığın'} günler sayılır.`
-        : `Bu halkaya ${left} gün kaldı.`;
+        ? iki(`Bu halka yarım kalacak ama ${chain.quit ? 'direndiğin' : 'yaptığın'} günler sayılır.`, `This ring won’t close, but the days you ${chain.quit ? 'resisted' : 'did it'} still count.`)
+        : iki(`Bu halkaya ${left} gün kaldı.`, `${cogul(left, 'day')} to go for this ring.`);
 
   const toggle = (was: boolean) => {
     if (was) {
@@ -118,27 +119,27 @@ function DaySheet() {
           {group && !friend && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}>
               <GroupRing r={17} slices={seatsOf(chain, together.me, group, week, today)} />
-              <Txt numberOfLines={2} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{group.mates.length + 1} kişi birlikte</Txt>, {startsLine(chain, group, week) || groupSay(chain, together.me, group, week, today)}</Txt>
+              <Txt numberOfLines={2} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{iki(`${group.mates.length + 1} kişi birlikte`, `${group.mates.length + 1} people together`)}</Txt>, {startsLine(chain, group, week) || groupSay(chain, together.me, group, week, today)}</Txt>
             </View>
           )}
           {asking ? (
             <View style={{ gap: 10, marginTop: 20 }}>
-              <Button title={`Dün, ${formatDayLong(now - DAY)}`} onPress={() => pick(true)} />
-              <Button title={`Bugün, ${formatDayLong(now)}`} look="outline" onPress={() => pick(false)} />
+              <Button title={iki(`Dün, ${formatDayLong(now - DAY)}`, `Yesterday, ${formatDayLong(now - DAY)}`)} onPress={() => pick(true)} />
+              <Button title={iki(`Bugün, ${formatDayLong(now)}`, `Today, ${formatDayLong(now)}`)} look="outline" onPress={() => pick(false)} />
             </View>
           ) : closesOn(chain, today) ? (
-            <Field key="line" label={ASK.line.label} value={line} onChangeText={setLine} maxLength={LINE_MAX} placeholder={ASK.line.hint} style={{ marginTop: 18 }} />
+            <Field key="line" label={ASK.line().label} value={line} onChangeText={setLine} maxLength={LINE_MAX} placeholder={ASK.line().hint} style={{ marginTop: 18 }} />
           ) : marked && !late && endOf(chain) > today + DAY ? (
-            <Field key="next" label={ASK.next.label} value={next} onChangeText={setNext} maxLength={NEXT_MAX} placeholder={ASK.next.hint(chain)} style={{ marginTop: 18 }} />
+            <Field key="next" label={ASK.next(chain).label} value={next} onChangeText={setNext} maxLength={NEXT_MAX} placeholder={ASK.next(chain).hint} style={{ marginTop: 18 }} />
           ) : (
             <OwnLine text={lineFor(chain, today)} style={{ marginTop: 18 }} />
           )}
           {asking ? null : marked ? (
             <>
-              <Button title={!seen ? 'Tamam' : newNext || newLine ? 'Kaydet' : 'Kapat'} look={seen && !newNext && !newLine ? 'outline' : 'solid'} onPress={close} style={{ marginTop: 20 }} />
+              <Button title={!seen ? iki('Tamam', 'OK') : newNext || newLine ? iki('Kaydet', 'Save') : iki('Kapat', 'Close')} look={seen && !newNext && !newLine ? 'outline' : 'solid'} onPress={close} style={{ marginTop: 20 }} />
               <View style={{ flexDirection: 'row', justifyContent: zincir ? 'center' : 'space-between', marginTop: 4, marginHorizontal: -10 }}>
-                <Button title={late ? 'Geri al' : 'Bugünü geri al'} icon="undo" look="text" onPress={() => toggle(true)} style={{ paddingHorizontal: 10 }} />
-                {!zincir && !split && <Button title="Zincire git ›" accessibilityLabel={`${chain.name} zincirine git`} look="text" onPress={() => { save(); router.replace({ pathname: '/chain/[id]', params: { id: chain.id } }); }} style={{ paddingHorizontal: 10 }} />}
+                <Button title={late ? iki('Geri al', 'Undo') : iki('Bugünü geri al', 'Undo today')} icon="undo" look="text" onPress={() => toggle(true)} style={{ paddingHorizontal: 10 }} />
+                {!zincir && !split && <Button title={iki('Zincire git ›', 'Go to the chain ›')} accessibilityLabel={iki(`${chain.name} zincirine git`, `Go to the chain ${chain.name}`)} look="text" onPress={() => { save(); router.replace({ pathname: '/chain/[id]', params: { id: chain.id } }); }} style={{ paddingHorizontal: 10 }} />}
               </View>
             </>
           ) : (

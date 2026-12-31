@@ -19,6 +19,7 @@ import { useChain, useStore } from '@/state/store';
 import { useInvite } from '@/state/useInvite';
 import { whyNot } from '@/state/together';
 import { color } from '@/theme';
+import { cogul, iki } from '../../../ortak/dil';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -33,7 +34,7 @@ function CallFriends() {
   const [error, setError] = useState('');
   const link = useInvite(chain);
   if (!chain) return null;
-  if (cloud.status !== 'in') return <SignInFirst onBack={back} body={`${chain.name} zincirini arkadaşlarınla yan yana yürütebilirsin.`} />;
+  if (cloud.status !== 'in') return <SignInFirst onBack={back} body={iki(`${chain.name} zincirini arkadaşlarınla yan yana yürütebilirsin.`, `You can run ${chain.name} side by side with your friends.`)} />;
   const g = together.groupOf(chain);
   const inside = g ? [...g.mates.map((m) => m.uid), ...g.called] : [];
   const list = (together.friends ?? []).filter((f) => !inside.includes(f.uid));
@@ -60,29 +61,29 @@ function CallFriends() {
         list.length > 0 ? (
           <>
             {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger }}>{error}</Txt>}
-            <Button title={busy ? 'Çağrılıyor' : chosen.length ? `${chosen.length} kişiyi çağır` : 'Kimi çağıracağını seç'} disabled={busy || !chosen.length} onPress={send} />
+            <Button title={busy ? iki('Çağrılıyor', 'Inviting') : chosen.length ? iki(`${chosen.length} kişiyi çağır`, `Invite ${cogul(chosen.length, 'person', 'people')}`) : iki('Kimi çağıracağını seç', 'Choose who to invite')} disabled={busy || !chosen.length} onPress={send} />
           </>
         ) : lonely ? (
           <>
             {!!link.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger }}>{link.error}</Txt>}
-            <Button title={link.busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder'} disabled={link.busy} onPress={() => link.send()} />
+            <Button title={link.busy ? iki('Bağlantı hazırlanıyor', 'Preparing the link') : iki('Bağlantı gönder', 'Send a link')} disabled={link.busy} onPress={() => link.send()} />
           </>
         ) : undefined
       }
     >
-      <PageHead title={`${chain.name}, kiminle?`} lines={2} onBack={back} />
-      <Txt>Herkes kendi halkasını kapatır. En çok {MOST} kişi.</Txt>
-      <View style={{ alignItems: 'center', marginTop: 10, marginBottom: 4 }}><GroupRing r={small ? 42 : 50} face={small ? 34 : 38} slices={slices} label={`${slices.filter((s) => !('empty' in s)).length} kişilik halka`} /></View>
-      {!together.friends && <Txt style={{ color: color.mute }}>Arkadaşların geliyor…</Txt>}
+      <PageHead title={iki(`${chain.name}, kiminle?`, `${chain.name}: with whom?`)} lines={2} onBack={back} />
+      <Txt>{iki(`Herkes kendi halkasını kapatır. En çok ${MOST} kişi.`, `Everyone closes their own ring. Up to ${MOST} people.`)}</Txt>
+      <View style={{ alignItems: 'center', marginTop: 10, marginBottom: 4 }}><GroupRing r={small ? 42 : 50} face={small ? 34 : 38} slices={slices} label={iki(`${slices.filter((s) => !('empty' in s)).length} kişilik halka`, `A ring for ${cogul(slices.filter((s) => !('empty' in s)).length, 'person', 'people')}`)} /></View>
+      {!together.friends && <Txt style={{ color: color.mute }}>{iki('Arkadaşların geliyor…', 'Your friends are loading…')}</Txt>}
       <Box rows>{list.map((f) => {
         const on = picked.includes(f.uid);
-        return <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={on ? 'Kendi halkasını kapatır' : undefined} on={on} disabled={!on && chosen.length >= room} onPress={() => setPicked(on ? picked.filter((x) => x !== f.uid) : [...picked, f.uid])} />;
+        return <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={on ? iki('Kendi halkasını kapatır', 'Closes their own ring') : undefined} on={on} disabled={!on && chosen.length >= room} onPress={() => setPicked(on ? picked.filter((x) => x !== f.uid) : [...picked, f.uid])} />;
       })}</Box>
-      {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? 'Listendeki herkes zaten burada. Başka birini bağlantıyla çağırabilirsin.' : 'Listende henüz arkadaşın yok. Bağlantıyı açan hem arkadaşın olur hem bu zincire katılır.'}</Txt>}
-      {list.length > 0 && chosen.length >= room && <Txt kind="note" style={{ marginTop: 10 }}>Bir zinciri en çok {MOST} kişi yürütür.</Txt>}
+      {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? iki('Listendeki herkes zaten burada. Başka birini bağlantıyla çağırabilirsin.', 'Everyone on your list is already here. You can invite someone else with a link.') : iki('Listende henüz arkadaşın yok. Bağlantıyı açan hem arkadaşın olur hem bu zincire katılır.', 'You have no friends on your list yet. Whoever opens the link becomes your friend and joins this chain.')}</Txt>}
+      {list.length > 0 && chosen.length >= room && <Txt kind="note" style={{ marginTop: 10 }}>{iki(`Bir zinciri en çok ${MOST} kişi yürütür.`, `Up to ${MOST} people can run a chain.`)}</Txt>}
       <Box rows>
-      {list.length > 0 && room > 0 && <Row icon="kisiEkle" title="Listende olmayan biri" note={link.error || (link.busy ? 'Bağlantı hazırlanıyor' : 'Ona bir bağlantı gönder')} disabled={link.busy} onPress={() => link.send()} />}
-      <Fold icon="kilit" title="Neleri görürler?" note="Adın, resmin, zincirin günleri"><WhatTheySee /></Fold>
+      {list.length > 0 && room > 0 && <Row icon="kisiEkle" title={iki('Listende olmayan biri', 'Someone not on your list')} note={link.error || (link.busy ? iki('Bağlantı hazırlanıyor', 'Preparing the link') : iki('Ona bir bağlantı gönder', 'Send them a link'))} disabled={link.busy} onPress={() => link.send()} />}
+      <Fold icon="kilit" title={iki('Neleri görürler?', 'What do they see?')} note={iki('Adın, resmin, zincirin günleri', 'Name, picture, chain days')}><WhatTheySee /></Fold>
       </Box>
     </Screen>
   );

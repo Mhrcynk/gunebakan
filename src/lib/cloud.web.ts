@@ -1,3 +1,4 @@
+import { dil } from '../../ortak/dil';
 import type { Cloud } from './cloud';
 import { cloudConfig } from './cloudConfig';
 import { GONE, ownPart, Tree } from './cloudDoc';
@@ -13,7 +14,7 @@ export const openCloud = async (): Promise<Cloud | null> => {
   const { initializeApp, auth, fs, entry } = await import('./firebase.web');
   const app = initializeApp(cloudConfig);
   const user = auth.getAuth(app);
-  user.languageCode = 'tr';
+  user.languageCode = dil();
   // iPhone'da ana ekran simgesinden girişte pencere açılmaz, Google'a gidip dönülür (ortak/giris.mjs)
   let failed: unknown = null;
   await entry.donusuBitir(user, 'gunebakan').catch((e) => (failed = e));
@@ -100,8 +101,8 @@ export const openCloud = async (): Promise<Cloud | null> => {
         (snap) => {
           // Çevrimdışıyken "kayıt yok" cevabı yalnızca bilinmiyor demektir
           if (snap.exists()) {
-            const all = snap.data() as Tree & { anahtar?: string; cihazlar?: Record<string, unknown>; yan?: SisterNotes };
-            onExtra({ key: all.anahtar ?? '', devices: Object.keys(all.cihazlar ?? {}), sisters: all.yan ?? {} });
+            const all = snap.data() as Tree & { anahtar?: string; cihazlar?: Record<string, { dil?: string }>; yan?: SisterNotes };
+            onExtra({ key: all.anahtar ?? '', devices: Object.keys(all.cihazlar ?? {}), english: Object.entries(all.cihazlar ?? {}).filter(([, d]) => d.dil === 'en').map(([k]) => k), sisters: all.yan ?? {} });
             onTree(ownPart(all));
           }          else if (!snap.metadata.fromCache) onTree({});
         },
@@ -110,9 +111,10 @@ export const openCloud = async (): Promise<Cloud | null> => {
     saveDevice: (uid, device, sub) =>
       fs.setDoc(
         doc(uid),
-        { cihazlar: { [device]: sub === null ? fs.deleteField() : { abone: sub, dilim: Intl.DateTimeFormat().resolvedOptions().timeZone } } },
+        { cihazlar: { [device]: sub === null ? fs.deleteField() : { abone: sub, dilim: Intl.DateTimeFormat().resolvedOptions().timeZone, dil: dil() } } },
         { merge: true },
       ),
+    saveLang: (uid, device) => fs.setDoc(doc(uid), { cihazlar: { [device]: { dil: dil() } } }, { merge: true }),
     askSister: (uid, id, ask) => fs.setDoc(doc(uid), { yan: { [id]: { istek: ask } } }, { merge: true }),
     send: (uid, patch) => fs.setDoc(doc(uid), encode(patch), { merge: true }),
     erase: async (uid, groups) => {

@@ -2,6 +2,8 @@
  * İş günü zinciri: hafta sonu, resmi tatil ve izin günü istenmez. Günebakan, bildirim göndericisi ve yan uygulamalar aynı hesabı buradan alır.
  * Gün, UTC gece yarısıdır (milisaniye). Zincirde duran alanlar VERI.md içinde. Testi isgunu.test.ts.
  */
+import { iki } from './dil.js';
+
 const GUN = 864e5;
 const iso = (g) => new Date(g).toISOString().slice(0, 10);
 const gunu = (g) => Date.parse(`${g}T00:00:00Z`);
@@ -9,7 +11,15 @@ const gunu = (g) => Date.parse(`${g}T00:00:00Z`);
 const sira = (g) => (new Date(g).getUTCDay() + 6) % 7;
 
 /** Tarihi değişmeyen tatiller (2429 sayılı Kanun), "ay-gün". 28 Ekim öğleye kadar iş günüdür, burada yoktur */
-const SABIT = { '01-01': 'Yılbaşı', '04-23': 'Çocuk Bayramı', '05-01': 'Emek Günü', '05-19': 'Gençlik Bayramı', '07-15': 'Demokrasi Günü', '08-30': 'Zafer Bayramı', '10-29': 'Cumhuriyet Bayramı' };
+const SABIT = {
+  '01-01': () => iki('Yılbaşı', 'New Year’s Day'),
+  '04-23': () => iki('Çocuk Bayramı', 'Children’s Day'),
+  '05-01': () => iki('Emek Günü', 'Labor Day'),
+  '05-19': () => iki('Gençlik Bayramı', 'Youth Day'),
+  '07-15': () => iki('Demokrasi Günü', 'Democracy Day'),
+  '08-30': () => iki('Zafer Bayramı', 'Victory Day'),
+  '10-29': () => iki('Cumhuriyet Bayramı', 'Republic Day'),
+};
 /**
  * Bayramların ilk günü. Diyanet İşleri Başkanlığı'nın "Resmi Tatil Günleri" listelerinden yıl yıl okundu (31 Aralık 2026).
  * Arifeler yarım gündür, iş günü sayılır. Liste 2035'te biter, yenisi yayımlanınca eklenir
@@ -24,7 +34,12 @@ export const SON_YIL = 2035;
  * @param {number} g
  * @returns {string | null}
  */
-export const tatil = (g) => (icinde(RAMAZAN, 3, g) ? 'Ramazan Bayramı' : icinde(KURBAN, 4, g) ? 'Kurban Bayramı' : SABIT[iso(g).slice(5)] || null);
+export const tatil = (g) => (icinde(RAMAZAN, 3, g) ? iki('Ramazan Bayramı', 'Ramadan Feast') : icinde(KURBAN, 4, g) ? iki('Kurban Bayramı', 'Sacrifice Feast') : SABIT[iso(g).slice(5)] ? SABIT[iso(g).slice(5)]() : null);
+/**
+ * Birkaç gün süren bayram mı
+ * @param {number} g
+ */
+export const bayram = (g) => icinde(RAMAZAN, 3, g) || icinde(KURBAN, 4, g);
 
 /**
  * O hafta yalnızca iş günleri mi isteniyor. is: pazartesi -> 1 | 0, o haftadan beri. Eski haftalar böylece değişmez

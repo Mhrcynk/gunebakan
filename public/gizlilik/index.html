@@ -7,7 +7,7 @@
 <meta name="description" content="Günebakan ve yan uygulamaları hangi bilgiyi nerede tutar, nasıl silinir.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" href="/gunebakan/icon-192.png?v=3">
-<script src="/gunebakan/ortak/gorunum.js?v=4"></script>
+<script src="/gunebakan/ortak/gorunum.js?v=5"></script>
 <style>
 @font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(/gunebakan/ortak/nunito-600.woff2?v=1) format('woff2'); }
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(/gunebakan/ortak/nunito-900.woff2?v=1) format('woff2'); }
@@ -28,11 +28,14 @@ a { color: var(--g-own); font-weight: 900; }
 .geri:hover { background: var(--g-sand); }
 :focus-visible { outline: 3px solid var(--g-sun); outline-offset: 3px; border-radius: 6px; }
 .not { background: var(--g-sand); border-radius: 22px; padding: 16px 18px; margin-top: 18px; }
+/* Dili gorunum.js belirler */
+:root:not([lang=en]) [data-dil=en], :root[lang=en] [data-dil=tr] { display: none; }
 </style>
 </head>
 <body>
 <main>
 <button class="geri" type="button" aria-label="Geri" id="geri"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button>
+<div data-dil="tr" lang="tr">
 <h1>Gizlilik</h1>
 <p>Bu sayfa Günebakan, Geçer, Dile Gel ve Sayfa Arası için geçerlidir. Reklam ve ziyaret ölçümü yoktur, bilgilerin satılmaz.</p>
 
@@ -58,7 +61,7 @@ a { color: var(--g-own); font-weight: 900; }
 <li><b>Dile Gel:</b> seviyen, test sonuçların, kelimelerin ve bitirdiğin adımlar.</li>
 <li><b>Sayfa Arası:</b> kitapların, okumaların ve alıntıların.</li>
 <li><b>Eski dizi ve film takibi:</b> bu özellik kaldırıldı. Kullandıysan kayıtların hesabında durur, hesabını silince onlar da silinir.</li>
-<li><b>Bildirimi açtıysan:</b> cihazının bildirim adresi ve saat dilimi.</li>
+<li><b>Bildirimi açtıysan:</b> cihazının bildirim adresi, saat dilimi ve seçtiğin dil.</li>
 </ul>
 <p>Ses kayıtların hiçbir zaman gönderilmez, yalnızca o cihazda kalır.</p>
 <p class="not">Geçer’de yazdıkların sağlığınla ilgili sayılabilir. Bunların cihazından çıkmasını istemiyorsan Geçer’i “Girişsiz dene” ile kullan.</p>
@@ -82,7 +85,7 @@ a { color: var(--g-own); font-weight: 900; }
 <ul>
 <li><b>GitHub Pages:</b> sayfaları yayınlar. Her site gibi internet adresini (IP) görür.</li>
 <li><b>Supabase:</b> hatırlatmaları gönderen program burada çalışır. Saati gelen hatırlatmayı bulmak için kaydını okur, orada saklamaz.</li>
-<li><b>Open Library ve Inventaire:</b> Sayfa Arası’nda aradığın kitap adı bu iki açık kaynağa sorulur, ISBN yalnızca Open Library’ye. Adın ve hesabın gönderilmez. Her site gibi internet adresini (IP) görürler.</li>
+<li><b>Open Library ve Inventaire:</b> Sayfa Arası’nda aradığın kitap adı bu iki açık kaynağa sorulur, ISBN yalnızca Open Library’ye. Adın ve hesabın gönderilmez, uygulamanın dili gider. Her site gibi internet adresini (IP) görürler.</li>
 </ul>
 
 <h2>Nasıl silerim?</h2>
@@ -96,8 +99,78 @@ a { color: var(--g-own); font-weight: 900; }
 <h2>Soru sormak için</h2>
 <p><a href="https://github.com/mhrcynk/gunebakan/issues">Projenin sayfasından</a> yazabilirsin. Orası herkese açıktır, kişisel bilgi yazma.</p>
 <p style="margin-top:30px;color:var(--g-mute)">Son değişiklik: 31 Aralık 2026</p>
+</div>
+<div data-dil="en" lang="en">
+<h1>Privacy</h1>
+<p>This page covers Günebakan, Geçer, Dile Gel and Sayfa Arası. There are no ads and no visit tracking, and your data isn’t sold.</p>
+
+<h2>If you don’t sign in</h2>
+<p>Your data stays only on the device you use and doesn’t reach us. Your browser can delete it: Safari may remove the data of sites that aren’t opened for a week. To keep it, sign in or save it to a file from Me, Backup.</p>
+
+<h2>Backup file</h2>
+<ul>
+<li><b>Where is it kept?</b> You create the file on your own device, it isn’t sent to us.</li>
+<li><b>What’s in it?</b> Your chains, the days you marked, your days off, the number of waves that passed, the lines you wrote and your data in the side apps, all in plain text.</li>
+<li><b>What isn’t?</b> Your account details, your friends and your voice recordings.</li>
+<li><b>Careful:</b> anyone you give the file to can read what’s inside.</li>
+</ul>
+
+<h2>If you sign in with Google</h2>
+<p>So that it opens on every device, this is stored in Google’s Firebase service:</p>
+<ul>
+<li><b>Your account:</b> your name, your email address and the address of your profile picture. Google gives these when you sign in.</li>
+<li><b>Günebakan:</b> your chains, the days you marked, the notes you wrote, the days off you entered, what you put at the end of the chain, and the name and picture you chose in Your profile.</li>
+<li><b>Your friends:</b> who you’re friends with, and the name and picture of you both. It’s kept in a record you share.</li>
+<li><b>A chain you keep with friends:</b> the names and pictures of everyone in it, the names of their chains and the days they marked after the week they joined, what you put at the end of the chain, the day you chose, what you’ve done together and the rays you send each other. It’s kept in a separate shared record.</li>
+<li><b>Geçer:</b> your quit day, the days you smoked and didn’t smoke, the moments you had a craving, your reasons and the price of a pack.</li>
+<li><b>Dile Gel:</b> your level, your test results, your words and the steps you finished.</li>
+<li><b>Sayfa Arası:</b> your books, your reading and your quotes.</li>
+<li><b>The old series and film tracker:</b> this feature was removed. If you used it, your data is still in your account and is deleted when you delete your account.</li>
+<li><b>If you turned on notifications:</b> your device’s notification address, its time zone and the language you chose.</li>
+</ul>
+<p>Your voice recordings are never sent, they stay only on that device.</p>
+<p class="not">What you write in Geçer may count as health information. If you don’t want it to leave your device, use Geçer with “Try without signing in”.</p>
+
+<h2>Who can see it?</h2>
+<p>If you don’t add anyone, other users can’t see your data. The person who makes the app can technically reach it from the admin console. They only look when a problem has to be fixed.</p>
+<h2>If you do it with friends</h2>
+<ul>
+<li><b>A friend on your list:</b> only sees your first name, last name and picture. They see your days only if you keep the same chain together, and only for that chain.</li>
+<li><b>People in the same chain:</b> four at most. They see each other’s name, picture, chain name, days per week, the days marked and left empty after the week they joined, the week someone is off in a workday chain (without the dates), what’s written at the end of the chain, the chosen day and the rays you send.</li>
+<li><b>The end of the chain:</b> everyone in it can write and change it.</li>
+<li><b>An invited friend:</b> the person who started the chain can invite someone new. The invited person can see this information before joining too.</li>
+<li><b>What nobody sees:</b> your notes, your reason, the moments you had a craving, your email address, your earlier days, your other chains and what you write in the side apps.</li>
+<li><b>The link to add a friend:</b> it’s for one person and stays open for 7 days. Until someone accepts it, anyone who gets the link can see your name, your picture and, if you invited them to a chain, the name of that chain. Send it only to the person you want to add, and take it back if you like.</li>
+<li><b>Leaving:</b> you can leave a chain or remove a friend whenever you want. Your data is deleted from that shared record, and your chain stays with you.</li>
+<li><b>Profile picture:</b> it opens from Google’s address. You can choose a drawing instead.</li>
+</ul>
+<p class="not">If you keep a quitting chain together, your friends also see the days left empty. If you don’t want that, don’t share that chain.</p>
+
+<h2>What other services are used?</h2>
+<ul>
+<li><b>GitHub Pages:</b> publishes the pages. Like any site, it sees your internet address (IP).</li>
+<li><b>Supabase:</b> the program that sends reminders runs here. It reads your data to find the reminders that are due and doesn’t keep it there.</li>
+<li><b>Open Library and Inventaire:</b> the title you search for in Sayfa Arası is sent to these two public sources, an ISBN only to Open Library. Your name and account aren’t sent, the language of the app is. Like any site, they see your internet address (IP).</li>
+</ul>
+
+<h2>How do I delete it?</h2>
+<ul>
+<li><b>If you signed in:</b> tap Me at the bottom of Günebakan and choose “Delete my account” at the very end. It can’t be undone.</li>
+<li><b>What’s deleted:</b> all your data at Google, your sign-in and the copy on this device. You also leave your friends’ lists and the chains you keep together.</li>
+<li><b>If it’s still open on another device:</b> the copy there is deleted when you sign out there.</li>
+<li><b>If you didn’t sign in:</b> deleting this site’s data in your browser settings is enough.</li>
+</ul>
+
+<h2>Questions</h2>
+<p>You can write on <a href="https://github.com/mhrcynk/gunebakan/issues">the project’s page</a>. It’s public, so don’t write personal information.</p>
+<p style="margin-top:30px;color:var(--g-mute)">Last changed: December 31, 2026</p>
+</div>
 </main>
 <script>
+if (document.documentElement.lang === 'en') {
+  document.title = 'Privacy, Günebakan';
+  document.getElementById('geri').setAttribute('aria-label', 'Back');
+}
 document.getElementById('geri').onclick = function () { if (history.length > 1) history.back(); else location.replace('/gunebakan/'); };
 </script>
 </body>

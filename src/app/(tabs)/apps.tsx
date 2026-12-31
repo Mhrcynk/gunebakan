@@ -14,6 +14,7 @@ import { openSister } from '@/lib/openSister';
 import { freshId, Sister, SisterId, SISTERS } from '@/lib/sisters';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
+import { iki } from '../../../ortak/dil';
 
 /** Girişsiz kullanılıyorsa kaydı yalnızca bu cihazdadır */
 const here = (s: Sister) => {
@@ -48,8 +49,8 @@ export default function Apps() {
   };
   return (
     <Screen>
-      <TabHead title="Uygulamalar" />
-      <Txt style={{ marginTop: 6, marginBottom: 6 }}>Üç alışkanlık için üç yardımcı.{Platform.OS === 'web' ? ' İstersen orada yaptığın gün zincirine de işlenir.' : ''}</Txt>
+      <TabHead title={iki('Uygulamalar', 'Apps')} />
+      <Txt style={{ marginTop: 6, marginBottom: 6 }}>{iki(`Üç alışkanlık için üç yardımcı.${Platform.OS === 'web' ? ' İstersen orada yaptığın gün zincirine de işlenir.' : ''}`, `Three helpers for three habits.${Platform.OS === 'web' ? ' If you like, a day you do there is marked in your chain too.' : ''}`)}</Txt>
       {SISTERS.map((s) => {
         const own = cloud.sisters[s.id];
         const chain = state.chains.find((c) => c.id === own?.zincir && !c.archived);
@@ -66,22 +67,22 @@ export default function Apps() {
                 <Txt kind="strong" accessibilityRole="header" aria-level={2} style={{ fontSize: 18 }}>{s.name}</Txt>
                 <Txt kind="note">{s.about}</Txt>
               </View>
-              <Button small accessibilityRole="link" title={begun ? 'Devam et' : 'Başla'} accessibilityLabel={`${s.name}: ${begun ? 'devam et' : 'başla'}`} hue={{ boya: color[`${s.id}Boya`], tara: color[`${s.id}Tara`] }} onPress={() => openSister(s)} style={slim && { flexGrow: 1 }} />
+              <Button small accessibilityRole="link" title={begun ? iki('Devam et', 'Continue') : iki('Başla', 'Start')} accessibilityLabel={`${s.name}: ${begun ? iki('devam et', 'continue') : iki('başla', 'start')}`} hue={{ boya: color[`${s.id}Boya`], tara: color[`${s.id}Tara`] }} onPress={() => openSister(s)} style={slim && { flexGrow: 1 }} />
             </View>
             {begun && Platform.OS === 'web' && (
               <View style={{ borderTopWidth: 1, borderColor: color.line }}>
                 <Row
                   bare
                   on={!!chain || asking === s.id}
-                  title={chain ? (waits ? 'Uygulamayı açınca işlenir' : 'Zincirine işlenir') : 'Zincirine işlensin'}
-                  note={chain ? chain.name : asking === s.id ? 'Hangi zincire işlensin?' : 'Hangi zincir olduğunu sorar'}
+                  title={chain ? (waits ? iki('Uygulamayı açınca işlenir', 'Will count once you open the app') : iki('Zincirine işlenir', 'Counts in your chain')) : iki('Zincirine işlensin', 'Count it in your chain')}
+                  note={chain ? chain.name : asking === s.id ? iki('Hangi zincire işlensin?', 'Which chain should it count in?') : iki('Hangi zincir olduğunu sorar', 'You’ll choose the chain')}
                   oneLine
                   onPress={() => (chain ? pick(s, '') : setAsking(asking === s.id ? null : s.id))}
                 />
                 <Collapse open={!chain && asking === s.id}>
                   <View style={{ gap: 8, paddingBottom: 14 }}>
-                    {free.map((c) => <Button key={c.id} small look="outline" title={c.name} accessibilityLabel={`${c.name} zincirine işlensin`} onPress={() => pick(s, c.id)} />)}
-                    <Button small look="text" title={`Yeni ${s.chain.name} zinciri aç`} onPress={() => open(s)} />
+                    {free.map((c) => <Button key={c.id} small look="outline" title={c.name} accessibilityLabel={iki(`${c.name} zincirine işlensin`, `Count it in the chain ${c.name}`)} onPress={() => pick(s, c.id)} />)}
+                    <Button small look="text" title={iki(`Yeni ${s.chain.name} zinciri aç`, `Start a new “${s.chain.name}” chain`)} onPress={() => open(s)} />
                   </View>
                 </Collapse>
               </View>

@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import { chainYear, DAY, DAYS_SHORT, formatDay, localToday, weeksOfYear } from '@/lib/calendar';
+import { chainYear, DAY, daysShort, formatDay, localToday, weeksOfYear } from '@/lib/calendar';
 import { TIME } from '@/lib/motion';
 import { scribbled } from '@/lib/pencil';
 import { color, font } from '@/theme';
@@ -11,6 +11,7 @@ import { Press } from './motion';
 import { RingShape } from './Ring';
 import { SketchRing } from './SketchRing';
 import { Txt } from './ui';
+import { iki } from '../../ortak/dil';
 
 type Art = { w: number; h: number };
 const PLAY = { key: 1, index: 2, closes: false };
@@ -26,7 +27,7 @@ function Week({ w, h }: Art) {
       <SketchRing bare width={w} height={sky} cx={w / 2} cy={sky / 2} r={r} n={3} goal={4} hot play={PLAY} />
       {days && (
         <View style={{ flexDirection: 'row', height: 58 }}>
-          {DAYS_SHORT.map((name, i) => {
+          {daysShort().map((name, i) => {
             const on = i === 0 || i === 2 || i === 4;
             return (
               <View key={name} style={{ width: cell }}>
@@ -62,9 +63,9 @@ function Links({ w, h }: Art) {
   );
 }
 /** Uygulamanın ne işe yaradığını anlatan iki sayfa: bir hafta, sonra bütün yıl. Birlikte ve Uygulamalar kendi ekranlarında anlatılır */
-export const SLIDES: { title: string; body: string; art: (a: Art) => ReactNode }[] = [
-  { title: 'Bir alışkanlık seç, her hafta bir halka kapat.', body: 'Haftada kaç gün yapacağını sen belirle. Yaptığın her gün halkaya bir parça ekler, hedefin dolunca o haftanın halkası kapanır.', art: (a) => <Week {...a} /> },
-  { title: 'Halkalar birleşir, yıl boyu bir zincir olur.', body: 'Boş gün zinciri bozmaz. Yetişemediğin hafta yarım kalır, pazartesi yeni halka başlar.', art: (a) => <Links {...a} /> },
+export const slides = (): { title: string; body: string; art: (a: Art) => ReactNode }[] => [
+  { title: iki('Bir alışkanlık seç, her hafta bir halka kapat.', 'Pick a habit and close one ring every week.'), body: iki('Haftada kaç gün yapacağını sen belirle. Yaptığın her gün halkaya bir parça ekler, hedefin dolunca o haftanın halkası kapanır.', 'You decide how many days a week. Every day you do it adds a piece to the ring, and when you reach your goal, that week’s ring closes.'), art: (a) => <Week {...a} /> },
+  { title: iki('Halkalar birleşir, yıl boyu bir zincir olur.', 'The rings link up into a chain that runs all year.'), body: iki('Boş gün zinciri bozmaz. Yetişemediğin hafta yarım kalır, pazartesi yeni halka başlar.', 'An empty day doesn’t break the chain. A week you can’t finish stays as it is, and a new ring starts on Monday.'), art: (a) => <Links {...a} /> },
 ];
 function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const look = useAnimatedStyle(() => ({ width: withTiming(on ? 26 : 9, TIME.fast), backgroundColor: on ? color.ink : color.template }));
@@ -77,6 +78,7 @@ function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () =
 /** Karşılamada yana kayan anlatım. Kendi kendine ilerlemez */
 export function Slides({ width, art, small = false }: { width: number; /** Çizimin boyu */ art: number; /** Üstünde bir şey açıldı: çizim yarıya iner */ small?: boolean }) {
   const [at, setAt] = useState(0);
+  const pages = slides();
   const p = useSharedValue(small ? 1 : 0);
   useEffect(() => {
     p.value = withTiming(small ? 1 : 0, TIME.fast);
@@ -90,8 +92,8 @@ export function Slides({ width, art, small = false }: { width: number; /** Çizi
   };
   return (
     <View>
-      <ScrollView ref={list} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32} onScroll={(e) => { const i = Math.round(e.nativeEvent.contentOffset.x / width); if (i !== at && i >= 0 && i < SLIDES.length) setAt(i); }}>
-        {SLIDES.map((s, i) => (
+      <ScrollView ref={list} horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32} onScroll={(e) => { const i = Math.round(e.nativeEvent.contentOffset.x / width); if (i !== at && i >= 0 && i < pages.length) setAt(i); }}>
+        {pages.map((s, i) => (
           <View key={s.title} style={{ width }}>
             <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={box}>
               <Animated.View style={[{ height: art, alignItems: 'center', justifyContent: 'center' }, pic]}>
@@ -106,7 +108,7 @@ export function Slides({ width, art, small = false }: { width: number; /** Çizi
         ))}
       </ScrollView>
       <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-        {SLIDES.map((s, i) => <Dot key={s.title} on={i === at} label={`${i + 1}. ${s.title}`} onPress={() => go(i)} />)}
+        {pages.map((s, i) => <Dot key={s.title} on={i === at} label={`${i + 1}. ${s.title}`} onPress={() => go(i)} />)}
       </View>
     </View>
   );

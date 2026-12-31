@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
-import { DAY, Day, DAYS_SHORT, formatDayLong, monthOf, MONTHS, weekday, yearOf } from '@/lib/calendar';
+import { DAY, Day, daysShort, formatDayLong, monthOf, months, weekday, yearOf } from '@/lib/calendar';
 import { SPRING, TIME } from '@/lib/motion';
 import { KAPALI, KAPALI_OK } from '../../ortak/renk';
 import { color, font } from '@/theme';
 import { aria, Swap } from './motion';
 import { IconButton, Txt } from './ui';
+import { iki } from '../../ortak/dil';
 
 type Props = { value: Day; /** Verilirse value ile bu gün arası seçilidir. İkisi de 0 ise daha seçim yoktur */ to?: Day; /** Seçilebilir ama soluk duran gün: hafta sonu ve tatil */ soft?: (d: Day) => boolean; min: Day; max: Day; today: Day; onChange: (d: Day) => void };
 
@@ -53,13 +54,13 @@ export function Calendar({ value, to, soft, min, max, today, onChange }: Props) 
   return (
     <View style={styles.box}>
       <View style={styles.head}>
-        <IconButton icon="back" label="Önceki ay" onPress={() => first > min && turn(-1)} style={first <= min && { opacity: KAPALI_OK }} />
-        <Swap value={`${MONTHS[monthOf(first)]} ${yearOf(first)}`}>{(t) => <Txt kind="label" accessibilityLiveRegion="polite">{t}</Txt>}</Swap>
-        <IconButton icon="next" label="Sonraki ay" onPress={() => month(1) <= max && turn(1)} style={month(1) > max && { opacity: KAPALI_OK }} />
+        <IconButton icon="back" label={iki('Önceki ay', 'Previous month')} onPress={() => first > min && turn(-1)} style={first <= min && { opacity: KAPALI_OK }} />
+        <Swap value={`${months()[monthOf(first)]} ${yearOf(first)}`}>{(t) => <Txt kind="label" accessibilityLiveRegion="polite">{t}</Txt>}</Swap>
+        <IconButton icon="next" label={iki('Sonraki ay', 'Next month')} onPress={() => month(1) <= max && turn(1)} style={month(1) > max && { opacity: KAPALI_OK }} />
       </View>
       <Animated.View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[styles.grid, grid]}>
         {here && width > 0 && <Animated.View pointerEvents="none" style={[styles.ball, ball]} />}
-        {DAYS_SHORT.map((d) => (
+        {daysShort().map((d) => (
           <Txt key={d} kind="note" maxFontSizeMultiplier={1.1} style={[styles.cell, { height: 24, textAlign: 'center', fontSize: 13 }]}>{d}</Txt>
         ))}
         {cells.map((i) => {

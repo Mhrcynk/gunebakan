@@ -2,11 +2,12 @@ import { cert, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import * as webpush from 'web-push';
 
+import { dilIle, iki } from '../ortak/dil';
 import { run, ttlOf } from './gonderici';
 
 const BASE = 'https://mhrcynk.github.io/gunebakan/';
 
-type Device = { abone: string; dilim: string };
+type Device = { abone: string; dilim: string; dil?: string };
 type Doc = { cihazlar?: Record<string, Device> };
 
 initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT ?? '')) });
@@ -34,7 +35,7 @@ const main = async () => {
   if (process.env.DENEME === 'evet') {
     for (const u of (await db.collection('kullanicilar').get()).docs)
       for (const [, device] of deviceOf(u.data() as Doc)) {
-        const code = await webpush.sendNotification(JSON.parse(device.abone), JSON.stringify({ title: 'Deneme bildirimi', body: 'Bunu görüyorsan Günebakan bildirimleri çalışıyor.', tag: 'deneme', url: BASE, actions: [] }), { TTL: 3600, urgency: 'high', topic: 'deneme' }).then((r) => r.statusCode, (e: { statusCode?: number }) => e.statusCode ?? 0);
+        const code = await webpush.sendNotification(JSON.parse(device.abone), JSON.stringify({ ...dilIle(device.dil, () => ({ title: iki('Deneme bildirimi', 'Test notification'), body: iki('Bunu görüyorsan Günebakan bildirimleri çalışıyor.', 'If you can see this, Günebakan’s notifications work.') })), lang: device.dil ?? 'tr', tag: 'deneme', url: BASE, actions: [] }), { TTL: 3600, urgency: 'high', topic: 'deneme' }).then((r) => r.statusCode, (e: { statusCode?: number }) => e.statusCode ?? 0);
         log(`deneme (${new URL((JSON.parse(device.abone) as { endpoint: string }).endpoint).hostname}): ${code}`);
       }
     return;

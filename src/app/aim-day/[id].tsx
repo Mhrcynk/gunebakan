@@ -12,6 +12,7 @@ import { DAY, Day, formatDayLong, toDay, toISO, weekday } from '@/lib/calendar';
 import { useChain, useStore } from '@/state/store';
 import { whyNot } from '@/state/together';
 import { color } from '@/theme';
+import { iki } from '../../../ortak/dil';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -55,13 +56,13 @@ function AimDay({ id }: { id: string }) {
       footer={
         <>
           {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger }}>{error}</Txt>}
-          <Button title={busy ? 'Yazılıyor' : `${formatDayLong(day)} olsun`} disabled={busy} onPress={save} />
+          <Button title={busy ? iki('Yazılıyor', 'Saving') : iki(`${formatDayLong(day)} olsun`, `Make it ${formatDayLong(day)}`)} disabled={busy} onPress={save} />
         </>
       }
     >
-      <PageHead title="Hangi gün?" note={aim.ad} onBack={back} />
+      <PageHead title={iki('Hangi gün?', 'Which day?')} note={aim.ad} onBack={back} />
       <Calendar value={day} min={today} max={today + 365 * DAY} today={today} onChange={setDay} />
-      <Txt kind="note" style={{ marginTop: 14 }}>{many ? 'Seçtiğin günü hepiniz görürsünüz, bildirimi açık olana haber gider. O sabah bir kez de hatırlatılır. Günü herkes değiştirebilir.' : 'Bildirimin açıksa o sabah bir kez hatırlatılır.'}</Txt>
+      <Txt kind="note" style={{ marginTop: 14 }}>{many ? iki('Seçtiğin günü hepiniz görürsünüz, bildirimi açık olana haber gider. O sabah bir kez de hatırlatılır. Günü herkes değiştirebilir.', 'You’ll all see the day you pick, and those with notifications on will be told. There’s one more reminder that morning. Anyone can change the day.') : iki('Bildirimin açıksa o sabah bir kez hatırlatılır.', 'If your notifications are on, you’ll get one reminder that morning.')}</Txt>
     </Screen>
   );
 }

@@ -41,7 +41,7 @@ export type Groups = {
   leave: (kod: string, uid: string, starter?: string) => Promise<void>;
   remove: (kod: string) => Promise<void>;
 };
-export type Extra = { /** Bildirim göndericisinin açık anahtarı */ key: string; devices: string[]; /** Yan uygulamaların bağlı zincirleri ve haftaları */ sisters: SisterNotes };
+export type Extra = { /** Bildirim göndericisinin açık anahtarı */ key: string; devices: string[]; /** Bildirimi İngilizce alan cihazlar */ english: string[]; /** Yan uygulamaların bağlı zincirleri ve haftaları */ sisters: SisterNotes };
 export type Cloud = {
   onAccount: (handle: (a: Account | null) => void) => () => void;
   signIn: () => Promise<void>;
@@ -52,6 +52,8 @@ export type Cloud = {
   watch: (uid: string, onTree: (t: Tree) => void, onError: (code: string) => void, onExtra: (e: Extra) => void) => () => void;
   /** Bu cihazın bildirim aboneliğini yazar, null siler */
   saveDevice: (uid: string, device: string, sub: string | null) => Promise<void>;
+  /** Bildirimi açık cihazda dil değişti: gönderici o cihaza yeni dilde yazar */
+  saveLang: (uid: string, device: string) => Promise<void>;
   /** Uygulamalar'daki anahtar. Yan uygulama açılınca uygular */
   askSister: (uid: string, id: SisterId, ask: NonNullable<SisterNote['istek']>) => Promise<void>;
   send: (uid: string, patch: Tree) => Promise<void>;

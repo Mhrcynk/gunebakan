@@ -19,6 +19,7 @@ import { isWork } from '@/lib/workdays';
 import { newId, useChain, useStore } from '@/state/store';
 import { useStage } from '@/lib/stage';
 import { font } from '@/theme';
+import { cogul, iki, kucult } from '../../../ortak/dil';
 
 function Finish() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -66,26 +67,26 @@ function Finish() {
     <Screen
       footer={
         <>
-          <Button title={n === 1 ? 'Bir ay sürdür' : `${durationName(more)} daha devam et`} onPress={leave(goOn)} />
-          <Button title="Bütün yıla uzat" look="outline" onPress={leave(() => dispatch({ type: 'extend', id: chain.id, weeks: null }))} />
-          <Button title="Burada bitsin" look="text" onPress={leave(close)} />
+          <Button title={n === 1 ? iki('Bir ay sürdür', 'Continue for a month') : iki(`${durationName(more)} daha devam et`, `Continue for ${kucult(durationName(more))} more`)} onPress={leave(goOn)} />
+          <Button title={iki('Bütün yıla uzat', 'Extend to the whole year')} look="outline" onPress={leave(() => dispatch({ type: 'extend', id: chain.id, weeks: null }))} />
+          <Button title={iki('Burada bitsin', 'End it here')} look="text" onPress={leave(close)} />
         </>
       }
     >
-      <Title>Sonuna geldin</Title>
+      <Title>{iki('Sonuna geldin', 'You’ve reached the end')}</Title>
       <Txt style={{ marginTop: 8 }}>
-        <Txt style={{ fontFamily: font.heavy }}>{chain.name}</Txt> zincirin tamamlandı. {n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : closed ? `${n} halkadan ${closed} tanesi kapandı.` : total.days ? `${totalText(total)} ${chain.quit ? 'direndin' : 'yaptın'}.` : 'Burada bitirebilir ya da yeniden başlayabilirsin.'}
+        <Txt style={{ fontFamily: font.heavy }}>{chain.name}</Txt> {iki(`zincirin tamamlandı. ${n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : closed ? `${n} halkadan ${closed} tanesi kapandı.` : total.days ? `${totalText(total)} ${chain.quit ? 'direndin' : 'yaptın'}.` : 'Burada bitirebilir ya da yeniden başlayabilirsin.'}`, `is complete. ${n === 1 ? (closed ? 'Your ring closed.' : 'Your ring didn’t close, but you started.') : closed ? `${closed} of ${n} rings closed.` : total.days ? `${totalText(total)} ${chain.quit ? 'resisted' : 'done'}.` : 'You can end it here or start again.'}`)}
       </Txt>
-      {group && <View style={{ marginTop: 14 }}><Person pic={group.mates[0].resim} name={andList(shortNames(group.mates.map((m) => m.ad)))} size={44} lines={2} note={both.length ? `${both.length} haftayı birlikte kapattınız` : 'Yan yana yürüdünüz'} /></View>}
-      {group && <Txt kind="note" style={{ marginTop: 8 }}>Burada bitirirsen birlikte yapmanız da biter.</Txt>}
-      {tip && <Txt style={{ marginTop: 12 }}><Txt style={{ fontFamily: font.heavy }}>{tip.aim.ad}</Txt>, {aimLine(tip)}. {tip.kind === 'going' ? 'Devam edersen sayım kaldığı yerden sürer.' : 'Burada bitirsen de durur, Biten zincirler’den açarsın.'}</Txt>}
-      {pagesOf(chain, yearOf(today)).length > 0 && <Button small title="Defterini oku" look="outline" onPress={() => router.push({ pathname: '/book', params: { id: chain.id } })} style={{ alignSelf: 'flex-start', marginTop: 12 }} />}
+      {group && <View style={{ marginTop: 14 }}><Person pic={group.mates[0].resim} name={andList(shortNames(group.mates.map((m) => m.ad)))} size={44} lines={2} note={both.length ? iki(`${both.length} haftayı birlikte kapattınız`, `You closed ${cogul(both.length, 'week')} together`) : iki('Yan yana yürüdünüz', 'You walked side by side')} /></View>}
+      {group && <Txt kind="note" style={{ marginTop: 8 }}>{iki('Burada bitirirsen birlikte yapmanız da biter.', 'If you end it here, doing it together ends too.')}</Txt>}
+      {tip && <Txt style={{ marginTop: 12 }}><Txt style={{ fontFamily: font.heavy }}>{tip.aim.ad}</Txt>, {aimLine(tip)}. {tip.kind === 'going' ? iki('Devam edersen sayım kaldığı yerden sürer.', 'If you continue, the count goes on from where it is.') : iki('Burada bitirsen de durur, Biten zincirler’den açarsın.', 'If you end it here it still stays, you can open it from Ended chains.')}</Txt>}
+      {pagesOf(chain, yearOf(today)).length > 0 && <Button small title={iki('Defterini oku', 'Read your notebook')} look="outline" onPress={() => router.push({ pathname: '/book', params: { id: chain.id } })} style={{ alignSelf: 'flex-start', marginTop: 12 }} />}
       <View style={{ alignItems: 'center', marginHorizontal: -24, marginTop: 8 }}>
         <View>
           <Figure chain={chain} weeks={weeks} today={today} scale={scale} crop={crop} marks={marksOf(cloud.sisters, chain)} shared={both} tip={tip?.kind === 'going' ? null : tip && aimWeek(tip.aim, chain, g, today)} />
           {kind === 'circle' && (
             <View pointerEvents="none" style={{ position: 'absolute', left: 133 * scale, width: 124 * scale, top: (296 - CROP.top) * scale }}>
-              <Txt kind="title" numberOfLines={1} style={[{ textAlign: 'center' }, fit(`${total.days} gün`, 124 * scale, 29)]}>{total.days} gün</Txt>
+              <Txt kind="title" numberOfLines={1} style={[{ textAlign: 'center' }, fit(iki(`${total.days} gün`, cogul(total.days, 'day')), 124 * scale, 29)]}>{iki(`${total.days} gün`, cogul(total.days, 'day'))}</Txt>
               {total.amount && <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', fontSize: Math.min(14, 16 * scale), lineHeight: Math.min(20, 23 * scale) }}>{totalText(total)}</Txt>}
             </View>
           )}

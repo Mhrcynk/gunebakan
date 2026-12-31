@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { dateOf, formatWeek, mondayOf, monthOf, MONTHS, yearOf } from '@/lib/calendar';
+import { formatDayShort, formatWeek, mondayOf, yearOf } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
 import { Group, partsOf, sharedWeeks, weeksOf } from '@/lib/together';
@@ -10,6 +10,7 @@ import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 import { GroupShape } from './GroupRing';
 import { Button, Txt } from './ui';
+import { cogul, iki } from '../../ortak/dil';
 
 const COLUMNS = 3;
 /** Açılışta son altı hafta görünür */
@@ -37,9 +38,9 @@ export function PastWeeks({ chain, g }: { chain: Chain; g: Group }) {
   if (!every.length) return null;
   return (
     <View style={{ marginTop: 26 }}>
-      <Txt kind="label" accessibilityRole="header">Geçen haftalarınız</Txt>
-      <Txt kind="note" style={{ marginBottom: 12 }}>{done.length ? `${done.length} haftayı hep birlikte kapattınız` : 'Hepiniz aynı hafta kapatınca halka boyanır'}</Txt>
-      {every.length > weeks.length && <Button small look="text" title={`Önceki ${every.length - weeks.length} haftayı göster`} onPress={() => setAll(true)} style={{ alignSelf: 'center', marginBottom: 8 }} />}
+      <Txt kind="label" accessibilityRole="header">{iki('Geçen haftalarınız', 'Your past weeks')}</Txt>
+      <Txt kind="note" style={{ marginBottom: 12 }}>{done.length ? iki(`${done.length} haftayı hep birlikte kapattınız`, `You closed ${cogul(done.length, 'week')} all together`) : iki('Hepiniz aynı hafta kapatınca halka boyanır', 'The ring is colored in when you all close the same week')}</Txt>
+      {every.length > weeks.length && <Button small look="text" title={iki(`Önceki ${every.length - weeks.length} haftayı göster`, `Show the previous ${cogul(every.length - weeks.length, 'week')}`)} onPress={() => setAll(true)} style={{ alignSelf: 'center', marginBottom: 8 }} />}
       <View style={{ width: w, height, alignSelf: 'center' }}>
         <Svg width={w} height={height} style={{ position: 'absolute' }}>
           <Path d={line} fill="none" stroke={color.ink} strokeWidth={5} strokeLinejoin="round" />
@@ -49,13 +50,13 @@ export function PastWeeks({ chain, g }: { chain: Chain; g: Group }) {
           const parts = partsOf(chain, together.me, g, week);
           const n = parts.filter((p) => p.q >= 1).length;
           return (
-            <View key={week} accessible accessibilityLabel={`${formatWeek(week)}: ${!parts.length ? 'hepiniz izinliydiniz' : n === parts.length ? 'hepiniz kapattınız' : `${parts.length} kişiden ${n} kişi kapattı`}`} style={{ position: 'absolute', left: spots[i].x - cell / 2, top: spots[i].y - r, width: cell, height: r * 2 + 34, justifyContent: 'flex-end', alignItems: 'center' }}>
-              <Txt style={{ fontSize: 14, lineHeight: 20, backgroundColor: color.white, paddingHorizontal: 5, ...(week === current ? { fontFamily: font.heavy } : { color: color.mute }) }}>{week === current ? 'Bu hafta' : `${dateOf(week)} ${MONTHS[monthOf(week)].slice(0, 3)}${yearOf(week) === yearOf(today) ? '' : ` ’${String(yearOf(week)).slice(2)}`}`}</Txt>
+            <View key={week} accessible accessibilityLabel={`${formatWeek(week)}: ${!parts.length ? iki('hepiniz izinliydiniz', 'you were all off') : n === parts.length ? iki('hepiniz kapattınız', 'you all closed it') : iki(`${parts.length} kişiden ${n} kişi kapattı`, `${n} of ${parts.length} people closed it`)}`} style={{ position: 'absolute', left: spots[i].x - cell / 2, top: spots[i].y - r, width: cell, height: r * 2 + 34, justifyContent: 'flex-end', alignItems: 'center' }}>
+              <Txt style={{ fontSize: 14, lineHeight: 20, backgroundColor: color.white, paddingHorizontal: 5, ...(week === current ? { fontFamily: font.heavy } : { color: color.mute }) }}>{week === current ? iki('Bu hafta', 'This week') : `${formatDayShort(week)}${yearOf(week) === yearOf(today) ? '' : ` ’${String(yearOf(week)).slice(2)}`}`}</Txt>
             </View>
           );
         })}
       </View>
-      <Txt kind="note" style={{ marginTop: 6 }}>Birinin kapatamadığı hafta zincirde durur, onun payı yarım kalır. İki hafta hiç işaretlemeyen ara vermiş sayılır, halka onsuz kapanır. Senin zincirin bunlardan etkilenmez.</Txt>
+      <Txt kind="note" style={{ marginTop: 6 }}>{iki('Birinin kapatamadığı hafta zincirde durur, onun payı yarım kalır. İki hafta hiç işaretlemeyen ara vermiş sayılır, halka onsuz kapanır. Senin zincirin bunlardan etkilenmez.', 'A week someone couldn’t close stays in the chain with their share unfilled. Someone who marks nothing for two weeks counts as taking a break, and the ring closes without them. Your own chain isn’t affected.')}</Txt>
     </View>
   );
 }

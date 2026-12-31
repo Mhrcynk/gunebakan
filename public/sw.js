@@ -86,11 +86,11 @@ self.addEventListener('push', (e) => {
   }
   e.waitUntil(
     self.registration.showNotification(d.title || 'Günebakan', {
-      body: d.body || 'Bugünü işaretledin mi?',
+      body: d.body || (/^tr/.test(navigator.language) ? 'Bugünü işaretledin mi?' : 'Have you marked today?'),
       tag: d.tag,
       icon: '/gunebakan/icon-192.png?v=3',
       badge: '/gunebakan/icon-192.png?v=3',
-      lang: 'tr',
+      lang: d.lang || 'tr',
       data: { url: d.url || '/gunebakan/', actions: d.actions || [] },
       actions: (d.actions || []).map((a) => ({ action: a.action, title: a.title })),
     }),

@@ -1,3 +1,4 @@
+import { iki } from '../../ortak/dil';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -36,7 +37,7 @@ export const syncReminders = (chains: Chain[], today: Day, enabled: boolean, not
       await Notifications.cancelAllScheduledNotificationsAsync();
       if (!enabled || !(await hasPermission())) return;
       if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('hatirlatma', { name: 'Hatırlatmalar', importance: Notifications.AndroidImportance.DEFAULT });
+        await Notifications.setNotificationChannelAsync('hatirlatma', { name: iki('Hatırlatmalar', 'Reminders'), importance: Notifications.AndroidImportance.DEFAULT });
       }
       for (const [name, quit] of [[CATEGORY, false], [QUIT, true]] as const)
         await Notifications.setNotificationCategoryAsync(name, [{ identifier: DONE, buttonTitle: doneLabel({ quit }), options: { opensAppToForeground: false } }]);

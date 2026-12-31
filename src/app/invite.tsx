@@ -22,6 +22,7 @@ import { inviteText, useInvite } from '@/state/useInvite';
 import { usePush } from '@/state/usePush';
 import { linkUrl, whyNot } from '@/state/together';
 import { color, font } from '@/theme';
+import { iki } from '../../ortak/dil';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -29,15 +30,15 @@ const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 export default function Invite() {
   const { kod } = useLocalSearchParams<{ kod?: string }>();
   const { cloud, together, state } = useStore();
-  if (cloud.status !== 'in') return <SignInFirst onBack={back} body="Arkadaşını bir kez eklersin, sonra istediğin zinciri yan yana yürütürsünüz." />;
+  if (cloud.status !== 'in') return <SignInFirst onBack={back} body={iki('Arkadaşını bir kez eklersin, sonra istediğin zinciri yan yana yürütürsünüz.', 'You add your friend once, then you can run any chain side by side.')} />;
   if (!kod) return <Ready />;
   const link = together.links.find((l) => l.kod === kod);
   if (link) return <Waiting link={link} chain={state.chains.find((c) => c.ortak?.kod === link.grup)} />;
   return (
     <Screen>
-      <PageHead title="Bağlantı" onBack={back} />
-      <Txt>{together.friends ? 'Bu bağlantı kabul edilmiş ya da geri çekilmiş.' : 'Bağlantın geliyor…'}</Txt>
-      {!!together.friends && <Button title="Arkadaşlarına bak" look="outline" onPress={() => router.dismissTo('/friends')} style={{ marginTop: 18 }} />}
+      <PageHead title={iki('Bağlantı', 'Link')} onBack={back} />
+      <Txt>{together.friends ? iki('Bu bağlantı kabul edilmiş ya da geri çekilmiş.', 'This link has been accepted or withdrawn.') : iki('Bağlantın geliyor…', 'Your link is loading…')}</Txt>
+      {!!together.friends && <Button title={iki('Arkadaşlarına bak', 'See your friends')} look="outline" onPress={() => router.dismissTo('/friends')} style={{ marginTop: 18 }} />}
     </Screen>
   );
 }
@@ -51,24 +52,24 @@ function Ready() {
       footer={
         <>
           {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger }}>{error}</Txt>}
-          <Button title={busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder'} disabled={busy} onPress={() => send()} />
+          <Button title={busy ? iki('Bağlantı hazırlanıyor', 'Preparing the link') : iki('Bağlantı gönder', 'Send a link')} disabled={busy} onPress={() => send()} />
         </>
       }
     >
-      <PageHead title="Arkadaş ekle" icon="close" onBack={back} />
+      <PageHead title={iki('Arkadaş ekle', 'Add a friend')} icon="close" onBack={back} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 14 }}>
         <Avatar pic={together.me.resim} size={92} />
         <View style={{ marginLeft: -14 }}><EmptySeat size={114} /></View>
       </View>
-      {['Bağlantıyı arkadaşına gönder.', 'Bağlantıyı açıp giriş yapınca listene gelir.', 'Onu istediğin zincirine çağır.'].map((t, i) => (
+      {[iki('Bağlantıyı arkadaşına gönder.', 'Send the link to your friend.'), iki('Bağlantıyı açıp giriş yapınca listene gelir.', 'When they open it and sign in, they join your list.'), iki('Onu istediğin zincirine çağır.', 'Invite them to any of your chains.')].map((t, i) => (
         <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 }}>
           <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: color.sand, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 20 }}>{i + 1}</Txt></View>
           <Txt style={{ flex: 1 }}>{t}</Txt>
         </View>
       ))}
-      <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>Seni böyle görecek</Txt>
-      <Person pic={together.me.resim} name={together.me.ad} note={google ? 'Google adın ve resmin' : 'Seçtiğin ad ve resim'} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
-      <Box rows style={{ marginTop: 14 }}><Fold icon="kilit" title="Neleri görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></Box>
+      <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>{iki('Seni böyle görecek', 'They’ll see you like this')}</Txt>
+      <Person pic={together.me.resim} name={together.me.ad} note={google ? iki('Google adın ve resmin', 'Your Google profile') : iki('Seçtiğin ad ve resim', 'The name and picture you chose')} right={<Button small look="outline" title={iki('Değiştir', 'Change')} accessibilityLabel={iki('Adını ve resmini değiştir', 'Change your name and picture')} onPress={() => router.push('/profile')} />} />
+      <Box rows style={{ marginTop: 14 }}><Fold icon="kilit" title={iki('Neleri görür?', 'What do they see?')} note={iki('Yalnızca adın ve resmin', 'Only your name and picture')}><WhatTheySee friend /></Fold></Box>
     </Screen>
   );
 }
@@ -83,7 +84,7 @@ function Waiting({ link, chain }: { link: Link; chain?: Chain }) {
   const url = linkUrl(link.kod);
   const send = async () => {
     const r = await shareLink(inviteText(link.zincir, chain?.quit), url);
-    if (r === 'copied') setNote('Bağlantı kopyalandı. Arkadaşına yapıştırıp gönder.');
+    if (r === 'copied') setNote(iki('Bağlantı kopyalandı. Arkadaşına yapıştırıp gönder.', 'Link copied. Paste it and send it to your friend.'));
     if (r !== 'no') router.setParams({ sent: '1' });
   };
   const again = async () => {
@@ -105,16 +106,16 @@ function Waiting({ link, chain }: { link: Link; chain?: Chain }) {
         asking ? (
           // Soru altta sorulur ki kısa ekranda düğmelerin arkasında kalmasın
           <Enter y={10}>
-            <Txt kind="strong" style={{ textAlign: 'center' }}>{late ? 'Bağlantı silinsin mi?' : 'Bağlantı geri çekilsin mi?'}</Txt>
-            <Txt style={{ textAlign: 'center', marginTop: 2, marginBottom: 12 }}>Gönderdiğin bağlantı bir daha açılmaz.</Txt>
-            <Button look="danger" title={late ? 'Evet, sil' : 'Evet, geri çek'} onPress={cancel} />
-            <Button look="text" title="Vazgeç" onPress={() => setAsking(false)} style={{ marginTop: 6 }} />
+            <Txt kind="strong" style={{ textAlign: 'center' }}>{late ? iki('Bağlantı silinsin mi?', 'Delete the link?') : iki('Bağlantı geri çekilsin mi?', 'Withdraw the link?')}</Txt>
+            <Txt style={{ textAlign: 'center', marginTop: 2, marginBottom: 12 }}>{iki('Gönderdiğin bağlantı bir daha açılmaz.', 'The link you sent won’t open again.')}</Txt>
+            <Button look="danger" title={late ? iki('Evet, sil', 'Yes, delete') : iki('Evet, geri çek', 'Yes, withdraw')} onPress={cancel} />
+            <Button look="text" title={iki('Vazgeç', 'Cancel')} onPress={() => setAsking(false)} style={{ marginTop: 6 }} />
           </Enter>
         ) : (
           <>
             {!!note && <Txt kind="note" accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>{note}</Txt>}
-            <Button title={late ? 'Yeni bağlantı hazırla' : sent ? 'Bağlantıyı yeniden gönder' : 'Bağlantıyı gönder'} disabled={busy} onPress={late ? again : send} />
-            {!late && <Button title="Bağlantıyı kopyala" look="outline" onPress={() => copyLink(url).then((r) => setNote(r === 'copied' ? 'Bağlantı kopyalandı.' : 'Kopyalanamadı. Gönder düğmesini dene.'))} />}
+            <Button title={late ? iki('Yeni bağlantı hazırla', 'Prepare a new link') : sent ? iki('Bağlantıyı yeniden gönder', 'Send the link again') : iki('Bağlantıyı gönder', 'Send the link')} disabled={busy} onPress={late ? again : send} />
+            {!late && <Button title={iki('Bağlantıyı kopyala', 'Copy the link')} look="outline" onPress={() => copyLink(url).then((r) => setNote(r === 'copied' ? iki('Bağlantı kopyalandı.', 'Link copied.') : iki('Kopyalanamadı. Gönder düğmesini dene.', 'It couldn’t be copied. Try the Send button.')))} />}
           </>
         )
       }
@@ -125,15 +126,15 @@ function Waiting({ link, chain }: { link: Link; chain?: Chain }) {
           <Avatar pic={together.me.resim} size={104} />
           <EmptySeat size={130} />
         </View>
-        <Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 18 }}>{late ? 'Bağlantının süresi doldu' : sent ? 'Bağlantın yolda' : 'Bağlantın hazır'}</Txt>
+        <Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 18 }}>{late ? iki('Bağlantının süresi doldu', 'Your link has expired') : sent ? iki('Bağlantın yolda', 'Your link is on its way') : iki('Bağlantın hazır', 'Your link is ready')}</Txt>
         <Txt style={{ textAlign: 'center', marginTop: 8 }}>
           {late
-            ? 'Bağlantı 7 gün açık kaldı, kabul eden olmadı. Yenisini hazırlayabilirsin.'
-            : `Arkadaşın dokunup girince listende belirir${link.zincir ? ` ve ${link.zincir} zincirine katılır` : ''}. Bağlantı tek kişi içindir, ${formatDay(localToday(new Date(link.until)))} gününe kadar açık.`}
+            ? iki('Bağlantı 7 gün açık kaldı, kabul eden olmadı. Yenisini hazırlayabilirsin.', 'The link was open for 7 days and nobody accepted it. You can prepare a new one.')
+            : iki(`Arkadaşın dokunup girince listende belirir${link.zincir ? ` ve ${link.zincir} zincirine katılır` : ''}. Bağlantı tek kişi içindir, ${formatDay(localToday(new Date(link.until)))} gününe kadar açık.`, `When your friend taps it and signs in, they appear on your list${link.zincir ? ` and join ${link.zincir}` : ''}. The link is for one person and stays open until ${formatDay(localToday(new Date(link.until)))}.`)}
         </Txt>
       </View>
       {!late && !asking && <Haber />}
-      <View style={{ marginTop: 14 }}>{!asking && <Button title={late ? 'Bağlantıyı sil' : 'Bağlantıyı geri çek'} look="text" onPress={() => setAsking(true)} />}</View>
+      <View style={{ marginTop: 14 }}>{!asking && <Button title={late ? iki('Bağlantıyı sil', 'Delete the link') : iki('Bağlantıyı geri çek', 'Withdraw the link')} look="text" onPress={() => setAsking(true)} />}</View>
     </Screen>
   );
 }
@@ -154,7 +155,7 @@ function Haber() {
   return (
     <Enter y={8}>
       <Box rows style={{ marginTop: 20 }}>
-        <Row bare title="Kabul edince haber ver" note={push.error || (open ? 'Bu telefona bildirim gelecek' : 'Bu telefona bildirim gelir')} on={open} disabled={push.busy} onPress={change} />
+        <Row bare title={iki('Kabul edince haber ver', 'Tell me when they accept')} note={push.error || (open ? iki('Bu telefona bildirim gelecek', 'This phone will be notified') : iki('Bu telefona bildirim gelir', 'Notifies this phone'))} on={open} disabled={push.busy} onPress={change} />
       </Box>
     </Enter>
   );

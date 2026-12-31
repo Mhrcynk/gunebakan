@@ -8,6 +8,7 @@ import { PageHead } from '@/components/Head';
 import { Button, Txt } from '@/components/ui';
 import { aimState } from '@/lib/aim';
 import { useChain, useStore } from '@/state/store';
+import { iki } from '../../../ortak/dil';
 
 /** Zincirin ucundaki: hedef, kalan halkalar ve yapılanlar. Birlikte yürüyen zincirde aynı kart birlikte zincirinizin üstündedir */
 function AimScreen() {
@@ -21,13 +22,13 @@ function AimScreen() {
   const waiting = !!chain.ortak?.kod && !g;
   return (
     <Screen>
-      <PageHead title="Zincirin ucunda" note={chain.name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-      {waiting && <Txt accessibilityLiveRegion="polite">Ortak kaydınız geliyor…</Txt>}
+      <PageHead title={iki('Zincirin ucunda', 'At the end of the chain')} note={chain.name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      {waiting && <Txt accessibilityLiveRegion="polite">{iki('Ortak kaydınız geliyor…', 'Your shared record is loading…')}</Txt>}
       {s && <AimCard chain={chain} g={g} s={s} />}
       {!s && !waiting && !chain.archived && (
         <View>
-          <Txt>Halkaların kapanınca yapacağın bir şey yaz. Kaçan hafta onu silmez, bir hafta ileri kaydırır.</Txt>
-          <Button title="Zincirin ucuna yaz" onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id } })} style={{ marginTop: 18 }} />
+          <Txt>{iki('Halkaların kapanınca yapacağın bir şey yaz. Kaçan hafta onu silmez, bir hafta ileri kaydırır.', 'Write something you’ll do when your rings close. A missed week doesn’t erase it, it moves it one week ahead.')}</Txt>
+          <Button title={iki('Zincirin ucuna yaz', 'Write at the end of the chain')} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id } })} style={{ marginTop: 18 }} />
         </View>
       )}
       <DoneList chain={chain} />

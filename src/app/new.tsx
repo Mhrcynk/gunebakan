@@ -21,6 +21,7 @@ import { askPermission } from '@/lib/notifications';
 import { Draft } from '@/state/model';
 import { newId, useStore } from '@/state/store';
 import { color, font } from '@/theme';
+import { cogul, iki, kucult } from '../../ortak/dil';
 
 type Begin = 'today' | 'monday' | 'pick';
 type Length = 1 | 4 | 0 | -1; // -1: süreyi seç, 0: bütün yıl
@@ -62,11 +63,11 @@ export default function NewChain() {
   const end = weeks ? mondayOf(start) + weeks * WEEK - DAY : null;
   const year = yearAt({ start: toISO(start), weeks }, start);
   const rings = weeks ?? weeksIn({ ...BLANK, start: toISO(start), weeks }, year).filter((w) => w >= mondayOf(start)).length;
-  const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : `${year} boyunca sürer`}. Toplam ${rings} halka.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
+  const span = iki(`${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : `${year} boyunca sürer`}. Toplam ${rings} halka.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`, `Starts ${formatDayLong(start)}, ${end ? `ends ${formatDayLong(end)}` : `runs through ${year}`}. ${cogul(rings, 'ring')} in total.${start < today ? ' You can mark the past days from inside the chain.' : ''}`);
   // Hafta ortasında başlayınca ilk halka kısa olur, sayı şaşırtmasın
   const left = daysIn({ ...plan, start: toISO(start), weeks }, mondayOf(start));
-  const short = left < d.goal ? left ? `İlk haftada ${left} ${work ? 'iş günü' : 'gün'} var, ilk halkan ${left} günde kapanır.` : `Seçtiğin hafta iş günü yok, ilk halkan ${formatDay(mondayOf(start) + WEEK)} haftasında.` : '';
-  const summary = `${start === today ? 'Bugün' : formatDay(start)} başlar, ${weeks ? `${durationName(weeks)} sürer` : 'bütün yıl sürer'}`;
+  const short = left < d.goal ? left ? iki(`İlk haftada ${left} ${work ? 'iş günü' : 'gün'} var, ilk halkan ${left} günde kapanır.`, `The first week has ${cogul(left, work ? 'workday' : 'day')}, so your first ring closes in ${cogul(left, 'day')}.`) : iki(`Seçtiğin hafta iş günü yok, ilk halkan ${formatDay(mondayOf(start) + WEEK)} haftasında.`, `The week you chose has no workdays, your first ring is the week of ${formatDay(mondayOf(start) + WEEK)}.`) : '';
+  const summary = iki(`${start === today ? 'Bugün' : formatDay(start)} başlar, ${weeks ? `${durationName(weeks)} sürer` : 'bütün yıl sürer'}`, `Starts ${start === today ? 'today' : formatDay(start)}, ${weeks ? `runs for ${kucult(durationName(weeks))}` : 'runs the whole year'}`);
 
   const begins = () => {
     if (!d.name.trim()) {
@@ -81,49 +82,49 @@ export default function NewChain() {
   };
 
   return (
-    <Screen scroll={top} footer={<Button title="Zinciri başlat" onPress={begins} />}>
-      <Back icon="close" label="Vazgeç" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-      <Title style={{ marginBottom: 12 }}>{first ? 'İlk zincirin' : 'Yeni zincir'}</Title>
-      <Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => (setMissing(0), turn(v === 'quit'))} options={[{ value: 'do', label: 'Yapacağım' }, { value: 'quit', label: 'Bırakacağım' }]} />
+    <Screen scroll={top} footer={<Button title={iki('Zinciri başlat', 'Start the chain')} onPress={begins} />}>
+      <Back icon="close" label={iki('Vazgeç', 'Cancel')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <Title style={{ marginBottom: 12 }}>{first ? iki('İlk zincirin', 'Your first chain') : iki('Yeni zincir', 'New chain')}</Title>
+      <Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => (setMissing(0), turn(v === 'quit'))} options={[{ value: 'do', label: iki('Yapacağım', 'I’ll do it') }, { value: 'quit', label: iki('Bırakacağım', 'I’ll quit it') }]} />
       <Shake times={missing}>
-        <Txt kind="label" style={styles.gap}>{quit ? 'Neyi bırakıyorsun?' : 'Neyi yapacaksın?'}</Txt>
+        <Txt kind="label" style={styles.gap}>{quit ? iki('Neyi bırakıyorsun?', 'What are you quitting?') : iki('Neyi yapacaksın?', 'What will you do?')}</Txt>
         <TextInput
-          accessibilityLabel={quit ? 'Neyi bırakıyorsun?' : 'Neyi yapacaksın?'}
+          accessibilityLabel={quit ? iki('Neyi bırakıyorsun?', 'What are you quitting?') : iki('Neyi yapacaksın?', 'What will you do?')}
           value={d.name}
           onChangeText={(v) => (setMissing(0), set({ name: v }))}
           onSubmitEditing={() => Keyboard.dismiss()}
-          placeholder={quit ? 'Sigara' : '10 sayfa kitap'}
+          placeholder={quit ? iki('Sigara', 'Smoking') : iki('10 sayfa kitap', 'Read 10 pages')}
           placeholderTextColor={color.hint}
           maxLength={40}
           returnKeyType="done"
           style={styles.input}
         />
-        {(missing > 0 || !quit) && <Txt kind="note" style={{ marginTop: 6, color: missing ? color.danger : color.mute }}>{missing ? (quit ? 'Önce neyi bıraktığını yaz.' : 'Önce ne yapacağını yaz.') : '“10 sayfa” gibi miktar yazarsan yıl boyunca toplanır.'}</Txt>}
+        {(missing > 0 || !quit) && <Txt kind="note" style={{ marginTop: 6, color: missing ? color.danger : color.mute }}>{missing ? (quit ? iki('Önce neyi bıraktığını yaz.', 'First write what you’re quitting.') : iki('Önce ne yapacağını yaz.', 'First write what you’ll do.')) : iki('“10 sayfa” gibi miktar yazarsan yıl boyunca toplanır.', 'If you write an amount like “10 pages”, it adds up over the year.')}</Txt>}
       </Shake>
-      <Txt kind="label" style={[styles.gap, { marginBottom: 6 }]}>{quit ? 'Haftada kaç gün direneceksin?' : 'Haftada kaç gün?'}</Txt>
+      <Txt kind="label" style={[styles.gap, { marginBottom: 6 }]}>{quit ? iki('Haftada kaç gün direneceksin?', 'How many days a week will you resist?') : iki('Haftada kaç gün?', 'How many days a week?')}</Txt>
       <GoalPicker work={work} value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
       <Box rows style={{ marginTop: 18 }}>
-        <Row title="Yalnızca iş günleri" note="Hafta sonu, tatil ve izin sayılmaz" on={work} onPress={turnWork} />
+        <Row title={iki('Yalnızca iş günleri', 'Workdays only')} note={iki('Hafta sonu, tatil ve izin sayılmaz', 'Skips weekends and days off')} on={work} onPress={turnWork} />
         <LeaveRow open={work} />
-        <Fold title={summary} note={`Hatırlatma saati ${d.time}`}>
-          <Txt kind="label" style={{ marginTop: 4, marginBottom: 10 }}>Ne kadar sürsün?</Txt>
+        <Fold title={summary} note={iki(`Hatırlatma saati ${d.time}`, `Reminder time ${d.time}`)}>
+          <Txt kind="label" style={{ marginTop: 4, marginBottom: 10 }}>{iki('Ne kadar sürsün?', 'How long should it run?')}</Txt>
           <Chips<Length>
             value={length}
             onChange={setLength}
-            options={[{ value: 1, label: '1 hafta' }, { value: 4, label: '1 ay' }, { value: -1, label: 'Süreyi seç' }, { value: 0, label: 'Bütün yıl' }]}
+            options={[{ value: 1, label: iki('1 hafta', '1 week') }, { value: 4, label: iki('1 ay', '1 month') }, { value: -1, label: iki('Süreyi seç', 'Choose how long') }, { value: 0, label: iki('Bütün yıl', 'The whole year') }]}
           />
           <Collapse open={length === -1}>
             <View style={styles.stepper}>
-              <IconButton ring="empty" icon="minus" label="Bir hafta azalt" onPress={() => setCustom(Math.max(2, custom - 1))} />
-              <Txt kind="label" accessibilityLiveRegion="polite">{custom} hafta</Txt>
-              <IconButton ring="empty" icon="plus" label="Bir hafta artır" onPress={() => setCustom(Math.min(MAX_WEEKS, custom + 1))} />
+              <IconButton ring="empty" icon="minus" label={iki('Bir hafta azalt', 'One week less')} onPress={() => setCustom(Math.max(2, custom - 1))} />
+              <Txt kind="label" accessibilityLiveRegion="polite">{iki(`${custom} hafta`, cogul(custom, 'week'))}</Txt>
+              <IconButton ring="empty" icon="plus" label={iki('Bir hafta artır', 'One week more')} onPress={() => setCustom(Math.min(MAX_WEEKS, custom + 1))} />
             </View>
           </Collapse>
-          <Txt kind="label" style={styles.gap}>Ne zaman başlasın?</Txt>
+          <Txt kind="label" style={styles.gap}>{iki('Ne zaman başlasın?', 'When should it start?')}</Txt>
           <Chips<Begin>
             value={chosen}
             onChange={(b) => (b === 'pick' && begin !== 'pick' && setDay(start), setBegin(b))}
-            options={[{ value: 'today', label: soon === today ? 'Bugün' : formatDayLong(soon) }, ...(soon === monday ? [] : [{ value: 'monday' as const, label: `${formatDay(monday)} Pazartesi` }]), { value: 'pick', label: 'Başka bir gün seç' }]}
+            options={[{ value: 'today', label: soon === today ? iki('Bugün', 'Today') : formatDayLong(soon) }, ...(soon === monday ? [] : [{ value: 'monday' as const, label: iki(`${formatDay(monday)} Pazartesi`, `Monday, ${formatDay(monday)}`) }]), { value: 'pick', label: iki('Başka bir gün seç', 'Pick another day') }]}
           />
           <Collapse open={chosen === 'pick'}><Calendar value={start} min={limits.min} max={limits.max} today={today} onChange={setDay} /></Collapse>
           <Swap value={span}>{(t) => <Txt kind="note" style={{ marginTop: 8 }}>{t}</Txt>}</Swap>
@@ -131,8 +132,8 @@ export default function NewChain() {
             <TimeField value={d.time} onChange={(time) => (setOwn({ ...own, time: true }), set({ time }))} />
             <ReminderNote later={remind} onLater={setRemind} />
           </View>
-          <Field label="Neden?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 22 }} />
-          <Txt kind="note" style={{ marginTop: 6 }}>Boş bırakabilirsin. Yazarsan, ara verip döndüğünde karşına çıkar.</Txt>
+          <Field label={iki('Neden?', 'Why?')} value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder={iki('Kendi cümlenle yaz', 'Write it in your own words')} style={{ marginTop: 22 }} />
+          <Txt kind="note" style={{ marginTop: 6 }}>{iki('Boş bırakabilirsin. Yazarsan, ara verip döndüğünde karşına çıkar.', 'You can leave it empty. If you write it, you’ll see it when you come back after a break.')}</Txt>
         </Fold>
       </Box>
       {!!short && <Txt kind="note" accessibilityLiveRegion="polite" style={{ marginTop: 8 }}>{short}</Txt>}

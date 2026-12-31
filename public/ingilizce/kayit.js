@@ -1,6 +1,8 @@
 /* Kayıt biçimi ve iki cihazın kaydını birleştirme. Ekran bilmez, testleri ingilizce.test.ts içinde. */
 (function (kok) {
   'use strict';
+  // Sayfada Dock'tan, testlerde dosyadan gelir
+  const { cogul, iki } = typeof Dock === 'undefined' ? require('../../ortak/dil.js') : Dock;
   const nesne = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
   const bos = () => ({ v: 2, girdi: false, uid: null, kelime: {}, hafta: {}, olcum: {}, sinav: {}, ayar: { zincir: null, yavas: false, seviye: null, z: 0 }, bekleyen: [], gun: null });
   /** Eski ya da bozuk kayıttan çalışan bir kayıt çıkarır */
@@ -138,26 +140,59 @@
     for (const x of Object.values(s.hafta))
       (x.adim || []).forEach((g, i) => {
         const p = pazartesi(g);
-        (h[p] = h[p] || []).push(adlar[i] || `${i + 1}. ders`);
+        (h[p] = h[p] || []).push(adlar[i] || iki(`${i + 1}. ders`, `lesson ${i + 1}`));
       });
-    return Object.fromEntries(Object.entries(h).map(([p, l]) => [p, l.length === adlar.length ? `${l.length} dersin hepsi` : [...new Set(l)].join(', ')]));
+    return Object.fromEntries(Object.entries(h).map(([p, l]) => [p, l.length === adlar.length ? iki(`${l.length} dersin hepsi`, `all ${l.length} lessons`) : [...new Set(l)].join(', ')]));
   };
   /** Günebakan'ın ay sayfası için: ay -> "11 ders". Hafta, pazartesisinin ayına sayılır */
   const aylar = (s) => {
     const h = {};
     for (const x of Object.values(s.hafta)) for (const g of [...(x.once || []), ...(x.adim || [])]) { const p = pazartesi(g).slice(0, 7); h[p] = (h[p] || 0) + 1; }
-    return Object.fromEntries(Object.entries(h).map(([p, n]) => [p, `${n} ders`]));
+    return Object.fromEntries(Object.entries(h).map(([p, n]) => [p, iki(`${n} ders`, cogul(n, 'lesson'))]));
   };
   /** Günebakan'da halkaya takılan iz: pazartesi -> bitirilen ders. adi: haftanın kayıttaki adından görünen adı. Baştan alınan dersin ilk bitişi de durur */
   const izler = (s, adi, boy) => {
     const h = {};
     for (const [k, x] of Object.entries(s.hafta)) {
       const once = x.n > 0 && x.once && x.once.length ? [...x.once].sort().pop() : null;
-      for (const g of [once, (x.adim || [])[boy - 1]]) if (g && adi(k)) h[pazartesi(g)] = `“${adi(k)}” dersi bitti`;
+      for (const g of [once, (x.adim || [])[boy - 1]]) if (g && adi(k)) h[pazartesi(g)] = iki(`“${adi(k)}” dersi bitti`, `Finished “${adi(k)}”`);
     }
     return h;
   };
-  const Kayit = { SEVIYELER, SINAV_EN_COK, haftaAdi, seviye, yer, seviyeBul, siradaki, turPuani, haftalar, aylar, izler, pazartesi, calisilan, halka, islenir, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
+  /** Dersin İngilizce arayüzdeki hâli (icerik-en.json): Türkçe karşılığın yerine açıklama geçer, çevirisi ve okunuşu boşalır. en yoksa içerik aynen döner */
+  const dildeki = (c, en) => {
+    if (!en) return c;
+    const eslerle = (l, yeni) => l.map((x, i) => ({ ...x, tr: yeni[i], ...(x.ok ? { ok: '' } : null) }));
+    return {
+      ...c,
+      kelimeler: Object.fromEntries(Object.entries(c.kelimeler).map(([w, k]) => [w, { ...k, tr: en.kelimeler[w], trc: '' }])),
+      olcum: c.olcum.map(([w, , ...k]) => [w, en.olcum[w], ...k]),
+      test: Object.fromEntries(Object.entries(c.test).map(([s, t]) => [s, { ...t, ...en.test[s] }])),
+      seviyeler: Object.fromEntries(Object.entries(c.seviyeler).map(([s, v]) => {
+        const e = en.seviyeler[s];
+        return [s, {
+          ...v,
+          ad: e.ad,
+          ne: e.ne,
+          haftalar: v.haftalar.map((h, n) => (n ? h : {
+            ...h,
+            ad: e.ders,
+            konusma: h.konusma.map((l) => ({ ...l, tr: '' })),
+            anlam: e.anlam ? { soru: e.anlam[0], sik: e.anlam[1] } : h.anlam,
+            kalip: { ...h.kalip, tr: e.kalip },
+            gunler: h.gunler.map((g, i) => ({ ...g, adim: en.adimlar[i][0], ne: en.adimlar[i][1] })),
+            kur: eslerle(h.kur, e.kur),
+            soyle: eslerle(h.soyle, e.soyle),
+            yeni: { ...h.yeni, ad: e.yeni[0], trc: '', ...(e.yeni[1] ? { soru: e.yeni[1], sik: e.yeni[2] } : null) },
+            kendi: { ...h.kendi, gorev: e.kendi },
+            konus: { ...h.konus, gorev: e.konus },
+            ...(h.siparis ? { siparis: { ...Object.fromEntries(Object.entries(h.siparis).map(([k, l]) => [k, l.map(([x]) => [x, x])])), baslik: e.siparis } } : null),
+          })),
+        }];
+      })),
+    };
+  };
+  const Kayit = { SEVIYELER, dildeki, SINAV_EN_COK, haftaAdi, seviye, yer, seviyeBul, siradaki, turPuani, haftalar, aylar, izler, pazartesi, calisilan, halka, islenir, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

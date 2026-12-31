@@ -9,6 +9,7 @@ import { color } from '@/theme';
 import { Burst } from './Burst';
 import { BAR } from './Head';
 import { RingShape } from './Ring';
+import { iki } from '../../ortak/dil';
 
 const ALine = Animated.createAnimatedComponent(Line);
 export const DAY_SUN = 54;
@@ -49,7 +50,7 @@ export function DaySun({ n, total, hot }: { n: number; total: number; hot: boole
   const at = sunArcs(n, total);
   const c = DAY_SUN / 2;
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={full ? 'Günün güneşi doğdu, bugün tamam' : `Günün güneşi: ${total} zincirden ${n} tanesi tamam`} style={{ width: DAY_SUN, height: DAY_SUN, marginVertical: (BAR - DAY_SUN) / 2 }}>
+    <View accessible accessibilityRole="image" accessibilityLabel={full ? iki('Günün güneşi doğdu, bugün tamam', 'The day’s sun is up, today is complete') : iki(`Günün güneşi: ${total} zincirden ${n} tanesi tamam`, `The day’s sun: ${n} of ${total} chains done`)} style={{ width: DAY_SUN, height: DAY_SUN, marginVertical: (BAR - DAY_SUN) / 2 }}>
       {born > 0 && was && <Burst key={born} cx={c} cy={c} r={DAY_SUN * 0.28} delay={900} />}
       <Svg width={DAY_SUN} height={DAY_SUN}>
         {Array.from({ length: RAYS }, (_, i) => <Ray key={i} i={i} p={p} />)}

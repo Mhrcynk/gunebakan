@@ -10,6 +10,7 @@ import { mondayOf } from '@/lib/calendar';
 import { countIn, daysIn, goalOf, isLive } from '@/lib/chains';
 import { useStore } from '@/state/store';
 import { font } from '@/theme';
+import { iki } from '../../ortak/dil';
 
 /** Sıralama: zincirlerin ana ekrandaki yeri. Her bırakışta kaydedilir, hesabın öteki cihazlarında da aynı olur */
 export default function Order() {
@@ -18,12 +19,12 @@ export default function Order() {
   const live = state.chains.filter((c) => isLive(c, today));
   return (
     <Screen>
-      <PageHead title="Sıralama" onBack={() => router.back()} />
+      <PageHead title={iki('Sıralama', 'Order')} onBack={() => router.back()} />
       {live.length === 0 ? (
-        <Empty title="Henüz zincir yok" body="İki zincirin olunca sıralarını burada değiştirirsin." />
+        <Empty title={iki('Henüz zincir yok', 'No chains yet')} body={iki('İki zincirin olunca sıralarını burada değiştirirsin.', 'Once you have two chains, you change their order here.')} />
       ) : (
         <>
-          <Txt style={{ marginTop: 6, marginBottom: 14 }}>Zincirlerin Bugün ekranında bu sırayla durur. Sağdaki çizgilerden tutup sürükle.</Txt>
+          <Txt style={{ marginTop: 6, marginBottom: 14 }}>{iki('Zincirlerin Bugün ekranında bu sırayla durur. Sağdaki çizgilerden tutup sürükle.', 'Your chains appear in this order on the Today screen. Hold the lines on the right and drag.')}</Txt>
           <Sorter
             items={live.map((c) => ({ id: c.id, name: c.name }))}
             onOrder={(ids) => dispatch({ type: 'order', ids })}

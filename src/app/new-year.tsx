@@ -16,6 +16,7 @@ import { chainsIn } from '@/lib/yearPage';
 import { withNames } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
+import { cogul, iki } from '../../ortak/dil';
 
 export default function NewYear() {
   const { state, today, dispatch, together } = useStore();
@@ -40,20 +41,20 @@ export default function NewYear() {
       top={
         <View style={{ backgroundColor: color.sand, paddingTop: topRoom(insets.top), paddingHorizontal: 24, paddingBottom: 18 }}>
           <Txt>{formatDayLong(today)}</Txt>
-          <Title>{`${year} zinciri hazır`}</Title>
-          <Txt style={{ marginTop: 6 }}>{weeks.length} halka kendiliğinden dizildi. İlki {formatDay(weeks[0])}, sonuncusu {formatDay(weeks[weeks.length - 1])} haftası.</Txt>
+          <Title>{iki(`${year} zinciri hazır`, `Your ${year} chain is ready`)}</Title>
+          <Txt style={{ marginTop: 6 }}>{iki(`${weeks.length} halka kendiliğinden dizildi. İlki ${formatDay(weeks[0])}, sonuncusu ${formatDay(weeks[weeks.length - 1])} haftası.`, `${cogul(weeks.length, 'ring')} lined up on their own. The first is the week of ${formatDay(weeks[0])}, the last the week of ${formatDay(weeks[weeks.length - 1])}.`)}</Txt>
         </View>
       }
-      footer={<Button title={`${year} zincirine başla`} onPress={start} />}
+      footer={<Button title={iki(`${year} zincirine başla`, `Start the ${year} chain`)} onPress={start} />}
     >
       {whole.some((w) => w.n) && (
-        <View accessible accessibilityLabel={`${past} güneşin: ${whole.filter((w) => w.n).length} haftada halka kapattın`} style={{ alignItems: 'center', marginBottom: 18 }}>
+        <View accessible accessibilityLabel={iki(`${past} güneşin: ${whole.filter((w) => w.n).length} haftada halka kapattın`, `Your ${past} sun: you closed a ring in ${cogul(whole.filter((w) => w.n).length, 'week')}`)} style={{ alignItems: 'center', marginBottom: 18 }}>
           <WholeSun size={184} weeks={whole} />
-          <Txt kind="strong" style={{ marginTop: 2 }}>{`${past} güneşin`}</Txt>
-          <Txt kind="note" style={{ textAlign: 'center' }}>Bütün zincirlerinin bir yılı</Txt>
+          <Txt kind="strong" style={{ marginTop: 2 }}>{iki(`${past} güneşin`, `Your ${past} sun`)}</Txt>
+          <Txt kind="note" style={{ textAlign: 'center' }}>{iki('Bütün zincirlerinin bir yılı', 'A year of all your chains')}</Txt>
         </View>
       )}
-      {old.length > 0 && <Txt kind="label">Hangileri devam etsin?</Txt>}
+      {old.length > 0 && <Txt kind="label">{iki('Hangileri devam etsin?', 'Which ones should continue?')}</Txt>}
       <Box rows>{old.map((c) => {
         const keep = !drop.includes(c.id);
         const sun = raysOf(c, past);
@@ -68,16 +69,16 @@ export default function NewYear() {
             <YearSun size={68} n={sun.n} total={sun.total} />
             <View style={{ flex: 1 }}>
               <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 16 }}>{c.name}</Txt>
-              <Txt kind="note">{past} güneşi: {sun.n} ışın</Txt>
-              {!!withNames(c.ortak) && <Txt kind="note">{keep ? `${withNames(c.ortak)} ile` : `${withNames(c.ortak)} ile birlikte yapmanız da biter`}</Txt>}
+              <Txt kind="note">{iki(`${past} güneşi: ${sun.n} ışın`, `The ${past} sun: ${cogul(sun.n, 'ray')}`)}</Txt>
+              {!!withNames(c.ortak) && <Txt kind="note">{keep ? iki(`${withNames(c.ortak)} ile`, `With ${withNames(c.ortak)}`) : iki(`${withNames(c.ortak)} ile birlikte yapmanız da biter`, `Doing it together with ${withNames(c.ortak)} ends too`)}</Txt>}
             </View>
             <Switch on={keep} />
           </Press>
         );
       })}</Box>
-      {old.length > 0 && <Button title={`${past} sayfasını aç`} look="outline" onPress={() => router.push({ pathname: '/year', params: { year: String(past) } })} style={{ marginTop: 18 }} />}
-      {state.chains.some((c) => !c.weeks && pagesOf(c, past).length > 0) && <Button title={`${past} defterini oku`} look="outline" onPress={() => router.push({ pathname: '/book', params: { year: String(past) } })} style={{ marginTop: 10 }} />}
-      <Field label="Bu yılı hangi adla anmak istersin?" value={title} onChangeText={setTitle} maxLength={24} placeholder="Derinleşme yılı" style={{ marginTop: 22 }} />
+      {old.length > 0 && <Button title={iki(`${past} sayfasını aç`, `Open the ${past} page`)} look="outline" onPress={() => router.push({ pathname: '/year', params: { year: String(past) } })} style={{ marginTop: 18 }} />}
+      {state.chains.some((c) => !c.weeks && pagesOf(c, past).length > 0) && <Button title={iki(`${past} defterini oku`, `Read your ${past} notebook`)} look="outline" onPress={() => router.push({ pathname: '/book', params: { year: String(past) } })} style={{ marginTop: 10 }} />}
+      <Field label={iki('Bu yılı hangi adla anmak istersin?', 'What name would you give this year?')} value={title} onChangeText={setTitle} maxLength={24} placeholder={iki('Derinleşme yılı', 'The year of going deeper')} style={{ marginTop: 22 }} />
     </Screen>
   );
 }

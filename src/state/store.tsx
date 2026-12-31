@@ -9,12 +9,13 @@ import { keepStorage } from '@/lib/backupFile';
 import { useLook } from '@/lib/look';
 import { openCloud, type Account, type Cloud, type Extra } from '@/lib/cloud';
 import { cloudConfig } from '@/lib/cloudConfig';
-import { clearDevice, stopPush } from '@/lib/push';
+import { deviceId, clearDevice, stopPush } from '@/lib/push';
 import { askBox, dropAsk, watchBox } from '@/lib/sisterBox';
 import { settled, type SisterId, type SisterNotes } from '@/lib/sisters';
 import { emptyState, Action, AppState, restore } from './model';
 import { type Together, useTogether } from './together';
 import { pending, reduceSynced, Synced, SyncAction } from './sync';
+import { dil, iki } from '../../ortak/dil';
 
 const KEY = 'zincir/v1';
 /** Buluttaki kaydın bu cihazda bilinen son hâli */
@@ -81,22 +82,22 @@ const readCloud = (raw: string | null): Pick<Synced, 'uid' | 'base'> => {
   }
 };
 
-const NOT_OPEN = "Google ile giriş şu an çalışmıyor. Biraz sonra yeniden dene.";
-const WHY: Record<string, string> = {
-  'auth/operation-not-allowed': NOT_OPEN,
-  'auth/configuration-not-found': NOT_OPEN,
-  'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
-  'auth/unauthorized-domain': "Google ile giriş bu adreste çalışmıyor. Uygulamayı mhrcynk.github.io/gunebakan adresinden aç.",
-  'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',
-  unavailable: 'İnternet bağlantısı yok. Hiçbir şey silinmedi, bağlanınca yeniden dene.',
-  'giris/baska-hesap': 'Başka bir hesapla girdin. Hiçbir şey silinmedi.',
-  'permission-denied': "Google hesabına şu an kaydedilemiyor. Kayıtların bu cihazda duruyor, biraz sonra yeniden denenir.",
-};
+const notOpen = () => iki('Google ile giriş şu an çalışmıyor. Biraz sonra yeniden dene.', 'Google sign-in isn’t working right now. Try again in a while.');
+const why = (): Record<string, string> => ({
+  'auth/operation-not-allowed': notOpen(),
+  'auth/configuration-not-found': notOpen(),
+  'auth/popup-blocked': iki('Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.', 'The browser blocked the sign-in window. Allow pop-ups and try again.'),
+  'auth/unauthorized-domain': iki('Google ile giriş bu adreste çalışmıyor. Uygulamayı mhrcynk.github.io/gunebakan adresinden aç.', 'Google sign-in doesn’t work at this address. Open the app at mhrcynk.github.io/gunebakan.'),
+  'auth/network-request-failed': iki('İnternet bağlantısı yok. Bağlanınca yeniden dene.', 'There’s no internet connection. Try again when you’re connected.'),
+  unavailable: iki('İnternet bağlantısı yok. Hiçbir şey silinmedi, bağlanınca yeniden dene.', 'There’s no internet connection. Nothing was deleted, try again when you’re connected.'),
+  'giris/baska-hesap': iki('Başka bir hesapla girdin. Hiçbir şey silinmedi.', 'You signed in with a different account. Nothing was deleted.'),
+  'permission-denied': iki('Google hesabına şu an kaydedilemiyor. Kayıtların bu cihazda duruyor, biraz sonra yeniden denenir.', 'Your record can’t be saved to your Google account right now. It stays on this device and will be tried again in a while.'),
+});
 const explain = (e: unknown) => {
   const code = typeof e === 'string' ? e : ((e as { code?: string })?.code ?? '');
   // Pencereyi kendisi kapattıysa hata göstermeye gerek yok
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return '';
-  return WHY[code] ?? `Google’a bağlanılamadı. Kayıtların bu cihazda duruyor.${code ? ` (${code})` : ''}`;
+  return why()[code] ?? iki(`Google’a bağlanılamadı. Kayıtların bu cihazda duruyor.${code ? ` (${code})` : ''}`, `Couldn’t connect to Google. Your record stays on this device.${code ? ` (${code})` : ''}`);
 };
 
 type Opened = { state: CloudState; uid: string | undefined; erasing: boolean; ref: { current: Cloud | null } };
@@ -104,7 +105,7 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
   const cloud = useRef<Cloud | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [status, setStatus] = useState<CloudState['status']>(Platform.OS === 'web' && cloudConfig ? 'loading' : 'none');
-  const [extra, setExtra] = useState<Extra>({ key: '', devices: [], sisters: {} });
+  const [extra, setExtra] = useState<Extra>({ key: '', devices: [], english: [], sisters: {} });
   /** Girişsiz kullanılan yan uygulamaların bağı bu cihazdadır */
   const [box, setBox] = useState<SisterNotes>({});
   const [error, setError] = useState('');
@@ -166,6 +167,13 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
       setExtra,
     );
   }, [uid, erasing, act]);
+
+  // Bildirimi açık cihazda dil değiştiyse gönderici de öğrenir
+  useEffect(() => {
+    if (!uid || erasing || Platform.OS !== 'web') return;
+    const id = deviceId();
+    if (extra.devices.includes(id) && extra.english.includes(id) !== (dil() === 'en')) cloud.current?.saveLang(uid, id).catch(() => {});
+  }, [uid, erasing, extra]);
 
   useEffect(() => {
     if (!uid || erasing || synced.uid !== uid) return;

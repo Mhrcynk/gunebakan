@@ -18,6 +18,7 @@ import { celebrate } from '@/lib/sound';
 import { useStage } from '@/lib/stage';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
+import { cogul, iki } from '../../../ortak/dil';
 
 const BOX = { circle: 412, eight: 640, one: 430 } as const;
 
@@ -61,7 +62,7 @@ function AimReady({ id }: { id: string }) {
       top={
         <View style={{ backgroundColor: color.sand, paddingTop: insets.top, borderBottomWidth: 3, borderColor: color.ink, alignItems: 'center' }}>
           <Enter y={8} slow>
-            <View style={{ width: sky, height: sky, alignItems: 'center', justifyContent: 'center' }} accessible accessibilityRole="image" accessibilityLabel={`${n} halka da kapandı`}>
+            <View style={{ width: sky, height: sky, alignItems: 'center', justifyContent: 'center' }} accessible accessibilityRole="image" accessibilityLabel={iki(`${n} halka da kapandı`, `All ${cogul(n, 'ring')} closed`)}>
               <Svg width={sky} height={sky} viewBox={`0 0 ${box} ${box}`} style={{ position: 'absolute' }}>
                 <Path d={linksOf(l, c, c + 14)} stroke={color.ink} strokeWidth={l.kind === 'eight' ? 3 : 5} strokeLinecap="round" />
                 {l.spots.map((p, i) => (
@@ -78,15 +79,15 @@ function AimReady({ id }: { id: string }) {
       }
       footer={
         <>
-          <Button title="Gününü seç" onPress={() => router.replace({ pathname: '/aim-day/[id]', params: { id } })} />
-          <Button title={people.length ? 'Sonra seçeriz' : 'Sonra seçerim'} look="text" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          <Button title={iki('Gününü seç', 'Pick your day')} onPress={() => router.replace({ pathname: '/aim-day/[id]', params: { id } })} />
+          <Button title={people.length ? iki('Sonra seçeriz', 'We’ll pick later') : iki('Sonra seçerim', 'I’ll pick later')} look="text" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </>
       }
     >
-      <Enter y={12} slow delay={250}><Txt kind="display" accessibilityRole="header" style={{ textAlign: 'center' }}>Zamanı geldi</Txt></Enter>
+      <Enter y={12} slow delay={250}><Txt kind="display" accessibilityRole="header" style={{ textAlign: 'center' }}>{iki('Zamanı geldi', 'It’s time')}</Txt></Enter>
       <Enter y={12} slow delay={330}><Txt style={{ fontFamily: font.heavy, fontSize: 20, lineHeight: 27, textAlign: 'center', marginTop: 4 }}>{s.aim.ad}</Txt></Enter>
       <Enter y={12} slow delay={410}>
-        <Txt kind="note" style={{ textAlign: 'center', marginTop: 6 }}>{people.length ? `${n} haftayı birlikte kapattınız.` : `${chain.name} zincirinde ${n} halka kapattın.`}</Txt>
+        <Txt kind="note" style={{ textAlign: 'center', marginTop: 6 }}>{people.length ? iki(`${n} haftayı birlikte kapattınız.`, `You closed ${cogul(n, 'week')} together.`) : iki(`${chain.name} zincirinde ${n} halka kapattın.`, `${chain.name}: you closed ${cogul(n, 'ring')}.`)}</Txt>
         {!inside && people.length > 1 && <View style={{ alignItems: 'center', marginTop: 12 }}>{faces(40, 240)}</View>}
       </Enter>
     </Screen>

@@ -12,6 +12,7 @@
       "supportsTablet": false,
       "infoPlist": {
         "CFBundleDevelopmentRegion": "tr",
+        "CFBundleLocalizations": ["tr", "en"],
         "ITSAppUsesNonExemptEncryption": false
       }
     },

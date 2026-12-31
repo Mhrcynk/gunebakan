@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { chainYear, Day, weeksOfYear } from '@/lib/calendar';
+import { type Lang, setLanguage } from '@/lib/language';
 import { BLANK } from '@/lib/chains';
 import { openPrivacy } from '@/lib/openSister';
 import { COLUMN, useStage } from '@/lib/stage';
@@ -13,6 +14,7 @@ import { Figure, WIDE } from './Figure';
 import { Enter } from './motion';
 import { Slides } from './Slides';
 import { Button, Txt } from './ui';
+import { iki } from '../../ortak/dil';
 
 /** İlk açılış: önce ne olduğu, sonra giriş. Zincirler burada görünmez. */
 export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
@@ -31,18 +33,20 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
           <View style={{ marginTop: 6, gap: 8 }}>
             {google ? (
               <>
-                <Button title="Google ile giriş yap" onPress={cloud.signIn} />
-                <Button title="Girişsiz dene" look="outline" onPress={() => dispatch({ type: 'enter' })} />
+                <Button title={iki('Google ile giriş yap', 'Sign in with Google')} onPress={cloud.signIn} />
+                <Button title={iki('Girişsiz dene', 'Try without signing in')} look="outline" onPress={() => dispatch({ type: 'enter' })} />
               </>
             ) : (
-              <Button title="Başla" onPress={() => dispatch({ type: 'enter' })} />
+              <Button title={iki('Başla', 'Start')} onPress={() => dispatch({ type: 'enter' })} />
             )}
           </View>
           {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 6 }}>{cloud.error}</Txt>}
-          {google && <Txt kind="note" style={{ marginTop: 8, textAlign: 'center', color: color.mute }}>Girişsiz kayıtlar yalnızca bu cihazda durur.</Txt>}
+          {google && <Txt kind="note" style={{ marginTop: 8, textAlign: 'center', color: color.mute }}>{iki('Girişsiz kayıtlar yalnızca bu cihazda durur.', 'Without signing in, your record stays only on this device.')}</Txt>}
           <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
-            <Button small title="Nasıl çalışır?" look="text" onPress={() => router.push('/how')} />
-            {google && <Button small title="Gizlilik" look="text" onPress={openPrivacy} />}
+            <Button small title={iki('Nasıl çalışır?', 'How it works')} look="text" onPress={() => router.push('/how')} />
+            {google && <Button small title={iki('Gizlilik', 'Privacy')} look="text" onPress={openPrivacy} />}
+            {/* Öteki dilin adı kendi dilinde yazar, okuyamayan da bulur */}
+            <Button small title={iki('English', 'Türkçe')} look="text" onPress={() => setLanguage(iki<Lang>('en', 'tr'))} />
           </View>
         </Enter>
       )}

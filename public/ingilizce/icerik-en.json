@@ -1,0 +1,627 @@
+{
+ "adimlar": [
+  [
+   "Listen",
+   "hear the conversation"
+  ],
+  [
+   "Build",
+   "the pattern of the week"
+  ],
+  [
+   "Say",
+   "record your voice"
+  ],
+  [
+   "Change",
+   "use it somewhere else"
+  ],
+  [
+   "Speak",
+   "your own story"
+  ]
+ ],
+ "kelimeler": {
+  "large": "big",
+  "small": "little, not big",
+  "size": "how big something is",
+  "else": "more, or different",
+  "water": "the clear drink from the tap",
+  "milk": "the white drink from cows",
+  "with": "together, or having something",
+  "without": "not having something",
+  "want": "would like to have",
+  "need": "must have",
+  "here": "in this place",
+  "where": "in what place?",
+  "hot": "very warm",
+  "cold": "not warm",
+  "table": "furniture you eat at",
+  "pay": "give money for something",
+  "money": "coins and notes",
+  "wait": "stay until something happens",
+  "minute": "sixty seconds",
+  "ready": "prepared, can start now",
+  "bring": "carry something to someone",
+  "order": "ask for food in a café",
+  "enough": "as much as you need",
+  "both": "the two of them",
+  "leave": "go away from a place",
+  "cheap": "costing little",
+  "expensive": "costing a lot",
+  "choose": "pick the one you like",
+  "share": "use or eat together",
+  "busy": "with a lot to do",
+  "quiet": "with little noise",
+  "sweet": "tasting of sugar",
+  "fresh": "just made or picked",
+  "change": "make or become different",
+  "mistake": "something not done right",
+  "wrong": "not correct",
+  "ask for": "say that you would like",
+  "bill": "paper that says what you owe",
+  "salad": "cold mixed vegetables",
+  "soup": "hot liquid food in a bowl",
+  "receipt": "paper that shows you paid",
+  "return": "take back to the shop",
+  "broken": "damaged, not working",
+  "instead": "in place of that",
+  "front desk": "where hotel guests check in",
+  "book": "reserve a room or a seat",
+  "call": "speak to someone by phone",
+  "another": "one more, or a different one",
+  "complain": "say you are not happy",
+  "polite": "with good manners",
+  "waiter": "person who serves your food",
+  "finally": "after a long time",
+  "sugar": "sweet white grains",
+  "plate": "flat dish for food",
+  "dirty": "not clean",
+  "hungry": "wanting to eat",
+  "dessert": "sweet course after dinner",
+  "delicious": "tasting very good",
+  "empty": "with nothing inside",
+  "fix": "repair",
+  "recommend": "say that something is good",
+  "crowded": "full of people",
+  "harbor": "where boats are kept safe",
+  "portion": "amount of food for one",
+  "view": "what you can see from a place",
+  "avoid": "stay away from",
+  "terrible": "very bad",
+  "outside": "not in the building",
+  "worth": "good enough for the effort",
+  "spicy": "with a hot, strong taste",
+  "huge": "extremely big",
+  "nearby": "not far away",
+  "neighborhood": "an area of a town",
+  "stairs": "steps between floors",
+  "comfortable": "nice to wear or sit in",
+  "ferry": "boat that carries passengers",
+  "atmosphere": "the feeling of a place",
+  "expect": "think that it will happen",
+  "disappointed": "sad it was not better",
+  "reason": "why something happens",
+  "tip": "extra money for good service",
+  "lively": "full of energy",
+  "sunset": "when the day turns to night",
+  "narrow": "not wide",
+  "discover": "find for the first time",
+  "suggest": "offer as an idea",
+  "guide": "person who shows you around",
+  "charge": "ask for money for something",
+  "ban": "say that it is not allowed",
+  "occupy": "take up a space",
+  "regular": "coming often",
+  "overwhelmed": "having too much to deal with",
+  "enforce": "make people obey a rule",
+  "altogether": "completely",
+  "afford": "have enough money for",
+  "justify": "give a good reason for",
+  "survive": "continue to exist",
+  "doubt": "think it is not likely",
+  "gain": "get something useful",
+  "though": "however",
+  "remote": "done from far away",
+  "compromise": "deal where both give a little",
+  "policy": "an official set of rules",
+  "complaint": "statement that you are unhappy",
+  "convince": "make someone believe",
+  "drawback": "a disadvantage",
+  "benefit": "a good result, an advantage",
+  "overall": "considering everything",
+  "assume": "believe without checking",
+  "concern": "a worry",
+  "consequence": "what follows from an action",
+  "reasonable": "fair and sensible",
+  "ignore": "pay no attention to",
+  "evidence": "facts that prove something",
+  "struggle": "find it very hard",
+  "purpose": "what something is for",
+  "ambitious": "aiming very high",
+  "reluctant": "not eager to do it",
+  "trim": "cut a little off",
+  "tactfully": "without hurting feelings",
+  "hint": "say it indirectly",
+  "rush": "do it too quickly",
+  "notice": "warning given in advance",
+  "a touch": "slightly",
+  "outstanding": "extremely good",
+  "sense": "feel without being told",
+  "blunt": "direct, even if it hurts",
+  "non-negotiable": "not open to discussion",
+  "draft": "an early version of a text",
+  "defensive": "quick to protect yourself",
+  "flaw": "a fault or weakness",
+  "acknowledge": "admit that it is true",
+  "constructive": "meant to help you improve",
+  "undermine": "slowly make weaker",
+  "in hindsight": "looking back now",
+  "candid": "honest and open",
+  "subtle": "small and hard to notice",
+  "downplay": "make it seem less important",
+  "overlook": "fail to see",
+  "nuance": "a tiny shade of meaning",
+  "dismissive": "showing it does not matter",
+  "elaborate": "add more detail",
+  "thorough": "careful and complete",
+  "merit": "a quality that deserves praise",
+  "rave": "praise with great excitement",
+  "craftsmanship": "skill in making things",
+  "thrilled": "extremely pleased",
+  "unpretentious": "simple, not showing off",
+  "to put it mildly": "said in very gentle words",
+  "hardly": "almost not",
+  "triumph": "a great victory",
+  "leave a lot to be desired": "be far from good enough",
+  "slip out": "leave quietly",
+  "no less": "added to show surprise",
+  "I take it": "I suppose that is so",
+  "smug": "too pleased with yourself",
+  "understatement": "saying less than is true",
+  "deadpan": "joking with a serious face",
+  "scathing": "extremely critical",
+  "grudging": "given unwillingly",
+  "unravel": "start to fall apart",
+  "backfire": "have the opposite effect",
+  "culminate": "reach the final high point",
+  "unfazed": "not worried or surprised",
+  "tongue-in-cheek": "not meant seriously",
+  "contrived": "forced, not natural",
+  "scoff": "laugh at with scorn",
+  "poignant": "touching and sad",
+  "euphemism": "softer word for a harsh thing",
+  "begrudge": "resent someone’s good luck",
+  "tedious": "long and boring",
+  "veneer": "a thin layer that hides the truth"
+ },
+ "olcum": {
+  "house": "a building people live in",
+  "city": "a very large town",
+  "night": "the time when it is dark",
+  "read": "look at words and understand",
+  "car": "a road vehicle for a few people",
+  "early": "before the usual time",
+  "young": "not old",
+  "friend": "a person you like and know well",
+  "buy": "get by paying money",
+  "easy": "not difficult",
+  "strong": "having a lot of power",
+  "answer": "a reply to a question",
+  "learn": "get new knowledge",
+  "brother": "a boy with the same parents",
+  "door": "you open it to enter a room",
+  "foreign": "from another country",
+  "forget": "not remember",
+  "sea": "a large area of salt water",
+  "truth": "what is really so",
+  "heavy": "weighing a lot",
+  "sister": "a girl with the same parents",
+  "explain": "make something clear",
+  "winter": "the coldest season",
+  "rich": "having a lot of money",
+  "avoid": "stay away from",
+  "owner": "the person something belongs to",
+  "throw": "send through the air by hand",
+  "village": "a very small town",
+  "dangerous": "likely to hurt you",
+  "bridge": "a road over a river",
+  "suggest": "offer as an idea",
+  "mountain": "a very high piece of land",
+  "promise": "say you will surely do it",
+  "tired": "needing rest",
+  "enemy": "someone who is against you",
+  "forest": "a large area full of trees",
+  "weak": "having little power",
+  "kitchen": "the room where you cook",
+  "laugh": "make a sound when it is funny",
+  "storm": "very bad weather with wind",
+  "breakfast": "the first meal of the day",
+  "guilty": "having done something wrong",
+  "wing": "a bird uses it to fly",
+  "empty": "with nothing inside",
+  "prefer": "like one thing more",
+  "noise": "loud, unpleasant sound",
+  "calm": "peaceful, not excited",
+  "hide": "put where no one can see",
+  "destroy": "damage completely",
+  "wet": "covered with water"
+ },
+ "seviyeler": {
+  "A1": {
+   "ad": "Beginner",
+   "ne": "You order something and introduce yourself.",
+   "ders": "Ordering a coffee",
+   "anlam": [
+    "What does the customer want?",
+    [
+     "A large coffee",
+     "A small coffee",
+     "A large tea"
+    ]
+   ],
+   "kalip": "To ask for something, start with “Can I have” and add what you want. Put “please” at the end.",
+   "kur": [
+    "Ask for a coffee politely.",
+    "Ask for the small size.",
+    "Ask for some water.",
+    "Ask for it with milk.",
+    "Say you want the large size."
+   ],
+   "soyle": [
+    "They offer you more. Say no and thank them.",
+    "They ask what size. Say large.",
+    "Ask for a coffee politely."
+   ],
+   "yeni": [
+    "At the table",
+    "What is missing on the table?",
+    [
+     "Milk",
+     "Tea",
+     "Coffee"
+    ]
+   ],
+   "kendi": "Choose your drink, the size, and with or without milk. Then ask for it.",
+   "konus": "You are in a café. Say hello, ask for your drink, say how you want it, ask about paying, and say thank you.",
+   "siparis": "Build your own order"
+  },
+  "A2": {
+   "ad": "Elementary",
+   "ne": "You explain a problem and say what you did yesterday.",
+   "ders": "The wrong order",
+   "anlam": [
+    "What is the customer's problem?",
+    [
+     "They wanted tea but got coffee",
+     "Their coffee is cold",
+     "The bill is wrong"
+    ]
+   ],
+   "kalip": "When something is wrong, say what you asked for first. After “not”, add what you got.",
+   "kur": [
+    "You wanted salad. They brought soup.",
+    "You wanted the small size. They brought the large one.",
+    "Say politely that this order is not yours.",
+    "Ask them to change it.",
+    "The bill is not right. Say so."
+   ],
+   "soyle": [
+    "You wanted tea. They brought coffee. Say sorry and tell them.",
+    "Ask them to change it.",
+    "They say sorry. Tell them it is fine and thank them."
+   ],
+   "yeni": [
+    "This time at a hotel",
+    "What kind of room did Elif book?",
+    [
+     "One with two beds",
+     "One with a large bed",
+     "A small, cheap one"
+    ]
+   ],
+   "kendi": "You got the wrong thing. What did you ask for, and what did you get?",
+   "konus": "You got the wrong thing. What did you ask for, what came, what did you say, and what happened in the end?"
+  },
+  "B1": {
+   "ad": "Intermediate",
+   "ne": "You give your opinion with a reason, and advice.",
+   "ders": "Recommending a place",
+   "anlam": [
+    "Why is it better to go early?",
+    [
+     "It gets crowded after ten",
+     "Breakfast ends at ten",
+     "Early guests pay less"
+    ]
+   ],
+   "kalip": "To give advice, start with “I’d”. It means “if I were you, I would”. Add your reason with “because”.",
+   "kur": [
+    "Advise going early. The reason: too many people later.",
+    "Advise sitting in the open air. The reason: what you can see.",
+    "Advise staying away from the main street. The reason: the prices.",
+    "Advise against a taxi. The reason: the traffic.",
+    "Ask your friend for a recommendation."
+   ],
+   "soyle": [
+    "Say there is a small café close to the harbor.",
+    "Advise going early, and say what happens after ten.",
+    "Recommend the spicy eggs, and say the wait is not wasted."
+   ],
+   "yeni": [
+    "One day in a city",
+    "Why does the writer suggest comfortable shoes?",
+    [
+     "There are stairs everywhere",
+     "The ferry leaves from far away",
+     "The weather is rainy"
+    ]
+   ],
+   "kendi": "Give one piece of advice to a friend who is visiting your city, and say why.",
+   "konus": "Recommend a place you know. Where is it, what is good about it, when should people go, and why?"
+  },
+  "B2": {
+   "ad": "Upper intermediate",
+   "ne": "You follow long conversations and disagree politely.",
+   "ders": "Defending your opinion",
+   "kalip": "Agree a little before you disagree: “I see your point, but…”. Give your reason after “but”, and your objection will not sound rude.",
+   "kur": [
+    "Accept their point, then say the price is too high for what it is.",
+    "Accept that it may be true, then say there is more to it.",
+    "Agree about the noise, then say a ban is too much.",
+    "Suggest a time limit, not a laptop ban.",
+    "Accept the idea, then ask who will make people obey it."
+   ],
+   "soyle": [
+    "Accept their point, then remind them that many of those people come often.",
+    "Ask who would make people obey it. End with “though”.",
+    "Say you still think they will lose more customers than they get."
+   ],
+   "yeni": [
+    "Back to the office"
+   ],
+   "kendi": "Think of an idea you disagree with. Accept part of it first, then object.",
+   "konus": "Should cafés ban laptops? Give your opinion, accept part of the other side, then defend yourself."
+  },
+  "C1": {
+   "ad": "Advanced",
+   "ne": "You explain a difficult subject with care.",
+   "ders": "Gentle criticism",
+   "kalip": "To soften criticism, open with “I wonder whether”, then add “might” and “a little”. Your message stays the same, and the other person does not get defensive.",
+   "kur": [
+    "Suggest gently that the menu aims too high.",
+    "Suggest gently that you are all moving too fast.",
+    "Suggest making it a little shorter.",
+    "Say the opening is slightly too long, without saying it directly.",
+    "Advise telling them a little earlier."
+   ],
+   "soyle": [
+    "Suggest gently that the menu is too much for such a small kitchen.",
+    "Suggest cutting it down to the ten dishes that sell.",
+    "Advise telling them a little earlier."
+   ],
+   "yeni": [
+    "Nine pages"
+   ],
+   "kendi": "Think of criticism that is hard for you to say. Say it gently.",
+   "konus": "You had to give someone difficult criticism. What was it, how did you say it, and what would you do differently today?"
+  },
+  "C2": {
+   "ad": "Mastery",
+   "ne": "You hear what is not said, and you play with words.",
+   "ders": "Between the lines",
+   "kalip": "English often states a harsh judgment by making it smaller: “not exactly”, “hardly”, “less than”. The words get softer and the meaning gets harder.",
+   "kur": [
+    "It was a failure. Say so with “exactly”.",
+    "The crowd was unhappy. Say so with “less than”.",
+    "Many people noticed before him. Say so with “hardly”.",
+    "It was a very risky decision. Say so mildly.",
+    "The speech was bad. Say so without the word “bad”."
+   ],
+   "soyle": [
+    "Say that it was a failure, with “exactly”.",
+    "You guess the crowd was unhappy. Check it with “I take it”.",
+    "They used handmade cups, of all things. Show your surprise at the end."
+   ],
+   "yeni": [
+    "My aunt the critic"
+   ],
+   "kendi": "Talk about something that went badly by making it sound smaller.",
+   "konus": "Describe a day that went wrong, but never say so directly. Let the listener read between the lines."
+  }
+ },
+ "test": {
+  "A1": {
+   "kelime": [
+    [
+     "bread",
+     "a baked food",
+     "a part of a house",
+     "a tool for cutting",
+     "a part of the day"
+    ],
+    [
+     "morning",
+     "the first part of the day",
+     "the end of the day",
+     "the day after today",
+     "seven days"
+    ],
+    [
+     "read",
+     "look at words and understand",
+     "put words on paper",
+     "move fast on foot",
+     "rest in bed"
+    ]
+   ],
+   "dinle": [
+    [
+     "It's half past nine.",
+     "9:30",
+     "9:00",
+     "10:30"
+    ],
+    [
+     "She has two children.",
+     "She is a mother of two",
+     "Her child is two",
+     "She has two brothers"
+    ]
+   ]
+  },
+  "A2": {
+   "kelime": [
+    [
+     "weather",
+     "rain, sun, wind and so on",
+     "a part of the year",
+     "a white thing in the sky",
+     "information on TV"
+    ],
+    [
+     "borrow",
+     "take and give back later",
+     "get by paying",
+     "give back",
+     "keep in a safe place"
+    ],
+    [
+     "lose",
+     "not be able to find",
+     "find",
+     "win",
+     "let go"
+    ]
+   ],
+   "dinle": [
+    [
+     "You don't have to come tomorrow.",
+     "Coming is not necessary",
+     "Coming is not allowed",
+     "You must come"
+    ],
+    [
+     "The train leaves at quarter to six.",
+     "It leaves at 5:45",
+     "It leaves at 6:15",
+     "It leaves at 6:00"
+    ]
+   ]
+  },
+  "B1": {
+   "kelime": [
+    [
+     "improve",
+     "make better",
+     "show that it is true",
+     "say yes officially",
+     "carry"
+    ],
+    [
+     "deserve",
+     "have earned",
+     "work for",
+     "leave behind",
+     "keep for later"
+    ],
+    [
+     "advice",
+     "an opinion about what to do",
+     "a notice that sells something",
+     "an exciting trip",
+     "something that helps you win"
+    ]
+   ],
+   "dinle": [
+    [
+     "I used to work there.",
+     "I don't work there now",
+     "I got accustomed to working there",
+     "I still work there"
+    ],
+    [
+     "He might be late, so start without him.",
+     "Don't wait for him",
+     "Wait until he comes",
+     "He will be on time"
+    ]
+   ]
+  },
+  "B2": {
+   "kelime": [
+    [
+     "reliable",
+     "that you can trust",
+     "compared with others",
+     "very religious",
+     "easy to bend or change"
+    ],
+    [
+     "postpone",
+     "move to a later time",
+     "decide not to do",
+     "offer as an idea",
+     "be against"
+    ],
+    [
+     "eventually",
+     "in the end",
+     "maybe",
+     "in equal parts",
+     "almost never"
+    ]
+   ]
+  },
+  "C1": {
+   "kelime": [
+    [
+     "scarce",
+     "hard to find, not enough",
+     "causing fear",
+     "hurt",
+     "more than enough"
+    ],
+    [
+     "inevitable",
+     "certain to happen",
+     "impossible to see",
+     "hard to believe",
+     "not needed"
+    ],
+    [
+     "hinder",
+     "make progress difficult",
+     "make easier",
+     "keep out of sight",
+     "make it sound bigger"
+    ]
+   ]
+  },
+  "C2": {
+   "kelime": [
+    [
+     "ubiquitous",
+     "found everywhere",
+     "the only one of its kind",
+     "open to two meanings",
+     "known by very few"
+    ],
+    [
+     "succinct",
+     "short and clear",
+     "having achieved a lot",
+     "one after the other",
+     "hard to understand"
+    ],
+    [
+     "exacerbate",
+     "make worse",
+     "make less severe",
+     "make it sound bigger",
+     "make faster"
+    ]
+   ]
+  }
+ }
+}

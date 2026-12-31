@@ -3,6 +3,8 @@
  * Bir dalga bir istektir. Haftalar yan yana gelince her hafta bir tepe olur, boyu o hafta gelen istek kadar.
  * Testi dalga.test.ts içinde.
  */
+import { cogul, iki } from './dil.js';
+
 /** Bir turun süresi, saniye */
 export const DALGA = 180;
 /** Yarıda kalan dalga bu kadar süre içinde açılırsa kaldığı yerden sürer */
@@ -53,7 +55,7 @@ export const seyreldi = (haftalar, surdu) => {
 export const dalgaSozu = (haftalar) => {
   const b = haftalar.slice(0, -1);
   const [ilk, son] = [b[0], b[b.length - 1]];
-  return b.length < 2 || !son.n || son.n >= ilk.n ? '' : `${b.length} hafta önce ${ilk.n} kez geldi, geçen hafta\u00a0${son.n}.`;
+  return b.length < 2 || !son.n || son.n >= ilk.n ? '' : iki(`${b.length} hafta önce ${ilk.n} kez geldi, geçen hafta\u00a0${son.n}.`, `${b.length} weeks ago it came ${cogul(ilk.n, 'time')}, last week\u00a0${son.n}.`);
 };
 /** Haftaların yan yana tepeleri: yol, taranacak çizgiler ve zemin */
 export const dalgaDizisi = (sayilar, gen, yuk, ust = 8) => {

@@ -1,7 +1,9 @@
 /**
  * Görünüm ve yazı boyu. Sayfanın başında, hiçbir şey çizilmeden çalışır ki beyaz parlamasın: public/ortak/gorunum.js (npm run build:dock).
+ * Sayfanın dilini de burada söyler (dil.js): ekran okuyucu metni doğru dilde okur, tarayıcı çeviri önermez.
  * Seçim bu cihazda durur ('gorunum/v1'), dört uygulama aynı kaydı okur. Seçilmediyse cihazın ayarına uyar.
  */
+import { dil } from './dil.js';
 import { ACIK, BUYUK, KOYU } from './renk.js';
 
 export const YER = 'gorunum/v1';
@@ -45,6 +47,7 @@ if (typeof document !== 'undefined' && typeof matchMedia === 'function') {
   };
   const s = document.createElement('style');
   s.id = 'gorunum';
+  document.documentElement.lang = dil();
   s.textContent = stil();
   document.head.append(s);
   uygula();

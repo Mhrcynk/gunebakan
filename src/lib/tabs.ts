@@ -4,7 +4,7 @@ import { YERLER } from '../../ortak/dock';
 
 /** Alttaki dört yer. Listesi ve adları ortak/dock.js içinde, yan uygulamalarda da aynısı durur */
 export type TabId = 'bugun' | 'birlikte' | 'uygulamalar' | 'ben';
-export const TABS = YERLER.map((y) => ({ ...y, id: y.id as TabId, path: `/${y.yol}` as '/' | '/friends' | '/apps' | '/settings' }));
+export const TABS = YERLER.map((y) => ({ yol: y.yol, get ad() { return y.ad; }, id: y.id as TabId, path: `/${y.yol}` as '/' | '/friends' | '/apps' | '/settings' }));
 
 const INNER: Partial<Record<string, TabId>> = { friend: 'birlikte', together: 'birlikte', group: 'birlikte', call: 'birlikte', invite: 'birlikte', notifications: 'ben', leave: 'ben', 'leave-add': 'ben', backup: 'ben', look: 'ben', year: 'ben', order: 'ben', profile: 'ben', how: 'ben', archive: 'ben', book: 'ben', month: 'ben' };
 /** Açık olan ekran hangi yerin içinde. Zincir ve gününe ait her şey Bugün'dedir */

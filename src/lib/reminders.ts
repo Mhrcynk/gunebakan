@@ -1,3 +1,4 @@
+import { cogul, iki } from '../../ortak/dil';
 import { atLocalTime, DAY, Day, mondayOf, toDay, toISO, WEEK, weekday } from './calendar';
 import { readAim } from './aim';
 import { Chain, countIn, daysIn, endOf, freeDays, goalOf, isAway, isClosed, lineFor, restsIn, slips } from './chains';
@@ -31,9 +32,14 @@ const opens = (c: Chain, day: Day) => {
 /** Sıradan günün cümlesi haftanın neresinde olduğunu söyler, her gün aynı şey yazmaz */
 const plain = (c: Chain, week: Day, day: Day) => {
   const n = countIn(c, week);
-  if (n) return `${n} gün ${c.quit ? 'direndin' : 'oldu'}, bugün ${n + 1 === goalOf(c, week) ? `${c.quit ? 'direnirsen' : 'yaparsan'} halka kapanır` : `${NTH[n]} olur`}.`;
-  if (opens(c, day)) return isClosed(c, week - WEEK) ? 'Geçen hafta kapandı. Sıradaki bugün başlıyor.' : 'Yeni halka bugün başlıyor.';
-  return 'Bu haftanın ilk parçası bugün olabilir.';
+  const last = n + 1 === goalOf(c, week);
+  if (n)
+    return iki(
+      `${n} gün ${c.quit ? 'direndin' : 'oldu'}, bugün ${last ? `${c.quit ? 'direnirsen' : 'yaparsan'} halka kapanır` : `${NTH[n]} olur`}.`,
+      `${cogul(n, 'day')} ${c.quit ? 'resisted' : 'done'}, today ${last ? 'closes the ring' : `makes ${n + 1}`}.`,
+    );
+  if (opens(c, day)) return isClosed(c, week - WEEK) ? iki('Geçen hafta kapandı. Sıradaki bugün başlıyor.', 'Last week closed. The next ring starts today.') : iki('Yeni halka bugün başlıyor.', 'A new ring starts today.');
+  return iki('Bu haftanın ilk parçası bugün olabilir.', 'Today could be the first piece of this week.');
 };
 
 /** Gün hatırlatması: halkası açık ve o gün işaretlenmemiş her zincir, kendi saatinde. İş günü zinciri hafta sonu, resmi tatil ve izinde hatırlatmaz */
@@ -53,7 +59,7 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
       const base = { day: toISO(day), at: same[0].at, slot: 'daily' as const };
       if (same.length > 1) {
         const own = same.some((o) => o.own);
-        out.push({ ...base, chainId: '', kind: 'day', title: `${same.length} zincirin bugünü bekliyor`, body: own ? same.map((o) => (o.own ? `${o.c.name}: ${o.own}` : o.c.name)).join('\n') : `${andList(same.map((o) => o.c.name))}.` });
+        out.push({ ...base, chainId: '', kind: 'day', title: iki(`${same.length} zincirin bugünü bekliyor`, `${same.length} chains are waiting for today`), body: own ? same.map((o) => (o.own ? `${o.c.name}: ${o.own}` : o.c.name)).join('\n') : `${andList(same.map((o) => o.c.name))}.` });
         continue;
       }
       const { c, need, away, own } = same[0];
@@ -71,16 +77,16 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
         chainId: c.id,
         kind,
         ...(c.quit ? { quit: true } : null),
-        title: own ? c.name : kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${need} gün kaldı` : c.name,
+        title: own ? c.name : kind === 'comeback' ? iki('Sıradaki halka seni bekliyor', 'The next ring is waiting for you') : kind === 'risk' ? iki(`Halkana ${need} gün kaldı`, `${cogul(need, 'day')} left for your ring`) : c.name,
         // Kendine bıraktığın satır varsa en iyi hatırlatma odur
         body: own
           ? own
           : kind === 'comeback'
-            ? `${c.name}. ${said || 'Bugün yeniden başlayabilirsin.'}`
+            ? `${c.name}. ${said || iki('Bugün yeniden başlayabilirsin.', 'You can start again today.')}`
             : kind === 'risk'
-              ? `${c.name}. ${said || (daysLeft > need ? 'Bir gün payın var.' : need === 1 ? `Bugün ${c.quit ? 'direnirsen' : 'yaparsan'} kapanır.` : 'Bugün dahil her gün gerekli.')}`
+              ? `${c.name}. ${said || (daysLeft > need ? iki('Bir gün payın var.', 'You have one day to spare.') : need === 1 ? iki(`Bugün ${c.quit ? 'direnirsen' : 'yaparsan'} kapanır.`, c.quit ? 'Resist today and it closes.' : 'Do it today and it closes.') : iki('Bugün dahil her gün gerekli.', 'It needs every day, starting today.'))}`
               : slipped
-                ? (word ? `Bugün de sayılır. ${said}` : 'Halka yarım kalsa da bugün sayılır.')
+                ? (word ? iki(`Bugün de sayılır. ${said}`, `Today still counts. ${said}`) : iki('Halka yarım kalsa da bugün sayılır.', 'The ring won’t close, but today still counts.'))
                 : plain(c, week, day),
       });
     }
@@ -103,15 +109,17 @@ export const planSummaries = (chains: Chain[], now: Date, today: Day, notify: No
     const n = live.reduce((sum, c) => sum + countIn(c, week), 0);
     // Süreli zincirin son pazarıysa yeni halka gelmez
     const more = live.some((c) => endOf(c) > day + DAY && !restsIn(c, week + WEEK));
-    const fresh = one ? 'Yarın yeni halka' : 'Yarın yeni halkalar';
+    const fresh = one ? iki('Yarın yeni halka', 'New ring tomorrow') : iki('Yarın yeni halkalar', 'New rings tomorrow');
     const tail = more ? ` ${fresh}.` : '';
+    const total = iki(`${live.length} zincirde toplam ${n} gün.${tail}`, `${cogul(n, 'day')} across ${live.length} chains.${tail}`);
+    const week1 = iki(`Bu hafta ${n} gün`, `${cogul(n, 'day')} this week`);
     const open = one && !one.days[toISO(day)] && !offOf(one, day);
     // Önce yapılan söylenir, eksik kalan değil
     const [title, body] =
-      done === live.length ? [`Bu haftanın ${one ? 'halkası' : 'halkaları'} kapandı`, one ? `${one.name} tamam.${tail}` : `${live.length} zincirde toplam ${n} gün.${tail}`]
-      : !n ? [more ? fresh : 'Haftan bitiyor', one ? `${one.name} bu hafta boş kaldı, öyle kalsın.` : 'Bu hafta boş kaldı, öyle kalsın.']
-      : one ? [`Bu hafta ${n} gün`, `${one.name}.${open ? (slips(one, week, day) ? ' Bugün de sayılır.' : ` Bugün de ${one.quit ? 'direnirsen' : 'yaparsan'} halka kapanır.`) : ''}${open && !slips(one, week, day) ? '' : tail}`]
-      : [done ? `${done} halkan kapandı` : `Bu hafta ${n} gün`, `${live.length} zincirde toplam ${n} gün.${tail}`];
+      done === live.length ? [iki(`Bu haftanın ${one ? 'halkası' : 'halkaları'} kapandı`, one ? 'This week’s ring closed' : 'This week’s rings closed'), one ? iki(`${one.name} tamam.${tail}`, `${one.name}: done.${tail}`) : total]
+      : !n ? [more ? fresh : iki('Haftan bitiyor', 'Your week is ending'), one ? iki(`${one.name} bu hafta boş kaldı, öyle kalsın.`, `${one.name} stayed empty this week, and that’s fine.`) : iki('Bu hafta boş kaldı, öyle kalsın.', 'This week stayed empty, and that’s fine.')]
+      : one ? [week1, `${one.name}.${open ? (slips(one, week, day) ? iki(' Bugün de sayılır.', ' Today still counts.') : iki(` Bugün de ${one.quit ? 'direnirsen' : 'yaparsan'} halka kapanır.`, one.quit ? ' Resist today too and the ring closes.' : ' Do it today too and the ring closes.')) : ''}${open && !slips(one, week, day) ? '' : tail}`]
+      : [done ? iki(`${done} halkan kapandı`, `${cogul(done, 'ring')} closed`) : week1, total];
     out.push({ chainId: '', day: toISO(day), at, slot: 'summary', kind: 'weekly', title, body });
   }
   return out;
@@ -125,7 +133,7 @@ export const planAims = (chains: Chain[], now: Date, today: Day, notify: Notify 
     const at = atLocalTime(toDay(aim.gun), MORNING);
     return at <= now ? [] : [{ chainId: c.id, day: aim.gun, at, slot: 'aim', kind: 'aim', aim: aim.id, ...aimWords(aim.ad, c.name) }];
   });
-export const aimWords = (ad: string, name: string) => ({ title: `Bugün: ${ad}`, body: `${name} zincirinin ucundaki gün geldi.` });
+export const aimWords = (ad: string, name: string) => ({ title: iki(`Bugün: ${ad}`, `Today: ${ad}`), body: iki(`${name} zincirinin ucundaki gün geldi.`, `The day at the end of your “${name}” chain is here.`) });
 
 export const planAll = (chains: Chain[], now: Date, today: Day, notify: Notify = ALL_ON) =>
   [...planReminders(chains, now, today, notify), ...planSummaries(chains, now, today, notify), ...planAims(chains, now, today, notify)].sort((a, b) => +a.at - +b.at);

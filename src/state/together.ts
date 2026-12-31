@@ -5,8 +5,9 @@ import { type Aim, carry, type Done, kept } from '@/lib/aim';
 import { Day, mondayOf, toISO } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import type { Cloud } from '@/lib/cloud';
-import { andList, Bond, Card, Friend, friendsFrom, Group, GroupDoc, groupIn, INVITE_DAYS, INVITE_URL, Link, linksFrom, type Mate, mySide, newBond, newGroup, onlyWork, sameSide, shortNames, sideOf, tieNames, withRay } from '@/lib/together';
+import { andList, Bond, Card, Friend, friendsFrom, Group, GroupDoc, groupIn, INVITE_DAYS, inviteUrl, Link, linksFrom, type Mate, mySide, newBond, newGroup, onlyWork, sameSide, shortNames, sideOf, tieNames, withRay } from '@/lib/together';
 import type { Action, AppState } from './model';
+import { iki } from '../../ortak/dil';
 
 /** Bir arkadaştan gelen, daha yanıtlanmamış çağrı */
 export type Call = { kod: string; from: Card; doc: GroupDoc };
@@ -368,10 +369,10 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
     };
   }, [me, uid, docs, bonds, closed, asked, state.chains, invite, unlink, read, befriend, join, call, end, need, cloud, dispatch]);
 }
-export const linkUrl = (kod: string) => INVITE_URL + kod;
+export const linkUrl = (kod: string) => inviteUrl() + kod;
 export { INVITE_DAYS };
 /** Hata kodunu cümleye çevirir */
 export const whyNot = (e: unknown): string => {
   const code = (e as { code?: string })?.code ?? '';
-  return code === 'unavailable' ? 'İnternet bağlantısı yok. Bağlanınca yeniden dene.' : code === 'permission-denied' ? 'Bu şu an yapılamadı. Biraz sonra yeniden dene.' : `Olmadı, yeniden dene.${code ? ` (${code})` : ''}`;
+  return code === 'unavailable' ? iki('İnternet bağlantısı yok. Bağlanınca yeniden dene.', 'There’s no internet connection. Try again when you’re connected.') : code === 'permission-denied' ? iki('Bu şu an yapılamadı. Biraz sonra yeniden dene.', 'This couldn’t be done right now. Try again in a while.') : iki(`Olmadı, yeniden dene.${code ? ` (${code})` : ''}`, `It didn’t work, try again.${code ? ` (${code})` : ''}`);
 };

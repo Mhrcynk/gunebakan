@@ -5,6 +5,7 @@ import { useLook } from '@/lib/look';
 import { font } from '@/theme';
 import { Press } from './motion';
 import { Button, Icon, Txt } from './ui';
+import { iki, kucult } from '../../ortak/dil';
 
 /** Yaptım ve Yaptın aynı yeri tutar: işaretlenince yedi gün yerinden oynamaz, bütün kutularda hizalı kalır */
 export const DONE_WIDTH = 88;
@@ -21,10 +22,10 @@ export const useDoneWidth = () => {
 export const DoneButton = ({ chain, done, onPress, wide, style }: { chain: Chain; done: boolean; onPress: () => void; wide?: boolean; style?: StyleProp<ViewStyle> }) => {
   const width = useDoneWidth();
   const place = [{ minHeight: TALL, paddingHorizontal: 4 }, !wide && { width }, style];
-  const say = (today: string) => `${chain.name}: ${today.toLocaleLowerCase('tr')}`;
+  const say = (today: string) => `${chain.name}: ${kucult(today)}`;
   if (!done) return <Button small title={doneLabel(chain)} accessibilityLabel={say(doneToday(chain))} onPress={onPress} style={place} />;
   return (
-    <Press accessibilityRole="button" accessibilityLabel={`${say(didToday(chain))}, günün sayfasını aç`} hitSlop={4} onPress={onPress} style={[...place, { paddingHorizontal: 0, alignItems: 'center', justifyContent: 'center' }]}>
+    <Press accessibilityRole="button" accessibilityLabel={iki(`${say(didToday(chain))}, günün sayfasını aç`, `${say(didToday(chain))}, open the day’s page`)} hitSlop={4} onPress={onPress} style={[...place, { paddingHorizontal: 0, alignItems: 'center', justifyContent: 'center' }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -4 }}>
         <Icon name="check" size={18} />
         <Txt numberOfLines={1} maxFontSizeMultiplier={1.12} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20 }}>{didLabel(chain)}</Txt>

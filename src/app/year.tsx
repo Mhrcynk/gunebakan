@@ -13,6 +13,7 @@ import { yearNameOf } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
 import { chainsIn, openYear, papersOf, paperYears } from '@/lib/yearPage';
 import { useStore } from '@/state/store';
+import { cogul, iki } from '../../ortak/dil';
 
 /** Yılın adı bir kez, burada yazılır; bütün yıllık zincirlerde görünür */
 function YearName({ year }: { year: number }) {
@@ -20,8 +21,8 @@ function YearName({ year }: { year: number }) {
   const [title, setTitle] = useState(yearNameOf(state.chains, year));
   return (
     <View style={{ marginTop: 22 }}>
-      <Field label={`${year} yılının adı`} value={title} maxLength={24} placeholder="Bu yıla bir ad ver" onChangeText={(t) => { setTitle(t); dispatch({ type: 'yearName', year, title: t }); }} />
-      <Txt kind="note" style={{ marginTop: 6 }}>Bir kez yazarsın, bütün yıllık zincirlerinde görünür.</Txt>
+      <Field label={iki(`${year} yılının adı`, `The name of ${year}`)} value={title} maxLength={24} placeholder={iki('Bu yıla bir ad ver', 'Give this year a name')} onChangeText={(t) => { setTitle(t); dispatch({ type: 'yearName', year, title: t }); }} />
+      <Txt kind="note" style={{ marginTop: 6 }}>{iki('Bir kez yazarsın, bütün yıllık zincirlerinde görünür.', 'You write it once, and it shows in all your yearly chains.')}</Txt>
     </View>
   );
 }
@@ -60,17 +61,17 @@ export default function YearPage() {
     try {
       const files = await (ready.current?.year === year ? ready.current!.files : make(year!));
       const ok = await sendPapers(files);
-      if (ok && way === 'save') setNote(files.length > 1 ? `${files.length} görsel indirildi` : 'Görsel indirildi');
+      if (ok && way === 'save') setNote(files.length > 1 ? iki(`${files.length} görsel indirildi`, `${cogul(files.length, 'picture')} downloaded`) : iki('Görsel indirildi', 'The picture was downloaded'));
     } catch {
       ready.current = null;
-      setNote('Görsel hazırlanamadı. İnternet bağlantını kontrol edip yeniden dene.');
+      setNote(iki('Görsel hazırlanamadı. İnternet bağlantını kontrol edip yeniden dene.', 'The picture couldn’t be prepared. Check your internet connection and try again.'));
     }
   };
   const w = Math.min(width - 48, 440);
   return (
     <Screen>
-      <PageHead title="Yıl sayfası" onBack={() => router.back()} />
-      {!papers.length && <Empty title="Henüz zincir yok" body="İlk zincirini başlatınca yılı burada tek kâğıtta görünür." />}
+      <PageHead title={iki('Yıl sayfası', 'Year page')} onBack={() => router.back()} />
+      {!papers.length && <Empty title={iki('Henüz zincir yok', 'No chains yet')} body={iki('İlk zincirini başlatınca yılı burada tek kâğıtta görünür.', 'When you start your first chain, its year appears here on one sheet.')} />}
       {years.length > 1 && <YearTurner years={years} at={at} onTurn={(y) => { setNote(''); setPicked(y); }} />}
       <View style={{ alignItems: 'center', gap: 18 }}>
         {papers.map((list, i) => <YearPaper key={list[0].id} sisters={cloud.sisters} chains={list} every={every} year={year!} today={today} width={w} title={yearNameOf(state.chains, year!)} page={papers.length > 1 ? `${i + 1}/${papers.length}` : undefined} />)}
@@ -78,11 +79,11 @@ export default function YearPage() {
       {papers.some((l) => l.some((c) => !c.weeks)) && <YearName key={year} year={year!} />}
       {papers.length > 0 && way && (
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
-          <Button title={way === 'share' ? 'Paylaş' : 'İndir'} onPress={send} style={{ flex: 1 }} />
-          {canPrint() && <Button title="Yazdır" look="outline" onPress={() => { printPapers(); }} style={{ flex: 1 }} />}
+          <Button title={way === 'share' ? iki('Paylaş', 'Share') : iki('İndir', 'Download')} onPress={send} style={{ flex: 1 }} />
+          {canPrint() && <Button title={iki('Yazdır', 'Print')} look="outline" onPress={() => { printPapers(); }} style={{ flex: 1 }} />}
         </View>
       )}
-      {!!papers.length && way === 'share' && !canPrint() && !note && <Txt kind="note" style={{ textAlign: 'center', marginTop: 10 }}>Yazdırmak için Paylaş’a dokunup listeden Yazdır’ı seç.</Txt>}
+      {!!papers.length && way === 'share' && !canPrint() && !note && <Txt kind="note" style={{ textAlign: 'center', marginTop: 10 }}>{iki('Yazdırmak için Paylaş’a dokunup listeden Yazdır’ı seç.', 'To print, tap Share and choose Print from the list.')}</Txt>}
       <Txt kind="note" accessibilityLiveRegion="polite" style={{ textAlign: 'center', marginTop: 10 }}>{note}</Txt>
     </Screen>
   );

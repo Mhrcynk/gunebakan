@@ -4,7 +4,7 @@ Barış Özcan'ın "Zinciri Kırma" yönteminden yola çıkan alışkanlık taki
 
 ## Çalışma anlaşması
 
-- Yanıtlar Türkçe ve sade. Kod adları İngilizce, uygulama metinleri ve yorumlar Türkçe.
+- Yanıtlar Türkçe ve sade. Kod adları İngilizce, yorumlar Türkçe. Uygulama metinleri iki dilde (10. kural).
 - Büyük değişiklikten önce kısa plan. Emin olunmayan yerde uydurma yok, "karar verilmedi" yazılır.
 - Çalıştırılmayan şey için "çalışıyor" denmez.
 - Davranış değişirse `.claude/docs` altındaki ilgili belge de aynı değişiklikte güncellenir.
@@ -44,6 +44,7 @@ Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının
 7. Bir değişiklik uygulamanın her yerine uygulanır. Metin, renk, çizim ya da davranış değişince `.claude/docs/proje/DEGISIKLIK-KONTROLU.md` baştan sona geçilir, geride kalan yer aynı değişiklikte düzeltilir. Kaldırılan söz `eski-sozler.test.ts` listesine eklenir. Buna yan uygulamalar da girer, dokunulan parçaların biçimini `bicim.test.ts` denetler. Bugün ekranının düzeni kullanıcıya çizimle sorulmadan değiştirilmez.
 8. Yeni bir ekran yapılırken ya da ekran baştan düzenlenirken `.claude/docs/proje/ARAYUZ-KAYNAKLARI.md` içindeki on site kontrol edilir. İşe yarayan kalıp uygulamanın diliyle yazılır, ne alındığı kullanıcıya söylenir. Dile Gel (`public/ingilizce`), Geçer (`public/gecer`) ve Sayfa Arası (`public/kitap`) için de geçerlidir.
 9. iPhone'da ve Android'de aynı görünür (31 Aralık 2026). Telefonun kendi saat, tarih, renk ya da liste penceresi açılmaz: saat `TimeField.tsx`, gün `Calendar.tsx`, yan uygulamalarda `ortak/takvim.js`. Testi `ayni-gorunum.test.ts`.
+10. Görünen her yazı Türkçe ve İngilizce yazılır: `iki('Bugün', 'Today')` (31 Aralık 2026). Biri değişince öteki de değişir, ekranlara iki dilde bakılır. Kurallar `.claude/docs/proje/DIL.md`, testi `iki-dil.test.ts`.
 
 ## Belgeler
 

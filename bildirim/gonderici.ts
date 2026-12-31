@@ -3,6 +3,7 @@
  * Firestore'a REST ile bağlanır; ağ ve gönderim dışarıdan verilir, böylece denenebilir.
  * Kayda (log) kişi, zincir adı ya da adres yazılmaz.
  */
+import { dilIle } from '../ortak/dil';
 import { Account, due, keyOf, payloadOf, stale } from '../src/lib/dispatch';
 import { goneCalls, isQuiet, newsFor, newsPayload, topicOf } from '../src/lib/friendNews';
 import { hardHour } from '../src/lib/hardHour';
@@ -10,7 +11,8 @@ import type { Bond, GroupDoc } from '../src/lib/together';
 
 export type ServiceAccount = { project_id: string; client_email: string; private_key: string };
 export type Subscription = { endpoint: string; keys: { p256dh: string; auth: string } };
-type Device = { abone: string; dilim?: string };
+/** dil: o cihazda seçilen dil, eski kayıtta yoktur ve Türkçedir */
+type Device = { abone: string; dilim?: string; dil?: string };
 type Doc = Account & { cihazlar?: Record<string, Device>; anahtar?: string; gecer?: unknown };
 type Push = (sub: Subscription, body: string, key: { publicKey: string; privateKey: string }, topic: string) => Promise<number>;
 
@@ -93,26 +95,33 @@ export const run = async (sa: ServiceAccount, push: Push, now = new Date(), http
       out.hesap++;
       const d = decodeAll(u.fields ?? {}) as Doc;
       try {
-        const devices = Object.entries(d.cihazlar ?? {});
+        // Silinirken dili yazılmış cihazdan artakalan parça atlanır
+        const devices = Object.entries(d.cihazlar ?? {}).filter(([, x]) => !!x?.abone);
         const wall = wallClock(now, devices[0]?.[1].dilim || 'Europe/Istanbul');
         out.cihaz += devices.length;
-        const ready = devices.length ? due(d, wall, 0).map((r) => ({ key: keyOf(r), topic: r.aim ? topicOf(keyOf(r)) : r.slot === 'daily' ? keyOf(r).slice(11) : (r.slot as string), body: payloadOf(r, BASE, d.yan) as object })) : [];
-        const hard = devices.length ? hardHour(d.gecer, d.gonderilen, wall, BASE) : null;
-        if (hard) ready.push(hard);
         const old = stale(d, now);
-        if (devices.length && d.notify?.friends !== false && !isQuiet(wall)) {
-          const [bonds, docs] = await friendsNow();
-          const uid = u.name.split('/').pop()!;
-          ready.push(...newsFor(uid, d, bonds, docs, wall).map((n) => ({ key: n.key, topic: topicOf(n.key), body: newsPayload(n, BASE) })));
-          old.push(...goneCalls(uid, d, docs).filter((k) => !old.includes(k)));
-        }
+        const friends = devices.length && d.notify?.friends !== false && !isQuiet(wall) ? await friendsNow() : null;
+        const uid = u.name.split('/').pop()!;
+        if (friends) old.push(...goneCalls(uid, d, friends[1]).filter((k) => !old.includes(k)));
+        /** Gönderilecekler verilen dilde. Anahtar ve sıra dile bağlı değildir, her bildirim bir kez kaydedilir */
+        const inLang = (dil?: string) =>
+          dilIle(dil, () => {
+            const hard = hardHour(d.gecer, d.gonderilen, wall, BASE);
+            return [
+              ...due(d, wall, 0).map((r) => ({ key: keyOf(r), topic: r.aim ? topicOf(keyOf(r)) : r.slot === 'daily' ? keyOf(r).slice(11) : (r.slot as string), body: payloadOf(r, BASE, d.yan) as object })),
+              ...(hard ? [hard] : []),
+              ...(friends ? newsFor(uid, d, friends[0], friends[1], wall).map((n) => ({ key: n.key, topic: topicOf(n.key), body: newsPayload(n, BASE) })) : []),
+            ];
+          });
+        const ready = devices.length ? inLang() : [];
+        const english = devices.some(([, x]) => x.dil === 'en') ? inLang('en') : [];
         const keys = [...ready.map((r) => ['gonderilen', r.key]), ...old.map((k) => ['gonderilen', k]), ...(d.anahtar === key.publicKey ? [] : [['anahtar']])];
         if (!keys.length) continue;
         // Önce yazılır: tur yarıda kalırsa ya da iki tur çakışırsa aynı bildirim iki kez gitmesin
         await write(u.name, keys.map((k, i) => ({ v: k[0] === 'anahtar' ? key.publicKey : i < ready.length ? now.toISOString() : undefined })), keys, u.updateTime);
-        for (const r of ready)
+        for (const [i, r] of ready.entries())
           for (const [id, device] of devices) {
-            const code = await push(JSON.parse(device.abone), JSON.stringify(r.body), key, r.topic).catch(() => 0);
+            const code = await push(JSON.parse(device.abone), JSON.stringify((device.dil === 'en' ? english[i] : r).body), key, r.topic).catch(() => 0);
             if (code >= 200 && code < 300) out.gonderildi++;
             else out.olmadi++;
             // Abonelik artık yok: cihaz kaydı silinir

@@ -4,7 +4,7 @@ import type { SisterId } from './sisters';
 
 export const canBackup = true;
 /** Giriş yapmayanın kaydı nasıl gidebilir */
-export const LOSS = kayip();
+export const loss = (): string => kayip();
 const IDS = Object.keys(SISTER_KEYS) as SisterId[];
 export const readSisters = (): Partial<Record<SisterId, string | null>> => {
   try {

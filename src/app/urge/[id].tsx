@@ -15,14 +15,15 @@ import { ownWord } from '@/lib/ownWord';
 import { endWave, nextWave, startWave, waveCount } from '@/lib/urge';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
+import { cogul, iki } from '../../../ortak/dil';
 
 /** Söz verilmez: sigara dışındaki alışkanlıkta isteğin ne zaman dineceği bilinmez */
-const SAY: [string, string][] = [
-  ['Dur, bir bak.', 'Canın çekti, hemen uymak zorunda değilsin.'],
-  ['Buradasın.', 'Şu an başka bir şey yapman gerekmiyor.'],
-  ['Geçti mi?', 'Geçtiyse dokun, sürüyorsa bir tur daha.'],
+const say = (): [string, string][] => [
+  [iki('Dur, bir bak.', 'Stop and look.'), iki('Canın çekti, hemen uymak zorunda değilsin.', 'You have a craving, you don’t have to follow it right away.')],
+  [iki('Buradasın.', 'You’re here.'), iki('Şu an başka bir şey yapman gerekmiyor.', 'You don’t need to do anything else right now.')],
+  [iki('Geçti mi?', 'Did it pass?'), iki('Geçtiyse dokun, sürüyorsa bir tur daha.', 'If it did, tap. If it’s still here, one more round.')],
 ];
-const AGAIN: [string, string] = ['Yeni bir dalga.', 'Bu kez yerini değiştir: kalk, su iç, biraz yürü.'];
+const again = (): [string, string] => [iki('Yeni bir dalga.', 'A new wave.'), iki('Bu kez yerini değiştir: kalk, su iç, biraz yürü.', 'This time change your place: get up, drink water, walk a little.')];
 const HATCH = Array.from({ length: Math.ceil((DALGA_EN + DALGA_BOY) / 20) }, (_, i) => `M${i * 20 - DALGA_BOY} ${DALGA_BOY}L${i * 20} 0`).join('');
 
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -52,14 +53,14 @@ function Urge() {
     const total = waveCount(chain);
     const less = dalgaSozu(weeks);
     return (
-      <Screen ground={color.sand} footer={<Button title="Tamam" onPress={leave} />}>
+      <Screen ground={color.sand} footer={<Button title={iki('Tamam', 'OK')} onPress={leave} />}>
         <View accessibilityLiveRegion="polite">
-          <Title style={{ marginTop: BAR }}>Geçti.</Title>
-          <Txt style={{ fontSize: 18, lineHeight: 26, marginTop: 4 }}>{took < 1 ? 'Bir dakikadan kısa sürdü.' : `${took} dakika sürdü.`}</Txt>
+          <Title style={{ marginTop: BAR }}>{iki('Geçti.', 'It passed.')}</Title>
+          <Txt style={{ fontSize: 18, lineHeight: 26, marginTop: 4 }}>{took < 1 ? iki('Bir dakikadan kısa sürdü.', 'It took less than a minute.') : iki(`${took} dakika sürdü.`, `It took ${cogul(took, 'minute')}.`)}</Txt>
         </View>
         {/* Tek haftanın tepesi bir şey anlatmaz */}
         {weeks.length > 1 && <View style={{ marginTop: 32 }}><WeekWaves width={width - EDGE * 2} weeks={weeks} /></View>}
-        <Txt kind="strong" style={{ marginTop: weeks.length > 1 ? 18 : 28 }}>{total === 1 ? 'İlk dalgan geçti.' : `Şimdiye kadar ${total} dalga geçti.`}</Txt>
+        <Txt kind="strong" style={{ marginTop: weeks.length > 1 ? 18 : 28 }}>{total === 1 ? iki('İlk dalgan geçti.', 'Your first wave passed.') : iki(`Şimdiye kadar ${total} dalga geçti.`, `${cogul(total, 'wave')} passed so far.`)}</Txt>
         {!!less && <Txt style={{ marginTop: 2 }}>{less}</Txt>}
       </Screen>
     );
@@ -67,7 +68,7 @@ function Urge() {
 
   const p = (now - wave.turn) / 1000 / DALGA;
   const step = p < 0.4 ? 0 : p < 1 ? 1 : 2;
-  const [title, body] = wave.n > 1 && step === 0 ? AGAIN : SAY[step];
+  const [title, body] = wave.n > 1 && step === 0 ? again() : say()[step];
   const word = ownWord(chain, today);
   const h = dalgaBoyu(wave.n);
   const x = dalgaNokta(p);
@@ -79,8 +80,8 @@ function Urge() {
       ground={color.sand}
       footer={
         <>
-          <Button title="Geçti" onPress={passed} />
-          <Button look="text" title="Hâlâ sürüyor" onPress={() => { setWave(nextWave(wave)); setNow(Date.now()); }} />
+          <Button title={iki('Geçti', 'It passed')} onPress={passed} />
+          <Button look="text" title={iki('Hâlâ sürüyor', 'Still here')} onPress={() => { setWave(nextWave(wave)); setNow(Date.now()); }} />
         </>
       }
     >
@@ -111,7 +112,7 @@ function Urge() {
           <Circle cx={x} cy={dalgaTepe(x, h)} r={13} fill={color.sun} stroke={color.ink} strokeWidth={5} />
         </Svg>
       </View>
-      <Txt kind="note" style={{ textAlign: 'center', marginTop: 10 }}>{minutes < 1 ? 'Az önce başladı' : `${minutes} dakikadır buradasın`}</Txt>
+      <Txt kind="note" style={{ textAlign: 'center', marginTop: 10 }}>{minutes < 1 ? iki('Az önce başladı', 'It just started') : iki(`${minutes} dakikadır buradasın`, `You’ve been here for ${cogul(minutes, 'minute')}`)}</Txt>
     </Screen>
   );
 }

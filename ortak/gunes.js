@@ -4,6 +4,7 @@
  * Yan uygulama işini bitirince kendi zincirini düşer. O gün Günebakan açılmadıysa kaç zincir kaldığı bilinmez, güneş çizilmez.
  * Testi dock.test.ts içinde.
  */
+import { cogul, iki } from './dil.js';
 import { halkaSvg } from './halka.js';
 
 /** Kayıttan bugünün hâli: { n, t, gunes } ya da null. gunes, bu zincir düşülmüş yeni kayıttır. Günebakan'ın daha görmediği yeni zincirde sayı bilinmez */
@@ -13,7 +14,7 @@ export const gunesHesap = (gunes, zincir, bugun) => {
   return { n: gunes.hepsi.length - acik.length, t: gunes.hepsi.length, gunes: { ...gunes, acik } };
 };
 /** İşaretin altına yazılan söz */
-export const gunesYazi = ({ n, t }) => (n >= t ? 'Bugün tamam, güneş doğdu' : `Bugün ${t - n} zincirin kaldı`);
+export const gunesYazi = ({ n, t }) => (n >= t ? iki('Bugün tamam, güneş doğdu', 'Today is done, the sun is up') : iki(`Bugün ${t - n} zincirin kaldı`, `${cogul(t - n, 'chain')} left today`));
 
 /** Yediden çok zincirde halka yine yedi parçadır (sunArcs, DaySun.tsx ile aynı) */
 const parcalar = (n, t) => {

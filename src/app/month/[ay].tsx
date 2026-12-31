@@ -17,6 +17,7 @@ import { dueMonth, inMonth, monthPage, MonthRow, monthSum, monthTitle, toNext } 
 import { SISTERS } from '@/lib/sisters';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
+import { cogul, iki, kucult } from '../../../ortak/dil';
 
 const STEP = 34;
 /** Bir zincirin ayı: haftalarının halkaları ve o ay yapılan iş */
@@ -25,7 +26,7 @@ function Line({ row }: { row: MonthRow }) {
   const { chain, weeks, note, sister } = row;
   const closed = weeks.filter((w) => isClosed(chain, w)).length;
   return (
-    <View accessible accessibilityLabel={`${chain.name}: ${weeks.length} halka, ${closed ? `${closed} tanesi kapandı` : 'kapanan yok'}. ${sister ? `${SISTERS.find((s) => s.id === sister)!.name}: ` : ''}${note}`}>
+    <View accessible accessibilityLabel={iki(`${chain.name}: ${weeks.length} halka, ${closed ? `${closed} tanesi kapandı` : 'kapanan yok'}. ${sister ? `${SISTERS.find((s) => s.id === sister)!.name}: ` : ''}${note}`, `${chain.name}: ${cogul(weeks.length, 'ring')}, ${closed ? `${closed} closed` : 'none closed'}. ${sister ? `${SISTERS.find((s) => s.id === sister)!.name}: ` : ''}${note}`)}>
       <Box style={{ paddingHorizontal: 14, paddingTop: 9, paddingBottom: 9, marginTop: 9, borderRadius: 24 }}>
         {/* Ad, halkalar ve iş alt alta: kısa ve uzun adlı kutular aynı boyda durur, halkalar aynı yerde başlar */}
         <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 23 }}>{chain.name}</Txt>
@@ -58,8 +59,8 @@ export default function MonthScreen() {
   if (!page?.rows.length)
     return (
       <Screen>
-        <PageHead title={good ? monthTitle(ay, today) : 'Ayın sayfası'} onBack={back} />
-        <Empty title="Bu ay boş" body="Zincirin yürüdüğü ayların sayfası burada durur." />
+        <PageHead title={good ? monthTitle(ay, today) : iki('Ayın sayfası', 'Month page')} onBack={back} />
+        <Empty title={iki('Bu ay boş', 'This month is empty')} body={iki('Zincirin yürüdüğü ayların sayfası burada durur.', 'The pages of the months your chain ran stay here.')} />
       </Screen>
     );
   return (
@@ -68,7 +69,7 @@ export default function MonthScreen() {
       {page.rows.map((r) => <Line key={r.chain.id} row={r} />)}
       {!!page.line && (
         <View accessible style={{ backgroundColor: color.sand, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 14, marginTop: 14 }}>
-          <Txt kind="note">{`${inMonth(ay)} yazmıştın`}</Txt>
+          <Txt kind="note">{iki(`${inMonth(ay)} yazmıştın`, `You wrote this ${kucult(inMonth(ay).charAt(0))}${inMonth(ay).slice(1)}`)}</Txt>
           <Txt style={{ fontFamily: font.heavy, color: color.own, marginTop: 2 }}>“{page.line}”</Txt>
         </View>
       )}

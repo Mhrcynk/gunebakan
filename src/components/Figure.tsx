@@ -9,6 +9,7 @@ import { type Mark, markIn } from '@/lib/marks';
 import { color, font } from '@/theme';
 import { Tip } from './Aim';
 import { RingShape } from './Ring';
+import { cogul, iki } from '../../ortak/dil';
 
 type Props = { chain: Chain; weeks: Day[]; today: Day; scale: number; wide?: boolean; selected?: Day | null; onSelect?: (w: Day) => void; crop?: boolean; /** Arkadaşla birlikte kapanan haftalar: halkaya takılı küçük bir halka */ shared?: Day[]; /** Zincirin ucu: ucundakinin haftası üç ışınla durur */ tip?: Day | null; /** Yan uygulamada biten kitap ve dersler: halkaya takılı küçük bir kitap ya da konuşma balonu */ marks?: Mark[] };
 export const FIGURE = { width: 390, height: 648 };
@@ -182,7 +183,7 @@ export function Figure({ scale, onSelect, crop, ...art }: Props) {
               onPress={() => onSelect(w)}
               accessibilityRole="button"
               accessibilityState={{ selected: w === selected }}
-              accessibilityLabel={`${formatWeek(w)}, ${countIn(chain, w)} gün${shared?.includes(w) ? ', birlikte kapandı' : ''}${w === tip ? ', zincirin ucu' : ''}${markIn(marks, w) && `, ${markIn(marks, w)}`}`}
+              accessibilityLabel={iki(`${formatWeek(w)}, ${countIn(chain, w)} gün${shared?.includes(w) ? ', birlikte kapandı' : ''}${w === tip ? ', zincirin ucu' : ''}${markIn(marks, w) && `, ${markIn(marks, w)}`}`, `${formatWeek(w)}, ${cogul(countIn(chain, w), 'day')}${shared?.includes(w) ? ', closed together' : ''}${w === tip ? ', the end of the chain' : ''}${markIn(marks, w) && `, ${markIn(marks, w)}`}`)}
               style={{ position: 'absolute', left: (cx + s.x - hit) * scale, top: (cy + s.y - hit - top) * scale, width: hit * 2 * scale, height: hit * 2 * scale, borderRadius: hit }}
             />
           );

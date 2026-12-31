@@ -1,6 +1,8 @@
 /* Sayfa Arası: kayıt biçimi, hesaplar ve iki cihazın kaydını birleştirme. Ekran bilmez, testleri kitap.test.ts içinde. */
 (function (kok) {
   'use strict';
+  // Sayfada Dock'tan, testlerde dosyadan gelir
+  const { cogul, iki } = typeof Dock === 'undefined' ? require('../../ortak/dil.js') : Dock;
   const nesne = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
   const GUN = 864e5;
   const say = (g) => Math.round(Date.parse(g + 'T00:00:00Z') / GUN);
@@ -127,7 +129,7 @@
   const islenir = (s, g) => !(s.tek.zincir && s.tek.zincir.kapali && s.tek.zincir.kapali[g] === 1);
   const sureYazi = (dk) => {
     const t = Math.round(dk);
-    return t < 60 ? `${t} dk` : t % 60 ? `${Math.floor(t / 60)} sa ${t % 60} dk` : `${t / 60} sa`;
+    return t < 60 ? iki(`${t} dk`, `${t} min`) : t % 60 ? iki(`${Math.floor(t / 60)} sa ${t % 60} dk`, `${Math.floor(t / 60)} h ${t % 60} min`) : iki(`${t / 60} sa`, `${t / 60} h`);
   };
   /** Günebakan'daki halkanın altına yazılacak satır: pazartesi -> "61 sayfa, 1 sa 35 dk" */
   const haftalar = (s) => {
@@ -138,7 +140,7 @@
         h.n += o.n;
         h.dk += o.dk || 0;
       }
-    return Object.fromEntries(Object.keys(t).sort().map((h) => [h, [t[h].n > 0 && `${t[h].n} sayfa`, t[h].dk > 0 && sureYazi(t[h].dk)].filter(Boolean).join(', ')]).filter(([, y]) => y));
+    return Object.fromEntries(Object.keys(t).sort().map((h) => [h, [t[h].n > 0 && iki(`${t[h].n} sayfa`, cogul(t[h].n, 'page')), t[h].dk > 0 && sureYazi(t[h].dk)].filter(Boolean).join(', ')]).filter(([, y]) => y));
   };
   /** Günebakan'ın ay sayfası için: ay -> "412 sayfa, bir kitap bitti". Hafta, pazartesisinin ayına sayılır */
   const aylar = (s) => {
@@ -148,7 +150,7 @@
       for (const o of okumalar(s, k.id)) ay(o.g).n += o.n;
       if (k.durum === 'bitti' && k.son) ay(k.son).son += 1;
     }
-    return Object.fromEntries(Object.keys(t).sort().map((h) => [h, [t[h].n > 0 && `${t[h].n} sayfa`, t[h].son > 0 && `${t[h].son === 1 ? 'bir' : t[h].son} kitap bitti`].filter(Boolean).join(', ')]).filter(([, y]) => y));
+    return Object.fromEntries(Object.keys(t).sort().map((h) => [h, [t[h].n > 0 && iki(`${t[h].n} sayfa`, cogul(t[h].n, 'page')), t[h].son > 0 && iki(`${t[h].son === 1 ? 'bir' : t[h].son} kitap bitti`, `${t[h].son === 1 ? 'one book' : `${t[h].son} books`} finished`)].filter(Boolean).join(', ')]).filter(([, y]) => y));
   };
 
   // ---- bitiş günü ----
@@ -213,7 +215,7 @@
   const izler = (s) => {
     const t = {};
     for (const k of kitaplar(s, 'bitti')) if (k.son) (t[pazartesi(k.son)] = t[pazartesi(k.son)] || []).push(k.ad);
-    return Object.fromEntries(Object.entries(t).map(([h, l]) => [h, `${l.length > 2 ? `${l.length} kitap` : l.join(' ve ')} bitti`]));
+    return Object.fromEntries(Object.entries(t).map(([h, l]) => [h, iki(`${l.length > 2 ? `${l.length} kitap` : l.join(' ve ')} bitti`, `Finished ${l.length > 2 ? `${l.length} books` : l.join(' and ')}`)]));
   };
   const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, aylar, izler, bitis, gunluk, alintilar, donen };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;

@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { DAY, Day, DAYS_LONG, DAYS_SHORT, dateOf, formatDay, toDay, toISO } from '@/lib/calendar';
+import { DAY, Day, dateOf, daysShort, formatDayLong, toDay, toISO } from '@/lib/calendar';
 import { Chain } from '@/lib/chains';
 import { scribble } from '@/lib/pencil';
 import { offOf } from '@/lib/workdays';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 import { bandsOf, OffBand } from './OffBand';
+import { iki } from '../../ortak/dil';
 
 type Props = { chain: Chain; week: Day; today: Day; size?: number; onToggle?: (day: Day, marked: boolean) => void; /** Tatil ya da izin gününe dokunuldu */ onOff?: (day: Day) => void; /** Arkadaşın satırı: gün adları yazmaz, dokunulmaz */ plain?: boolean };
 
@@ -20,7 +21,7 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, onOff, plai
   return (
     <View onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {wide > 0 && bandsOf(chain, week).map((b) => <OffBand key={`s${b.i}`} band={b} left={b.i * step} width={(b.n - 1) * step + size} top={21 + size / 2 - 15} height={30} />)}
-      {DAYS_SHORT.map((name, i) => {
+      {daysShort().map((name, i) => {
         const day = week + i * DAY;
         const marked = !!chain.days[toISO(day)];
         const off = day > today || day < toDay(chain.start);
@@ -28,8 +29,8 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, onOff, plai
         const no = marked || day < toDay(chain.start) ? null : offOf(chain, day);
         if (no === 'hafta') return <View key={name} style={{ width: size, minHeight: 58 }} />;
         if (no) return (
-          <Press key={name} to={0.94} disabled={!onOff} accessibilityRole={onOff ? 'button' : 'text'} accessibilityLabel={`${formatDay(day)} ${DAYS_LONG[i]}, ${no === 'izin' ? 'izinlisin' : 'resmi tatil'}`} onPress={() => onOff?.(day)} style={{ width: size, alignItems: 'center', minHeight: 58 }}>
-            <Text maxFontSizeMultiplier={1.1} style={{ width: size + 16, textAlign: 'center', fontFamily: isToday ? font.heavy : font.regular, fontSize: 13, lineHeight: 18, color: isToday ? color.ink : color.mute }}>{isToday && size >= 36 ? 'Bugün' : name}</Text>
+          <Press key={name} to={0.94} disabled={!onOff} accessibilityRole={onOff ? 'button' : 'text'} accessibilityLabel={`${formatDayLong(day)}, ${no === 'izin' ? iki('izinlisin', 'day off') : iki('resmi tatil', 'public holiday')}`} onPress={() => onOff?.(day)} style={{ width: size, alignItems: 'center', minHeight: 58 }}>
+            <Text maxFontSizeMultiplier={1.1} style={{ width: size + 16, textAlign: 'center', fontFamily: isToday ? font.heavy : font.regular, fontSize: 13, lineHeight: 18, color: isToday ? color.ink : color.mute }}>{isToday && size >= 36 ? iki('Bugün', 'Today') : name}</Text>
           </Press>
         );
         return (
@@ -42,10 +43,10 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, onOff, plai
             onPress={() => onToggle?.(day, marked)}
             accessibilityRole={onToggle ? 'checkbox' : 'text'}
             accessibilityState={{ checked: marked, disabled: off }}
-            accessibilityLabel={`${formatDay(day)} ${DAYS_LONG[i]}${plain ? (marked ? ', işaretli' : ', boş') : ''}`}
+            accessibilityLabel={`${formatDayLong(day)}${plain ? (marked ? iki(', işaretli', ', marked') : iki(', boş', ', empty')) : ''}`}
           >
             {!plain && <Text maxFontSizeMultiplier={1.1} style={{ width: size + 16, textAlign: 'center', fontFamily: isToday ? font.heavy : font.regular, fontSize: 13, lineHeight: 18, color: off ? color.mute : color.ink }}>
-              {isToday && size >= 36 ? 'Bugün' : name}
+              {isToday && size >= 36 ? iki('Bugün', 'Today') : name}
             </Text>}
             <Svg width={size} height={size} viewBox="0 0 40 40">
               <Circle cx={20} cy={20} r={isToday ? 18.4 : 19} fill={marked ? color.tint : color.kutu} stroke={isToday || marked ? color.ink : color.faint} strokeWidth={isToday ? 2.8 : marked ? 2 : 1.6} />

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Günebakan invite</title>
+<meta name="description" content="Günebakan is a simple calendar that keeps your habits ring by ring. You and your friend keep your chains side by side.">
+<meta property="og:title" content="Your friend invites you to Günebakan">
+<meta property="og:description" content="You choose how many days a week. Each day you do it is a piece, a full week is a ring. Keep your chains side by side.">
+<meta property="og:image" content="https://mhrcynk.github.io/gunebakan/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FCEFDD" data-zemin="sand">
+<link rel="icon" type="image/png" href="/gunebakan/icon-192.png?v=3">
+<script src="/gunebakan/ortak/gorunum.js?v=5"></script>
+<style>
+@font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(/gunebakan/ortak/nunito-600.woff2?v=1) format('woff2'); }
+@font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(/gunebakan/ortak/nunito-900.woff2?v=1) format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100vh; display: grid; place-items: center; font: 600 calc(17px * var(--g-y1, 1))/1.5 Nunito, system-ui, sans-serif; color: var(--g-ink); background: var(--g-sand); }
+main { max-width: 420px; padding: 32px 24px; text-align: center; }
+img { width: 96px; height: 96px; border-radius: 24px; }
+h1 { font-weight: 900; font-size: calc(28px * var(--g-y2, 1)); line-height: 1.25; margin: 18px 0 8px; }
+:root { --ink: var(--g-ink); --sea: var(--g-sun); --dolu: var(--g-tint); --dsea: var(--g-dugmeTara); --on: var(--g-on); }
+.dugme { display: block; width: 100%; min-height: 54px; margin-top: 20px; border: 0; font: 900 calc(17px * var(--g-y1, 1))/1.3 Nunito, system-ui, sans-serif; padding: 15px 18px; text-decoration: none; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--g-sun); outline-offset: 3px; }
+[hidden] { display: none !important; }
+#oldu { margin-top: 12px; min-height: 26px; }
+</style>
+<link rel="stylesheet" href="/gunebakan/ortak/dugme.css?v=7">
+</head>
+<body>
+<main>
+<img src="/gunebakan/icon-192.png?v=3" alt="">
+<h1 id="baslik">Davetin açılıyor</h1>
+<p id="yazi">Birazdan Günebakan’a geçeceksin.</p>
+<button class="dugme" id="kopya" type="button" hidden>Bağlantıyı kopyala</button>
+<a class="dugme" id="git" href="/gunebakan/" hidden>Günebakan’a geç</a>
+<p id="oldu" role="status"></p>
+<noscript><p>Daveti açmak için tarayıcıda JavaScript açık olmalı. <span lang="en">JavaScript has to be on in your browser.</span></p></noscript>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  // Dili gorunum.js belirler: telefonun dili ya da Günebakan'da seçilen
+  var en = document.documentElement.lang === 'en';
+  var iki = function (tr, ing) { return en ? ing : tr; };
+  if (en) {
+    document.title = 'Günebakan invite';
+    $('baslik').textContent = 'Opening your invite';
+    $('yazi').textContent = 'You’ll be taken to Günebakan in a moment.';
+    $('kopya').textContent = 'Copy the link';
+    $('git').textContent = 'Go to Günebakan';
+  }
+  var de = function (b, y) { $('baslik').textContent = b; $('yazi').textContent = y; };
+  // Kod adresin # işaretinden sonrasındadır, sunucuya gitmez
+  var kod = location.hash.slice(1);
+  if (!/^[a-z0-9]{16,40}$/.test(kod)) {
+    de(iki('Bağlantı eksik', 'Incomplete link'), iki('Davet bağlantısının bir kısmı kopmuş görünüyor. Arkadaşından yeniden iste.', 'Part of the invite link seems to be missing. Ask your friend for a new one.'));
+    $('git').hidden = false;
+    return;
+  }
+  // Google, bazı uygulamaların kendi penceresinde girişe izin vermez
+  if (/FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok|musical_ly/.test(navigator.userAgent)) {
+    de(iki('Arkadaşın seni Günebakan’a çağırıyor', 'Your friend invites you to Günebakan'), iki('Haftada kaç gün, sen seç. Yaptığın her gün bir parça, dolunca bir halka. Bu pencerede Google girişi açılmaz: bağlantıyı kopyalayıp Safari ya da Chrome’a yapıştır.', 'You choose how many days a week. Each day you do it is a piece, a full week is a ring. Google sign-in doesn’t open in this window: copy the link and paste it into Safari or Chrome.'));
+    $('kopya').hidden = false;
+    $('kopya').onclick = function () {
+      var bitti = function () { $('oldu').textContent = iki('Kopyalandı.', 'Copied.'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(bitti, function () { $('oldu').textContent = iki('Kopyalanamadı. Sağ üstteki menüden tarayıcıda aç.', 'Couldn’t copy it. Open it in your browser from the menu at the top right.'); });
+      else $('oldu').textContent = iki('Kopyalanamadı. Sağ üstteki menüden tarayıcıda aç.', 'Couldn’t copy it. Open it in your browser from the menu at the top right.');
+    };
+    return;
+  }
+  try {
+    localStorage.setItem('zincir/davet', kod);
+  } catch (e) {
+    de(iki('Davet açılamadı', 'Couldn’t open the invite'), iki('Tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.', 'Your browser doesn’t allow saving data. If you’re in a private tab, open it in a normal one.'));
+    return;
+  }
+  location.replace('/gunebakan/');
+})();
+</script>
+</body>
+</html>

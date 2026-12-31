@@ -25,6 +25,7 @@ import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
 import { color } from '@/theme';
+import { cogul, iki } from '../../ortak/dil';
 
 /** Haftanın kutusu: adı, düğmesi ve günleri */
 const WEEK_BOX = 154;
@@ -68,7 +69,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const asked = year === now ? chain.goal : askedIn(chain, own[own.length - 1] ?? weeks[0]);
   const rule = goalText(asked, year === now ? isWork(chain, today) : worksIn(chain, own[own.length - 1] ?? weeks[0]));
   const off = offOf(chain, today);
-  const days = `${total.days} gün${total.amount ? `, ${totalText(total)}` : ''}`;
+  const days = iki(`${total.days} gün${total.amount ? `, ${totalText(total)}` : ''}`, `${cogul(total.days, 'day')}${total.amount ? `, ${totalText(total)}` : ''}`);
   const range = formatRangeShort(weeks[0], weeks[weeks.length - 1] + WEEK - DAY);
   const closed = closedCount(chain, year, current + WEEK);
   const name = chain.weeks ? '' : yearNameOf(state.chains, year);
@@ -78,12 +79,12 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const goal = ahead && (chain.weeks || ahead.year === year) ? totalText(ahead.total) : null;
   // Süren yılda bu hafta da sayılır
   const left = !chain.archived && weeks.includes(current) ? weeks.length - weeks.indexOf(current) : 0;
-  const more = left ? `${left} hafta daha var` : '';
+  const more = left ? iki(`${left} hafta daha var`, `${cogul(left, 'week')} to go`) : '';
   /** Alt gözün yazısı: yılın adı varsa o, yoksa süren yılda varılacak yer. Altında kapanan halkalar ve kalan haftalar */
   const plain = weeks[0] > current
-    ? { big: titled ? name : `${weeks.length} halka`, small: `Her halka bir hafta,\nilki ${formatDayIn(weeks[0])}` }
-    : { big: titled ? name : `${closed} halka`, small: [titled ? `${closed} halka kapandı` : 'kapandı', more].filter(Boolean).join('\n') };
-  const low = goal && !titled ? { big: goal, small: 'her halkayı kapatırsan' } : plain;
+    ? { big: titled ? name : iki(`${weeks.length} halka`, cogul(weeks.length, 'ring')), small: iki(`Her halka bir hafta,\nilki ${formatDayIn(weeks[0])}`, `One ring, one week,\nstarting ${formatDayIn(weeks[0])}`) }
+    : { big: titled ? name : iki(`${closed} halka`, cogul(closed, 'ring')), small: [titled ? iki(`${closed} halka kapandı`, `${cogul(closed, 'ring')} closed`) : iki('kapandı', 'closed'), more].filter(Boolean).join('\n') };
+  const low = goal && !titled ? { big: goal, small: iki('her halkayı kapatırsan', 'if you close every ring') } : plain;
   // Yer enine genişse şekil yatar
   const infinity = !bare && kind === 'eight' && width > height;
 
@@ -91,7 +92,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const group = weeksWith(chain, together.withOthers(chain), weeks);
   const friend = group?.mates.length === 1 ? group.mates[0] : null;
   const shared = group ? sharedWeeks(chain, group, today) : undefined;
-  const withWhom = friend ? `${friend.ad} ile` : group ? `${group.mates.length + 1} kişi birlikte` : '';
+  const withWhom = friend ? iki(`${friend.ad} ile`, `With ${friend.ad}`) : group ? iki(`${group.mates.length + 1} kişi birlikte`, `${group.mates.length + 1} people together`) : '';
 
   // Zincirin ucundaki, boş duran alt gözde yazar: süren yılda ve ucun düştüğü yılda
   const tip = chain.weeks || (!chain.archived && year === now) || year === aimYear ? aim : null;
@@ -106,13 +107,13 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       {!infinity && <Txt kind="title" style={{ position: 'absolute', top: 18 * scale, left: 0, right: 0, textAlign: 'center' }}>{chain.weeks ? durationName(chain.weeks) : year}</Txt>}
       <View pointerEvents="none" style={{ position: 'absolute', left: 95 * scale, width: 220 * scale, top: 150 * scale }}>
         <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 220 * scale, 29, 2)]}>{chain.name}</Txt>
-        <Txt kind="note" style={{ textAlign: 'center' }}>{total.days ? `${days} ${chain.quit ? 'direndin' : 'oldu'}` : rule}</Txt>
+        <Txt kind="note" style={{ textAlign: 'center' }}>{total.days ? `${days} ${chain.quit ? iki('direndin', 'resisted') : iki('oldu', 'done')}` : rule}</Txt>
         {!!withWhom && <Txt kind="note" style={{ textAlign: 'center' }}>{withWhom}</Txt>}
       </View>
       {guide.on && !bare ? (
         <View style={{ position: 'absolute', left: 519 * scale, width: 240 * scale, top: 138 * scale }}><EyeTip size={16} onClose={guide.close} /></View>
       ) : tip ? (
-        <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 145 * scale }}>
+        <Press to={0.97} accessibilityRole="button" accessibilityLabel={iki(`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`, `At the end of the chain: ${tip.aim.ad}, ${aimLine(tip)}`)} onPress={toTip} style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 145 * scale }}>
           <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(tip.aim.ad, 220 * scale, 29, 2)]}>{tip.aim.ad}</Txt>
           <Txt kind="note" style={{ textAlign: 'center' }}>{aimLine(tip)}</Txt>
         </Press>
@@ -156,9 +157,9 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   // Tek yılı olan zincirde ok durmaz
   const turner = (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      {years.length > 1 && <IconButton icon="back" label="Önceki yıl" disabled={at <= 0} onPress={() => turn(year - 1)} style={{ width: width < 375 ? 36 : 44 }} />}
+      {years.length > 1 && <IconButton icon="back" label={iki('Önceki yıl', 'Previous year')} disabled={at <= 0} onPress={() => turn(year - 1)} style={{ width: width < 375 ? 36 : 44 }} />}
       <Swap value={String(year)}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ width: 74, textAlign: 'center', fontSize: 25, lineHeight: 34, color: color.own }}>{t}</Txt>}</Swap>
-      {years.length > 1 && <IconButton icon="next" label="Sonraki yıl" disabled={at >= years.length - 1} onPress={() => turn(year + 1)} style={{ width: width < 375 ? 36 : 44 }} />}
+      {years.length > 1 && <IconButton icon="next" label={iki('Sonraki yıl', 'Next year')} disabled={at >= years.length - 1} onPress={() => turn(year + 1)} style={{ width: width < 375 ? 36 : 44 }} />}
     </View>
   );
   // Yıl ortada durur; yanına yazı sığmazsa düğme yalnızca simgedir
@@ -167,9 +168,9 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const toEdit = () => router.push({ pathname: '/edit/[id]', params: { id: chain.id } });
   const edit =
     (width + mid) / 2 > width - EDGE - word ? (
-      <Corner><IconButton icon="duzenle" label="Zinciri düzenle" onPress={toEdit} /></Corner>
+      <Corner><IconButton icon="duzenle" label={iki('Zinciri düzenle', 'Edit the chain')} onPress={toEdit} /></Corner>
     ) : (
-      <Button small title="Düzenle" look="outline" accessibilityLabel="Zinciri düzenle" onPress={toEdit} style={{ paddingHorizontal: 11 }} />
+      <Button small title={iki('Düzenle', 'Edit')} look="outline" accessibilityLabel={iki('Zinciri düzenle', 'Edit the chain')} onPress={toEdit} style={{ paddingHorizontal: 11 }} />
     );
 
   /** Yılın sekizi: halkaya dokununca o hafta altta açılır */
@@ -186,11 +187,11 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     return (
       <View>
         <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} shared={shared} tip={tipWeek} marks={marks} />
-        {words(112, chain.name, total.days ? `${days} ${chain.quit ? 'direndin' : 'oldu'}${withWhom && `\n${withWhom}`}` : withWhom || rule)}
+        {words(112, chain.name, total.days ? `${days} ${chain.quit ? iki('direndin', 'resisted') : iki('oldu', 'done')}${withWhom && `\n${withWhom}`}` : withWhom || rule)}
         {guide.on ? (
           <View style={{ position: 'absolute', left: (scale < 0.76 ? 74 : 98) * scale, width: (scale < 0.76 ? 242 : 194) * scale, top: 443 * scale }}><EyeTip size={scale < 0.76 ? 12 : 14.5} tight={scale < 0.86} onClose={guide.close} /></View>
         ) : tip ? (
-          <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={[at(453), { minHeight: 64 }]}>
+          <Press to={0.97} accessibilityRole="button" accessibilityLabel={iki(`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`, `At the end of the chain: ${tip.aim.ad}, ${aimLine(tip)}`)} onPress={toTip} style={[at(453), { minHeight: 64 }]}>
             <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 178 * scale, 23.5 * f)]}>{tip.aim.ad}</Txt>
             <Txt kind="note" style={{ textAlign: 'center', fontSize: 14 * f, lineHeight: 20 * f }}>{aimLine(tip)}</Txt>
           </Press>
@@ -205,16 +206,16 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       <View>
         <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} crop shared={shared} tip={tipWeek} marks={marks} />
         {kind === 'circle' && tip && (
-          <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={{ position: 'absolute', left: 138 * scale, width: 114 * scale, top: (290 - CROP.top) * scale, minHeight: 92 * scale, justifyContent: 'center' }}>
+          <Press to={0.97} accessibilityRole="button" accessibilityLabel={iki(`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`, `At the end of the chain: ${tip.aim.ad}, ${aimLine(tip)}`)} onPress={toTip} style={{ position: 'absolute', left: 138 * scale, width: 114 * scale, top: (290 - CROP.top) * scale, minHeight: 92 * scale, justifyContent: 'center' }}>
             <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 114 * scale, 21)]}>{tip.aim.ad}</Txt>
             <Txt kind="note" style={{ textAlign: 'center' }}>{aimLine(tip)}</Txt>
           </Press>
         )}
         {kind === 'circle' && !tip && (
           <View pointerEvents="none" style={{ position: 'absolute', left: 133 * scale, width: 124 * scale, top: (294 - CROP.top) * scale }}>
-            <Txt kind="title" numberOfLines={1} style={[{ textAlign: 'center' }, fit(`${total.days} gün`, 124 * scale, 29)]}>{total.days} gün</Txt>
+            <Txt kind="title" numberOfLines={1} style={[{ textAlign: 'center' }, fit(iki(`${total.days} gün`, cogul(total.days, 'day')), 124 * scale, 29)]}>{iki(`${total.days} gün`, cogul(total.days, 'day'))}</Txt>
             {total.amount && <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', fontSize: Math.min(14, 16 * scale), lineHeight: Math.min(20, 23 * scale) }}>{totalText(total)}</Txt>}
-            {!!goal && <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', fontSize: Math.min(14, 16 * scale), lineHeight: Math.min(20, 23 * scale) }}>hedef {goal}</Txt>}
+            {!!goal && <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center', fontSize: Math.min(14, 16 * scale), lineHeight: Math.min(20, 23 * scale) }}>{iki(`hedef ${goal}`, `goal ${goal}`)}</Txt>}
           </View>
         )}
       </View>
@@ -226,14 +227,14 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       <View style={{ height: top, width: '100%', maxWidth: infinity ? undefined : COLUMN, alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: BAR, paddingHorizontal: EDGE }}>
           <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' }}>{long ? turner : <Txt kind="label">{range}</Txt>}</View>
-          {onClose ? <Back label="Bugüne dön" onPress={onClose} /> : <View />}
+          {onClose ? <Back label={iki('Bugüne dön', 'Back to today')} onPress={onClose} /> : <View />}
           {edit}
         </View>
         {!long && (
           <View style={{ flexDirection: 'row', alignItems: 'center', height: 60, paddingHorizontal: EDGE }}>
             <View style={{ flex: 1 }}>
               <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - EDGE * 2, 27)}>{chain.name}</Txt>
-              <Txt kind="note" numberOfLines={1}>{`${withWhom ? `${withWhom}, ` : ''}${rule}, ${formatDayIn(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
+              <Txt kind="note" numberOfLines={1}>{`${withWhom ? `${withWhom}, ` : ''}${rule}, ${endOf(chain) <= current ? iki(`${formatDayIn(lastDayOf(chain))} bitti`, `ended ${formatDayIn(lastDayOf(chain))}`) : iki(`${formatDayIn(lastDayOf(chain))} bitiyor`, `ends ${formatDayIn(lastDayOf(chain))}`)}`}</Txt>
             </View>
           </View>
         )}
@@ -255,11 +256,11 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         <Box style={{ paddingTop: 10, paddingBottom: 14, paddingHorizontal: width < 350 ? 7 : 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
             <View style={{ flex: 1 }}>
-              <Swap value={selected === current ? 'Bu hafta' : formatWeek(selected)}>{(t) => <Txt kind="strong">{t}</Txt>}</Swap>
+              <Swap value={selected === current ? iki('Bu hafta', 'This week') : formatWeek(selected)}>{(t) => <Txt kind="strong">{t}</Txt>}</Swap>
               <Swap value={say}>{(t) => <Txt kind="note" numberOfLines={scale > 1 || say === iz ? 2 : 1}>{t}</Txt>}</Swap>
               {!!iz && say !== iz && <Txt kind="note" numberOfLines={2}>{iz}</Txt>}
             </View>
-            {can && selected !== current && <Button small look="outline" title="Bu hafta" accessibilityLabel="Bu haftaya dön" onPress={() => turn(null)} />}
+            {can && selected !== current && <Button small look="outline" title={iki('Bu hafta', 'This week')} accessibilityLabel={iki('Bu haftaya dön', 'Back to this week')} onPress={() => turn(null)} />}
             {can && selected === current && off && !done && <OffWord kind={off} />}
             {can && selected === current && (!off || done) && <DoneButton chain={chain} done={done} onPress={() => mark(chain)} />}
           </View>

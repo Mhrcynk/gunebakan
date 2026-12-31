@@ -2,7 +2,8 @@
  * Zincirin ucunda: halkalar kapanınca yapılacak şey. Tek yürüyen zincirde zincirin kendisinde (uc), birlikte yürüyende ortak kayıtta durur.
  * Kaçan hafta sıfırlamaz, yalnızca ileri kaydırır. Uygulama ne yapılacağını önermez.
  */
-import { DAY, Day, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, yearOf } from './calendar';
+import { cogul, iki } from '../../ortak/dil';
+import { DAY, Day, formatDay, formatDayIn, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, yearOf } from './calendar';
 import { Chain, countIn, endOf, firstWeek, freeDays, goalOf, isClosed, restsIn } from './chains';
 import { chainOf, firstShared, Group, isResting, sideOf } from './together';
 
@@ -111,7 +112,7 @@ export const aimState = (c: Chain, g: Group | null, today: Day): AimState | null
   return { aim, done, left: aim.n - done, day, kind: day === null ? (done >= aim.n ? 'ready' : 'going') : day > today ? 'set' : day === today ? 'today' : 'past' };
 };
 /** Tek satırda hâli: "2 halka kaldı", "28 Mart Pazar" */
-export const aimLine = (s: AimState): string => (s.kind === 'past' ? `${formatDay(s.day!)} günüydü` : s.kind === 'going' ? `${s.left} halka kaldı` : s.kind === 'ready' ? 'zamanı geldi' : s.kind === 'today' ? 'bugün' : formatDayLong(s.day!));
+export const aimLine = (s: AimState): string => (s.kind === 'past' ? iki(`${formatDay(s.day!)} günüydü`, `it was ${formatDayIn(s.day!)}`) : s.kind === 'going' ? iki(`${s.left} halka kaldı`, `${cogul(s.left, 'ring')} to go`) : s.kind === 'ready' ? iki('zamanı geldi', 'it’s time') : s.kind === 'today' ? iki('bugün', 'today') : formatDayLong(s.day!));
 /** Görülen an: hedefin kimliği, gün seçildiyse günüyle */
 export const seenKey = (a: Aim) => (a.gun ? `${a.id}~${a.gun}` : a.id);
 /** "Zamanı geldi" bu kişiye daha gösterilmedi */
@@ -135,5 +136,9 @@ export const kept = (c: Chain, g: Group | null, today: Day): Aim | null => {
 
 /** Yapılanlar, en yenisi üstte */
 export const doneList = (c: Chain) => Object.entries(readDone(c.yapilan)).map(([id, d]) => ({ id, ...d })).sort((a, b) => (a.gun < b.gun ? 1 : -1));
-export const doneNote = (d: Done, today: Day) => `${formatDay(toDay(d.gun))}${yearOf(toDay(d.gun)) === yearOf(today) ? '' : ` ${yearOf(toDay(d.gun))}`}, ${d.n} halkanın ucunda`;
+export const doneNote = (d: Done, today: Day) => {
+  const year = yearOf(toDay(d.gun));
+  const when = `${formatDay(toDay(d.gun))}${year === yearOf(today) ? '' : iki(` ${year}`, `, ${year}`)}`;
+  return iki(`${when}, ${d.n} halkanın ucunda`, `${when}, at the end of ${cogul(d.n, 'ring')}`);
+};
 export const lastDayOfWeek = (week: Day) => week + 6 * DAY;

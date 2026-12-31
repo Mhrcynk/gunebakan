@@ -1,6 +1,7 @@
 /* Dile Gel: seviyeye göre haftada bir konuşma, günde dört kelime. Kayıt cihazda durur, giriş yapılırsa Google hesabına da yazılır. */
 (() => {
   'use strict';
+  const { cogul, iki, sayi } = Dock;
   const AD = 'Dile Gel';
   const KEY = 'ingilizce/v1';
   /** Boyanın yarıya inmesi için geçen gün. Her hatırlayışta bir sonrakine geçilir. */
@@ -14,22 +15,20 @@
   const seviye = () => Kayit.seviye(S) || 'A1';
   const haftaAdi = (s = seviye()) => Kayit.haftaAdi(s);
   /** Kayıttaki '1' ya da 'B1-1' adından dersin adı */
-  const dersAdi = (k) => {
+  const dersAdi = (k, icerik = C) => {
     const [s, no] = k.includes('-') ? k.split('-') : ['A1', k];
-    const h = C.seviyeler[s] && C.seviyeler[s].haftalar[no - 1];
+    const h = icerik.seviyeler[s] && icerik.seviyeler[s].haftalar[no - 1];
     return h ? h.ad : '';
   };
+  /** Dersler o dilde: İngilizce arayüzde Türkçe karşılığın yerinde kısa İngilizce açıklama durur */
+  const icerikte = (d) => Kayit.dildeki(window.DileGelVeri.icerik, d === 'en' ? window.DileGelVeri.en : null);
   const haftayiKur = () => { H = C.seviyeler[seviye()].haftalar[0]; };
 
   // ---- kayıt ----
   const isoGun = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const bugun = () => isoGun(new Date());
   const gunFarki = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
-  const AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
-  const tarih = (iso, ek = 0) => {
-    const d = new Date(Date.parse(iso + 'T00:00:00Z') + ek * 864e5);
-    return `${d.getUTCDate()} ${AYLAR[d.getUTCMonth()]}`;
-  };
+  const tarih = (iso, ek = 0) => Dock.gunYaz(Date.parse(iso + 'T00:00:00Z') + ek * 864e5);
   const oku = () => {
     try {
       return Kayit.onar(JSON.parse(localStorage.getItem(KEY)));
@@ -285,7 +284,7 @@
       if (kayit === k) kayit = null;
       dugme.classList.remove('acik');
       dugme.style.removeProperty('--ses');
-      dugme.setAttribute('aria-label', 'Kaydet');
+      dugme.setAttribute('aria-label', iki('Kaydet', 'Record'));
       dugme.innerHTML = ikon('mik', 36, 'currentColor');
       if (k.iptal) return;
       if (parca.length) bitince(new Blob(parca, { type: rec.mimeType || parca[0].type }));
@@ -294,7 +293,7 @@
     k.kapat = () => rec.state !== 'inactive' && rec.stop();
     rec.start();
     dugme.classList.add('acik');
-    dugme.setAttribute('aria-label', 'Kaydı bitir');
+    dugme.setAttribute('aria-label', iki('Kaydı bitir', 'Finish recording'));
     dugme.innerHTML = ikon('dur', 40, 'currentColor');
   };
 
@@ -419,19 +418,19 @@
     const parca = Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null));
     const son = h.dolu - 1;
     const renkli = Kayit.calisilan(S).includes(bugun()) && Kayit.islenir(S, bugun()) && h.sayilan <= h.hedef ? son : -1;
-    return el('div', { class: h.hedef && h.dolu === h.hedef ? 'halka tam' : 'halka', role: 'img', 'aria-label': `Bu hafta ${h.n} gün çalıştın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}` },
+    return el('div', { class: h.hedef && h.dolu === h.hedef ? 'halka tam' : 'halka', role: 'img', 'aria-label': iki(`Bu hafta ${h.n} gün çalıştın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `You studied on ${cogul(h.n, 'day')} this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`) },
       el('div', { html: Dock.halkaSvg(parca, { bugun: renkli, yeni: yeni && h.sayilan <= h.hedef ? son : -1, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }),
-      el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, String(h.n)), el('span', {}, 'gün çalıştın')));
+      el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, String(h.n)), el('span', {}, iki('gün çalıştın', h.n === 1 ? 'day studied' : 'days studied'))));
   };
   const parcaBoya = (w, on, sira = 0) => {
     const a = tazelik(w);
     const b = el('i');
     b.style.opacity = Math.max(0.06, a * a * 0.95).toFixed(2);
-    return el('button', { type: 'button', class: `boya${a <= 0.5 ? ' sol' : ''}${a < 0.2 ? ' bitik' : ''}`, on, style: `--s:${sira}`, 'aria-label': `${w}, ${a <= 0.5 ? 'solmak üzere' : 'taze'}` }, b, el('b', { lang: 'en' }, w));
+    return el('button', { type: 'button', class: `boya${a <= 0.5 ? ' sol' : ''}${a < 0.2 ? ' bitik' : ''}`, on, style: `--s:${sira}`, 'aria-label': `${w}, ${a <= 0.5 ? iki('solmak üzere', 'fading') : iki('taze', 'fresh')}` }, b, el('b', { lang: 'en' }, w));
   };
   /** İç ekranın başlığı docklu olursa altında dock durur */
   const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
-  const ust = (yazi, sag) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ana ekrana dön', on: eve, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
+  const ust = (yazi, sag) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ana ekrana dön', 'Back to the home screen'), on: eve, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
   let sonOran = 0;
   /** Çizgi bir önceki yerinden yeni yerine akar */
   const cizgi = (oran) => {
@@ -440,9 +439,9 @@
     i.style.transform = `scaleX(${once})`;
     sonOran = oran;
     requestAnimationFrame(() => requestAnimationFrame(() => { i.style.transform = `scaleX(${oran})`; }));
-    return el('div', { class: 'cizgi', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(oran * 100)), 'aria-label': 'İlerleme' }, i);
+    return el('div', { class: 'cizgi', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(oran * 100)), 'aria-label': iki('İlerleme', 'Progress') }, i);
   };
-  const sesUyari = () => sesYok() && el('p', { class: 'uyari' }, 'Bu cihazda İngilizce konuşan bir ses bulunamadı. Cümleler yazıyla sürer.');
+  const sesUyari = () => sesYok() && el('p', { class: 'uyari' }, iki('Bu cihazda İngilizce konuşan bir ses bulunamadı. Cümleler yazıyla sürer.', 'No English voice was found on this device. Sentences continue in writing.'));
   const karis = (l) => {
     const a = [...l];
     for (let i = a.length - 1; i > 0; i--) {
@@ -454,11 +453,11 @@
   const kelimeSayfasi = (w) => {
     const k = C.kelimeler[w];
     const sonraki = YARI[S.kelime[w].d] - gunFarki(S.kelime[w].t, bugun());
-    const cal1 = calDugme(() => dizi(() => soyle(w, 0.8), () => soyle(k.en)), 'cal', '', 34, 'currentColor', { 'aria-label': 'Dinle' });
+    const cal1 = calDugme(() => dizi(() => soyle(w, 0.8), () => soyle(k.en)), 'cal', '', 34, 'currentColor', { 'aria-label': iki('Dinle', 'Listen') });
     sayfa(w,
       el('div', { class: 'kelimeBas' }, el('div', {}, el('div', { class: 'buyuk', lang: 'en' }, w), el('div', { class: 'anlam' }, k.tr)), cal1),
       ornekDugme(k),
-      el('p', { class: 'sessiz', style: 'margin-top:12px' }, sonraki <= 0 ? 'Solmak üzere, bugün boyayabilirsin.' : sonraki === 1 ? 'Yarın solmaya başlar.' : `${sonraki} gün sonra solmaya başlar.`));
+      el('p', { class: 'sessiz', style: 'margin-top:12px' }, sonraki <= 0 ? iki('Solmak üzere, bugün boyayabilirsin.', 'It’s about to fade, you can repaint it today.') : sonraki === 1 ? iki('Yarın solmaya başlar.', 'It starts to fade tomorrow.') : iki(`${sonraki} gün sonra solmaya başlar.`, `It starts to fade in ${cogul(sonraki, 'day')}.`)));
     calarken(cal1, () => dizi(() => soyle(w, 0.8), () => soyle(k.en)));
   };
 
@@ -473,17 +472,17 @@
   /** Google'dan yeni dönüldü, giriş tamamlanıyor (ana ekran simgesinden giriş) */
   let donuyor = location.hash.startsWith('#giris&');
   const NEDEN = {
-    'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
-    'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',
-    'auth/unauthorized-domain': 'Google ile giriş bu adreste çalışmıyor.',
-    'permission-denied': 'Google kaydına ulaşılamadı. Çıkış yapıp yeniden gir.',
-    unavailable: 'İnternet yok. Çalışman bu cihazda duruyor, bağlanınca gönderilir.',
+    'auth/popup-blocked': iki('Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.', 'Your browser blocked the sign-in window. Allow pop-ups and try again.'),
+    'auth/network-request-failed': iki('İnternet bağlantısı yok. Bağlanınca yeniden dene.', 'No internet connection. Try again once you’re online.'),
+    'auth/unauthorized-domain': iki('Google ile giriş bu adreste çalışmıyor.', 'Google sign-in doesn’t work at this address.'),
+    'permission-denied': iki('Google kaydına ulaşılamadı. Çıkış yapıp yeniden gir.', 'Couldn’t reach your Google data. Sign out and sign in again.'),
+    unavailable: iki('İnternet yok. Çalışman bu cihazda duruyor, bağlanınca gönderilir.', 'No internet. Your work stays on this device and is sent once you’re online.'),
   };
   const neden = (e) => {
     const kod = (e && e.code) || '';
     if (kod === 'auth/popup-closed-by-user' || kod === 'auth/cancelled-popup-request') return '';
     if (!navigator.onLine) return NEDEN.unavailable;
-    return NEDEN[kod.replace('firestore/', '')] || `Google’a bağlanılamadı. Çalışman bu cihazda duruyor.${kod ? ` (${kod})` : ''}`;
+    return NEDEN[kod.replace('firestore/', '')] || iki(`Google’a bağlanılamadı. Çalışman bu cihazda duruyor.${kod ? ` (${kod})` : ''}`, `Couldn’t connect to Google. Your work stays on this device.${kod ? ` (${kod})` : ''}`);
   };
   /** Hesap bilgisi dinleyiciden bir an sonra gelir, hesaptaki kayıt inince ekran açılır */
   const hesabiBekle = async () => {
@@ -495,7 +494,7 @@
     if (e) hesapHata = neden(e);
     else await hesabiBekle();
     if (!ekran.querySelector('[data-karsila]')) {
-      if (e && hesapHata) sayfa('Giriş', el('h2', {}, 'Giriş yapılamadı'), el('p', {}, hesapHata));
+      if (e && hesapHata) sayfa(iki('Giriş', 'Sign in'), el('h2', {}, iki('Giriş yapılamadı', 'Couldn’t sign you in')), el('p', {}, hesapHata));
       return;
     }
     if (e) return karsila(null);
@@ -549,7 +548,13 @@
         S.bekleyen = S.bekleyen.filter((g) => !gunler.includes(g));
         yaz(true);
       }
-      const ozet = { zincir: z ? z.id : '', haftalar: Kayit.haftalar(S, H.gunler.map((g) => g.adim)), aylar: Kayit.aylar(S), izler: Kayit.izler(S, dersAdi, H.gunler.length), z: S.ayar.bag || 0 };
+      // Günebakan'a iki dilde yazılır: orada dil değişince buranın açılması beklenmez
+      const yazilar = () => {
+        const c = icerikte(Dock.dil());
+        const adimlar = c.seviyeler.A1.haftalar[0].gunler.map((g) => g.adim);
+        return { haftalar: Kayit.haftalar(S, adimlar), aylar: Kayit.aylar(S), izler: Kayit.izler(S, (x) => dersAdi(x, c), adimlar.length) };
+      };
+      const ozet = { zincir: z ? z.id : '', ...Dock.dilIle('tr', yazilar), en: Dock.dilIle('en', yazilar), z: S.ayar.bag || 0 };
       if (!Dock.ozetGuncel(ozet, uzak.ozet, Kayit.ayni)) await B.ozetYaz(uid, ozet);
       hesapHata = '';
       if ((degisti || (bagSor() && !ekran.querySelector('[data-bag]'))) && evdeMi()) ana(null);
@@ -567,7 +572,7 @@
   const girisYap = async (sonra) => {
     const B = window.DileGelBulut;
     if (!B) {
-      hesapHata = navigator.onLine ? 'Giriş hazırlanıyor, birkaç saniye sonra yeniden dokun.' : NEDEN.unavailable;
+      hesapHata = navigator.onLine ? iki('Giriş hazırlanıyor, birkaç saniye sonra yeniden dokun.', 'Sign-in is getting ready, tap again in a few seconds.') : NEDEN.unavailable;
       return sonra(false);
     }
     try {
@@ -602,7 +607,7 @@
       window.DileGelBulut.dinle(hesabaBaglan);
       window.DileGelBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=4', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=5', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -613,12 +618,12 @@
   // ---- karşılama ----
   function karsila(yon = 'ileri') {
     const hata = el('p', { class: 'hata', role: 'status' }, hesapHata);
-    const g = dugme(donuyor ? 'Giriş yapılıyor' : 'Google ile giriş yap', async () => {
+    const g = dugme(donuyor ? iki('Giriş yapılıyor', 'Signing in') : iki('Google ile giriş yap', 'Sign in with Google'), async () => {
       g.disabled = true;
       await girisYap((oldu) => {
         if (oldu) {
           // Seviyesi hesabında olabilir, sorulmadan önce ona bakılır
-          g.textContent = 'Kaydına bakılıyor';
+          g.textContent = iki('Kaydına bakılıyor', 'Checking your data');
           hesabiBekle().then(() => {
             S.girdi = true;
             yaz(true);
@@ -633,10 +638,10 @@
     g.disabled = donuyor;
     // Günebakan'da nasıl gireceğini zaten seçti, burada yeniden sorulmaz. Girişliyse önce hesabındaki kayda bakılır
     const icerden = Dock.dockVar() && !donuyor;
-    const basla = dugme('Başla', async () => {
+    const basla = dugme(iki('Başla', 'Start'), async () => {
       if (Dock.hesapVar()) {
         basla.disabled = true;
-        basla.textContent = 'Kaydına bakılıyor';
+        basla.textContent = iki('Kaydına bakılıyor', 'Checking your data');
         await hesabiBekle();
         if (!ekran.querySelector('[data-karsila]')) return;
       }
@@ -645,11 +650,11 @@
       ana('ileri');
     });
     goster(yon,
-      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(42px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1))' }, 'Haftada bir konuşma öğren.'), Dock.vaatler([['seviye', 'Seviyeni bul, dersler ona göre gelsin.'], ['ses', 'Önce dinle, sonra sen söyle.'], ['kelime', 'Öğrendiğin kelimeler birikir.']])),
+      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(42px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1))' }, iki('Haftada bir konuşma öğren.', 'Learn one conversation a week.')), Dock.vaatler([['seviye', iki('Seviyeni bul, dersler ona göre gelsin.', 'Find your level, get lessons that fit it.')], ['ses', iki('Önce dinle, sonra sen söyle.', 'Listen first, then say it yourself.')], ['kelime', iki('Öğrendiğin kelimeler birikir.', 'The words you learn add up.')]])),
       el('div', {},
-        el('div', { class: 'yigin', style: 'margin-top:24px' }, icerden ? basla : [g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')]),
+        el('div', { class: 'yigin', style: 'margin-top:24px' }, icerden ? basla : [g, dugme(iki('Girişsiz dene', 'Try without signing in'), () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')]),
         hata,
-        !icerden && el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yaparsan kaydın hesabında durur.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik')),
+        !icerden && el('p', { class: 'sessiz', style: 'margin-top:8px' }, iki('Giriş yaparsan kaydın hesabında durur.', 'If you sign in, your data is kept in your account.')), el('a', { class: 'gizlilik', href: '../gizlilik/' }, iki('Gizlilik', 'Privacy'))),
     );
     ekran.classList.add('renkli');
   }
@@ -666,7 +671,7 @@
     const yer = el('div', {}, oneri);
     getir(sesAdi('ilk')).then((ilk) => {
       if (!ilk || !yer.isConnected) return;
-      const b = el('button', { type: 'button', class: 'serit' }, Dock.im('mik'), el('span', {}, el('b', {}, 'İlk anlatışını dinle'), el('span', {}, 'Kendi sesin burada duruyor')), el('span', { html: calIkon(22) }));
+      const b = el('button', { type: 'button', class: 'serit' }, Dock.im('mik'), el('span', {}, el('b', {}, iki('İlk anlatışını dinle', 'Listen to your first story')), el('span', {}, iki('Kendi sesin burada duruyor', 'Your own voice is still here'))), el('span', { html: calIkon(22) }));
       b.addEventListener('click', () => calarken(b.lastChild, () => dizi(() => cal(ilk))));
       yer.replaceChildren(b);
     }).catch(() => {});
@@ -683,8 +688,8 @@
     const solan = solanlar().length;
     const say = (g ? g.kelime : gununKelimeleri(n)).length;
     const l = [];
-    if (solan) l.push([`${solan} solan kelimeyi boya`, false]);
-    if (say) l.push([g && g.kelimeBitti ? 'Yeni kelimeler' : `${say} yeni kelime`, !!(g && g.kelimeBitti)]);
+    if (solan) l.push([iki(`${solan} solan kelimeyi boya`, `Repaint ${cogul(solan, 'fading word')}`), false]);
+    if (say) l.push([g && g.kelimeBitti ? iki('Yeni kelimeler', 'New words') : iki(`${say} yeni kelime`, cogul(say, 'new word')), !!(g && g.kelimeBitti)]);
     l.push([`${H.gunler[n].adim}: ${H.gunler[n].ne}`, false]);
     return l;
   };
@@ -699,35 +704,35 @@
     const n = bitenGun();
     const tam = n >= H.gunler.length;
     const adimlar = H.gunler.map((g, i) =>
-      dugme(g.adim, i < n ? () => adimAc(i, eve) : gunBasla, i < n ? 'oldu' : i === n ? 'simdi' : '', { disabled: i > n, 'aria-label': i < n ? `${g.adim}, bitti. Tekrar aç` : i === n ? `${g.adim}, sıradaki` : `${g.adim}, henüz açılmadı` }));
+      dugme(g.adim, i < n ? () => adimAc(i, eve) : gunBasla, i < n ? 'oldu' : i === n ? 'simdi' : '', { disabled: i > n, 'aria-label': i < n ? iki(`${g.adim}, bitti. Tekrar aç`, `${g.adim}, done. Open again`) : i === n ? iki(`${g.adim}, sıradaki`, `${g.adim}, next`) : iki(`${g.adim}, henüz açılmadı`, `${g.adim}, not open yet`) }));
     const orta = [];
     if (tam) {
-      orta.push(dugme('Hikâyeni yeniden anlat', () => adimAc(H.gunler.length - 1, eve)));
-      orta.push(el('p', { class: 'sessiz' }, `${seviye()} için ikinci ders henüz hazır değil. Kelimelerin solmaya devam eder, Kelimeler’e girip boyayabilirsin.`));
+      orta.push(dugme(iki('Hikâyeni yeniden anlat', 'Tell your story again'), () => adimAc(H.gunler.length - 1, eve)));
+      orta.push(el('p', { class: 'sessiz' }, iki(`${seviye()} için ikinci ders henüz hazır değil. Kelimelerin solmaya devam eder, Kelimeler’e girip boyayabilirsin.`, `The second lesson for ${seviye()} isn’t ready yet. Your words keep fading, open Words to repaint them.`)));
     } else if (bugunBitti()) {
-      orta.push(el('div', { class: 'tamamlandi' }, el('span', { class: 'kutucuk dolu', html: ikon('tik', 20) }), el('div', {}, el('b', {}, 'Bugünlük tamam'), el('span', {}, `Yarın: ${H.gunler[n].adim}`))));
-      orta.push(dugme('Sıradakini şimdi yap', gunBasla, 'dugme bos'));
+      orta.push(el('div', { class: 'tamamlandi' }, el('span', { class: 'kutucuk dolu', html: ikon('tik', 20) }), el('div', {}, el('b', {}, iki('Bugünlük tamam', 'Done for today')), el('span', {}, iki(`Yarın: ${H.gunler[n].adim}`, `Tomorrow: ${H.gunler[n].adim}`)))));
+      orta.push(dugme(iki('Sıradakini şimdi yap', 'Do the next one now'), gunBasla, 'dugme bos'));
     } else {
       const y = yarim();
       const surdu = y && (y.i > 0 || y.kuyruk || y.kelimeBitti);
-      orta.push(el('ul', { class: 'bugun' }, maddeler(n).map(([t, bitti]) => el('li', { class: bitti ? 'oldu' : '' }, el('span', { class: bitti ? 'kutucuk dolu' : 'kutucuk', html: bitti ? ikon('tik', 20) : '' }), t, bitti && el('span', { class: 'gizliYazi' }, ', bitti')))));
-      orta.push(dugme(surdu ? 'Kaldığın yerden devam et' : 'Başla', gunBasla));
+      orta.push(el('ul', { class: 'bugun' }, maddeler(n).map(([t, bitti]) => el('li', { class: bitti ? 'oldu' : '' }, el('span', { class: bitti ? 'kutucuk dolu' : 'kutucuk', html: bitti ? ikon('tik', 20) : '' }), t, bitti && el('span', { class: 'gizliYazi' }, iki(', bitti', ', done'))))));
+      orta.push(dugme(surdu ? iki('Kaldığın yerden devam et', 'Carry on where you left off') : iki('Başla', 'Start'), gunBasla));
     }
     // Tek satır önerilir: seviyesini hiç seçmemiş olana önce o, kelime testi ilk dersten sonra
     const ust1 = Kayit.SEVIYELER[Kayit.SEVIYELER.indexOf(seviye()) + 1];
     const olc = olcumDurumu();
-    const oneri = !S.ayar.seviye ? ['Dersler seviyene göre', 'Seviyeni bul ya da seç', () => seviyeSor('ileri')]
-      : tam && ust1 && !hafta(ust1).adim.length ? [`${ust1} seviyesine bak`, C.seviyeler[ust1].haftalar[0].ad, seviyeSec]
-      : olc && n > 0 ? [olc, '3-4 dakikalık test', olcumBasla] : null;
+    const oneri = !S.ayar.seviye ? [iki('Dersler seviyene göre', 'Lessons that fit your level'), iki('Seviyeni bul ya da seç', 'Find your level or choose it'), () => seviyeSor('ileri')]
+      : tam && ust1 && !hafta(ust1).adim.length ? [iki(`${ust1} seviyesine bak`, `Look at level ${ust1}`), C.seviyeler[ust1].haftalar[0].ad, seviyeSec]
+      : olc && n > 0 ? [olc, iki('3-4 dakikalık test', 'A 3 to 4 minute test'), olcumBasla] : null;
     goster(yon,
-      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu basSeviye', 'aria-label': `Seviyen ${seviye()}, değiştir`, on: seviyeSec }, seviye()), el('button', { type: 'button', class: 'basKonu', 'aria-label': 'Kelimelerim', on: () => kelimelerim(), html: `<i>${Dock.simge('kelime', 30)}</i><span>Kelimeler</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: Dock.simge('ayar', 32) }))),
+      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu basSeviye', 'aria-label': iki(`Seviyen ${seviye()}, değiştir`, `Your level is ${seviye()}, change it`), on: seviyeSec }, seviye()), el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Kelimelerim', 'My words'), on: () => kelimelerim(), html: `<i>${Dock.simge('kelime', 30)}</i><span>${iki('Kelimeler', 'Words')}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 32) }))),
       haftaHalkasi(),
-      el('div', { class: 'haftaBas' }, el('b', {}, H.ad), el('span', {}, tam ? 'Ders bitti' : bugunBitti() ? `Sırada ${n + 1}. adım` : `${n + 1}. adım, 12 dakika`)),
+      el('div', { class: 'haftaBas' }, el('b', {}, H.ad), el('span', {}, tam ? iki('Ders bitti', 'Lesson finished') : bugunBitti() ? iki(`Sırada ${n + 1}. adım`, `Step ${n + 1} is next`) : iki(`${n + 1}. adım, 12 dakika`, `Step ${n + 1}, 12 minutes`))),
       el('div', { class: 'adimlar' }, adimlar),
       el('div', { class: 'yigin' }, orta),
-      S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, Dock.im('kilit'), el('span', {}, el('b', {}, 'Oturumun kapandı'), el('span', {}, 'Kaydın yalnızca bu cihazda')), el('span', { html: ikon('ileri', 22) })),
-      bagSor() && el('button', { type: 'button', class: 'serit', 'data-bag': '1', on: () => zincirSec(() => evdeMi() && ana(null)) }, Dock.im('zincir'), el('span', {}, el('b', {}, 'Zincirine de işlensin mi?'), el('span', {}, 'Zincirini sen seçersin')), el('span', { html: ikon('ileri', 22) })),
-      yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.'),
+      S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, Dock.im('kilit'), el('span', {}, el('b', {}, iki('Oturumun kapandı', 'You’ve been signed out')), el('span', {}, iki('Kaydın yalnızca bu cihazda', 'Kept only on this device'))), el('span', { html: ikon('ileri', 22) })),
+      bagSor() && el('button', { type: 'button', class: 'serit', 'data-bag': '1', on: () => zincirSec(() => evdeMi() && ana(null)) }, Dock.im('zincir'), el('span', {}, el('b', {}, iki('Zincirine de işlensin mi?', 'Mark your chain too?')), el('span', {}, iki('Zincirini sen seçersin', 'You choose the chain'))), el('span', { html: ikon('ileri', 22) })),
+      yazamadi && el('p', { class: 'uyari' }, iki('Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.', 'This browser doesn’t allow saving data. If you’re in a private tab, open it in a normal one.')),
       !bagSor() && sesimSatiri(oneri && el('button', { type: 'button', class: 'serit', on: oneri[2] }, Dock.im(S.ayar.seviye && oneri[2] === olcumBasla ? 'test' : 'seviye'), el('span', {}, el('b', {}, oneri[0]), el('span', {}, oneri[1])), el('span', { html: ikon('ileri', 22) }))),
     );
   }
@@ -755,8 +760,8 @@
       const dun = isoGun(new Date(Date.now() - 864e5));
       if (!g && Dock.geceMi() && !Object.values(S.hafta).some((x) => x.adim.some((a) => a >= dun))) {
         return iceri(
-          el('div', { class: 'bitti' }, el('h1', {}, 'Hangi gün için?'), el('p', { class: 'sessiz' }, 'Gece yarısı geçti, bu çalışma hangi güne yazılsın?')),
-          el('div', { class: 'alt' }, dugme(`Dün, ${tarih(dun)}`, () => gunBitti(n, dun)), dugme(`Bugün, ${tarih(bugun())}`, () => gunBitti(n, bugun()), 'dugme bos')),
+          el('div', { class: 'bitti' }, el('h1', {}, iki('Hangi gün için?', 'Which day?')), el('p', { class: 'sessiz' }, iki('Gece yarısı geçti, bu çalışma hangi güne yazılsın?', 'It’s past midnight. Which day should this count for?'))),
+          el('div', { class: 'alt' }, dugme(iki(`Dün, ${tarih(dun)}`, `Yesterday, ${tarih(dun)}`), () => gunBitti(n, dun)), dugme(iki(`Bugün, ${tarih(bugun())}`, `Today, ${tarih(bugun())}`), () => gunBitti(n, bugun()), 'dugme bos')),
         );
       }
       const gun = g || bugun();
@@ -770,20 +775,20 @@
     const h = Kayit.halka(S, g || bugun());
     const z = S.ayar.zincir;
     const gunes = z && (g || bugun()) === bugun() && bugunBitti() && Kayit.islenir(S, bugun()) && Dock.gunesKoy(z.id, bugun());
-    const not = el(gunes ? 'span' : 'p', { class: gunes ? null : 'sessiz', role: 'status' }, gunes && (S.bekleyen.length ? 'İşaretleniyor' : 'Günebakan’da işaretlendi'));
-    const kutu = gunes ? el('div', { class: 'gunebakan' }, el('i', { html: gunes.svg }), el('span', {}, el('b', {}, 'Yaptım'), not, el('span', { class: 'kalan' }, gunes.yazi))) : not;
+    const not = el(gunes ? 'span' : 'p', { class: gunes ? null : 'sessiz', role: 'status' }, gunes && (S.bekleyen.length ? iki('İşaretleniyor', 'Marking') : iki('Günebakan’da işaretlendi', 'Marked in Günebakan')));
+    const kutu = gunes ? el('div', { class: 'gunebakan' }, el('i', { html: gunes.svg }), el('span', {}, el('b', {}, iki('Yaptım', 'I did it')), not, el('span', { class: 'kalan' }, gunes.yazi))) : not;
     iceri(
       el('div', { class: 'bitti' },
         haftaHalkasi(g || bugun(), ilkMi),
-        el('h1', {}, ilkMi && h.sayilan === h.hedef ? 'Halkan kapandı' : tam ? 'Ders bitti' : g && g !== bugun() ? 'Dün tamam' : 'Bugünlük tamam'),
-        el('p', { class: 'sessiz' }, tam ? `“${H.ad}” dersinin beş adımını da bitirdin.` : g && g !== bugun() ? `Sırada: ${H.gunler[n + 1].adim}. Kelimeler bir gün sonra solmaya başlar.` : `Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`), kutu),
-      el('div', { class: 'alt' }, tam && calDugme(hikayeDinle, 'dugme bos', 'Hikâyeni dinle', 20), dugme('Ana ekran', eve)),
+        el('h1', {}, ilkMi && h.sayilan === h.hedef ? iki('Halkan kapandı', 'Your ring is closed') : tam ? iki('Ders bitti', 'Lesson finished') : g && g !== bugun() ? iki('Dün tamam', 'Yesterday is done') : iki('Bugünlük tamam', 'Done for today')),
+        el('p', { class: 'sessiz' }, tam ? iki(`“${H.ad}” dersinin beş adımını da bitirdin.`, `You finished all five steps of “${H.ad}”.`) : g && g !== bugun() ? iki(`Sırada: ${H.gunler[n + 1].adim}. Kelimeler bir gün sonra solmaya başlar.`, `Next: ${H.gunler[n + 1].adim}. The words start to fade in a day.`) : iki(`Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`, `Tomorrow: ${H.gunler[n + 1].adim}. Today’s words start to fade tomorrow.`)), kutu),
+      el('div', { class: 'alt' }, tam && calDugme(hikayeDinle, 'dugme bos', iki('Hikâyeni dinle', 'Listen to your story'), 20), dugme(iki('Ana ekran', 'Home screen'), eve)),
     );
     if (S.ayar.zincir && S.bekleyen.length) {
       Promise.resolve(esitliyor).then(() => esitle()).then(() => {
-        const ad = S.ayar.zincir ? S.ayar.zincir.ad : 'İngilizce';
+        const ad = S.ayar.zincir ? S.ayar.zincir.ad : iki('İngilizce', 'English');
         // İş günü zincirine hafta sonu, tatil ve izin günü yazılmaz; ders burada durur
-        not.textContent = S.ayar.zincir && !Kayit.islenir(S, g || bugun()) ? `${g && g !== bugun() ? 'O gün' : 'Bugün'} iş günü değil, “${ad}” zinciri değişmedi.` : S.bekleyen.length ? `Günebakan’daki “${ad}” internete bağlanınca işaretlenecek.` : `Günebakan’da “${ad}” işaretlendi`;
+        not.textContent = S.ayar.zincir && !Kayit.islenir(S, g || bugun()) ? iki(`${g && g !== bugun() ? 'O gün' : 'Bugün'} iş günü değil, “${ad}” zinciri değişmedi.`, `${g && g !== bugun() ? 'That day' : 'Today'} isn’t a workday, so the “${ad}” chain didn’t change.`) : S.bekleyen.length ? iki(`Günebakan’daki “${ad}” internete bağlanınca işaretlenecek.`, `“${ad}” will be marked in Günebakan once you’re online.`) : iki(`Günebakan’da “${ad}” işaretlendi`, `“${ad}” is marked in Günebakan`);
       });
     }
   }
@@ -805,15 +810,15 @@
       const w = liste[G.i];
       const k = C.kelimeler[w];
       const dinlet = () => dizi(() => soyle(w, 0.8), () => soyle(k.en));
-      const cal1 = calDugme(dinlet, 'cal', '', 34, 'currentColor', { 'aria-label': 'Tekrar dinle' });
+      const cal1 = calDugme(dinlet, 'cal', '', 34, 'currentColor', { 'aria-label': iki('Tekrar dinle', 'Listen again') });
       iceri(
-        ust('Yeni kelimeler', `${G.i + 1} / ${liste.length}`),
+        ust(iki('Yeni kelimeler', 'New words'), `${G.i + 1} / ${liste.length}`),
         el('div', { class: 'kelime' },
           el('div', { class: 'kelimeBas' }, el('div', {}, el('div', { class: 'buyuk', lang: 'en' }, w), el('div', { class: 'anlam' }, k.tr)), cal1),
           ornekDugme(k),
           sesUyari()),
         el('div', { class: 'alt' }, el('div', { class: 'iki' },
-          dugme('Biliyorum', () => {
+          dugme(iki('Biliyorum', 'I know it'), () => {
             // Bilinen kelimeyle vakit geçmez: seyrek sorulur, yerine yedekten yenisi gelir
             boya(w, BILDIGI);
             const y = yedek();
@@ -822,7 +827,7 @@
             yaz(true);
             kart();
           }, 'dugme bos'),
-          dugme('Öğreneceğim', () => { G.i++; yaz(true); kart(); }))),
+          dugme(iki('Öğreneceğim', 'I’ll learn it'), () => { G.i++; yaz(true); kart(); }))),
       );
       calarken(cal1, dinlet);
     };
@@ -854,7 +859,7 @@
     kart();
   }
   const ornekDugme = (k) => {
-    const b = el('button', { type: 'button', class: 'ornek' }, el('b', { lang: 'en' }, k.en), el('span', {}, k.trc));
+    const b = el('button', { type: 'button', class: 'ornek' }, el('b', { lang: 'en' }, k.en), k.trc && el('span', {}, k.trc));
     b.addEventListener('click', () => calarken(b, () => de(k.en, 0.65)));
     return b;
   };
@@ -875,7 +880,7 @@
         });
         if (x !== w) b.classList.add('yanlis');
         sonra();
-        const d = dugme(x === w ? 'Devam' : 'Tamam, tekrar sorulsun', () => cevap(x === w), 'dugme belir');
+        const d = dugme(x === w ? iki('Devam', 'Continue') : iki('Tamam, tekrar sorulsun', 'OK, ask me again'), () => cevap(x === w), 'dugme belir');
         alt.append(d);
         d.focus({ preventScroll: true });
         alt.scrollIntoView({ block: 'nearest' });
@@ -886,8 +891,8 @@
   };
   function soruDuy(w, ks, oran, cevap) {
     const yazi = el('div', { class: 'buyuk', lang: 'en', 'aria-live': 'polite' }, sesYok() ? w : '');
-    const calan = calDugme(() => de(w, 0.75), 'cal', '', 34, 'currentColor', { 'aria-label': 'Tekrar dinle' });
-    iceri(ust('Alıştırma'), cizgi(oran), el('div', { class: 'kelime' }, el('p', { class: 'soru' }, 'Ne duydun?'), el('div', { class: 'duy' }, calan, yazi), sesUyari()), sec(w, ks, (x) => C.kelimeler[x].tr, 'tr', cevap, () => { yazi.textContent = w; yazi.classList.add('belir'); }));
+    const calan = calDugme(() => de(w, 0.75), 'cal', '', 34, 'currentColor', { 'aria-label': iki('Tekrar dinle', 'Listen again') });
+    iceri(ust(iki('Alıştırma', 'Practice')), cizgi(oran), el('div', { class: 'kelime' }, el('p', { class: 'soru' }, iki('Ne duydun?', 'What did you hear?')), el('div', { class: 'duy' }, calan, yazi), sesUyari()), sec(w, ks, (x) => C.kelimeler[x].tr, Dock.dil(), cevap, () => { yazi.textContent = w; yazi.classList.add('belir'); }));
     calarken(calan, () => de(w, 0.85));
   }
   function soruBosluk(w, ks, oran, cevap) {
@@ -898,18 +903,18 @@
     const yer = k.en.indexOf(gorunen);
     const [on, arka] = [k.en.slice(0, yer), k.en.slice(yer + gorunen.length)];
     const bos = el('span', { class: 'bosluk' }, '\u00a0');
-    iceri(ust('Alıştırma'), cizgi(oran), el('div', { class: 'kelime' }, el('p', { class: 'soru' }, 'Boşluğa hangisi gelir?'), el('div', { class: 'cumle', lang: 'en', style: 'margin-top:8px' }, on, bos, arka), el('p', { class: 'tr' }, k.trc)), sec(w, ks, (x) => x, 'en', cevap, () => { bos.textContent = gorunen; bos.classList.add('belir'); de(k.en); }, k.uyar, k.yanlis));
+    iceri(ust(iki('Alıştırma', 'Practice')), cizgi(oran), el('div', { class: 'kelime' }, el('p', { class: 'soru' }, iki('Boşluğa hangisi gelir?', 'Which word fits the gap?')), el('div', { class: 'cumle', lang: 'en', style: 'margin-top:8px' }, on, bos, arka), el('p', { class: 'tr' }, k.trc || k.tr)), sec(w, ks, (x) => x, 'en', cevap, () => { bos.textContent = gorunen; bos.classList.add('belir'); de(k.en); }, k.uyar, k.yanlis));
   }
-  function soruHatirla(w, ks, oran, cevap, baslik = 'Alıştırma') {
+  function soruHatirla(w, ks, oran, cevap, baslik = iki('Alıştırma', 'Practice')) {
     sus();
     const k = C.kelimeler[w];
-    const orta = el('div', { class: 'kelime' }, el('p', { class: 'soru' }, 'İngilizcesi neydi? Sesli söyle.'), el('div', { class: 'buyuk' }, k.tr));
-    const alt = el('div', { class: 'alt' }, dugme('Göster', () => {
+    const orta = el('div', { class: 'kelime' }, el('p', { class: 'soru' }, iki('İngilizcesi neydi? Sesli söyle.', 'Which word is it? Say it out loud.')), el('div', { class: iki('buyuk', 'cumle orta27') }, k.tr));
+    const alt = el('div', { class: 'alt' }, dugme(iki('Göster', 'Show'), () => {
       const dinlet = () => dizi(() => soyle(w, 0.8), () => soyle(k.en));
-      const o = el('button', { type: 'button', class: 'ornek belir' }, el('b', { lang: 'en', style: 'font-size:calc(30px * var(--g-y2, 1))' }, w), el('b', { lang: 'en', style: 'margin-top:6px' }, k.en), el('span', {}, k.trc));
+      const o = el('button', { type: 'button', class: 'ornek belir' }, el('b', { lang: 'en', style: 'font-size:calc(30px * var(--g-y2, 1))' }, w), el('b', { lang: 'en', style: 'margin-top:6px' }, k.en), k.trc && el('span', {}, k.trc));
       o.addEventListener('click', () => calarken(o, dinlet));
       orta.append(o);
-      alt.replaceChildren(el('div', { class: 'iki' }, dugme('Unutmuşum', () => cevap(false), 'dugme bos'), dugme('Hatırladım', () => cevap(true))));
+      alt.replaceChildren(el('div', { class: 'iki' }, dugme(iki('Unutmuşum', 'I forgot'), () => cevap(false), 'dugme bos'), dugme(iki('Hatırladım', 'I remembered'), () => cevap(true))));
       alt.querySelector('.dugme:last-child').focus({ preventScroll: true });
       calarken(o, dinlet);
     }));
@@ -927,8 +932,8 @@
         sus();
         sonOran = 0;
         return iceri(
-          el('div', { class: 'bitti' }, el('div', { class: 'boyalar sirayla', style: 'justify-content:center' }, ks.map((w, i) => parcaBoya(w, () => de(w), i))), el('h1', {}, ks.length === 1 ? 'Kelime boyandı' : `${ks.length} kelime boyandı`), el('p', { class: 'sessiz' }, 'Hatırladıkların bu kez daha yavaş solacak.')),
-          el('div', { class: 'alt' }, dugme('Devam', son)),
+          el('div', { class: 'bitti' }, el('div', { class: 'boyalar sirayla', style: 'justify-content:center' }, ks.map((w, i) => parcaBoya(w, () => de(w), i))), el('h1', {}, ks.length === 1 ? iki('Kelime boyandı', 'Word repainted') : iki(`${ks.length} kelime boyandı`, `${ks.length} words repainted`)), el('p', { class: 'sessiz' }, iki('Hatırladıkların bu kez daha yavaş solacak.', 'The ones you remembered will fade more slowly this time.'))),
+          el('div', { class: 'alt' }, dugme(iki('Devam', 'Continue'), son)),
         );
       }
       const s = kuyruk.shift();
@@ -941,7 +946,7 @@
           kuyruk.splice(Math.min(3, kuyruk.length), 0, s);
         }
         sonraki();
-      }, 'Solan kelimeler');
+      }, iki('Solan kelimeler', 'Fading words'));
     };
     sonraki();
   }
@@ -951,7 +956,7 @@
     const solan = solanlar();
     const taze = hepsi.filter((w) => !solan.includes(w));
     const grup = (ad, l) => l.length > 0 && [el('h2', {}, ad), el('div', { class: 'boyalar' }, l.map((w, i) => parcaBoya(w, () => kelimeSayfasi(w), i)))];
-    iceri(docklu(ust('Kelimelerim', String(hepsi.length))), el('div', { class: 'orta' }, !hepsi.length && el('p', { style: 'margin-top:8px' }, 'Henüz kelimen yok. Derste öğrendiklerin burada birikir.'), grup('Solmak üzere', solan), grup('Taze', taze)), solan.length > 0 && el('div', { class: 'alt' }, dugme(`${Math.min(solan.length, EN_COK_TEKRAR)} kelimeyi boya`, () => tekrar(eve))));
+    iceri(docklu(ust(iki('Kelimelerim', 'My words'), String(hepsi.length))), el('div', { class: 'orta' }, !hepsi.length && el('p', { style: 'margin-top:8px' }, iki('Henüz kelimen yok. Derste öğrendiklerin burada birikir.', 'No words yet. The ones you learn in lessons collect here.')), grup(iki('Solmak üzere', 'About to fade'), solan), grup(iki('Taze', 'Fresh'), taze)), solan.length > 0 && el('div', { class: 'alt' }, dugme(iki(`${Math.min(solan.length, EN_COK_TEKRAR)} kelimeyi boya`, `Repaint ${cogul(Math.min(solan.length, EN_COK_TEKRAR), 'word')}`), () => tekrar(eve))));
   }
 
   // ---- kelime testi ----
@@ -959,15 +964,15 @@
   const olcumler = () => Object.entries(S.olcum).sort(([a], [b]) => (a < b ? -1 : 1));
   const olcumDurumu = () => {
     const l = olcumler();
-    if (!l.length) return 'Kaç kelime biliyorsun?';
-    return gunFarki(l[l.length - 1][0], bugun()) >= OLCUM_ARASI ? 'Üç ay oldu, yeniden ölç' : null;
+    if (!l.length) return iki('Kaç kelime biliyorsun?', 'How many words do you know?');
+    return gunFarki(l[l.length - 1][0], bugun()) >= OLCUM_ARASI ? iki('Üç ay oldu, yeniden ölç', 'It’s been three months, measure again') : null;
   };
   function olcumBasla() {
     sus();
     sonOran = 0;
-    iceri(ust('Kelime testi'),
-      el('div', { class: 'kelime' }, el('div', { class: 'cumle', style: 'margin-top:0' }, 'Kaç kelime biliyorsun?'), el('p', { class: 'tr' }, 'En sık kullanılan 3.000 kelimeden seçilmiş en çok 50 soru. Bilmediğinde tahmin etme, “Bilmiyorum” de. Zorlaşınca test kendiliğinden biter.'), el('p', { class: 'tr' }, 'Üç ay sonra aynı testi yeniden çözersin, aradaki farkı görürsün.')),
-      el('div', { class: 'alt' }, dugme('Teste başla', () => {
+    iceri(ust(iki('Kelime testi', 'Vocabulary test')),
+      el('div', { class: 'kelime' }, el('div', { class: 'cumle', style: 'margin-top:0' }, iki('Kaç kelime biliyorsun?', 'How many words do you know?')), el('p', { class: 'tr' }, iki('En sık kullanılan 3.000 kelimeden seçilmiş en çok 50 soru. Bilmediğinde tahmin etme, “Bilmiyorum” de. Zorlaşınca test kendiliğinden biter.', 'Up to 50 questions from the 3,000 most common words. If you don’t know one, don’t guess, tap “I don’t know”. The test ends by itself when it gets hard.')), el('p', { class: 'tr' }, iki('Üç ay sonra aynı testi yeniden çözersin, aradaki farkı görürsün.', 'In three months you take the same test again and see the difference.'))),
+      el('div', { class: 'alt' }, dugme(iki('Teste başla', 'Start the test'), () => {
         const cevaplar = [];
         const sorular = [0, 1, 2, 3, 4].flatMap((k) => karis(C.olcum.filter((s) => s[3] === k)));
         const dilimPuan = (k) => cevaplar.filter(([d, c]) => d === k && c === 'dogru').length;
@@ -977,21 +982,19 @@
           const [w, tr, tur, k] = sorular[i];
           const baska = karis(C.olcum.filter((s) => s[2] === tur && s[0] !== w)).slice(0, 3).map((s) => s[1]);
           const ver = (c) => { cevaplar.push([k, c]); soru(i + 1); };
-          iceri(ust('Kelime testi', `${i + 1}`), cizgi(i / sorular.length),
-            el('div', { class: 'kelime' }, el('p', { class: 'soru' }, 'Türkçesi hangisi?'), el('div', { class: 'buyuk', lang: 'en' }, w)),
+          iceri(ust(iki('Kelime testi', 'Vocabulary test'), `${i + 1}`), cizgi(i / sorular.length),
+            el('div', { class: 'kelime' }, el('p', { class: 'soru' }, iki('Türkçesi hangisi?', 'What does it mean?')), el('div', { class: 'buyuk', lang: 'en' }, w)),
             el('div', { class: 'secenek' }, karis([tr, ...baska]).map((m) => dugme([el('span', {}, m)], () => ver(m === tr ? 'dogru' : 'yanlis'), '', { 'data-w': m }))),
-            el('div', { class: 'alt' }, dugme('Bilmiyorum', () => ver('bos'), 'dugme bos')));
+            el('div', { class: 'alt' }, dugme(iki('Bilmiyorum', 'I don’t know'), () => ver('bos'), 'dugme bos')));
         };
         soru(0);
       })));
   }
   function olcumBitti(cevaplar) {
-    const sayi = Kayit.tahmin(cevaplar, DILIM, 10);
-    S.olcum[bugun()] = { sayi };
+    S.olcum[bugun()] = { sayi: Kayit.tahmin(cevaplar, DILIM, 10) };
     yaz();
     olcumSonuc('ileri');
   }
-  const binlik = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, '.');
   function olcumSonuc() {
     const l = olcumler();
     const [gun, son] = l[l.length - 1];
@@ -1001,15 +1004,15 @@
     const doluluk = el('i');
     requestAnimationFrame(() => requestAnimationFrame(() => { doluluk.style.transform = `scaleX(${son.sayi / 3000})`; }));
     const kalan = OLCUM_ARASI - gunFarki(gun, bugun());
-    iceri(docklu(ust('Kelime testi')),
+    iceri(docklu(ust(iki('Kelime testi', 'Vocabulary test'))),
       el('div', { class: 'kelime' },
         el('p', { class: 'soru' }, tarih(gun)),
-        el('div', { class: 'buyuk' }, `Yaklaşık ${binlik(son.sayi)}`),
-        el('p', { class: 'tr' }, 'En sık kullanılan 3.000 kelimeden tanıdıkların. Kesin sayı değil, yaklaşık bir tahmin.'),
+        el('div', { class: 'buyuk' }, iki(`Yaklaşık ${sayi(son.sayi)}`, `About ${sayi(son.sayi)}`)),
+        el('p', { class: 'tr' }, iki('En sık kullanılan 3.000 kelimeden tanıdıkların. Kesin sayı değil, yaklaşık bir tahmin.', 'These are the words you know out of the 3,000 most common ones. It’s an estimate, not an exact number.')),
         el('div', { class: 'olcek' }, doluluk),
-        l.length > 1 && el('p', { class: 'tr' }, `İlk test ${tarih(ilk[0])}: ${binlik(ilk[1].sayi)}. ${fark > 0 ? `O günden beri ${binlik(fark)} kelime arttı.` : fark < 0 ? 'Sonuç ilk testin altında, testin payı da olabilir.' : 'Henüz fark yok.'}`),
-        kalan > 0 && el('p', { class: 'tr' }, `Sonraki test: ${tarih(gun, OLCUM_ARASI)}.`)),
-      el('div', { class: 'alt' }, kalan <= 0 && dugme('Yeniden ölç', olcumBasla, 'dugme bos'), dugme('Ana ekran', eve)));
+        l.length > 1 && el('p', { class: 'tr' }, iki(`İlk test ${tarih(ilk[0])}: ${sayi(ilk[1].sayi)}. ${fark > 0 ? `O günden beri ${sayi(fark)} kelime arttı.` : fark < 0 ? 'Sonuç ilk testin altında, testin payı da olabilir.' : 'Henüz fark yok.'}`, `First test, ${tarih(ilk[0])}: ${sayi(ilk[1].sayi)}. ${fark > 0 ? `That’s ${cogul(fark, 'word')} more since then.` : fark < 0 ? 'This result is below your first one. It may just be the margin of the test.' : 'No difference yet.'}`)),
+        kalan > 0 && el('p', { class: 'tr' }, iki(`Sonraki test: ${tarih(gun, OLCUM_ARASI)}.`, `Next test: ${tarih(gun, OLCUM_ARASI)}.`))),
+      el('div', { class: 'alt' }, kalan <= 0 && dugme(iki('Yeniden ölç', 'Measure again'), olcumBasla, 'dugme bos'), dugme(iki('Ana ekran', 'Home screen'), eve)));
   }
 
   // ---- seviye ----
@@ -1018,13 +1021,13 @@
   function seviyeSor(yon = 'ileri') {
     const yol = (ad, baslik, not, on, one) => el('button', { type: 'button', class: one ? 'yol one' : 'yol', on }, Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, not)), el('span', { html: ikon('ileri', 22) }));
     const govde = [
-      Kayit.seviye(S) ? ust('Nereden başlayalım?') : el('h1', { class: 'altBas' }, 'Nereden başlayalım?'),
+      Kayit.seviye(S) ? ust(iki('Nereden başlayalım?', 'Where shall we start?')) : el('h1', { class: 'altBas' }, iki('Nereden başlayalım?', 'Where shall we start?')),
       el('div', { class: 'orta', 'data-seviyesor': '1' },
-        el('p', { class: 'giris' }, 'Dersler seviyene göre gelir. İstediğin zaman değiştirirsin.'),
+        el('p', { class: 'giris' }, iki('Dersler seviyene göre gelir. İstediğin zaman değiştirirsin.', 'Lessons follow your level. You can change it any time.')),
         el('div', { class: 'yigin', style: 'margin-top:16px' },
-          yol('test', 'Seviyemi bul', `En çok ${Kayit.SINAV_EN_COK} soru, 5 dakika`, sinavBasla, true),
-          yol('seviye', 'Seviyemi biliyorum', 'Altı seviyeden birini seç', seviyeSec),
-          yol('basa', 'Sıfırdan başlıyorum', 'Test yok, doğrudan A1', () => seviyeyeGec('A1')))),
+          yol('test', iki('Seviyemi bul', 'Find my level'), iki(`En çok ${Kayit.SINAV_EN_COK} soru, 5 dakika`, `Up to ${Kayit.SINAV_EN_COK} questions, 5 minutes`), sinavBasla, true),
+          yol('seviye', iki('Seviyemi biliyorum', 'I know my level'), iki('Altı seviyeden birini seç', 'Choose from six levels'), seviyeSec),
+          yol('basa', iki('Sıfırdan başlıyorum', 'I’m starting from zero'), iki('Test yok, doğrudan A1', 'No test, straight to A1'), () => seviyeyeGec('A1')))),
     ];
     if (Kayit.seviye(S)) iceri(...govde);
     else goster(yon, ...govde);
@@ -1040,21 +1043,21 @@
     const uygun = l && l[1].s;
     const simdi = Kayit.seviye(S);
     iceri(
-      docklu(ust('Seviyen')),
+      docklu(ust(iki('Seviyen', 'Your level'))),
       el('div', { class: 'orta' },
-        el('p', { class: 'giris' }, 'Cümlelere bak: rahat anladığın ama kendin kuramadığın seviye sana uygundur.'),
+        el('p', { class: 'giris' }, iki('Cümlelere bak: rahat anladığın ama kendin kuramadığın seviye sana uygundur.', 'Look at the sentences: the right level is one you understand easily but can’t build yourself yet.')),
         el('div', { class: 'yigin', style: 'margin-top:14px' }, Kayit.SEVIYELER.map((s) => {
           const x = C.seviyeler[s];
           const biten = hafta(s).adim.length;
           return el('button', { type: 'button', class: s === simdi ? 'seviyeK sec' : 'seviyeK', 'aria-pressed': String(s === simdi), on: () => seviyeyeGec(s) },
             rozet(s),
             el('span', {},
-              el('span', { class: 'seviyeBas' }, el('b', {}, x.ad), s === uygun ? el('em', {}, 'Testte çıkan') : s === simdi ? el('em', {}, 'Buradasın') : null),
+              el('span', { class: 'seviyeBas' }, el('b', {}, x.ad), s === uygun ? el('em', {}, iki('Testte çıkan', 'From your test')) : s === simdi ? el('em', {}, iki('Buradasın', 'You’re here')) : null),
               el('span', {}, x.ne), el('span', { class: 'seviyeOrnek', lang: 'en' }, x.haftalar[0].kalip.en),
-              biten > 0 && el('span', { class: 'seviyeNot' }, biten >= 5 ? 'İlk dersi bitti' : `İlk dersin ${biten} adımı bitti`)));
+              biten > 0 && el('span', { class: 'seviyeNot' }, biten >= 5 ? iki('İlk dersi bitti', 'First lesson finished') : iki(`İlk dersin ${biten} adımı bitti`, `${biten} of 5 steps done in the first lesson`))));
         })),
-        el('p', { class: 'sessiz', style: 'margin-top:14px' }, 'Değiştirince kelimelerin ve bitirdiğin adımlar kaybolmaz.')),
-      el('div', { class: 'alt' }, dugme(l ? 'Testi yeniden çöz' : 'Testle bul', sinavBasla, 'dugme bos')),
+        el('p', { class: 'sessiz', style: 'margin-top:14px' }, iki('Değiştirince kelimelerin ve bitirdiğin adımlar kaybolmaz.', 'Your words and finished steps stay when you change it.'))),
+      el('div', { class: 'alt' }, dugme(l ? iki('Testi yeniden çöz', 'Take the test again') : iki('Testle bul', 'Find it with a test'), sinavBasla, 'dugme bos')),
     );
   }
   function sinavBasla() {
@@ -1070,44 +1073,44 @@
       const [metin, dogru, ...yanlis] = havuz[Kayit.SEVIYELER[q.s]][q.t][q.i];
       let secilen = null;
       const ver = (c) => { sus(); cevaplar.push({ ...q, c }); soru(); };
-      const ileri = dugme('İleri', () => ver(secilen === dogru ? 'dogru' : 'yanlis'), 'dugme', { disabled: true });
+      const ileri = dugme(iki('İleri', 'Next'), () => ver(secilen === dogru ? 'dogru' : 'yanlis'), 'dugme', { disabled: true });
       const siklar = karis([dogru, ...yanlis]).map((m) => {
         const b = dugme([el('span', {}, m)], () => {
           secilen = m;
           siklar.forEach((x) => { x.classList.toggle('secili', x === b); x.setAttribute('aria-pressed', String(x === b)); });
           ileri.disabled = false;
-        }, '', { 'data-w': m, 'aria-pressed': 'false', lang: q.t === 'bosluk' || (q.t === 'dinle' && q.s > 2) ? 'en' : 'tr' });
+        }, '', { 'data-w': m, 'aria-pressed': 'false', lang: q.t === 'bosluk' || (q.t === 'dinle' && q.s > 2) ? 'en' : Dock.dil() });
         return b;
       });
       let ust1;
       let calan = null;
-      if (q.t === 'kelime') ust1 = [el('p', { class: 'soru' }, 'Türkçesi hangisi?'), el('div', { class: 'buyuk', lang: 'en' }, metin)];
+      if (q.t === 'kelime') ust1 = [el('p', { class: 'soru' }, iki('Türkçesi hangisi?', 'What does it mean?')), el('div', { class: 'buyuk', lang: 'en' }, metin)];
       else if (q.t === 'bosluk') {
         const [on, arka] = metin.split('___');
-        ust1 = [el('p', { class: 'soru' }, 'Boşluğa hangisi gelir?'), el('div', { class: 'cumle', lang: 'en', style: 'margin-top:8px' }, on, el('span', { class: 'bosluk' }, '\u00a0'), arka)];
+        ust1 = [el('p', { class: 'soru' }, iki('Boşluğa hangisi gelir?', 'Which word fits the gap?')), el('div', { class: 'cumle', lang: 'en', style: 'margin-top:8px' }, on, el('span', { class: 'bosluk' }, '\u00a0'), arka)];
       } else {
         let kez = 0;
-        const not = el('p', { class: 'sessiz', style: 'text-align:left' }, 'İki kez dinleyebilirsin.');
+        const not = el('p', { class: 'sessiz', style: 'text-align:left' }, iki('İki kez dinleyebilirsin.', 'You can listen twice.'));
         const is = async () => {
           kez++;
-          if (kez >= 2) { calan.disabled = true; not.textContent = 'İki kez dinledin.'; }
+          if (kez >= 2) { calan.disabled = true; not.textContent = iki('İki kez dinledin.', 'You’ve listened twice.'); }
           await de(metin);
         };
-        calan = calDugme(is, 'cal', '', 34, 'currentColor', { 'aria-label': 'Cümleyi dinle' });
-        ust1 = [el('p', { class: 'soru' }, q.s > 2 ? 'What does the speaker mean?' : 'Ne söylüyor?'), el('div', { class: 'duy' }, calan, not)];
+        calan = calDugme(is, 'cal', '', 34, 'currentColor', { 'aria-label': iki('Cümleyi dinle', 'Listen to the sentence') });
+        ust1 = [el('p', { class: 'soru' }, q.s > 2 ? 'What does the speaker mean?' : iki('Ne söylüyor?', 'What is the speaker saying?')), el('div', { class: 'duy' }, calan, not)];
       }
-      iceri(ust('Seviye testi', String(cevaplar.length + 1)), cizgi(Math.min(0.95, cevaplar.length / 18)),
+      iceri(ust(iki('Seviye testi', 'Level test'), String(cevaplar.length + 1)), cizgi(Math.min(0.95, cevaplar.length / 18)),
         el('div', { class: 'kelime', 'data-sinav': `${q.s}-${q.t}`, 'data-metin': metin }, ust1),
         el('div', { class: 'secenek' }, siklar),
-        el('div', { class: 'alt' }, ileri, dugme('Bilmiyorum', () => ver('bos'), 'yazi')));
+        el('div', { class: 'alt' }, ileri, dugme(iki('Bilmiyorum', 'I don’t know'), () => ver('bos'), 'yazi')));
       if (calan) calan.click();
     };
-    iceri(ust('Seviye testi'),
+    iceri(ust(iki('Seviye testi', 'Level test')),
       el('div', { class: 'kelime' },
-        el('div', { class: 'cumle', style: 'margin-top:0' }, 'Bildikçe zorlaşır, zorlanınca kolaylaşır.'),
-        el('p', { class: 'tr' }, 'Kelime, boşluklu cümle ve dinleme karışık gelir. Bilmediğinde tahmin etme, “Bilmiyorum” de.'),
-        el('p', { class: 'tr' }, `En çok ${Kayit.SINAV_EN_COK} soru. Sesi açık tut.`)),
-      el('div', { class: 'alt' }, dugme('Teste başla', soru)));
+        el('div', { class: 'cumle', style: 'margin-top:0' }, iki('Bildikçe zorlaşır, zorlanınca kolaylaşır.', 'It gets harder as you get them right, and easier when you struggle.')),
+        el('p', { class: 'tr' }, iki('Kelime, boşluklu cümle ve dinleme karışık gelir. Bilmediğinde tahmin etme, “Bilmiyorum” de.', 'Words, gap sentences and listening come mixed. If you don’t know one, don’t guess, tap “I don’t know”.')),
+        el('p', { class: 'tr' }, iki(`En çok ${Kayit.SINAV_EN_COK} soru. Sesi açık tut.`, `Up to ${Kayit.SINAV_EN_COK} questions. Keep your sound on.`))),
+      el('div', { class: 'alt' }, dugme(iki('Teste başla', 'Start the test'), soru)));
   }
   function sinavBitti(cevaplar) {
     const s = Kayit.seviyeBul(cevaplar);
@@ -1124,13 +1127,13 @@
       requestAnimationFrame(() => requestAnimationFrame(() => { i.style.transform = `scaleX(${v})`; }));
       return el('div', { class: 'puan' }, el('b', {}, ad), el('div', { class: 'olcek' }, i));
     };
-    iceri(ust('Sana uygun yer'),
+    iceri(ust(iki('Sana uygun yer', 'The right place for you')),
       el('div', { class: 'orta' },
         el('div', { class: 'sonucK' }, rozet(s), el('span', {}, el('b', {}, x.ad), el('span', {}, x.ne))),
-        el('h2', {}, 'Testte nasıldın?'),
-        el('div', { class: 'puanlar' }, cubukla('Kelime', p.kelime), cubukla('Cümle', p.bosluk), !sesYok() && cubukla('Dinleme', p.dinle)),
-        el('p', { class: 'sola', style: 'margin-top:16px' }, 'Yaklaşık bir sonuç, sınav belgesi yerine geçmez. Konuşman ölçülmedi. İlk ders kolay ya da zor gelirse seviyeni değiştirirsin.')),
-      el('div', { class: 'alt' }, dugme(`${s} ile başla`, () => seviyeyeGec(s)), dugme('Başka seviye seç', seviyeSec, 'dugme bos')));
+        el('h2', {}, iki('Testte nasıldın?', 'How did you do?')),
+        el('div', { class: 'puanlar' }, cubukla(iki('Kelime', 'Words'), p.kelime), cubukla(iki('Cümle', 'Sentences'), p.bosluk), !sesYok() && cubukla(iki('Dinleme', 'Listening'), p.dinle)),
+        el('p', { class: 'sola', style: 'margin-top:16px' }, iki('Yaklaşık bir sonuç, sınav belgesi yerine geçmez. Konuşman ölçülmedi. İlk ders kolay ya da zor gelirse seviyeni değiştirirsin.', 'This is an estimate and doesn’t replace an exam certificate. Your speaking wasn’t measured. If the first lesson feels too easy or too hard, change your level.'))),
+      el('div', { class: 'alt' }, dugme(iki(`${s} ile başla`, `Start with ${s}`), () => seviyeyeGec(s)), dugme(iki('Başka seviye seç', 'Choose another level'), seviyeSec, 'dugme bos')));
   }
 
   // ---- ayarlar ----
@@ -1141,7 +1144,7 @@
   /** Resim, ad soyad ve e-posta. Resim açılmazsa yerine güneş gelir */
   function kisiKarti() {
     const B = window.DileGelBulut;
-    if (!hesap || !B) return el('p', {}, 'Giriş yapıldı');
+    if (!hesap || !B) return el('p', {}, iki('Giriş yapıldı', 'Signed in'));
     const { ad, resim } = B.kimlik(profil, hesap);
     const yuz = el('span', { class: 'yuz', 'aria-hidden': 'true' });
     if (resim.startsWith('https://')) {
@@ -1156,7 +1159,7 @@
   function zincirSec(sonra) {
     if (!S.uid && !kaynak()) {
       const hata = el('p', { class: 'hata', role: 'status' });
-      const g = dugme('Google ile giriş yap', () => {
+      const g = dugme(iki('Google ile giriş yap', 'Sign in with Google'), () => {
         g.disabled = true;
         girisYap((oldu) => {
           g.disabled = false;
@@ -1165,11 +1168,11 @@
           Promise.resolve(esitliyor).then(() => { sonra(); zincirSec(sonra); });
         });
       });
-      const kapat0 = sayfa('Zincir seç', el('h2', {}, 'Önce giriş yap'), el('p', { class: 'sola' }, 'Zincirlerinin burada görünmesi için Günebakan’da kullandığın Google hesabıyla gir.'), el('div', { class: 'yigin' }, g), hata);
+      const kapat0 = sayfa(iki('Zincir seç', 'Choose a chain'), el('h2', {}, iki('Önce giriş yap', 'Sign in first')), el('p', { class: 'sola' }, iki('Zincirlerinin burada görünmesi için Günebakan’da kullandığın Google hesabıyla gir.', 'To see your chains here, sign in with the Google account you use in Günebakan.')), el('div', { class: 'yigin' }, g), hata);
       return;
     }
-    const kutu = el('div', { class: 'yigin' }, el('p', { class: 'sola' }, 'Zincirlerin getiriliyor'));
-    const kapat = sayfa('Zincir seç', el('h2', {}, 'Hangi zincir işaretlensin?'), kutu);
+    const kutu = el('div', { class: 'yigin' }, el('p', { class: 'sola' }, iki('Zincirlerin getiriliyor', 'Getting your chains')));
+    const kapat = sayfa(iki('Zincir seç', 'Choose a chain'), el('h2', {}, iki('Hangi zincir işaretlensin?', 'Which chain should be marked?')), kutu);
     const doldur = () => {
       const l = (zincirler || []).filter((c) => !c.archived && !c.quit);
       const koy = (z) => {
@@ -1184,16 +1187,16 @@
           const sec = S.ayar.zincir && S.ayar.zincir.id === c.id;
           return el('button', { type: 'button', class: sec ? 'sira sec' : 'sira', 'aria-pressed': String(!!sec), on: () => koy({ id: c.id, ad: c.name }) }, el('span', {}, c.name), sec && el('span', { html: ikon('tik', 22) }));
         }),
-        l.length ? el('p', { class: 'sola' }, 'Bir adımı bitirdiğin gün o zincirde “Yaptım” olarak işaretlenir.') : el('p', { class: 'sola' }, zincirler ? 'Günebakan’da işaretlenecek bir zincirin yok.' : hesapHata || 'Zincirler getirilemedi. İnternetini kontrol et.'),
-        zincirler && !l.some((c) => c.id.startsWith('yan-ingilizce')) ? dugme('Yeni İngilizce zinciri aç', async () => {
+        l.length ? el('p', { class: 'sola' }, iki('Bir adımı bitirdiğin gün o zincirde “Yaptım” olarak işaretlenir.', 'The day you finish a step is marked as “I did it” in that chain.')) : el('p', { class: 'sola' }, zincirler ? iki('Günebakan’da işaretlenecek bir zincirin yok.', 'You don’t have a chain to mark in Günebakan.') : hesapHata || iki('Zincirler getirilemedi. İnternetini kontrol et.', 'Couldn’t get your chains. Check your internet.')),
+        zincirler && !l.some((c) => c.id.startsWith('yan-ingilizce')) ? dugme(iki('Yeni İngilizce zinciri aç', 'Start a new English chain'), async () => {
           const B = kaynak();
           try {
-            const yeni = { ...B.yeniZincir({ uygulama: 'ingilizce', ad: 'İngilizce', birakma: false, hafta: 5, saat: '20:00', bas: Kayit.calisilan(S)[0] || bugun() }), id: Dock.yeniKimlik('ingilizce', zincirler) };
+            const yeni = { ...B.yeniZincir({ uygulama: 'ingilizce', ad: iki('İngilizce', 'English'), birakma: false, hafta: 5, saat: '20:00', bas: Kayit.calisilan(S)[0] || bugun() }), id: Dock.yeniKimlik('ingilizce', zincirler) };
             await B.zincirAc(S.uid, yeni);
             koy({ id: yeni.id, ad: yeni.name });
           } catch (e) { kutu.append(el('p', { class: 'hata' }, neden(e || {}))); }
         }, 'dugme bos') : '',
-        S.ayar.zincir ? dugme('Bağlantıyı kaldır', () => koy(null), 'dugme bos') : bagSor() ? dugme('Zincire işlenmesin', () => koy(null), 'yazi') : '',
+        S.ayar.zincir ? dugme(iki('Bağlantıyı kaldır', 'Remove the link'), () => koy(null), 'dugme bos') : bagSor() ? dugme(iki('Zincire işlenmesin', 'Don’t mark a chain'), () => koy(null), 'yazi') : '',
       );
     };
     Promise.resolve(esitliyor).then(() => esitle()).then(doldur);
@@ -1202,7 +1205,7 @@
     sus();
     const ciz = (yon) => {
       const hata = el('p', { class: 'hata', role: 'status' }, hesapHata);
-      const giris = dugme('Google ile giriş yap', () => {
+      const giris = dugme(iki('Google ile giriş yap', 'Sign in with Google'), () => {
         giris.disabled = true;
         girisYap((oldu) => {
           giris.disabled = false;
@@ -1215,14 +1218,14 @@
         docklu(Dock.ayarBasi(eve)),
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
-            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kelimelerin ve derslerin hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
-            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`), giris], hata),
-          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: S.ayar.zincir ? S.ayar.zincir.ad : 'Bağlı değil, dokunup seç', kisa: true, on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
-          Dock.ayarSatiri({ ad: 'seviye', baslik: 'Seviye', not: `${seviye()}, ${C.seviyeler[seviye()].ad}`, on: seviyeSec }),
-          Dock.ayarSatiri({ ad: 'ses', baslik: 'Yavaş ses', not: 'Cümleler yavaş okunur', acik: !!S.ayar.yavas, on: (v) => { ayarYaz({ yavas: v }); de(H.kalip.en); } }),
-          Dock.ayarSatiri({ ad: 'test', baslik: 'Kelime testi', not: l.length ? `${tarih(l[l.length - 1][0])}: yaklaşık ${binlik(l[l.length - 1][1].sayi)}` : '3-4 dakika sürer', on: () => (l.length ? olcumSonuc() : olcumBasla()) }),
-          bitenGun() > 0 && Dock.ayarSatiri({ ad: 'basa', baslik: 'Dersi baştan al', not: 'Kelimelerin silinmez', on: bastan }),
-          Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
+            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, iki('Kelimelerin ve derslerin hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.', 'Your words and lessons are kept in your account. Your voice recordings stay only on this device. You can change your name and picture in Günebakan.')), dugme(iki('Çıkış yap', 'Sign out'), cikis, 'kucuk')]
+            : [el('b', {}, S.uid ? iki('Oturumun kapandı', 'You’ve been signed out') : iki('Kaydın yalnızca bu cihazda', 'Your data is only on this device')), el('p', {}, S.uid ? iki('Girince buradaki kaydın hesabına gider.', 'When you sign in, the data here goes to your account.') : iki(`${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`, `${Dock.kayip()} If you sign in with the account you use in Günebakan, it’s kept there too.`)), giris], hata),
+          Dock.ayarSatiri({ ad: 'zincir', baslik: iki('Günebakan zinciri', 'Günebakan chain'), not: S.ayar.zincir ? S.ayar.zincir.ad : iki('Bağlı değil, dokunup seç', 'Not linked, tap to choose'), kisa: true, on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
+          Dock.ayarSatiri({ ad: 'seviye', baslik: iki('Seviye', 'Level'), not: `${seviye()}, ${C.seviyeler[seviye()].ad}`, on: seviyeSec }),
+          Dock.ayarSatiri({ ad: 'ses', baslik: iki('Yavaş ses', 'Slow voice'), not: iki('Cümleler yavaş okunur', 'Reads slower'), acik: !!S.ayar.yavas, on: (v) => { ayarYaz({ yavas: v }); de(H.kalip.en); } }),
+          Dock.ayarSatiri({ ad: 'test', baslik: iki('Kelime testi', 'Vocabulary test'), not: l.length ? iki(`${tarih(l[l.length - 1][0])}: yaklaşık ${sayi(l[l.length - 1][1].sayi)}`, `${tarih(l[l.length - 1][0])}: about ${sayi(l[l.length - 1][1].sayi)}`) : iki('3-4 dakika sürer', 'Takes 3 to 4 minutes'), on: () => (l.length ? olcumSonuc() : olcumBasla()) }),
+          bitenGun() > 0 && Dock.ayarSatiri({ ad: 'basa', baslik: iki('Dersi baştan al', 'Restart the lesson'), not: iki('Kelimelerin silinmez', 'Your words aren’t deleted'), on: bastan }),
+          Dock.ayarSatiri({ ad: 'kilit', baslik: iki('Gizlilik', 'Privacy'), not: iki('Hangi bilgi nerede durur', 'Which data is kept where'), href: '../gizlilik/' }),
         ),
       ];
       if (yon) iceri(...govde);
@@ -1230,13 +1233,13 @@
     };
     const cikis = () => {
       const not = el('p', { class: 'hata', role: 'status' });
-      const evet = dugme('Çıkış yap', async () => {
+      const evet = dugme(iki('Çıkış yap', 'Sign out'), async () => {
         evet.disabled = true;
         // Gönderilmemiş çalışma kaybolmasın: önce hesaba yazılır
         await Promise.resolve(esitliyor);
         if (hesap && !(await esitle())) {
           evet.disabled = false;
-          not.textContent = 'Son çalışman hesabına gönderilemedi. İnternete bağlanıp yeniden dene.';
+          not.textContent = iki('Son çalışman hesabına gönderilemedi. İnternete bağlanıp yeniden dene.', 'Couldn’t send your latest work to your account. Go online and try again.');
           return;
         }
         try {
@@ -1251,10 +1254,10 @@
         kapat();
         eve();
       });
-      const kapat = sayfa('Çıkış yap', el('h2', {}, 'Çıkış yapılsın mı?'), el('p', { class: 'sola' }, 'Günebakan’dan ve öteki yan uygulamalardan da çıkılır. Çalışman hesabında kalır, bu cihazdan silinir. Ses kayıtların yalnızca burada durduğu için kalıcı olarak silinir.'), el('div', { class: 'yigin' }, evet, dugme('Vazgeç', () => kapat(), 'dugme bos')), not);
+      const kapat = sayfa(iki('Çıkış yap', 'Sign out'), el('h2', {}, iki('Çıkış yapılsın mı?', 'Sign out?')), el('p', { class: 'sola' }, iki('Günebakan’dan ve öteki yan uygulamalardan da çıkılır. Çalışman hesabında kalır, bu cihazdan silinir. Ses kayıtların yalnızca burada durduğu için kalıcı olarak silinir.', 'This also signs you out of Günebakan and the other side apps. Your work stays in your account and is removed from this device. Your voice recordings are only kept here, so they’re deleted for good.')), el('div', { class: 'yigin' }, evet, dugme(iki('Vazgeç', 'Cancel'), () => kapat(), 'dugme bos')), not);
     };
     const bastan = () => {
-      const kapat = sayfa('Dersi baştan al', el('h2', {}, 'Dersi baştan alalım mı?'), el('p', { class: 'sola' }, 'Konuşmayı ilk adımdan yeniden yaparsın. Öğrendiğin kelimeler ve haftanın halkası durur.'), el('div', { class: 'yigin' }, dugme('Baştan al', () => {
+      const kapat = sayfa(iki('Dersi baştan al', 'Restart the lesson'), el('h2', {}, iki('Dersi baştan alalım mı?', 'Restart the lesson?')), el('p', { class: 'sola' }, iki('Konuşmayı ilk adımdan yeniden yaparsın. Öğrendiğin kelimeler ve haftanın halkası durur.', 'You do the conversation again from the first step. The words you learned and this week’s ring stay.')), el('div', { class: 'yigin' }, dugme(iki('Baştan al', 'Start over'), () => {
         // Çalışılan günler haftanın halkasında kalır
         const h = hafta();
         S.hafta[haftaAdi()] = { n: (h.n || 0) + 1, adim: [], once: [...new Set([...(h.once || []), ...h.adim])] };
@@ -1262,7 +1265,7 @@
         yaz();
         kapat();
         eve();
-      }), dugme('Vazgeç', () => kapat(), 'dugme bos')));
+      }), dugme(iki('Vazgeç', 'Cancel'), () => kapat(), 'dugme bos')));
     };
     ciz('ileri');
   }
@@ -1270,7 +1273,7 @@
   // ---- konuşmanın beş adımı ----
   function adimAc(i, son, yer = { al: () => 0, koy: () => {} }) {
     sonOran = 0;
-    [dinle, kur, soyleAdim, degistir, konus][i](`${i + 1}. gün`, son, yer);
+    [dinle, kur, soyleAdim, degistir, konus][i](iki(`${i + 1}. gün`, `Day ${i + 1}`), son, yer);
   }
   /** Üç şıklı anlama sorusu. Yanlış şık elenir, doğrusu bulununca `bilince` çağrılır */
   const anlamaSorusu = (soru, siklar, bilince) => {
@@ -1288,13 +1291,13 @@
         b.classList.add('dogru');
         b.insertAdjacentHTML('beforeend', ikon('tik', 24));
         setTimeout(bilince, 700);
-      }, '', { 'data-w': m, lang: ing ? 'en' : 'tr' });
+      }, '', { 'data-w': m, lang: ing ? 'en' : Dock.dil() });
       return b;
     }));
-    return el('div', { class: 'anlama' }, el('b', { class: 'anlamaS', lang: ing ? 'en' : 'tr' }, soru), kutu);
+    return el('div', { class: 'anlama' }, el('b', { class: 'anlamaS', lang: ing ? 'en' : Dock.dil() }, soru), kutu);
   };
-  /** Türkçesi A1-B1'de açık gelir, B2'den sonra istenince açılır */
-  const turkceAcik = () => Kayit.SEVIYELER.indexOf(seviye()) < 3;
+  /** Türkçesi A1-B1'de açık gelir, B2'den sonra istenince açılır. İngilizce arayüzde Türkçesi yoktur, düğmesi de çıkmaz */
+  const turkceAcik = () => Dock.dil() === 'en' || Kayit.SEVIYELER.indexOf(seviye()) < 3;
 
   function dinle(gun, son, yer) {
     let acik = yer.al() > 0 || sesYok();
@@ -1304,9 +1307,9 @@
     });
     const doldur = (tr) => H.konusma.forEach((l, i) => {
       satir[i].classList.toggle('kapali', !acik);
-      satir[i].setAttribute('aria-label', acik ? l.en : `${i + 1}. cümle, yavaş dinle`);
+      satir[i].setAttribute('aria-label', acik ? l.en : iki(`${i + 1}. cümle, yavaş dinle`, `Sentence ${i + 1}, listen slowly`));
       // Kapalıyken cümlenin yerinde uzunluğu kadar çizgi durur
-      satir[i].replaceChildren(...(acik ? [el('b', { lang: 'en' }, l.en), tr && el('span', {}, l.tr)].filter(Boolean) : [el('i', { style: `width:${38 * Math.min(6, Math.max(2, Math.round(l.en.length / 11))) - 8}px` })]));
+      satir[i].replaceChildren(...(acik ? [el('b', { lang: 'en' }, l.en), tr && l.tr && el('span', {}, l.tr)].filter(Boolean) : [el('i', { style: `width:${38 * Math.min(6, Math.max(2, Math.round(l.en.length / 11))) - 8}px` })]));
     });
     const kutu = el('div', { class: 'konusma' }, satir);
     const isaret = (i) => satir.forEach((s, j) => s.classList.toggle('acik', i === j));
@@ -1320,7 +1323,7 @@
     };
     const sor = () => {
       sorusu = anlamaSorusu(H.anlam.soru, H.anlam.sik, () => { acik = true; yer.koy(1); ac(); });
-      alt.replaceChildren(sorusu, calDugme(oynat, 'yazi calYazi', 'Bir daha dinle', 18));
+      alt.replaceChildren(sorusu, calDugme(oynat, 'yazi calYazi', iki('Bir daha dinle', 'Listen again'), 18));
       sorusu.classList.add('belir');
       sorusu.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };
@@ -1328,17 +1331,17 @@
       let tr = turkceAcik();
       doldur(tr);
       const trDugme = !tr && dugme('Türkçesini göster', () => { tr = true; doldur(true); trDugme.remove(); }, 'yazi');
-      alt.replaceChildren(...[el('p', { class: 'sessiz' }, 'Bir cümleye dokunursan yavaş söyler.'), trDugme, el('div', { class: 'iki' }, calDugme(oynat, 'dugme bos', 'Yazıyla dinle', 20), dugme('Bitir', son))].filter(Boolean));
+      alt.replaceChildren(...[el('p', { class: 'sessiz' }, iki('Bir cümleye dokunursan yavaş söyler.', 'Tap a sentence to hear it slowly.')), trDugme, el('div', { class: 'iki' }, calDugme(oynat, 'dugme bos', iki('Yazıyla dinle', 'Listen with the text'), 20), dugme(iki('Bitir', 'Finish'), son))].filter(Boolean));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     sus();
     doldur(false);
     iceri(ust(H.ad, gun), orta, alt);
     if (acik) ac();
-    else alt.replaceChildren(calDugme(oynat, 'cal', '', 34, 'currentColor', { 'aria-label': 'Konuşmayı dinle' }), el('p', { class: 'sessiz' }, 'Önce yalnızca dinle, yazı sonra açılır.'));
+    else alt.replaceChildren(calDugme(oynat, 'cal', '', 34, 'currentColor', { 'aria-label': iki('Konuşmayı dinle', 'Listen to the conversation') }), el('p', { class: 'sessiz' }, iki('Önce yalnızca dinle, yazı sonra açılır.', 'Just listen first, the text opens later.')));
   }
   const kalipKarti = () => {
-    const b = el('button', { type: 'button', class: 'kalipK' }, el('span', { class: 'kalipE' }, 'Dersin kalıbı'), el('b', { lang: 'en' }, H.kalip.en), el('span', {}, H.kalip.tr));
+    const b = el('button', { type: 'button', class: 'kalipK' }, el('span', { class: 'kalipE' }, iki('Dersin kalıbı', 'The pattern')), el('b', { lang: 'en' }, H.kalip.en), el('span', {}, H.kalip.tr));
     b.addEventListener('click', () => calarken(b, () => de(H.kalip.en, 0.65)));
     return b;
   };
@@ -1351,7 +1354,7 @@
       if (i === 0) {
         sus();
         const k = kalipKarti();
-        iceri(ust(H.ad, gun), cizgi(0), el('div', { class: 'orta ortala' }, k, sesUyari()), el('div', { class: 'alt' }, el('p', { class: 'sessiz' }, 'Dokunursan yavaş söyler.'), dugme('Cümleleri kur', () => { i = 1; kart(); })));
+        iceri(ust(H.ad, gun), cizgi(0), el('div', { class: 'orta ortala' }, k, sesUyari()), el('div', { class: 'alt' }, el('p', { class: 'sessiz' }, iki('Dokunursan yavaş söyler.', 'Tap to hear it slowly.')), dugme(iki('Cümleleri kur', 'Build the sentences'), () => { i = 1; kart(); })));
         calarken(k, () => de(H.kalip.en));
         return;
       }
@@ -1364,10 +1367,10 @@
         for (let t = 0; t < 8 && k.map((j) => parca[j]).join(' ') === parca.join(' '); t++) k = karis(k);
         return k.map((j) => el('button', { type: 'button', class: 'tas', lang: 'en', on: (e) => tasi(e.currentTarget) }, parca[j]));
       })();
-      const yuva = el('div', { class: parca.length > 7 ? 'yuva sik' : 'yuva', role: 'group', 'aria-label': 'Kurduğun cümle' });
+      const yuva = el('div', { class: parca.length > 7 ? 'yuva sik' : 'yuva', role: 'group', 'aria-label': iki('Kurduğun cümle', 'The sentence you built') });
       const havuz = el('div', { class: parca.length > 7 ? 'taslar sik' : 'taslar' }, taslar);
-      const not = el('p', { class: 'sessiz', 'aria-live': 'polite', style: 'min-height:22px' }, 'Kelimelere sırayla dokun.');
-      const alt = el('div', { class: 'alt' }, not, dugme('Kalıba bak', () => sayfa('Dersin kalıbı', kalipKarti()), 'yazi'));
+      const not = el('p', { class: 'sessiz', 'aria-live': 'polite', style: 'min-height:22px' }, iki('Kelimelere sırayla dokun.', 'Tap the words in order.'));
+      const alt = el('div', { class: 'alt' }, not, dugme(iki('Kalıba bak', 'See the pattern'), () => sayfa(iki('Dersin kalıbı', 'The pattern'), kalipKarti()), 'yazi'));
       const tasi = (t) => {
         if (bitti) return;
         // Taş yeni yerine uçar: önce taşınır, sonra eski yerinden kaydırılır
@@ -1381,14 +1384,14 @@
         if (benim === parca.join(' ') || (s.baska || []).includes(benim)) {
           bitti = true;
           yuva.classList.add('tamam');
-          const d = dugme('Devam', () => { i++; kart(); }, 'dugme belir');
+          const d = dugme(iki('Devam', 'Continue'), () => { i++; kart(); }, 'dugme belir');
           alt.replaceChildren(el('b', { lang: 'en', class: 'dogruCumle' }, el('span', { html: ikon('tik', 24, 'var(--deep)') }), s.en), d);
           de(s.en);
         } else {
           yanlis++;
           void yuva.offsetWidth;
           yuva.classList.add('salla');
-          not.textContent = yanlis < 2 ? 'Sıra tam olmadı. Yerini değiştirmek için kelimeye dokun.' : `Doğrusu: ${s.en}`;
+          not.textContent = yanlis < 2 ? iki('Sıra tam olmadı. Yerini değiştirmek için kelimeye dokun.', 'The order isn’t right yet. Tap a word to move it.') : iki(`Doğrusu: ${s.en}`, `The right order: ${s.en}`);
         }
       };
       sus();
@@ -1397,18 +1400,18 @@
     kart();
   }
   const mikDugme = (bitince, olmadi, sn = 8) => {
-    const b = el('button', { type: 'button', class: 'mik', 'aria-label': 'Kaydet', html: ikon('mik', 36, 'currentColor') });
+    const b = el('button', { type: 'button', class: 'mik', 'aria-label': iki('Kaydet', 'Record'), html: ikon('mik', 36, 'currentColor') });
     // Çevredeki çizgi kaydın süresini gösterir
     const kutu = el('div', { class: 'mikKutu', style: `--sure:${sn}s` }, el('span', { html: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" pathLength="1"/></svg>' }), b);
     b.addEventListener('click', () => kaydet(b, bitince, olmadi, sn));
     return kutu;
   };
-  const MIKSIZ = 'Mikrofon açılamadı. Kaydetmeden, sesli söyleyip devam edebilirsin.';
+  const MIKSIZ = iki('Mikrofon açılamadı. Kaydetmeden, sesli söyleyip devam edebilirsin.', 'Couldn’t open the microphone. You can say it out loud without recording and carry on.');
   /** Söyle, kaydet, aslıyla arka arkaya dinle. `ipucu` varsa İngilizcesi önce gizlidir, Türkçesinden söylenir */
-  function soylet({ gun, oran, govde, en, okunus, son, gizli = false, asilAd = 'Aslı', sn = 8 }) {
+  function soylet({ gun, oran, govde, en, okunus, son, gizli = false, asilAd = iki('Aslı', 'Original'), sn = 8 }) {
     let ses = null;
     const asil = calDugme(() => de(en, 0.75), '', asilAd);
-    const sen = calDugme(() => dizi(() => cal(ses)), 'sen', 'Sen', 22, undefined, { disabled: true });
+    const sen = calDugme(() => dizi(() => cal(ses)), 'sen', iki('Sen', 'You'), 22, undefined, { disabled: true });
     const dinlet = el('div', { class: 'dinlet' }, asil, sen);
     const alt = el('div', { class: 'alt' });
     const oku = okunus && dugme('Okunuşunu göster', () => oku.replaceWith(el('p', { class: 'tr belir', style: 'color:var(--deep);margin-top:4px' }, okunus)), 'yazi', { style: 'margin-left:-12px' });
@@ -1422,12 +1425,12 @@
       ses = blob;
       sen.disabled = false;
       ac();
-      bitis('İkisini karşılaştır. İstersen yeniden söyle.');
+      bitis(iki('İkisini karşılaştır. İstersen yeniden söyle.', 'Compare the two. Say it again if you like.'));
       calarken(sen, () => dizi(() => cal(blob))).then(() => calarken(asil, () => dizi(() => soyle(en))));
     }, () => { ac(); bitis(MIKSIZ); }, sn);
-    const bitis = (yazi) => alt.replaceChildren(mik, el('p', { class: 'sessiz' }, yazi), dugme('Devam', son));
-    alt.append(mik, el('p', { class: 'sessiz' }, 'Dokun ve söyle. Bitince bir daha dokun.'), dugme('Kaydetmeden söyledim', () => { if (!gizli) return son(); ac(); bitis('Doğrusuna bak, bir de böyle söyle.'); de(en); }, 'yazi'));
-    if (gizli) cevap.append(dugme('Takıldım, İngilizcesini göster', () => { ac(); de(en); }, 'yazi', { style: 'margin:6px 0 0 -12px' }));
+    const bitis = (yazi) => alt.replaceChildren(mik, el('p', { class: 'sessiz' }, yazi), dugme(iki('Devam', 'Continue'), son));
+    alt.append(mik, el('p', { class: 'sessiz' }, iki('Dokun ve söyle. Bitince bir daha dokun.', 'Tap and speak. Tap again when you’re done.')), dugme(iki('Kaydetmeden söyledim', 'I said it without recording'), () => { if (!gizli) return son(); ac(); bitis(iki('Doğrusuna bak, bir de böyle söyle.', 'Look at the original and say it that way too.')); de(en); }, 'yazi'));
+    if (gizli) cevap.append(dugme(iki('Takıldım, İngilizcesini göster', 'I’m stuck, show me'), () => { ac(); de(en); }, 'yazi', { style: 'margin:6px 0 0 -12px' }));
     else cevap.append(...[oku && el('div', {}, oku), dinlet].filter(Boolean));
     sus();
     iceri(ust(H.ad, gun), oran !== undefined && cizgi(oran), el('div', { class: 'orta' }, govde, cevap, sesUyari()), alt);
@@ -1439,7 +1442,7 @@
       yer.koy(i);
       if (i >= H.soyle.length) return son();
       const s = H.soyle[i];
-      soylet({ gun, oran: i / H.soyle.length, en: s.en, okunus: s.ok, gizli: true, sn: 12, govde: [el('p', { class: 'soru', style: 'margin-top:18px' }, 'İngilizcesini söyle'), el('div', { class: 'cumle orta27', style: 'margin-top:4px' }, s.tr)], son: () => { i++; kart(); } });
+      soylet({ gun, oran: i / H.soyle.length, en: s.en, okunus: s.ok, gizli: true, sn: 12, govde: [el('p', { class: 'soru', style: 'margin-top:18px' }, iki('İngilizcesini söyle', 'Say it in English')), el('div', { class: 'cumle orta27', style: 'margin-top:4px' }, s.tr)], son: () => { i++; kart(); } });
     };
     kart();
   }
@@ -1453,20 +1456,20 @@
     const y = H.yeni;
     const metinEkrani = () => {
       sus();
-      const dinleB = calDugme(() => de(y.metin), '', 'Dinle');
+      const dinleB = calDugme(() => de(y.metin), '', iki('Dinle', 'Listen'));
       const ceviri = el('p', { class: 'sola ceviri', hidden: true }, y.trc);
       const trB = dugme('Türkçesini göster', () => { ceviri.hidden = !ceviri.hidden; trB.textContent = ceviri.hidden ? 'Türkçesini göster' : 'Türkçesini gizle'; }, 'yazi', { hidden: true });
       const devam = el('div', { class: 'yigin' });
       const soru = anlamaSorusu(y.soru, y.sik, () => {
-        trB.hidden = false;
-        devam.replaceChildren(dugme('Şimdi kendi cümleni kur', () => { yer.koy(1); kendi(); }, 'dugme belir'));
+        trB.hidden = !y.trc;
+        devam.replaceChildren(dugme(iki('Şimdi kendi cümleni kur', 'Now build your own sentence'), () => { yer.koy(1); kendi(); }, 'dugme belir'));
         devam.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       });
       iceri(ust(y.ad, gun), cizgi(0),
         el('div', { class: 'orta' },
           el('div', { class: 'metinK' }, el('p', { lang: 'en' }, isaretliMetin(y)), ceviri),
           el('div', { class: 'metinA' }, el('div', { class: 'dinlet' }, dinleB), trB),
-          el('p', { class: 'sola kelimeN' }, 'Altı çizili olanlar bu dersin kelimeleri.'), soru),
+          el('p', { class: 'sola kelimeN' }, iki('Altı çizili olanlar bu dersin kelimeleri.', 'The underlined words are from this lesson.')), soru),
         el('div', { class: 'alt' }, devam));
       calarken(dinleB, () => de(y.metin));
     };
@@ -1479,26 +1482,26 @@
     const K = H.kendi;
     let ses = null;
     const ornek = el('div', { class: 'cevapK' });
-    const ornekB = dugme('Örneği göster', () => {
+    const ornekB = dugme(iki('Örneği göster', 'Show an example'), () => {
       const o = el('button', { type: 'button', class: 'ornek belir', style: 'margin-top:14px' }, el('b', { lang: 'en' }, K.ornek));
       o.addEventListener('click', () => calarken(o, () => de(K.ornek, 0.65)));
       ornek.replaceChildren(o);
       calarken(o, () => de(K.ornek));
     }, 'yazi', { style: 'margin:8px 0 0 -12px' });
     ornek.append(ornekB);
-    const sen = calDugme(() => dizi(() => cal(ses)), 'sen', 'Sen');
+    const sen = calDugme(() => dizi(() => cal(ses)), 'sen', iki('Sen', 'You'));
     const dinlet = el('div', { class: 'dinlet' });
     const alt = el('div', { class: 'alt' });
     const mik = mikDugme((blob) => {
       ses = blob;
       dinlet.replaceChildren(sen);
-      bitis('Kendini dinle. Kalıbı kullandın mı? İstersen yeniden söyle.');
+      bitis(iki('Kendini dinle. Kalıbı kullandın mı? İstersen yeniden söyle.', 'Listen to yourself. Did you use the pattern? Say it again if you like.'));
       calarken(sen, () => dizi(() => cal(blob)));
     }, () => bitis(MIKSIZ), 15);
-    const bitis = (yazi) => alt.replaceChildren(mik, el('p', { class: 'sessiz' }, yazi), dugme('Bitir', son));
-    alt.append(mik, el('p', { class: 'sessiz' }, 'Dokun ve söyle. Bitince bir daha dokun.'), dugme('Kaydetmeden söyledim', son, 'yazi'));
+    const bitis = (yazi) => alt.replaceChildren(mik, el('p', { class: 'sessiz' }, yazi), dugme(iki('Bitir', 'Finish'), son));
+    alt.append(mik, el('p', { class: 'sessiz' }, iki('Dokun ve söyle. Bitince bir daha dokun.', 'Tap and speak. Tap again when you’re done.')), dugme(iki('Kaydetmeden söyledim', 'I said it without recording'), son, 'yazi'));
     sus();
-    iceri(ust('Kendi cümlen', gun), cizgi(0.6), el('div', { class: 'orta' }, el('div', { class: 'gorev' }, el('span', {}, 'Sıra sende'), el('b', {}, K.gorev)), el('div', { class: 'cumle orta27', lang: 'en' }, K.kalip.split('___').flatMap((p, i) => (i ? [el('span', { class: 'bosluk kisa' }, '\u00a0'), p] : [p]))), ornek, dinlet), alt);
+    iceri(ust(iki('Kendi cümlen', 'Your own sentence'), gun), cizgi(0.6), el('div', { class: 'orta' }, el('div', { class: 'gorev' }, el('span', {}, iki('Sıra sende', 'Your turn')), el('b', {}, K.gorev)), el('div', { class: 'cumle orta27', lang: 'en' }, K.kalip.split('___').flatMap((p, i) => (i ? [el('span', { class: 'bosluk kisa' }, '\u00a0'), p] : [p]))), ornek, dinlet), alt);
   }
   /** A1: cümle parçalardan seçilerek kurulur */
   function siparis(gun, son) {
@@ -1509,39 +1512,39 @@
     const ingilizce = ([b, i, e]) => `Can I have a ${b} ${i}${e ? ' ' + e : ''}, please?`;
     const sec = ['small', 'tea', null];
     const cumle = el('div', { class: 'cumle', lang: 'en', style: 'margin-top:14px', 'aria-live': 'polite' });
-    const tr = el('p', { class: 'tr' });
+    const tr = iki(el('p', { class: 'tr' }), null);
     const ekler = el('div', { class: 'grup' });
     const gruplar = [el('div', { class: 'grup' }), el('div', { class: 'grup' }), ekler];
-    const git = dugme('Bu cümleyi söyle', () => soylet({ gun, oran: 0.8, en: ingilizce(sec), govde: [cumle.cloneNode(true), tr.cloneNode(true)], son }));
+    const git = dugme(iki('Bu cümleyi söyle', 'Say this sentence'), () => soylet({ gun, oran: 0.8, en: ingilizce(sec), govde: [cumle.cloneNode(true), tr && tr.cloneNode(true)], son }));
     const yenile = (degisen = -1) => {
       const [b, i, e] = sec;
       const parca = (t, n) => el('u', { class: n === degisen ? 'belir' : '' }, t);
       cumle.replaceChildren('Can I have a ', parca(b, 0), ' ', parca(i, 1), ...(e ? [' ', parca(e, 2)] : []), ', please?');
-      tr.textContent = `${turkce(sec)} alabilir miyim, lütfen?`;
+      if (tr) tr.textContent = `${turkce(sec)} alabilir miyim, lütfen?`;
       gruplar.forEach((g, n) => [...g.querySelectorAll('.cip')].forEach((c) => { const s = !!sec[n] && c.textContent === Dock.birarada(sec[n]); c.classList.toggle('sec', s); c.setAttribute('aria-pressed', String(s)); }));
       ekler.style.visibility = i === 'water' ? 'hidden' : '';
     };
-    [['Hangi boy?', D.boy], ['Ne içeceksin?', D.icecek], ['Nasıl olsun?', D.ek]].forEach(([ad, l], n) => gruplar[n].append(el('b', {}, ad), el('div', {}, l.map(([x]) => dugme(x, () => {
+    [[iki('Hangi boy?', 'What size?'), D.boy], [iki('Ne içeceksin?', 'What will you drink?'), D.icecek], [iki('Nasıl olsun?', 'How would you like it?'), D.ek]].forEach(([ad, l], n) => gruplar[n].append(el('b', {}, ad), el('div', {}, l.map(([x]) => dugme(x, () => {
       sec[n] = n === 2 && sec[2] === x ? null : x;
       if (sec[1] === 'water') sec[2] = null;
       yenile(n);
     }, 'cip', { lang: 'en' })))));
     yenile();
     sus();
-    iceri(ust('Kendi cümlen', gun), cizgi(0.6), el('div', { class: 'orta' }, el('div', { class: 'gorev' }, el('span', {}, 'Sıra sende'), el('b', {}, 'Kendi siparişini kur')), cumle, tr, gruplar), el('div', { class: 'alt' }, git));
+    iceri(ust(iki('Kendi cümlen', 'Your own sentence'), gun), cizgi(0.6), el('div', { class: 'orta' }, el('div', { class: 'gorev' }, el('span', {}, iki('Sıra sende', 'Your turn')), el('b', {}, iki('Kendi siparişini kur', D.baslik))), cumle, tr, gruplar), el('div', { class: 'alt' }, git));
   }
   const sesAdi = (ek) => `${haftaAdi()}-hikaye-${ek}`;
   /** Aynı hikâye üç kez anlatılır, sonuncudan önce örnek dinlenir. Sonunda ilk ve son kayıt karşılaştırılır */
   function konus(gun, son, yer) {
     const K = H.konus;
     let tur = yer.al();
-    const TURLAR = ['Rahat rahat', 'Aynısını bir daha', 'Örneği dinle, son kez anlat'];
-    const liste = () => el('ol', { class: 'turlar' }, TURLAR.map((ad, i) => el('li', { class: i < tur ? 'oldu' : i === tur ? 'simdi' : '' }, el('span', { class: 'turNo', html: i < tur ? ikon('tik', 20) : String(i + 1) }), el('b', {}, ad), el('span', {}, `${K.sure[i]} sn`))));
-    const gorev = () => el('div', { class: 'gorev' }, el('span', {}, 'Anlat'), el('b', {}, K.gorev));
+    const TURLAR = [iki('Rahat rahat', 'Take your time'), iki('Aynısını bir daha', 'The same story again'), iki('Örneği dinle, son kez anlat', 'Hear the example, tell again')];
+    const liste = () => el('ol', { class: 'turlar' }, TURLAR.map((ad, i) => el('li', { class: i < tur ? 'oldu' : i === tur ? 'simdi' : '' }, el('span', { class: 'turNo', html: i < tur ? ikon('tik', 20) : String(i + 1) }), el('b', {}, ad), el('span', {}, iki(`${K.sure[i]} sn`, `${K.sure[i]} s`)))));
+    const gorev = () => el('div', { class: 'gorev' }, el('span', {}, iki('Anlat', 'Tell')), el('b', {}, K.gorev));
     const ornekEkrani = () => {
       sus();
-      const d = calDugme(() => de(K.ornek), '', 'Örneği dinle');
-      iceri(ust('Kendi hikâyen', gun), cizgi(0.62), el('div', { class: 'orta' }, el('div', { class: 'metinK' }, el('p', { lang: 'en' }, K.ornek)), el('div', { class: 'dinlet' }, d)), el('div', { class: 'alt' }, el('p', { class: 'sessiz' }, 'Bu bir örnek. Beğendiğin bir cümleyi kendi hikâyene al.'), dugme('Son kez anlat', kart)));
+      const d = calDugme(() => de(K.ornek), '', iki('Örneği dinle', 'Listen to the example'));
+      iceri(ust(iki('Kendi hikâyen', 'Your own story'), gun), cizgi(0.62), el('div', { class: 'orta' }, el('div', { class: 'metinK' }, el('p', { lang: 'en' }, K.ornek)), el('div', { class: 'dinlet' }, d)), el('div', { class: 'alt' }, el('p', { class: 'sessiz' }, iki('Bu bir örnek. Beğendiğin bir cümleyi kendi hikâyene al.', 'This is an example. Take a sentence you like into your own story.')), dugme(iki('Son kez anlat', 'Tell it one last time'), kart)));
       calarken(d, () => de(K.ornek));
     };
     const kart = () => {
@@ -1556,19 +1559,19 @@
           sakla(sesAdi('bir'), blob);
         }
         sakla(sesAdi('son'), blob);
-        alt.replaceChildren(mik, el('p', { class: 'sessiz' }, 'Kaydedildi. İstersen bu turu yeniden anlat.'), dugme(tur < 2 ? 'Sıradaki tur' : 'Kayıtlarını dinle', sonraki));
-      }, () => alt.replaceChildren(mik, el('p', { class: 'sessiz' }, 'Mikrofon açılamadı. Kaydetmeden, sesli anlatıp devam edebilirsin.'), dugme('Anlattım', sonraki)), K.sure[tur]);
-      alt.append(mik, el('p', { class: 'sessiz' }, 'Dokun ve anlat. Bitince bir daha dokun.'), dugme('Kaydetmeden anlattım', sonraki, 'yazi'));
+        alt.replaceChildren(mik, el('p', { class: 'sessiz' }, iki('Kaydedildi. İstersen bu turu yeniden anlat.', 'Saved. Tell this round again if you like.')), dugme(tur < 2 ? iki('Sıradaki tur', 'Next round') : iki('Kayıtlarını dinle', 'Listen to your recordings'), sonraki));
+      }, () => alt.replaceChildren(mik, el('p', { class: 'sessiz' }, iki('Mikrofon açılamadı. Kaydetmeden, sesli anlatıp devam edebilirsin.', 'Couldn’t open the microphone. You can tell it out loud without recording and carry on.')), dugme(iki('Anlattım', 'I told it'), sonraki)), K.sure[tur]);
+      alt.append(mik, el('p', { class: 'sessiz' }, iki('Dokun ve anlat. Bitince bir daha dokun.', 'Tap and tell. Tap again when you’re done.')), dugme(iki('Kaydetmeden anlattım', 'I told it without recording'), sonraki, 'yazi'));
       sus();
-      iceri(ust('Kendi hikâyen', gun), cizgi(tur / 3), el('div', { class: 'orta' }, gorev(), liste(), el('div', { class: 'ipuclari' }, K.ipucu.map((x) => el('span', { lang: 'en' }, x)))), alt);
+      iceri(ust(iki('Kendi hikâyen', 'Your own story'), gun), cizgi(tur / 3), el('div', { class: 'orta' }, gorev(), liste(), el('div', { class: 'ipuclari' }, K.ipucu.map((x) => el('span', { lang: 'en' }, x)))), alt);
     };
     const karsilastir = async () => {
       const [bir, sonu] = await Promise.all([getir(sesAdi('bir')), getir(sesAdi('son'))]);
       // Kayıt yoksa karşılaştıracak bir şey de yoktur
       if (!bir || !sonu) return son();
       sus();
-      const satir = (ad, not, blob) => el('div', { class: 'kiyas' }, calDugme(() => dizi(() => cal(blob)), 'cal ufak', '', 26, 'currentColor', { 'aria-label': `${ad} dinle` }), el('span', {}, el('b', {}, ad), el('span', {}, not)));
-      iceri(ust('Kendi hikâyen', gun), cizgi(1), el('div', { class: 'orta' }, el('p', { class: 'giris', style: 'margin-top:16px' }, 'İkisini peş peşe dinle. Nerede daha az durakladın?'), satir('İlk anlatışın', 'Bugün, birinci tur', bir), satir('Son anlatışın', 'Bugün, üçüncü tur', sonu)), el('div', { class: 'alt' }, dugme('Bitir', son)));
+      const satir = (ad, not, blob) => el('div', { class: 'kiyas' }, calDugme(() => dizi(() => cal(blob)), 'cal ufak', '', 26, 'currentColor', { 'aria-label': iki(`${ad} dinle`, `Listen: ${ad}`) }), el('span', {}, el('b', {}, ad), el('span', {}, not)));
+      iceri(ust(iki('Kendi hikâyen', 'Your own story'), gun), cizgi(1), el('div', { class: 'orta' }, el('p', { class: 'giris', style: 'margin-top:16px' }, iki('İkisini peş peşe dinle. Nerede daha az durakladın?', 'Listen to them one after the other. Where did you pause less?')), satir(iki('İlk anlatışın', 'Your first try'), iki('Bugün, birinci tur', 'Today, round one'), bir), satir(iki('Son anlatışın', 'Your last try'), iki('Bugün, üçüncü tur', 'Today, round three'), sonu)), el('div', { class: 'alt' }, dugme(iki('Bitir', 'Finish'), son)));
     };
     if (tur === 2) ornekEkrani();
     else kart();
@@ -1605,7 +1608,7 @@
     hoparlor.play().catch(() => {});
   }, { capture: true, once: true });
   // İçerik program dosyasıyla gelir (veri.js), ilk çizim internet beklemez. Ses listesi arkadan yetişir
-  C = window.DileGelVeri.icerik;
+  C = icerikte(Dock.dil());
   logoCizim = document.getElementById('logo').innerHTML;
   S = oku();
   Dock.yedekAl(KEY, S, Kayit);

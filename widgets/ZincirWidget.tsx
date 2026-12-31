@@ -3,6 +3,7 @@ import { background, buttonStyle, containerBackground, font, foregroundStyle, fr
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { WidgetProps, WidgetRing } from '@/lib/widgetData';
+import { cogul, iki } from '../ortak/dil';
 
 // 'widget' işlevi ayrı çalışır: dışarıdaki sabitlere erişemez, her şey içinde tanımlanır.
 const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
@@ -53,7 +54,7 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
       </ZStack>
     );
   };
-  const left = (r: WidgetRing) => (r.n >= r.goal ? 'Halka kapandı' : `${r.goal - r.n} gün kaldı`);
+  const left = (r: WidgetRing) => (r.n >= r.goal ? iki('Halka kapandı', 'Ring closed') : iki(`${r.goal - r.n} gün kaldı`, `${cogul(r.goal - r.n, 'day')} to go`));
   // Dokununca günü işaretler. Uygulama açılınca bu işaretleri kendi kaydına alır.
   const mark = (r: WidgetRing) => () => ({
     rings: props.rings.map((x) => (x.id === r.id && !x.marked ? { ...x, n: x.n + 1, marked: true } : x)),
@@ -64,7 +65,7 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
   if (!rings.length) {
     return (
       <VStack modifiers={[containerBackground('#FCEFDD', 'widget')]}>
-        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(INK)]}>İlk zincirini ekle</Text>
+        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(INK)]}>{iki('İlk zincirini ekle', 'Add your first chain')}</Text>
       </VStack>
     );
   }
@@ -100,7 +101,7 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
       <VStack>
         {ring(r, 66)}
         <Text modifiers={[font({ size: 16, weight: 'bold' }), foregroundStyle(INK), lineLimit(1)]}>{r.name}</Text>
-        <Text modifiers={[font({ size: 13 }), foregroundStyle(MUTE), lineLimit(1)]}>{r.marked ? 'Bugün tamam' : r.line || left(r)}</Text>
+        <Text modifiers={[font({ size: 13 }), foregroundStyle(MUTE), lineLimit(1)]}>{r.marked ? iki('Bugün tamam', 'Done today') : r.line || left(r)}</Text>
       </VStack>
     </Button>
   );

@@ -23,10 +23,10 @@ import { closedIn, firstShared, friendLine, Group, type Mate, partsOf, rayLine, 
 import { useChain, useStore } from '@/state/store';
 import { whyNot } from '@/state/together';
 import { color, font } from '@/theme';
+import { basHarf, iki, kucult } from '../../../ortak/dil';
 
 /** Yalnızca ilk harf küçülür, ay adı büyük kalır */
-const small1 = (t: string) => t[0].toLocaleLowerCase('tr') + t.slice(1);
-const upper = (t: string) => t[0].toLocaleUpperCase('tr') + t.slice(1);
+const small1 = (t: string) => kucult(t[0]) + t.slice(1);
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Zincirin birlikte ekranı: grubun bu haftaki halkası ve herkes */
@@ -35,15 +35,15 @@ function TogetherScreen() {
   const { cloud, together } = useStore();
   const chain = useChain(id);
   if (!chain) return null;
-  if (cloud.status !== 'in') return <SignInFirst onBack={back} body={`${chain.name} zincirini arkadaşlarınla yan yana yürütebilirsin.`} />;
+  if (cloud.status !== 'in') return <SignInFirst onBack={back} body={iki(`${chain.name} zincirini arkadaşlarınla yan yana yürütebilirsin.`, `You can run ${chain.name} side by side with your friends.`)} />;
   if (!chain.ortak?.kod) return <Redirect href={{ pathname: '/call/[id]', params: { id } }} />;
   const g = together.groupOf(chain);
   if (g) return <Together chain={chain} g={g} />;
   return (
     <Screen>
-      <PageHead title="Birlikte" onBack={back} />
-      <Txt accessibilityLiveRegion="polite">Ortak kaydınız geliyor…</Txt>
-      <Txt kind="note" style={{ marginTop: 6 }}>Gelmezse internetini kontrol et. Zincirin bu cihazda durur.</Txt>
+      <PageHead title={iki('Birlikte', 'Together')} onBack={back} />
+      <Txt accessibilityLiveRegion="polite">{iki('Ortak kaydınız geliyor…', 'Your shared record is loading…')}</Txt>
+      <Txt kind="note" style={{ marginTop: 6 }}>{iki('Gelmezse internetini kontrol et. Zincirin bu cihazda durur.', 'If it doesn’t come, check your internet. Your chain stays on this device.')}</Txt>
     </Screen>
   );
 }
@@ -64,7 +64,7 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
   const closed = parts.filter((p) => p.q >= 1).length;
   // İzinli olduğun hafta halka sensiz sürer
   const rest = !alone && !soon && restsIn(chain, week);
-  const [big, small] = alone ? ['Çağrın', 'yolda'] : soon ? [formatDay(first), 'haftası başlıyor'] : rest ? ['Bu hafta', 'izinlisin'] : parts.length < 2 ? ['Şimdilik', 'tek başına'] : closed === parts.length ? ['Hepiniz', 'kapattınız'] : closed ? [`${closed} kişi`, 'kapattı'] : ['Bu hafta', 'sürüyor'];
+  const [big, small] = alone ? [iki('Çağrın', 'Invitation'), iki('yolda', 'on its way')] : soon ? [formatDay(first), iki('haftası başlıyor', 'is your first week')] : rest ? [iki('Bu hafta', 'This week'), iki('izinlisin', 'you’re off')] : parts.length < 2 ? [iki('Şimdilik', 'For now'), iki('tek başına', 'on your own')] : closed === parts.length ? [iki('Hepiniz', 'All of you'), iki('kapattınız', 'closed it')] : closed ? [iki(`${closed} kişi`, `${closed} of you`), iki('kapattı', 'closed it')] : [iki('Bu hafta', 'This week'), iki('sürüyor', 'is under way')];
   const [error, setError] = useState('');
   const ray = rayLine(chain, g, week, today);
   const send = (m: Mate, w: number) => {
@@ -83,9 +83,9 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
         <Txt kind="label" style={{ flex: 1, textAlign: 'center', marginRight: 29 }}>{formatWeek(week)}</Txt>
       </View>
       {/* Uzun ad küçülmek yerine ikinci satıra iner */}
-      <Title lines={chain.name.length > 15 ? 2 : 1}>{`${chain.name}, birlikte`}</Title>
+      <Title lines={chain.name.length > 15 ? 2 : 1}>{iki(`${chain.name}, birlikte`, `${chain.name}, together`)}</Title>
       <View style={{ alignItems: 'center', marginTop: 4 }}>
-        <GroupRing r={r} face={face} slices={slices} label={alone ? 'Halkanda çağırdığın arkadaşların yeri hazır' : soon ? `${slices.length} kişilik halka, ${startsLine(chain, g, week)}` : `${parts.length} kişilik halka, ${closed} kişi kapattı`}>
+        <GroupRing r={r} face={face} slices={slices} label={alone ? iki('Halkanda çağırdığın arkadaşların yeri hazır', 'The seats of the friends you invited are ready in your ring') : soon ? iki(`${slices.length} kişilik halka, ${startsLine(chain, g, week)}`, `A ring for ${slices.length} people, ${startsLine(chain, g, week)}`) : iki(`${parts.length} kişilik halka, ${closed} kişi kapattı`, `A ring for ${parts.length} people, ${closed} closed it`)}>
           {rest || closed < parts.length || parts.length < 2 ? (
             <View style={{ alignItems: 'center' }}>
               <Txt style={{ fontFamily: font.heavy, fontSize: 22, lineHeight: 28 }}>{big}</Txt>
@@ -94,35 +94,35 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
           ) : null}
         </GroupRing>
       </View>
-      {!rest && closed === parts.length && parts.length > 1 && <Txt kind="strong" style={{ textAlign: 'center' }}>Halkanız kapandı</Txt>}
+      {!rest && closed === parts.length && parts.length > 1 && <Txt kind="strong" style={{ textAlign: 'center' }}>{iki('Halkanız kapandı', 'Your shared ring closed')}</Txt>}
       <Box rows>
-      <PersonRow tight={full} pic={together.me.resim} name={together.me.ad} note={ray || `Sen, ${small1(statusText(chain, week, today))}`} right={<FaceRing chain={chain} week={week} today={today} size={full ? 48 : 52} rays={!!ray && closedIn(chain, week)} />} />
+      <PersonRow tight={full} pic={together.me.resim} name={together.me.ad} note={ray || iki(`Sen, ${small1(statusText(chain, week, today))}`, `You, ${small1(statusText(chain, week, today))}`)} right={<FaceRing chain={chain} week={week} today={today} size={full ? 48 : 52} rays={!!ray && closedIn(chain, week)} />} />
       {g.mates.map((m) => {
         // Halkasını kapatana bir dokunuşla ışın gider, düğmenin yerine halkası geri gelir
         const w = rayWeek(m, g, today);
         const sent = w !== null && raySent(m, g, w);
-        const note = w === null || sent || w === week ? upper(sent ? (w === week ? `${friendLine(m.chain, week, today)}, ışın gönderdin` : 'geçen haftasına ışın gönderdin') : friendLine(m.chain, week, today)) : 'Geçen hafta halkasını kapattı';
+        const note = w === null || sent || w === week ? basHarf(sent ? (w === week ? iki(`${friendLine(m.chain, week, today)}, ışın gönderdin`, `${friendLine(m.chain, week, today)}, you sent a ray`) : iki('geçen haftasına ışın gönderdin', 'you sent a ray for their last week')) : friendLine(m.chain, week, today)) : iki('Geçen hafta halkasını kapattı', 'Closed their ring last week');
         return (
-          <PersonRow key={m.uid} tight={full} pic={m.resim} name={m.ad} note={note} label={`${m.ad}: ${note}`} onPress={friend(m.uid) ? () => router.push({ pathname: '/friend/[uid]', params: { uid: m.uid } }) : undefined} right={<FaceRing chain={m.chain} week={week} today={today} size={full ? 48 : 52} hot={!!m.chain.days[toISO(today)]} rays={sent && w === week} />} action={w !== null && !sent ? <Button small title="Işın gönder" accessibilityLabel={`${m.ad} arkadaşına ışın gönder`} onPress={() => send(m, w)} /> : undefined} />
+          <PersonRow key={m.uid} tight={full} pic={m.resim} name={m.ad} note={note} label={`${m.ad}: ${note}`} onPress={friend(m.uid) ? () => router.push({ pathname: '/friend/[uid]', params: { uid: m.uid } }) : undefined} right={<FaceRing chain={m.chain} week={week} today={today} size={full ? 48 : 52} hot={!!m.chain.days[toISO(today)]} rays={sent && w === week} />} action={w !== null && !sent ? <Button small title={iki('Işın gönder', 'Send a ray')} accessibilityLabel={iki(`${m.ad} arkadaşına ışın gönder`, `Send a ray to ${m.ad}`)} onPress={() => send(m, w)} /> : undefined} />
         );
       })}
       {g.called.map((uid) => {
         const f = friend(uid);
-        return <PersonRow key={uid} pic={f?.resim ?? ''} name={f?.ad ?? 'Çağrılan arkadaş'} note="Çağrıldı, yanıtı bekleniyor" right={g.mine ? <Button small look="text" title="Geri çek" accessibilityLabel={`${f?.ad ?? 'Arkadaşının'} çağrısını geri çek`} onPress={() => together.uncall(chain, uid)} /> : undefined} />;
+        return <PersonRow key={uid} pic={f?.resim ?? ''} name={f?.ad ?? iki('Çağrılan arkadaş', 'Invited friend')} note={iki('Çağrıldı, yanıtı bekleniyor', 'Invited, waiting for a reply')} right={g.mine ? <Button small look="text" title={iki('Geri çek', 'Withdraw')} accessibilityLabel={iki(`${f?.ad ?? 'Arkadaşının'} çağrısını geri çek`, `Withdraw the invitation to ${f?.ad ?? 'your friend'}`)} onPress={() => together.uncall(chain, uid)} /> : undefined} />;
       })}
       {links.map((l) => (
         <Press key={l.kod} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/invite', params: { kod: l.kod } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, borderBottomWidth: 1, borderColor: color.line }}>
           <View style={{ margin: -5 }}><EmptySeat size={52} /></View>
-          <View style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy, fontSize: 17 }}>Gönderdiğin bağlantı</Txt><Txt kind="note">Açan arkadaşın bekleniyor</Txt></View>
+          <View style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy, fontSize: 17 }}>{iki('Gönderdiğin bağlantı', 'The link you sent')}</Txt><Txt kind="note">{iki('Açan arkadaşın bekleniyor', 'Waiting for your friend to open it')}</Txt></View>
           <Chevron />
         </Press>
       ))}
       </Box>
       {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{error}</Txt>}
-      {s?.kind === 'going' ? <Box rows><AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /></Box> : s ? <View style={{ marginTop: 14, marginBottom: 6 }}><AimCard chain={chain} g={g} s={s} /></View> : <Box rows><Row icon="uc" title="Zincirin ucunda" note={alone ? 'Yapacağınız bir şey yaz' : 'Yapacağınız bir şey yazın'} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /></Box>}
+      {s?.kind === 'going' ? <Box rows><AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /></Box> : s ? <View style={{ marginTop: 14, marginBottom: 6 }}><AimCard chain={chain} g={g} s={s} /></View> : <Box rows><Row icon="uc" title={iki('Zincirin ucunda', 'At the end of the chain')} note={alone ? iki('Yapacağınız bir şey yaz', 'Something to do together') : iki('Yapacağınız bir şey yazın', 'Something to do together')} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /></Box>}
       <DoneList chain={chain} many={!alone} />
       <PastWeeks chain={chain} g={g} />
-      <Box rows><Row icon="ayar" title="Birlikte ayarları" note={g.mine ? 'Kişiler ve görünenler' : 'Görünenler ve ayrılmak'} onPress={() => router.push({ pathname: '/group/[id]', params: { id: chain.id } })} /></Box>
+      <Box rows><Row icon="ayar" title={iki('Birlikte ayarları', 'Together settings')} note={g.mine ? iki('Kişiler ve görünenler', 'People and what they see') : iki('Görünenler ve ayrılmak', 'What they see and leaving')} onPress={() => router.push({ pathname: '/group/[id]', params: { id: chain.id } })} /></Box>
     </Screen>
   );
 }

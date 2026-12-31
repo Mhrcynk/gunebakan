@@ -1,7 +1,8 @@
 /** Ayın sayfası: bir ayın halkaları ve o ay yan uygulamalarda yapılan iş. Hafta, pazartesisinin ayına sayılır */
-import { Day, mondayOf, MONTHS, monthOf, toDay, toISO, WEEK, yearOf } from './calendar';
+import { cogul, iki } from '../../ortak/dil';
+import { Day, mondayOf, monthOf, months, toDay, toISO, WEEK, yearOf } from './calendar';
 import { allPages, Chain, countIn, endOf, firstWeek, isClosed, restsIn, Seen } from './chains';
-import { type SisterId, type SisterNotes, sisterOf } from './sisters';
+import { type SisterId, type SisterNotes, noteOf, sisterOf } from './sisters';
 
 /** '2027-03' */
 export type Month = string;
@@ -19,11 +20,11 @@ export const weeksOfMonth = (m: Month): Day[] => {
 const at = (m: Month) => monthOf(start(m));
 const IN = ['Ocakta', 'Şubatta', 'Martta', 'Nisanda', 'Mayısta', 'Haziranda', 'Temmuzda', 'Ağustosta', 'Eylülde', 'Ekimde', 'Kasımda', 'Aralıkta'];
 const TO = ['Ocağa', 'Şubata', 'Marta', 'Nisana', 'Mayısa', 'Hazirana', 'Temmuza', 'Ağustosa', 'Eylüle', 'Ekime', 'Kasıma', 'Aralığa'];
-export const monthName = (m: Month) => MONTHS[at(m)];
+export const monthName = (m: Month) => months()[at(m)];
 /** Yılı gerekiyorsa yanında yazar */
 export const monthTitle = (m: Month, today: Day) => (yearOf(start(m)) === yearOf(mondayOf(today)) ? monthName(m) : `${monthName(m)} ${yearOf(start(m))}`);
-export const inMonth = (m: Month) => IN[at(m)];
-export const toNext = (m: Month) => `${TO[at(step(m, 1))]} geç`;
+export const inMonth = (m: Month) => iki(IN[at(m)], `In ${monthName(m)}`);
+export const toNext = (m: Month) => iki(`${TO[at(step(m, 1))]} geç`, `Go to ${monthName(step(m, 1))}`);
 
 export type MonthRow = { chain: Chain; weeks: Day[]; days: number; /** O ay ne yapıldı */ note: string; sister: SisterId | null };
 export type MonthPage = { rows: MonthRow[]; rings: number; closed: number; days: number; /** O ay yazılan son cümle */ line: string };
@@ -35,10 +36,10 @@ export const monthPage = (chains: Chain[], sisters: SisterNotes, m: Month): Mont
     // Bitirilen zincir o ay hiç yapılmadıysa boş halkalarıyla durmaz
     if (!weeks.length || (chain.archived && !days)) return [];
     const link = sisterOf(sisters, chain.id);
-    const work = link && sisters[link.sister.id]?.aylar?.[m];
+    const work = link && noteOf(sisters[link.sister.id], 'aylar', m);
     const waves = Object.entries(chain.waves ?? {}).reduce((t, [day, n]) => (monthKey(toDay(day)) === m ? t + n : t), 0);
-    const said = [days && `${days} gün${chain.quit ? ' direndin' : ''}`, waves && `${waves} dalga geçti`].filter(Boolean).join(', ');
-    return [{ chain, weeks, days, note: work || said || 'İşaret yok', sister: work ? link!.sister.id : null }];
+    const said = [days && iki(`${days} gün${chain.quit ? ' direndin' : ''}`, `${cogul(days, 'day')}${chain.quit ? ' resisted' : ''}`), waves && iki(`${waves} dalga geçti`, `${cogul(waves, 'wave')} passed`)].filter(Boolean).join(', ');
+    return [{ chain, weeks, days, note: work || said || iki('İşaret yok', 'No marks'), sister: work ? link!.sister.id : null }];
   });
   const pages = chains.flatMap(allPages).filter((p) => p.line && all.includes(p.week)).sort((a, b) => a.week - b.week);
   return {
@@ -51,7 +52,7 @@ export const monthPage = (chains: Chain[], sisters: SisterNotes, m: Month): Mont
 };
 /** Önce yapılan söylenir: hiç halka kapanmadıysa gün sayısı */
 export const monthSum = (p: Pick<MonthPage, 'rings' | 'closed' | 'days'>) =>
-  !p.closed ? `Toplam ${p.days} gün` : p.rings === 1 ? 'Halkan kapandı' : p.closed === p.rings ? `${p.rings} halkanın hepsi kapandı` : `${p.rings} halkanın ${p.closed} tanesi kapandı`;
+  !p.closed ? iki(`Toplam ${p.days} gün`, `${cogul(p.days, 'day')} in total`) : p.rings === 1 ? iki('Halkan kapandı', 'Your ring closed') : p.closed === p.rings ? iki(`${p.rings} halkanın hepsi kapandı`, `All ${p.rings} rings closed`) : iki(`${p.rings} halkanın ${p.closed} tanesi kapandı`, `${p.closed} of ${p.rings} rings closed`);
 
 const lived = (chains: Chain[], m: Month) => monthPage(chains, {}, m).days > 0;
 /** Son halkası da geçmiş, içinde en az bir gün olan aylar. Eskiden yeniye */

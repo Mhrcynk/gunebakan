@@ -15,6 +15,7 @@ import { markIn, marksOf } from '@/lib/marks';
 import { monthName, monthsOf } from '@/lib/month';
 import { LINE_MAX } from '@/lib/words';
 import { useStore } from '@/state/store';
+import { iki } from '../../ortak/dil';
 
 /** Bir hafta: halkası ve cümlesi. Cümleye dokununca düzeltilir. */
 function Week({ chain, page, mark }: { chain: Chain; page: Page; /** O hafta biten kitap ya da ders */ mark: string }) {
@@ -31,8 +32,8 @@ function Week({ chain, page, mark }: { chain: Chain; page: Page; /** O hafta bit
       <View style={{ paddingVertical: 14 }}>
         <Field label={date} value={text} onChangeText={setText} maxLength={LINE_MAX} autoFocus onSubmitEditing={save} />
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 6, marginTop: 10 }}>
-          <Button small look="text" title="Vazgeç" onPress={() => (setText(page.line), setOpen(false))} />
-          <Button small title={text.trim() ? 'Kaydet' : 'Sil'} onPress={save} />
+          <Button small look="text" title={iki('Vazgeç', 'Cancel')} onPress={() => (setText(page.line), setOpen(false))} />
+          <Button small title={text.trim() ? iki('Kaydet', 'Save') : iki('Sil', 'Delete')} onPress={save} />
         </View>
       </View>
     );
@@ -40,7 +41,7 @@ function Week({ chain, page, mark }: { chain: Chain; page: Page; /** O hafta bit
     <Press
       disabled={!page.line}
       accessibilityRole={page.line ? 'button' : 'text'}
-      accessibilityLabel={`${date}: ${[page.line, ...page.old, mark].filter(Boolean).join(', ')}${page.line ? '. Düzeltmek için dokun' : ''}`}
+      accessibilityLabel={`${date}: ${[page.line, ...page.old, mark].filter(Boolean).join(', ')}${page.line ? iki('. Düzeltmek için dokun', '. Tap to edit') : ''}`}
       onPress={() => (setText(page.line), setOpen(true))}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 88, paddingVertical: 7, marginLeft: -8 }}
     >
@@ -74,17 +75,17 @@ export default function Book() {
   const books = all.map(({ c, pages }) => ({ c, pages: split ? pages.filter((p) => pageYear(c, p.week) === year) : pages })).filter((x) => x.pages.length);
   return (
     <Screen>
-      <PageHead title={split && years.length === 1 ? `${year} defteri` : 'Defter'} note={only?.name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <PageHead title={split && years.length === 1 ? iki(`${year} defteri`, `${year} notebook`) : iki('Defter', 'Notebook')} note={only?.name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       {split && years.length > 1 && <YearTurner years={years} at={at} onTurn={setPicked} />}
       {months.length > 0 && (
         <View style={{ marginBottom: 6 }}>
-          <Txt kind="label" accessibilityRole="header">Ayların</Txt>
+          <Txt kind="label" accessibilityRole="header">{iki('Ayların', 'Your months')}</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-            {months.map((m) => <Button key={m} small look="outline" title={monthName(m)} accessibilityLabel={`${monthName(m)} ${year} sayfası`} onPress={() => router.push({ pathname: '/month/[ay]', params: { ay: m } })} />)}
+            {months.map((m) => <Button key={m} small look="outline" title={monthName(m)} accessibilityLabel={iki(`${monthName(m)} ${year} sayfası`, `${monthName(m)} ${year} page`)} onPress={() => router.push({ pathname: '/month/[ay]', params: { ay: m } })} />)}
           </View>
         </View>
       )}
-      {!books.length && <Empty title="Henüz cümle yok" body="Halkan kapanınca o haftadan aklında kalanı yazarsın, burada birikir." />}
+      {!books.length && <Empty title={iki('Henüz cümle yok', 'No sentences yet')} body={iki('Halkan kapanınca o haftadan aklında kalanı yazarsın, burada birikir.', 'When your ring closes, you write what stayed with you that week, and it collects here.')} />}
       {books.map(({ c, pages }) => (
         <View key={c.id}>
           {!only && <Txt kind="title" style={{ marginTop: 18 }}>{c.name}</Txt>}

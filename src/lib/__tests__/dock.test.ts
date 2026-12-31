@@ -58,7 +58,7 @@ test('uygulama gizleme ayarı kalktı: hesaba yazılmaz, eskisi silinmez', () =>
   expect(ownPart({ dock: { kitap: false }, sound: true })).toEqual({ sound: true });
 });
 test('çubuk bakılan ekranlarda da durur, bir işin ortasında durmaz', () => {
-  const docklu = (a: string) => [...readFileSync(`public/${a}/uygulama.js`, 'utf8').matchAll(/docklu\((ust\('?([^',)]+)|Dock\.ayarBasi)/g)].map((m) => m[2] ?? 'Ayarlar');
+  const docklu = (a: string) => [...readFileSync(`public/${a}/uygulama.js`, 'utf8').matchAll(/docklu\((ust\((?:iki\()?'?([^',)]+)|Dock\.ayarBasi)/g)].map((m) => m[2] ?? 'Ayarlar');
   expect(docklu('gecer')).toEqual(['Kumbara', 'Bedenim', 'Zor anların', 'Nedenlerin', 'Destek al', 'Ayarlar']);
   expect(docklu('ingilizce')).toEqual(['Kelimelerim', 'Kelime testi', 'Seviyen', 'Ayarlar']);
   expect(docklu('kitap')).toEqual(['k.ad', 'Alıntılar', 'Raf', 'Ayarlar']);
@@ -77,7 +77,7 @@ test('yan uygulama girişi yeniden sormaz: Günebakan kullanılıyorsa tek düğ
   for (const id of SIRA) {
     const s = readFileSync(`public/${id}/uygulama.js`, 'utf8');
     expect(s).toContain('const icerden = Dock.dockVar() && !donuyor;');
-    expect(s).toContain("icerden ? basla : [g, dugme('Girişsiz dene'");
+    expect(s).toContain("icerden ? basla : [g, dugme(iki('Girişsiz dene', 'Try without signing in')");
     expect(readFileSync(`public/${id}/index.html`, 'utf8')).toContain('"veri":\\{');
   }
 });
@@ -90,9 +90,10 @@ test('çubuğun hareketi yalnızca yer, boy ve saydamlıkla yapılır', () => {
   expect(readFileSync('public/index.html', 'utf8')).toContain(`calc(${OLCU.boy}px + var(--dkAlt, max(${OLCU.alt}px,`);
 });
 test("Dile Gel'in sayfayla gelen içeriği günceldir", () => {
-  const w: { DileGelVeri?: { icerik: unknown } } = {};
+  const w: { DileGelVeri?: { icerik: unknown; en: unknown } } = {};
   new Function('window', readFileSync('public/ingilizce/veri.js', 'utf8'))(w);
   expect(w.DileGelVeri!.icerik).toEqual(JSON.parse(readFileSync('public/ingilizce/icerik.json', 'utf8')));
+  expect(w.DileGelVeri!.en).toEqual(JSON.parse(readFileSync('public/ingilizce/icerik-en.json', 'utf8')));
 });
 test('yan uygulamalardaki kopyalar aynıdır ve günceldir', () => {
   const l = SISTERS.map((s) => readFileSync(`public/${s.path}dock.js`, 'utf8'));

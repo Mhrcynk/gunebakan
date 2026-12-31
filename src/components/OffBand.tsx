@@ -1,8 +1,9 @@
+import { iki } from '../../ortak/dil';
 import { View } from 'react-native';
 
 import { DAY, Day, toDay, toISO } from '@/lib/calendar';
-import { type Chain, endOf, offWord } from '@/lib/chains';
-import { holidayOf, offOf } from '@/lib/workdays';
+import { type Chain, endOf, offWord, type OffKind } from '@/lib/chains';
+import { holidayOf, longHoliday, offOf } from '@/lib/workdays';
 import { color, font } from '@/theme';
 import { Txt } from './ui';
 
@@ -20,8 +21,8 @@ export const bandsOf = (chain: Chain, week: Day): Band[] => {
   }
   return out.map((b) => {
     const name = holidayOf(week + b.i * DAY) ?? '';
-    const feast = /^(Ramazan|Kurban)/.test(name);
-    return { ...b, word: b.kind === 'izin' ? (b.n > 2 ? 'yıllık izin' : 'izin') : feast && b.n > 1 ? (b.n > 3 ? name : 'bayram') : 'tatil' };
+    const feast = longHoliday(week + b.i * DAY);
+    return { ...b, word: b.kind === 'izin' ? (b.n > 2 ? iki('yıllık izin', 'annual leave') : iki('izin', 'off')) : feast && b.n > 1 ? (b.n > 3 ? name : iki('bayram', 'holiday')) : iki('tatil', b.n > 1 ? 'holiday' : 'off') };
   });
 };
 /** Günlerin altında duran yumuşak şerit, sözcüğü ortasında */
@@ -31,6 +32,6 @@ export const OffBand = ({ band, left, width, top, height }: { band: Band; left: 
   </View>
 );
 /** Bugün iş günü değilse düğmenin yerinde durur */
-export const OffWord = ({ kind, width }: { kind: keyof typeof offWord; width?: number }) => (
-  <View style={{ width, minHeight: 40, alignItems: 'center', justifyContent: 'center' }}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: color.mute }}>{offWord[kind]}</Txt></View>
+export const OffWord = ({ kind, width }: { kind: OffKind; width?: number }) => (
+  <View style={{ width, minHeight: 40, alignItems: 'center', justifyContent: 'center' }}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: color.mute }}>{offWord(kind)}</Txt></View>
 );

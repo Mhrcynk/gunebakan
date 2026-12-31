@@ -2,13 +2,15 @@
    Open Library baskıları (sayfa sayısı, dil), Inventaire bilinen kitapların Türkçe adını ve yazarını verir. */
 (function (kok) {
   'use strict';
+  // Sayfada Dock'tan, testlerde dosyadan gelir
+  const { dil, iki } = typeof Dock === 'undefined' ? require('../../ortak/dil.js') : Dock;
   const duz = (t) => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const kelimeler = (t) => duz(t).split(' ').filter(Boolean);
 
   // ---- dil ----
   /** Kaynaktaki dil kodu -> bizim kod */
   const KOD = { tur: 'tr', ota: 'ota', eng: 'en', ger: 'de', deu: 'de', fre: 'fr', fra: 'fr', spa: 'es', ita: 'it', por: 'pt', rus: 'ru', ara: 'ar', per: 'fa', fas: 'fa', dut: 'nl', nld: 'nl', gre: 'el', ell: 'el', pol: 'pl', swe: 'sv', dan: 'da', nor: 'no', fin: 'fi', jpn: 'ja', chi: 'zh', zho: 'zh', kor: 'ko', heb: 'he', hun: 'hu', cze: 'cs', ces: 'cs', rum: 'ro', ron: 'ro', bul: 'bg', ukr: 'uk', aze: 'az', kur: 'ku', srp: 'sr', hrv: 'hr', bos: 'bs', alb: 'sq', sqi: 'sq', cat: 'ca', lat: 'la' };
-  const DILLER = { tr: 'Türkçe', ota: 'Osmanlıca', en: 'İngilizce', de: 'Almanca', fr: 'Fransızca', es: 'İspanyolca', it: 'İtalyanca', pt: 'Portekizce', ru: 'Rusça', ar: 'Arapça', fa: 'Farsça', nl: 'Felemenkçe', el: 'Yunanca', pl: 'Lehçe', sv: 'İsveççe', da: 'Danca', no: 'Norveççe', fi: 'Fince', ja: 'Japonca', zh: 'Çince', ko: 'Korece', he: 'İbranice', hu: 'Macarca', cs: 'Çekçe', ro: 'Rumence', bg: 'Bulgarca', uk: 'Ukraynaca', az: 'Azerbaycanca', ku: 'Kürtçe', sr: 'Sırpça', hr: 'Hırvatça', bs: 'Boşnakça', sq: 'Arnavutça', ca: 'Katalanca', la: 'Latince' };
+  const DILLER = { tr: iki('Türkçe', 'Turkish'), ota: iki('Osmanlıca', 'Ottoman Turkish'), en: iki('İngilizce', 'English'), de: iki('Almanca', 'German'), fr: iki('Fransızca', 'French'), es: iki('İspanyolca', 'Spanish'), it: iki('İtalyanca', 'Italian'), pt: iki('Portekizce', 'Portuguese'), ru: iki('Rusça', 'Russian'), ar: iki('Arapça', 'Arabic'), fa: iki('Farsça', 'Persian'), nl: iki('Felemenkçe', 'Dutch'), el: iki('Yunanca', 'Greek'), pl: iki('Lehçe', 'Polish'), sv: iki('İsveççe', 'Swedish'), da: iki('Danca', 'Danish'), no: iki('Norveççe', 'Norwegian'), fi: iki('Fince', 'Finnish'), ja: iki('Japonca', 'Japanese'), zh: iki('Çince', 'Chinese'), ko: iki('Korece', 'Korean'), he: iki('İbranice', 'Hebrew'), hu: iki('Macarca', 'Hungarian'), cs: iki('Çekçe', 'Czech'), ro: iki('Rumence', 'Romanian'), bg: iki('Bulgarca', 'Bulgarian'), uk: iki('Ukraynaca', 'Ukrainian'), az: iki('Azerbaycanca', 'Azerbaijani'), ku: iki('Kürtçe', 'Kurdish'), sr: iki('Sırpça', 'Serbian'), hr: iki('Hırvatça', 'Croatian'), bs: iki('Boşnakça', 'Bosnian'), sq: iki('Arnavutça', 'Albanian'), ca: iki('Katalanca', 'Catalan'), la: iki('Latince', 'Latin') };
   /** Etikette yazan ad. Bilinmeyen dil için boş: uydurulmaz */
   const dilAdi = (kod) => DILLER[kod] || '';
   /** Türkiye'de basılan kitabın ISBN'i 975, 605, 625 ya da 9944 ile başlar */
@@ -56,27 +58,27 @@
 
   // ---- Open Library ----
   const latin = (t) => /\p{Script=Latin}/u.test(t) && !/[^\p{Script=Latin}\p{M}\p{P}\p{Z}]/u.test(t);
-  /** Yazar adı başka alfabeyleyse Latin harfli yazılışı seçilir: Türkçesi, yoksa ilk tam ad */
+  /** Yazar adı başka alfabeyleyse Latin harfli yazılışı seçilir: Türkçede Türkçesi, yoksa ilk tam ad */
   const yazarAdi = (d) => {
     const ad = ((d.author_name || [])[0] || '').split(';')[0].trim();
     if (!ad || latin(ad)) return ad;
     const l = (d.author_alternative_name || []).filter((x) => latin(x) && !/[,?[\]]|\.\s*\./.test(x) && /\p{L}{2,}.* \p{L}{2,}/u.test(x));
-    return l.find((x) => /[ğışİ]/.test(x)) || l[0] || ad;
+    return (dil() === 'tr' && l.find((x) => /[ğışİ]/.test(x))) || l[0] || ad;
   };
   /** "Huzur." -> "Huzur", "Ask [Perfect Paperback]" -> "Ask" */
   const temiz = (t) => String(t).replace(/\s*\[[^\]]*\]\s*$/, '').replace(/\s+/g, ' ').trim().replace(/([^.])\.$/, '$1');
-  /** Her eser için bir satır: aranana daha çok benziyorsa ya da Türkçeyse baskının adı, değilse eserin adı */
+  /** Her eser için bir satır: aranana daha çok benziyorsa ya da kişinin dilindeyse baskının adı, değilse eserin adı */
   const olAdaylari = (cevap, aranan) => {
     const ara = kelimeler(aranan);
     const l = [];
     ((cevap && cevap.docs) || []).forEach((d, i) => {
       if (!d.title) return;
       const b = d.editions && d.editions.docs && d.editions.docs[0];
-      const dil = b && b.title ? baskiDili(b) : '';
+      const d1 = b && b.title ? baskiDili(b) : '';
       const fark = b && b.title ? kac(ara, b.title) - kac(ara, d.title) : -1;
-      const baski = fark > 0 || (fark === 0 && dil === 'tr');
+      const baski = fark > 0 || (fark === 0 && d1 === dil());
       const ad = temiz(baski ? b.title : d.title) || d.title;
-      l.push({ ad: ad.slice(0, 120), yazar: yazarAdi(d).slice(0, 80), sayfa: Math.round((b && b.number_of_pages) || d.number_of_pages_median || 0), dil: baski || (b && duz(b.title) === duz(d.title)) ? dil : '', no: String(d.key || '').split('/').pop(), ol: sirali(i), ek: d.title });
+      l.push({ ad: ad.slice(0, 120), yazar: yazarAdi(d).slice(0, 80), sayfa: Math.round((b && b.number_of_pages) || d.number_of_pages_median || 0), dil: baski || (b && duz(b.title) === duz(d.title)) ? d1 : '', no: String(d.key || '').split('/').pop(), ol: sirali(i), ek: d.title });
     });
     return l;
   };
@@ -119,10 +121,10 @@
     const pa = kac(ara, a.ad);
     const pb = kac(ara, b.ad);
     const ayniAd = duz(a.ad) === duz(b.ad);
-    const bOne = pb !== pa ? pb > pa : ayniAd ? turkceHarf(b.ad) > turkceHarf(a.ad) || (b.ekten && !a.ekten && turkceHarf(b.ad) === turkceHarf(a.ad)) : b.dil === 'tr' && a.dil !== 'tr';
+    const bOne = pb !== pa ? pb > pa : ayniAd ? turkceHarf(b.ad) > turkceHarf(a.ad) || (b.ekten && !a.ekten && turkceHarf(b.ad) === turkceHarf(a.ad)) : b.dil === dil() && a.dil !== dil();
     const [x, y] = bOne ? [b, a] : [a, b];
     const yazar = [a, b].find((k) => k.ekten && k.yazar) || (turkceHarf(b.yazar) > turkceHarf(a.yazar) ? b : a);
-    return { ...x, yazar: yazar.yazar || a.yazar || b.yazar, sayfa: x.sayfa || y.sayfa, dil: ayniAd && y.dil === 'tr' ? 'tr' : x.dil || (ayniAd ? y.dil : ''), no: a.no || b.no, ol: Math.max(a.ol || 0, b.ol || 0), inv: Math.max(a.inv || 0, b.inv || 0), ek: `${a.ek} ${b.ek}`, ekten: a.ekten || b.ekten };
+    return { ...x, yazar: yazar.yazar || a.yazar || b.yazar, sayfa: x.sayfa || y.sayfa, dil: ayniAd && y.dil === dil() ? dil() : x.dil || (ayniAd ? y.dil : ''), no: a.no || b.no, ol: Math.max(a.ol || 0, b.ol || 0), inv: Math.max(a.inv || 0, b.inv || 0), ek: `${a.ek} ${b.ek}`, ekten: a.ekten || b.ekten };
   };
   const ayniKitap = (a, b) => (a.no && a.no === b.no) || (duz(a.ad) === duz(b.ad) && ayniYazar(a.yazar, b.yazar) && (!a.dil || !b.dil || a.dil === b.dil));
   /** Bütün kaynakların adayları -> ekrandaki liste: { ad, yazar, sayfa, dil } */
@@ -138,7 +140,7 @@
     l = l.map((k) => ({ k, tutan: ara.length ? kac(ara, `${k.ad} ${k.yazar} ${k.ek}`) / ara.length : 1, ad: adPuani(ara, k, yazarlik) })).filter((x) => x.tutan > 0.5 || x.tutan === 1);
     if (l.some((x) => x.tutan === 1)) l = l.filter((x) => x.tutan === 1);
     return l
-      .sort((a, b) => b.tutan - a.tutan || b.ad - a.ad || Number(b.k.dil === 'tr') - Number(a.k.dil === 'tr') || onde(b.k) - onde(a.k))
+      .sort((a, b) => b.tutan - a.tutan || b.ad - a.ad || Number(b.k.dil === dil()) - Number(a.k.dil === dil()) || onde(b.k) - onde(a.k))
       .slice(0, en)
       .map(({ k }) => ({ ad: k.ad, yazar: k.yazar, sayfa: k.sayfa, dil: k.dil }));
   };
@@ -146,9 +148,9 @@
   const isbn = (t) => { const x = String(t).replace(/[\s-]/g, ''); return /^(\d{13}|\d{9}[\dXx])$/.test(x) ? x.toUpperCase() : null; };
 
   // ---- sorma ----
-  const olAdres = (soru, kutu = 'q') => `https://openlibrary.org/search.json?${new URLSearchParams({ [kutu]: soru, fields: 'key,title,author_name,author_alternative_name,number_of_pages_median,editions,editions.title,editions.number_of_pages,editions.language,editions.isbn', limit: '15', lang: 'tr' })}`;
-  const ekAdres = (soru) => `https://inventaire.io/api/search?${new URLSearchParams({ types: 'work', search: soru, lang: 'tr', limit: '10' })}`;
-  const ayrintiAdres = (l) => `https://inventaire.io/api/entities/by-uris?${new URLSearchParams({ uris: l.map((r) => r.uri).join('|'), attributes: 'info|labels|claims', relatives: 'wdt:P50', lang: 'tr' })}`;
+  const olAdres = (soru, kutu = 'q') => `https://openlibrary.org/search.json?${new URLSearchParams({ [kutu]: soru, fields: 'key,title,author_name,author_alternative_name,number_of_pages_median,editions,editions.title,editions.number_of_pages,editions.language,editions.isbn', limit: '15', lang: dil() })}`;
+  const ekAdres = (soru) => `https://inventaire.io/api/search?${new URLSearchParams({ types: 'work', search: soru, lang: dil(), limit: '10' })}`;
+  const ayrintiAdres = (l) => `https://inventaire.io/api/entities/by-uris?${new URLSearchParams({ uris: l.map((r) => r.uri).join('|'), attributes: 'info|labels|claims', relatives: 'wdt:P50', lang: dil() })}`;
   /** Arama dilinde anlamı olan işaretler (iki nokta, tırnak, soru işareti) boşluk olur */
   const sade = (q) => q.replace(/["():[\]{}^~*?\\/!+&|<>=]/g, ' ').replace(/\b(AND|OR|NOT)\b/g, (x) => x.toLowerCase()).replace(/\s+/g, ' ').trim();
   /** Bir kaynak cevap verdikten sonra öbürü en çok bu kadar beklenir */
@@ -174,8 +176,8 @@
       (l) => l,
     );
     const ol = [al(getir(olAdres(q)), (c) => olAdaylari(c, q))];
-    // Tek kelime (Aşk, Kar) bütün dillerin arasında kaybolur, Türkçe baskılar ayrıca sorulur
-    if (kelimeler(q).length === 1) ol.push(al(getir(olAdres(`${q} language:tur`)), (c) => olAdaylari(c, q)));
+    // Tek kelime (Aşk, Kar) bütün dillerin arasında kaybolur, kişinin dilindeki baskılar ayrıca sorulur
+    if (kelimeler(q).length === 1) ol.push(al(getir(olAdres(`${q} language:${iki('tur', 'eng')}`)), (c) => olAdaylari(c, q)));
     let hepsiGeldi = false;
     const hepsi = Promise.all([ek, ...ol]).then(() => { hepsiGeldi = true; });
     let ilk = null;

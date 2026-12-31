@@ -1,4 +1,5 @@
 /** Üç yan uygulamanın ortak ayar ekranı: Günebakan'daki Row ve Card ile aynı ölçüler. Metinler uygulamanın kendisindedir */
+import { iki } from './dil.js';
 import { simge } from './simge.js';
 
 const STIL = `
@@ -80,11 +81,11 @@ export const ayarSatiri = ({ ad, baslik, not, on, acik, href, kisa }) => {
   return e;
 };
 /** Ekranın başı: geri oku ve büyük başlık */
-export const ayarBasi = (geri, yazi = 'Ayarlar') => {
+export const ayarBasi = (geri, yazi = iki('Ayarlar', 'Settings')) => {
   stilKoy();
   const g = dugum('button', 'yuvarlak ayarGeri', simge('geri', 26, 2.6));
   g.type = 'button';
-  g.setAttribute('aria-label', 'Geri');
+  g.setAttribute('aria-label', iki('Geri', 'Back'));
   g.addEventListener('click', geri);
   const h = dugum('h1', 'ayarBas');
   h.textContent = yazi;

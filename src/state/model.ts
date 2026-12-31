@@ -1,3 +1,4 @@
+import { iki } from '../../ortak/dil';
 import { chainYear, Day, ISODate, mondayOf, toISO, WEEK } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
 import type { Aim, Done } from '@/lib/aim';
@@ -205,7 +206,7 @@ const whole = (c: Chain, today: Day): Chain => {
   if (good) return c;
   return {
     ...c,
-    name: typeof c.name === 'string' && c.name ? c.name : 'Zincirim',
+    name: typeof c.name === 'string' && c.name ? c.name : iki('Zincirim', 'My chain'),
     start: isDay(c.start) ? c.start : (kept[0] ?? toISO(today)),
     goal: c.goal >= 1 && c.goal <= 7 ? c.goal : 4,
     time: typeof c.time === 'string' ? c.time : '20:00',

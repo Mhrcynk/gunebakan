@@ -1,4 +1,5 @@
 /** Giriş yapmadan zincire bağlanma: yan uygulamanın ucu (ortak/yerel.js), aradaki kutu (sisterBox.web.ts) ve Günebakan'ın işlemesi */
+import { dilIle } from '../../../ortak/dil';
 import { bagKarari, kendiZinciri, ozetGuncel, yeniKimlik, yerel } from '../../../ortak/yerel';
 import { yeniZincir } from '../../../ortak/bag';
 import { emptyState, reduce, type AppState } from '@/state/model';
@@ -118,9 +119,9 @@ test('eski zincir duruyorsa yenisi onun üstüne yazılmaz', () => {
 });
 test('Günebakan’dan açılan zincir, yan uygulamanın açacağıyla aynıdır', () => {
   for (const s of SISTERS) {
-    const oradan = reduce(emptyState(today), { type: 'add', id: freshId(s, []), draft: { ...s.chain, why: '', title: '', weeks: null, start: today }, today }).chains[0];
+    const oradan = (d: string) => dilIle(d, () => reduce(emptyState(today), { type: 'add', id: freshId(s, []), draft: { ...s.chain, why: '', title: '', weeks: null, start: today }, today }).chains[0]);
     const kod = (jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string }).readFileSync(`public/${s.path}uygulama.js`, 'utf8');
-    const [, ad, birakma, hafta, saat] = new RegExp(`yeniZincir\\(\\{ uygulama: '${s.id}', ad: '([^']+)', birakma: (\\w+), hafta: (\\d), saat: '([\\d:]+)'`).exec(kod)!;
-    expect(oradan).toEqual(yeniZincir({ uygulama: s.id, ad, birakma: birakma === 'true', hafta: Number(hafta), saat, bas: '2027-01-07' }));
+    const [, tr, en, birakma, hafta, saat] = new RegExp(`yeniZincir\\(\\{ uygulama: '${s.id}', ad: iki\\('([^']+)', '([^']+)'\\), birakma: (\\w+), hafta: (\\d), saat: '([\\d:]+)'`).exec(kod)!;
+    for (const [d, ad] of [['tr', tr], ['en', en]]) expect(oradan(d)).toEqual(yeniZincir({ uygulama: s.id, ad, birakma: birakma === 'true', hafta: Number(hafta), saat, bas: '2027-01-07' }));
   }
 });

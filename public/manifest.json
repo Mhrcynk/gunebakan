@@ -1,7 +1,7 @@
 {
   "name": "Günebakan",
   "short_name": "Günebakan",
-  "description": "Haftada kaç gün seçtiysen o kadar parça, bir halka.",
+  "description": "Haftada kaç gün seçtiysen o kadar parça, bir halka. One ring a week, one piece for each day you choose.",
   "lang": "tr",
   "start_url": "/gunebakan/",
   "scope": "/gunebakan/",

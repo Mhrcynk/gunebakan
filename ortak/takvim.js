@@ -2,10 +2,9 @@
  * Yan uygulamaların ay takvimi, Günebakan'daki Calendar.tsx ile aynı görünür. Telefonun kendi takvimi açılmaz: iPhone'da ve Android'de aynıdır.
  * Tarih kutusu gibi kullanılır: value, min, max ("2027-01-31") ve seçince "change". Hafta pazartesi başlar.
  */
+import { aylar, iki, kisaGunler, uzunGun } from './dil.js';
 import { simge } from './simge.js';
 
-const AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
-const GUNLER = 'Pzt Sal Çar Per Cum Cmt Paz'.split(' ');
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
 /** Ayın kutuları: ilk pazartesiden önceki boşluklar null, sonra günler */
 export const ayKutulari = (ay) => {
@@ -54,16 +53,16 @@ export const takvim = (ad, bugun) => {
     bas.className = 'tkBas';
     const yazi = document.createElement('span');
     yazi.setAttribute('aria-live', 'polite');
-    yazi.textContent = `${AYLAR[a - 1]} ${y}`;
+    yazi.textContent = `${aylar()[a - 1]} ${y}`;
     const git = (kac) => () => { ay = ayKay(ay, kac); ciz(); };
-    const once = dugme('Önceki ay', git(-1), simge('geri', 24));
-    const sonra = dugme('Sonraki ay', git(1), simge('ileri', 24));
+    const once = dugme(iki('Önceki ay', 'Previous month'), git(-1), simge('geri', 24));
+    const sonra = dugme(iki('Sonraki ay', 'Next month'), git(1), simge('ileri', 24));
     once.disabled = !!sinir.min && ay <= sinir.min.slice(0, 7);
     sonra.disabled = !!sinir.max && ay >= sinir.max.slice(0, 7);
     bas.append(once, yazi, sonra);
     const izgara = document.createElement('div');
     izgara.className = 'tkIzgara';
-    for (const g of GUNLER) {
+    for (const g of kisaGunler()) {
       const s = document.createElement('span');
       s.textContent = g;
       izgara.append(s);
@@ -78,7 +77,7 @@ export const takvim = (ad, bugun) => {
         ciz();
         k.dispatchEvent(new Event('change'));
       });
-      d.setAttribute('aria-label', `${Number(g.slice(8))} ${AYLAR[a - 1]} ${GUNLER[(new Date(g).getUTCDay() + 6) % 7]}`);
+      d.setAttribute('aria-label', uzunGun(Date.parse(g)));
       d.setAttribute('aria-pressed', String(g === deger));
       if (g === bugun) d.dataset.bugun = '1';
       d.disabled = (!!sinir.min && g < sinir.min) || (!!sinir.max && g > sinir.max);

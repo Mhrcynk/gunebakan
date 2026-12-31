@@ -4,6 +4,7 @@ import { StyleProp, View, ViewStyle } from 'react-native';
 import { useStage } from '@/lib/stage';
 import { color } from '@/theme';
 import { fit, Icon, IconButton, Txt } from './ui';
+import { iki } from '../../ortak/dil';
 
 /** Bütün ekranların kenar çizgisi. Yazı, simge ve düğme soldan da sağdan da bu çizgide başlar, bu çizgide biter */
 export const EDGE = 24;
@@ -14,7 +15,7 @@ export const BAR = 48;
 
 type BackProps = { icon?: 'back' | 'close'; label?: string; onPress: () => void; style?: StyleProp<ViewStyle> };
 /** Sol üstteki düğme. 48'lik dokunma alanı taşar, simgenin çizgisi kenar çizgisinde durur */
-export const Back = ({ icon = 'back', label = icon === 'back' ? 'Geri' : 'Kapat', onPress, style }: BackProps) => (
+export const Back = ({ icon = 'back', label = icon === 'back' ? iki('Geri', 'Back') : iki('Kapat', 'Close'), onPress, style }: BackProps) => (
   <IconButton icon={icon} label={label} onPress={onPress} style={[{ marginLeft: icon === 'back' ? -20 : -18 }, style]} />
 );
 /** Sağ üstteki düğmeler: sonuncunun çizgisi kenar çizgisinde biter. ring: sonuncu halkalıysa */

@@ -5,6 +5,7 @@ import { Linking, Platform } from 'react-native';
 import { askPermission, hasPermission } from '@/lib/notifications';
 import { deviceId, PushState, pushState, startPush, stopPush } from '@/lib/push';
 import { useStore } from './store';
+import { iki } from '../../ortak/dil';
 
 /** Bu cihazın bildirimi: açık mı, açılabilir mi, aç/kapa. Bildirimler sayfası ve bağlantı ekranı kullanır */
 export const usePush = () => {
@@ -47,7 +48,7 @@ export const usePush = () => {
       }
     } catch (e) {
       console.warn('Bildirim açılamadı', e);
-      setError('Bildirim açılamadı. Sayfayı yenileyip yeniden dene.');
+      setError(iki('Bildirim açılamadı. Sayfayı yenileyip yeniden dene.', 'Notifications couldn’t be turned on. Reload the page and try again.'));
     }
     setBusy(false);
   };

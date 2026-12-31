@@ -13,6 +13,7 @@ import { APP_NAME } from './Brand';
 import { FigureArt } from './Figure';
 import { Paper } from './Paper';
 import { WholeRays } from './YearSun';
+import { iki } from '../../ortak/dil';
 
 type Props = { chains: Chain[]; year: number; today: Day; width: number; /** Yılın bütün zincirleri: tek güneş hepsinindir, bu kâğıttakilerin değil */ every: Chain[]; /** Halkalara takılan kitap ve dersler */ sisters: SisterNotes; /** Yılın adı */ title: string; /** Birden çok kâğıt varsa: "2/3" */ page?: string };
 /** Yılın kâğıdı: ekranda, görselde ve yazıcıda aynı çizim. Not ve arkadaş yazmaz */
@@ -23,7 +24,7 @@ export function YearPaper({ chains, every, year, today, width, sisters, title, p
   const sun = every.length > 1 ? wholeSun(every, year) : null;
   const height = (width * PAPER.height) / PAPER.width;
   return (
-    <Paper width={width} height={height} label={`${year} sayfası${page ? ` ${page}` : ''}. ${chains.map((c) => `${c.name}: ${sumOf(c, year)}`).join('. ')}`}>
+    <Paper width={width} height={height} label={iki(`${year} sayfası${page ? ` ${page}` : ''}. ${chains.map((c) => `${c.name}: ${sumOf(c, year)}`).join('. ')}`, `${year} page${page ? ` ${page}` : ''}. ${chains.map((c) => `${c.name}: ${sumOf(c, year)}`).join('. ')}`)}>
       <Svg width={width} height={height} viewBox={`0 0 ${PAPER.width} ${PAPER.height}`}>
         <Rect x={0} y={0} width={PAPER.width} height={PAPER.height} fill={color.white} />
         <SvgText x={sun ? mid - 44 : mid} y={82} textAnchor="middle" fontFamily={font.heavy} fontSize={46} fill={color.own}>{year}</SvgText>

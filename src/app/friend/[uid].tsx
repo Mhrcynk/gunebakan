@@ -16,6 +16,7 @@ import { friendLine, roomIn, seatsOf, sinceMonth } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { Empty } from '@/components/Gone';
 import { color, font } from '@/theme';
+import { iki } from '../../../ortak/dil';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/friends'));
 
@@ -30,7 +31,7 @@ export default function FriendScreen() {
     return (
       <Screen>
         <Back onPress={back} />
-        {together.friends ? <Empty main title="Bu kişi listende yok" body="Arkadaşlıktan çıkmış ya da hesabını silmiş olabilir." /> : <Txt accessibilityLiveRegion="polite" style={{ marginTop: 40, textAlign: 'center', color: color.mute }}>Arkadaşların geliyor…</Txt>}
+        {together.friends ? <Empty main title={iki('Bu kişi listende yok', 'This person isn’t on your list')} body={iki('Arkadaşlıktan çıkmış ya da hesabını silmiş olabilir.', 'They may have left your list or deleted their account.')} /> : <Txt accessibilityLiveRegion="polite" style={{ marginTop: 40, textAlign: 'center', color: color.mute }}>{iki('Arkadaşların geliyor…', 'Your friends are loading…')}</Txt>}
       </Screen>
     );
   const week = mondayOf(today);
@@ -48,47 +49,45 @@ export default function FriendScreen() {
   return (
     <Screen>
       <Back onPress={back} style={{ marginBottom: 6 }} />
-      <View accessible accessibilityRole="header"><Person pic={f.resim} name={f.ad} note={f.since === null ? undefined : `${sinceMonth(f.since)} arkadaşsınız`} size={84} big /></View>
-      <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>Birlikte zincirleriniz</Txt>
-      {!shared.length && !waiting.length && <Txt style={{ marginTop: 6 }}>Daha yok. {f.ad.split(' ')[0]} çağrını kabul edince burada belirir.</Txt>}
+      <View accessible accessibilityRole="header"><Person pic={f.resim} name={f.ad} note={f.since === null ? undefined : iki(`${sinceMonth(f.since)} arkadaşsınız`, `Friends ${sinceMonth(f.since)}`)} size={84} big /></View>
+      <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>{iki('Birlikte zincirleriniz', 'Your chains together')}</Txt>
+      {!shared.length && !waiting.length && <Txt style={{ marginTop: 6 }}>{iki(`Daha yok. ${f.ad.split(' ')[0]} çağrını kabul edince burada belirir.`, `None yet. When ${f.ad.split(' ')[0]} accepts your invitation, it appears here.`)}</Txt>}
       <Box rows>{shared.map(({ c, g, m }) => (
         <Press key={c.id} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
           <View style={{ margin: -2.25 }}><GroupRing r={19} slices={seatsOf(c, together.me, g, week, today)} /></View>
           <View style={{ flex: 1 }}>
             <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{c.name}</Txt>
-            <Txt kind="note">{g.mates.length > 1 ? `${g.mates.length + 1} kişi. ` : ''}{isWaiting(m.chain, today) ? '' : `${f.ad.split(' ')[0]} `}{friendLine(m.chain, week, today)}</Txt>
+            <Txt kind="note">{g.mates.length > 1 ? iki(`${g.mates.length + 1} kişi. `, `${g.mates.length + 1} people. `) : ''}{isWaiting(m.chain, today) ? '' : `${f.ad.split(' ')[0]} `}{friendLine(m.chain, week, today)}</Txt>
           </View>
           <Chevron />
         </Press>
       ))}
       {waiting.map(({ c }) => (
-        <Row key={c.id} oneLine icon="zincir" title={c.name} note="Çağırdın, yanıtı bekleniyor" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} />
+        <Row key={c.id} oneLine icon="zincir" title={c.name} note={iki('Çağırdın, yanıtı bekleniyor', 'Invited, waiting for a reply')} onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} />
       ))}
       </Box>
-      {!f.kod && <Box rows><Row icon="kisiEkle" title="Listende kalsın" note="Ona bir bağlantı gönder" onPress={() => router.push('/invite')} /></Box>}
-      {shared.length > 0 && <Txt kind="note" style={{ marginTop: 14 }}>{f.ad.split(' ')[0]} yalnızca bu zincirleri görür, ötekiler sende kalır.</Txt>}
+      {!f.kod && <Box rows><Row icon="kisiEkle" title={iki('Listende kalsın', 'Keep them on your list')} note={iki('Ona bir bağlantı gönder', 'Send them a link')} onPress={() => router.push('/invite')} /></Box>}
+      {shared.length > 0 && <Txt kind="note" style={{ marginTop: 14 }}>{iki(`${f.ad.split(' ')[0]} yalnızca bu zincirleri görür, ötekiler sende kalır.`, `${f.ad.split(' ')[0]} only sees these chains, the others stay yours.`)}</Txt>}
       <View style={{ marginTop: 22 }}>
-          <Collapse open={!picking}><Button title="Bir zincirine çağır" onPress={() => setPicking(true)} /></Collapse>
+          <Collapse open={!picking}><Button title={iki('Bir zincirine çağır', 'Invite to one of your chains')} onPress={() => setPicking(true)} /></Collapse>
           <Collapse open={picking}>
-            <Txt kind="label" accessibilityRole="header">Hangi zincirine çağıracaksın?</Txt>
-            {!open.length && <Txt style={{ marginTop: 6 }}>Çağırabileceğin başka zincir yok.</Txt>}
-            <Box rows>{open.map(({ c, g }) => <Row key={c.id} oneLine icon="zincir" title={c.name} note={g?.mates.length ? `${g.mates.length + 1} kişi` : ruleOf(c, today)} onPress={() => router.push({ pathname: '/call/[id]', params: { id: c.id, kisi: uid } })} />)}
-            <Row icon="zincir" title="Yeni zincir ekle" note="Sonra buradan çağırırsın" onPress={() => router.push('/new')} /></Box>
+            <Txt kind="label" accessibilityRole="header">{iki('Hangi zincirine çağıracaksın?', 'Which chain will you invite them to?')}</Txt>
+            {!open.length && <Txt style={{ marginTop: 6 }}>{iki('Çağırabileceğin başka zincir yok.', 'You have no other chain to invite them to.')}</Txt>}
+            <Box rows>{open.map(({ c, g }) => <Row key={c.id} oneLine icon="zincir" title={c.name} note={g?.mates.length ? iki(`${g.mates.length + 1} kişi`, `${g.mates.length + 1} people`) : ruleOf(c, today)} onPress={() => router.push({ pathname: '/call/[id]', params: { id: c.id, kisi: uid } })} />)}
+            <Row icon="zincir" title={iki('Yeni zincir ekle', 'Add a new chain')} note={iki('Sonra buradan çağırırsın', 'Then invite them from here')} onPress={() => router.push('/new')} /></Box>
           </Collapse>
       </View>
       <View style={{ marginTop: 10 }}>
-        <Collapse open={!asking}><Button title="Arkadaşlıktan çıkar" look="text" onPress={() => setAsking(true)} /></Collapse>
+        <Collapse open={!asking}><Button title={iki('Arkadaşlıktan çıkar', 'Remove friend')} look="text" onPress={() => setAsking(true)} /></Collapse>
         <Collapse open={asking}>
           <Card>
-            <Txt kind="strong">{f.ad} listenden çıksın mı?</Txt>
+            <Txt kind="strong">{iki(`${f.ad} listenden çıksın mı?`, `Remove ${f.ad} from your list?`)}</Txt>
             <Txt style={{ marginTop: 4 }}>
-              Sen de onun listesinden çıkarsın.
-              {pair.length ? ` İkinizin yürüttüğü ${pair.length > 1 ? 'zincirlerde' : `${pair[0].c.name} zincirinde`} birlikte yapmanız da biter, zincirin ve günlerin sende kalır.` : ''}
-              {crowd ? ' Kalabalık zincirlerde ikiniz de kalırsınız, istersen zincirin birlikte ekranından ayrılırsın.' : ''}
+              {iki(`Sen de onun listesinden çıkarsın.${pair.length ? ` İkinizin yürüttüğü ${pair.length > 1 ? 'zincirlerde' : `${pair[0].c.name} zincirinde`} birlikte yapmanız da biter, zincirin ve günlerin sende kalır.` : ''}${crowd ? ' Kalabalık zincirlerde ikiniz de kalırsınız, istersen zincirin birlikte ekranından ayrılırsın.' : ''}`, `You leave their list too.${pair.length ? ` Doing ${pair.length > 1 ? 'the chains you two share' : pair[0].c.name} together ends as well, your chain and your days stay with you.` : ''}${crowd ? ' In group chains you both stay, you can leave from the chain’s Together screen if you like.' : ''}`)}
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-              <Button small title="Evet, çıkar" onPress={leave} />
-              <Button small title="Vazgeç" look="text" onPress={() => setAsking(false)} />
+              <Button small title={iki('Evet, çıkar', 'Yes, remove')} onPress={leave} />
+              <Button small title={iki('Vazgeç', 'Cancel')} look="text" onPress={() => setAsking(false)} />
             </View>
           </Card>
         </Collapse>

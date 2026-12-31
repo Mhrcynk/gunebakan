@@ -4,6 +4,7 @@
  * Yan uygulamalar bunun kopyasını okur: değişince "npm run build:dock". Testi dock.test.ts içinde.
  */
 import { CUBUK } from './cubuk.js';
+import { iki } from './dil.js';
 import { gunesHesap, gunesSvg, gunesYazi } from './gunes.js';
 import { LOGOLAR } from './logolar.js';
 import { cizgiRengi } from './renk.js';
@@ -12,6 +13,7 @@ import { TAKVIM_STIL } from './takvim.js';
 export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
 export { takvim } from './takvim.js';
+export { aralik, aylar, basHarf, buyut, cogul, dil, dilIle, dilSec, gunYaz, gundeYaz, gunler, iki, kacinci, kisaAralik, kisaGun, kisaGunler, kucult, sayi, uzunGun, vele } from './dil.js';
 export { birarada } from './metin.js';
 export { DALGA, DALGA_BEKLER, DALGA_BOY, DALGA_EN, dalgaBoyu, dalgaDizisi, dalgaEgrisi, dalgaHaftalari, dalgaNokta, dalgaSozu, dalgaTepe, seyreldi } from './dalga.js';
 export { halkaSvg } from './halka.js';
@@ -22,15 +24,15 @@ export { bagKarari, kendiZinciri, ozetGuncel, yeniKimlik, yerel } from './yerel.
 /** Yan uygulamaların sırası */
 export const SIRA = ['gecer', 'ingilizce', 'kitap'];
 export const ADLAR = { gunebakan: 'Günebakan', gecer: 'Geçer', ingilizce: 'Dile Gel', kitap: 'Sayfa Arası' };
-/** Çubuktaki yerler. yol: /gunebakan/ altındaki adresi */
+/** Çubuktaki yerler. yol: /gunebakan/ altındaki adresi. Adı dile göre her okunuşta bulunur: telefon uygulamasında dil sonradan belli olur */
 export const YERLER = [
-  { id: 'bugun', ad: 'Bugün', yol: '' },
-  { id: 'birlikte', ad: 'Birlikte', yol: 'friends' },
-  { id: 'uygulamalar', ad: 'Uygulamalar', yol: 'apps' },
-  { id: 'ben', ad: 'Ben', yol: 'settings' },
+  { id: 'bugun', get ad() { return iki('Bugün', 'Today'); }, yol: '' },
+  { id: 'birlikte', get ad() { return iki('Birlikte', 'Together'); }, yol: 'friends' },
+  { id: 'uygulamalar', get ad() { return iki('Uygulamalar', 'Apps'); }, yol: 'apps' },
+  { id: 'ben', get ad() { return iki('Ben', 'Me'); }, yol: 'settings' },
 ];
 /** Yerin söylenişi: bekleyen çağrı varsa Birlikte'de belli olur */
-export const yerAdi = (y, cagri) => (y.id === 'birlikte' && cagri ? `${y.ad}, ${cagri} çağrı bekliyor` : y.ad);
+export const yerAdi = (y, cagri) => (y.id === 'birlikte' && cagri ? iki(`${y.ad}, ${cagri} çağrı bekliyor`, `${y.ad}, ${cagri} waiting`) : y.ad);
 
 // ---- çizim ----
 /** Uygulamanın kendi logosu, ana ekranının başındakiyle aynı çizim. Dock için sadeleştirilmez */
@@ -119,7 +121,7 @@ const kur = () => {
   if (navigator.standalone === true && Math.max(screen.width, screen.height) >= 812) document.documentElement.style.setProperty('--dkAlt', 'max(30px, env(safe-area-inset-bottom))');
   const n = document.createElement('nav');
   n.className = 'dock';
-  n.setAttribute('aria-label', 'Ana bölümler');
+  n.setAttribute('aria-label', iki('Ana bölümler', 'Main sections'));
   n.innerHTML = YERLER.map((y) => `<a href="/gunebakan/${y.yol}" data-id="${y.id}"><i>${yerSvg(y.id, false)}${yerSvg(y.id, true)}</i><span>${y.ad}</span></a>`).join('');
   duran = { n, o: null, secili: null };
   n.addEventListener('click', (e) => {

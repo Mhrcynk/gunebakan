@@ -60,5 +60,5 @@ test('konu adı 32 harfi geçmez, kişiye göre değişir', () => {
   const uid = (x: string) => `katildi-${K}-${x.repeat(28)}`;
   expect(topicOf(uid('a')).length).toBeLessThanOrEqual(32);
   expect(topicOf(uid('a'))).not.toBe(topicOf(uid('b')));
-  expect(newsPayload({ key: 'k', title: 't', body: 'b', go: '?kisi=x' }, 'https://a/')).toEqual({ title: 't', body: 'b', tag: 'k', url: 'https://a/?kisi=x', actions: [] });
+  expect(newsPayload({ key: 'k', title: 't', body: 'b', go: '?kisi=x' }, 'https://a/')).toEqual({ title: 't', body: 'b', tag: 'k', url: 'https://a/?kisi=x', lang: 'tr', actions: [] });
 });

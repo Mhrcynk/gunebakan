@@ -9,6 +9,7 @@ import { Button, Chips, Txt } from '@/components/ui';
 import { DAY, Day, formatDay, formatDayLong, mondayOf, toISO, WEEK, weekday } from '@/lib/calendar';
 import { addLeave, ALWAYS, backOn, holidayOf, isFree, spanText, workdaysIn } from '@/lib/workdays';
 import { useStore } from '@/state/store';
+import { cogul, iki } from '../../ortak/dil';
 
 type Which = 'bu' | 'gelecek' | 'sec';
 /** İzin ekleme: hazır iki hafta ya da takvimden ilk ve son gün */
@@ -32,18 +33,18 @@ export default function LeaveAdd() {
   // Dönüşü iten tatil varsa adıyla söylenir, şaşırtmasın
   const between = picked && returns ? Array.from({ length: (returns - picked.to) / DAY - 1 }, (_, i) => picked.to + (i + 1) * DAY).find((d) => weekday(d) < 5 && holidayOf(d) && isFree(d)) : undefined;
   return (
-    <Screen footer={<Button title="İzni ekle" disabled={!days.length} onPress={save} />}>
-      <PageHead title="İzin ekle" icon="close" label="Vazgeç" onBack={close} />
-      <Txt style={{ marginBottom: 14 }}>Bir kez eklemen yeter, bütün iş günü zincirlerine işlenir. Ben’den kaldırabilirsin.</Txt>
-      <Chips<Which> columns={late ? 2 : 3} value={which} onChange={setWhich} options={[...(late ? [] : [{ value: 'bu' as const, label: 'Bu hafta' }]), { value: 'gelecek', label: 'Haftaya' }, { value: 'sec', label: 'Gün seç' }]} />
+    <Screen footer={<Button title={iki('İzni ekle', 'Add days off')} disabled={!days.length} onPress={save} />}>
+      <PageHead title={iki('İzin ekle', 'Add days off')} icon="close" label={iki('Vazgeç', 'Cancel')} onBack={close} />
+      <Txt style={{ marginBottom: 14 }}>{iki('Bir kez eklemen yeter, bütün iş günü zincirlerine işlenir. Ben’den kaldırabilirsin.', 'You only add it once, it applies to all your workday chains. You can remove it from Me.')}</Txt>
+      <Chips<Which> columns={late ? 2 : 3} value={which} onChange={setWhich} options={[...(late ? [] : [{ value: 'bu' as const, label: iki('Bu hafta', 'This week') }]), { value: 'gelecek', label: iki('Haftaya', 'Next week') }, { value: 'sec', label: iki('Gün seç', 'Pick days') }]} />
       <Collapse open={which === 'sec'}>
-        <Txt kind="note" style={{ marginTop: 14 }}>İzninin önce ilk, sonra son gününe dokun.</Txt>
+        <Txt kind="note" style={{ marginTop: 14 }}>{iki('İzninin önce ilk, sonra son gününe dokun.', 'Tap the first day of your leave, then the last.')}</Txt>
         <Calendar value={span?.from ?? 0} to={span?.to ?? 0} soft={isFree} min={today - 52 * WEEK} max={today + 53 * WEEK} today={today} onChange={tap} />
       </Collapse>
       {picked && returns && (
         <>
-          <Txt kind="strong" accessibilityLiveRegion="polite" style={{ marginTop: 16 }}>{picked.from === picked.to ? formatDayLong(picked.from) : spanText(picked)}{days.length ? `, ${days.length} iş günü` : ''}</Txt>
-          <Txt kind="note">{days.length ? `${between ? `${formatDay(between)} resmi tatil, ` : ''}${formatDayLong(returns)} günü devam edersin.` : 'Bu günlerde eklenecek iş günü yok.'}</Txt>
+          <Txt kind="strong" accessibilityLiveRegion="polite" style={{ marginTop: 16 }}>{picked.from === picked.to ? formatDayLong(picked.from) : spanText(picked)}{days.length ? iki(`, ${days.length} iş günü`, `, ${cogul(days.length, 'workday')}`) : ''}</Txt>
+          <Txt kind="note">{days.length ? iki(`${between ? `${formatDay(between)} resmi tatil, ` : ''}${formatDayLong(returns)} günü devam edersin.`, `${between ? `${formatDay(between)} is a public holiday, y` : 'Y'}ou continue on ${formatDayLong(returns)}.`) : iki('Bu günlerde eklenecek iş günü yok.', 'There’s no workday to add in these days.')}</Txt>
         </>
       )}
     </Screen>

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Giriş</title>
-<script src="/gunebakan/ortak/gorunum.js?v=4"></script>
+<script src="/gunebakan/ortak/gorunum.js?v=5"></script>
 <style>
 @font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(/gunebakan/ortak/nunito-600.woff2?v=1) format('woff2'); }
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(/gunebakan/ortak/nunito-900.woff2?v=1) format('woff2'); }
@@ -21,10 +21,12 @@ body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 6
 <script>
 // Google buraya döner. Sonucu, girişi başlatan uygulamaya adresin # kısmında verir. Yalnızca bu adreslere gider.
 (function () {
+  var en = document.documentElement.lang === 'en';
+  if (en) { document.title = 'Sign in'; document.getElementById('yazi').textContent = 'Going back to the app'; }
   var nereye = { gunebakan: '/gunebakan/', gecer: '/gunebakan/gecer/', ingilizce: '/gunebakan/ingilizce/', kitap: '/gunebakan/kitap/' };
   var uyg = (new URLSearchParams(location.hash.slice(1)).get('state') || '').split('.')[0];
   if (Object.prototype.hasOwnProperty.call(nereye, uyg)) location.replace(nereye[uyg] + '#giris&' + location.hash.slice(1));
-  else document.getElementById('yazi').innerHTML = 'Giriş tamamlanamadı.<a class="dugme" href="/gunebakan/">Günebakan’a dön</a>';
+  else document.getElementById('yazi').innerHTML = (en ? 'Couldn’t finish signing in.' : 'Giriş tamamlanamadı.') + '<a class="dugme" href="/gunebakan/">' + (en ? 'Back to Günebakan' : 'Günebakan’a dön') + '</a>';
 })();
 </script>
 </body>

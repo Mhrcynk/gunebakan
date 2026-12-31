@@ -7,6 +7,7 @@ import { SPRING, TIME } from '@/lib/motion';
 import { COLUMN, useStage } from '@/lib/stage';
 import { color } from '@/theme';
 import { Pull } from './Pull';
+import { iki } from '../../ortak/dil';
 
 /**
  * Alttan açılan sayfa: aşağı çekilince, dışına dokununca ya da Esc ile kapanır.
@@ -49,7 +50,7 @@ export function Sheet({ head, children, onClosed }: { head: ReactNode; children:
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color.veil }, shade]} />
-      <Pressable accessibilityRole="button" accessibilityLabel="Kapat" onPress={close} style={desk ? StyleSheet.absoluteFill : { flex: 1, minHeight: 60 }} />
+      <Pressable accessibilityRole="button" accessibilityLabel={iki('Kapat', 'Close')} onPress={close} style={desk ? StyleSheet.absoluteFill : { flex: 1, minHeight: 60 }} />
       <View pointerEvents="box-none" style={desk ? styles.middle : styles.bottom}>
         <Animated.View onLayout={(e) => (tall.value = e.nativeEvent.layout.height)} style={[styles.sheet, desk && styles.card, slide]}>
           <Pull y={y} tall={tall} enabled={!desk} onClose={close}>

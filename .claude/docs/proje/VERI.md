@@ -7,9 +7,11 @@ Anahtar `zincir/v1`, tek JSON. `days` içinde işaretli gün 1'dir (eski kayıtt
 - `sound`, `reminders`
 
 Kayıt okunamazsa üstüne yazılmaz. Çözülemezse kopyası `zincir/v1/yedek` altına alınır.
+Dil seçimi `dil/v1` anahtarında, yalnızca cihazda durur (DIL.md).
+
 ## Google'daki kayıt
 `kullanicilar/{uid}` tek belge: `chains` (kimliğe göre), `seen`, `sound`. `reminders` cihaza özeldir, gitmez.
-Aynı belgede göndericinin alanları da durur: `cihazlar` (abonelik, saat dilimi), `gonderilen`, `anahtar`. Eşitleme bunlara dokunmaz (`ownPart`). İmza anahtarı `sistem/push` belgesindedir, uygulama okuyamaz.
+Aynı belgede göndericinin alanları da durur: `cihazlar` (abonelik, saat dilimi, dil), `gonderilen`, `anahtar`. Eşitleme bunlara dokunmaz (`ownPart`). İmza anahtarı `sistem/push` belgesindedir, uygulama okuyamaz.
 Cihaz bulutun bildiği son hâlini `zincir/v1/bulut` altında tutar. Aradaki fark gönderilir, buluttan gelen değişikliğin üstüne yeniden uygulanır. Böylece iki cihazın aynı anda yaptığı işaretler birbirini silmez.
 Çıkış yapınca cihazdaki kopya temizlenir, Google'daki kalır.
 
@@ -44,7 +46,7 @@ Zincirde `uc`, `yapilan` ve `ucGordu` (görülen an, `seenKey`). Birlikte yürü
 Zincirde `ortak`: `kod`, `kisi` (geldiği görülenler, uid -> ad), `hafta` (kutlanan son ortak hafta), `gitti` (biten birlikteliğin adları, haber okununca silinir). `ad` yalnızca eski kayıtta vardır, ilk açılışta `kisi` olur.
 - Grup halkası `partsOf`: o haftada zincirde olan herkesin payı, `işaretlenen gün / hedef`. Ara verenin payı yoktur (`isResting`, kayda yazılmaz, günlerden hesaplanır). Hepsi doluysa hafta ortak kapanmıştır (`sharedWeeks`)
 - Yan uygulama günü zincirle birlikte ortak kayda da yazar (`ortak/bulut.mjs`). Olmazsa Günebakan açılınca kendi tarafını yeniden gönderir
-- Bağlantı `/gunebakan/davet/#kod`: kod adresin # sonrasındadır, sunucuya gitmez. Sayfa kodu `zincir/davet` anahtarına bırakır, `/join` açılır. Uygulama içindeki çağrı `/join?cagri=kod`
+- Bağlantı `/gunebakan/davet/#kod` (İngilizce kullananda `/gunebakan/davet/en/#kod`): kod adresin # sonrasındadır, sunucuya gitmez. Sayfa kodu `zincir/davet` anahtarına bırakır, `/join` açılır. Uygulama içindeki çağrı `/join?cagri=kod`
 - Kurallar `src/lib/testing/rules.ts` ile denenir. Bu, Firebase'in kendi denetleyicisi değildir
 
 `dock`: eski kayıtlarda durabilir, artık okunmaz ve yazılmaz (uygulama gizleme 30 Aralık 2026'da kaldırıldı).

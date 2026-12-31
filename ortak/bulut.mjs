@@ -7,7 +7,7 @@
  *   izin          izin günleri, iş günü zincirlerinin hepsine işlenir (ortak/isgunu.js), yalnızca okunur
  *   <uygulama>    yan uygulamanın kendi kaydı
  *   profil        seçilen ad ve resim, yalnızca okunur (ortak/profil.js)
- *   yan.<uygulama>  Günebakan'da gösterilen özet: { zincir, haftalar: { pazartesi: 'o hafta ne yapıldı' } }
+ *   yan.<uygulama>  Günebakan'da gösterilen özet: { zincir, haftalar: { pazartesi: 'o hafta ne yapıldı' }, en: { haftalar } İngilizcesi }
  */
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signOut, updateCurrentUser } from 'firebase/auth';
@@ -15,6 +15,7 @@ import { deleteField, doc, FieldPath, getDoc, getFirestore, setDoc, updateDoc } 
 
 import { cloudConfig } from '../src/lib/cloudConfig';
 import * as bag from './bag.js';
+import { dil } from './dil.js';
 import * as profil from './profil.js';
 import { donusuBitir, girisYap } from './giris.mjs';
 
@@ -22,7 +23,7 @@ import { donusuBitir, girisYap } from './giris.mjs';
 export const kur = (uygulama, eskiAd) => {
   const app = initializeApp(cloudConfig);
   const auth = getAuth(app);
-  auth.languageCode = 'tr';
+  auth.languageCode = dil();
   const db = getFirestore(app);
   const belge = (uid) => doc(db, 'kullanicilar', uid);
   const yaz = (uid, v) => setDoc(belge(uid), v, { merge: true });

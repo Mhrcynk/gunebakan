@@ -11,11 +11,13 @@ import { Oops } from '@/components/Oops';
 import { Root } from '@/components/Root';
 import { Txt } from '@/components/ui';
 import { useFontsReady } from '@/lib/fonts';
+import { useLanguage } from '@/lib/language';
 import { onReminderTap, syncReminders } from '@/lib/notifications';
 import { toDay } from '@/lib/calendar';
 import { collectWidgetMarks, syncWidget } from '@/lib/widget';
 import { StoreProvider, useStore } from '@/state/store';
 import { color } from '@/theme';
+import { iki } from '../../ortak/dil';
 
 export { Oops as ErrorBoundary };
 
@@ -76,8 +78,8 @@ function Screens() {
   if (!ready) {
     return saveFailed ? (
       <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: color.white }}>
-        <Txt kind="title">Kayıtların okunamadı</Txt>
-        <Txt style={{ marginTop: 10 }}>Silinmediler. Uygulamayı kapatıp yeniden aç. Sorun sürerse telefonu yeniden başlat.</Txt>
+        <Txt kind="title">{iki('Kayıtların okunamadı', 'Your record couldn’t be read')}</Txt>
+        <Txt style={{ marginTop: 10 }}>{iki('Silinmediler. Uygulamayı kapatıp yeniden aç. Sorun sürerse telefonu yeniden başlat.', 'It wasn’t deleted. Close the app and open it again. If it keeps happening, restart your phone.')}</Txt>
       </View>
     ) : null;
   }
@@ -105,16 +107,18 @@ const HOME_BAR = Platform.OS === 'web' && typeof navigator !== 'undefined' && (n
 export default function Layout() {
   const insets = useSafeAreaInsets();
   const fonts = useFontsReady();
+  const lang = useLanguage();
   useEffect(() => {
     if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
   }, []);
-  if (!fonts) return null;
+  if (!fonts || !lang) return null;
   return (
     <Root>
       <StoreProvider>
         <StatusBar style="auto" />
         <SafeAreaInsetsContext.Provider value={{ ...insets, bottom: Math.max(insets.bottom, HOME_BAR) }}>
-          <Screens />
+          {/* Dil değişince ekranlar baştan kurulur */}
+          <Screens key={lang} />
         </SafeAreaInsetsContext.Provider>
       </StoreProvider>
     </Root>

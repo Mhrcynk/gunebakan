@@ -21,6 +21,7 @@ import { friendLine, groupSay, partsOf, tieNames, toCelebrate, too } from '@/lib
 import { useChain, useStore } from '@/state/store';
 import { COLUMN, useStage } from '@/lib/stage';
 import { color, font } from '@/theme';
+import { iki, kacinci } from '../../../ortak/dil';
 
 /** Haftanın en güzel anı: son çizgi, doğan güneş ve tarama */
 function Closing() {
@@ -73,17 +74,17 @@ function Closing() {
       </View>
       <View style={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 14, alignItems: 'center' }}>
         <Enter y={12} slow delay={at}><Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{ textAlign: 'center' }}>
-          {comeback === '1' ? 'Döndün ve kapattın' : 'Halka kapandı'}
+          {comeback === '1' ? iki('Döndün ve kapattın', 'You came back and closed it') : iki('Halka kapandı', 'Ring closed')}
         </Txt></Enter>
         <Enter y={12} slow delay={at + 80}><Txt style={{ textAlign: 'center', marginTop: 6 }}>{chain.name}, {formatWeek(week)}</Txt></Enter>
-        <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>Şimdiye kadar {totalText(totalOf(chain, yearAt(chain, week)))}</Txt></Enter>
-        {sun.n > 0 && <Enter y={12} slow delay={plan.end * 1000}><Txt kind="strong" style={{ textAlign: 'center', marginTop: 10 }}>{chain.weeks ? 'Güneşine' : 'Yılın güneşine'} {sun.n}. ışın</Txt></Enter>}
-        {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? `${too(friend.ad)} kapattı` : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
-        {group && !friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 }}><GroupRing r={16} slices={partsOf(chain, together.me, group, week, today)} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{group.mates.length + 1} kişi{width < 360 ? '' : ' birlikte'}</Txt>, {groupSay(chain, together.me, group, week, today)}</Txt></View></Enter>}
+        <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>{iki(`Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}`, `${totalText(totalOf(chain, yearAt(chain, week)))} so far`)}</Txt></Enter>
+        {sun.n > 0 && <Enter y={12} slow delay={plan.end * 1000}><Txt kind="strong" style={{ textAlign: 'center', marginTop: 10 }}>{iki(`${chain.weeks ? 'Güneşine' : 'Yılın güneşine'} ${sun.n}. ışın`, `${chain.weeks ? 'Your sun’s' : 'This year’s sun:'} ${kacinci(sun.n)} ray`)}</Txt></Enter>}
+        {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? iki(`${too(friend.ad)} kapattı`, 'closed it too') : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
+        {group && !friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 }}><GroupRing r={16} slices={partsOf(chain, together.me, group, week, today)} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{iki(`${group.mates.length + 1} kişi${width < 360 ? '' : ' birlikte'}`, `${group.mates.length + 1} people${width < 360 ? '' : ' together'}`)}</Txt>, {groupSay(chain, together.me, group, week, today)}</Txt></View></Enter>}
       </View>
       <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>
-        <Enter y={12} slow delay={plan.end * 1000}><Field label={ASK.line.label} value={line} onChangeText={setLine} onBlur={keep} maxLength={LINE_MAX} placeholder={ASK.line.hint} /></Enter>
-        <Button title="Tamam" onPress={done} style={{ marginTop: 16 }} />
+        <Enter y={12} slow delay={plan.end * 1000}><Field label={ASK.line().label} value={line} onChangeText={setLine} onBlur={keep} maxLength={LINE_MAX} placeholder={ASK.line().hint} /></Enter>
+        <Button title={iki('Tamam', 'OK')} onPress={done} style={{ marginTop: 16 }} />
       </View>
       </ScrollView>
     </KeyboardAvoidingView>
