@@ -157,12 +157,8 @@ export const isFinished = (c: Chain, today: Day) => !c.archived && endOf(c) <= m
 export const isLive = (c: Chain, today: Day) => !c.archived && endOf(c) > mondayOf(today);
 export const isWaiting = (c: Chain, today: Day) => toDay(c.start) > today;
 
-/** Gün seçilmediyse varsayılan: yıllık zincir perşembeye kadar hemen, sonrasında pazartesi. Süreli zincir pazartesi. */
-export const startFor = (today: Day, weeks: number | null): Day => {
-  const d = weekday(today);
-  if (d === 0) return today;
-  return weeks || d > 3 ? mondayOf(today) + WEEK : today;
-};
+/** Gün seçilmediyse varsayılan: yıllık zincir hangi gün kurulursa o gün başlar, ilk halkası pazara kadar kalan gün kadardır. Süreli zincirin haftaları tam olsun diye o pazartesi başlar. */
+export const startFor = (today: Day, weeks: number | null): Day => (weeks && weekday(today) !== 0 ? mondayOf(today) + WEEK : today);
 
 /** Seçilebilecek başlangıç günleri. Süreli zincir, seçildiği anda bitmiş olacak kadar geriden başlamaz. */
 export const startLimits = (today: Day, weeks: number | null): { min: Day; max: Day } => ({

@@ -11,7 +11,7 @@ import { TimeField } from '@/components/TimeField';
 import { Back, Title } from '@/components/Head';
 import { Button, Chips, Field, IconButton, Txt } from '@/components/ui';
 import { DAY, Day, formatDay, formatDayLong, mondayOf, toISO, WEEK } from '@/lib/calendar';
-import { BLANK, MAX_WEEKS, startFor, startLimits, weeksIn, yearAt } from '@/lib/chains';
+import { BLANK, daysIn, MAX_WEEKS, startFor, startLimits, weeksIn, yearAt } from '@/lib/chains';
 import { askPermission } from '@/lib/notifications';
 import { Draft } from '@/state/model';
 import { newId, useStore } from '@/state/store';
@@ -61,7 +61,10 @@ export default function NewChain() {
   const end = weeks ? mondayOf(start) + weeks * WEEK - DAY : null;
   const year = yearAt({ start: toISO(start), weeks }, start);
   const rings = weeks ?? weeksIn({ ...BLANK, start: toISO(start), weeks }, year).filter((w) => w >= mondayOf(start)).length;
-  const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : `${year} boyunca sürer`}. Toplam ${rings} halka.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
+  // Hafta ortasında başlayınca ilk halka kısa olur, sayı şaşırtmasın
+  const left = daysIn({ ...BLANK, start: toISO(start), weeks }, mondayOf(start));
+  const short = left < d.goal ? ` İlk haftada ${left} gün var, ilk halkan ${left} günde kapanır.` : '';
+  const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : `${year} boyunca sürer`}. Toplam ${rings} halka.${short}${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
   const name = d.name.trim();
 
   const next = () => {

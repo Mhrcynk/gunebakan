@@ -3,7 +3,7 @@
 Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç gün olacağını kişi seçer. Birden çok zincir ayrı ayrı izlenir.
 
 ## Zincir
-- Süre: 1 hafta, 1 ay (4 halka), seçilen hafta sayısı (2-51) ya da bütün yıl. Başlangıç günü seçilir: bugün, gelecek pazartesi ya da takvimden bir gün. Süreli zincir, başladığı haftayı ilk halka sayar ve pazar biter.
+- Süre: 1 hafta, 1 ay (4 halka), seçilen hafta sayısı (2-51) ya da bütün yıl. Başlangıç günü seçilir: bugün, gelecek pazartesi ya da takvimden bir gün. Seçilmezse bütün yıl süren zincir kurulduğu gün başlar, cuma, cumartesi ve pazar da (31 Aralık 2026, önceden bu üç günde pazartesiye kalıyordu); ilk halkası pazara kadar kalan gün kadardır ve bunu yeni zincir ekranı söyler (`startFor`, `daysIn`). Süreli zincirin haftaları tam olsun diye o gelecek pazartesiyle gelir. Süreli zincir, başladığı haftayı ilk halka sayar ve pazar biter.
 - Tür: yapma ya da bırakma (`quit`). Bırakmada düğme "Direndim" der, her gün ve 21.30 seçili gelir, ölçü toplanmaz. Bütün yazı ve bildirimler türe göre değişir (`doneLabel`, `doneToday`).
 - Sıklık: haftada 1-7 gün.
 - 12 haftaya kadar çember, daha uzunu sekiz (PDF'teki sayfa). Halkaya dokununca o hafta altta açılır. Telefon yatırılınca sonsuzluk olur.

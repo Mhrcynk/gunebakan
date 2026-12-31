@@ -1,5 +1,5 @@
 import { chainYear, dateOf, formatWeek, mondayOf, toDay, toISO, weeksOfYear, DAY } from '../calendar';
-import { Chain, countIn, durationName, endOf, goalOf, isComeback, isFinished, isLive, nextMoment, nextNudge, ringsOf, startFor, startLimits, statusText, totalOf, totalText } from '../chains';
+import { Chain, countIn, durationName, endOf, goalOf, isComeback, isFinished, isLive, isWaiting, nextMoment, nextNudge, ringsOf, startFor, startLimits, statusText, totalOf, totalText, weekLine } from '../chains';
 import { layoutFor, linksOf, monthLabels, PICKED, PICKED_HALO, screenMonths } from '../layout';
 import { parseMeasure, shortName } from '../measure';
 import { ringArt } from '../pencil';
@@ -37,8 +37,21 @@ describe('zincir', () => {
     const thu = toDay('2027-03-18');
     expect(toISO(startFor(thu, 4))).toBe('2027-03-22');
     expect(toISO(startFor(thu, null))).toBe('2027-03-18');
-    expect(toISO(startFor(toDay('2027-03-19'), null))).toBe('2027-03-22');
+    expect(toISO(startFor(toDay('2027-03-19'), 1))).toBe('2027-03-22');
     expect(toISO(startFor(toDay('2027-03-22'), 1))).toBe('2027-03-22');
+  });
+  test('cuma, cumartesi ve pazar kurulan yıllık zincir de o gün başlar, ilk halka kalan gün kadardır', () => {
+    // 1 Ocak 2027 cuma: haftanın pazartesisi 28 Aralık, zincirin yılı yine 2027
+    ([['2027-01-01', 3], ['2027-01-02', 2], ['2027-01-03', 1]] as const).forEach(([gun, kalan]) => {
+      const today = toDay(gun);
+      expect(toISO(startFor(today, null))).toBe(gun);
+      const c = chain({ start: gun, weeks: null, goal: 4 });
+      expect(isLive(c, today)).toBe(true);
+      expect(isWaiting(c, today)).toBe(false);
+      expect(goalOf(c, mondayOf(today))).toBe(kalan);
+      expect(goalOf(c, mondayOf(today) + 7 * DAY)).toBe(4);
+      expect(weekLine(c, mondayOf(today), today, true)).toBe('Yapınca Yaptım’a dokun');
+    });
   });
   test('bir aylık zincir 4 halka, sonra biter', () => {
     const c = chain({ start: '2027-03-01', weeks: 4 });
