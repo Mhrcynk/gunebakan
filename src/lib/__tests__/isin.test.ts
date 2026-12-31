@@ -1,9 +1,10 @@
-import { readFileSync } from 'fs';
+/** Işın gönderme: kime çıkar, kimde görünür, eşitlemede ve kuralda ne olur */
 import { DAY, toDay, WEEK } from '../calendar';
 import { BLANK, type Chain } from '../chains';
 import { type GroupDoc, groupIn, mySide, onlyWork, rayLine, raySent, rayWeek, sameSide, type Side, sideOf, withRay } from '../together';
 import { allows } from '../testing/rules';
 
+const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
 const RULES = readFileSync('firestore.rules', 'utf8');
 
 const MON = toDay('2027-04-05');
