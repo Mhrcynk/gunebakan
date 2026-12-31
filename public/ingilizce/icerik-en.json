@@ -250,7 +250,7 @@
  "seviyeler": {
   "A1": {
    "ad": "Beginner",
-   "ne": "You order something and introduce yourself.",
+   "ne": "You order and introduce yourself.",
    "ders": "Ordering a coffee",
    "anlam": [
     "What does the customer want?",
@@ -288,7 +288,7 @@
   },
   "A2": {
    "ad": "Elementary",
-   "ne": "You explain a problem and say what you did yesterday.",
+   "ne": "You explain what went wrong.",
    "ders": "The wrong order",
    "anlam": [
     "What is the customer's problem?",
@@ -325,7 +325,7 @@
   },
   "B1": {
    "ad": "Intermediate",
-   "ne": "You give your opinion with a reason, and advice.",
+   "ne": "You give opinions and advice.",
    "ders": "Recommending a place",
    "anlam": [
     "Why is it better to go early?",
@@ -362,7 +362,7 @@
   },
   "B2": {
    "ad": "Upper intermediate",
-   "ne": "You follow long conversations and disagree politely.",
+   "ne": "You follow long talks and debate.",
    "ders": "Defending your opinion",
    "kalip": "Agree a little before you disagree: “I see your point, but…”. Give your reason after “but”, and your objection will not sound rude.",
    "kur": [
@@ -385,7 +385,7 @@
   },
   "C1": {
    "ad": "Advanced",
-   "ne": "You explain a difficult subject with care.",
+   "ne": "You explain hard topics with care.",
    "ders": "Gentle criticism",
    "kalip": "To soften criticism, open with “I wonder whether”, then add “might” and “a little”. Your message stays the same, and the other person does not get defensive.",
    "kur": [
@@ -408,7 +408,7 @@
   },
   "C2": {
    "ad": "Mastery",
-   "ne": "You hear what is not said, and you play with words.",
+   "ne": "You catch hints and wordplay.",
    "ders": "Between the lines",
    "kalip": "English often states a harsh judgment by making it smaller: “not exactly”, “hardly”, “less than”. The words get softer and the meaning gets harder.",
    "kur": [

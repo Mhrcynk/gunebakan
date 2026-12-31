@@ -1045,7 +1045,7 @@
     iceri(
       docklu(ust(iki('Seviyen', 'Your level'))),
       el('div', { class: 'orta' },
-        el('p', { class: 'giris' }, iki('Cümlelere bak: rahat anladığın ama kendin kuramadığın seviye sana uygundur.', 'Look at the sentences: the right level is one you understand easily but can’t build yourself yet.')),
+        el('p', { class: 'giris' }, iki('Cümlelere bak: rahat anladığın ama kendin kuramadığın seviye sana uygundur.', 'The right level: sentences you understand easily but can’t build yet.')),
         el('div', { class: 'yigin', style: 'margin-top:14px' }, Kayit.SEVIYELER.map((s) => {
           const x = C.seviyeler[s];
           const biten = hafta(s).adim.length;

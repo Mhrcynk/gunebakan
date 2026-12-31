@@ -50,3 +50,8 @@ test('yan uygulamaların ayar satırları ve şeritleri tek satıra sığar, kul
   }
   expect(uzun).toEqual([]);
 });
+
+test('Dile Gel seviyelerinin açıklaması iki dilde de tek satıra sığar', () => {
+  const uzun = ['icerik', 'icerik-en'].flatMap((f) => Object.values((JSON.parse(readFileSync(`public/ingilizce/${f}.json`, 'utf8')) as { seviyeler: Record<string, { ne: string }> }).seviyeler).map((s) => s.ne)).filter((y) => en(y, 14.5) > 232);
+  expect(uzun).toEqual([]);
+});
