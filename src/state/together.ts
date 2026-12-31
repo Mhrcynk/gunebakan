@@ -5,7 +5,7 @@ import { type Aim, carry, type Done, kept } from '@/lib/aim';
 import { Day, mondayOf, toISO } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import type { Cloud } from '@/lib/cloud';
-import { andList, Bond, Card, Friend, friendsFrom, Group, GroupDoc, groupIn, INVITE_DAYS, INVITE_URL, Link, linksFrom, mySide, newBond, newGroup, onlyWork, sameSide, shortNames, sideOf, tieNames } from '@/lib/together';
+import { andList, Bond, Card, Friend, friendsFrom, Group, GroupDoc, groupIn, INVITE_DAYS, INVITE_URL, Link, linksFrom, type Mate, mySide, newBond, newGroup, onlyWork, sameSide, shortNames, sideOf, tieNames, withRay } from '@/lib/together';
 import type { Action, AppState } from './model';
 
 /** Bir arkadaştan gelen, daha yanıtlanmamış çağrı */
@@ -45,6 +45,8 @@ export type Together = {
   setAim: (c: Chain, aim: Aim | null) => Promise<void>;
   /** Ucundaki yapıldı */
   didAim: (c: Chain, aim: Aim, gun: string) => Promise<void>;
+  /** Arkadaşın kapattığı haftaya ışın gönderir */
+  sendRay: (c: Chain, m: Mate, week: Day) => Promise<void>;
   unfriend: (f: Friend) => void;
   /** Arkadaşın geldiği haberi okundu */
   greet: (f: Friend) => void;
@@ -347,6 +349,10 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
         const kod = c.ortak?.kod;
         if (kod) await soon(need().c.groups.did(kod, aim.id, done));
         dispatch({ type: 'did', id: c.id, key: aim.id, done });
+      },
+      sendRay: async (c, m, week) => {
+        const g = groupOf(c);
+        if (g) await soon(need().c.groups.ray(g.kod, need().uid, withRay(g, m.uid, week)));
       },
       unfriend: (f) => {
         for (const c of state.chains) {

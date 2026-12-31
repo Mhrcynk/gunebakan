@@ -76,6 +76,8 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - Ortak kayda alan eklenirse: `together.ts`, `firestore.rules` (Firebase'de yeniden yayımlanır), `WhatTheySee` listesi, `public/gizlilik/`
 - Ad ve resim: dört uygulamanın hesap bölümü (`ortak/profil.js`)
 
+- Işın (`rayWeek`, `rayLine`, `Rays.tsx`): Birlikte ekranı, zincir kutusu (bu hafta ve geçen hafta), zincir ekranı, Nasıl çalışır, `WhatTheySee`, gizlilik. Hâlleri: gönderilmedi, gönderildi, geldi, iki kişiden geldi, geçen haftaya, kural eskiyken, dört kişiyle
+
 ## Zincirin ucunda (`aim.ts`)
 - Nerede görünür: zincir ekranı (alt göz, yatık şekil, süreli zincirin ortası, ışınlı halka, alttaki satır), birlikte, `aim`, `aim-write`, `aim-day`, `aim-ready`, bitiş, biten zincirler, gün seçildi haberi (`News`), karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, bildirimler
 - Hâlleri: yazılmadı, sayılıyor, zamanı geldi, gün seçildi, bugün, günü geçti. Tek başına, yalnızca çağrı bekleyen ve dört kişiyle

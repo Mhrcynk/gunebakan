@@ -5,7 +5,7 @@
  */
 import { kimlik } from '../../ortak/profil';
 import { type Aim, type Done, readAim, readDone } from './aim';
-import { Day, formatDay, ISODate, mondayOf, MONTHS, toDay, toISO, WEEK } from './calendar';
+import { DAY, Day, formatDay, ISODate, mondayOf, MONTHS, toDay, toISO, WEEK } from './calendar';
 import { askedIn, BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, restsIn, slips, startsOn } from './chains';
 import { roomOf, worksIn } from './workdays';
 
@@ -13,7 +13,7 @@ import { roomOf, worksIn } from './workdays';
 export const MOST = 4;
 export type Card = { ad: string; resim: string };
 /** gir: zincire katıldığı haftanın pazartesisi. Öncesi paylaşılmaz */
-export type Side = Card & { zincir: string; birakma: boolean; hedef: Goal; gecmis: Record<ISODate, Goal>; bas: ISODate; gunler: Record<ISODate, 1>; gir?: ISODate; /** İş günü zinciriyse (Chain.is) */ is?: Record<ISODate, 0 | 1>; /** Kendi izni olan haftada kalan iş günü, pazartesi -> gün. İzin tarihleri gitmez */ kisa?: Record<ISODate, number> };
+export type Side = Card & { zincir: string; birakma: boolean; hedef: Goal; gecmis: Record<ISODate, Goal>; bas: ISODate; gunler: Record<ISODate, 1>; gir?: ISODate; /** İş günü zinciriyse (Chain.is) */ is?: Record<ISODate, 0 | 1>; /** Kendi izni olan haftada kalan iş günü, pazartesi -> gün. İzin tarihleri gitmez */ kisa?: Record<ISODate, number>; /** Gönderdiği ışınlar: arkadaşın uid'si -> kapattığı haftanın pazartesisi */ isin?: Record<string, ISODate> };
 export type GroupDoc = {
   kisiler: string[];
   /** Zinciri başlatan. Yeni kişiyi yalnızca o çağırır */
@@ -88,7 +88,8 @@ const some = <T extends Record<string, object>>(o: T): Partial<T> => Object.from
 /** Kendi tarafımın olması gereken hâli */
 export const mySide = (c: Chain, me: Card, p: GroupDoc, uid: string): Side => {
   const old = p.k[uid]?.gir;
-  return sideOf(c, me, old ?? p.ilk, !!old);
+  const isin = p.k[uid]?.isin;
+  return { ...sideOf(c, me, old ?? p.ilk, !!old), ...(isin ? { isin } : null) };
 };
 /** Aynı hesapta açık duran eski sürüm iş günü alanlarını bilmez ve onlarsız yazar. Fark yalnızca buysa ikisi birbirinin üstüne yazıp durmasın */
 export const onlyWork = (side: Side, there: Side | undefined): boolean => {
@@ -104,16 +105,17 @@ export const chainOf = (s: Side | undefined): Chain | null => {
 };
 
 /** Zincirde yan yana yürünen kişi. since: halkası grubun halkasına bu haftadan sonra girer */
-export type Mate = Card & { uid: string; chain: Chain; since: Day; /** Zincire katıldığı hafta */ met: Day };
-export type Group = { kod: string; mates: Mate[]; called: string[]; /** Zinciri ben başlattım, çağırabilirim */ mine: boolean; since: Day; aim: Aim | null; /** Ortak kayda daha hiç hedef yazılmadı */ blank: boolean; did: Record<string, Done> };
+export type Mate = Card & { uid: string; chain: Chain; since: Day; /** Zincire katıldığı hafta */ met: Day; /** Bana en son hangi haftam için ışın gönderdi */ ray?: ISODate };
+export type Group = { kod: string; mates: Mate[]; called: string[]; /** Zinciri ben başlattım, çağırabilirim */ mine: boolean; since: Day; aim: Aim | null; /** Ortak kayda daha hiç hedef yazılmadı */ blank: boolean; did: Record<string, Done>; /** Benim gönderdiğim ışınlar */ sent: Record<string, ISODate> };
 export const groupIn = (kod: string, p: GroupDoc | null | undefined, uid: string): Group | null => {
   if (!p || !p.kisiler.includes(uid)) return null;
   const from = (id: string) => toDay(isISO(p.k[id]?.gir) ? p.k[id].gir! : p.ilk);
+  const rays = (id: string): Record<string, ISODate> => Object.fromEntries(Object.entries(p.k[id]?.isin ?? {}).filter(([, w]) => isISO(w)));
   const mates = p.kisiler.flatMap((id): Mate[] => {
     const chain = id === uid ? null : chainOf(p.k[id]);
-    return chain ? [{ ...kimlik(p.k[id], null), uid: id, chain, since: Math.max(from(id), firstWeek(chain)), met: from(id) }] : [];
+    return chain ? [{ ...kimlik(p.k[id], null), uid: id, chain, since: Math.max(from(id), firstWeek(chain)), met: from(id), ray: rays(id)[uid] }] : [];
   });
-  return { kod, mates, called: (p.cagrilan ?? []).filter((id) => !p.kisiler.includes(id)), mine: p.acan === uid, since: from(uid), aim: readAim(p.uc), blank: p.uc === undefined, did: readDone(p.yapilan) };
+  return { kod, mates, called: (p.cagrilan ?? []).filter((id) => !p.kisiler.includes(id)), mine: p.acan === uid, since: from(uid), aim: readAim(p.uc), blank: p.uc === undefined, did: readDone(p.yapilan), sent: rays(uid) };
 };
 /** Boş yer: katılan ve çağrılan herkes sayılır */
 export const roomIn = (g: Group) => Math.max(0, MOST - 1 - g.mates.length - g.called.length);
@@ -218,6 +220,29 @@ export const friendLine = (c: Chain, week: Day, day: Day, past = false): string 
   if (slips(c, week, day)) return on ? `bugün ${c.quit ? 'direndi' : 'yaptı'}` : n ? `${n} gün oldu` : usual;
   if (on) return `bugün ${c.quit ? 'direndi' : 'yaptı'}, ${left}\u00A0günü\u00A0kaldı`;
   return n ? `${n} gün oldu, ${left}\u00A0kaldı` : usual;
+};
+/** Işın: arkadaşın kapattığı haftaya bir dokunuşluk karşılık. Kapatmayana gitmez, bildirimi ve sayısı yoktur */
+export const closedIn = (c: Chain, week: Day) => week >= firstWeek(c) && !restsIn(c, week) && countIn(c, week) >= goalOf(c, week);
+/** Işın gönderilebilecek haftası. Halkası pazar gecesi kapanan için pazartesi ve salı geçen hafta da sayılır */
+export const rayWeek = (m: Mate, g: Group, today: Day): Day | null => {
+  const week = mondayOf(today);
+  if (closedIn(m.chain, week)) return week;
+  const last = week - WEEK;
+  return today < week + 2 * DAY && last >= Math.max(g.since, m.met) && closedIn(m.chain, last) ? last : null;
+};
+export const raySent = (m: Mate, g: Group, week: Day) => (g.sent[m.uid] ?? '') >= toISO(week);
+/** Gönderilince yazılacak liste. Ayrılanların ve eski haftaların kaydı durmaz */
+export const withRay = (g: Group, uid: string, week: Day): Record<string, ISODate> => {
+  const old = toISO(week - WEEK);
+  return { ...Object.fromEntries(Object.entries(g.sent).filter(([id, w]) => w >= old && g.mates.some((m) => m.uid === id))), [uid]: toISO(week) };
+};
+/** Bana gelen ışın tek satırda, yoksa boş. Geçen haftanınki çarşambaya kadar bu haftanın kutusunda da görünür */
+export const rayLine = (mine: Chain, g: Group | null, week: Day, today: Day): string => {
+  const from = (w: Day) => (g && closedIn(mine, w) ? andList(shortNames(g.mates.filter((m) => m.ray === toISO(w)).map((m) => m.ad))) : '');
+  const now = from(week);
+  if (now) return `${now} sana ışın gönderdi`;
+  const last = week === mondayOf(today) && today < week + 3 * DAY ? from(week - WEEK) : '';
+  return last ? `${last} geçen haftana ışın gönderdi` : '';
 };
 const OF = ['', '1’i', '2’si', '3’ü', '4’ü', '5’i', '6’sı'];
 /** Grubun haftası tek satırda. Kapatmayan değil, kapatan sayılır. day boşsa hafta bitmiştir */

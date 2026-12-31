@@ -22,7 +22,7 @@ export function Person({ pic, name, note, size = 52, right, noteLines, big }: { 
   );
 }
 
-const SEES = ['Adın, soyadın ve resmin', 'Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'Boş geçen günlerin', 'İş günü zincirinde izinli olduğun hafta, tarihi yazmadan', 'Zincirin ucuna yazdığın ve seçtiğin gün'];
+const SEES = ['Adın, soyadın ve resmin', 'Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'Boş geçen günlerin', 'İş günü zincirinde izinli olduğun hafta, tarihi yazmadan', 'Zincirin ucuna yazdığın ve seçtiğin gün', 'Gönderdiğin ışınlar'];
 const HIDDEN = ['Öteki zincirlerin ve daha eski günlerin', 'Notların, nedenin, e-posta adresin', 'Yan uygulamalara yazdıkların'];
 /** Yalnızca arkadaş olunca: ortak zincir yokken */
 const FRIEND_SEES = ['Adın, soyadın ve resmin'];
@@ -40,7 +40,7 @@ export function WhatTheySee({ friend }: { friend?: boolean }) {
 }
 
 /** Dokununca açılan kişi satırı. on verilirse seçim kutusudur */
-export function PersonRow({ pic, name, note, onPress, on, disabled, right, label, tight }: { /** Kalabalık ekranda biraz daha alçak */ tight?: boolean; pic: string; name: string; note?: string; onPress?: () => void; on?: boolean; disabled?: boolean; right?: ReactNode; label?: string }) {
+export function PersonRow({ pic, name, note, onPress, on, disabled, right, label, tight, action }: { /** Satırın yanında ayrı dokunulan düğme, halkanın yerinde durur */ action?: ReactNode; /** Kalabalık ekranda biraz daha alçak */ tight?: boolean; pic: string; name: string; note?: string; onPress?: () => void; on?: boolean; disabled?: boolean; right?: ReactNode; label?: string }) {
   const body = (
     <>
       <Avatar pic={pic} size={42} />
@@ -48,7 +48,7 @@ export function PersonRow({ pic, name, note, onPress, on, disabled, right, label
         <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{name}</Txt>
         {!!note && <Txt kind="note">{note}</Txt>}
       </View>
-      {right ?? (on === undefined ? onPress && <Chevron /> : (
+      {action ? null : right ?? (on === undefined ? onPress && <Chevron /> : (
         <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: on ? color.ink : color.template, backgroundColor: on ? color.tint : color.kutu }}>
           {on && <Icon name="check" size={20} tint={color.on} />}
         </View>
@@ -56,6 +56,14 @@ export function PersonRow({ pic, name, note, onPress, on, disabled, right, label
     </>
   );
   const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14, minHeight: tight ? 60 : 68, paddingVertical: tight ? 4 : 8, borderBottomWidth: 1, borderColor: color.line };
+  // Dar ekranda ve büyük yazıda düğme alta iner
+  if (action)
+    return (
+      <View style={[row, { flexWrap: 'wrap', rowGap: 6 }]}>
+        <Press to={0.985} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={label} onPress={onPress} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150, minWidth: 150, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52 }}>{body}</Press>
+        <View style={{ marginLeft: 'auto' }}>{action}</View>
+      </View>
+    );
   if (!onPress) return <View style={row}>{body}</View>;
   return (
     <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'checkbox'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} accessibilityLabel={label} onPress={onPress} style={[row, disabled && { opacity: KAPALI }]}>

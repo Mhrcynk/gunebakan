@@ -20,7 +20,7 @@ import { layoutFor } from '@/lib/layout';
 import { useLook } from '@/lib/look';
 import { markIn, marksOf } from '@/lib/marks';
 import { isWork, offOf, worksIn } from '@/lib/workdays';
-import { sharedWeeks, weeksWith } from '@/lib/together';
+import { rayLine, sharedWeeks, weeksWith } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
@@ -141,7 +141,9 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const note = page && (page.line || page.old[page.old.length - 1]);
   // Yan uygulamada biten kitap ya da ders o haftanın sözüdür; bu haftada kalan gün de yazar
   const iz = markIn(marks, selected);
-  const say = iz && !note && selected !== current ? iz : note || statusText(chain, selected, today);
+  // Arkadaştan gelen ışın, haftanın durumunun yerine geçer
+  const ray = rayLine(chain, g, selected, today);
+  const say = iz && !note && selected !== current ? iz : note || ray || statusText(chain, selected, today);
   const long = kind === 'eight';
   const column = Math.min(width, COLUMN);
   // Üst satır öteki ekranlarla aynı yerde ve boydadır

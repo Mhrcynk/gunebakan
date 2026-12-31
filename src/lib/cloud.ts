@@ -32,6 +32,8 @@ export type Groups = {
   join: (kod: string, uid: string, side: Side) => Promise<void>;
   write: (kod: string, uid: string, side: Side) => Promise<void>;
   /** Zincirin ucundakini yazar, null kaldırır */
+  /** Kendi tarafıma gönderdiğim ışınların listesi */
+  ray: (kod: string, uid: string, isin: Record<string, ISODate>) => Promise<void>;
   aim: (kod: string, aim: Aim | null) => Promise<void>;
   /** Ucundaki yapıldı: listeye geçer */
   did: (kod: string, key: string, done: Done) => Promise<void>;

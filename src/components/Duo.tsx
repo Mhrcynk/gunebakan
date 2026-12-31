@@ -5,16 +5,18 @@ import { daysIn, countIn, goalOf, type Chain } from '@/lib/chains';
 import type { Day } from '@/lib/calendar';
 import { color, font } from '@/theme';
 import { Avatar } from './Avatar';
+import { Rays } from './Rays';
 import { RingShape } from './Ring';
 import { Txt } from './ui';
 
 /** Haftanın halkası, ortasında kişinin resmi */
-export function FaceRing({ chain, week, today, pic, size, hot }: { chain: Chain; week: Day; today: Day; /** Boşsa yalnızca halka */ pic?: string; size: number; hot?: boolean }) {
-  const r = size * 0.4;
+export function FaceRing({ chain, week, today, pic, size, hot, rays }: { chain: Chain; week: Day; today: Day; /** Boşsa yalnızca halka */ pic?: string; size: number; hot?: boolean; /** Bu halkaya ışın gönderildi */ rays?: boolean }) {
+  const r = size * (rays ? 0.32 : 0.4);
   const face = Math.round(r * 1.46);
   return (
     <View style={{ width: size, height: size }}>
       <Svg width={size} height={size}>
+        {rays && <Rays cx={size / 2} cy={size / 2} r={r} />}
         <RingShape cx={size / 2} cy={size / 2} r={r} n={Math.min(countIn(chain, week), goalOf(chain, week))} goal={goalOf(chain, week)} days={daysIn(chain, week)} seed={chain.name.length + 3} bare hot={hot} templateWidth={r < 34 ? 2 : 3} />
       </Svg>
       {pic !== undefined && <View pointerEvents="none" style={{ position: 'absolute', left: (size - face) / 2, top: (size - face) / 2 }}><Avatar pic={pic} size={face} /></View>}

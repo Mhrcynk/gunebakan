@@ -33,6 +33,7 @@ Mantık `src/lib/together.ts`, eşitleme `src/state/together.ts`, bulut `src/lib
 `birlikte/{kod}`: en çok dört kişinin yürüttüğü zincir (`MOST`).
 - `kisiler`, `acan` (başlatan, yalnızca o çağırır), `bitis` (bağlantıyla katılmanın son anı), `ilk`, `cagrilan` (çağrılmış, yanıtlamamış uid'ler)
 - `k.{uid}`: `ad`, `resim`, `zincir`, `birakma`, `hedef`, `gecmis`, `bas`, `gunler`, `gir` (katıldığı haftanın pazartesisi). Herkes yalnızca kendininkini yazar. Not, neden, saat, e-posta ve `gir` öncesi günler hiç yazılmaz
+- `k.{uid}.isin` (31 Aralık 2026): gönderdiği ışınlar, arkadaşın uid'si -> kapattığı haftanın pazartesisi. Kişi başına yalnızca sonuncusu durur, ayrılan ve iki haftadan eski olan sonraki gönderişte silinir (`withRay`). Günlerden ayrı yazılır (`groups.ray`): kural yenilenmemişse yalnızca ışın gitmez, günler etkilenmez. `mySide` bu alanı ortak kayıttaki hâliyle korur
 - `uc` (zincirin ucundaki: `id`, `ad`, `n`, `bas`, `on`, `gun`) ve `yapilan` (kimlik -> `ad`, `n`, `gun`): içindekilerin hepsi yazar. `uc` hiç yoksa daha yazılmamıştır, `null` ise kaldırılmış ya da yapılmıştır; başlatanın kendi hedefi yalnızca ilkinde taşınır. `yapilan` içinden silinmez
 - Çağrı, `cagrilan` alanında kendini arayan sorguyla gelir ve yalnızca arkadaştan geliyorsa gösterilir
 - Üç ve daha çok kişiyken ayrılan yalnızca kendini çıkarır, başlatan ayrılırsa yeri dolar. İki kişiyken belge silinir. Başlatan birini çıkarabilir

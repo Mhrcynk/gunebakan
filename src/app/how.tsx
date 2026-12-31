@@ -56,6 +56,7 @@ export default function How() {
             ['Önce arkadaşını ekle.', 'Birlikte ekranından bağlantı gönder, açınca listene gelir.'],
             ['Sonra zincirine çağır.', 'Zincirin içinden çağırırsın. Bir zincirde en çok dört kişi olur.'],
             ['Herkesin hedefi kendine.', 'Kimsenin boş günü ötekini bozmaz. Resminin çevresi turuncuysa arkadaşın bugün işaretledi.'],
+            ['Işın gönder.', 'Arkadaşın haftanın halkasını kapatınca Birlikte ekranında çıkar. Onun halkasını ışınlar sarar, bildirim gitmez.'],
           ]} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
             <GroupRing r={34} slices={[{ q: 1 }, { q: 1 }, { q: 0.67, hot: 0.33 }, { q: 0 }]} />

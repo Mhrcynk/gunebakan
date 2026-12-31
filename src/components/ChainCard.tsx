@@ -9,7 +9,7 @@ import { offOf, worksIn } from '@/lib/workdays';
 import { useShades } from '@/lib/look';
 import { ownWord } from '@/lib/ownWord';
 import { scribbled } from '@/lib/pencil';
-import { friendLine, type Group, groupSay, startsLine } from '@/lib/together';
+import { friendLine, type Group, groupSay, rayLine, startsLine } from '@/lib/together';
 import { color, font } from '@/theme';
 import { Avatar } from './Avatar';
 import { Box } from './Box';
@@ -18,6 +18,7 @@ import { DONE_WIDTH, DoneButton, useDoneWidth } from './DoneButton';
 import { EmptySeat } from './Duo';
 import { Enter, Press, Swap } from './motion';
 import { bandsOf, OffBand, OffWord } from './OffBand';
+import { Rays } from './Rays';
 import { Fresh, RingShape } from './Ring';
 import { Button, IconButton, Txt } from './ui';
 
@@ -112,7 +113,10 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
     const t = setTimeout(() => setCheer((c) => ({ ...c, on: false })), 2600);
     return () => clearTimeout(t);
   }, [cheer.key, cheer.on]);
-  const status = cheer.on ? `Oldu! ${n >= goal ? 'Bir gün daha' : slips(chain, week, today) ? `Bu hafta ${n} gün` : `${goal - n} gün kaldı`}` : weekLine(chain, week, today, first);
+  // Arkadaşından ışın geldiyse kalan günün yerinde yazar, kapanan halkasını sarar
+  const ray = rayLine(chain, group, week, today);
+  const lit = !!ray && goal > 0 && n >= goal;
+  const status = cheer.on ? `Oldu! ${n >= goal ? 'Bir gün daha' : slips(chain, week, today) ? `Bu hafta ${n} gün` : `${goal - n} gün kaldı`}` : ray || weekLine(chain, week, today, first);
   // Kendine bıraktığın satır bugün yapılana kadar durur
   const own = done || past ? '' : lineFor(chain, today);
   // Halka bu hafta artık kapanamıyorsa kendi sözü geri gelir
@@ -136,11 +140,11 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, back]} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View accessible accessibilityRole="image" accessibilityLabel={`Haftanın halkası: ${!goal ? 'bu hafta dinleniyor' : n >= goal ? 'kapandı' : `${goal} günün ${n} tanesi oldu`}`} style={{ marginLeft: -2, marginTop: -3 }}>
-          <Svg width={46} height={46} viewBox="4 3 56 56"><RingShape bare cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} hot={done && !past} seed={goal + 3} /></Svg>
+          <Svg width={46} height={46} viewBox={lit ? '1 5 62 62' : '4 3 56 56'}>{lit && <Rays cx={32} cy={36} r={20} />}<RingShape bare cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} hot={done && !past} seed={goal + 3} /></Svg>
         </View>
         <View style={{ flex: 1 }}>
           <Txt accessibilityRole="header" numberOfLines={4} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 22 }}>{chain.name}</Txt>
-          <View accessibilityLiveRegion="polite"><Swap value={status}>{(t) => <Txt kind="note" style={(t.startsWith('Oldu') || t === 'Halka kapandı') && { fontFamily: font.heavy, color: color.ink }}>{t}</Txt>}</Swap></View>
+          <View accessibilityLiveRegion="polite"><Swap value={status}>{(t) => <Txt kind="note" style={(t.startsWith('Oldu') || t === 'Halka kapandı' || t === ray) && { fontFamily: font.heavy, color: color.ink }}>{t}</Txt>}</Swap></View>
         </View>
         {group ? <Mates chain={chain} group={group} week={week} today={today} onPress={onFriend} /> : invited && <Press hitSlop={8} accessibilityRole="button" accessibilityLabel="Arkadaşın bekleniyor. Çağrıyı aç" onPress={onFriend}><EmptySeat size={32} /></Press>}
         <IconButton icon="next" label={`${chain.name} zincirine git`} onPress={onOpen} style={{ width: 40, height: 44, marginLeft: -6, marginRight: -6 }} />

@@ -376,4 +376,6 @@ Sitelerin ana sayfasındaki parça listesine bakıldı, parçalar tek tek açıl
 | transitions.dev | Texts reveal, Page side-by-side | Uygulamanın kendi `Enter` hareketi aynı işi görüyor |
 | kobra.systems, uiarc.dev, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
 
+Işın gönder (aynı gün) yeni ekran açmadı: Birlikte satırında var olan küçük düğme, halkanın çevresinde günün güneşinin ışınları.
+
 Zincirde iz (aynı gün) yeni ekran açmadı: kitap ve konuşma balonu uygulamanın kendi kalemiyle, yan uygulamanın kendi rengiyle çizildi.

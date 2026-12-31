@@ -69,7 +69,7 @@ service cloud.firestore {
         return d.kisiler.size() == 1 && request.time < d.bitis;
       }
       function taraf(s) {
-        return s.keys().hasOnly(['ad', 'resim', 'zincir', 'birakma', 'hedef', 'gecmis', 'bas', 'gunler', 'gir', 'is', 'kisa'])
+        return s.keys().hasOnly(['ad', 'resim', 'zincir', 'birakma', 'hedef', 'gecmis', 'bas', 'gunler', 'gir', 'is', 'kisa', 'isin'])
           && s.ad is string && s.ad.size() > 0 && s.ad.size() <= 60
           && s.resim is string && s.resim.size() <= 600
           && s.zincir is string && s.zincir.size() <= 80
@@ -80,7 +80,8 @@ service cloud.firestore {
           && s.get('gir', '2027-01-04').size() == 10
           && s.gunler is map && s.gunler.size() <= 1500
           && s.get('is', {}) is map && s.get('is', {}).size() <= 100
-          && s.get('kisa', {}) is map && s.get('kisa', {}).size() <= 300;
+          && s.get('kisa', {}) is map && s.get('kisa', {}).size() <= 300
+          && s.get('isin', {}) is map && s.get('isin', {}).size() <= 10;
       }
       function uygun(d) {
         return d.keys().hasOnly(['kisiler', 'acan', 'bitis', 'ilk', 'cagrilan', 'uc', 'yapilan', 'k'])
