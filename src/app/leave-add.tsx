@@ -34,6 +34,7 @@ export default function LeaveAdd() {
   return (
     <Screen footer={<Button title="İzni ekle" disabled={!days.length} onPress={save} />}>
       <PageHead title="İzin ekle" icon="close" label="Vazgeç" onBack={close} />
+      <Txt style={{ marginBottom: 14 }}>Bir kez eklemen yeter, bütün iş günü zincirlerine işlenir. Ben’den kaldırabilirsin.</Txt>
       <Chips<Which> columns={late ? 2 : 3} value={which} onChange={setWhich} options={[...(late ? [] : [{ value: 'bu' as const, label: 'Bu hafta' }]), { value: 'gelecek', label: 'Gelecek hafta' }, { value: 'sec', label: 'Gün seç' }]} />
       <Collapse open={which === 'sec'}>
         <Txt kind="note" style={{ marginTop: 14 }}>İzninin önce ilk, sonra son gününe dokun.</Txt>

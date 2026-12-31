@@ -12,7 +12,7 @@ import { planReminders, planSummaries } from '../reminders';
 import { allows } from '../testing/rules';
 import { chainOf, friendLine, groupIn, groupSay, isResting, mySide, onlyWork, partsOf, sharedWeeks, sideOf, toCelebrate, type GroupDoc } from '../together';
 import { widgetTimeline } from '../widgetData';
-import { addLeave, ALWAYS, backOn, dropLeave, holidayOf, holidaysOf, isWork, leavesOf, type Leave, offOf, setWorking, withWork, workdaysIn } from '../workdays';
+import { addLeave, ALWAYS, backOn, dropLeave, holidayOf, holidaysOf, isWork, leaveAsk, leavesOf, type Leave, offOf, setWorking, showsLeave, withWork, workdaysIn } from '../workdays';
 
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
 const D = toDay;
@@ -359,5 +359,28 @@ describe('yan uygulamalar', () => {
   test('her günlü zincirin yan uygulamadaki kaydı değişmez', () => {
     const { is: _i, izin: _z, ...c } = chain({ goal: 4, start: '2027-07-14' });
     expect(zincirBilgisi(c, '2027-07-15')).toEqual({ id: 'a', ad: 'Güne plan yap', hafta: 4, bas: '2027-07-14' });
+  });
+});
+
+describe('izin girişinin yeri', () => {
+  const today = D('2027-08-04');
+  test('anahtarın altındaki satır: izin yoksa ya da geçtiyse ekler, süren ya da gelecek izin varsa onu yazar', () => {
+    expect(leaveAsk({}, today)).toMatchObject({ has: false, title: 'İzin ekle' });
+    expect(leaveAsk(leave('2027-07-19', '2027-07-23'), today).has).toBe(false);
+    // Tatilde çalışılan gün izin değildir
+    expect(leaveAsk({ '2027-08-30': 0 }, today).has).toBe(false);
+    expect(leaveAsk(leave('2027-08-04'), today)).toMatchObject({ has: true, title: 'İzin günlerin', note: '4 Ağustos, 1 iş günü' });
+    expect(leaveAsk(leave('2027-08-09', '2027-08-13'), today)).toMatchObject({ has: true, note: '9 – 13 Ağustos, 5 iş günü' });
+  });
+  test('zincirden vazgeçilse de girilen izin Ben’de bulunur', () => {
+    const plain = { ...chain(), is: undefined };
+    expect(showsLeave([], {}, today)).toBe(false);
+    expect(showsLeave([plain], {}, today)).toBe(false);
+    expect(showsLeave([chain()], {}, today)).toBe(true);
+    expect(showsLeave([chain({ archived: true })], {}, today)).toBe(false);
+    expect(showsLeave([], leave('2027-08-09'), today)).toBe(true);
+  });
+  test('yeni zincirde ve Düzenle’de satır anahtara bağlıdır', () => {
+    for (const f of ['src/app/new.tsx', 'src/app/edit/[id].tsx']) expect(readFileSync(f, 'utf8')).toMatch(/title="Yalnızca iş günleri"[^\n]*\n\s*<LeaveRow open=\{work\} \/>/);
   });
 });

@@ -7,6 +7,7 @@ import { Calendar } from '@/components/Calendar';
 import { HalkaBack } from '@/components/Halka';
 import { Collapse, Press, Swap } from '@/components/motion';
 import { GoalPicker } from '@/components/GoalPicker';
+import { LeaveRow } from '@/components/LeaveRow';
 import { Screen } from '@/components/Screen';
 import { ReminderNote } from '@/components/ReminderNote';
 import { TimeField } from '@/components/TimeField';
@@ -72,7 +73,12 @@ function Edit() {
       <Field label={d.quit ? 'Neyi bırakıyorsun?' : 'Ne yapıyorsun?'} value={d.name} onChangeText={(name) => set({ name })} maxLength={40} style={{ marginTop: 20 }} />
       <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{d.quit ? 'Haftada kaç gün direneceksin?' : 'Haftada kaç gün?'}</Txt>
       <GoalPicker work={work} value={goal} onChange={setGoal} />
-      {!chain.archived && <Box rows style={{ marginTop: 14 }}><Row title="Yalnızca iş günleri" note="Hafta sonu, resmi tatil ve izin günlerin sayılmaz" on={work} onPress={() => (setWork(!work), setGoal(work ? chain.goal : (Math.min(5, goal) as Goal)))} /></Box>}
+      {!chain.archived && (
+        <Box rows style={{ marginTop: 14 }}>
+          <Row title="Yalnızca iş günleri" note="Hafta sonu, resmi tatil ve izin günlerin sayılmaz" on={work} onPress={() => (setWork(!work), setGoal(work ? chain.goal : (Math.min(5, goal) as Goal)))} />
+          <LeaveRow open={work} />
+        </Box>
+      )}
       {(goal !== chain.goal || work !== was) && <Txt kind="note" style={{ marginTop: 6 }}>Bu haftadan geçerli olur, eski halkaların değişmez.</Txt>}
       <Press accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flex: 1 }}>

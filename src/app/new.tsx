@@ -6,6 +6,7 @@ import { Box } from '@/components/Box';
 import { Calendar } from '@/components/Calendar';
 import { Fold } from '@/components/Fold';
 import { GoalPicker } from '@/components/GoalPicker';
+import { LeaveRow } from '@/components/LeaveRow';
 import { Collapse, Shake, Swap } from '@/components/motion';
 import { Screen } from '@/components/Screen';
 import { ReminderNote } from '@/components/ReminderNote';
@@ -103,6 +104,7 @@ export default function NewChain() {
       <GoalPicker work={work} value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
       <Box rows style={{ marginTop: 18 }}>
         <Row title="Yalnızca iş günleri" note="Hafta sonu, resmi tatil ve izin günlerin sayılmaz" on={work} onPress={turnWork} />
+        <LeaveRow open={work} />
         <Fold title={summary} note={`Hatırlatma saati ${d.time}`}>
           <Txt kind="label" style={{ marginTop: 4, marginBottom: 10 }}>Ne kadar sürsün?</Txt>
           <Chips<Length>

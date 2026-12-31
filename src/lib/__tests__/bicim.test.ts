@@ -32,6 +32,6 @@ test.each(APPS)('%s: ortak biçimin üstüne yazan eski kenar, zemin ya da köş
 test('Günebakan: satırlar kutunun içinde', () => {
   const { readdirSync, statSync } = jest.requireActual('fs') as { readdirSync: (d: string) => string[]; statSync: (f: string) => { isDirectory(): boolean } };
   const files = (d: string): string[] => readdirSync(d).flatMap((n) => (n === '__tests__' ? [] : statSync(`${d}/${n}`).isDirectory() ? files(`${d}/${n}`) : [`${d}/${n}`]));
-  const open = [...files('src/app'), ...files('src/components')].filter((f) => /<(Row|PersonRow)\b/.test(read(f)) && !/<Box rows/.test(read(f)) && !/components\/(Row|Person)\.tsx$/.test(f));
+  const open = [...files('src/app'), ...files('src/components')].filter((f) => /<(Row|PersonRow|LeaveRow)\b/.test(read(f)) && !/<Box rows/.test(read(f)) && !/components\/(Row|Person|LeaveRow)\.tsx$/.test(f));
   expect(open).toEqual([]);
 });
