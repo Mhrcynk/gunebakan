@@ -18,12 +18,22 @@ const HORIZON = 14;
 const EVENING = '20:00';
 export const MORNING = '09:00';
 
+/** Halkanın kaçıncı günü olacağı. Yedide biter */
+const NTH = ['ilki', 'ikincisi', 'üçüncüsü', 'dördüncüsü', 'beşincisi', 'altıncısı', 'yedincisi'];
 const running = (chains: Chain[], day: Day) => chains.filter((c) => !c.archived && toDay(c.start) <= day && endOf(c) > day);
 
 /** Haftanın ilk günü: iş günü zincirinde ilk iş günü */
 const opens = (c: Chain, day: Day) => {
   for (let d = mondayOf(day); d < day; d += DAY) if (!offOf(c, d)) return false;
   return true;
+};
+
+/** Sıradan günün cümlesi haftanın neresinde olduğunu söyler, her gün aynı şey yazmaz */
+const plain = (c: Chain, week: Day, day: Day) => {
+  const n = countIn(c, week);
+  if (n) return `${n} gün ${c.quit ? 'direndin' : 'oldu'}, bugün ${n + 1 === goalOf(c, week) ? `${c.quit ? 'direnirsen' : 'yaparsan'} halka kapanır` : `${NTH[n]} olur`}.`;
+  if (opens(c, day)) return isClosed(c, week - WEEK) ? 'Geçen hafta kapandı. Sıradaki bugün başlıyor.' : 'Yeni halka bugün başlıyor.';
+  return 'Bu haftanın ilk parçası bugün olabilir.';
 };
 
 /** Gün hatırlatması: halkası açık ve o gün işaretlenmemiş her zincir, kendi saatinde. İş günü zinciri hafta sonu, resmi tatil ve izinde hatırlatmaz */
@@ -54,23 +64,24 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
       // Hiç işaret yoksa dönülecek bir şey de yoktur
       const kind = away && isAway(c, day) ? 'comeback' : !every && !slipped && daysLeft - need <= 1 ? 'risk' : 'day';
       // Zor anda en iyi söz kendi yazdığıdır (ownWord.ts)
-      const word = kind === 'comeback' || slipped ? ownWord(c, day) : null;
+      const word = kind === 'comeback' || kind === 'risk' || slipped ? ownWord(c, day) : null;
+      const said = word ? `“${word.text}”` : '';
       out.push({
         ...base,
         chainId: c.id,
         kind,
         ...(c.quit ? { quit: true } : null),
-        title: kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${need} gün kaldı` : c.quit ? 'Bugün direnebildin mi?' : 'Bugün yaptın mı?',
+        title: own ? c.name : kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${need} gün kaldı` : c.name,
         // Kendine bıraktığın satır varsa en iyi hatırlatma odur
         body: own
-          ? `${c.name}: ${own}`
+          ? own
           : kind === 'comeback'
-            ? (word ? `${c.name}. “${word.text}”` : `${c.name}. Bugün yeniden başlayabilirsin.`)
+            ? `${c.name}. ${said || 'Bugün yeniden başlayabilirsin.'}`
             : kind === 'risk'
-              ? `${c.name}. ${daysLeft === need ? (need === 1 ? 'Bugün yaparsan kapanır.' : 'Bugün dahil her gün gerekli.') : 'Bir gün payın var.'}`
+              ? `${c.name}. ${said || (daysLeft > need ? 'Bir gün payın var.' : need === 1 ? `Bugün ${c.quit ? 'direnirsen' : 'yaparsan'} kapanır.` : 'Bugün dahil her gün gerekli.')}`
               : slipped
-                ? (word ? `${c.name}. Bugün de sayılır. “${word.text}”` : `${c.name}. Halka yarım kalsa da bugün sayılır.`)
-                : `${c.name}. İşaretle, halkana bir parça eklensin.`,
+                ? (word ? `Bugün de sayılır. ${said}` : 'Halka yarım kalsa da bugün sayılır.')
+                : plain(c, week, day),
       });
     }
   }

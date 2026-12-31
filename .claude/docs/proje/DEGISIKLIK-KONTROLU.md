@@ -26,7 +26,7 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - Ben (`(tabs)/settings`), Bildirimler, Biten zincirler
 
 ## Uygulamanın dışı
-- Bildirim metinleri ve düğmeleri: `reminders.ts`, `friendNews.ts` (uygulamadaki kartı `News.tsx`), `dispatch.ts`, `notifications.ts`, `public/sw.js`
+- Bildirim metinleri ve düğmeleri: `reminders.ts`, `hardHour.ts` (Geçer'in zor saati), `friendNews.ts` (uygulamadaki kartı `News.tsx`), `dispatch.ts`, `notifications.ts`, `public/sw.js`
 - iPhone widget'ı: `widgets/ZincirWidget.tsx`, `widgetData.ts`
 - Ad ve logo: `Brand.tsx`, `app.json`
 - Simge, açılış resmi, `manifest.json`, `index.html`

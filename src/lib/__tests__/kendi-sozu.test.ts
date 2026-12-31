@@ -22,12 +22,12 @@ test('hatırlatma yalnızca zor günde kendi sözüyle gelir', () => {
   const body = (c: Chain, day: string) => planReminders([c], atLocalTime(T, '08:00'), T).find((r) => r.day === day)?.body;
   const c = chain({ why: 'Kafam açılsın', days: run('2027-03-12', 4) });
   // Cumartesi: kalan üç gün artık sığmaz
-  expect(body(c, '2027-03-20')).toBe('Yürüyüş. Bugün de sayılır. “Kafam açılsın”');
-  expect(body({ ...c, why: '' }, '2027-03-20')).toBe('Yürüyüş. Halka yarım kalsa da bugün sayılır.');
+  expect(body(c, '2027-03-20')).toBe('Bugün de sayılır. “Kafam açılsın”');
+  expect(body({ ...c, why: '' }, '2027-03-20')).toBe('Halka yarım kalsa da bugün sayılır.');
   // Pazartesi yeni halka açılır, zor an değildir
   expect(body({ ...c, days: { ...c.days, ...run('2027-03-15', 4) } }, '2027-03-22')).not.toContain('Kafam');
   // Ara veren zincire haftada bir kez
   expect(body(chain({ why: 'Kafam açılsın', days: run('2027-02-01', 4) }), '2027-03-22')).toBe('Yürüyüş. “Kafam açılsın”');
   // Kendine bıraktığın satır hep öndedir
-  expect(body({ ...c, next: { '2027-03-18': 'Ayakkabıyı kapıya koy' }, days: { ...c.days, '2027-03-18': 1 } }, '2027-03-19')).toBe('Yürüyüş: Ayakkabıyı kapıya koy');
+  expect(body({ ...c, next: { '2027-03-18': 'Ayakkabıyı kapıya koy' }, days: { ...c.days, '2027-03-18': 1 } }, '2027-03-19')).toBe('Ayakkabıyı kapıya koy');
 });

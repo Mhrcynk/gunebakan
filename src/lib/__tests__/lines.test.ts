@@ -34,7 +34,7 @@ describe('yarına bir satır', () => {
   test('hatırlatmada ve widgetta da yazar', () => {
     const now = new Date(2027, 2, 17, 9, 0);
     const r = planReminders([c], now, toDay('2027-03-17'));
-    expect(r[0].body).toBe('10 sayfa kitap: 84. sayfada kaldın');
+    expect(r[0].body).toBe('84. sayfada kaldın');
     const w = widgetTimeline([c], toDay('2027-03-16'));
     expect([w[0].props.rings[0].line, w[1].props.rings[0].line]).toEqual(['', '84. sayfada kaldın']);
   });

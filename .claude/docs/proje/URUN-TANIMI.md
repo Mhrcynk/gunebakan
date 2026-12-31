@@ -94,6 +94,8 @@ Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır (`warmWee
 
 ## Bildirimler
 Günlük hatırlatma: her zincir kendi saatinde, aynı saattekiler tek bildirimde birleşir (30 Aralık 2026; önce günde tek bildirim vardı, seçilen saat tutmuyordu). Ara veren zincir yalnızca pazartesi çağırır. Pazar 20.00 özeti önce yapılanı söyler.
+
+Hatırlatma her gün aynı şeyi yazmaz (31 Aralık 2026, `plain`): başlık zincirin adıdır, cümle haftanın neresinde olduğunu söyler ("1 gün oldu, bugün ikincisi olur", "Geçen hafta kapandı. Sıradaki bugün başlıyor"). Sıkışan ve kaçan günde kendi sözü gelir. Geçer'in zor saat haberi ayrıdır ve isteğe bağlıdır (`GECER.md`).
 Arkadaş haberleri (30 Aralık 2026, `friendNews.ts`): arkadaşın oldu, seni çağırıyor, zincirine katıldı, halkanız kapandı. Uygulamada görülmüşse gitmez, her haber bir kez gider, en geç 5 dakikada gelir, 23.00 ile 08.00 arasında sabaha kalır. Arkadaşın her işareti haber verilmez, dürtme yoktur. Bildirimi kapalı olan, bağlantı gönderdikten sonra "Kabul edince haber ver" satırından açar.
 
 Hatırlatma iki türdür, ayrı ayrı kapatılır: günlük (en çok bir tane, tehlikedeki halka öncelikli, uzun arada geri çağırır) ve haftalık özet (pazar 20.00). Aylık, yıllık ve "zincir biterken" bildirimleri kaldırıldı (29 Aralık 2026); o anların ekranı uygulama açılınca çıkar. Bir haftadır işaret yoksa yalnızca pazartesi hatırlatılır.

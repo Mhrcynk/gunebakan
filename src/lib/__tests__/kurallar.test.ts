@@ -34,7 +34,7 @@ describe('kapanamayacak halka', () => {
   });
   test('hatırlatma parça vaat etmez, günün sayıldığını söyler', () => {
     const r = planReminders([chain({ goal: 7, days: on('15', '16') })], at('2027-03-20'), MON + 5 * DAY)[0];
-    expect(r).toMatchObject({ day: '2027-03-20', kind: 'day', title: 'Bugün yaptın mı?', body: 'Yürüyüş. Halka yarım kalsa da bugün sayılır.' });
+    expect(r).toMatchObject({ day: '2027-03-20', kind: 'day', title: 'Yürüyüş', body: 'Halka yarım kalsa da bugün sayılır.' });
   });
 });
 

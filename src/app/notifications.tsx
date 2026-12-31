@@ -12,7 +12,7 @@ import { usePush } from '@/state/usePush';
 import { color } from '@/theme';
 
 const KINDS: { kind: keyof Notify; icon: SimgeName; title: string; note: string }[] = [
-  { kind: 'daily', icon: 'zil', title: 'Günlük hatırlatma', note: 'O günü işaretlemediysen seçtiğin saatte gelir. Yarına bir satır yazdıysan onu gösterir.' },
+  { kind: 'daily', icon: 'zil', title: 'Günlük hatırlatma', note: 'O günü işaretlemediysen seçtiğin saatte gelir. Haftanın neresinde olduğunu, yarına bir satır yazdıysan onu söyler.' },
   { kind: 'weekly', icon: 'takvim', title: 'Haftalık özet', note: 'Pazar 20.00’de o hafta kaç halkanın kapandığını söyler.' },
   { kind: 'friends', icon: 'kisiler', title: 'Arkadaş haberleri', note: 'Çağrı gelince, biri zincirine katılınca ve ortak halkanız kapanınca gelir.' },
 ];
@@ -48,7 +48,7 @@ export default function Notifications() {
           <Row key={k.kind} icon={k.icon} title={k.title} note={k.note} on={state.notify[k.kind]} onPress={() => dispatch({ type: 'notify', kind: k.kind, on: !state.notify[k.kind] })} />
         ))}
       </Box>
-      <Txt kind="note" style={{ marginTop: 14 }}>Her zincir kendi saatinde hatırlatır, aynı saattekiler tek bildirimde gelir. Saati zincirin içinde, Düzenle’den değiştirirsin.{web ? ' Arkadaş haberleri gece 23.00 ile 08.00 arasında bekletilir.' : ''}</Txt>
+      <Txt kind="note" style={{ marginTop: 14 }}>Her zincir kendi saatinde hatırlatır, aynı saattekiler tek bildirimde gelir. Saati zincirin içinde, Düzenle’den değiştirirsin.{web ? ' Arkadaş haberleri gece 23.00 ile 08.00 arasında bekletilir.' : ''}{web && cloud.sisters.gecer ? ' Sigarada zor saatinden önce haber istersen Geçer’de, Zor anların’dan aç.' : ''}</Txt>
     </Screen>
   );
 }

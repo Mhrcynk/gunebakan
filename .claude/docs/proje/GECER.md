@@ -9,7 +9,7 @@ Sigara bırakma uygulaması. Günebakan'dan ayrı, aynı adresin altında duran 
 - **Bedenim:** Süreler son sigaradan sayılır. "Ciğerin yüzde şu kadar iyileşti" ve "kazandığın ömür" yazılmaz.
 - **Kayma:** Bir sigara sıfırlamaz, o günün parçası açık kalır. Üç gün üst üste içilirse yeni bir bırakma günü önerilir.
 - **Zor anların:** Son yedi gün, üçer saatlik altı dilim. Gece yarısından sonrası önceki gecedir. Beş istekten önce yorum yapılmaz. Üstte haftaların dalgaları durur (`haftaDalgasi`, "Geçti" ekranında da): ilk sayılan dalgadan bu haftaya, en çok sekiz hafta, tek hafta çizilmez. "Dalgaların seyrekleşiyor" ancak biten dört hafta varsa, son ikisi ilk ikisinin üçte ikisinden azsa ve bu sürede günler de işaretlendiyse yazar (`seyreldi`).
-- **Önceden haber ver:** Bildirim yerine takvim dosyası (`hatirlat/<saat>.ics`), dilimden 15 dakika önce, her gün. Bildirim altyapısı gerektirmez.
+- **Önceden haber ver** (31 Aralık 2026): Zor anların'da, kapalı gelir. Bildirimi açık ve girişliyse anahtardır (`tek.haber`): en zor dilimden 15 dakika önce günde bir kez "Zor saatin yaklaşıyor" ve o saate yazdığı plan gelir. Saati Günebakan'ın göndericisi son yedi günün haritasından bulur (`hardHour.ts`, `haberSaati`, `haberSozu`), hafta sakinse gelmez. Bildirimi kapalı olana takvim dosyası durur (`hatirlat/<saat>.ics`)
 - **Sade ana ekran** (29 Aralık 2026): Bırakınca "Hazırlık" kutusu kalkar, hazırlananlar ayarlardadır. "Zor anların" beş istekten sonra çıkar, Bedenim ile yan yana durur ki "Sigara içtim" açıkta kalsın (30 Aralık 2026).
 - Puan, rozet, sohbet yok.
 

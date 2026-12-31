@@ -11,16 +11,7 @@
   let logoCizim = '';
 
   // ---- sözler ----
-  const TETIK = {
-    kahve: ['Kahve, çay', 'kahve ya da çayla'],
-    yemek: ['Yemek sonrası', 'yemekten sonra'],
-    stres: ['Stres', 'stresliyken'],
-    mola: ['Mola', 'molada'],
-    arkadas: ['Arkadaşlar', 'arkadaşlarınlayken'],
-    alkol: ['Alkol', 'alkolle'],
-    sikinti: ['Can sıkıntısı', 'canın sıkılınca'],
-    baska: ['Başka', null],
-  };
+  const TETIK = Kayit.TETIK;
   const DILIMLER = ['sabah 6 ile 9 arası', 'sabah 9 ile 12 arası', 'öğlen 12 ile 3 arası', 'öğleden sonra 3 ile 6 arası', 'akşam 6 ile 9 arası', 'gece 9’dan sonra'];
   /** bit: bu kadar gün geçince tamam sayılır (aralığın uzun ucu). Kaynaklar .claude/docs/proje/GECER.md içinde */
   const BEDEN = [
@@ -1000,6 +991,12 @@
   }
 
   // ---- zor anların ----
+  /** Bildirim bu cihazda açık mı? Aboneliği Günebakan açar (push.web.ts), burada yalnızca bakılır */
+  const bildirimAcikMi = async () => {
+    if (!('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') return false;
+    const r = await navigator.serviceWorker.getRegistration('/gunebakan/');
+    return !!(r && r.pushManager && (await r.pushManager.getSubscription()));
+  };
   function zorAnlar() {
     const h = Kayit.harita(S, bugun());
     const yeter = h.toplam >= 5;
@@ -1010,6 +1007,17 @@
       kare.push(el('em', {}, haftaGunu(h.gunler[i]).replace('Pazartesi', 'Pzt').replace('Cumartesi', 'Cmt').slice(0, 3)));
       r.forEach((v) => kare.push(el('u', { class: v > 1 ? 'iki2' : v ? 'bir' : '' })));
     });
+    // Bildirimi açık olana anahtar, olmayana takvim dosyası
+    const haberYeri = el('div', { style: 'margin-top:8px' });
+    const haber = !!(S.tek.haber && S.tek.haber.d);
+    const haberCiz = (acik) => {
+      const onu = yeter && `${String(saat - 1).padStart(2, '0')}.45`;
+      haberYeri.replaceChildren(...(S.uid && (haber || (acik && yeter))
+        ? [Dock.ayarSatiri({ ad: 'zil', baslik: 'Önceden haber ver', not: yeter ? `Her gün ${onu}’te ${p.length ? 'planını hatırlatır' : 'bildirim gelir'}` : 'Bu hafta sakin, haber gelmez', acik: haber, on: (d) => koy('tek', 'haber', { d: d ? 1 : 0 }) })]
+        : yeter ? [el('a', { class: 'serit', href: `hatirlat/${saat}.ics`, target: '_blank', rel: 'noopener' }, Dock.im('zil'), el('span', {}, el('b', {}, 'Önceden haber ver'), el('span', {}, `Takvimine her gün ${onu} hatırlatması ekler`)), el('span', { html: ikon('ileri', 22) }))] : []));
+    };
+    haberCiz(false);
+    bildirimAcikMi().then(haberCiz, () => {});
     const hd = haftaDalgasi();
     // Son iki haftada uygulama da kullanıldıysa azalan istektir, kayıt değil
     const surdu = Kayit.temiz(S).filter((g) => Kayit.fark(g, bugun()) < 21).length >= 8;
@@ -1021,7 +1029,7 @@
       el('p', { class: 'ana' }, h.toplam ? `${h.toplam} kez canın çekti, ${h.gecti} kez geçti.` : '“Canım çekti”ye her bastığında saati buraya işlenir.'),
       el('div', { class: 'harita', role: 'img', 'aria-label': h.toplam ? `Son yedi günde ${h.toplam} istek, en çok ${DILIMLER[h.en]}` : 'Henüz istek yok' }, kare),
       el('div', { class: 'anahtar', 'aria-hidden': 'true' }, el('u'), 'yok', el('u', { class: 'bir' }), '1', el('u', { class: 'iki2' }), '2 ve üstü'),
-      yeter && el('a', { class: 'serit', href: `hatirlat/${saat}.ics`, target: '_blank', rel: 'noopener' }, Dock.im('zil'), el('span', {}, el('b', {}, 'Önceden haber ver'), el('span', {}, `Takvimine her gün ${String(saat - 1).padStart(2, '0')}.45 hatırlatması ekler`)), el('span', { html: ikon('ileri', 22) })),
+      haberYeri,
       el('h2', { style: 'margin-top:22px' }, 'Planın'),
       p.length ? el('ul', { class: 'liste duz', style: 'margin-top:8px' }, p.map(([t, x]) => el('li', {}, el('span', {}, el('b', {}, `${TETIK[t][0]}: `), x)))) : el('p', { class: 'sola' }, 'Henüz plan yazmadın.'),
       el('div', { class: 'alt' }, dugme(p.length ? 'Planı değiştir' : 'Plan yap', () => zorSec(zorAnlar), 'dugme bos')));

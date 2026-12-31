@@ -147,6 +147,17 @@
   };
 
   // ---- zor anlar ----
+  /** İsteği çeken şey: adı ve cümlede geçişi */
+  const TETIK = {
+    kahve: ['Kahve, çay', 'kahve ya da çayla'],
+    yemek: ['Yemek sonrası', 'yemekten sonra'],
+    stres: ['Stres', 'stresliyken'],
+    mola: ['Mola', 'molada'],
+    arkadas: ['Arkadaşlar', 'arkadaşlarınlayken'],
+    alkol: ['Alkol', 'alkolle'],
+    sikinti: ['Can sıkıntısı', 'canın sıkılınca'],
+    baska: ['Başka', null],
+  };
   const DILIM = [6, 9, 12, 15, 18, 21];
   /** İsteğin sayıldığı gün -> kaç kez. Gece yarısından sonrası önceki gecenin parçasıdır */
   const istekGunleri = (s) => {
@@ -177,7 +188,19 @@
     return { gunler, kare, toplam, gecti, en: toplam ? en : null, tetik: ad && kac * 2 > sutun[en] ? ad : null };
   };
 
-  const Kayit = { DILIM, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, istekGunleri, temiz };
+  /** En zor dilimin on beş dakika öncesi, gece yarısından beri dakika. Son yedi günde beş istek yoksa hafta sakindir, haber verilmez: null */
+  const haberSaati = (s, bugun) => {
+    const h = harita(s, bugun);
+    return h.toplam >= 5 ? DILIM[h.en] * 60 - 15 : null;
+  };
+  /** Zor saatten önce söylenecek söz: o saatte en çok çektirene yazdığı plan, yoksa ilk planı, o da yoksa ne yapacağı */
+  const haberSozu = (s, bugun) => {
+    const plan = (t) => t && TETIK[t] && s.zor[t] && s.zor[t].sec && s.zor[t].plan;
+    const t = [harita(s, bugun).tetik, ...Object.keys(TETIK)].find(plan);
+    return t ? `${TETIK[t][0]}: ${plan(t)}` : 'Canın çekerse “Canım çekti”ye dokun.';
+  };
+
+  const Kayit = { DILIM, TETIK, haberSaati, haberSozu, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, istekGunleri, temiz };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
