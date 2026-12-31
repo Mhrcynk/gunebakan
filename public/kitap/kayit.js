@@ -208,35 +208,6 @@
     return null;
   };
 
-  // ---- kitap araması ----
-  const duz = (t) => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const latin = (t) => /\p{Script=Latin}/u.test(t) && !/[^\p{Script=Latin}\p{M}\p{P}\p{Z}]/u.test(t);
-  /** Yazar adı başka alfabeyleyse Latin harfli yazılışı seçilir: Türkçesi, yoksa ilk tam ad */
-  const yazarAdi = (d) => {
-    const ad = (d.author_name || [])[0] || '';
-    if (!ad || latin(ad)) return ad;
-    const l = (d.author_alternative_name || []).filter((x) => latin(x) && !/[,?[\]]|\.\s*\./.test(x) && /\p{L}{2,}.* \p{L}{2,}/u.test(x));
-    return l.find((x) => /[ğışİ]/.test(x)) || l[0] || ad;
-  };
-  /** Open Library cevabını sadeleştirir: baskı adı aranana benziyorsa o yazılır, aynı kitaplar birleşir, sayfası bilinen öne gelir */
-  const sonuclar = (cevap, aranan) => {
-    const l = [];
-    const ara = duz(aranan).split(' ').filter(Boolean);
-    const puan = (t) => ara.filter((x) => duz(t).includes(x)).length;
-    for (const d of (cevap && cevap.docs) || []) {
-      if (!d.title) continue;
-      const b = d.editions && d.editions.docs && d.editions.docs[0];
-      const ad = b && b.title && puan(b.title) > puan(d.title) ? b.title : d.title;
-      const k = { ad: ad.slice(0, 120), yazar: yazarAdi(d).slice(0, 80), sayfa: Math.round((b && b.number_of_pages) || d.number_of_pages_median || 0) };
-      const es = l.find((x) => duz(x.ad) === duz(k.ad) && duz(x.yazar) === duz(k.yazar) && (!x.sayfa || !k.sayfa || x.sayfa === k.sayfa));
-      if (es) {
-        if (!es.sayfa) es.sayfa = k.sayfa;
-      } else l.push(k);
-    }
-    return l.map((k, i) => [k, i]).sort((a, b) => Number(!a[0].sayfa) - Number(!b[0].sayfa) || a[1] - b[1]).map(([k]) => k).slice(0, 8);
-  };
-  /** 10 ya da 13 haneliyse ISBN sayılır */
-  const isbn = (t) => { const x = String(t).replace(/[\s-]/g, ''); return /^(\d{13}|\d{9}[\dXx])$/.test(x) ? x.toUpperCase() : null; };
 
   /** Günebakan'da halkaya takılan iz: pazartesi -> o hafta biten kitap */
   const izler = (s) => {
@@ -244,7 +215,7 @@
     for (const k of kitaplar(s, 'bitti')) if (k.son) (t[pazartesi(k.son)] = t[pazartesi(k.son)] || []).push(k.ad);
     return Object.fromEntries(Object.entries(t).map(([h, l]) => [h, `${l.length > 2 ? `${l.length} kitap` : l.join(' ve ')} bitti`]));
   };
-  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, aylar, izler, bitis, gunluk, alintilar, donen, sonuclar, isbn };
+  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, aylar, izler, bitis, gunluk, alintilar, donen };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

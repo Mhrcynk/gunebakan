@@ -71,21 +71,6 @@ test('alıntı kitap bitince bir hafta ve bir ay sonra birer kez döner', () => 
   expect([don('2027-01-27'), don('2027-01-28'), don('2027-01-28', { goz: 1 }), don('2027-02-20', { goz: 1 }), don('2027-03-20', { goz: 2 })]).toEqual([null, 1, null, 2, null]);
   expect(K.donen({ ...s, kitap: { m: kitap() } }, '2027-03-20')).toBeNull();
 });
-test('arama: Türkçe baskının adı seçilir, aynı kitap bir kez çıkar', () => {
-  const docs = [
-    { title: 'Tutunamayanlar', author_name: ['Oğuz Atay'] },
-    { title: 'Tutunamayanlar', author_name: ['Oguz Atay'], number_of_pages_median: 671 },
-    { title: 'Atomic Habits', author_name: ['James Clear'], number_of_pages_median: 322, editions: { docs: [{ title: 'Atomik Alışkanlıklar' }] } },
-  ];
-  expect(K.sonuclar({ docs }, 'tutunamayanlar').slice(0, 1)).toEqual([{ ad: 'Tutunamayanlar', yazar: 'Oğuz Atay', sayfa: 671 }]);
-  expect(K.sonuclar({ docs: [docs[2]] }, 'atomik alışkanlıklar')).toEqual([{ ad: 'Atomik Alışkanlıklar', yazar: 'James Clear', sayfa: 322 }]);
-  expect(K.sonuclar({ docs: [docs[2]] }, 'atomic habits')[0].ad).toBe('Atomic Habits');
-  const rus = { title: 'Suç ve Ceza', author_name: ['Фёдор Михайлович Достоевский'], author_alternative_name: ['Ф. Достоевский', 'Dostoevsky, Fyodor', 'Fiodor . . . [et al. ] Dostoevskiï', 'Fyodor Mikhailovich Dostoyevsky', 'Fiodor Dostoievski'], number_of_pages_median: 521 };
-  expect(K.sonuclar({ docs: [rus] }, 'suç ve ceza')[0].yazar).toBe('Fyodor Mikhailovich Dostoyevsky');
-  expect(K.sonuclar({ docs: [{ ...rus, author_alternative_name: undefined }] }, 'suç')[0].yazar).toBe(rus.author_name[0]);
-  expect(K.sonuclar(null, 'x')).toEqual([]);
-  expect([K.isbn('978-975-363-802-9'), K.isbn('kürk'), K.isbn('080442957x')]).toEqual(['9789753638029', null, '080442957X']);
-});
 test('iki cihazın kaydı sıraya bağlı olmadan birleşir, bozuk kayıt açılır', () => {
   const a = K.agac(kur());
   const b = K.agac({ ...kur(), okuma: okuma([['2027-01-13', 80]], 'n'), kitap: { m: kitap({ hedef: '2027-01-24', z: 5 }) } });

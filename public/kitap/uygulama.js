@@ -531,6 +531,12 @@
     let sira = 0;
     let bekle = 0;
     let kesici = null;
+    // Aynı yazıya dönünce kaynağa yeniden sorulmaz
+    const gelen = new Map();
+    const satir = (k) => {
+      const dil = Arama.dilAdi(k.dil);
+      return el('button', { type: 'button', class: 'serit sonuc kisa', on: () => baski(k) }, el('span', {}, el('b', {}, k.ad), el('span', {}, dil && el('span', { class: 'dil' }, dil), dil && ' ', [k.sayfa ? `${k.sayfa} sayfa` : '', k.yazar].filter(Boolean).join(', '))), el('span', { class: 'ekle', html: ikon('arti', 20) }));
+    };
     const ara = async () => {
       const q = kutu.value.trim();
       const bu = ++sira;
@@ -541,17 +547,23 @@
         return;
       }
       durum.textContent = 'Aranıyor';
-      kesici = window.AbortController ? new AbortController() : null;
-      const zaman = setTimeout(() => kesici && kesici.abort(), 12000);
-      const no13 = Kayit.isbn(q);
-      const p = new URLSearchParams({ [no13 ? 'isbn' : 'q']: no13 || q, fields: 'key,title,author_name,author_alternative_name,number_of_pages_median,editions,editions.title,editions.number_of_pages', limit: '15', lang: 'tr' });
-      try {
-        const r = await fetch(`https://openlibrary.org/search.json?${p}`, { signal: kesici ? kesici.signal : undefined });
+      const kes = window.AbortController ? new AbortController() : null;
+      kesici = kes;
+      const zaman = setTimeout(() => kes && kes.abort(), 12000);
+      const getir = async (adres) => {
+        if (gelen.has(adres)) return gelen.get(adres);
+        const r = await fetch(adres, { signal: kes ? kes.signal : undefined });
         if (!r.ok) throw new Error(String(r.status));
-        const l = Kayit.sonuclar(await r.json(), no13 ? '' : q);
-        if (bu !== sira) return;
-        sonuc.replaceChildren(...l.map((k) => el('button', { type: 'button', class: 'serit sonuc kisa', on: () => baski(k) }, el('span', {}, el('b', {}, k.ad), el('span', {}, [k.sayfa ? `${k.sayfa} sayfa` : '', k.yazar].filter(Boolean).join(', '))), el('span', { class: 'ekle', html: ikon('arti', 20) }))));
-        durum.textContent = l.length ? 'Sayfa sayısı baskıya göre değişir, sonraki adımda düzeltirsin.' : 'Bulunamadı. Aşağıdan elle ekleyebilirsin.';
+        const c = await r.json();
+        gelen.set(adres, c);
+        return c;
+      };
+      try {
+        await Arama.bul(q, { getir, ciz: (l) => {
+          if (bu !== sira) return;
+          sonuc.replaceChildren(...l.map(satir));
+          durum.textContent = l.length ? 'Sayfa sayısı baskıya göre değişir, sonraki adımda düzeltirsin.' : 'Bulunamadı. Aşağıdan elle ekleyebilirsin.';
+        } });
       } catch (e) {
         if (bu !== sira) return;
         sonuc.replaceChildren();
@@ -565,7 +577,7 @@
     birakirken = () => { clearTimeout(bekle); sira++; if (kesici) kesici.abort(); };
     const cik = birakirken;
     iceri(ust('Kitap ekle'), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: Dock.simge('ara', 30) }), kutu), durum, sonuc),
-      el('div', { class: 'alt' }, dugme('Listede yok, elle ekle', () => baski({ ad: Kayit.isbn(kutu.value) ? '' : kutu.value.trim(), yazar: '', sayfa: 0 }), 'dugme bos')));
+      el('div', { class: 'alt' }, dugme('Listede yok, elle ekle', () => baski({ ad: Arama.isbn(kutu.value) ? '' : kutu.value.trim(), yazar: '', sayfa: 0 }), 'dugme bos')));
     birakirken = cik;
     if (!ilk) kutu.focus({ preventScroll: true });
   }
@@ -993,7 +1005,7 @@
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kitapların hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
             : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`), giris], hata),
           Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? zincir().ad : 'Bağlı değil, dokunup seç', kisa: true, on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
-          Dock.ayarSatiri({ ad: 'ara', baslik: 'Kitap araması', not: 'Kitaplar nereden geliyor?', on: () => sayfa('Kitap araması', el('h2', {}, 'Kitap araması'), el('p', { class: 'sola' }, 'Aradığın ad ya da ISBN, herkese açık Open Library kütüphanesine sorulur. Adın ve hesabın gönderilmez.')) }),
+          Dock.ayarSatiri({ ad: 'ara', baslik: 'Kitap araması', not: 'Kitaplar nereden geliyor?', on: () => sayfa('Kitap araması', el('h2', {}, 'Kitap araması'), el('p', { class: 'sola' }, 'Aradığın ad, herkese açık iki kitap kaynağına sorulur: Open Library ve Inventaire. ISBN yalnızca Open Library’ye gider. Adın ve hesabın gönderilmez.')) }),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
         ),
       ];

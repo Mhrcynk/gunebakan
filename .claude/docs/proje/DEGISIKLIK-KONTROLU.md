@@ -52,6 +52,7 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 
 ## Sayfa Arası (`public/kitap`)
 - Karşılama, kitap arama, kitabın bilgileri, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
+- Kitap arama: uzun ad ve yazar, dili bilinmeyen kitap, sayfası bilinmeyen kitap, kaynaklardan biri kapalı, sonuç yok
 - `index.html` (`?v=` sayıları), sekme simgesi, `KITAP.md`
 
 ## Alttaki çubuk
