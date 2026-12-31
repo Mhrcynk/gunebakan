@@ -1,8 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
-
 import { stil } from '../../../ortak/gorunum';
 import { ayKay, ayKutulari, TAKVIM_STIL } from '../../../ortak/takvim';
 
+const { readFileSync, readdirSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string; readdirSync: (d: string) => string[] };
 const oku = (p: string) => readFileSync(p, 'utf8');
 const YAN = ['gecer', 'ingilizce', 'kitap'];
 
