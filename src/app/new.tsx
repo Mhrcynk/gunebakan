@@ -103,7 +103,7 @@ export default function NewChain() {
       <Txt kind="label" style={[styles.gap, { marginBottom: 6 }]}>{quit ? 'Haftada kaç gün direneceksin?' : 'Haftada kaç gün?'}</Txt>
       <GoalPicker work={work} value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
       <Box rows style={{ marginTop: 18 }}>
-        <Row title="Yalnızca iş günleri" note="Hafta sonu, resmi tatil ve izin günlerin sayılmaz" on={work} onPress={turnWork} />
+        <Row title="Yalnızca iş günleri" note="Hafta sonu, tatil ve izin sayılmaz" on={work} onPress={turnWork} />
         <LeaveRow open={work} />
         <Fold title={summary} note={`Hatırlatma saati ${d.time}`}>
           <Txt kind="label" style={{ marginTop: 4, marginBottom: 10 }}>Ne kadar sürsün?</Txt>

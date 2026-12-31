@@ -645,7 +645,7 @@
       ana('ileri');
     });
     goster(yon,
-      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(42px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1))' }, 'Haftada bir konuşma, günde dört kelime.'), Dock.vaatler([['seviye', 'Seviyeni bul, dersler ona göre gelsin.'], ['ses', 'Önce dinle, sonra sen söyle.'], ['kelime', 'Öğrendiğin kelimeler birikir.']])),
+      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(42px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1))' }, 'Haftada bir konuşma öğren.'), Dock.vaatler([['seviye', 'Seviyeni bul, dersler ona göre gelsin.'], ['ses', 'Önce dinle, sonra sen söyle.'], ['kelime', 'Öğrendiğin kelimeler birikir.']])),
       el('div', {},
         el('div', { class: 'yigin', style: 'margin-top:24px' }, icerden ? basla : [g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')]),
         hata,
@@ -716,7 +716,7 @@
     // Tek satır önerilir: seviyesini hiç seçmemiş olana önce o, kelime testi ilk dersten sonra
     const ust1 = Kayit.SEVIYELER[Kayit.SEVIYELER.indexOf(seviye()) + 1];
     const olc = olcumDurumu();
-    const oneri = !S.ayar.seviye ? ['Dersler artık seviyene göre', 'Seviyeni bul ya da seç', () => seviyeSor('ileri')]
+    const oneri = !S.ayar.seviye ? ['Dersler seviyene göre', 'Seviyeni bul ya da seç', () => seviyeSor('ileri')]
       : tam && ust1 && !hafta(ust1).adim.length ? [`${ust1} seviyesine bak`, C.seviyeler[ust1].haftalar[0].ad, seviyeSec]
       : olc && n > 0 ? [olc, '3-4 dakikalık test', olcumBasla] : null;
     goster(yon,
@@ -725,8 +725,8 @@
       el('div', { class: 'haftaBas' }, el('b', {}, H.ad), el('span', {}, tam ? 'Ders bitti' : bugunBitti() ? `Sırada ${n + 1}. adım` : `${n + 1}. adım, 12 dakika`)),
       el('div', { class: 'adimlar' }, adimlar),
       el('div', { class: 'yigin' }, orta),
-      S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, Dock.im('kilit'), el('span', {}, el('b', {}, 'Oturumun kapandı'), el('span', {}, 'Çalışman bu cihazda duruyor, hesabına gitmiyor')), el('span', { html: ikon('ileri', 22) })),
-      bagSor() && el('button', { type: 'button', class: 'serit', 'data-bag': '1', on: () => zincirSec(() => evdeMi() && ana(null)) }, Dock.im('zincir'), el('span', {}, el('b', {}, 'Zincirine de işlensin mi?'), el('span', {}, 'Hangi zincir olduğunu sen seçersin')), el('span', { html: ikon('ileri', 22) })),
+      S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, Dock.im('kilit'), el('span', {}, el('b', {}, 'Oturumun kapandı'), el('span', {}, 'Kaydın yalnızca bu cihazda')), el('span', { html: ikon('ileri', 22) })),
+      bagSor() && el('button', { type: 'button', class: 'serit', 'data-bag': '1', on: () => zincirSec(() => evdeMi() && ana(null)) }, Dock.im('zincir'), el('span', {}, el('b', {}, 'Zincirine de işlensin mi?'), el('span', {}, 'Zincirini sen seçersin')), el('span', { html: ikon('ileri', 22) })),
       yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.'),
       !bagSor() && sesimSatiri(oneri && el('button', { type: 'button', class: 'serit', on: oneri[2] }, Dock.im(S.ayar.seviye && oneri[2] === olcumBasla ? 'test' : 'seviye'), el('span', {}, el('b', {}, oneri[0]), el('span', {}, oneri[1])), el('span', { html: ikon('ileri', 22) }))),
     );
@@ -1022,7 +1022,7 @@
       el('div', { class: 'orta', 'data-seviyesor': '1' },
         el('p', { class: 'giris' }, 'Dersler seviyene göre gelir. İstediğin zaman değiştirirsin.'),
         el('div', { class: 'yigin', style: 'margin-top:16px' },
-          yol('test', 'Seviyemi bul', `Yaklaşık 5 dakika, en çok ${Kayit.SINAV_EN_COK} soru`, sinavBasla, true),
+          yol('test', 'Seviyemi bul', `En çok ${Kayit.SINAV_EN_COK} soru, 5 dakika`, sinavBasla, true),
           yol('seviye', 'Seviyemi biliyorum', 'Altı seviyeden birini seç', seviyeSec),
           yol('basa', 'Sıfırdan başlıyorum', 'Test yok, doğrudan A1', () => seviyeyeGec('A1')))),
     ];
@@ -1217,9 +1217,9 @@
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kelimelerin ve derslerin hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
             : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`), giris], hata),
-          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: S.ayar.zincir ? `“${S.ayar.zincir.ad}” zincirine işlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
+          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: S.ayar.zincir ? S.ayar.zincir.ad : 'Bağlı değil, dokunup seç', kisa: true, on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
           Dock.ayarSatiri({ ad: 'seviye', baslik: 'Seviye', not: `${seviye()}, ${C.seviyeler[seviye()].ad}`, on: seviyeSec }),
-          Dock.ayarSatiri({ ad: 'ses', baslik: 'Yavaş ses', not: 'Cümleler daha yavaş okunur', acik: !!S.ayar.yavas, on: (v) => { ayarYaz({ yavas: v }); de(H.kalip.en); } }),
+          Dock.ayarSatiri({ ad: 'ses', baslik: 'Yavaş ses', not: 'Cümleler yavaş okunur', acik: !!S.ayar.yavas, on: (v) => { ayarYaz({ yavas: v }); de(H.kalip.en); } }),
           Dock.ayarSatiri({ ad: 'test', baslik: 'Kelime testi', not: l.length ? `${tarih(l[l.length - 1][0])}: yaklaşık ${binlik(l[l.length - 1][1].sayi)}` : '3-4 dakika sürer', on: () => (l.length ? olcumSonuc() : olcumBasla()) }),
           bitenGun() > 0 && Dock.ayarSatiri({ ad: 'basa', baslik: 'Dersi baştan al', not: 'Kelimelerin silinmez', on: bastan }),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),

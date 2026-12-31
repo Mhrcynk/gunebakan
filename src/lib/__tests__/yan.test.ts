@@ -57,7 +57,7 @@ test('Geçer’in halkası Günebakan’ın haftasıyla aynıdır', () => {
 test('halkaya o haftanın işi yazılır', () => {
   const istek = { a: { g: '2027-01-05', s: 18, son: 'gecti' }, b: { g: '2027-01-11', s: 1, son: 'gecti' }, c: { g: '2027-01-12', s: 9, son: 'icti' }, d: { g: '2027-01-12', s: 9, son: 'gecti' } };
   expect(G.haftalar({ ...G.bos(), istek })).toEqual({ '2027-01-04': '2 kez canın çekti, hepsi geçti', '2027-01-11': '2 kez canın çekti, 1 geçti' });
-  expect(I.haftalar({ hafta: { 1: { n: 0, adim: ['2026-12-29', '2026-12-30', '2027-01-04'] } } }, ['Dinle', 'Kur', 'Söyle', 'Değiştir', 'Konuş'])).toEqual({ '2026-12-28': 'Dersler: Dinle, Kur', '2027-01-04': 'Dersler: Söyle' });
+  expect(I.haftalar({ hafta: { 1: { n: 0, adim: ['2026-12-29', '2026-12-30', '2027-01-04'] } } }, ['Dinle', 'Kur', 'Söyle', 'Değiştir', 'Konuş'])).toEqual({ '2026-12-28': 'Dinle, Kur', '2027-01-04': 'Söyle' });
   const notes = { gecer: { zincir: 'yan-gecer', haftalar: { '2027-01-04': 'x' } } };
   expect(sisterOf(notes, 'yan-gecer', '2027-01-04')).toEqual({ sister: SISTERS[0], week: 'x' });
   expect(sisterOf(notes, 'yan-gecer', '2027-01-11')?.week).toBe('');

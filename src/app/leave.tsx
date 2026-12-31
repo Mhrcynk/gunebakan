@@ -37,7 +37,7 @@ export default function LeaveScreen() {
         </Box>
       )}
       <Box rows style={{ marginTop: 14 }}>
-        <Fold title={`${year} resmi tatilleri`} note="Kendiliğinden işlenir, bir şey yapman gerekmez">
+        <Fold title={`${year} resmi tatilleri`} note="Kendiliğinden işlenir">
           {holidaysOf(year).map((h) => (
             <View key={h.from} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingVertical: 5 }}>
               <Txt style={{ flex: 1, fontFamily: font.heavy, fontSize: 15 }}>{h.name}</Txt>

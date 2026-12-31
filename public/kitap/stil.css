@@ -61,6 +61,7 @@ body:has(#ekran.renkli) { background: var(--pale); }
 .ust > .yuvarlak:first-child ~ h1 { order: 1; flex: 0 0 100%; padding-left: 12px; margin: 0 0 12px; }
 .ust > .yuvarlak:first-child ~ h1, .altBas { font-size: calc(37px * var(--g-y2, 1)); line-height: calc(45px * var(--g-y2, 1)); overflow-wrap: anywhere; }
 @media (max-height: 640px), (max-width: 350px) { .ust > .yuvarlak:first-child ~ h1, .altBas { font-size: calc(30px * var(--g-y2, 1)); line-height: calc(37px * var(--g-y2, 1)); } }
+.ust > .yuvarlak:first-child ~ h1.uzun { font-size: calc(26px * var(--g-y2, 1)); line-height: calc(33px * var(--g-y2, 1)); }
 .ust > span { margin-left: auto; color: var(--deep); font-weight: 900; font-size: calc(17px * var(--g-y1, 1)); white-space: nowrap; }
 .dugme { width: 100%; min-height: 56px; font-weight: 900; font-size: calc(17px * var(--g-y1, 1)); padding: 8px 20px; }
 .dugme.bos { background: var(--g-kutu); }

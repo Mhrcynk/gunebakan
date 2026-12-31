@@ -154,6 +154,7 @@ a.dugme, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 .hedef { display: block; width: min(62vw, 236px); margin: 18px auto 0; }
 .hedef circle.yol { transition: stroke-dashoffset .9s var(--ease); }
 .kayitlar { margin-top: 14px; }
+.kayitlar b { flex: none; white-space: nowrap; }
 .kayitlar div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 2px solid var(--g-line); font-size: calc(17px * var(--g-y1, 1)); }
 .ortali { text-align: center; font-size: calc(18px * var(--g-y1, 1)); margin-top: 12px; }
 

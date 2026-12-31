@@ -9,6 +9,13 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - `dock.js`, `dugme.css`, `stil.css`, `uygulama.js` için `?v=` artırılır, yayından sonra dördü de canlıda açılıp bakılır.
 - Bugün ekranının düzeni değişecekse önce çizimlerle seçenek sunulur, onay gelmeden değiştirilmez.
 
+## Dolu ve uzun veriyle bakma (31 Aralık 2026)
+Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı; kullanıcı "bu tarz arayüz kusurları olmasın" dedi. Boş ve kısa örnekle bakınca görünmüyordu. Her değişiklikten sonra:
+- Ekran dolu ve uzun veriyle açılır: "Her sabah işe başlamadan on dakika yürü" uzunluğunda zincir adı, uzun ad soyad, uzun kitap adı ve yazar, dört haneli sayı, biten kitap ve ders, bağlı ve bağlı olmayan yan uygulama, dört arkadaş.
+- Yan yana ya da alt alta duran aynı türden öğelere (kutu, satır, düğme, etiket) birlikte bakılır: satır sayısı, yükseklik, hiza, boşluk ve noktalama aynı mı? 320, 375, 393 ve 440 genişlik, açık ve koyu.
+- Sabit açıklama 375 genişlikte tek satıra sığacak kadar kısa yazılır (`satir.test.ts`). Kullanıcının yazdığı ad listede tek satırdır, sığmazsa üç noktayla biter (`oneLine`, yan uygulamada `kisa`), bütünü kendi ekranında okunur.
+- Yan uygulamaya yeni sınıf adı eklenirken üç `stil.css` içinde aynı ad var mı diye aranır.
+
 ## İlk görülenler
 - Karşılama (`Welcome`, `Slides`): iki sayfa, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
 - İlk zincir sayfası (`new.tsx`, kendiliğinden bir kez açılır), boş ana ekran (`(tabs)/index.tsx`, "İlk halkana başla"), ilk günün açıklaması (`ChainCard`)

@@ -19,10 +19,9 @@ import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
 /** Bağlantının ne kadar daha açık olduğu */
-const linkNote = (until: number, zincir?: string) => {
+const linkNote = (until: number) => {
   const left = Math.ceil((until - Date.now()) / DAY);
-  const when = left < 1 ? 'Süresi doldu' : left === 1 ? 'Yarın kapanır' : `${formatDay(localToday(new Date(until)))} gününe kadar açık`;
-  return zincir ? `${zincir}. ${when}` : when;
+  return left < 1 ? 'Süresi doldu' : left === 1 ? 'Yarın kapanır' : `${formatDay(localToday(new Date(until)))} gününe kadar açık`;
 };
 const Head = ({ children }: { children: string }) => <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>{children}</Txt>;
 
@@ -61,7 +60,7 @@ function List() {
   };
   const friendNote = (uid: string) => {
     const names = shared.filter(({ g }) => g.mates.some((m) => m.uid === uid)).map(({ c }) => c.name);
-    return names.length ? andList(names) : 'Birlikte yürüttüğünüz zincir yok';
+    return names.length ? andList(names) : 'Ortak zinciriniz yok';
   };
   return (
     <Screen>
@@ -80,24 +79,24 @@ function List() {
       <Calls />
       {shared.length > 0 && <Head>Zincirleriniz</Head>}
       <Box rows>{shared.map((x) => (
-        <Press key={x.c.id} to={0.985} accessibilityRole="button" accessibilityLabel={`${x.c.name}: ${chainNote(x)}`} onPress={() => router.push({ pathname: '/together/[id]', params: { id: x.c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, borderBottomWidth: 1, borderColor: color.line }}>
+        <Press key={x.c.id} to={0.985} accessibilityRole="button" accessibilityLabel={`${x.c.name}: ${chainNote(x)}`} onPress={() => router.push({ pathname: '/together/[id]', params: { id: x.c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
           <View style={{ margin: -2.25 }}><GroupRing r={19} slices={x.g.mates.length ? seatsOf(x.c, together.me, x.g, week, today) : [...seatsOf(x.c, together.me, x.g, week, today), { q: 0, empty: true }]} /></View>
           <View style={{ flex: 1 }}>
-            <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{x.c.name}</Txt>
+            <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{x.c.name}</Txt>
             <Txt kind="note">{chainNote(x)}</Txt>
           </View>
           <Chevron />
         </Press>
       ))}</Box>
       {!!friends?.length && <Head>Arkadaşların</Head>}
-      <Box rows>{friends?.map((f) => <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={friendNote(f.uid)} onPress={() => router.push({ pathname: '/friend/[uid]', params: { uid: f.uid } })} />)}</Box>
+      <Box rows>{friends?.map((f) => <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={friendNote(f.uid)} noteLines={1} onPress={() => router.push({ pathname: '/friend/[uid]', params: { uid: f.uid } })} />)}</Box>
       {links.length > 0 && <Head>Yanıt bekleyenler</Head>}
       <Box rows>{links.map((l) => (
         <Press key={l.kod} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/invite', params: { kod: l.kod } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
           <View style={{ margin: -5 }}><EmptySeat size={52} /></View>
           <View style={{ flex: 1 }}>
-            <Txt style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>Gönderdiğin bağlantı</Txt>
-            <Txt kind="note">{linkNote(l.until, l.zincir)}</Txt>
+            <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{l.zincir || 'Gönderdiğin bağlantı'}</Txt>
+            <Txt kind="note">{linkNote(l.until)}</Txt>
           </View>
           <Chevron />
         </Press>

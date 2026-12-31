@@ -76,7 +76,7 @@ function Finish() {
       <Txt style={{ marginTop: 8 }}>
         <Txt style={{ fontFamily: font.heavy }}>{chain.name}</Txt> zincirin tamamlandı. {n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : closed ? `${n} halkadan ${closed} tanesi kapandı.` : total.days ? `${totalText(total)} ${chain.quit ? 'direndin' : 'yaptın'}.` : 'Burada bitirebilir ya da yeniden başlayabilirsin.'}
       </Txt>
-      {group && <View style={{ marginTop: 14 }}><Person pic={group.mates[0].resim} name={andList(shortNames(group.mates.map((m) => m.ad)))} size={44} note={both.length ? `${both.length} haftayı birlikte kapattınız` : 'Yan yana yürüdünüz'} /></View>}
+      {group && <View style={{ marginTop: 14 }}><Person pic={group.mates[0].resim} name={andList(shortNames(group.mates.map((m) => m.ad)))} size={44} lines={2} note={both.length ? `${both.length} haftayı birlikte kapattınız` : 'Yan yana yürüdünüz'} /></View>}
       {group && <Txt kind="note" style={{ marginTop: 8 }}>Burada bitirirsen birlikte yapmanız da biter.</Txt>}
       {tip && <Txt style={{ marginTop: 12 }}><Txt style={{ fontFamily: font.heavy }}>{tip.aim.ad}</Txt>, {aimLine(tip)}. {tip.kind === 'going' ? 'Devam edersen sayım kaldığı yerden sürer.' : 'Burada bitirsen de durur, Biten zincirler’den açarsın.'}</Txt>}
       {pagesOf(chain, yearOf(today)).length > 0 && <Button small title="Defterini oku" look="outline" onPress={() => router.push({ pathname: '/book', params: { id: chain.id } })} style={{ alignSelf: 'flex-start', marginTop: 12 }} />}

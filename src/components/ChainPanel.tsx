@@ -179,7 +179,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     const f = Math.min(1, scale * 1.05);
     const words = (y: number, big: string, small: string) => (
       <View pointerEvents="none" style={at(y)}>
-        <Txt kind="title" numberOfLines={2} adjustsFontSizeToFit style={[{ textAlign: 'center' }, fit(big, 170 * scale, 23.5 * f, 2)]}>{big}</Txt>
+        <Txt kind="title" numberOfLines={big.length > 26 ? 3 : 2} adjustsFontSizeToFit style={[{ textAlign: 'center' }, fit(big, 170 * scale, 23.5 * f, big.length > 26 ? 3 : 2)]}>{big}</Txt>
         <Txt kind="note" style={{ textAlign: 'center', fontSize: 14 * f, lineHeight: 20 * f }}>{small}</Txt>
       </View>
     );
@@ -190,7 +190,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         {guide.on ? (
           <View style={{ position: 'absolute', left: (scale < 0.76 ? 74 : 98) * scale, width: (scale < 0.76 ? 242 : 194) * scale, top: 443 * scale }}><EyeTip size={scale < 0.76 ? 12 : 14.5} tight={scale < 0.86} onClose={guide.close} /></View>
         ) : tip ? (
-          <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={[at(440), { minHeight: 64 }]}>
+          <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={[at(453), { minHeight: 64 }]}>
             <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 178 * scale, 23.5 * f)]}>{tip.aim.ad}</Txt>
             <Txt kind="note" style={{ textAlign: 'center', fontSize: 14 * f, lineHeight: 20 * f }}>{aimLine(tip)}</Txt>
           </Press>
@@ -205,8 +205,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       <View>
         <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} crop shared={shared} tip={tipWeek} marks={marks} />
         {kind === 'circle' && tip && (
-          <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={{ position: 'absolute', left: 128 * scale, width: 134 * scale, top: (290 - CROP.top) * scale, minHeight: 92 * scale, justifyContent: 'center' }}>
-            <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 134 * scale, 21)]}>{tip.aim.ad}</Txt>
+          <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={{ position: 'absolute', left: 138 * scale, width: 114 * scale, top: (290 - CROP.top) * scale, minHeight: 92 * scale, justifyContent: 'center' }}>
+            <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 114 * scale, 21)]}>{tip.aim.ad}</Txt>
             <Txt kind="note" style={{ textAlign: 'center' }}>{aimLine(tip)}</Txt>
           </Press>
         )}

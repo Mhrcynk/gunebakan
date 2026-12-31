@@ -2284,7 +2284,7 @@
   },
   "A2": {
    "ad": "Temel",
-   "ne": "Sorunu söyler, dün ne yaptığını anlatırsın.",
+   "ne": "Sorunu söyler, dünü anlatırsın.",
    "haftalar": [
     {
      "ad": "Yanlış gelen sipariş",
@@ -2500,7 +2500,7 @@
   },
   "B1": {
    "ad": "Orta",
-   "ne": "Fikrini nedeniyle söyler, tavsiye verirsin.",
+   "ne": "Fikrini söyler, tavsiye verirsin.",
    "haftalar": [
     {
      "ad": "Bir yer tavsiye etmek",
@@ -2712,7 +2712,7 @@
   },
   "B2": {
    "ad": "Orta üstü",
-   "ne": "Uzun konuşmayı izler, karşı görüş söylersin.",
+   "ne": "Uzun konuşmayı izler, tartışırsın.",
    "haftalar": [
     {
      "ad": "Fikrini savunmak",
@@ -3142,7 +3142,7 @@
   },
   "C2": {
    "ad": "Usta",
-   "ne": "Söylenmeyeni de duyar, sözle oynarsın.",
+   "ne": "Söylenmeyeni duyar, sözle oynarsın.",
    "haftalar": [
     {
      "ad": "Satır arası",

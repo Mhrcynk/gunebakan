@@ -3,12 +3,12 @@ import type { ISODate } from './calendar';
 import type { Goal } from './chains';
 
 export type SisterId = 'gecer' | 'ingilizce' | 'kitap';
-/** chain: bu uygulama için açılacak zincir, yan uygulamanın kendi açtığıyla aynıdır (yeniZincir) */
+/** about: Uygulamalar'da üç kutuda alt alta durur, üçü de tek satıra sığacak kadar kısa ve aynı kalıpta. chain: bu uygulama için açılacak zincir, yan uygulamanın kendi açtığıyla aynıdır (yeniZincir) */
 export type Sister = { id: SisterId; name: string; about: string; path: string; chain: { name: string; quit?: boolean; goal: Goal; time: string } };
 export const SISTERS: Sister[] = [
-  { id: 'gecer', name: 'Geçer', about: 'Sigarayı bırakırken', path: 'gecer/', chain: { name: 'Sigara', quit: true, goal: 7, time: '21:30' } },
-  { id: 'ingilizce', name: 'Dile Gel', about: 'Seviyene göre İngilizce konuşma', path: 'ingilizce/', chain: { name: 'İngilizce', goal: 5, time: '20:00' } },
-  { id: 'kitap', name: 'Sayfa Arası', about: 'Basılı kitap okurken', path: 'kitap/', chain: { name: 'Kitap', goal: 5, time: '21:00' } },
+  { id: 'gecer', name: 'Geçer', about: 'Sigara bırakma', path: 'gecer/', chain: { name: 'Sigara', quit: true, goal: 7, time: '21:30' } },
+  { id: 'ingilizce', name: 'Dile Gel', about: 'İngilizce dersi', path: 'ingilizce/', chain: { name: 'İngilizce', goal: 5, time: '20:00' } },
+  { id: 'kitap', name: 'Sayfa Arası', about: 'Kitap takibi', path: 'kitap/', chain: { name: 'Kitap', goal: 5, time: '21:00' } },
 ];
 
 /**

@@ -99,13 +99,13 @@ export const withWork = <T extends Works>(c: T, on: boolean, today: Day): T => {
 /** İzin satırının altında: süren ya da sıradaki izin */
 export const leaveNote = (leave: Leave, today: Day): string => {
   const next = leavesOf(leave).filter((l) => l.to >= today).pop();
-  return next ? `${spanText(next)}, ${next.n} iş günü` : 'Yıllık iznini ekle, halkan ona göre kısalsın';
+  return next ? `${spanText(next)}, ${next.n} iş günü` : 'Yıllık iznini ekle';
 };
 /** Zincir kurulurken ve düzenlenirken anahtarın altındaki satır */
 export const leaveAsk = (leave: Leave, today: Day): { has: boolean; title: string; note: string } =>
   leavesOf(leave).some((l) => l.to >= today)
     ? { has: true, title: 'İzin günlerin', note: leaveNote(leave, today) }
-    : { has: false, title: 'İzin ekle', note: 'Yıllık iznini şimdi ya da sonra girebilirsin' };
+    : { has: false, title: 'İzin ekle', note: 'Şimdi ya da sonra girebilirsin' };
 /** Ben'de izin satırı durur mu: iş günü zinciri varsa ya da zincir başlamadan izin girildiyse */
 export const showsLeave = (chains: (Works & { archived?: boolean })[], leave: Leave, today: Day): boolean => chains.some((c) => !c.archived && isWork(c, today)) || Object.keys(leave).length > 0;
 export const spanText = (l: Pick<Span, 'from' | 'to'>) => (l.from === l.to ? formatDay(l.from) : formatRange(l.from, l.to));

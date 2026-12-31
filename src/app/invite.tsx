@@ -67,7 +67,7 @@ function Ready() {
         </View>
       ))}
       <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>Seni böyle görecek</Txt>
-      <Person pic={together.me.resim} name={together.me.ad} note={google ? 'Google’daki adın ve resmin' : 'Seçtiğin ad ve resim'} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
+      <Person pic={together.me.resim} name={together.me.ad} note={google ? 'Google adın ve resmin' : 'Seçtiğin ad ve resim'} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
       <Box rows style={{ marginTop: 14 }}><Fold icon="kilit" title="Neleri görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></Box>
     </Screen>
   );

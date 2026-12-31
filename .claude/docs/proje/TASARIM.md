@@ -84,8 +84,9 @@ Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnı
 
 - İnce kenarlı beyaz kutu (`Box`, köşe 26, kenar 2 `line`): dokunulan ya da birbirine ait olan şey. Her zincir bir kutu, birbirine ait satırlar tek kutu (`Box rows`), son satırın çizgisi görünmez. `Row` ve `PersonRow` hep kutunun içindedir.
 - Kum rengi ya da uygulamanın soluk rengi: yalnızca okunan ya da karar isteyen kart (`Card`, haber, çağrı, giriş kartı).
+- Aynı türden komşular aynı boydadır (31 Aralık 2026, kullanıcı kuralı): açıklama tek satır ve kısa, haftanın sayısı gibi değişen bilgi öğenin kendi ekranında durur. Kullanıcının yazdığı ad listede tek satırda kesilir.
 - Satırın başındaki simge boyalıdır, çevresinde halka yoktur (`Simge`, yan uygulamada `Dock.im`).
-- Uygulamalar ekranında her yan uygulama Bugün'deki zincirler gibi kendi kutusundadır: logo, ne işe yaradığı, bu hafta ne yapıldığı, kendi renginde dolu düğmesi ("Devam et" ya da "Başla") ve bağlıysa "Zincire git" (31 Aralık 2026, kullanıcı seçti, "Bugün gibi kutular"). Düğmenin rengi `renk.js` içindeki `gecerBoya`, `gecerTara` ve eşleridir, yan uygulamanın `--dolu` ve `--dsea` değerleriyle aynı kalır.
+- Uygulamalar ekranında her yan uygulama Bugün'deki zincirler gibi kendi kutusundadır: logo, ne işe yaradığı (iki sözcük, hiç değişmez), kendi renginde dolu düğmesi ("Devam et" ya da "Başla") ve zincir anahtarı (31 Aralık 2026, kullanıcı seçti, "Bugün gibi kutular"). Düğmenin rengi `renk.js` içindeki `gecerBoya`, `gecerTara` ve eşleridir, yan uygulamanın `--dolu` ve `--dsea` değerleriyle aynı kalır.
 
 ## Simgeler (31 Aralık 2026)
 

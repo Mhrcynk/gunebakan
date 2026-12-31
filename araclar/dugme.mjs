@@ -54,6 +54,8 @@ ${is(BOS, DOLU)} { position: relative; border-radius: 99px; box-shadow: none; co
 ${is(BOS)} { background: var(--g-kutu); }
 ${is(YUV_BOS, YUV_DOLU)} { position: relative; border-radius: 50%; color: var(--ink); }
 .im { color: var(--ink); }
+/* Kullanıcının yazdığı ad listede tek satırdır, bütünü kendi ekranında okunur */
+.serit.kisa :is(b, span span), .sira > span:first-child, .kayitlar .kisaAd { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 ${once(BOS, DOLU, YUV_BOS, YUV_DOLU)} { content: ''; position: absolute; inset: 0; background: var(--ink); pointer-events: none; }
 ${once(BOS, DOLU)} { ${hap(3.3, 3.4)} }
 .dugme:not(.bos, [aria-pressed=false])::before { ${hap(4, 3.4)} }

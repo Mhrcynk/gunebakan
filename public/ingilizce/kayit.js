@@ -140,7 +140,7 @@
         const p = pazartesi(g);
         (h[p] = h[p] || []).push(adlar[i] || `${i + 1}. ders`);
       });
-    return Object.fromEntries(Object.entries(h).map(([p, l]) => [p, l.length === adlar.length ? `${l.length} dersin hepsi` : `Dersler: ${[...new Set(l)].join(', ')}`]));
+    return Object.fromEntries(Object.entries(h).map(([p, l]) => [p, l.length === adlar.length ? `${l.length} dersin hepsi` : [...new Set(l)].join(', ')]));
   };
   /** Günebakan'ın ay sayfası için: ay -> "11 ders". Hafta, pazartesisinin ayına sayılır */
   const aylar = (s) => {

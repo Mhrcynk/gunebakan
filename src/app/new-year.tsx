@@ -67,7 +67,7 @@ export default function NewYear() {
           >
             <YearSun size={68} n={sun.n} total={sun.total} />
             <View style={{ flex: 1 }}>
-              <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{c.name}</Txt>
+              <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 16 }}>{c.name}</Txt>
               <Txt kind="note">{past} güneşi: {sun.n} ışın</Txt>
               {!!withNames(c.ortak) && <Txt kind="note">{keep ? `${withNames(c.ortak)} ile` : `${withNames(c.ortak)} ile birlikte yapmanız da biter`}</Txt>}
             </View>

@@ -9,8 +9,6 @@ import { TabHead } from '@/components/Head';
 import { Collapse } from '@/components/motion';
 import { Row } from '@/components/Row';
 import { Button, Txt } from '@/components/ui';
-import { mondayOf, toISO } from '@/lib/calendar';
-import { ruleOf } from '@/lib/chains';
 import { useLook } from '@/lib/look';
 import { openSister } from '@/lib/openSister';
 import { freshId, Sister, SisterId, SISTERS } from '@/lib/sisters';
@@ -28,7 +26,8 @@ const here = (s: Sister) => {
 };
 
 /**
- * Üç yan uygulama, Bugün'deki zincirler gibi kendi kutusunda: bu hafta orada ne yapıldı, kendi renginde düğmesi.
+ * Üç yan uygulama, Bugün'deki zincirler gibi kendi kutusunda: ne işe yaradığı, kendi renginde düğmesi.
+ * Üç kutu hep aynı yükseklikte durur: metin uygulamaya ve haftaya göre değişmez, zincirin adı tek satırda kalır (31 Aralık 2026). Haftada yapılan iş zincirin ekranındadır.
  * Zincire kendiliğinden bağlanmaz: başlanmış uygulamanın altındaki anahtarla kişi açar, hangi zincir olduğunu seçer (31 Aralık 2026)
  */
 export default function Apps() {
@@ -38,7 +37,6 @@ export default function Apps() {
   const slim = useWindowDimensions().width < 350 || scale > 1.1;
   /** Hangi uygulama için zincir seçiliyor */
   const [asking, setAsking] = useState<SisterId | null>(null);
-  const week = toISO(mondayOf(today));
   const pick = (s: Sister, id: string) => {
     cloud.linkSister(s.id, id);
     setAsking(null);
@@ -55,7 +53,6 @@ export default function Apps() {
       {SISTERS.map((s) => {
         const own = cloud.sisters[s.id];
         const chain = state.chains.find((c) => c.id === own?.zincir && !c.archived);
-        const done = own?.haftalar?.[week];
         const begun = here(s) || !!own?.haftalar;
         // Seçim yan uygulama açılınca işler, o zamana kadar bunu söyler
         const waits = !!own?.istek && own.istek.z > (own.z ?? 0);
@@ -67,7 +64,7 @@ export default function Apps() {
               <SvgXml xml={logoSvg(s.id, dark)} width={50} height={50} />
               <View style={{ flex: 1, minWidth: slim ? 120 : 0 }}>
                 <Txt kind="strong" accessibilityRole="header" aria-level={2} style={{ fontSize: 18 }}>{s.name}</Txt>
-                <Txt kind="note">{done ? `Bu hafta: ${done}` : s.about}</Txt>
+                <Txt kind="note">{s.about}</Txt>
               </View>
               <Button small accessibilityRole="link" title={begun ? 'Devam et' : 'Başla'} accessibilityLabel={`${s.name}: ${begun ? 'devam et' : 'başla'}`} hue={{ boya: color[`${s.id}Boya`], tara: color[`${s.id}Tara`] }} onPress={() => openSister(s)} style={slim && { flexGrow: 1 }} />
             </View>
@@ -76,8 +73,9 @@ export default function Apps() {
                 <Row
                   bare
                   on={!!chain || asking === s.id}
-                  title={chain ? `${chain.name} zincirine işlenir` : 'Zincirine işlensin'}
-                  note={chain ? (waits ? 'Uygulamayı açınca yaptığın günler de gelir' : `${ruleOf(chain, today)}, ${chain.time}`) : asking === s.id ? 'Hangi zincire işlensin?' : 'Açınca hangi zincir olduğunu sorar'}
+                  title={chain ? (waits ? 'Uygulamayı açınca işlenir' : 'Zincirine işlenir') : 'Zincirine işlensin'}
+                  note={chain ? chain.name : asking === s.id ? 'Hangi zincire işlensin?' : 'Hangi zincir olduğunu sorar'}
+                  oneLine
                   onPress={() => (chain ? pick(s, '') : setAsking(asking === s.id ? null : s.id))}
                 />
                 <Collapse open={!chain && asking === s.id}>

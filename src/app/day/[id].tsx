@@ -65,7 +65,7 @@ function DaySheet() {
       ? `${seen ? 'Halka kapandı. ' : ''}Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}.`
       : lost
         ? `Bu halka yarım kalacak ama ${chain.quit ? 'direndiğin' : 'yaptığın'} günler sayılır.`
-        : `Halkanın kapanmasına ${left} gün kaldı.`;
+        : `Bu halkaya ${left} gün kaldı.`;
 
   const toggle = (was: boolean) => {
     if (was) {

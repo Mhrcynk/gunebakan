@@ -9,12 +9,12 @@ import { Chevron } from './Head';
 import { Icon, Txt } from './ui';
 
 /** Resim, ad soyad ve altında tek satır bilgi */
-export function Person({ pic, name, note, size = 52, right, noteLines, big }: { pic: string; name: string; note?: string; noteLines?: number; size?: number; right?: ReactNode; /** Kişinin kendi sayfasında başlık gibi */ big?: boolean }) {
+export function Person({ pic, name, note, size = 52, right, noteLines, big, lines = big ? 2 : 1 }: { pic: string; name: string; note?: string; noteLines?: number; /** Adın satırı: listede bir, kendi sayfasında iki */ lines?: number; size?: number; right?: ReactNode; /** Kişinin kendi sayfasında başlık gibi */ big?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       <Avatar pic={pic} size={size} />
       <View style={{ flex: 1 }}>
-        <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: big ? 26 : 17.5, lineHeight: big ? 32 : 23 }}>{name}</Txt>
+        <Txt numberOfLines={lines} style={{ fontFamily: font.heavy, fontSize: big ? 26 : 17.5, lineHeight: big ? 32 : 23 }}>{name}</Txt>
         {!!note && <Txt kind="note" numberOfLines={noteLines}>{note}</Txt>}
       </View>
       {right}
@@ -40,13 +40,13 @@ export function WhatTheySee({ friend }: { friend?: boolean }) {
 }
 
 /** Dokununca açılan kişi satırı. on verilirse seçim kutusudur */
-export function PersonRow({ pic, name, note, onPress, on, disabled, right, label, tight, action }: { /** Satırın yanında ayrı dokunulan düğme, halkanın yerinde durur */ action?: ReactNode; /** Kalabalık ekranda biraz daha alçak */ tight?: boolean; pic: string; name: string; note?: string; onPress?: () => void; on?: boolean; disabled?: boolean; right?: ReactNode; label?: string }) {
+export function PersonRow({ pic, name, note, onPress, on, disabled, right, label, tight, action, noteLines }: { /** Satırın yanında ayrı dokunulan düğme, halkanın yerinde durur */ action?: ReactNode; /** Kalabalık ekranda biraz daha alçak */ tight?: boolean; /** Altında zincir adları yazıyorsa bir */ noteLines?: number; pic: string; name: string; note?: string; onPress?: () => void; on?: boolean; disabled?: boolean; right?: ReactNode; label?: string }) {
   const body = (
     <>
       <Avatar pic={pic} size={42} />
       <View style={{ flex: 1 }}>
-        <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{name}</Txt>
-        {!!note && <Txt kind="note">{note}</Txt>}
+        <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{name}</Txt>
+        {!!note && <Txt kind="note" numberOfLines={noteLines}>{note}</Txt>}
       </View>
       {action ? null : right ?? (on === undefined ? onPress && <Chevron /> : (
         <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: on ? color.ink : color.template, backgroundColor: on ? color.tint : color.kutu }}>

@@ -12,9 +12,9 @@ import { usePush } from '@/state/usePush';
 import { color } from '@/theme';
 
 const KINDS: { kind: keyof Notify; icon: SimgeName; title: string; note: string }[] = [
-  { kind: 'daily', icon: 'zil', title: 'Günlük hatırlatma', note: 'O günü işaretlemediysen seçtiğin saatte gelir. Haftanın neresinde olduğunu, yarına bir satır yazdıysan onu söyler.' },
-  { kind: 'weekly', icon: 'takvim', title: 'Haftalık özet', note: 'Pazar 20.00’de o hafta kaç halkanın kapandığını söyler.' },
-  { kind: 'friends', icon: 'kisiler', title: 'Arkadaş haberleri', note: 'Çağrı gelince, biri zincirine katılınca ve ortak halkanız kapanınca gelir.' },
+  { kind: 'daily', icon: 'zil', title: 'Günlük hatırlatma', note: 'İşaretlemediğin gün gelir' },
+  { kind: 'weekly', icon: 'takvim', title: 'Haftalık özet', note: 'Pazar 20.00’de gelir' },
+  { kind: 'friends', icon: 'kisiler', title: 'Arkadaş haberleri', note: 'Çağrılar ve ortak halkanız' },
 ];
 
 export default function Notifications() {

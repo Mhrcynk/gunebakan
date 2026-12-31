@@ -8,7 +8,7 @@ import { Txt } from './ui';
 
 const WORD = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı'];
 const explain = (g: Goal) => (g === 7 ? 'Yedi günün hepsi dolunca halka kapanır.' : `${g === 1 ? 'Hangi gün' : 'Hangi günler'} olduğu sana kalmış. ${WORD[g]} gün dolunca halka kapanır.`);
-const explainWork = (g: Goal) => `${WORD[g]} iş günü dolunca halka kapanır. Tatil ya da izin olan haftada halka kısalır.`;
+const explainWork = (g: Goal) => `${WORD[g]} iş günü dolunca halka kapanır. Tatil ve izin olan hafta kısalır.`;
 
 /** Halka haftada kaç günde kapansın? Seçilen sayının halkası yanında görünür. */
 export function GoalPicker({ value, onChange, work = false }: { /** Yalnızca iş günleri: en çok beş */ work?: boolean; value: Goal; onChange: (g: Goal) => void }) {

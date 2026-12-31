@@ -81,8 +81,8 @@ function CallFriends() {
       {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? 'Listendeki herkes zaten burada. Başka birini bağlantıyla çağırabilirsin.' : 'Listende henüz arkadaşın yok. Bağlantıyı açan hem arkadaşın olur hem bu zincire katılır.'}</Txt>}
       {list.length > 0 && chosen.length >= room && <Txt kind="note" style={{ marginTop: 10 }}>Bir zinciri en çok {MOST} kişi yürütür.</Txt>}
       <Box rows>
-      {list.length > 0 && room > 0 && <Row icon="kisiEkle" title="Listende olmayan biri" note={link.error || (link.busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder, hem arkadaşın olur hem katılır')} disabled={link.busy} onPress={() => link.send()} />}
-      <Fold icon="kilit" title="Neleri görürler?" note="Adın, resmin ve bu zincirin günleri"><WhatTheySee /></Fold>
+      {list.length > 0 && room > 0 && <Row icon="kisiEkle" title="Listende olmayan biri" note={link.error || (link.busy ? 'Bağlantı hazırlanıyor' : 'Ona bir bağlantı gönder')} disabled={link.busy} onPress={() => link.send()} />}
+      <Fold icon="kilit" title="Neleri görürler?" note="Adın, resmin, zincirin günleri"><WhatTheySee /></Fold>
       </Box>
     </Screen>
   );

@@ -53,7 +53,7 @@ function GroupSettings() {
           </Collapse>
         </Fold>
       )}
-      <Fold icon="kilit" title="Neleri görüyorlar?" note="Adın, resmin ve bu zincirin günleri">
+      <Fold icon="kilit" title="Neleri görüyorlar?" note="Adın, resmin, zincirin günleri">
         <Person pic={together.me.resim} name={together.me.ad} note={`${chain.name} zinciri`} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
         <View style={{ marginTop: 6 }}><WhatTheySee /></View>
       </Fold>

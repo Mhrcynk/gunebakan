@@ -27,16 +27,17 @@ function Line({ row }: { row: MonthRow }) {
   return (
     <View accessible accessibilityLabel={`${chain.name}: ${weeks.length} halka, ${closed ? `${closed} tanesi kapandı` : 'kapanan yok'}. ${sister ? `${SISTERS.find((s) => s.id === sister)!.name}: ` : ''}${note}`}>
       <Box style={{ paddingHorizontal: 14, paddingTop: 9, paddingBottom: 9, marginTop: 9, borderRadius: 24 }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Txt style={{ flexGrow: 1, flexShrink: 1, flexBasis: 110, fontFamily: font.heavy, fontSize: 17.5, lineHeight: 23 }}>{chain.name}</Txt>
+        {/* Ad, halkalar ve iş alt alta: kısa ve uzun adlı kutular aynı boyda durur, halkalar aynı yerde başlar */}
+        <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 23 }}>{chain.name}</Txt>
+        <View style={{ marginLeft: -(STEP / 2 - 14) }}>
           {/* Hedeften fazla yapılan günün ışını halkanın üstüne taşar, yeri ayrılır */}
-          <Svg width={weeks.length * STEP} height={46} style={{ marginVertical: -5 }}>
+          <Svg width={weeks.length * STEP} height={46} style={{ marginVertical: -4 }}>
             {weeks.map((w, i) => <RingShape key={w} bare cx={STEP / 2 + i * STEP} cy={25} r={12.5} n={countIn(chain, w)} goal={goalOf(chain, w)} days={daysIn(chain, w)} seed={dateOf(w)} />)}
           </Svg>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24, marginTop: 2 }}>
           {sister && <SvgXml xml={logoSvg(sister, dark)} width={24} height={24} />}
-          <Txt style={{ flex: 1 }}>{note}</Txt>
+          <Txt numberOfLines={1} style={{ flex: 1 }}>{note}</Txt>
         </View>
       </Box>
     </View>

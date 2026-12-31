@@ -17,7 +17,7 @@ export default function Archive() {
       <PageHead title="Biten zincirler" onBack={() => router.back()} />
       {old.length === 0 && <Empty title="Henüz biten zincir yok" body="Süresi dolan ya da senin bitirdiğin zincir burada durur, günleri silinmez." />}
       <Box rows>{old.map((c) => (
-        <Row key={c.id} icon="bayrak" title={c.name} note={`${c.weeks ? durationName(c.weeks) : 'Yıllık'}, ${Object.keys(c.days).length} gün${c.uc ? `. Ucunda: ${c.uc.ad}` : ''}`} onPress={() => router.push({ pathname: '/chain/[id]', params: { id: c.id } })} />
+        <Row key={c.id} oneLine icon="bayrak" title={c.name} note={`${c.weeks ? durationName(c.weeks) : 'Yıllık'}, ${Object.keys(c.days).length} gün${c.uc ? `. Ucunda: ${c.uc.ad}` : ''}`} onPress={() => router.push({ pathname: '/chain/[id]', params: { id: c.id } })} />
       ))}</Box>
     </Screen>
   );

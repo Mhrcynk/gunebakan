@@ -75,7 +75,7 @@ function Edit() {
       <GoalPicker work={work} value={goal} onChange={setGoal} />
       {!chain.archived && (
         <Box rows style={{ marginTop: 14 }}>
-          <Row title="Yalnızca iş günleri" note="Hafta sonu, resmi tatil ve izin günlerin sayılmaz" on={work} onPress={() => (setWork(!work), setGoal(work ? chain.goal : (Math.min(5, goal) as Goal)))} />
+          <Row title="Yalnızca iş günleri" note="Hafta sonu, tatil ve izin sayılmaz" on={work} onPress={() => (setWork(!work), setGoal(work ? chain.goal : (Math.min(5, goal) as Goal)))} />
           <LeaveRow open={work} />
         </Box>
       )}

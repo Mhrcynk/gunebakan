@@ -32,9 +32,9 @@ export default function Settings() {
   const { state, today, dispatch, cloud, together } = useStore();
   const push = usePush();
   const look = useLook();
-  const kinds = [state.notify.daily && 'günlük', state.notify.weekly && 'haftalık', push.web && state.notify.friends && 'arkadaş haberleri'].filter((k): k is string => !!k);
+  const kinds = [state.notify.daily && 'günlük', state.notify.weekly && 'haftalık', push.web && state.notify.friends && 'arkadaş'].filter((k): k is string => !!k);
   // Satır bu cihazın gerçek durumunu söyler
-  const bell = push.mode === null ? ' ' : !push.on ? 'Bu cihazda kapalı' : kinds.length ? `Açık: ${andList(kinds)}` : 'Hiçbiri seçili değil';
+  const bell = push.mode === null ? ' ' : !push.on ? 'Bu cihazda kapalı' : kinds.length === (push.web ? 3 : 2) ? 'Hepsi açık' : kinds.length ? `Açık: ${andList(kinds)}` : 'Hiçbiri seçili değil';
   const [asking, setAsking] = useState(false);
   /** Bilgisayarda bağlantı kopyalanınca satırın altında yazar */
   const [sent, setSent] = useState('');
@@ -74,40 +74,40 @@ export default function Settings() {
       <Head>Emeğin</Head>
       <Box rows>
       {year === undefined ? (
-        <Row icon="yil" title="Yıl sayfası" note="Yılın adı ve bütün zincirlerin tek kâğıtta" onPress={() => router.push('/year')} />
+        <Row icon="yil" title="Yıl sayfası" note="Bütün zincirlerin tek kâğıtta" onPress={() => router.push('/year')} />
       ) : (
         <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${year} güneşin: ${rays ? `${rays} haftada halka kapattın` : 'ilk ışınını bekliyor'}. Yıl sayfasını aç`} onPress={() => router.push('/year')} style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 12, borderBottomWidth: 1, borderColor: color.line }}>
           <WholeSun size={196} weeks={sun} now={mondayOf(today)} />
           <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
             <View style={{ flex: 1, paddingRight: 14 }}>
               <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{`${year} güneşin`}</Txt>
-              <Txt kind="note">{rays ? 'Her hafta bir ışın, kapattığın halka kadar uzar. Dokununca yıl sayfan açılır' : 'Kapanan ilk halkan ilk ışını ekler. Dokununca yıl sayfan açılır'}</Txt>
+              <Txt kind="note">{rays ? 'Halka kapattıkça ışınların uzar' : 'İlk halkan ilk ışını ekler'}</Txt>
             </View>
             <Chevron />
           </View>
         </Press>
       )}
       <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
-      <Row icon="defter" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Yazdığın cümleler ve ayların sayfası'} onPress={() => router.push('/book')} />
+      <Row icon="defter" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Cümlelerin ve ayların sayfası'} onPress={() => router.push('/book')} />
       </Box>
       <Head>Uygulama</Head>
       <Box rows>
       <Row icon="zil" title="Bildirimler" note={bell} onPress={() => router.push('/notifications')} />
       <Row icon="gorunum" title="Görünüm" note={`${LOOKS[look.g]}${canGrow ? `, ${look.y === 'buyuk' ? 'büyük' : 'normal'} yazı` : ''}`} onPress={() => router.push('/look')} />
       {showsLeave(state.chains, state.izin, today) && <Row icon="takvim" title="İzin günlerin" note={leaveNote(state.izin, today)} onPress={() => router.push('/leave')} />}
-      {live > 1 && <Row icon="sirala" title="Sıralama" note="Zincirlerin Bugün ekranındaki sırası" onPress={() => router.push('/order')} />}
+      {live > 1 && <Row icon="sirala" title="Sıralama" note="Zincirlerinin Bugün’deki sırası" onPress={() => router.push('/order')} />}
       <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
-      {canBackup && <Row icon="yedek" title="Yedek" note="Kayıtlarını dosyaya al ya da geri yükle" onPress={() => router.push('/backup')} />}
-      <Row icon="soru" title="Nasıl çalışır?" onPress={() => router.push('/how')} />
-      <Row icon="paylas" title="Uygulamayı paylaş" note={sent || undefined} onPress={() => shareApp().then((r) => setSent(r === 'copied' ? 'Bağlantı kopyalandı, istediğin yere yapıştır' : ''))} />
+      {canBackup && <Row icon="yedek" title="Yedek" note="Dosyaya al ya da geri yükle" onPress={() => router.push('/backup')} />}
+      <Row icon="soru" title="Nasıl çalışır?" note="Halka, zincir ve arkadaşlar" onPress={() => router.push('/how')} />
+      <Row icon="paylas" title="Uygulamayı paylaş" note={sent || 'Bağlantısını gönder'} onPress={() => shareApp().then((r) => setSent(r === 'copied' ? 'Bağlantı kopyalandı' : ''))} />
       <Row icon="kilit" title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
       </Box>
       {cloud.status === 'in' && (
         <View style={{ marginTop: 18 }}>
           <Collapse open={!asking && !erase}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Button small title="Çıkış yap" look="outline" onPress={() => setAsking(true)} style={{ flexGrow: 1 }} />
-              <Button small title="Hesabımı sil" look="danger" onPress={() => setErase('ask')} style={{ flexGrow: 1 }} />
+              <Button small title="Çıkış yap" look="outline" onPress={() => setAsking(true)} style={{ flexGrow: 1, flexBasis: 140 }} />
+              <Button small title="Hesabımı sil" look="danger" onPress={() => setErase('ask')} style={{ flexGrow: 1, flexBasis: 140 }} />
             </View>
           </Collapse>
           <Collapse open={!!erase}>

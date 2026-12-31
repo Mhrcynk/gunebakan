@@ -125,7 +125,7 @@ export function DoneList({ chain, many }: { chain: Chain; many?: boolean }) {
   return (
     <View style={{ marginTop: 22 }}>
       <Txt kind="label">{many ? 'Birlikte yaptıklarınız' : 'Yaptıkların'}</Txt>
-      <Box rows>{list.map((d) => <Row key={d.id} icon="uc" title={d.ad} note={doneNote(d, today)} />)}</Box>
+      <Box rows>{list.map((d) => <Row key={d.id} oneLine icon="uc" title={d.ad} note={doneNote(d, today)} />)}</Box>
     </View>
   );
 }

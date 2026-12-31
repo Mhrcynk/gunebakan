@@ -19,6 +19,7 @@ const STIL = `
 .ayarSatir > span { flex: 1; min-width: 0; }
 .ayarSatir b { display: block; font-size: 16px; line-height: 23px; }
 .ayarSatir > span > span { display: block; font-size: 14px; line-height: 20px; color: var(--mute); }
+.ayarSatir .kisaAd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ayarSatir > .ik { flex: none; margin-right: -7px; }
 .anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: var(--g-kutu); position: relative; transition: background-color .2s; }
 .anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
@@ -48,8 +49,8 @@ export const im = (ad) => {
   i.setAttribute('aria-hidden', 'true');
   return i;
 };
-/** Ayar satırı. on: dokununca. acik verilirse anahtardır, href verilirse bağlantı */
-export const ayarSatiri = ({ ad, baslik, not, on, acik, href }) => {
+/** Ayar satırı. on: dokununca. acik verilirse anahtardır, href verilirse bağlantı. kisa: açıklama kullanıcının yazdığı addır, sığmazsa üç noktayla kesilir ki satırlar aynı boyda kalsın */
+export const ayarSatiri = ({ ad, baslik, not, on, acik, href, kisa }) => {
   stilKoy();
   const e = dugum(href ? 'a' : 'button', 'ayarSatir');
   if (href) e.href = href;
@@ -59,7 +60,7 @@ export const ayarSatiri = ({ ad, baslik, not, on, acik, href }) => {
   b.textContent = baslik;
   yazi.append(b);
   if (not) {
-    const n = document.createElement('span');
+    const n = dugum('span', kisa && 'kisaAd');
     n.textContent = not;
     yazi.append(n);
   }

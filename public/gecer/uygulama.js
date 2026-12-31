@@ -23,7 +23,9 @@
     ['10 ile 15 yıl', 'Akciğer kanserinin ek riski yarıya iner.', 'DSÖ, CDC', 5479],
     ['15 yıl', 'Kalp hastalığı riski içmeyeninkine yaklaşır.', 'DSÖ, CDC', 5480],
   ];
-  const BEDEN_KISA = ['nabız ve tansiyon', 'karbonmonoksit', 'dolaşım ve akciğer', 'öksürük ve nefes', 'kalp', 'akciğer', 'kalp'];
+  /** Ana ekrandaki kutular için tek satıra sığan adlar */
+  const BEDEN_KISA = ['nabız', 'temiz kan', 'dolaşım', 'nefes', 'kalp', 'akciğer', 'kalp'];
+  const DILIM_KISA = ['erken sabah', 'sabah', 'öğlen', 'ikindi', 'akşam', 'gece'];
   const KAYNAKLAR = [
     ['Dünya Sağlık Örgütü (DSÖ)', 'https://www.who.int/news-room/q-a-detail/health-benefits-of-smoking-cessation'],
     ['CDC, ABD', 'https://www.cdc.gov/tobacco/about/benefits-of-quitting.html'],
@@ -655,12 +657,12 @@
   };
   const haritaYazi = () => {
     const h = Kayit.harita(S, bugun());
-    return h.toplam >= 5 ? `En çok ${DILIMLER[h.en]}` : h.toplam ? `Son 7 günde ${h.toplam} kez canın çekti` : 'Son 7 günde canın hiç çekmedi';
+    return h.toplam >= 5 ? `En çok ${DILIM_KISA[h.en]}` : h.toplam ? `7 günde ${h.toplam} kez` : 'Son 7 gün sakin';
   };
   const gecenGun = () => Math.max(0, Kayit.fark(Kayit.sonSigara(S, bugun()), bugun()));
   const bedenSirada = () => BEDEN.findIndex((x) => gecenGun() < x[3]);
   const bagSatiri = () => {
-    const s = serit('Zincirine de işlensin mi?', 'Hangi zincir olduğunu sen seçersin', () => zincirSec(() => ana(null)), 'serit', 'zincir');
+    const s = serit('Zincirine de işlensin mi?', 'Zincirini sen seçersin', () => zincirSec(() => ana(null)), 'serit', 'zincir');
     s.dataset.bag = '1';
     return s;
   };
@@ -673,7 +675,7 @@
     const b = bugun();
     const n = Kayit.kacinci(S, b);
     const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': `Kumbara: ${kumbaraYazi()}`, on: () => kumbara(), html: `${Dock.simge('kumbara', 30)}<span>${tl(Math.max(0, Kayit.biriken(S)))}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: Dock.simge('ayar', 32) })));
-    const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk', 'kilit');
+    const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın yalnızca bu cihazda', ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
     if (n < 0) {
       const kalanIs = HAZIRLIK.filter(([, bitti]) => !bitti());
@@ -698,12 +700,12 @@
       el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme('Canım çekti', () => dalgaAc(false), 'dugme cekti'), gunSatiri),
       uyari,
       kapali,
-      Kayit.geriDondu(S, b) && serit('Yeni bir gün seçelim mi?', 'Son üç gün içtin. Yeniden başlamak normal.', () => gunDegistir(), 'serit renk', 'takvim'),
-      bos.length > 2 ? serit(`${bos.length} gün işaretlenmedi`, 'Hepsini tek seferde işaretle', () => topluIsaret(bos), 'serit renk', 'takvim') : eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : `${haftaGunu(eksik)} günü`} işaretlenmedi`, 'İçtin mi, içmedin mi?', () => gunSayfasi(eksik), 'serit renk', 'takvim'),
+      Kayit.geriDondu(S, b) && serit('Yeni bir gün seçelim mi?', 'Yeniden başlamak normal', () => gunDegistir(), 'serit renk', 'takvim'),
+      bos.length > 2 ? serit(`${bos.length} gün işaretlenmedi`, 'Hepsini tek seferde işaretle', () => topluIsaret(bos), 'serit renk', 'takvim') : eksik && serit(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : haftaGunu(eksik)} işaretlenmedi`, 'İçtin mi, içmedin mi?', () => gunSayfasi(eksik), 'serit renk', 'takvim'),
       // Harita beş kayıttan önce bir şey söyleyemez, o zamana kadar yer kaplamaz
       Object.keys(S.istek).length >= 5
-        ? el('div', { class: 'kareler' }, kare('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]}`, bedenim, 'nabiz'), kare('Zor anların', haritaYazi(), zorAnlar, 'dalga'))
-        : serit('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]} var`, bedenim, 'serit', 'nabiz'),
+        ? el('div', { class: 'kareler' }, kare('Bedenim', sira < 0 ? 'Hepsi geçti' : `Sırada ${BEDEN_KISA[sira]}`, bedenim, 'nabiz'), kare('Zor anların', haritaYazi(), zorAnlar, 'dalga'))
+        : serit('Bedenim', sira < 0 ? 'Hepsi geçti' : `Sırada ${BEDEN_KISA[sira]}`, bedenim, 'serit', 'nabiz'),
       bagSor() && bagSatiri(),
       d !== 0 && el('div', { style: 'text-align:center;margin-top:auto;padding-top:12px' }, dugme('Sigara içtim', () => ictim(b), 'yazi')));
   }
@@ -946,7 +948,7 @@
         el('div', {}, el('span', {}, 'Günde biriken'), el('b', {}, tl(Kayit.gunluk(S, bugun())))),
         el('div', {}, el('span', {}, 'Paket fiyatı'), el('b', {}, tl(x.tl))),
         el('div', {}, el('span', {}, 'İçilmeyen sigara'), el('b', {}, Math.round(Kayit.icilmeyen(S)).toLocaleString('tr-TR'))),
-        Object.entries(S.harcama).filter(([, y]) => y.tl > 0).sort((p, q) => (p[0] < q[0] ? -1 : 1)).map(([, y]) => el('div', {}, el('span', {}, `${y.ad}, ${tarih(y.g)}`), el('b', {}, `−${tl(y.tl)}`)))),
+        Object.entries(S.harcama).filter(([, y]) => y.tl > 0).sort((p, q) => (p[0] < q[0] ? -1 : 1)).map(([, y]) => el('div', {}, el('span', { class: 'kisaAd' }, `${tarih(y.g)}, ${y.ad}`), el('b', {}, `−${tl(y.tl)}`)))),
       el('p', { class: 'sola', style: 'margin-top:12px' }, 'Yalnızca “içmedim” dediğin günler sayılır.')),
       el('div', { class: 'alt' },
         tam ? dugme('Aldım', () => { koy('harcama', kimlik(), { ad: h.ad, tl: h.tl, g: bugun() }); koy('tek', 'hedef', { ad: '', tl: 0 }); kumbara(null); }) : dugme(h ? 'Hedefi değiştir' : 'Hedef koy', hedefSec, h ? 'dugme bos' : 'dugme'),
@@ -1013,8 +1015,8 @@
     const haberCiz = (acik) => {
       const onu = yeter && `${String(saat - 1).padStart(2, '0')}.45`;
       haberYeri.replaceChildren(...(S.uid && (haber || (acik && yeter))
-        ? [Dock.ayarSatiri({ ad: 'zil', baslik: 'Önceden haber ver', not: yeter ? `Her gün ${onu}’te ${p.length ? 'planını hatırlatır' : 'bildirim gelir'}` : 'Bu hafta sakin, haber gelmez', acik: haber, on: (d) => koy('tek', 'haber', { d: d ? 1 : 0 }) })]
-        : yeter ? [el('a', { class: 'serit', href: `hatirlat/${saat}.ics`, target: '_blank', rel: 'noopener' }, Dock.im('zil'), el('span', {}, el('b', {}, 'Önceden haber ver'), el('span', {}, `Takvimine her gün ${onu} hatırlatması ekler`)), el('span', { html: ikon('ileri', 22) }))] : []));
+        ? [Dock.ayarSatiri({ ad: 'zil', baslik: 'Önceden haber ver', not: yeter ? `Her gün ${onu}’te gelir` : 'Bu hafta sakin, gelmez', acik: haber, on: (d) => koy('tek', 'haber', { d: d ? 1 : 0 }) })]
+        : yeter ? [el('a', { class: 'serit', href: `hatirlat/${saat}.ics`, target: '_blank', rel: 'noopener' }, Dock.im('zil'), el('span', {}, el('b', {}, 'Önceden haber ver'), el('span', {}, `Her gün ${onu}’te takviminden`)), el('span', { html: ikon('ileri', 22) }))] : []));
     };
     haberCiz(false);
     bildirimAcikMi().then(haberCiz, () => {});
@@ -1120,7 +1122,7 @@
     const hat = (b, y, tel) => el('a', { class: 'serit', href: `tel:${tel}` }, el('span', {}, el('b', {}, b), el('span', {}, y)), el('span', { html: Dock.simge('tel', 32) }));
     iceri(docklu(ust('Destek al')), el('div', { class: 'orta' },
       el('p', { class: 'ana' }, 'Hekimin uygun gördüğü ilaçlar bırakma şansını artırır. Bunlara tek başına başlama.'),
-      hat('171’i ara', 'Sigara Bırakma Danışma Hattı, her gün 24 saat', '171'),
+      hat('171’i ara', 'Danışma hattı, her gün 24 saat', '171'),
       hat('Poliklinik randevusu', '182’yi ara ya da MHRS’den al', '182'),
       el('h2', { style: 'margin-top:26px;font-size:calc(19px * var(--g-y1, 1))' }, 'Düzenli ilaç kullanıyor musun?'), ilacSorusu(Kayit.kacinci(S, bugun()) > 0),
       el('p', { class: 'sola', style: 'margin-top:14px' }, 'Cevabın kaydedilmez. Bu uygulama hekim yerine geçmez.')),
@@ -1207,11 +1209,11 @@
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kaydın hesabında durur. Kendi sesin yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
             : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`), giris], hata),
-          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” zincirine işlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ciz(null)) }),
+          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? zincir().ad : 'Bağlı değil, dokunup seç', kisa: true, on: () => zincirSec(() => ciz(null)) }),
           Dock.ayarSatiri({ ad: 'takvim', baslik: 'Bırakma günü', not: `${tarih(S.tek.birak.g)} ${haftaGunu(S.tek.birak.g)}`, on: () => gunDegistir(() => ciz(null)) }),
           Dock.ayarSatiri({ ad: 'etiket', baslik: 'Sigara fiyatı', not: `Günde ${x.adet} adet, paketi ${tl(x.tl)}`, on: () => sigaraSayfasi(() => ciz(null)) }),
           Dock.ayarSatiri({ ad: 'kalp', baslik: 'Nedenlerim', not: nedenler().length ? `${nedenler().length} neden yazdın` : 'Neden bırakıyorsun?', on: nedenlerim }),
-          Dock.ayarSatiri({ ad: 'dalga', baslik: 'Zor anlarım ve planım', not: zorlar().length ? zorlar().map((t) => TETIK[t][0]).join(', ') : 'Seçilmedi', on: () => zorSec() }),
+          Dock.ayarSatiri({ ad: 'dalga', baslik: 'Zor anlarım ve planım', not: zorlar().length ? `${zorlar().length} zor an seçtin` : 'Henüz seçmedin', on: () => zorSec() }),
           Dock.ayarSatiri({ ad: 'mik', baslik: 'Sesim', not: S.ses ? 'Kendine bıraktığın ses hazır' : 'Kendine bir ses bırak', on: () => sesim() }),
           Dock.ayarSatiri({ ad: 'tel', baslik: 'Destek al', not: '171, poliklinik ve ilaçlar', on: destek }),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),

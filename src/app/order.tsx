@@ -32,7 +32,7 @@ export default function Order() {
               return c ? (
                 <>
                   <Ring bare size={46} n={countIn(c, week)} goal={goalOf(c, week)} days={daysIn(c, week)} />
-                  <Txt numberOfLines={2} style={{ flex: 1, fontFamily: font.heavy }}>{c.name}</Txt>
+                  <Txt numberOfLines={1} style={{ flex: 1, fontFamily: font.heavy }}>{c.name}</Txt>
                 </>
               ) : null;
             }}

@@ -170,7 +170,8 @@
   const marka = (z) => el('h1', { class: 'marka', style: `font-size:${z}px` }, logo(Math.round(z * 1.45)), AD);
   /** İç ekranın başlığı docklu olursa altında dock durur */
   const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
-  const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
+  /** Uzun kitap adı başlıkta küçülür, ekranı doldurmaz */
+  const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', { class: yazi.length > 24 ? 'uzun' : null }, yazi), sag && el('span', {}, sag));
   /** Silinenin yerinde durur: ekrandan çıkana kadar geri alınabilir */
   const geriAl = (yazi, on) => el('div', { class: 'geriAl' }, el('span', { role: 'status' }, yazi), dugme('Geri al', on, 'kucuk'));
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
@@ -463,7 +464,7 @@
     const h = Kayit.halka(S, bugun());
     return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), sayi, alt, { bugun: Kayit.gunDurumu(S, bugun()) === 1 && Kayit.islenir(S, bugun()) && h.sayilan <= h.hedef ? h.dolu - 1 : -1, etiket: `${sayi} ${alt}. Bu hafta ${h.n} gün okudun, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, ...ek });
   };
-  /** "103 sayfa kaldı, bu hızla 22 Ocak’ta biter" */
+  /** "103 sayfa kaldı, 22 Ocak’ta biter" */
   const kalanYazi = (id) => {
     const n = Kayit.kalan(S, id);
     const k = S.kitap[id];
@@ -473,10 +474,10 @@
       if (p) return `${n} sayfa kaldı, ${tarih(k.hedef)} için günde ${p.hafta} sayfa`;
     }
     const son = Kayit.bitis(S, id, b);
-    return `${n} sayfa kaldı${son ? `, bu hızla ${tarihte(son)} biter` : ''}`;
+    return `${n} sayfa kaldı${son ? `, ${tarihte(son)} biter` : ''}`;
   };
   const bagSatiri = () => {
-    const s = serit('Zincirine de işlensin mi?', 'Hangi zincir olduğunu sen seçersin', () => zincirSec(() => ana(null)), 'serit', 'zincir');
+    const s = serit('Zincirine de işlensin mi?', 'Zincirini sen seçersin', () => zincirSec(() => ana(null)), 'serit', 'zincir');
     s.dataset.bag = '1';
     return s;
   };
@@ -485,18 +486,18 @@
     if (!S.girdi) return karsila();
     const b = bugun();
     const bas = el('div', { class: 'bas', 'data-ev': b }, marka(24), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': 'Raf', on: () => raf(), html: `${Dock.simge('raf', 30)}<span>Raf</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: Dock.simge('ayar', 32) })));
-    const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk', 'kilit');
+    const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın yalnızca bu cihazda', ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
     const okuyor = Kayit.kitaplar(S, 'okuyorum');
     const sirada = Kayit.kitaplar(S, 'sirada').length;
     const id = Kayit.secili(S);
     const donen = Kayit.donen(S, b);
-    const cumle = donen && serit('Kitaptan bir cümle', donen.kitap, () => donenSayfasi(donen), 'serit renk', 'kitap');
+    const cumle = donen && serit('Kitaptan bir cümle', donen.kitap, () => donenSayfasi(donen), 'serit renk kisa', 'kitap');
     if (!id) {
       const bekleyen = Kayit.kitaplar(S, 'sirada').slice(0, 3);
       return goster(yon, bas, halkaCiz(String(Kayit.halka(S, b).n), 'gün okudun'),
         el('div', { class: 'ortali', style: 'margin-top:22px' }, el('b', { style: 'font-size:calc(22px * var(--g-y2, 1))' }, Kayit.kitaplar(S).length ? 'Sırada ne var?' : 'Hangi kitabı okuyorsun?'), el('p', { style: 'margin-top:6px' }, bekleyen.length ? 'Sıradakilerden birini aç ya da yenisini ekle.' : 'Kitabı ekle, kaldığın sayfayı burada tut.')),
-        bekleyen.map((x) => serit(x.ad, [x.yazar, `${x.sayfa} sayfa`].filter(Boolean).join(', '), () => kitapSayfasi(x.id), 'serit', 'kitap')),
+        bekleyen.map((x) => serit(x.ad, [`${x.sayfa} sayfa`, x.yazar].filter(Boolean).join(', '), () => kitapSayfasi(x.id), 'serit kisa', 'kitap')),
         el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme('Kitap ekle', () => kitapAra())), uyari, kapali, cumle);
     }
     const k = S.kitap[id];
@@ -514,9 +515,9 @@
       el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme('Okudum', () => nerede(id), 'dugme cekti'), dugme(surer ? 'Okumaya dön' : 'Okumaya başla', () => okurken(id), 'dugme bos')),
       uyari, kapali,
       bagSor() && bagSatiri(),
-      ara && serit('Bu kitap gitmiyor mu?', 'Yarım rafına kaldır, sonra dönersin', () => kitapSayfasi(id), 'serit', 'raf'),
+      ara && serit('Bu kitap gitmiyor mu?', 'Yarım rafına kaldırabilirsin', () => kitapSayfasi(id), 'serit', 'raf'),
       !cizili && cumle,
-      okuyor.filter((x) => x.id !== id).slice(0, 2).map((x) => serit(x.ad, `${Kayit.yer(S, x.id)}. sayfadasın`, () => { koy('tek', 'secili', { id: x.id }); ana('ileri'); }, 'serit', 'kitap')));
+      okuyor.filter((x) => x.id !== id).slice(0, 2).map((x) => serit(x.ad, `${Kayit.yer(S, x.id)}. sayfadasın`, () => { koy('tek', 'secili', { id: x.id }); ana('ileri'); }, 'serit kisa', 'kitap')));
   }
   function donenSayfasi(d) {
     const kapat = sayfa('Kitaptan bir cümle', el('h2', {}, d.kitap), el('blockquote', {}, d.m), d.s > 0 && el('p', { class: 'sola' }, `${d.s}. sayfa`), el('div', { class: 'yigin' }, dugme('Tamam', () => { degistir('alinti', d.id, { goz: d.kez, son: bugun() }); kapat(); ana(null); })));
@@ -549,7 +550,7 @@
         if (!r.ok) throw new Error(String(r.status));
         const l = Kayit.sonuclar(await r.json(), no13 ? '' : q);
         if (bu !== sira) return;
-        sonuc.replaceChildren(...l.map((k) => el('button', { type: 'button', class: 'serit sonuc', on: () => baski(k) }, el('span', {}, el('b', {}, k.ad), el('span', {}, [k.yazar, k.sayfa ? `${k.sayfa} sayfa` : ''].filter(Boolean).join(', '))), el('span', { class: 'ekle', html: ikon('arti', 20) }))));
+        sonuc.replaceChildren(...l.map((k) => el('button', { type: 'button', class: 'serit sonuc kisa', on: () => baski(k) }, el('span', {}, el('b', {}, k.ad), el('span', {}, [k.sayfa ? `${k.sayfa} sayfa` : '', k.yazar].filter(Boolean).join(', '))), el('span', { class: 'ekle', html: ikon('arti', 20) }))));
         durum.textContent = l.length ? 'Sayfa sayısı baskıya göre değişir, sonraki adımda düzeltirsin.' : 'Bulunamadı. Aşağıdan elle ekleyebilirsin.';
       } catch (e) {
         if (bu !== sira) return;
@@ -576,6 +577,12 @@
   const secenek = (ad, secili, l, degisti) => {
     const kutu = el('div', { class: 'cipler', role: 'radiogroup', 'aria-label': ad });
     for (const [k, y] of l) kutu.append(dugme(y, (e) => { [...kutu.children].forEach((x) => x.setAttribute('aria-checked', String(x === e.currentTarget))); degisti(k); }, 'cip', { role: 'radio', 'aria-checked': String(k === secili) }));
+    return kutu;
+  };
+  /** Dört raf yan yana, tek sıra */
+  const rafSec = (ad, secili, degisti) => {
+    const kutu = secenek(ad, secili, Object.entries(DURUM), degisti);
+    kutu.classList.add('sekme');
     return kutu;
   };
   /** Yeni kitabın ya da var olan kitabın bilgileri */
@@ -784,12 +791,12 @@
       el('div', { class: 'orta' }, silinen,
         el('div', { class: 'kart duz' }, kitapCizim(k.durum === 'bitti' ? 1 : y / k.sayfa), el('span', {}, el('b', {}, `${k.durum === 'bitti' ? k.sayfa : y} / ${k.sayfa}`), k.yazar && el('span', { class: 'sola' }, k.yazar), el('span', { class: 'sola' }, DURUM[k.durum]))),
         satirlari.length > 0 && el('div', { class: 'kayitlar' }, satirlari.map(([a, b]) => el('div', {}, el('span', {}, a), el('b', {}, b)))),
-        okuyor && Kayit.kalan(S, id) > 0 && serit('Ne zaman bitsin?', plan ? `${tarih(k.hedef)} için günde ${plan.hafta} sayfa` : k.hedef && k.hedef < bugun() ? `${tarih(k.hedef)} geçti, yeni gün seçebilirsin` : son ? `Bu hızla ${tarihte(son)} biter` : 'Bir gün seç, günde kaç sayfa okuyacağını gör', () => bitisSayfasi(id), 'serit', 'takvim'),
-        serit('Alıntılar', n ? `${n} cümle` : 'Altını çizdiğin cümleleri sakla', () => (n ? alintiListesi(id) : alintiEkle(id)), 'serit', 'tirnak'),
+        okuyor && Kayit.kalan(S, id) > 0 && serit('Ne zaman bitsin?', plan ? `Günde ${plan.hafta} sayfa, ${tarih(k.hedef)}` : k.hedef && k.hedef < bugun() ? `${tarih(k.hedef)} geçti` : son ? `Bu hızla ${tarihte(son)} biter` : 'Bir bitiş günü seç', () => bitisSayfasi(id), 'serit', 'takvim'),
+        serit('Alıntılar', n ? `${n} cümle` : 'Altını çizdiklerini sakla', () => (n ? alintiListesi(id) : alintiEkle(id)), 'serit', 'tirnak'),
         l.length > 0 && el('h2', {}, 'Son okumaların'),
         l.length > 0 && el('div', { class: 'okumalar' }, l.slice(-5).reverse().map((o) => el('button', { type: 'button', 'aria-label': `${gunAdi(o.g)}, ${o.s}. sayfa, düzelt`, on: () => nerede(id, o.id) }, el('span', {}, gunAdi(o.g)), el('span', {}, [o.n > 0 && `${o.n} sayfa`, o.dk > 0 && Kayit.sureYazi(o.dk)].filter(Boolean).join(', ') || `${o.s}. sayfa`), el('span', { html: ikon('ileri', 18) })))),
         el('h2', {}, 'Hangi rafta?'),
-        secenek('Hangi rafta?', k.durum, Object.entries(DURUM), (d) => durumDegis(id, d))),
+        rafSec('Hangi rafta?', k.durum, (d) => durumDegis(id, d))),
       el('div', { class: 'alt' }, okuyor ? dugme('Okudum', () => nerede(id)) : k.durum !== 'bitti' && dugme(k.durum === 'yarim' ? 'Kaldığım yerden oku' : 'Okumaya başla', () => durumDegis(id, 'okuyorum')),
         el('div', { class: 'yanyana' }, dugme('Düzelt', () => baski({ ...k }, id), 'yazi'), dugme('Sil', () => silSayfasi(id), 'yazi'))));
   }
@@ -897,12 +904,11 @@
     const satir = (k) => {
       const y = Kayit.yer(S, k.id);
       const n = Kayit.alintilar(S, k.id).length;
-      const alt = rafta === 'bitti' ? [k.bas && k.son && k.bas !== k.son ? `${k.bas.slice(0, 7) === k.son.slice(0, 7) ? utc(k.bas).getUTCDate() : tarih(k.bas)} – ${tarih(k.son)}` : k.son && tarih(k.son), n > 0 && `${n} alıntı`] : rafta === 'sirada' ? [k.yazar, `${k.sayfa} sayfa`] : [`${y}. sayfadasın`, `${k.sayfa} sayfa`];
-      return serit(k.ad, alt.filter(Boolean).join(', '), () => kitapSayfasi(k.id), 'serit', 'kitap');
+      const alt = rafta === 'bitti' ? [k.bas && k.son && k.bas !== k.son ? `${k.bas.slice(0, 7) === k.son.slice(0, 7) ? utc(k.bas).getUTCDate() : tarih(k.bas)} – ${tarih(k.son)}` : k.son && tarih(k.son), n > 0 && `${n} alıntı`] : rafta === 'sirada' ? [`${k.sayfa} sayfa`, k.yazar] : [`${y}. sayfadasın`, `${k.sayfa} sayfa`];
+      return serit(k.ad, alt.filter(Boolean).join(', '), () => kitapSayfasi(k.id), 'serit kisa', 'kitap');
     };
     const yillar = rafta === 'bitti' ? [...new Set(l.map((k) => (k.son || bugun()).slice(0, 4)))].sort().reverse() : [];
-    const cipler = secenek('Raf', rafta, Object.entries(DURUM), (x) => raf(x));
-    cipler.classList.add('sekme');
+    const cipler = rafSec('Raf', rafta, (x) => raf(x));
     const BOS = { okuyorum: 'Okuduğun kitap yok.', sirada: 'Sıraya koyduğun kitap yok.', bitti: 'Biten kitabın sırtı burada, yılın rafında durur.', yarim: 'Yarıda bıraktığın kitap yok.' };
     iceri(docklu(ust('Raf', null, eve)), el('div', { class: 'orta' }, cipler,
       !l.length && el('p', { class: 'ortali', style: 'margin-top:40px' }, BOS[rafta]),
@@ -986,7 +992,7 @@
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kitapların hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
             : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`), giris], hata),
-          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” zincirine işlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
+          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? zincir().ad : 'Bağlı değil, dokunup seç', kisa: true, on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
           Dock.ayarSatiri({ ad: 'ara', baslik: 'Kitap araması', not: 'Kitaplar nereden geliyor?', on: () => sayfa('Kitap araması', el('h2', {}, 'Kitap araması'), el('p', { class: 'sola' }, 'Aradığın ad ya da ISBN, herkese açık Open Library kütüphanesine sorulur. Adın ve hesabın gönderilmez.')) }),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
         ),

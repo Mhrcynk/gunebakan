@@ -306,7 +306,7 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
     <Press key={id || 'new'} to={0.985} accessibilityRole="radio" accessibilityState={{ checked: pick === id }} onPress={() => setPick(id)} style={[{ minHeight: 56, borderRadius: 40, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 22, paddingVertical: 8 }, pick !== id && { borderWidth: 2, borderColor: color.faint, paddingHorizontal: 20, paddingVertical: 6 }]}>
       {pick === id && <HalkaBack full />}
       <View style={{ flex: 1 }}>
-        <Txt style={{ fontFamily: font.heavy, fontSize: 16.5, ...(pick === id && { color: color.on }) }}>{title}</Txt>
+        <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 16.5, ...(pick === id && { color: color.on }) }}>{title}</Txt>
         {!!note && <Txt kind="note" style={pick === id && { color: color.on }}>{note}</Txt>}
       </View>
       {pick === id && <Icon name="check" tint={color.on} />}
