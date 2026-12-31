@@ -238,7 +238,13 @@
   /** 10 ya da 13 haneliyse ISBN sayılır */
   const isbn = (t) => { const x = String(t).replace(/[\s-]/g, ''); return /^(\d{13}|\d{9}[\dXx])$/.test(x) ? x.toUpperCase() : null; };
 
-  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, aylar, bitis, gunluk, alintilar, donen, sonuclar, isbn };
+  /** Günebakan'da halkaya takılan iz: pazartesi -> o hafta biten kitap */
+  const izler = (s) => {
+    const t = {};
+    for (const k of kitaplar(s, 'bitti')) if (k.son) (t[pazartesi(k.son)] = t[pazartesi(k.son)] || []).push(k.ad);
+    return Object.fromEntries(Object.entries(t).map(([h, l]) => [h, `${l.length > 2 ? `${l.length} kitap` : l.join(' ve ')} bitti`]));
+  };
+  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, aylar, izler, bitis, gunluk, alintilar, donen, sonuclar, isbn };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

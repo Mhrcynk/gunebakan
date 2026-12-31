@@ -85,6 +85,10 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - Yılın güneşi: Ben, yıl sayfası, yeni yıl, Nasıl çalışır
 - Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş ve pazar kartı, hatırlatma; Geçer dalgası, Sayfa Arası ana ekranı, Dile Gel ana ekranı
 
+## Zincirde iz (`marks.ts`)
+- Nerede görünür: zincir ekranı (dik, yatık, süreli zincirin çemberi), haftanın kutusu, bitiş, yıl sayfası, Defter, Nasıl çalışır
+- Hâlleri: ilk hafta (ortadaki halka), seçili halka, arkadaşın küçük halkası ve zincirin ucu aynı haftada, uzun kitap adı, iki kitap, cümlesi olan hafta, bu hafta
+
 ## Dalgalar (`ortak/dalga.js`)
 - Nerede görünür: zincir kutusu ve zincir ekranındaki "Canım çekti", `urge`, Geçer dalgası, Geçer "Geçti" ve "Zor anların", Nasıl çalışır, gizlilik sayfası
 - Hâlleri: ilk dalga, tek hafta, azalan, artan, boş hafta; kendi sözü olan ve olmayan; Geçer'e bağlı olan ve olmayan zincir; işaretlenmiş, izinli ve bitmiş gün

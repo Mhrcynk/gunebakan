@@ -375,3 +375,5 @@ Sitelerin ana sayfasındaki parça listesine bakıldı, parçalar tek tek açıl
 | bencho.dev | Segment timer, Stories | Alınmadı: geri sayım isteği uzatır, hikâye düzeni ay sayfasını birkaç ekrana böler |
 | transitions.dev | Texts reveal, Page side-by-side | Uygulamanın kendi `Enter` hareketi aynı işi görüyor |
 | kobra.systems, uiarc.dev, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
+
+Zincirde iz (aynı gün) yeni ekran açmadı: kitap ve konuşma balonu uygulamanın kendi kalemiyle, yan uygulamanın kendi rengiyle çizildi.

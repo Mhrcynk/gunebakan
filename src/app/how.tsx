@@ -68,6 +68,7 @@ export default function How() {
             ['Dile Gel', 'İngilizce konuşturur.'],
             ['Sayfa Arası', 'basılı kitabında kaldığın yeri tutar.'],
             ['Zincirine işlensin istersen', 'Uygulamalar ekranında anahtarını aç ve zincirini seç. Orada yaptığın gün burada da işaretlenir.'],
+            ['Biten kitap ve ders', 'zincirinde o haftanın halkasına takılır.'],
           ]} />
         </Fold>
         <Fold title="Bildirim ve ana ekran">

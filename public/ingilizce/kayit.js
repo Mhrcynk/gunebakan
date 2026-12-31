@@ -148,7 +148,16 @@
     for (const x of Object.values(s.hafta)) for (const g of [...(x.once || []), ...(x.adim || [])]) { const p = pazartesi(g).slice(0, 7); h[p] = (h[p] || 0) + 1; }
     return Object.fromEntries(Object.entries(h).map(([p, n]) => [p, `${n} ders`]));
   };
-  const Kayit = { SEVIYELER, SINAV_EN_COK, haftaAdi, seviye, yer, seviyeBul, siradaki, turPuani, haftalar, aylar, pazartesi, calisilan, halka, islenir, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
+  /** Günebakan'da halkaya takılan iz: pazartesi -> bitirilen ders. adi: haftanın kayıttaki adından görünen adı. Baştan alınan dersin ilk bitişi de durur */
+  const izler = (s, adi, boy) => {
+    const h = {};
+    for (const [k, x] of Object.entries(s.hafta)) {
+      const once = x.n > 0 && x.once && x.once.length ? [...x.once].sort().pop() : null;
+      for (const g of [once, (x.adim || [])[boy - 1]]) if (g && adi(k)) h[pazartesi(g)] = `“${adi(k)}” dersi bitti`;
+    }
+    return h;
+  };
+  const Kayit = { SEVIYELER, SINAV_EN_COK, haftaAdi, seviye, yer, seviyeBul, siradaki, turPuani, haftalar, aylar, izler, pazartesi, calisilan, halka, islenir, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

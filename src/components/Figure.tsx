@@ -5,11 +5,12 @@ import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 import { dateOf, Day, formatWeek, mondayOf, monthOf, toISO } from '@/lib/calendar';
 import { Chain, countIn, daysIn, goalOf, livedIn } from '@/lib/chains';
 import { arrowOf, layoutFor, linksOf, monthLabels, PICKED, PICKED_HALO, screenMonths } from '@/lib/layout';
+import { type Mark, markIn } from '@/lib/marks';
 import { color, font } from '@/theme';
 import { Tip } from './Aim';
 import { RingShape } from './Ring';
 
-type Props = { chain: Chain; weeks: Day[]; today: Day; scale: number; wide?: boolean; selected?: Day | null; onSelect?: (w: Day) => void; crop?: boolean; /** Arkadaşla birlikte kapanan haftalar: halkaya takılı küçük bir halka */ shared?: Day[]; /** Zincirin ucu: ucundakinin haftası üç ışınla durur */ tip?: Day | null };
+type Props = { chain: Chain; weeks: Day[]; today: Day; scale: number; wide?: boolean; selected?: Day | null; onSelect?: (w: Day) => void; crop?: boolean; /** Arkadaşla birlikte kapanan haftalar: halkaya takılı küçük bir halka */ shared?: Day[]; /** Zincirin ucu: ucundakinin haftası üç ışınla durur */ tip?: Day | null; /** Yan uygulamada biten kitap ve dersler: halkaya takılı küçük bir kitap ya da konuşma balonu */ marks?: Mark[] };
 export const FIGURE = { width: 390, height: 648 };
 export const WIDE = { width: 844, height: 390 };
 /** Süreli zincirin çemberi için daha alçak kadraj */
@@ -29,8 +30,22 @@ const Later = memo(function Later({ cx, cy, r, date }: { cx: number; cy: number;
   );
 });
 
+/** Halkaya takılan iz. r: yarı boyu */
+const MarkShape = memo(function MarkShape({ cx, cy, r, kind }: { cx: number; cy: number; r: number; kind: Mark['kind'] }) {
+  const line = { stroke: color.ink, strokeWidth: 1.7, strokeLinejoin: 'round' as const };
+  return (
+    <G transform={`translate(${cx} ${cy}) scale(${r / 7})`}>
+      {kind === 'kitap' ? (
+        <Path d="M-4.6 -6.6H4a1.9 1.9 0 0 1 1.9 1.9V6.4H-4.2A1.8 1.8 0 0 1 -5.9 4.6V-5.4A1.2 1.2 0 0 1 -4.6 -6.6ZM-5.9 4.6Q-5.9 2.9 -4.2 2.9H5.9" fill={color.kitapBoya} {...line} />
+      ) : (
+        <Path d="M-6.4 -6H6.4V3H0L-3.8 6.6V3H-6.4Z" fill={color.ingilizceBoya} {...line} />
+      )}
+    </G>
+  );
+});
+
 /** Çizimin kendisi. Ekranda Figure, yıl sayfasında YearPaper kullanır */
-export function FigureArt({ chain, weeks, today, wide = false, selected, shared, tip, paper }: ArtProps) {
+export function FigureArt({ chain, weeks, today, wide = false, selected, shared, tip, marks, paper }: ArtProps) {
   const { cx, cy } = centre(wide);
   const l = layoutFor(weeks.length, wide);
   const month = paper?.month ?? 12;
@@ -41,7 +56,7 @@ export function FigureArt({ chain, weeks, today, wide = false, selected, shared,
   // Seçilmediyse yatık şekilde bu hafta. Yıl daha başlamadıysa ilk halka
   const first = at < 0 && weeks[0] > current ? 0 : at;
   const sel = selected != null && weeks.includes(selected) ? weeks.indexOf(selected) : wide || selected != null ? first : -1;
-  const busy = !!shared && [weeks[0], weeks[l.upper + 1]].some((w) => shared.includes(w));
+  const busy = [weeks[0], weeks[l.upper + 1]].some((w) => shared?.includes(w) || marks?.some((m) => m.week === w));
   const fixed = useMemo(
     () => ({
       links: linksOf(l, cx, cy, calm ? (i) => i <= at : undefined, calm ? 3.7 : 3),
@@ -107,6 +122,24 @@ export function FigureArt({ chain, weeks, today, wide = false, selected, shared,
           </G>
         );
       })}
+      {marks?.map((m) => {
+        const i = weeks.indexOf(m.week);
+        const s = l.spots[i];
+        if (!s) return null;
+        const eight = l.kind === 'eight';
+        const crowd = !!shared?.includes(m.week) || m.week === tip;
+        // Sekizde halkanın dışında durur: arkadaşın küçük halkası ya da ucun ışınları varsa onların da dışında, ortadaki halkada komşularından uzakta.
+        // Çemberde halkalar kenara dayanır, iz halkanın üstüne biner; yeri doluysa yana kayar
+        const q = eight ? Math.max(7, l.radius * 0.62) : 12;
+        const out = eight ? (calm && i === sel ? big + PICKED_HALO : R) + (crowd ? l.radius * 0.9 : 0) + (i ? 0 : l.radius * 0.8) + q + 2 : l.radius + 2;
+        const turn = Math.atan2(s.ny, s.nx) + (!eight && crowd ? 0.8 : 0);
+        const box = wide ? WIDE : FIGURE;
+        const keep = (v: number, max: number) => Math.min(max - q - 1, Math.max(q + 1, v));
+        const y = keep(cy + s.y + Math.sin(turn) * out, box.height);
+        // En üstteki halka seçiliyken üstünde yer kalmaz: iz halkanın omzuna kayar, sayıya binmez
+        const side = Math.sqrt(Math.max(0, out * out - (y - cy - s.y) ** 2)) * (Math.cos(turn) < 0 ? -1 : 1);
+        return <MarkShape key={`iz${m.week}`} cx={keep(cx + s.x + side, box.width)} cy={y} r={q} kind={m.kind} />;
+      })}
       {tip != null && weeks.includes(tip) && (() => {
         const s = l.spots[weeks.indexOf(tip)];
         const out = calm && weeks.indexOf(tip) === sel ? big + PICKED_HALO + 2 : l.radius * (l.kind === 'eight' ? 1.55 : 1.28);
@@ -128,7 +161,7 @@ export function FigureArt({ chain, weeks, today, wide = false, selected, shared,
 
 /** Zincirin tamamı: kum saati, sonsuzluk ya da çember */
 export function Figure({ scale, onSelect, crop, ...art }: Props) {
-  const { chain, weeks, wide = false, selected, shared, tip } = art;
+  const { chain, weeks, wide = false, selected, shared, tip, marks = [] } = art;
   const box = wide ? WIDE : FIGURE;
   const { cx, cy } = centre(wide);
   const l = layoutFor(weeks.length, wide);
@@ -149,7 +182,7 @@ export function Figure({ scale, onSelect, crop, ...art }: Props) {
               onPress={() => onSelect(w)}
               accessibilityRole="button"
               accessibilityState={{ selected: w === selected }}
-              accessibilityLabel={`${formatWeek(w)}, ${countIn(chain, w)} gün${shared?.includes(w) ? ', birlikte kapandı' : ''}${w === tip ? ', zincirin ucu' : ''}`}
+              accessibilityLabel={`${formatWeek(w)}, ${countIn(chain, w)} gün${shared?.includes(w) ? ', birlikte kapandı' : ''}${w === tip ? ', zincirin ucu' : ''}${markIn(marks, w) && `, ${markIn(marks, w)}`}`}
               style={{ position: 'absolute', left: (cx + s.x - hit) * scale, top: (cy + s.y - hit - top) * scale, width: hit * 2 * scale, height: hit * 2 * scale, borderRadius: hit }}
             />
           );

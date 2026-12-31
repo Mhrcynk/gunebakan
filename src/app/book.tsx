@@ -11,12 +11,13 @@ import { PageHead } from '@/components/Head';
 import { Button, Field, Txt } from '@/components/ui';
 import { chainYear, formatWeek, toISO } from '@/lib/calendar';
 import { Chain, countIn, daysIn, goalOf, Page, allPages, pageYear } from '@/lib/chains';
+import { markIn, marksOf } from '@/lib/marks';
 import { monthName, monthsOf } from '@/lib/month';
 import { LINE_MAX } from '@/lib/words';
 import { useStore } from '@/state/store';
 
 /** Bir hafta: halkası ve cümlesi. Cümleye dokununca düzeltilir. */
-function Week({ chain, page }: { chain: Chain; page: Page }) {
+function Week({ chain, page, mark }: { chain: Chain; page: Page; /** O hafta biten kitap ya da ders */ mark: string }) {
   const { dispatch } = useStore();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(page.line);
@@ -39,7 +40,7 @@ function Week({ chain, page }: { chain: Chain; page: Page }) {
     <Press
       disabled={!page.line}
       accessibilityRole={page.line ? 'button' : 'text'}
-      accessibilityLabel={`${date}: ${[page.line, ...page.old].filter(Boolean).join(', ')}${page.line ? '. Düzeltmek için dokun' : ''}`}
+      accessibilityLabel={`${date}: ${[page.line, ...page.old, mark].filter(Boolean).join(', ')}${page.line ? '. Düzeltmek için dokun' : ''}`}
       onPress={() => (setText(page.line), setOpen(true))}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 88, paddingVertical: 7, marginLeft: -8 }}
     >
@@ -48,6 +49,7 @@ function Week({ chain, page }: { chain: Chain; page: Page }) {
         <Txt kind="label">{date}</Txt>
         {!!page.line && <Txt>{page.line}</Txt>}
         {page.old.map((t) => <Txt key={t} kind="note">{t}</Txt>)}
+        {!!mark && <Txt kind="note">{mark}</Txt>}
       </View>
     </Press>
   );
@@ -56,7 +58,7 @@ function Week({ chain, page }: { chain: Chain; page: Page }) {
 /** Yılın defteri: kapanan halkaların cümleleri. Zincir verilmezse o yılın bütün zincirleri. */
 export default function Book() {
   const { id, year: asked } = useLocalSearchParams<{ id?: string; year?: string }>();
-  const { state, today } = useStore();
+  const { state, today, cloud } = useStore();
   const only = id ? state.chains.find((c) => c.id === id) : undefined;
   // Tek zincirin süreli defteri bölünmez; ötekiler cümlenin yılına göre ayrılır
   const all = state.chains.filter((c) => !id || c.id === id).map((c) => ({ c, pages: allPages(c) }));
@@ -86,7 +88,7 @@ export default function Book() {
       {books.map(({ c, pages }) => (
         <View key={c.id}>
           {!only && <Txt kind="title" style={{ marginTop: 18 }}>{c.name}</Txt>}
-          {pages.map((p) => <Week key={p.week} chain={c} page={p} />)}
+          {pages.map((p) => <Week key={p.week} chain={c} page={p} mark={markIn(marksOf(cloud.sisters, c), p.week)} />)}
         </View>
       ))}
     </Screen>

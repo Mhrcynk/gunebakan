@@ -13,6 +13,12 @@
   let C, H, S;
   const seviye = () => Kayit.seviye(S) || 'A1';
   const haftaAdi = (s = seviye()) => Kayit.haftaAdi(s);
+  /** Kayıttaki '1' ya da 'B1-1' adından dersin adı */
+  const dersAdi = (k) => {
+    const [s, no] = k.includes('-') ? k.split('-') : ['A1', k];
+    const h = C.seviyeler[s] && C.seviyeler[s].haftalar[no - 1];
+    return h ? h.ad : '';
+  };
   const haftayiKur = () => { H = C.seviyeler[seviye()].haftalar[0]; };
 
   // ---- kayıt ----
@@ -543,7 +549,7 @@
         S.bekleyen = S.bekleyen.filter((g) => !gunler.includes(g));
         yaz(true);
       }
-      const ozet = { zincir: z ? z.id : '', haftalar: Kayit.haftalar(S, H.gunler.map((g) => g.adim)), aylar: Kayit.aylar(S), z: S.ayar.bag || 0 };
+      const ozet = { zincir: z ? z.id : '', haftalar: Kayit.haftalar(S, H.gunler.map((g) => g.adim)), aylar: Kayit.aylar(S), izler: Kayit.izler(S, dersAdi, H.gunler.length), z: S.ayar.bag || 0 };
       if (!Dock.ozetGuncel(ozet, uzak.ozet, Kayit.ayni)) await B.ozetYaz(uid, ozet);
       hesapHata = '';
       if ((degisti || (bagSor() && !ekran.querySelector('[data-bag]'))) && evdeMi()) ana(null);

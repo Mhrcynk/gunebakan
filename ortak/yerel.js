@@ -3,7 +3,7 @@
  * Günebakan'ın kaydını (zincir/v1) yalnızca Günebakan yazar. Yan uygulama onu okur, yazacağını aradaki kutuya (yan/v1) bırakır,
  * Günebakan açılınca ya da öne gelince alır (src/lib/sisterBox.web.ts).
  *
- * yan/v1: { <uygulama>: { zincir, haftalar, aylar, z, istek, ac, bas, giden, satir } }
+ * yan/v1: { <uygulama>: { zincir, haftalar, aylar, izler, z, istek, ac, bas, giden, satir } }
  *   zincir, haftalar, z   bağlı zincir, hafta hafta yapılan iş, bağın seçildiği an (hesapta yan.<uygulama>)
  *   istek                 Uygulamalar'daki anahtar: { zincir, z }. Yan uygulama açılınca uygular
  *   ac, bas, giden, satir Günebakan'ın alacağı işler: yeni zincir, başlangıç günü, işaretler, yarına bir satır
@@ -46,7 +46,7 @@ export const yerel = (uygulama) => {
       const n = not();
       const kayit = json(ZINCIRLER);
       const zincirler = bag.izinle((kayit.chains || []).filter((c) => c && c.id && c.name && c.start), kayit.izin);
-      return { profil: null, kayit: null, zincirler: islenmis(zincirler, n), ozet: { zincir: n.zincir || '', haftalar: n.haftalar || {}, ...(n.aylar ? { aylar: n.aylar } : null), z: n.z || 0, ...(n.istek ? { istek: n.istek } : null) } };
+      return { profil: null, kayit: null, zincirler: islenmis(zincirler, n), ozet: { zincir: n.zincir || '', haftalar: n.haftalar || {}, ...(n.aylar ? { aylar: n.aylar } : null), ...(n.izler ? { izler: n.izler } : null), z: n.z || 0, ...(n.istek ? { istek: n.istek } : null) } };
     },
     /** Yan uygulamanın kendi kaydı zaten bu cihazdadır */
     yaz: async () => {},

@@ -5,6 +5,8 @@ import { LOGO_CIZGI, LOGO_DAIRE } from '../../ortak/logo';
 import { LOGO_ICI } from '../../ortak/renk';
 import type { Day } from '@/lib/calendar';
 import { type Chain, wholeSun } from '@/lib/chains';
+import { marksOf } from '@/lib/marks';
+import type { SisterNotes } from '@/lib/sisters';
 import { cellsOf, PAPER, sumOf } from '@/lib/yearPage';
 import { color, font } from '@/theme';
 import { APP_NAME } from './Brand';
@@ -12,9 +14,9 @@ import { FigureArt } from './Figure';
 import { Paper } from './Paper';
 import { WholeRays } from './YearSun';
 
-type Props = { chains: Chain[]; year: number; today: Day; width: number; /** Yılın bütün zincirleri: tek güneş hepsinindir, bu kâğıttakilerin değil */ every: Chain[]; /** Yılın adı */ title: string; /** Birden çok kâğıt varsa: "2/3" */ page?: string };
+type Props = { chains: Chain[]; year: number; today: Day; width: number; /** Yılın bütün zincirleri: tek güneş hepsinindir, bu kâğıttakilerin değil */ every: Chain[]; /** Halkalara takılan kitap ve dersler */ sisters: SisterNotes; /** Yılın adı */ title: string; /** Birden çok kâğıt varsa: "2/3" */ page?: string };
 /** Yılın kâğıdı: ekranda, görselde ve yazıcıda aynı çizim. Not ve arkadaş yazmaz */
-export function YearPaper({ chains, every, year, today, width, title, page }: Props) {
+export function YearPaper({ chains, every, year, today, width, sisters, title, page }: Props) {
   const cells = cellsOf(chains, year, !!title);
   const mid = PAPER.width / 2;
   // Tek zincirin kâğıdında güneş, sekizin söylediğini yineler
@@ -30,7 +32,7 @@ export function YearPaper({ chains, every, year, today, width, title, page }: Pr
         {cells.map((c) => (
           <Fragment key={c.chain.id}>
             <G transform={`translate(${c.x - 195 * c.scale} ${c.y - 324 * c.scale}) scale(${c.scale})`}>
-              <FigureArt chain={c.chain} weeks={c.weeks} today={today} paper={{ nums: c.nums, month: c.month }} />
+              <FigureArt chain={c.chain} weeks={c.weeks} today={today} marks={marksOf(sisters, c.chain)} paper={{ nums: c.nums, month: c.month }} />
             </G>
             {c.name.lines.map((line, i) => (
               <SvgText key={i} x={c.textX} y={c.textY + i * c.name.size * 1.2} textAnchor="middle" fontFamily={font.heavy} fontSize={c.name.size} fill={color.ink}>{line}</SvgText>

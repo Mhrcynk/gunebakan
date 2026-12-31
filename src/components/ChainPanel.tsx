@@ -18,6 +18,7 @@ import { chainYear, DAY, Day, formatDayIn, formatRangeShort, formatWeek, mondayO
 import { aheadOf, askedIn, Chain, closedCount, durationName, endOf, goalText, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearNameOf, yearsOf } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useLook } from '@/lib/look';
+import { markIn, marksOf } from '@/lib/marks';
 import { isWork, offOf, worksIn } from '@/lib/workdays';
 import { sharedWeeks, weeksWith } from '@/lib/together';
 import { useStore } from '@/state/store';
@@ -49,6 +50,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const turn = (to: number | null) => { setTurned(to); setPicked(null); };
 
   const weeks = useMemo(() => ringsOf(chain, year), [chain, year]);
+  const marks = marksOf(cloud.sisters, chain);
 
   const current = mondayOf(today);
   // Yılın son haftasında başlayan zincirde bu haftanın halkası çizimde değildir, altta yine de o durur
@@ -100,7 +102,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   /** Yatık sonsuzluk */
   const spread = (scale: number) => (
     <View>
-      <Figure chain={chain} weeks={weeks} today={today} scale={scale} wide shared={shared} tip={tipWeek} {...(infinity ? { selected, onSelect: pick } : null)} />
+      <Figure chain={chain} weeks={weeks} today={today} scale={scale} wide shared={shared} tip={tipWeek} marks={marks} {...(infinity ? { selected, onSelect: pick } : null)} />
       {!infinity && <Txt kind="title" style={{ position: 'absolute', top: 18 * scale, left: 0, right: 0, textAlign: 'center' }}>{chain.weeks ? durationName(chain.weeks) : year}</Txt>}
       <View pointerEvents="none" style={{ position: 'absolute', left: 95 * scale, width: 220 * scale, top: 150 * scale }}>
         <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 220 * scale, 29, 2)]}>{chain.name}</Txt>
@@ -137,6 +139,9 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const pages = pagesOf(chain, year);
   const page = pages.find((p) => p.week === selected);
   const note = page && (page.line || page.old[page.old.length - 1]);
+  // Yan uygulamada biten kitap ya da ders o haftanın sözüdür; bu haftada kalan gün de yazar
+  const iz = markIn(marks, selected);
+  const say = iz && !note && selected !== current ? iz : note || statusText(chain, selected, today);
   const long = kind === 'eight';
   const column = Math.min(width, COLUMN);
   // Üst satır öteki ekranlarla aynı yerde ve boydadır
@@ -178,7 +183,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     );
     return (
       <View>
-        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} shared={shared} tip={tipWeek} />
+        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} shared={shared} tip={tipWeek} marks={marks} />
         {words(112, chain.name, total.days ? `${days} ${chain.quit ? 'direndin' : 'oldu'}${withWhom && `\n${withWhom}`}` : withWhom || rule)}
         {guide.on ? (
           <View style={{ position: 'absolute', left: (scale < 0.76 ? 74 : 98) * scale, width: (scale < 0.76 ? 242 : 194) * scale, top: 443 * scale }}><EyeTip size={scale < 0.76 ? 12 : 14.5} tight={scale < 0.86} onClose={guide.close} /></View>
@@ -196,7 +201,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     const scale = Math.min((width - 16) / FIGURE.width, room / CROP.height, 1.35);
     return (
       <View>
-        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} crop shared={shared} tip={tipWeek} />
+        <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} crop shared={shared} tip={tipWeek} marks={marks} />
         {kind === 'circle' && tip && (
           <Press to={0.97} accessibilityRole="button" accessibilityLabel={`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`} onPress={toTip} style={{ position: 'absolute', left: 128 * scale, width: 134 * scale, top: (290 - CROP.top) * scale, minHeight: 92 * scale, justifyContent: 'center' }}>
             <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 134 * scale, 21)]}>{tip.aim.ad}</Txt>
@@ -249,7 +254,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
             <View style={{ flex: 1 }}>
               <Swap value={selected === current ? 'Bu hafta' : formatWeek(selected)}>{(t) => <Txt kind="strong">{t}</Txt>}</Swap>
-              <Swap value={note || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={scale > 1 ? 2 : 1}>{t}</Txt>}</Swap>
+              <Swap value={say}>{(t) => <Txt kind="note" numberOfLines={scale > 1 || say === iz ? 2 : 1}>{t}</Txt>}</Swap>
+              {!!iz && say !== iz && <Txt kind="note" numberOfLines={2}>{iz}</Txt>}
             </View>
             {can && selected !== current && <Button small look="outline" title="Bu hafta" accessibilityLabel="Bu haftaya dön" onPress={() => turn(null)} />}
             {can && selected === current && off && !done && <OffWord kind={off} />}

@@ -12,6 +12,7 @@ import { aimLine, aimState, aimWeek, carry } from '@/lib/aim';
 import { mondayOf, WEEK, yearOf } from '@/lib/calendar';
 import { closedCount, durationName, firstWeek, MAX_WEEKS, pagesOf, ringsOf, totalOf, totalText } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
+import { marksOf } from '@/lib/marks';
 import { Person } from '@/components/Person';
 import { andList, sharedWeeks, shortNames, tieNames } from '@/lib/together';
 import { isWork } from '@/lib/workdays';
@@ -21,7 +22,7 @@ import { font } from '@/theme';
 
 function Finish() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { today, dispatch, together } = useStore();
+  const { today, dispatch, together, cloud } = useStore();
   const chain = useChain(id);
   const { width, height } = useStage();
   const insets = useSafeAreaInsets();
@@ -81,7 +82,7 @@ function Finish() {
       {pagesOf(chain, yearOf(today)).length > 0 && <Button small title="Defterini oku" look="outline" onPress={() => router.push({ pathname: '/book', params: { id: chain.id } })} style={{ alignSelf: 'flex-start', marginTop: 12 }} />}
       <View style={{ alignItems: 'center', marginHorizontal: -24, marginTop: 8 }}>
         <View>
-          <Figure chain={chain} weeks={weeks} today={today} scale={scale} crop={crop} shared={both} tip={tip?.kind === 'going' ? null : tip && aimWeek(tip.aim, chain, g, today)} />
+          <Figure chain={chain} weeks={weeks} today={today} scale={scale} crop={crop} marks={marksOf(cloud.sisters, chain)} shared={both} tip={tip?.kind === 'going' ? null : tip && aimWeek(tip.aim, chain, g, today)} />
           {kind === 'circle' && (
             <View pointerEvents="none" style={{ position: 'absolute', left: 133 * scale, width: 124 * scale, top: (296 - CROP.top) * scale }}>
               <Txt kind="title" numberOfLines={1} style={[{ textAlign: 'center' }, fit(`${total.days} gün`, 124 * scale, 29)]}>{total.days} gün</Txt>
