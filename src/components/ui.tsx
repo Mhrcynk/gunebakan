@@ -55,7 +55,8 @@ export const fit = (text: string, width: number, size: number, lines = 1): TextS
   const perLine = lines === 1 ? text.length : Math.max(...text.split(/\s+/).map((w) => w.length), Math.ceil(text.length / lines) + 3);
   // Büyük yazıda başlık ayrıca büyür (Txt), sığacağı yer ona göre hesaplanır
   const fontSize = Math.min(size, Math.floor(width / (perLine * 0.58) / Math.min(textScale(), TITLE_CAP)));
-  return { fontSize, lineHeight: Math.round(fontSize * 1.22) };
+  // Büyük İ, Ö ve Ü'nün noktası satırın üstüne değer, kesilmesin. Yazının yeri değişmez
+  return { fontSize, lineHeight: Math.round(fontSize * 1.22), paddingTop: 3, marginTop: -3 };
 };
 
 const SUN: Hue = { boya: color.tint, tara: color.dugmeTara };
