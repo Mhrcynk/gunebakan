@@ -231,6 +231,9 @@ a.gizlilik { align-self: center; display: flex; align-items: center; justify-con
 /* Simgenin görünen çizgisi kenar çizgisinde biter */
 .basSag .yuvarlak:last-child { margin-right: 6px; }
 .basKonu { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px 0 10px; font-weight: 900; font-size: calc(15px * var(--g-y1, 1)); white-space: nowrap; }
+.marka { white-space: nowrap; }
+/* 360 genişlikte ve büyük yazıda ad ile düğmeler yan yana sığsın */
+@media (max-width: 370px) { .basKonu { padding: 0 9px 0 7px; } }
 @media (max-width: 350px) { .basKonu { padding: 0 9px; } .basKonu span { display: none; } }
 /* Kapanan halkanın içi boyalıdır, sayı okunsun diye altına zemin gelir */
 .halka.tam div.sayi { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--g-white) 92%, transparent); border-radius: 18px; padding: 8px 16px 9px; white-space: nowrap; }
