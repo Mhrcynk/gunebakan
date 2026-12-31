@@ -4,10 +4,10 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 
 ## Zincir
 - Süre: 1 hafta, 1 ay (4 halka), seçilen hafta sayısı (2-51) ya da bütün yıl. Başlangıç günü seçilir: bugün, gelecek pazartesi ya da takvimden bir gün. Seçilmezse bütün yıl süren zincir kurulduğu gün başlar, cuma, cumartesi ve pazar da (31 Aralık 2026, önceden bu üç günde pazartesiye kalıyordu); ilk halkası pazara kadar kalan gün kadardır ve bunu yeni zincir ekranı söyler (`startFor`, `daysIn`). Süreli zincirin haftaları tam olsun diye o gelecek pazartesiyle gelir. Süreli zincir, başladığı haftayı ilk halka sayar ve pazar biter.
-- Tür: yapma ya da bırakma (`quit`). Bırakmada düğme "Direndim" der, her gün ve 21.30 seçili gelir, ölçü toplanmaz. Bütün yazı ve bildirimler türe göre değişir (`doneLabel`, `doneToday`).
+- Tür: yapma ya da bırakma (`quit`). Bırakmada düğme "Direndim" der, her gün ve 21.30 seçili gelir, ölçü toplanmaz. Bütün yazı ve bildirimler türe göre değişir (`doneLabel`, `doneToday`, `didLabel`, `didToday`).
 - Sıklık: haftada 1-7 gün.
 - 12 haftaya kadar çember, daha uzunu sekiz (PDF'teki sayfa). Halkaya dokununca o hafta altta açılır. Telefon yatırılınca sonsuzluk olur.
-- Bugün ekranı (31 Aralık 2026, kullanıcı dört çizimden "Haftalı kutu"yu seçti): başlık ve tarih, altında her zincir kendi kutusunda (`ChainCard`). Aynı gün kutular küçültüldü (kullanıcı dört çizimden "Düğme günlerin yanında"yı seçti). Üst satırda haftanın halkası, zincirin adı, haftanın durumu (`weekLine`), yanında yürüyenlerin resimleri ve zinciri açan ok; altında yedi gün ve yanında tek düğme durur: "Yaptım" ya da "Direndim", yapınca "Tamam". Üçü aynı endedir (`DoneButton`, 88), işaretleyince hiçbir şey kaymaz ve günler bütün kutularda alt alta gelir. Çok dar telefonda düğme alt satıra iner. Ad düğme değildir. Bu ekran kullanıcıya çizimle sorulmadan değiştirilmez
+- Bugün ekranı (31 Aralık 2026, kullanıcı dört çizimden "Haftalı kutu"yu seçti): başlık ve tarih, altında her zincir kendi kutusunda (`ChainCard`). Aynı gün kutular küçültüldü (kullanıcı dört çizimden "Düğme günlerin yanında"yı seçti). Üst satırda haftanın halkası, zincirin adı, haftanın durumu (`weekLine`), yanında yürüyenlerin resimleri ve zinciri açan ok; altında yedi gün ve yanında tek düğme durur: "Yaptım" ya da "Direndim". Yapınca düğme kalkar, aynı yerde tik ile "Yaptın" ya da "Direndin" yazar (kullanıcı üç çizimden "Yazı ve tik"i seçti; önce "Tamam" yazan bir düğmeydi). Hepsi aynı endedir (`DoneButton`, 88), işaretleyince hiçbir şey kaymaz ve günler bütün kutularda alt alta gelir. Çok dar telefonda düğme alt satıra iner. Ad düğme değildir. Bu ekran kullanıcıya çizimle sorulmadan değiştirilmez
 - Logoyla bağ: büyük halkanın parçaları logodaki gibi kalın ve yuvarlaktır, bugünün parçası turuncudur (`hot`). Halka kapanınca parçalar koyulaşır, turuncu güneşin içine geçer.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
 
@@ -86,7 +86,7 @@ Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır (`warmWee
 - Alttaki çubuk (30 Aralık 2026, kullanıcı onayladı): Bugün, Birlikte, Uygulamalar, Ben. Aynı çubuk yan uygulamalarda da durur (`YAN-UYGULAMALAR.md`).
 - Birlikte: gelen çağrılar, ortak zincirler, arkadaşlar. Uygulamalar: üç yan uygulama, başlanmış olanın altında "Zincirine işlensin" anahtarı. Açınca hangi zincir olduğunu sorar, girişsiz de çalışır. Ben: hesap, biten zincirler, defter, bildirimler, ses, nasıl çalışır, paylaş, gizlilik.
 - Uzun aradan dönüş ve yarım kalan haftanın pazarı ayrı ekran değildir, ana ekranda bir karttır (`Moment.tsx`, `nextNudge`). Tam ekran yalnızca kutlamalar, zincirin bitişi ve yeni yıl içindir.
-- Gün sayfasında hafta şeridi yoktur; "Bugünü geri al" ve ana ekrandan gelindiyse "Zincire git" durur.
+- Gün sayfasında hafta şeridi yoktur; "Bugünü geri al" ve ana ekrandan gelindiyse "Zincire git" durur. Yapılmış güne yeniden bakılınca başlık "Bugün yaptın" ya da "Bugün direndin", düğme çerçeveli "Kapat"tır; satır yazılırsa "Kaydet" olur. "Tamam" yalnızca gün yeni işaretlenince yazar (31 Aralık 2026).
 
 ## Bildirimler
 Günlük hatırlatma: her zincir kendi saatinde, aynı saattekiler tek bildirimde birleşir (30 Aralık 2026; önce günde tek bildirim vardı, seçilen saat tutmuyordu). Ara veren zincir yalnızca pazartesi çağırır. Pazar 20.00 özeti önce yapılanı söyler.

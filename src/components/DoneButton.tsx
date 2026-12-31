@@ -1,20 +1,34 @@
-import { StyleProp, useWindowDimensions, ViewStyle } from 'react-native';
+import { StyleProp, useWindowDimensions, View, ViewStyle } from 'react-native';
 
-import { Chain, doneLabel } from '@/lib/chains';
+import { Chain, didLabel, didToday, doneLabel, doneToday } from '@/lib/chains';
 import { useLook } from '@/lib/look';
-import { Button } from './ui';
+import { font } from '@/theme';
+import { Press } from './motion';
+import { Button, Icon, Txt } from './ui';
 
-/** Yaptım, Direndim ve Tamam aynı ende durur: işaretlenince yedi gün yerinden oynamaz, bütün kutularda hizalı kalır */
+/** Yaptım ve Yaptın aynı yeri tutar: işaretlenince yedi gün yerinden oynamaz, bütün kutularda hizalı kalır */
 export const DONE_WIDTH = 88;
+const TALL = 40;
 /** Büyük yazıda sözcük de büyür */
 export const useDoneWidth = () => {
   const { fontScale } = useWindowDimensions();
   return Math.round(DONE_WIDTH * Math.min(1.14, Math.max(1, useLook().scale * fontScale)));
 };
-/** Bugünü işaretleyen düğme. Bugün ekranında ve zincirin içinde aynıdır. wide: dar telefonda kendi satırında */
+/**
+ * Bugünü işaretleyen düğme. Bugün ekranında ve zincirin içinde aynıdır. wide: dar telefonda kendi satırında.
+ * Yapılınca düğme gibi durmaz, tik ve "Yaptın" yazar. Dokununca günün sayfası açılır: yarına satır ve geri alma oradadır
+ */
 export const DoneButton = ({ chain, done, onPress, wide, style }: { chain: Chain; done: boolean; onPress: () => void; wide?: boolean; style?: StyleProp<ViewStyle> }) => {
   const width = useDoneWidth();
+  const place = [{ minHeight: TALL, paddingHorizontal: 4 }, !wide && { width }, style];
+  const say = (today: string) => `${chain.name}: ${today.toLocaleLowerCase('tr')}`;
+  if (!done) return <Button small title={doneLabel(chain)} accessibilityLabel={say(doneToday(chain))} onPress={onPress} style={place} />;
   return (
-    <Button small look={done ? 'outline' : 'solid'} title={done ? 'Tamam' : doneLabel(chain)} accessibilityLabel={`${chain.name}: ${done ? 'bugün tamam, gün sayfasını aç' : `bugün ${doneLabel(chain).toLocaleLowerCase('tr')}`}`} onPress={onPress} style={[{ minHeight: 40, paddingHorizontal: 4 }, !wide && { width }, style]} />
+    <Press accessibilityRole="button" accessibilityLabel={`${say(didToday(chain))}, günün sayfasını aç`} hitSlop={4} onPress={onPress} style={[...place, { paddingHorizontal: 0, alignItems: 'center', justifyContent: 'center' }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -4 }}>
+        <Icon name="check" size={18} />
+        <Txt numberOfLines={1} maxFontSizeMultiplier={1.12} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20 }}>{didLabel(chain)}</Txt>
+      </View>
+    </Press>
   );
 };

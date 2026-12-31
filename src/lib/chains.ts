@@ -231,6 +231,9 @@ export type Total = { days: number; amount: Measure | null };
 /** Düğmede ve bildirimde yazan. Bırakan biri "yaptım" demez. */
 export const doneLabel = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Direndim' : 'Yaptım');
 export const doneToday = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Bugün direndim' : 'Bugün yaptım');
+/** Gün işaretlendikten sonra yazan */
+export const didLabel = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Direndin' : 'Yaptın');
+export const didToday = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Bugün direndin' : 'Bugün yaptın');
 
 /** Adındaki ölçü. "2 saat telefon" bırakılıyorsa saat toplanmaz, gün sayılır. */
 const measureOf = (c: Chain): Measure | null => (c.quit ? null : parseMeasure(c.name));
