@@ -5,13 +5,26 @@ import { View } from 'react-native';
 import { Empty } from '@/components/Gone';
 import { Screen } from '@/components/Screen';
 import { PageHead } from '@/components/Head';
-import { Button, Txt } from '@/components/ui';
+import { Button, Field, Txt } from '@/components/ui';
 import { YearTurner } from '@/components/YearTurner';
 import { YearPaper } from '@/components/YearPaper';
 import { canPrint, paperFiles, paperWay, printPapers, sendPapers } from '@/lib/paperFile';
+import { yearNameOf } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
 import { chainsIn, openYear, papersOf, paperYears } from '@/lib/yearPage';
 import { useStore } from '@/state/store';
+
+/** Yılın adı bir kez, burada yazılır; bütün yıllık zincirlerde görünür */
+function YearName({ year }: { year: number }) {
+  const { state, dispatch } = useStore();
+  const [title, setTitle] = useState(yearNameOf(state.chains, year));
+  return (
+    <View style={{ marginTop: 22 }}>
+      <Field label={`${year} yılının adı`} value={title} maxLength={24} placeholder="Bu yıla bir ad ver" onChangeText={(t) => { setTitle(t); dispatch({ type: 'yearName', year, title: t }); }} />
+      <Txt kind="note" style={{ marginTop: 6 }}>Bir kez yazarsın, bütün yıllık zincirlerinde görünür.</Txt>
+    </View>
+  );
+}
 
 /** Yıl sayfası: bütün zincirlerin yılı kâğıtta. Paylaşılır ya da yazdırılır */
 export default function YearPage() {
@@ -59,8 +72,9 @@ export default function YearPage() {
       {!papers.length && <Empty title="Henüz zincir yok" body="İlk zincirini başlatınca yılı burada tek kâğıtta görünür." />}
       {years.length > 1 && <YearTurner years={years} at={at} onTurn={(y) => { setNote(''); setPicked(y); }} />}
       <View style={{ alignItems: 'center', gap: 18 }}>
-        {papers.map((list, i) => <YearPaper key={list[0].id} chains={list} year={year!} today={today} width={w} page={papers.length > 1 ? `${i + 1}/${papers.length}` : undefined} />)}
+        {papers.map((list, i) => <YearPaper key={list[0].id} chains={list} year={year!} today={today} width={w} title={yearNameOf(state.chains, year!)} page={papers.length > 1 ? `${i + 1}/${papers.length}` : undefined} />)}
       </View>
+      {papers.some((l) => l.some((c) => !c.weeks)) && <YearName key={year} year={year!} />}
       {papers.length > 0 && way && (
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
           <Button title={way === 'share' ? 'Paylaş' : 'İndir'} onPress={send} style={{ flex: 1 }} />

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { Box } from '@/components/Box';
 import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
 import { Ring } from '@/components/Ring';
@@ -17,7 +18,7 @@ const Points = ({ items }: { items: [string, string][] }) => (
 );
 const ART = 88;
 const STEPS: { art: ReactNode; title: string; body: string }[] = [
-  { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yapınca Bugün ekranında bugünün yuvarlağına dokun. Halkana bir parça eklenir.' },
+  { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yapınca zincirinin kutusunda Bugün yaptım’a dokun. Halkana bir parça eklenir.' },
   { art: <Ring size={ART} n={4} goal={4} seed={4} />, title: 'Hedefine varınca kapanır', body: 'Dört gün seçtiysen dört parça. Hangi günler olduğu fark etmez.' },
   { art: <Ring size={ART} n={2} goal={4} seed={6} />, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. O hafta yaptığın her gün yine sayılır, pazartesi yeni halka başlar.' },
   { art: <YearSun size={ART} n={10} total={52} />, title: 'Kapanan halka yılına ışın olur', body: '52 hafta, bir güneş. Boş geçen hafta kazandığını silmez.' },
@@ -37,7 +38,7 @@ export default function How() {
           </View>
         </View>
       ))}
-      <View style={{ marginTop: 8 }}>
+      <Box rows style={{ marginTop: 14 }}>
         <Fold title="Birlikte yapmak">
           <Points items={[
             ['Önce arkadaşını ekle.', 'Birlikte ekranından bağlantı gönder, açınca listene gelir.'],
@@ -93,16 +94,16 @@ export default function How() {
         </Fold>
         <Fold title="Günler ve sayılar">
           <Points items={[
-            ['İşaretlemek için', 'bugünün ya da unuttuğun geçmiş günün yuvarlağına dokun.'],
+            ['İşaretlemek için', 'Bugün yaptım’a dokun. Unuttuğun geçmiş gün için o günün yuvarlağına dokun.'],
             ['Eski haftalara', 'yukarıdaki oktan gidersin.'],
-            ['Satırın ucundaki halka', 'o haftanın halkasıdır.'],
-            ['Bugünün sütunu koyulaştıysa', 'hepsini yaptın demektir.'],
+            ['Her zincir kendi kutusundadır.', 'Adının yanındaki halka o haftanındır.'],
+            ['Zincire git', 'zincirin bütün yılını açar.'],
             ['Arkadaşının resminin çevresi', 'bugün işaretlediyse turuncu olur.'],
             ['Gece dörde kadar', 'uygulama, günün dün için mi bugün için mi olduğunu sorar.'],
             ['Zincirin içindeki sayı', 'o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.'],
           ]} />
         </Fold>
-      </View>
+      </Box>
       <Txt kind="note" style={{ marginTop: 22 }}>Çizim, Barış Özcan’ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.</Txt>
       <Button title="Anladım" onPress={back} style={{ marginTop: 20 }} />
     </Screen>

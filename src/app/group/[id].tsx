@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Box } from '@/components/Box';
 import { withChain } from '@/components/Gone';
 import { Fold } from '@/components/Fold';
 import { Collapse } from '@/components/motion';
@@ -35,6 +36,7 @@ function GroupSettings() {
   return (
     <Screen>
       <PageHead title="Birlikte ayarları" onBack={back} />
+      <Box rows>
       {g.mine && spare > 0 && <Row icon="kisiEkle" title="Birini daha çağır" note={`${spare} kişilik yer var`} onPress={() => router.push({ pathname: '/call/[id]', params: { id } })} />}
       {g.mine && g.mates.length > 1 && (
         <Fold icon="kisiler" title="Birini çıkar" note="Ortak halkadaki payı da kalkar">
@@ -66,6 +68,7 @@ function GroupSettings() {
         </Txt>
         <Button small title={alone ? 'Evet, kapat' : 'Evet, bırak'} onPress={() => (together.end(chain), router.dismissTo('/'))} style={{ alignSelf: 'flex-start', marginTop: 12 }} />
       </Fold>
+      </Box>
     </Screen>
   );
 }

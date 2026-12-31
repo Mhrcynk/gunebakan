@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 
@@ -46,4 +46,11 @@ export function HalkaBack(p: Look) {
     </View>
   );
 }
+/** Satırın başındaki simge, ince halkanın içinde */
+export const HalkaMark = ({ children, size = 42 }: { children: ReactNode; size?: number }) => (
+  <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={StyleSheet.absoluteFill}><Halka w={size} h={size} stroke={2} gap={2.2} /></View>
+    <View>{children}</View>
+  </View>
+);
 const styles = StyleSheet.create({ back: { zIndex: -1 } });

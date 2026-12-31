@@ -11,6 +11,7 @@ import { openSister } from '@/lib/openSister';
 import { sisterOf } from '@/lib/sisters';
 import { freeChains, friendLine, groupLine, namesOf, partsOf, startsLine } from '@/lib/together';
 import { useStore } from '@/state/store';
+import { Box } from './Box';
 import { Row } from './Row';
 
 /** Zincirin bağları, haftanın altında sırayla: birlikte, ucundaki, defter ve bağlı uygulama. week: seçilen halkanın haftası */
@@ -36,7 +37,7 @@ export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: nu
     return `${line.charAt(0).toLocaleUpperCase('tr')}${line.slice(1)}\n${tipNote ? `Zincirin ucunda ${tipNote}` : 'Zincirin ucuna yapacağınız bir şey yazabilirsiniz'}`;
   };
   return (
-    <View>
+    <Box rows>
       {withRow && <Row icon="birlikte" title={joined ? `${namesOf(g!)} ile birlikte` : 'Birlikte'} note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
       {/* Tek halkalık zincirin ucu kendisidir */}
       {!past && !joined && (tip || doneList(chain).length > 0 || (!chain.archived && chain.weeks !== 1)) && (
@@ -45,6 +46,6 @@ export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: nu
       {pages > 0 && <Row icon="kitap" title="Defter" note={`Kapanan haftalardan ${pages} cümle`} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
       {!past && chain.archived && <Row icon="bayrak" title="Bu zincir bitti" note="Yeniden sürdürebilir ya da silebilirsin" onPress={() => router.push({ pathname: '/edit/[id]', params })} />}
       {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id, dark)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
-    </View>
+    </Box>
   );
 }

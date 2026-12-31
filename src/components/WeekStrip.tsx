@@ -30,8 +30,8 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, plain }: Pr
             accessibilityState={{ checked: marked, disabled: off }}
             accessibilityLabel={`${formatDay(day)} ${DAYS_LONG[i]}${plain ? (marked ? ', işaretli' : ', boş') : ''}`}
           >
-            {!plain && <Text maxFontSizeMultiplier={1.1} style={{ fontFamily: isToday ? font.heavy : font.regular, fontSize: 13, lineHeight: 18, color: off ? color.mute : color.ink }}>
-              {name}
+            {!plain && <Text maxFontSizeMultiplier={1.1} style={{ width: size + 16, textAlign: 'center', fontFamily: isToday ? font.heavy : font.regular, fontSize: 13, lineHeight: 18, color: off ? color.mute : color.ink }}>
+              {isToday && size >= 36 ? 'Bugün' : name}
             </Text>}
             <Svg width={size} height={size} viewBox="0 0 40 40">
               <Circle cx={20} cy={20} r={isToday ? 18.4 : 19} fill={marked ? color.tint : color.white} stroke={isToday || marked ? color.ink : color.faint} strokeWidth={isToday ? 2.8 : marked ? 2 : 1.6} />

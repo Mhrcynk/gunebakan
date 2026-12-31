@@ -13,7 +13,7 @@ import { TimeField } from '@/components/TimeField';
 import { PageHead } from '@/components/Head';
 import { Button, Card, Chips, Field, Txt } from '@/components/ui';
 import { Day, formatDayLong, mondayOf, toDay, toISO } from '@/lib/calendar';
-import { endOf, Goal, startLimits, yearAt } from '@/lib/chains';
+import { endOf, Goal, startLimits } from '@/lib/chains';
 import { withNames } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -26,10 +26,8 @@ function Edit() {
   const [open, setOpen] = useState(false);
   /** Bitirme ve silme önce sorulur */
   const [asking, setAsking] = useState<'finish' | 'remove' | null>(null);
-  const year = String(chain ? yearAt({ start: toISO(start), weeks: chain.weeks }, today) : '');
   const [d, setD] = useState({ name: chain?.name ?? '', quit: !!chain?.quit, time: chain?.time ?? '20:00', why: chain?.why ?? '' });
   const [goal, setGoal] = useState<Goal>(chain?.goal ?? 4);
-  const [title, setTitle] = useState(chain?.titles[year] ?? '');
   if (!chain) return null;
   const mate = withNames(chain.ortak);
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
@@ -39,7 +37,7 @@ function Edit() {
   const min = Math.min(limits.min, toDay(chain.start));
   const max = marked ? Math.max(toDay(marked), toDay(chain.start)) : limits.max;
   const save = () => {
-    dispatch({ type: 'update', id: chain.id, patch: { ...d, name: d.name.trim() || chain.name, why: d.why.trim(), start: toISO(start), titles: { ...chain.titles, [year]: title.trim() } } });
+    dispatch({ type: 'update', id: chain.id, patch: { ...d, name: d.name.trim() || chain.name, why: d.why.trim(), start: toISO(start) } });
     if (goal !== chain.goal) dispatch({ type: 'goal', id: chain.id, goal, today });
     router.back();
   };
@@ -90,7 +88,6 @@ function Edit() {
         </View>
       )}
       <Field label="Neden?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 16 }} />
-      {!chain.weeks && <Field label={`${year} yılının adı`} value={title} onChangeText={setTitle} maxLength={24} placeholder="Bu yıla bir ad ver" style={{ marginTop: 18 }} />}
       <View style={{ marginTop: 30, paddingTop: 20, borderTopWidth: 1, borderColor: color.line }}>
         <Collapse open={!asking}>
           <Txt kind="strong" style={{ marginBottom: 12 }}>{chain.archived ? 'Bu zincir bitti' : 'Bu zincirle işin bitti mi?'}</Txt>

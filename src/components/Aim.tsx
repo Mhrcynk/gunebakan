@@ -11,6 +11,7 @@ import { Group, seatsOf } from '@/lib/together';
 import { whyNot } from '@/state/together';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
+import { Box } from './Box';
 import { GroupShape } from './GroupRing';
 import { Press } from './motion';
 import { RingShape } from './Ring';
@@ -111,7 +112,7 @@ export function AimRow({ chain, g, s, onPress }: { chain: Chain; g: Group; s: Ai
         <Txt kind="note">{aimLine(s)}</Txt>
         <Chevron />
       </View>
-      {s.kind === 'going' && <View style={{ marginTop: 2 }}><AimRings live width={Math.min(width, 430) - 48} n={s.aim.n} done={s.done} chain={chain} g={g} /></View>}
+      {s.kind === 'going' && <View style={{ marginTop: 2 }}><AimRings live width={Math.min(width, 430) - 82} n={s.aim.n} done={s.done} chain={chain} g={g} /></View>}
     </Press>
   );
 }
@@ -124,7 +125,7 @@ export function DoneList({ chain, many }: { chain: Chain; many?: boolean }) {
   return (
     <View style={{ marginTop: 22 }}>
       <Txt kind="label">{many ? 'Birlikte yaptıklarınız' : 'Yaptıkların'}</Txt>
-      {list.map((d) => <Row key={d.id} icon="uc" title={d.ad} note={doneNote(d, today)} />)}
+      <Box rows>{list.map((d) => <Row key={d.id} icon="uc" title={d.ad} note={doneNote(d, today)} />)}</Box>
     </View>
   );
 }

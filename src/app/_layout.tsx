@@ -20,7 +20,7 @@ import { color } from '@/theme';
 export { Oops as ErrorBoundary };
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-// Tarayıcıda yeni sürüm, ana ekranda ya da tanıtımda kimse dokunmadan dururken gelir
+// Tarayıcıda yeni sürüm, ana ekranda ya da tanıtımda birkaç saniye dokunulmayınca gelir; yan uygulamaların yenisi de arkada alınır
 if (Platform.OS === 'web') surumIzle('/gunebakan/', () => window.location.pathname === '/gunebakan/' && !window.location.search);
 
 /** Kayıt değiştikçe bildirim ve widget’ı tazeler; dışarıdan gelen işaretleri içeri alır */

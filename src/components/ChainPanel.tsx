@@ -12,7 +12,7 @@ import { EyeTip, LineTip, useChainTip } from './Tips';
 import { WeekStrip } from './WeekStrip';
 import { aimLine, aimState, aimWeek } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDayIn, formatRangeShort, formatWeek, mondayOf, toISO, WEEK } from '@/lib/calendar';
-import { aheadOf, askedIn, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearsOf } from '@/lib/chains';
+import { aheadOf, askedIn, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearNameOf, yearsOf } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useLook } from '@/lib/look';
 import { sharedWeeks, weeksWith } from '@/lib/together';
@@ -27,7 +27,7 @@ const WEEK_BOX = 142;
 /** Zincirin içi. PDF'teki sayfa: yılın bütün halkaları, gözlerin içinde ne yaptığı ve yılın adı. Yan çevrilince sonsuzluk olur. Süreli zincirde çember. */
 type Props = { chain: Chain; width: number; height: number; insets: EdgeInsets; /** Yan çevrilmiş telefon: yalnızca şekil */ bare?: boolean; onClose?: () => void };
 export function ChainPanel({ chain, width, height, insets, bare, onClose }: Props) {
-  const { today, dispatch, markDay, cloud, together } = useStore();
+  const { state, today, dispatch, markDay, cloud, together } = useStore();
   const mark = useMark();
   const { scale } = useLook();
   const g = together.groupOf(chain);
@@ -64,12 +64,12 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const days = `${total.days} gün${total.amount ? `, ${totalText(total)}` : ''}`;
   const range = formatRangeShort(weeks[0], weeks[weeks.length - 1] + WEEK - DAY);
   const closed = closedCount(chain, year, current + WEEK);
-  const titled = !!chain.titles[String(year)];
+  const name = chain.weeks ? '' : yearNameOf(state.chains, year);
+  const titled = !!name;
   // Yıl sonu hesabı yalnızca süren yılda anlamlı
   const ahead = !chain.archived && endOf(chain) > current ? aheadOf(chain, today) : null;
   const goal = ahead && (chain.weeks || ahead.year === year) ? totalText(ahead.total) : null;
   /** Alt gözün yazısı: yılın adı varsa o, yoksa süren yılda varılacak yer, eski yılda kapanan halkalar */
-  const name = chain.titles[String(year)];
   const low = goal ? { big: titled ? name : goal, small: titled ? `her halkayı kapatırsan\n${goal}` : 'her halkayı kapatırsan' } : { big: titled ? name : `${closed} halka`, small: titled ? `${closed} halka kapandı` : 'kapandı' };
   // Yer enine genişse şekil yatar
   const infinity = !bare && kind === 'eight' && width > height;

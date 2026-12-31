@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Box } from '@/components/Box';
 import { Collapse, Enter, Press } from '@/components/motion';
 import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
@@ -50,9 +51,9 @@ export default function Settings() {
     <Screen>
       <TabHead title="Ben" />
       {cloud.status === 'in' && (
-        <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${together.me.ad}, adını ve resmini değiştir`} onPress={() => router.push('/profile')} style={{ paddingVertical: 14, borderBottomWidth: 1, borderColor: color.line }}>
+        <Box rows><Press to={0.985} accessibilityRole="button" accessibilityLabel={`${together.me.ad}, adını ve resmini değiştir`} onPress={() => router.push('/profile')} style={{ paddingVertical: 14 }}>
           <Person pic={together.me.resim} name={together.me.ad} note={cloud.email} noteLines={1} right={<Chevron />} />
-        </Press>
+        </Press></Box>
       )}
       {cloud.status !== 'in' && cloud.status !== 'none' && (
         <Card style={{ marginTop: 12 }}>
@@ -63,10 +64,13 @@ export default function Settings() {
       )}
       {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
       <Head>Emeğin</Head>
-      <Row icon="takvim" title="Yıl sayfası" note="Bütün zincirlerin tek kâğıtta" onPress={() => router.push('/year')} />
+      <Box rows>
+      <Row icon="takvim" title="Yıl sayfası" note="Yılın adı ve bütün zincirlerin tek kâğıtta" onPress={() => router.push('/year')} />
       <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
       <Row icon="kitap" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Halkan kapanınca yazdığın cümleler'} onPress={() => router.push('/book')} />
+      </Box>
       <Head>Uygulama</Head>
+      <Box rows>
       <Row icon="zil" title="Bildirimler" note={bell} onPress={() => router.push('/notifications')} />
       <Row icon="gorunum" title="Görünüm" note={`${LOOKS[look.g]}${canGrow ? `, ${look.y === 'buyuk' ? 'büyük' : 'normal'} yazı` : ''}`} onPress={() => router.push('/look')} />
       {live > 1 && <Row icon="liste" title="Sıralama" note="Zincirlerin Bugün ekranındaki sırası" onPress={() => router.push('/order')} />}
@@ -75,12 +79,13 @@ export default function Settings() {
       <Row icon="soru" title="Nasıl çalışır?" onPress={() => router.push('/how')} />
       <Row icon="paylas" title="Uygulamayı paylaş" note={sent || undefined} onPress={() => shareApp().then((r) => setSent(r === 'copied' ? 'Bağlantı kopyalandı, istediğin yere yapıştır' : ''))} />
       <Row icon="kilit" title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
+      </Box>
       {cloud.status === 'in' && (
         <View style={{ marginTop: 18 }}>
           <Collapse open={!asking && !erase}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginLeft: -8 }}>
-              <Button small title="Çıkış yap" look="text" onPress={() => setAsking(true)} />
-              <Button small title="Hesabımı sil" look="text" tint={color.mute} onPress={() => setErase('ask')} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Button small title="Çıkış yap" look="outline" onPress={() => setAsking(true)} style={{ flexGrow: 1 }} />
+              <Button small title="Hesabımı sil" look="danger" onPress={() => setErase('ask')} style={{ flexGrow: 1 }} />
             </View>
           </Collapse>
           <Collapse open={!!erase}>

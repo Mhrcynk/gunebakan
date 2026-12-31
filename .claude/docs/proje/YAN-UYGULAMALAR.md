@@ -27,6 +27,7 @@ Hepsi aynı Firebase oturumunu kullanır: birinde giriş yapınca hepsinde açı
 
 ## Yeni sürüm (`ortak/surum.js`)
 Saklanan sayfa hemen açılır, hizmet çalışanı yenisini arkada alıp sayfaya haber verir. Kimse dokunmadıysa ve ana ekran ya da karşılama duruyorsa sayfa bir kez tazelenir; kullanılıyorsa uygulamaya dönüşü bekler. Kaldırılan bir şey telefonda görünmeye devam etmesin diye eklendi (29 Aralık 2026).
+- 31 Aralık 2026: bir uygulama açılınca ötekilerin hizmet çalışanına da yenisi sorulur, sırası gelince yeni hâliyle açılırlar. Dokunulduktan sonra da ana ekranda 3 saniye durulursa bekleyen sürüm yüklenir; bir işin ortasında tazelenmez.
 
 ## Alttaki çubuk (`ortak/dock.js`)
 Dört yer: Bugün, Birlikte, Uygulamalar, Ben. Dört uygulamada aynı çubuktur; yan uygulamada "Uygulamalar" seçilidir, ötekiler Günebakan'ın o ekranına götürür. Önceden altta yalnızca güneş duruyor, yan uygulamalar dokununca açılıyordu; menü gizli kaldığı için kaldırıldı (30 Aralık 2026, kullanıcı onayladı).

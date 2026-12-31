@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Box } from '@/components/Box';
 import { GroupRing } from '@/components/GroupRing';
 import { Collapse, Press } from '@/components/motion';
 import { Person } from '@/components/Person';
@@ -50,7 +51,7 @@ export default function FriendScreen() {
       <View accessible accessibilityRole="header"><Person pic={f.resim} name={f.ad} note={f.since === null ? undefined : `${sinceMonth(f.since)} arkadaşsınız`} size={84} big /></View>
       <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>Birlikte zincirleriniz</Txt>
       {!shared.length && !waiting.length && <Txt style={{ marginTop: 6 }}>Daha yok. {f.ad.split(' ')[0]} çağrını kabul edince burada belirir.</Txt>}
-      {shared.map(({ c, g, m }) => (
+      <Box rows>{shared.map(({ c, g, m }) => (
         <Press key={c.id} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
           <View style={{ margin: -2.25 }}><GroupRing r={19} slices={seatsOf(c, together.me, g, week, today)} /></View>
           <View style={{ flex: 1 }}>
@@ -63,15 +64,16 @@ export default function FriendScreen() {
       {waiting.map(({ c }) => (
         <Row key={c.id} icon="zincir" title={c.name} note="Çağırdın, yanıtı bekleniyor" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} />
       ))}
-      {!f.kod && <Row icon="kisiEkle" title="Listende kalsın" note="Zincir bitse de arkadaş kalın, ona bir bağlantı gönder" onPress={() => router.push('/invite')} />}
+      </Box>
+      {!f.kod && <Box rows><Row icon="kisiEkle" title="Listende kalsın" note="Zincir bitse de arkadaş kalın, ona bir bağlantı gönder" onPress={() => router.push('/invite')} /></Box>}
       {shared.length > 0 && <Txt kind="note" style={{ marginTop: 14 }}>{f.ad.split(' ')[0]} yalnızca bu zincirleri görür, ötekiler sende kalır.</Txt>}
       <View style={{ marginTop: 22 }}>
           <Collapse open={!picking}><Button title="Bir zincirine çağır" onPress={() => setPicking(true)} /></Collapse>
           <Collapse open={picking}>
             <Txt kind="label" accessibilityRole="header">Hangi zincirine çağıracaksın?</Txt>
-            {open.map(({ c, g }) => <Row key={c.id} icon="zincir" title={c.name} note={g?.mates.length ? `${g.mates.length + 1} kişi` : goalText(c.goal)} onPress={() => router.push({ pathname: '/call/[id]', params: { id: c.id, kisi: uid } })} />)}
             {!open.length && <Txt style={{ marginTop: 6 }}>Çağırabileceğin başka zincir yok.</Txt>}
-            <Row icon="zincir" title="Yeni zincir ekle" note="Sonra buradan çağırırsın" onPress={() => router.push('/new')} />
+            <Box rows>{open.map(({ c, g }) => <Row key={c.id} icon="zincir" title={c.name} note={g?.mates.length ? `${g.mates.length + 1} kişi` : goalText(c.goal)} onPress={() => router.push({ pathname: '/call/[id]', params: { id: c.id, kisi: uid } })} />)}
+            <Row icon="zincir" title="Yeni zincir ekle" note="Sonra buradan çağırırsın" onPress={() => router.push('/new')} /></Box>
           </Collapse>
       </View>
       <View style={{ marginTop: 10 }}>

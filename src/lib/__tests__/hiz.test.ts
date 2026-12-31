@@ -116,18 +116,23 @@ describe('yeni sürüm gelince sayfa', () => {
   const koy = (k: string, value: unknown) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
   afterEach(() => Object.entries(eski).forEach(([k, d]) => (d ? Object.defineProperty(globalThis, k, d) : delete (globalThis as Record<string, unknown>)[k])));
   let saat = 1e12;
-  beforeEach(() => void jest.spyOn(Date, 'now').mockImplementation(() => saat));
-  afterEach(() => jest.restoreAllMocks());
+  beforeEach(() => (jest.useFakeTimers({ doNotFake: ['Date', 'nextTick', 'setImmediate'] }), void jest.spyOn(Date, 'now').mockImplementation(() => saat)));
+  afterEach(() => (jest.restoreAllMocks(), jest.useRealTimers()));
+  const gec = (ms: number) => { for (let i = 0; i < ms; i += 500) (saat += 500, jest.advanceTimersByTime(500)); };
   const sahne = (rahat = true) => {
+    const durum = { rahat };
     const din: Record<string, (e?: unknown) => void> = {};
     const reload = jest.fn();
     const kayit = new Map<string, string>();
     const doc = { hidden: false, addEventListener: (t: string, f: () => void) => (din[t] = f) };
-    koy('navigator', { serviceWorker: { addEventListener: (t: string, f: () => void) => (din[t] = f), getRegistration: async () => null } });
+    const soruldu: string[] = [];
+    // Kitap hiç açılmamış: kaydı yoktur, üst adresin kaydı döner
+    const kayitlar = (y: string) => ({ scope: `https://a.test${y.includes('kitap') ? '/gunebakan/' : y}`, active: { postMessage: () => soruldu.push(y) } });
+    koy('navigator', { serviceWorker: { addEventListener: (t: string, f: () => void) => (din[t] = f), getRegistration: async (y: string) => kayitlar(y) } });
     koy('document', doc);
     koy('sessionStorage', { getItem: (k: string) => kayit.get(k) ?? null, setItem: (k: string, v: string) => kayit.set(k, v) });
     koy('location', { reload });
-    surumIzle('/gunebakan/', () => rahat);
+    surumIzle('/gunebakan/', () => durum.rahat);
     const don = (sure: number) => {
       doc.hidden = true;
       din.visibilitychange();
@@ -135,7 +140,7 @@ describe('yeni sürüm gelince sayfa', () => {
       doc.hidden = false;
       din.visibilitychange();
     };
-    return { din, don, reload, haber: (yol = '/gunebakan/') => din.message({ data: { yeniSurum: yol } }) };
+    return { din, don, reload, durum, soruldu, haber: (yol = '/gunebakan/') => din.message({ data: { yeniSurum: yol } }) };
   };
   test('dokunulmamışsa hemen, bir kez tazelenir', () => {
     const s = sahne();
@@ -145,22 +150,41 @@ describe('yeni sürüm gelince sayfa', () => {
     s.haber();
     expect(s.reload).toHaveBeenCalledTimes(1);
   });
-  test('kullanılıyorsa bölünmez, uygulamaya dönünce tazelenir', () => {
+  test('kullanılırken bölünmez, birkaç saniye dokunulmayınca tazelenir', () => {
     const s = sahne();
     s.din.pointerdown();
     s.haber();
+    gec(2000);
+    s.din.pointerdown();
+    gec(2000);
     expect(s.reload).not.toHaveBeenCalled();
-    // Google girişinden dönüş gibi kısa gidiş sayılmaz
+    gec(2000);
+    expect(s.reload).toHaveBeenCalledTimes(1);
+  });
+  test('Google girişinden dönüş gibi kısa gidiş hemen tazelemez, uzun aradan sonra tazelenir', () => {
+    const s = sahne();
+    s.din.pointerdown();
+    s.haber();
     s.don(30e3);
     expect(s.reload).not.toHaveBeenCalled();
     s.don(300e3);
     expect(s.reload).toHaveBeenCalledTimes(1);
   });
-  test('bir işin ortasında hiç tazelenmez', () => {
+  test('bir işin ortasında tazelenmez, ana ekrana dönünce tazelenir', () => {
     const s = sahne(false);
     s.haber();
     s.don(300e3);
+    gec(60000);
     expect(s.reload).not.toHaveBeenCalled();
+    s.durum.rahat = true;
+    gec(1000);
+    expect(s.reload).toHaveBeenCalledTimes(1);
+  });
+  test('açılınca öteki uygulamaların yenisi de alınır, açılmamış olana sorulmaz', async () => {
+    const s = sahne();
+    gec(2000);
+    await Promise.resolve().then(() => {}).then(() => {});
+    expect(s.soruldu).toEqual(['/gunebakan/gecer/', '/gunebakan/ingilizce/']);
   });
 });
 test('kaldırılan Devamı Var hiçbir ekranda geçmez', () => {

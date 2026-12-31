@@ -9,6 +9,7 @@ import { Chips } from '@/components/Chips';
 import { EmptySeat } from '@/components/Duo';
 import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
+import { HalkaBack } from '@/components/Halka';
 import { GoalPicker } from '@/components/GoalPicker';
 import { Enter, Press, Shake } from '@/components/motion';
 import { Person, WhatTheySee } from '@/components/Person';
@@ -302,7 +303,8 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
     }
   };
   const option = (id: string, title: string, note?: string) => (
-    <Press key={id || 'new'} to={0.985} accessibilityRole="radio" accessibilityState={{ checked: pick === id }} onPress={() => setPick(id)} style={{ minHeight: 58, borderRadius: 18, borderWidth: pick === id ? 3 : 2, borderColor: pick === id ? color.ink : color.template, backgroundColor: pick === id ? color.tint : color.white, flexDirection: 'row', alignItems: 'center', paddingHorizontal: pick === id ? 16 : 17, paddingVertical: 8 }}>
+    <Press key={id || 'new'} to={0.985} accessibilityRole="radio" accessibilityState={{ checked: pick === id }} onPress={() => setPick(id)} style={[{ minHeight: 56, borderRadius: 40, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 22, paddingVertical: 8 }, pick !== id && { borderWidth: 2, borderColor: color.faint, paddingHorizontal: 20, paddingVertical: 6 }]}>
+      {pick === id && <HalkaBack full />}
       <View style={{ flex: 1 }}>
         <Txt style={{ fontFamily: font.heavy, fontSize: 16.5 }}>{title}</Txt>
         {!!note && <Txt kind="note" style={pick === id && { color: color.ink }}>{note}</Txt>}

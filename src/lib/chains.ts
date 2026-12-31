@@ -321,7 +321,7 @@ export const weekLine = (c: Chain, week: Day, today: Day, /** Daha hiçbir gün 
   // Geçen haftada kalan gün söylenmez
   if (today >= week + WEEK) return n ? `${n} gün` : 'Boş kaldı';
   // İlk işaret: neye dokunulacağı bir kez söylenir
-  if (first) return 'Bugünün yuvarlağına dokun';
+  if (first) return c.quit ? 'Gün bitince aşağıdan işaretle' : 'Yapınca aşağıdan işaretle';
   // Kalan gün yetmiyorsa sayı söz vermez, bugünün yine de sayıldığı söylenir
   if (slips(c, week, today)) return c.days[toISO(today)] ? `Bu hafta ${n} gün` : n ? `${n} gün oldu, bugün de sayılır` : 'Bugün de sayılır';
   // Hafta ortasında başladıysa hedef, pazara kadar kalan gündür
@@ -330,5 +330,6 @@ export const weekLine = (c: Chain, week: Day, today: Day, /** Daha hiçbir gün 
 };
 
 export const lastDayOf = (c: Chain) => endOf(c) - DAY;
-export const titleOf = (c: Chain, year: number) => c.titles[String(year)] || 'Henüz adı yok';
+/** Yılın adı zincire değil yıla aittir: hangi zincirde yazılıysa hepsi için odur */
+export const yearNameOf = (chains: Chain[], year: number): string => chains.map((c) => (c.weeks ? '' : c.titles[String(year)])).find(Boolean) ?? '';
 export { formatDay, yearOf };

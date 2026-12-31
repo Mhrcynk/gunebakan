@@ -5,16 +5,15 @@ import { LOGO_CIZGI, LOGO_DAIRE } from '../../ortak/logo';
 import { LOGO_ICI } from '../../ortak/renk';
 import type { Day } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
-import { cellsOf, PAPER, sumOf, titleOf } from '@/lib/yearPage';
+import { cellsOf, PAPER, sumOf } from '@/lib/yearPage';
 import { color, font } from '@/theme';
 import { APP_NAME } from './Brand';
 import { FigureArt } from './Figure';
 import { Paper } from './Paper';
 
-type Props = { chains: Chain[]; year: number; today: Day; width: number; /** Birden çok kâğıt varsa: "2/3" */ page?: string };
+type Props = { chains: Chain[]; year: number; today: Day; width: number; /** Yılın adı */ title: string; /** Birden çok kâğıt varsa: "2/3" */ page?: string };
 /** Yılın kâğıdı: ekranda, görselde ve yazıcıda aynı çizim. Not ve arkadaş yazmaz */
-export function YearPaper({ chains, year, today, width, page }: Props) {
-  const title = titleOf(chains, year);
+export function YearPaper({ chains, year, today, width, title, page }: Props) {
   const cells = cellsOf(chains, year, !!title);
   const mid = PAPER.width / 2;
   const height = (width * PAPER.height) / PAPER.width;

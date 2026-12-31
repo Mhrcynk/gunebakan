@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTimin
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { Collapse, Press } from './motion';
+import { HalkaMark } from './Halka';
 import { Icon, Line, LineName, Txt } from './ui';
 
 /** Dokununca altında açılan satır. Ok aşağı döner */
@@ -19,7 +20,7 @@ export function Fold({ title, note, icon, bare, onOpen, children }: { title: str
   return (
     <View style={!bare && { borderBottomWidth: 1, borderColor: color.line }}>
       <Press to={0.985} accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => (setOpen(!open), onOpen?.(!open))} style={[styles.row, icon && { minHeight: 66 }]}>
-        {icon && <View style={styles.icon}><Line name={icon} /></View>}
+        {icon && <View style={styles.icon}><HalkaMark><Line name={icon} size={21} /></HalkaMark></View>}
         <View style={{ flex: 1, paddingRight: 14 }}>
           <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{title}</Txt>
           {!!note && <Txt kind="note">{note}</Txt>}
@@ -30,4 +31,4 @@ export function Fold({ title, note, icon, bare, onOpen, children }: { title: str
     </View>
   );
 }
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 54, paddingVertical: 10 }, icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: color.sand, alignItems: 'center', justifyContent: 'center', marginRight: 14 } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 54, paddingVertical: 10 }, icon: { marginRight: 14 } });

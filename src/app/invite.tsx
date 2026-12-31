@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Box } from '@/components/Box';
 import { EmptySeat } from '@/components/Duo';
 import { Fold } from '@/components/Fold';
 import { Enter } from '@/components/motion';
@@ -67,7 +68,7 @@ function Ready() {
       ))}
       <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>Seni böyle görecek</Txt>
       <Person pic={together.me.resim} name={together.me.ad} note={google ? 'Google’daki adın ve resmin' : 'Seçtiğin ad ve resim'} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
-      <View style={{ marginTop: 10, borderTopWidth: 1, borderColor: color.line }}><Fold icon="kilit" title="Neleri görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></View>
+      <Box rows style={{ marginTop: 14 }}><Fold icon="kilit" title="Neleri görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></Box>
     </Screen>
   );
 }
@@ -152,9 +153,9 @@ function Haber() {
   };
   return (
     <Enter y={8}>
-      <Card style={{ marginTop: 20, paddingVertical: 0 }}>
+      <Box rows style={{ marginTop: 20 }}>
         <Row bare title="Kabul edince haber ver" note={push.error || (open ? 'Bu telefona bildirim gelecek' : 'Bu telefona bildirim gelir')} on={open} disabled={push.busy} onPress={change} />
-      </Card>
+      </Box>
     </Enter>
   );
 }

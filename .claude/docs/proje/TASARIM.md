@@ -55,7 +55,7 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Üst satır her ekranda aynı yerde başlar (`topRoom`) ve 48 boyundadır (`BAR`). Dört yerin adı (`TabHead`), geri oku, artı ve Düzenle bu satırın ortasındadır.
 - Açılan ekran: `PageHead`. Üstte geri ya da kapat, altında ad (37, sığmazsa küçülür), altında 12 boşluk.
 - Liste satırında resim ya da simge 42, ara 14: yazılar her listede aynı yerde başlar.
-- Bugün ekranında ilk yuvarlak kenar çizgisinde başlar, haftanın halkası kenar çizgisinde biter (`gridOf`).
+- Kutular kenar çizgisinde başlar ve biter. Bugün kutusunun iç boşluğu 14, satır kutusununki solda 14, sağda 16.
 - Yan uygulamalarda aynı ölçüler `.ust`, `.bas` ve `ortak/ayar.js` içindedir.
 
 ## Düğmeler: halka (31 Aralık 2026)
@@ -68,6 +68,13 @@ Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnı
 - Halkasız: geri, kapat, hafta, ay ve yıl okları, sıralama okları. Yalnızca yazı: vazgeçme ve az kullanılan işler (`text`).
 - Gün sayısı, takvim günü ve kişi seçiminde seçilen yer düz turuncu dolar, kenarı kalındır. Taranmaz ki işaretli günle karışmasın.
 - Günebakan `src/components/Halka.tsx`, yan uygulamalar ve davet sayfası `public/ortak/dugme.css` kullanır. İkincisini `araclar/dugme.mjs` yazar (`npm run build:dock`), ölçüler ikisinde aynı kalır. Renk uygulamanın kendi `--tint` ve `--sea` değişkenidir.
+
+## Kutular (31 Aralık 2026)
+
+- İnce kenarlı beyaz kutu (`Box`, köşe 26, kenar 2 `line`): dokunulan ya da birbirine ait olan şey. Her zincir bir kutu, birbirine ait satırlar tek kutu (`Box rows`), son satırın çizgisi görünmez. `Row` ve `PersonRow` hep kutunun içindedir.
+- Kum rengi ya da uygulamanın soluk rengi: yalnızca okunan ya da karar isteyen kart (`Card`, haber, çağrı, giriş kartı).
+- Satırın başındaki simge ince halkanın içindedir (`HalkaMark`, yan uygulamada `.im`).
+- Yan uygulamalarda biçim `araclar/dugme.mjs` içindeki listelerden gelir: boş halka, dolu halka, seçenek, yuvarlak tuş, kutu, yazı yeri. Dokunulan yeni bir sınıf bu listelerden birine yazılır, `stil.css` kenar ve zemin yazmaz. `bicim.test.ts` listede olmayanı ve eskiye döneni bulur.
 
 ## Yazı kuralları (31 Aralık 2026)
 

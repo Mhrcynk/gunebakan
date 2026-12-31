@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Box } from '@/components/Box';
 import { withChain } from '@/components/Gone';
 import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
@@ -73,14 +74,16 @@ function CallFriends() {
       <Txt>Herkes kendi halkasını kapatır. En çok {MOST} kişi.</Txt>
       <View style={{ alignItems: 'center', marginTop: 10, marginBottom: 4 }}><GroupRing r={small ? 42 : 50} face={small ? 34 : 38} slices={slices} label={`${slices.filter((s) => !('empty' in s)).length} kişilik halka`} /></View>
       {!together.friends && <Txt style={{ color: color.mute }}>Arkadaşların geliyor…</Txt>}
-      {list.map((f) => {
+      <Box rows>{list.map((f) => {
         const on = picked.includes(f.uid);
         return <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={on ? 'Kendi halkasını kapatır' : undefined} on={on} disabled={!on && chosen.length >= room} onPress={() => setPicked(on ? picked.filter((x) => x !== f.uid) : [...picked, f.uid])} />;
-      })}
+      })}</Box>
       {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? 'Listendeki herkes zaten burada. Başka birini bağlantıyla çağırabilirsin.' : 'Listende henüz arkadaşın yok. Bağlantıyı açan hem arkadaşın olur hem bu zincire katılır.'}</Txt>}
       {list.length > 0 && chosen.length >= room && <Txt kind="note" style={{ marginTop: 10 }}>Bir zinciri en çok {MOST} kişi yürütür.</Txt>}
+      <Box rows>
       {list.length > 0 && room > 0 && <Row icon="kisiEkle" title="Listende olmayan biri" note={link.error || (link.busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder, hem arkadaşın olur hem katılır')} disabled={link.busy} onPress={() => link.send()} />}
       <Fold icon="kilit" title="Neleri görürler?" note="Adın, resmin ve bu zincirin günleri"><WhatTheySee /></Fold>
+      </Box>
     </Screen>
   );
 }

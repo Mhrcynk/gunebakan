@@ -8,7 +8,7 @@ import { Dock, dockRoom } from '@/components/Dock';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
-import { ChainWeek, WeekGrid } from '@/components/ChainWeek';
+import { ChainCard } from '@/components/ChainCard';
 import { News } from '@/components/News';
 import { MomentCard } from '@/components/Moment';
 import { HomeTipCard, useHomeTip } from '@/components/Tips';
@@ -171,17 +171,15 @@ function Today() {
       {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>Zincirlerin geliyor…</Txt>}
       {past && !rows.length && <Txt style={{ textAlign: 'center', paddingTop: 40, paddingHorizontal: 24, color: color.mute }}>Bu haftada süren zincirin yoktu.</Txt>}
       {rows.length > 0 && (
-        <View style={{ marginTop: 12, alignSelf: 'center' }}>
-          <WeekGrid week={shownWeek} today={today} width={lane} all={all}>
+        <View style={{ marginHorizontal: EDGE }}>
             {rows.map((c) => (
-              <ChainWeek
+              <ChainCard
                 key={`${c.id}-${shownWeek}`}
                 chain={c}
                 last={open === c.id}
-                all={all}
                 week={shownWeek}
                 today={today}
-                width={lane}
+                width={lane - EDGE * 2}
                 group={past ? null : together.withOthers(c)}
                 invited={!past && !!together.groupOf(c) && !together.withOthers(c)}
                 on={split && c.id === shown?.id}
@@ -201,7 +199,6 @@ function Today() {
                 onOpen={() => enter(c)}
               />
             ))}
-          </WeekGrid>
         </View>
       )}
       {(saveFailed || !!cloud.error) && (

@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { Box } from '@/components/Box';
 import { withChain } from '@/components/Gone';
 import { AimCard, AimRow, DoneList } from '@/components/Aim';
 import { PastWeeks } from '@/components/PastWeeks';
@@ -82,6 +83,7 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
         </GroupRing>
       </View>
       {closed === parts.length && parts.length > 1 && <Txt kind="strong" style={{ textAlign: 'center' }}>Halkanız kapandı</Txt>}
+      <Box rows>
       <PersonRow tight={full} pic={together.me.resim} name={together.me.ad} note={`Sen, ${small1(statusText(chain, week, today))}`} right={<FaceRing chain={chain} week={week} today={today} size={full ? 48 : 52} />} />
       {g.mates.map((m) => (
         <PersonRow key={m.uid} tight={full} pic={m.resim} name={m.ad} note={friendLine(m.chain, week, today)} label={`${m.ad}: ${friendLine(m.chain, week, today)}`} onPress={friend(m.uid) ? () => router.push({ pathname: '/friend/[uid]', params: { uid: m.uid } }) : undefined} right={<FaceRing chain={m.chain} week={week} today={today} size={full ? 48 : 52} hot={!!m.chain.days[toISO(today)]} />} />
@@ -97,10 +99,11 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
           <Chevron />
         </Press>
       ))}
-      {s?.kind === 'going' ? <AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /> : s ? <View style={{ marginTop: 14, marginBottom: 6 }}><AimCard chain={chain} g={g} s={s} /></View> : <Row icon="uc" title="Zincirin ucunda" note={alone ? 'Halkalarınız kapanınca yapacağınız bir şey yaz' : 'Halkalarınız kapanınca ne yapacaksınız?'} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} />}
+      </Box>
+      {s?.kind === 'going' ? <Box rows><AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /></Box> : s ? <View style={{ marginTop: 14, marginBottom: 6 }}><AimCard chain={chain} g={g} s={s} /></View> : <Box rows><Row icon="uc" title="Zincirin ucunda" note={alone ? 'Halkalarınız kapanınca yapacağınız bir şey yaz' : 'Halkalarınız kapanınca ne yapacaksınız?'} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /></Box>}
       <DoneList chain={chain} many={!alone} />
       <PastWeeks chain={chain} g={g} />
-      <Row icon="ayar" title="Birlikte ayarları" note={g.mine ? 'Kişi çağır ya da çıkar, görünenlere bak' : 'Görünenlere bak ya da ayrıl'} onPress={() => router.push({ pathname: '/group/[id]', params: { id: chain.id } })} />
+      <Box rows><Row icon="ayar" title="Birlikte ayarları" note={g.mine ? 'Kişi çağır ya da çıkar, görünenlere bak' : 'Görünenlere bak ya da ayrıl'} onPress={() => router.push({ pathname: '/group/[id]', params: { id: chain.id } })} /></Box>
     </Screen>
   );
 }

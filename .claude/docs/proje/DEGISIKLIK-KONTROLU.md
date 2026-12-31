@@ -1,6 +1,13 @@
 # Değişiklik kontrolü
 
-Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine uygulanır. Bir metin, renk, çizim ya da davranış değişince bu liste geçilir.
+Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine uygulanır. Bir metin, renk, çizim ya da davranış değişince bu liste geçilir. Kullanıcının hatırlatması beklenmez.
+
+## Biçim değişince (31 Aralık 2026)
+Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullanıcı fark etti. Artık:
+- Dört uygulamada dokunulan her parçanın listesi çıkarılır (sınıf, köşe, kenar, halka), eski kalan tek tek düzeltilir. `bicim.test.ts` geçmeden yayınlanmaz.
+- Dört uygulamanın bütün ekranlarına gözle bakılır: açık, koyu, 320 büyük yazı, bilgisayar. Davet, giriş ve gizlilik sayfaları da buna girer.
+- `dock.js`, `dugme.css`, `stil.css`, `uygulama.js` için `?v=` artırılır, yayından sonra dördü de canlıda açılıp bakılır.
+- Bugün ekranının düzeni değişecekse önce çizimlerle seçenek sunulur, onay gelmeden değiştirilmez.
 
 ## İlk görülenler
 - Karşılama (`Welcome`, `Slides`): dört slogan, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
@@ -9,7 +16,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Yeni zincir ve Düzenle (`new.tsx`, `edit`), gün seçici (`GoalPicker`)
 
 ## Her gün görülenler
-- Ana ekran: hafta şeridi (`WeekChain`), güneşler (`Sun`)
+- Bugün: zincir kutuları (`ChainCard`), geçen hafta, bitmiş ve bekleyen zincir
 - Gün sayfası (`day`), halka kapanışı (`closing`)
 - Zincir ekranı (`ChainPanel`, `Figure`, `WeekStrip`) ve altındaki satırlar (`ChainLinks`)
 

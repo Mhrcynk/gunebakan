@@ -302,3 +302,14 @@ Beş biçim çizildi: şimdiki, Halka, Güneş, Basılan, Ucunda halka. Kullanı
 | Streaks (inceleme yazıları) | Yuvarlak yalnızca alışkanlıktır, basınca kenarı dolar | Halkanın her tuşa konmamasının gerekçesi |
 | Apple arayüz kılavuzu | Geri ve kapat | Alışılmış simge, yazısız. Uyuluyor |
 | Duolingo (inceleme yazıları) | Alt kenarı kalın düğme | "Basılan" seçeneği buna benzediği için önerilmedi |
+
+## Bugün kutuları, Ben ve ayarlar (31 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Card (başlık, içerik, altta eylem), Switch satırı, Separator | Alındı: kutunun altında iki düğme, ayarlar tek kutuda ince çizgiyle ayrılır |
+| transitions.dev | Success check, Text states swap | Alındı: "Bugün yaptım" "Bugün tamam"a döner, durum yazısı yerinde değişir |
+| kobra.systems | Item, Accordion | Alındı: simge, ad, açıklama ve sağda ok ya da anahtar |
+| boardui.com, uiarc.dev | Ayar ekranı, Danger zone | Hesabı silme en altta ve kırmızı. Basılı tutarak silme alınmadı |
+| bencho.dev, beui.dev | Week planner, kart destesi | Alınmadı, sürükleme günü işaretlemeyi zorlaştırır |
+| horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |

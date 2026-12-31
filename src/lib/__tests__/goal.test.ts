@@ -103,7 +103,7 @@ describe('Bugün ekranındaki cümle', () => {
     expect(say({ days: did(15, 16) })).toBe('2 gün oldu, 2 kaldı');
     expect(say({ days: did(15, 16, 17, 18) })).toBe('Halka kapandı');
     expect(say({ start: '2027-03-22' })).toBe('22 Mart günü başlıyor');
-    expect(weekLine(chain({ start: '2027-03-15' }), w, d, true)).toBe('Bugünün yuvarlağına dokun');
+    expect(weekLine(chain({ start: '2027-03-15' }), w, d, true)).toBe('Yapınca aşağıdan işaretle');
     expect(say({ start: '2027-03-15' })).toBe('4 gün yap, kapansın');
   });
   test('geçen haftada kalan gün söylenmez', () => {

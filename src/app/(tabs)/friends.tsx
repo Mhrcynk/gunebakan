@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { Box } from '@/components/Box';
 import { EmptySeat } from '@/components/Duo';
 import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
@@ -71,14 +72,14 @@ function List() {
           <Txt style={{ textAlign: 'center', marginTop: 10 }}>Arkadaşına bir bağlantı gönder. Kabul edince burada görünür, sonra istediğin zincirine çağırırsın.</Txt>
           {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{error}</Txt>}
           <Button title={busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder'} disabled={busy} onPress={() => send(true)} style={{ alignSelf: 'stretch', marginTop: 20, marginBottom: 12 }} />
-          <View style={{ alignSelf: 'stretch', borderTopWidth: 1, borderColor: color.line }}><Fold icon="kilit" title="Neleri görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></View>
+          <Box rows style={{ alignSelf: 'stretch' }}><Fold icon="kilit" title="Neleri görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></Box>
         </View>
       )}
       {!friends && <Txt accessibilityLiveRegion="polite" style={{ color: color.mute, marginTop: 8 }}>Arkadaşların geliyor…</Txt>}
       {together.closed && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginVertical: 6 }}>Arkadaş listesi şu an açılamıyor. Biraz sonra yeniden dene.</Txt>}
       <Calls />
       {shared.length > 0 && <Head>Zincirleriniz</Head>}
-      {shared.map((x) => (
+      <Box rows>{shared.map((x) => (
         <Press key={x.c.id} to={0.985} accessibilityRole="button" accessibilityLabel={`${x.c.name}: ${chainNote(x)}`} onPress={() => router.push({ pathname: '/together/[id]', params: { id: x.c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, borderBottomWidth: 1, borderColor: color.line }}>
           <View style={{ margin: -2.25 }}><GroupRing r={19} slices={x.g.mates.length ? seatsOf(x.c, together.me, x.g, week, today) : [...seatsOf(x.c, together.me, x.g, week, today), { q: 0, empty: true }]} /></View>
           <View style={{ flex: 1 }}>
@@ -87,11 +88,11 @@ function List() {
           </View>
           <Chevron />
         </Press>
-      ))}
+      ))}</Box>
       {!!friends?.length && <Head>Arkadaşların</Head>}
-      {friends?.map((f) => <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={friendNote(f.uid)} onPress={() => router.push({ pathname: '/friend/[uid]', params: { uid: f.uid } })} />)}
+      <Box rows>{friends?.map((f) => <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={friendNote(f.uid)} onPress={() => router.push({ pathname: '/friend/[uid]', params: { uid: f.uid } })} />)}</Box>
       {links.length > 0 && <Head>Yanıt bekleyenler</Head>}
-      {links.map((l) => (
+      <Box rows>{links.map((l) => (
         <Press key={l.kod} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/invite', params: { kod: l.kod } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
           <View style={{ margin: -5 }}><EmptySeat size={52} /></View>
           <View style={{ flex: 1 }}>
@@ -100,7 +101,7 @@ function List() {
           </View>
           <Chevron />
         </Press>
-      ))}
+      ))}</Box>
     </Screen>
   );
 }

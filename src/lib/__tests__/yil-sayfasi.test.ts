@@ -1,8 +1,8 @@
 import { emptyState, reduce } from '@/state/model';
 import { DAY, toDay, toISO } from '../calendar';
-import { BLANK, Chain, inOrder, moveTo } from '../chains';
+import { BLANK, Chain, inOrder, moveTo, yearNameOf } from '../chains';
 import { fromTree, toTree } from '../cloudDoc';
-import { cellsOf, chainsIn, openYear, PAPER, papersOf, paperYears, sumOf, titleOf, wrapName } from '../yearPage';
+import { cellsOf, chainsIn, openYear, PAPER, papersOf, paperYears, sumOf, wrapName } from '../yearPage';
 
 const T = toDay('2027-03-18');
 const run = (from: string, n: number, step = 1) => Object.fromEntries(Array.from({ length: n }, (_, i) => [toISO(toDay(from) + i * step * DAY), 1 as const]));
@@ -51,10 +51,10 @@ test('yılbaşında biten yıl açılır, ilk halka kapanınca yeni yıl', () =>
   expect(openYear([c], toDay('2027-01-04'))).toBe(2026);
   expect(openYear([{ ...c, days: { ...c.days, '2027-01-05': 1 } }], toDay('2027-01-05'))).toBe(2027);
 });
-test('yılın adı yalnızca hepsinde aynıysa yazılır', () => {
+test('yılın adı bir kez yazılır, hangi zincirde duruyorsa hepsi içindir', () => {
   const t = (n: string) => ({ titles: { '2027': n } });
-  expect(titleOf([chain('a', t('Derinleşme')), chain('b', t('Derinleşme')), chain('c', { weeks: 4 })], 2027)).toBe('Derinleşme');
-  expect(titleOf([chain('a', t('Derinleşme')), chain('b')], 2027)).toBe('');
+  expect(yearNameOf([chain('a'), chain('b', t('Derinleşme')), chain('c', { weeks: 4 })], 2027)).toBe('Derinleşme');
+  expect(yearNameOf([chain('c', { weeks: 4, ...t('Eski') })], 2027)).toBe('');
 });
 test('dörtten fazlası ikinci kâğıda geçer', () => {
   expect(papersOf('abcdefghi'.split('').map((i) => chain(i))).map((p) => p.length)).toEqual([4, 4, 1]);

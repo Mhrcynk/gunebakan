@@ -4,13 +4,14 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Press } from '@/components/motion';
+import { Box } from '@/components/Box';
 import { Screen } from '@/components/Screen';
 import { YearSun } from '@/components/YearSun';
 import { Switch } from '@/components/Switch';
 import { Title, topRoom } from '@/components/Head';
 import { Button, Field, Txt } from '@/components/ui';
 import { chainYear, formatDay, formatDayLong, toDay, weeksOfYear } from '@/lib/calendar';
-import { pagesOf, raysOf, yearAt } from '@/lib/chains';
+import { pagesOf, raysOf, yearAt, yearNameOf } from '@/lib/chains';
 import { withNames } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -23,7 +24,7 @@ export default function NewYear() {
   const old = chains.filter((c) => yearAt(c, toDay(c.start)) < year);
   const past = Math.max(state.seen.year ?? 0, old.length ? Math.min(...old.map((c) => yearAt(c, toDay(c.start)))) : year - 1);
   const [drop, setDrop] = useState<string[]>([]);
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(yearNameOf(state.chains, year));
   const weeks = weeksOfYear(year);
   const start = () => {
     chains.filter((c) => drop.includes(c.id)).forEach(together.end);
@@ -42,7 +43,7 @@ export default function NewYear() {
       footer={<Button title={`${year} zincirine başla`} onPress={start} />}
     >
       {old.length > 0 && <Txt kind="label">Hangileri devam etsin?</Txt>}
-      {old.map((c) => {
+      <Box rows>{old.map((c) => {
         const keep = !drop.includes(c.id);
         const sun = raysOf(c, past);
         return (
@@ -62,7 +63,7 @@ export default function NewYear() {
             <Switch on={keep} />
           </Press>
         );
-      })}
+      })}</Box>
       {old.length > 0 && <Button title={`${past} sayfasını aç`} look="outline" onPress={() => router.push({ pathname: '/year', params: { year: String(past) } })} style={{ marginTop: 18 }} />}
       {state.chains.some((c) => !c.weeks && pagesOf(c, past).length > 0) && <Button title={`${past} defterini oku`} look="outline" onPress={() => router.push({ pathname: '/book', params: { year: String(past) } })} style={{ marginTop: 10 }} />}
       <Field label="Bu yılı hangi adla anmak istersin?" value={title} onChangeText={setTitle} maxLength={24} placeholder="Derinleşme yılı" style={{ marginTop: 22 }} />

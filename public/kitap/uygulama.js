@@ -528,7 +528,7 @@
         if (!r.ok) throw new Error(String(r.status));
         const l = Kayit.sonuclar(await r.json(), no13 ? '' : q);
         if (bu !== sira) return;
-        sonuc.replaceChildren(...l.map((k) => el('button', { type: 'button', class: 'serit sonuc', on: () => baski(k) }, el('span', {}, el('b', {}, k.ad), el('span', {}, [k.yazar, k.sayfa ? `${k.sayfa} sayfa` : ''].filter(Boolean).join(', '))), el('span', { html: ikon('arti', 22) }))));
+        sonuc.replaceChildren(...l.map((k) => el('button', { type: 'button', class: 'serit sonuc', on: () => baski(k) }, el('span', {}, el('b', {}, k.ad), el('span', {}, [k.yazar, k.sayfa ? `${k.sayfa} sayfa` : ''].filter(Boolean).join(', '))), el('span', { class: 'ekle', html: ikon('arti', 20) }))));
         durum.textContent = l.length ? 'Sayfa sayısı baskıya göre değişir, sonraki adımda düzeltirsin.' : 'Bulunamadı. Aşağıdan elle ekleyebilirsin.';
       } catch (e) {
         if (bu !== sira) return;

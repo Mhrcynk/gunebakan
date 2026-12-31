@@ -3,7 +3,7 @@ import { ALL_ON, Notify } from '@/lib/reminders';
 import type { Aim, Done } from '@/lib/aim';
 import { mergeChains } from '@/lib/backup';
 import type { Tie } from '@/lib/together';
-import { Chain, Goal, inOrder, Mark, Seen, startFor, warmWeek, withGoal, yearAt } from '@/lib/chains';
+import { Chain, Goal, inOrder, Mark, Seen, startFor, warmWeek, withGoal, yearAt, yearNameOf } from '@/lib/chains';
 
 /** Seçilmeyen alan Google'daki gibi kalır */
 export type Profile = { ad?: string; resim?: string };
@@ -26,6 +26,7 @@ export type Action =
   | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
   | { type: 'next'; id: string; day: ISODate; text: string }
   | { type: 'line'; id: string; week: ISODate; text: string }
+  | { type: 'yearName'; year: number; title: string }
   | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'quit' | 'time' | 'why' | 'titles' | 'start'>> }
   | { type: 'goal'; id: string; goal: Goal; today: Day }
   | { type: 'extend'; id: string; weeks: number | null }
@@ -50,6 +51,8 @@ export type Action =
   | { type: 'merge'; marks: { id: string; day: ISODate }[] };
 
 const edit = (s: AppState, id: string, change: (c: Chain) => Chain): AppState => ({ ...s, chains: s.chains.map((c) => (c.id === id ? change(c) : c)) });
+/** Yılın adı: yalnız yıllık zincirde, ad verildiyse */
+const named = (weeks: Chain['weeks'], year: number, title: string): Record<string, string> => (!weeks && title ? { [String(year)]: title } : {});
 const without = <T,>(map: Record<string, T>, key: string) => {
   const { [key]: _gone, ...rest } = map;
   return rest;
@@ -66,7 +69,7 @@ export const reduce = (s: AppState, a: Action): AppState => {
         ...(d.quit ? { quit: true } : null),
         time: d.time,
         why: d.why.trim(),
-        titles: !d.weeks && d.title.trim() ? { [String(yearAt({ start: toISO(start), weeks: d.weeks }, start))]: d.title.trim() } : {},
+        titles: named(d.weeks, yearAt({ start: toISO(start), weeks: d.weeks }, start), d.title.trim() || yearNameOf(s.chains, yearAt({ start: toISO(start), weeks: d.weeks }, start))),
         goal: d.goal,
         start: toISO(start),
         weeks: d.weeks,
@@ -84,6 +87,8 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return edit(s, a.id, (c) => ({ ...c, next: a.text.trim() ? { [a.day]: a.text.trim() } : without(c.next, a.day) }));
     case 'line':
       return edit(s, a.id, (c) => ({ ...c, lines: a.text.trim() ? { ...c.lines, [a.week]: a.text.trim() } : without(c.lines, a.week) }));
+    case 'yearName':
+      return { ...s, chains: s.chains.map((c) => (c.weeks ? c : { ...c, titles: a.title.trim() ? { ...c.titles, [String(a.year)]: a.title.trim() } : without(c.titles, String(a.year)) })) };
     case 'update':
       return edit(s, a.id, (c) => ({ ...c, ...a.patch }));
     case 'goal':

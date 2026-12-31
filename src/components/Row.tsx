@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { color, font } from '@/theme';
 import { Press } from './motion';
+import { HalkaMark } from './Halka';
 import { Switch } from './Switch';
 import { Chevron } from './Head';
 import { Line, LineName, Txt } from './ui';
@@ -12,8 +13,8 @@ type Props = { title: string; /** Baştaki simge */ icon?: LineName; /** Simge y
 export function Row({ title, icon, pic, note, onPress, on, right, disabled, bare }: Props) {
   const body = (
     <>
-      {pic && <View style={[styles.icon, { backgroundColor: 'transparent' }]}>{pic}</View>}
-      {icon && <View style={styles.icon}><Line name={icon} /></View>}
+      {pic && <View style={styles.icon}>{pic}</View>}
+      {icon && <View style={styles.icon}><HalkaMark><Line name={icon} size={21} /></HalkaMark></View>}
       <View style={{ flex: 1, paddingRight: 14 }}>
         <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{title}</Txt>
         {!!note && <Txt kind="note">{note}</Txt>}
@@ -33,4 +34,4 @@ export function Row({ title, icon, pic, note, onPress, on, right, disabled, bare
     </Press>
   );
 }
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 66, paddingVertical: 10, borderBottomWidth: 1, borderColor: color.line }, icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: color.sand, alignItems: 'center', justifyContent: 'center', marginRight: 14 } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 66, paddingVertical: 10, borderBottomWidth: 1, borderColor: color.line }, icon: { marginRight: 14 } });

@@ -20,11 +20,6 @@ export const openYear = (chains: Chain[], today: Day): number | undefined => {
 export const papersOf = (chains: Chain[]): Chain[][] =>
   Array.from({ length: Math.ceil(chains.length / PER_PAPER) }, (_, i) => chains.slice(i * PER_PAPER, (i + 1) * PER_PAPER));
 
-/** Bütün zincirlerde aynıysa yılın adı */
-export const titleOf = (chains: Chain[], year: number): string => {
-  const names = new Set(chains.filter((c) => !c.weeks).map((c) => c.titles[String(year)] ?? ''));
-  return names.size === 1 ? [...names][0] : '';
-};
 export const sumOf = (c: Chain, year: number): string => {
   // Yılın son haftasında başlayan zincirin o haftası da sayılır, çizimde yeri yoktur
   const n = closedCount(c, year);

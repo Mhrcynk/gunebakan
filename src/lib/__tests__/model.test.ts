@@ -7,6 +7,11 @@ const one = (over: Partial<Draft> = {}): AppState => reduce(emptyState(today), {
 
 test('yeni zincir', () => {
   expect(one().chains[0]).toMatchObject({ name: '10 sayfa kitap', start: '2027-03-18', titles: { '2027': 'Okuma yılı' } });
+  // Yılın adı bir kez sorulur: yeni zincir onu kendiliğinden alır, bir yerden değişince hepsinde değişir
+  const two = reduce(one(), { type: 'add', id: 'b', draft: { ...draft, title: '' }, today });
+  expect(two.chains[1].titles).toEqual({ '2027': 'Okuma yılı' });
+  expect(reduce(two, { type: 'yearName', year: 2027, title: ' Yavaş ' }).chains.map((c) => c.titles['2027'])).toEqual(['Yavaş', 'Yavaş']);
+  expect(reduce(two, { type: 'yearName', year: 2027, title: ' ' }).chains.map((c) => c.titles)).toEqual([{}, {}]);
   expect(one({ weeks: 4 }).chains[0]).toMatchObject({ start: '2027-03-22', weeks: 4, titles: {} });
 });
 test('işaret, not ve geri alma', () => {
