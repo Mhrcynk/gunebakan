@@ -6,6 +6,7 @@ import { useStage } from '@/lib/stage';
 import { color } from '@/theme';
 import { Dock, dockRoom } from './Dock';
 import { Frame } from './Frame';
+import { EDGE, topRoom } from './Head';
 import { Enter } from './motion';
 
 /** Kaydırılabilir gövde ve altta sabit düğmeler. Küçük telefonda ve büyük yazıda içerik taşmaz. Altta düğme yoksa ekran bakılan bir ekrandır, dock durur. */
@@ -19,12 +20,12 @@ export function Screen({ children, footer, top, style, ground = color.white }: {
       <ScrollView
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[{ paddingHorizontal: 24, paddingTop: top ? 20 : insets.top + (insets.top > 20 ? 4 : 16), paddingBottom: footer ? 20 : dockRoom(insets.bottom) + 12 }, style]}
+        contentContainerStyle={[{ paddingHorizontal: EDGE, paddingTop: top ? 20 : topRoom(insets.top), paddingBottom: footer ? 20 : dockRoom(insets.bottom) + 12 }, style]}
       >
         {/* iPhone'da sayfa geçişini sistem yapar, tarayıcıda içerik yerine oturur */}
         {Platform.OS === 'web' ? <Enter y={10}>{children}</Enter> : children}
       </ScrollView>
-      {footer && <View style={{ paddingHorizontal: 24, paddingTop: 10, paddingBottom: Math.max(16, insets.bottom), gap: 8 }}>{footer}</View>}
+      {footer && <View style={{ paddingHorizontal: EDGE, paddingTop: 10, paddingBottom: Math.max(16, insets.bottom), gap: 8 }}>{footer}</View>}
       {!footer && <Dock width={width} bottom={insets.bottom} ground={ground} />}
     </KeyboardAvoidingView>
     </Frame>

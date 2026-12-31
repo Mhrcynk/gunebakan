@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
-import { Chips, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Chips, Txt } from '@/components/ui';
 import { Screen } from '@/components/Screen';
 import { canGrow, type Choice, setLook, useLook } from '@/lib/look';
 
@@ -20,8 +21,7 @@ export default function LookPage() {
   const look = useLook();
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 16 }}>Görünüm</Txt>
+      <PageHead title="Görünüm" onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
       <Txt kind="label" accessibilityRole="header" style={{ marginBottom: 8 }}>Renkler</Txt>
       <Chips columns={3} options={VIEWS} value={look.g} onChange={(g) => setLook({ g })} />
       <Txt kind="note" style={{ marginTop: 8 }}>{look.g === 'cihaz' ? `Telefonun ya da bilgisayarın hangisini kullanıyorsa o. Şimdi ${look.dark ? 'koyu' : 'açık'}.` : `Cihazının ayarı ne olursa olsun ${look.g === 'koyu' ? 'koyu' : 'açık'} kalır.`}</Txt>

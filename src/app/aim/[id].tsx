@@ -4,16 +4,15 @@ import { View } from 'react-native';
 import { withChain } from '@/components/Gone';
 import { AimCard, DoneList } from '@/components/Aim';
 import { Screen } from '@/components/Screen';
-import { Button, fit, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Txt } from '@/components/ui';
 import { aimState } from '@/lib/aim';
-import { useStage } from '@/lib/stage';
 import { useChain, useStore } from '@/state/store';
 
 /** Zincirin ucundaki: hedef, kalan halkalar ve yapılanlar. Birlikte yürüyen zincirde aynı kart birlikte zincirinizin üstündedir */
 function AimScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { today, together } = useStore();
-  const { width } = useStage();
   const chain = useChain(id);
   if (!chain) return null;
   const g = together.groupOf(chain);
@@ -22,9 +21,7 @@ function AimScreen() {
   const waiting = !!chain.ortak?.kod && !g;
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit('Zincirin ucunda', width - 48, 37)}>Zincirin ucunda</Txt>
-      <Txt kind="note" style={{ marginBottom: 14 }}>{chain.name}</Txt>
+      <PageHead title="Zincirin ucunda" note={chain.name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       {waiting && <Txt accessibilityLiveRegion="polite">Ortak kaydınız geliyor…</Txt>}
       {s && <AimCard chain={chain} g={g} s={s} />}
       {!s && !waiting && !chain.archived && (

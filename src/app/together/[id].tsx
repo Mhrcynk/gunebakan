@@ -11,7 +11,8 @@ import { PersonRow } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { SignInFirst } from '@/components/SignInFirst';
-import { Button, fit, Icon, IconButton, Txt } from '@/components/ui';
+import { Back, Chevron, PageHead, Title } from '@/components/Head';
+import { Button, Txt } from '@/components/ui';
 import { aimState } from '@/lib/aim';
 import { formatDay, formatWeek, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, statusText } from '@/lib/chains';
@@ -36,9 +37,8 @@ function TogetherScreen() {
   if (g) return <Together chain={chain} g={g} />;
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">Birlikte</Txt>
-      <Txt accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>Ortak kaydınız geliyor…</Txt>
+      <PageHead title="Birlikte" onBack={back} />
+      <Txt accessibilityLiveRegion="polite">Ortak kaydınız geliyor…</Txt>
       <Txt kind="note" style={{ marginTop: 6 }}>Gelmezse internetini kontrol et. Zincirin bu cihazda durur.</Txt>
     </Screen>
   );
@@ -67,10 +67,10 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-        <Txt kind="label" style={{ flex: 1, textAlign: 'center', marginRight: 34 }}>{formatWeek(week)}</Txt>
+        <Back onPress={back} />
+        <Txt kind="label" style={{ flex: 1, textAlign: 'center', marginRight: 29 }}>{formatWeek(week)}</Txt>
       </View>
-      <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(`${chain.name}, birlikte`, width - 48, 34)}>{chain.name}, birlikte</Txt>
+      <Title>{`${chain.name}, birlikte`}</Title>
       <View style={{ alignItems: 'center', marginTop: 4 }}>
         <GroupRing r={r} face={face} slices={slices} label={alone ? 'Halkanda çağırdığın arkadaşların yeri hazır' : soon ? `${slices.length} kişilik halka, ${startsLine(chain, g, week)}` : `${parts.length} kişilik halka, ${closed} kişi kapattı`}>
           {closed < parts.length || parts.length < 2 ? (
@@ -91,10 +91,10 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
         return <PersonRow key={uid} pic={f?.resim ?? ''} name={f?.ad ?? 'Çağrılan arkadaş'} note="Çağrıldı, yanıtı bekleniyor" right={g.mine ? <Button small look="text" title="Geri çek" accessibilityLabel={`${f?.ad ?? 'Arkadaşının'} çağrısını geri çek`} onPress={() => together.uncall(chain, uid)} /> : undefined} />;
       })}
       {links.map((l) => (
-        <Press key={l.kod} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/invite', params: { kod: l.kod } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 74, borderBottomWidth: 1, borderColor: color.line }}>
-          <View style={{ margin: -4 }}><EmptySeat size={56} /></View>
+        <Press key={l.kod} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/invite', params: { kod: l.kod } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, borderBottomWidth: 1, borderColor: color.line }}>
+          <View style={{ margin: -5 }}><EmptySeat size={52} /></View>
           <View style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy, fontSize: 17 }}>Gönderdiğin bağlantı</Txt><Txt kind="note">Açan arkadaşın bekleniyor</Txt></View>
-          <Icon name="next" />
+          <Chevron />
         </Press>
       ))}
       {s?.kind === 'going' ? <AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /> : s ? <View style={{ marginTop: 14, marginBottom: 6 }}><AimCard chain={chain} g={g} s={s} /></View> : <Row icon="uc" title="Zincirin ucunda" note={alone ? 'Halkalar kapanınca yapacağın bir şey yaz' : 'Halkalar kapanınca ne yapacaksınız?'} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} />}

@@ -16,7 +16,8 @@ import { Press } from './motion';
 import { RingShape } from './Ring';
 import { Row } from './Row';
 import { Screen } from './Screen';
-import { Button, Card, Icon, IconButton, Txt } from './ui';
+import { Chevron, PageHead } from './Head';
+import { Button, Card, Txt } from './ui';
 
 /** Zincirin ucunu gösteren üç ışın. dir: ışınların baktığı yön, derece, 0 yukarı */
 export function Tip({ cx, cy, r, dir = 0, width = 3 }: { cx: number; cy: number; r: number; dir?: number; width?: number }) {
@@ -108,7 +109,7 @@ export function AimRow({ chain, g, s, onPress }: { chain: Chain; g: Group; s: Ai
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Txt numberOfLines={2} style={{ flex: 1, fontFamily: font.heavy, fontSize: 16 }}>{s.aim.ad}</Txt>
         <Txt kind="note">{aimLine(s)}</Txt>
-        <Icon name="next" />
+        <Chevron />
       </View>
       {s.kind === 'going' && <View style={{ marginTop: 2 }}><AimRings live width={Math.min(width, 430) - 48} n={s.aim.n} done={s.done} chain={chain} g={g} /></View>}
     </Press>
@@ -131,9 +132,8 @@ export function DoneList({ chain, many }: { chain: Chain; many?: boolean }) {
 /** Ortak kayıt daha gelmedi */
 export const Waiting = ({ onBack }: { onBack: () => void }) => (
   <Screen>
-    <IconButton icon="back" label="Geri" onPress={onBack} style={{ marginLeft: -14 }} />
-    <Txt kind="display" accessibilityRole="header">Zincirin ucunda</Txt>
-    <Txt accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>Ortak kaydınız geliyor…</Txt>
+    <PageHead title="Zincirin ucunda" onBack={onBack} />
+    <Txt accessibilityLiveRegion="polite">Ortak kaydınız geliyor…</Txt>
     <Txt kind="note" style={{ marginTop: 6 }}>Gelmezse internetini kontrol et.</Txt>
   </Screen>
 );

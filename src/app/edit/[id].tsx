@@ -9,7 +9,8 @@ import { GoalPicker } from '@/components/GoalPicker';
 import { Screen } from '@/components/Screen';
 import { ReminderNote } from '@/components/ReminderNote';
 import { TimeField } from '@/components/TimeField';
-import { Button, Card, Chips, Field, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Card, Chips, Field, Txt } from '@/components/ui';
 import { Day, formatDayLong, mondayOf, toDay, toISO } from '@/lib/calendar';
 import { endOf, Goal, startLimits, yearAt } from '@/lib/chains';
 import { withNames } from '@/lib/together';
@@ -61,8 +62,7 @@ function Edit() {
     <Screen
       footer={<Button title="Kaydet" onPress={save} />}
     >
-      <IconButton icon="close" label="Vazgeç" onPress={() => router.back()} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 18 }}>Zinciri düzenle</Txt>
+      <PageHead title="Zinciri düzenle" icon="close" label="Vazgeç" onBack={() => router.back()} />
       <Chips<string> value={d.quit ? 'quit' : 'do'} onChange={(v) => set({ quit: v === 'quit' })} options={[{ value: 'do', label: 'Yapıyorum' }, { value: 'quit', label: 'Bırakıyorum' }]} />
       <Field label={d.quit ? 'Neyi bırakıyorsun?' : 'Ne yapıyorsun?'} value={d.name} onChangeText={(name) => set({ name })} maxLength={40} style={{ marginTop: 20 }} />
       <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{d.quit ? 'Haftada kaç gün uzak duracaksın?' : 'Haftada kaç gün?'}</Txt>

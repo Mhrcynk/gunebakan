@@ -14,27 +14,33 @@ import { Burst } from './Burst';
 import { EmptySeat } from './Duo';
 import { Enter, Press, Swap } from './motion';
 import { Fresh, RingShape } from './Ring';
+import { EDGE } from './Head';
 import { Txt } from './ui';
 
-/** Yedi günün ve haftanın halkasının yerleri. Başlık, sütun ve bütün satırlar aynı ölçüyü kullanır */
-const SIDE = 12;
-const cellOf = (width: number) => (width - SIDE * 2) / 8;
 const TALL = 54;
 const radius = (cell: number, now: boolean) => Math.min(now ? 21 : 16, cell * (now ? 0.41 : 0.32));
+/** Haftanın halkasının kutusu; halka kutunun 64'te 21'i yarıçapındadır */
+const ringBox = (cell: number) => Math.min(56, cell + 8);
+/** Yedi günün ve haftanın halkasının yerleri. Başlık, sütun ve bütün satırlar aynı ölçüyü kullanır: ilk yuvarlak kenar çizgisinde başlar, halka kenar çizgisinde biter, araları eşittir */
+const gridOf = (width: number) => {
+  let cell = width / 8;
+  for (let i = 0; i < 6; i++) cell = (width - EDGE * 2 - 2 - radius(cell, false) - (ringBox(cell) * 21) / 64) / 7;
+  return { cell, side: EDGE + 1 + radius(cell, false) - cell / 2 };
+};
 
 /** Haftanın gün adları ve tarihleri; bugünün sütunu bütün satırların arkasında boyalıdır, bugün her şey yapıldıysa koyulaşır */
 export function WeekGrid({ week, today, width, all, children }: { week: Day; today: Day; width: number; /** Bugün bütün zincirler işaretli */ all?: boolean; children: ReactNode }) {
-  const cell = cellOf(width);
+  const { cell, side } = gridOf(width);
   const at = (today - week) / DAY;
   return (
     <View style={{ width, paddingBottom: 10 }}>
       {at >= 0 && at < 7 && (
-        <View style={{ position: 'absolute', left: SIDE + cell * at + 1, width: cell - 2, top: 0, bottom: 0, borderRadius: 20, backgroundColor: color.sand, overflow: 'hidden' }}>
+        <View style={{ position: 'absolute', left: side + cell * at + 1, width: cell - 2, top: 0, bottom: 0, borderRadius: 20, backgroundColor: color.sand, overflow: 'hidden' }}>
           {/* Yarı koyu: üstüne gelen yazılar okunur kalsın */}
           {all && <Enter y={0} style={{ flex: 1 }}><View style={{ flex: 1, backgroundColor: color.tint, opacity: 0.6 }} /></Enter>}
         </View>
       )}
-      <View accessible accessibilityLabel={`${formatDayLong(week)} ile ${formatDayLong(week + 6 * DAY)} arası`} style={{ flexDirection: 'row', paddingHorizontal: SIDE, paddingTop: 7 }}>
+      <View accessible accessibilityLabel={`${formatDayLong(week)} ile ${formatDayLong(week + 6 * DAY)} arası`} style={{ flexDirection: 'row', paddingLeft: side, paddingTop: 7 }}>
         {DAYS_SHORT.map((name, i) => {
           const day = week + i * DAY;
           return (
@@ -101,7 +107,7 @@ type Props = { chain: Chain; /** Son dokunulan zincir */ last: boolean; /** Bug�
 /** Bugün ekranında bir zincir: adı, kalanı, haftanın yedi günü ve ucunda haftanın halkası. Bugünün ya da geçen günün yuvarlağına basınca işaretlenir, adına ya da halkaya basınca zincir açılır */
 export function ChainWeek({ chain, last, all, week, today, width, on, fresh, first, group, invited, onSeen, onDay, onFriend, onNote, onOpen }: Props) {
   const shades = useShades();
-  const cell = cellOf(width);
+  const { cell, side } = gridOf(width);
   const past = today >= week + 7 * DAY;
   const done = !!chain.days[toISO(today)];
   const n = countIn(chain, week);
@@ -121,6 +127,7 @@ export function ChainWeek({ chain, last, all, week, today, width, on, fresh, fir
   const status = cheer.on ? `Oldu! ${n >= goal ? 'Bir gün daha' : slips(chain, week, today) ? `Bu hafta ${n} gün` : `${goal - n} gün kaldı`}` : weekLine(chain, week, today, first);
   // Kendine bıraktığın satır bugün yapılana kadar durur
   const own = done || past ? '' : lineFor(chain, today);
+  const left = done && !past ? chain.next[toISO(today)] : '';
   // Az önce işaretlendiyse yarına satır bırakılabilir. Yalnızca son işaretlenende ve o an sorulur
   const ask = last && !past && done && cheer.key > 0 && !cheer.on && !chain.next[toISO(today)] && !closesOn(chain, today) && endOf(chain) > today + DAY;
   // Sonradan eklenen zincir bir kez parlar
@@ -134,13 +141,14 @@ export function ChainWeek({ chain, last, all, week, today, width, on, fresh, fir
   const from = toDay(chain.start);
   // Ad ile durum yan yana sığmıyorsa durum alt satıra, soldan başlayarak iner
   const { scale } = useLook();
-  const stacked = (chain.name.length + 2) * 9.6 * scale + (group ? group.mates.length * 24 + 16 : invited ? 40 : 0) + status.length * 7.4 * scale > width - 44;
+  const stacked = (chain.name.length + 2) * 9.6 * scale + (group ? group.mates.length * 24 + 16 : invited ? 40 : 0) + status.length * 7.4 * scale > width - EDGE * 2;
   const y = TALL / 2;
+  const box = ringBox(cell);
   return (
     <View style={{ paddingTop: 16 }}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 22, marginHorizontal: 6, marginTop: 8 }, back]} />
       {on && <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 16, bottom: 4, width: 5, borderTopRightRadius: 5, borderBottomRightRadius: 5, backgroundColor: color.ink }} />}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, paddingHorizontal: 22 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, paddingHorizontal: EDGE }}>
         <Press to={0.98} hitSlop={{ top: 8, bottom: 6 }} accessibilityRole="button" accessibilityLabel={`${chain.name} zincirine gir`} onPress={onOpen} style={{ minHeight: 30, justifyContent: 'center', flexShrink: 1 }}>
           <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 16.5, lineHeight: 23 }}>{chain.name}{'\u00A0›'}</Txt>
         </Press>
@@ -150,8 +158,8 @@ export function ChainWeek({ chain, last, all, week, today, width, on, fresh, fir
         </View>
       </View>
       <View style={{ height: TALL, marginTop: 1 }}>
-        <Svg width={width} height={TALL} style={StyleSheet.absoluteFill}><Path d={`M${SIDE + cell / 2} ${y}H${width - SIDE - cell * 0.8}`} stroke={color.faint} strokeWidth={2} /></Svg>
-        <View style={{ flexDirection: 'row', paddingHorizontal: SIDE }}>
+        <Svg width={width} height={TALL} style={StyleSheet.absoluteFill}><Path d={`M${side + cell / 2} ${y}H${side + cell * 7.5 - (box * 21) / 64}`} stroke={color.faint} strokeWidth={2} /></Svg>
+        <View style={{ flexDirection: 'row', paddingLeft: side }}>
           {Array.from({ length: 7 }, (_, i) => {
             const day = week + i * DAY;
             const marked = !!chain.days[toISO(day)];
@@ -159,15 +167,20 @@ export function ChainWeek({ chain, last, all, week, today, width, on, fresh, fir
             return <Spot key={day} day={day} today={today} cell={cell} marked={marked} inside={inside || marked} locked={chain.archived} seed={i + chain.id.charCodeAt(chain.id.length - 1)} label={`${chain.name}, ${formatDayLong(day)}${day === today ? ', bugün' : !inside ? ', zincirde değil' : day > today ? ', henüz gelmedi' : ''}`} onPress={() => onDay(day)} />;
           })}
           <Press to={0.92} accessibilityRole="button" accessibilityLabel={`${chain.name}, haftanın halkası: ${n >= goal ? 'kapandı' : `${goal} günün ${n} tanesi oldu`}. Zincire gir`} onPress={onOpen} style={{ width: cell, height: TALL, alignItems: 'center' }}>
-            <Svg width={cell + 8} height={cell + 8} viewBox="0 0 64 64" style={{ marginTop: y - ((cell + 8) * 36) / 64 }}>
+            <Svg width={box} height={box} viewBox="0 0 64 64" style={{ marginTop: y - (box * 36) / 64 }}>
               <RingShape cx={32} cy={36} r={21} n={n} goal={goal} days={daysIn(chain, week)} hot={done && !past} seed={goal + 3} />
             </Svg>
           </Press>
         </View>
       </View>
-      {!!own && <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: color.own, paddingHorizontal: 22, marginTop: 2 }}>{own}</Txt>}
+      {!!own && <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: color.own, paddingHorizontal: EDGE, marginTop: 2 }}>{own}</Txt>}
+      {!!left && (
+        <Press accessibilityRole="button" accessibilityLabel={`${chain.name}, yarına bıraktığın satır: ${left}. Değiştir`} onPress={onNote} hitSlop={{ top: 4, bottom: 10 }} style={{ alignSelf: 'flex-start', paddingHorizontal: EDGE, marginTop: 2 }}>
+          <Enter y={6}><Txt kind="note" numberOfLines={2}>Yarına: {left}</Txt></Enter>
+        </Press>
+      )}
       {ask && (
-        <Press accessibilityRole="button" accessibilityLabel={`${chain.name}: yarına bir satır bırak`} onPress={onNote} hitSlop={{ top: 4, bottom: 10 }} style={{ alignSelf: 'flex-start', paddingHorizontal: 22, marginTop: 2 }}>
+        <Press accessibilityRole="button" accessibilityLabel={`${chain.name}: yarına bir satır bırak`} onPress={onNote} hitSlop={{ top: 4, bottom: 10 }} style={{ alignSelf: 'flex-start', paddingHorizontal: EDGE, marginTop: 2 }}>
           <Enter y={6}><Txt style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: all ? color.ink : color.own }}>Yarına bir satır bırak ›</Txt></Enter>
         </Press>
       )}

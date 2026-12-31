@@ -5,8 +5,8 @@ const STIL = `
 .im { flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--pale); color: var(--ink); }
 .serit > .im { background: var(--g-white); }
 .serit > .im + span { flex: 1; min-width: 0; }
-.ayarBas { font-size: 37px; line-height: 45px; margin: 0 0 14px; }
-.ayarGeri { margin: -8px 0 0 -12px; }
+.ayarBas { font-size: 37px; line-height: 45px; margin: 0 0 12px; }
+.yuvarlak.ayarGeri { width: 48px; height: 48px; margin: 0 0 0 -19px; }
 .ayarKart { background: var(--pale); border-radius: 20px; padding: 18px 20px; margin-bottom: 8px; }
 .ayarKart > b { display: block; font-size: 17.5px; line-height: 24px; }
 .ayarKart .dugme { margin-top: 14px; min-height: 54px; }
@@ -16,7 +16,7 @@ const STIL = `
 .ayarSatir > span { flex: 1; min-width: 0; }
 .ayarSatir b { display: block; font-size: 16px; line-height: 23px; }
 .ayarSatir > span > span { display: block; font-size: 14px; line-height: 20px; color: var(--mute); }
-.ayarSatir > .ik { flex: none; }
+.ayarSatir > .ik { flex: none; margin-right: -7px; }
 .anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: var(--g-white); position: relative; transition: background-color .2s; }
 .anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
 .vaatler { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }

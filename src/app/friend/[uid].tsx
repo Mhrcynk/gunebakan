@@ -7,7 +7,8 @@ import { Collapse, Press } from '@/components/motion';
 import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
-import { Button, Card, Icon, IconButton, Txt } from '@/components/ui';
+import { Back, Chevron } from '@/components/Head';
+import { Button, Card, Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
 import { goalText, isLive, isWaiting } from '@/lib/chains';
 import { friendLine, roomIn, seatsOf, sinceMonth } from '@/lib/together';
@@ -27,7 +28,7 @@ export default function FriendScreen() {
   if (!f)
     return (
       <Screen>
-        <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
+        <Back onPress={back} />
         {together.friends ? <Empty main title="Bu kişi listende yok" body="Arkadaşlıktan çıkmış ya da hesabını silmiş olabilir." /> : <Txt accessibilityLiveRegion="polite" style={{ marginTop: 40, textAlign: 'center', color: color.mute }}>Arkadaşların geliyor…</Txt>}
       </Screen>
     );
@@ -45,18 +46,18 @@ export default function FriendScreen() {
   };
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14, marginBottom: 6 }} />
+      <Back onPress={back} style={{ marginBottom: 6 }} />
       <View accessible accessibilityRole="header"><Person pic={f.resim} name={f.ad} note={f.since === null ? undefined : `${sinceMonth(f.since)} arkadaşsınız`} size={84} big /></View>
       <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>Birlikte zincirleriniz</Txt>
       {!shared.length && !waiting.length && <Txt style={{ marginTop: 6 }}>Daha yok. {f.ad.split(' ')[0]} çağrını kabul edince burada belirir.</Txt>}
       {shared.map(({ c, g, m }) => (
-        <Press key={c.id} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 84, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
-          <GroupRing r={26} slices={seatsOf(c, together.me, g, week, today)} />
+        <Press key={c.id} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
+          <View style={{ margin: -2.25 }}><GroupRing r={19} slices={seatsOf(c, together.me, g, week, today)} /></View>
           <View style={{ flex: 1 }}>
             <Txt style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{c.name}</Txt>
             <Txt kind="note">{g.mates.length > 1 ? `${g.mates.length + 1} kişi. ` : ''}{isWaiting(m.chain, today) ? '' : `${f.ad.split(' ')[0]} `}{friendLine(m.chain, week, today)}</Txt>
           </View>
-          <Icon name="next" />
+          <Chevron />
         </Press>
       ))}
       {waiting.map(({ c }) => (

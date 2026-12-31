@@ -11,7 +11,7 @@ import { SketchRing } from '@/components/SketchRing';
 import { YearRays } from '@/components/YearSun';
 import { Button, Field, Txt } from '@/components/ui';
 import { aimState, isNewlyReady } from '@/lib/aim';
-import { dateOf, formatWeek, mondayOf, toDay, toISO } from '@/lib/calendar';
+import { formatWeek, mondayOf, toDay, toISO } from '@/lib/calendar';
 import { countIn, daysIn, goalOf, raysOf, totalOf, totalText, yearAt } from '@/lib/chains';
 import { drawingPlan } from '@/lib/drawing';
 import { arcsOf } from '@/lib/pencil';

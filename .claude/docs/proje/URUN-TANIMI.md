@@ -26,7 +26,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Eski haftalar her zaman erişilir: Bugün ekranında sol ok bir önceki haftayı açar, unutulan gün orada işaretlenir. O hafta süren zincirler görünür (`shownIn`), bitirilen zincirin günü değişmez. Sağ ok ve alttaki Bugün geri getirir. Pazartesiye özel Dün düğmesi kalktı.
 - Haftanın halkası Bugün ekranında her satırın ucundadır; dokununca zincir açılır.
 - Süren bütün zincirler bugün işaretliyse bugünün sütunu koyulaşır, tarihin yanında "bugün tamam" yazar. Başlamayı bekleyen zincir hesaba girmez.
-- "Yarına bir satır bırak" yalnızca son işaretlenen zincirin altında durur.
+- "Yarına bir satır bırak" yalnızca son işaretlenen zincirin altında durur. Yazılınca yerine soluk "Yarına: …" gelir, dokununca değiştirilir.
 - Birlikte yürünen zincirin içinde "… ile birlikte" tek satırdır, zincirin ucundaki de onun içinde yazar.
 - Işın yalnızca yılın kapanan halkasıdır. Halkanın çevresindeki kalan günlere uygulamada "kısa çizgi" denir.
 - Giriş yapmayana kaydın silinebileceği iki kez söylenir: ilk günden sonra ve ilk halka kapanınca. Ben, Yedek sayfası kayıtları dosyaya alır, dosyadan geri yüklemek hiçbir şeyi silmez.

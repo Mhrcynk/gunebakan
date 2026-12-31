@@ -8,8 +8,8 @@ import { Collapse } from '@/components/motion';
 import { Person, WhatTheySee } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
-import { Button, fit, IconButton, Txt } from '@/components/ui';
-import { useStage } from '@/lib/stage';
+import { Back, PageHead } from '@/components/Head';
+import { Button, Txt } from '@/components/ui';
 import { andList, roomIn, shortNames } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 
@@ -18,14 +18,13 @@ function GroupSettings() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { together } = useStore();
   const chain = useChain(id);
-  const { width } = useStage();
   const [dropping, setDropping] = useState('');
   const g = chain && together.groupOf(chain);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   if (!chain || !g)
     return (
       <Screen>
-        <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
+        <Back onPress={back} />
         <Txt accessibilityLiveRegion="polite">{chain?.ortak?.kod ? 'Ortak kaydınız geliyor…' : 'Bu zinciri tek yürütüyorsun.'}</Txt>
       </Screen>
     );
@@ -35,8 +34,7 @@ function GroupSettings() {
   const names = andList(shortNames(g.mates.map((m) => m.ad)));
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={[{ marginBottom: 10 }, fit('Birlikte ayarları', width - 48, 38)]}>Birlikte ayarları</Txt>
+      <PageHead title="Birlikte ayarları" onBack={back} />
       {g.mine && spare > 0 && <Row icon="kisiEkle" title="Birini daha çağır" note={`${spare} kişilik yer var`} onPress={() => router.push({ pathname: '/call/[id]', params: { id } })} />}
       {g.mine && g.mates.length > 1 && (
         <Fold icon="kisiler" title="Birini çıkar" note="Payı halkadan kalkar">

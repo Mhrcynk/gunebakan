@@ -12,7 +12,8 @@ import { ChainWeek, WeekGrid } from '@/components/ChainWeek';
 import { News } from '@/components/News';
 import { MomentCard } from '@/components/Moment';
 import { HomeTipCard, useHomeTip } from '@/components/Tips';
-import { Button, fit, IconButton, Txt } from '@/components/ui';
+import { EDGE, TabHead, topRoom } from '@/components/Head';
+import { Button, IconButton, Txt } from '@/components/ui';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
@@ -146,16 +147,13 @@ function Today() {
   // Uzun tarih dar ekranda alt satıra inip satırları oynatmasın
   const done = `${formatDayLong(today)}, bugün tamam`;
   const note = past ? formatWeek(shownWeek) : !all ? formatDayLong(today) : done.length * 8.2 * scale < lane - 140 ? done : `${formatDay(today)}, tamam`;
+  const buttons = [older, past, !past && (live.length > 0 || together.calls.length > 0)].filter(Boolean).length;
   const head = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 10 }}>
-      <View style={{ flex: 1 }}>
-        <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={past && fit(title, lane - 140, 37)}>{title}</Txt>
-        <Txt accessibilityLiveRegion="polite" style={{ color: color.mute }}>{note}</Txt>
-      </View>
+    <TabHead title={title} note={note} room={buttons * 48} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
       {older && <IconButton icon="back" label="Önceki hafta" onPress={() => go(ago + 1)} />}
       {past && <IconButton icon="next" label={ago === 1 ? 'Bu haftaya dön' : 'Sonraki hafta'} onPress={() => go(ago - 1)} />}
-      {(live.length > 0 || together.calls.length > 0) && !past && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
-    </View>
+      {!past && (live.length > 0 || together.calls.length > 0) && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
+    </TabHead>
   );
   const body = (
     <>
@@ -207,11 +205,11 @@ function Today() {
         </View>
       )}
       {(saveFailed || !!cloud.error) && (
-        <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: 24 }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
+        <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: EDGE }}>{saveFailed ? 'Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.' : cloud.error}</Txt>
       )}
     </>
   );
-  const room = { paddingTop: insets.top + 14, paddingBottom: dockRoom(insets.bottom) + 12 };
+  const room = { paddingTop: topRoom(insets.top), paddingBottom: dockRoom(insets.bottom) + 12 };
   const list = (
     <View style={{ flex: 1, backgroundColor: color.white, paddingLeft: insets.left, paddingRight: insets.right }}>
       <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={room}>

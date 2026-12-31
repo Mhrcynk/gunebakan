@@ -7,7 +7,8 @@ import { Ring } from '@/components/Ring';
 import { Empty } from '@/components/Gone';
 import { Screen } from '@/components/Screen';
 import { YearTurner } from '@/components/YearTurner';
-import { Button, Field, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Field, Txt } from '@/components/ui';
 import { chainYear, formatWeek, toISO } from '@/lib/calendar';
 import { Chain, countIn, daysIn, goalOf, Page, allPages, pageYear } from '@/lib/chains';
 import { LINE_MAX } from '@/lib/words';
@@ -67,10 +68,8 @@ export default function Book() {
   const books = all.map(({ c, pages }) => ({ c, pages: split ? pages.filter((p) => pageYear(c, p.week) === year) : pages })).filter((x) => x.pages.length);
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">{split && years.length === 1 ? `${year} defteri` : 'Defter'}</Txt>
+      <PageHead title={split && years.length === 1 ? `${year} defteri` : 'Defter'} note={only?.name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       {split && years.length > 1 && <YearTurner years={years} at={at} onTurn={setPicked} />}
-      {only && <Txt kind="note" style={{ marginTop: 2, marginBottom: 8 }}>{only.name}</Txt>}
       {!books.length && <Empty title="Henüz cümle yok" body="Halkan kapanınca o haftadan aklında kalanı yazarsın, burada birikir." />}
       {books.map(({ c, pages }) => (
         <View key={c.id}>

@@ -1,4 +1,4 @@
-import { chainYear, DAY, Day, DAYS_SHORT, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
+import { chainYear, DAY, Day, DAYS_SHORT, formatDay, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
 import type { Aim, Done } from './aim';
 import type { Tie } from './together';
 import { formatAmount, Measure, parseMeasure } from './measure';

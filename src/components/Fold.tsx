@@ -24,7 +24,7 @@ export function Fold({ title, note, icon, bare, onOpen, children }: { title: str
           <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{title}</Txt>
           {!!note && <Txt kind="note">{note}</Txt>}
         </View>
-        <Animated.View style={turn}><Icon name="next" /></Animated.View>
+        <Animated.View style={[{ marginRight: -4 }, turn]}><Icon name="next" /></Animated.View>
       </Press>
       <Collapse open={open}><View style={{ paddingBottom: bare ? 8 : 16 }}>{children}</View></Collapse>
     </View>

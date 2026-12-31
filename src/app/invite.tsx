@@ -10,7 +10,8 @@ import { Person, WhatTheySee } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { SignInFirst } from '@/components/SignInFirst';
-import { Button, Card, IconButton, Txt } from '@/components/ui';
+import { Back, PageHead } from '@/components/Head';
+import { Button, Card, Txt } from '@/components/ui';
 import { formatDay, localToday } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import { copyLink, shareLink } from '@/lib/share';
@@ -33,9 +34,8 @@ export default function Invite() {
   if (link) return <Waiting link={link} chain={state.chains.find((c) => c.ortak?.kod === link.grup)} />;
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">Bağlantı</Txt>
-      <Txt style={{ marginTop: 10 }}>{together.friends ? 'Bu bağlantı kabul edilmiş ya da geri çekilmiş.' : 'Bağlantın geliyor…'}</Txt>
+      <PageHead title="Bağlantı" onBack={back} />
+      <Txt>{together.friends ? 'Bu bağlantı kabul edilmiş ya da geri çekilmiş.' : 'Bağlantın geliyor…'}</Txt>
       {!!together.friends && <Button title="Arkadaşlarına bak" look="outline" onPress={() => router.dismissTo('/friends')} style={{ marginTop: 18 }} />}
     </Screen>
   );
@@ -54,9 +54,8 @@ function Ready() {
         </>
       }
     >
-      <IconButton icon="close" label="Kapat" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">Arkadaş ekle</Txt>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginVertical: 14 }}>
+      <PageHead title="Arkadaş ekle" icon="close" onBack={back} />
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 14 }}>
         <Avatar pic={together.me.resim} size={92} />
         <View style={{ marginLeft: -14 }}><EmptySeat size={114} /></View>
       </View>
@@ -119,7 +118,7 @@ function Waiting({ link, chain }: { link: Link; chain?: Chain }) {
         )
       }
     >
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
+      <Back onPress={back} />
       <View style={{ alignItems: 'center', paddingTop: 24 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Avatar pic={together.me.resim} size={104} />

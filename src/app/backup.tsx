@@ -4,7 +4,8 @@ import { View } from 'react-native';
 
 import { Enter } from '@/components/motion';
 import { Screen } from '@/components/Screen';
-import { Button, Icon, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Icon, Txt } from '@/components/ui';
 import { backupName, gained, makeBackup, mergeChains, readBackup } from '@/lib/backup';
 import { canBackup, leaveSisters, pickFile, readSisters, saveFile } from '@/lib/backupFile';
 import { restore } from '@/state/model';
@@ -47,9 +48,8 @@ export default function BackupPage() {
   };
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">Yedek</Txt>
-      <Txt style={{ marginTop: 10 }}>Zincirlerin, yazdığın cümleler ve yan uygulamalardaki kayıtların tek dosyada durur. Özel notların da içindedir, dosyayı kendine sakla.</Txt>
+      <PageHead title="Yedek" onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
+      <Txt>Zincirlerin, yazdığın cümleler ve yan uygulamalardaki kayıtların tek dosyada durur. Özel notların da içindedir, dosyayı kendine sakla.</Txt>
       <Button title="Dosyaya kaydet" disabled={!any} onPress={save} style={{ marginTop: 18 }} />
       <Result note={saved} />
       <Txt kind="label" accessibilityRole="header" style={{ marginTop: 30 }}>Geri yükle</Txt>

@@ -7,10 +7,10 @@ import { Press } from '@/components/motion';
 import { Screen } from '@/components/Screen';
 import { YearSun } from '@/components/YearSun';
 import { Switch } from '@/components/Switch';
-import { Button, Field, fit, Txt } from '@/components/ui';
+import { Title, topRoom } from '@/components/Head';
+import { Button, Field, Txt } from '@/components/ui';
 import { chainYear, formatDay, formatDayLong, toDay, weeksOfYear } from '@/lib/calendar';
 import { pagesOf, raysOf, yearAt } from '@/lib/chains';
-import { useStage } from '@/lib/stage';
 import { withNames } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -18,7 +18,6 @@ import { color, font } from '@/theme';
 export default function NewYear() {
   const { state, today, dispatch, together } = useStore();
   const insets = useSafeAreaInsets();
-  const { width } = useStage();
   const year = chainYear(today);
   const chains = state.chains.filter((c) => !c.weeks && !c.archived);
   const old = chains.filter((c) => yearAt(c, toDay(c.start)) < year);
@@ -34,9 +33,9 @@ export default function NewYear() {
   return (
     <Screen
       top={
-        <View style={{ backgroundColor: color.sand, paddingTop: insets.top + 14, paddingHorizontal: 24, paddingBottom: 18 }}>
+        <View style={{ backgroundColor: color.sand, paddingTop: topRoom(insets.top), paddingHorizontal: 24, paddingBottom: 18 }}>
           <Txt>{formatDayLong(today)}</Txt>
-          <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(`${year} zinciri hazır`, width - 48, 38)}>{year} zinciri hazır</Txt>
+          <Title>{`${year} zinciri hazır`}</Title>
           <Txt style={{ marginTop: 6 }}>{weeks.length} halka kendiliğinden dizildi. İlki {formatDay(weeks[0])}, sonuncusu {formatDay(weeks[weeks.length - 1])} haftası.</Txt>
         </View>
       }

@@ -8,7 +8,8 @@ import { Press } from '@/components/motion';
 import { Calls } from '@/components/News';
 import { PersonRow, WhatTheySee } from '@/components/Person';
 import { Screen } from '@/components/Screen';
-import { Button, Icon, IconButton, Txt } from '@/components/ui';
+import { Chevron, TabHead } from '@/components/Head';
+import { Button, IconButton, Txt } from '@/components/ui';
 import { DAY, formatDay, localToday, mondayOf } from '@/lib/calendar';
 import { isLive } from '@/lib/chains';
 import { andList, friendLine, groupLine, partsOf, seatsOf, startsLine } from '@/lib/together';
@@ -30,7 +31,7 @@ export default function Friends() {
   if (cloud.status === 'in') return <List />;
   return (
     <Screen>
-      <Title />
+      <Top />
       <View style={{ alignItems: 'center', paddingVertical: 8 }}>
         <EmptySeat size={150} />
         <Txt style={{ textAlign: 'center', marginTop: 10 }}>Bir zinciri en çok dört kişi yan yana yürütür, herkes kendi halkasını kapatır. Birbirinizi görebilmeniz için ikinizin de Google ile girmesi gerekir.</Txt>
@@ -41,12 +42,7 @@ export default function Friends() {
   );
 }
 
-const Title = ({ add }: { add?: boolean }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
-    <Txt kind="display" accessibilityRole="header">Birlikte</Txt>
-    {add && <IconButton icon="plus" label="Arkadaş ekle" onPress={() => router.push('/invite')} style={{ marginRight: -12 }} />}
-  </View>
-);
+const Top = ({ add }: { add?: boolean }) => <TabHead title="Birlikte">{add && <IconButton icon="plus" label="Arkadaş ekle" onPress={() => router.push('/invite')} />}</TabHead>;
 
 function List() {
   const { state, today, together } = useStore();
@@ -68,7 +64,7 @@ function List() {
   };
   return (
     <Screen>
-      <Title add={!!friends && !none} />
+      <Top add={!!friends && !none} />
       {none && (
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
           <EmptySeat size={150} />
@@ -83,26 +79,26 @@ function List() {
       <Calls />
       {shared.length > 0 && <Head>Zincirleriniz</Head>}
       {shared.map((x) => (
-        <Press key={x.c.id} to={0.985} accessibilityRole="button" accessibilityLabel={`${x.c.name}: ${chainNote(x)}`} onPress={() => router.push({ pathname: '/together/[id]', params: { id: x.c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 78, borderBottomWidth: 1, borderColor: color.line }}>
-          <GroupRing r={23} slices={x.g.mates.length ? seatsOf(x.c, together.me, x.g, week, today) : [...seatsOf(x.c, together.me, x.g, week, today), { q: 0, empty: true }]} />
+        <Press key={x.c.id} to={0.985} accessibilityRole="button" accessibilityLabel={`${x.c.name}: ${chainNote(x)}`} onPress={() => router.push({ pathname: '/together/[id]', params: { id: x.c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, borderBottomWidth: 1, borderColor: color.line }}>
+          <View style={{ margin: -2.25 }}><GroupRing r={19} slices={x.g.mates.length ? seatsOf(x.c, together.me, x.g, week, today) : [...seatsOf(x.c, together.me, x.g, week, today), { q: 0, empty: true }]} /></View>
           <View style={{ flex: 1 }}>
             <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{x.c.name}</Txt>
             <Txt kind="note">{chainNote(x)}</Txt>
           </View>
-          <Icon name="next" />
+          <Chevron />
         </Press>
       ))}
       {!!friends?.length && <Head>Arkadaşların</Head>}
       {friends?.map((f) => <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={friendNote(f.uid)} onPress={() => router.push({ pathname: '/friend/[uid]', params: { uid: f.uid } })} />)}
       {links.length > 0 && <Head>Yanıt bekleyenler</Head>}
       {links.map((l) => (
-        <Press key={l.kod} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/invite', params: { kod: l.kod } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 74, paddingVertical: 10, borderBottomWidth: 1, borderColor: color.line }}>
-          <View style={{ margin: -4 }}><EmptySeat size={56} /></View>
+        <Press key={l.kod} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/invite', params: { kod: l.kod } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
+          <View style={{ margin: -5 }}><EmptySeat size={52} /></View>
           <View style={{ flex: 1 }}>
             <Txt style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>Gönderdiğin bağlantı</Txt>
             <Txt kind="note">{linkNote(l.until, l.zincir)}</Txt>
           </View>
-          <Icon name="next" />
+          <Chevron />
         </Press>
       ))}
     </Screen>

@@ -1,10 +1,10 @@
 import { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
 import { color, font } from '@/theme';
 import { Press } from './motion';
 import { Switch } from './Switch';
+import { Chevron } from './Head';
 import { Line, LineName, Txt } from './ui';
 
 type Props = { title: string; /** Baştaki simge */ icon?: LineName; /** Simge yerine kendi çizimi */ pic?: ReactNode; note?: string; onPress?: () => void; /** Verilirse satır bir anahtardır */ on?: boolean; right?: ReactNode; disabled?: boolean; /** Kartın içinde: alt çizgisi olmaz */ bare?: boolean };
@@ -22,9 +22,7 @@ export function Row({ title, icon, pic, note, onPress, on, right, disabled, bare
         (on !== undefined ? (
           <Switch on={on} />
         ) : onPress ? (
-          <Svg width={24} height={24} viewBox="0 0 24 24">
-            <Path d="M9 5l7 7-7 7" fill="none" stroke={color.ink} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-          </Svg>
+          <Chevron />
         ) : null)}
     </>
   );

@@ -7,7 +7,8 @@ import { GroupRing } from '@/components/GroupRing';
 import { Ring } from '@/components/Ring';
 import { YearSun } from '@/components/YearSun';
 import { Screen } from '@/components/Screen';
-import { Button, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Txt } from '@/components/ui';
 
 const ART = 88;
 const STEPS: { art: ReactNode; title: string; body: string }[] = [
@@ -21,8 +22,7 @@ export default function How() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 8 }}>Nasıl çalışır?</Txt>
+      <PageHead title="Nasıl çalışır?" onBack={back} />
       {STEPS.map((s) => (
         <View key={s.title} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 6 }}>
           {s.art}

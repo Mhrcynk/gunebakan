@@ -15,7 +15,8 @@ import { Person, WhatTheySee } from '@/components/Person';
 import { Ring } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
 import { Slides } from '@/components/Slides';
-import { Button, Card, Field, Icon, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Card, Field, Icon, Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
 import { Chain, countIn, Goal, goalOf, goalText } from '@/lib/chains';
 import { openPrivacy } from '@/lib/openSister';
@@ -318,8 +319,7 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
         </>
       }
     >
-      <IconButton icon="back" label="Geri" onPress={onBack} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={{ fontSize: 34, lineHeight: 42 }}>Hangi zincirinle?</Txt>
+      <PageHead title="Hangi zincirinle?" onBack={onBack} />
       {ring && <View style={{ alignItems: 'center', marginTop: 6 }}>{ring}</View>}
       <Txt style={{ marginTop: 6 }}>{andList([from, ...shortNames(names)])} ile {theirs.name} zincirini yürüteceksin. Adı ve gün sayısı aynı olmak zorunda değil.</Txt>
       {free.length > 0 && <View accessibilityRole="radiogroup" accessibilityLabel="Zincir" style={{ gap: 8, marginTop: 18 }}>{option('', 'Yeni zincir aç')}{free.map((c) => option(c.id, c.name, goalText(c.goal)))}</View>}

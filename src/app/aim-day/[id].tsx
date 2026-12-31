@@ -5,10 +5,10 @@ import { withChain } from '@/components/Gone';
 import { Waiting } from '@/components/Aim';
 import { Calendar } from '@/components/Calendar';
 import { Screen } from '@/components/Screen';
-import { Button, fit, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Txt } from '@/components/ui';
 import { aimOf, seenKey } from '@/lib/aim';
 import { DAY, Day, formatDayLong, toDay, toISO, weekday } from '@/lib/calendar';
-import { useStage } from '@/lib/stage';
 import { useChain, useStore } from '@/state/store';
 import { whyNot } from '@/state/together';
 import { color } from '@/theme';
@@ -27,7 +27,6 @@ function AimDayScreen() {
 /** Kazanılan şeyin günü. Birlikte yürüyorsa herkes seçebilir */
 function AimDay({ id }: { id: string }) {
   const { today, together, dispatch } = useStore();
-  const { width } = useStage();
   const chain = useChain(id);
   const g = chain ? together.groupOf(chain) : null;
   const aim = chain ? aimOf(chain, g) : null;
@@ -60,9 +59,7 @@ function AimDay({ id }: { id: string }) {
         </>
       }
     >
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={fit('Hangi gün?', width - 48, 37)}>Hangi gün?</Txt>
-      <Txt style={{ marginTop: 2, marginBottom: 12 }}>{aim.ad}</Txt>
+      <PageHead title="Hangi gün?" note={aim.ad} onBack={back} />
       <Calendar value={day} min={today} max={today + 365 * DAY} today={today} onChange={setDay} />
       <Txt kind="note" style={{ marginTop: 14 }}>{many ? 'Seçtiğin günü hepiniz görürsünüz, bildirimi açık olana haber gider. O sabah bir kez de hatırlatılır. Günü herkes değiştirebilir.' : 'Bildirimin açıksa o sabah bir kez hatırlatılır.'}</Txt>
     </Screen>

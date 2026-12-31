@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { color, font } from '@/theme';
 import { Avatar } from './Avatar';
 import { Press } from './motion';
+import { Chevron } from './Head';
 import { Icon, Txt } from './ui';
 
 /** Resim, ad soyad ve altında tek satır bilgi */
@@ -41,12 +42,12 @@ export function WhatTheySee({ friend }: { friend?: boolean }) {
 export function PersonRow({ pic, name, note, onPress, on, disabled, right, label, tight }: { /** Kalabalık ekranda biraz daha alçak */ tight?: boolean; pic: string; name: string; note?: string; onPress?: () => void; on?: boolean; disabled?: boolean; right?: ReactNode; label?: string }) {
   const body = (
     <>
-      <Avatar pic={pic} size={tight ? 44 : 48} />
+      <Avatar pic={pic} size={42} />
       <View style={{ flex: 1 }}>
         <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{name}</Txt>
         {!!note && <Txt kind="note">{note}</Txt>}
       </View>
-      {right ?? (on === undefined ? onPress && <Icon name="next" /> : (
+      {right ?? (on === undefined ? onPress && <Chevron /> : (
         <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 0 : 2.5, borderColor: color.template, backgroundColor: on ? color.ink : color.white }}>
           {on && <Icon name="check" size={20} tint={color.white} />}
         </View>

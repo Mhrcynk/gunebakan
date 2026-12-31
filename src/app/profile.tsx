@@ -6,7 +6,8 @@ import { AD_SINIRI, CIZIMLER, kimlik } from '../../ortak/profil';
 import { Avatar } from '@/components/Avatar';
 import { Enter, Press } from '@/components/motion';
 import { Screen } from '@/components/Screen';
-import { Button, Field, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Field, Txt } from '@/components/ui';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
 
@@ -34,9 +35,8 @@ function Profile() {
   };
   return (
     <Screen footer={<Button title="Kaydet" onPress={save} />}>
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">Profilin</Txt>
-      <View style={{ alignItems: 'center', marginVertical: 18 }}>
+      <PageHead title="Profilin" onBack={back} />
+      <View style={{ alignItems: 'center', marginTop: 6, marginBottom: 18 }}>
         <Enter key={resim} y={6}><Avatar pic={resim} size={112} label="Seçili resmin" /></Enter>
       </View>
       <Field label="Ad soyad" value={ad} onChangeText={setAd} maxLength={AD_SINIRI} placeholder={google.ad} autoComplete="name" />

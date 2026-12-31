@@ -5,6 +5,7 @@ import { EdgeInsets } from 'react-native-safe-area-context';
 
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
 import { Enter, Press, Swap } from './motion';
+import { Back, BAR, Corner, EDGE, topRoom } from './Head';
 import { Button, fit, IconButton, Txt } from './ui';
 import { ChainLinks } from './ChainLinks';
 import { EyeTip, LineTip, useChainTip } from './Tips';
@@ -127,10 +128,12 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const note = page && (page.line || page.old[page.old.length - 1]);
   const long = kind === 'eight';
   const column = Math.min(width, COLUMN);
-  const top = long ? 52 : guide.on ? 176 : 118;
+  // Üst satır öteki ekranlarla aynı yerde ve boydadır
+  const sky = topRoom(insets.top);
+  const top = BAR + (long ? 0 : guide.on ? 124 : 66);
   // Haftanın paneli ve altındaki ilk satırın ucu görünür ki sayfanın aşağı kaydığı belli olsun
   const foot = WEEK_BOX + (infinity ? 72 : 44);
-  const room = height - insets.top - Math.max(0, insets.bottom) - top - foot;
+  const room = height - sky - Math.max(0, insets.bottom) - top - foot;
   const at = years.indexOf(year);
   // Tek yılı olan zincirde ok durmaz
   const turner = (
@@ -140,7 +143,16 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       {years.length > 1 && <IconButton icon="next" label="Sonraki yıl" disabled={at >= years.length - 1} onPress={() => turn(year + 1)} style={{ width: width < 375 ? 36 : 44 }} />}
     </View>
   );
-  const edit = <Button small icon={width < 350 ? undefined : 'edit'} title="Düzenle" look="outline" accessibilityLabel="Zinciri düzenle" onPress={() => router.push({ pathname: '/edit/[id]', params: { id: chain.id } })} style={{ paddingHorizontal: 11 }} />;
+  // Yıl ortada durur; yanına yazı sığmazsa düğme yalnızca simgedir
+  const word = 62 * Math.min(scale, 1.12) + 24;
+  const mid = long ? 74 + (years.length > 1 ? 2 * (width < 375 ? 36 : 44) : 0) : 150;
+  const toEdit = () => router.push({ pathname: '/edit/[id]', params: { id: chain.id } });
+  const edit =
+    (width + mid) / 2 > width - EDGE - word ? (
+      <Corner><IconButton icon="edit" label="Zinciri düzenle" onPress={toEdit} /></Corner>
+    ) : (
+      <Button small title="Düzenle" look="outline" accessibilityLabel="Zinciri düzenle" onPress={toEdit} style={{ paddingHorizontal: 11 }} />
+    );
 
   /** Yılın sekizi: halkaya dokununca o hafta altta açılır */
   const eight = () => {
@@ -192,17 +204,17 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   };
 
   return (
-    <View style={{ backgroundColor: color.white, paddingTop: insets.top, paddingBottom: Math.max(16, insets.bottom) }}>
+    <View style={{ backgroundColor: color.white, paddingTop: sky, paddingBottom: Math.max(16, insets.bottom) }}>
       <View style={{ height: top, width: '100%', maxWidth: infinity ? undefined : COLUMN, alignSelf: 'center' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, paddingLeft: 8, paddingRight: 16, gap: 8 }}>
-          <View style={{ width: long ? Math.min(104, Math.max(44, width - 316)) : 44 }}>{onClose && <IconButton icon="back" label="Bugüne dön" onPress={onClose} />}</View>
-          {long ? turner : <Txt style={{ flex: 1, color: color.mute }}>{range}</Txt>}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: BAR, paddingHorizontal: EDGE }}>
+          <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' }}>{long ? turner : <Txt kind="label">{range}</Txt>}</View>
+          {onClose ? <Back label="Bugüne dön" onPress={onClose} /> : <View />}
           {edit}
         </View>
         {!long && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', height: 60, paddingLeft: 24, paddingRight: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', height: 60, paddingHorizontal: EDGE }}>
             <View style={{ flex: 1 }}>
-              <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - 40, 27)}>{chain.name}</Txt>
+              <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - EDGE * 2, 27)}>{chain.name}</Txt>
               <Txt kind="note" numberOfLines={1}>{`${withWhom ? `${withWhom}, ` : ''}${rule}, ${formatDay(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
             </View>
           </View>

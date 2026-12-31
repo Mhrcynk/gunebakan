@@ -6,7 +6,8 @@ import { withChain } from '@/components/Gone';
 import { AimRings, Waiting } from '@/components/Aim';
 import { Press, Shake, Swap } from '@/components/motion';
 import { Screen } from '@/components/Screen';
-import { Button, Field, fit, Icon, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Field, Icon, Txt } from '@/components/ui';
 import { Aim, aimOf, aimWeek, closedFor, firstCounted, lastDayOfWeek, mostFor, NAME_MAX } from '@/lib/aim';
 import { formatDay, toISO } from '@/lib/calendar';
 import { useStage } from '@/lib/stage';
@@ -75,11 +76,9 @@ function AimWrite({ id }: { id: string }) {
         </>
       }
     >
-      <IconButton icon="close" label="Vazgeç" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit('Zincirin ucunda', width - 48, 37)}>Zincirin ucunda</Txt>
-      <Txt kind="note">{many ? `${chain.name}, ${g!.mates.length + 1} kişi birlikte` : chain.name}</Txt>
+      <PageHead title="Zincirin ucunda" note={many ? `${chain.name}, ${g!.mates.length + 1} kişi birlikte` : chain.name} icon="close" label="Vazgeç" onBack={back} />
       <Shake times={miss}>
-        <Field label={many ? 'Halkalarınız kapanınca ne yapacaksınız?' : 'Halkaların kapanınca ne yapacaksın?'} value={ad} onChangeText={setAd} maxLength={NAME_MAX} style={{ marginTop: 24 }} />
+        <Field label={many ? 'Halkalarınız kapanınca ne yapacaksınız?' : 'Halkaların kapanınca ne yapacaksın?'} value={ad} onChangeText={setAd} maxLength={NAME_MAX} style={{ marginTop: 10 }} />
       </Shake>
       {miss > 0 && !ad.trim() && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 6 }}>Önce ne yapacağını yaz.</Txt>}
       {!fixed && (

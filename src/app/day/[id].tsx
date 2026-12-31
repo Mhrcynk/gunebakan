@@ -10,7 +10,7 @@ import { Sheet } from '@/components/Sheet';
 import { Play, SketchRing } from '@/components/SketchRing';
 import { Button, Field, Txt } from '@/components/ui';
 import { OwnLine } from '@/components/OwnLine';
-import { DAY, formatDayLong, mondayOf, toISO, yearOf } from '@/lib/calendar';
+import { DAY, formatDayLong, mondayOf, toISO } from '@/lib/calendar';
 import { closesOn, countIn, doneLabel, doneToday, daysIn, endOf, goalOf, lineFor, slips, totalOf, totalText, yearAt } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';

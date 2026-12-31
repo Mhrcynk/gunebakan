@@ -46,3 +46,14 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Üstünde sayı duran tarama koyuda geri çekilir (`hatch`). Logoların ve profil çizimlerinin içi iki görünümde aynıdır.
 - Seçim cihazda durur (`gorunum/v1`): cihaza uy, açık, koyu; yazı normal, büyük. Büyük yazı 1,2 kat, başlıklar 1,1-1,15 kat. Yeni yazı `Txt` ile yazılır, yan uygulamada `calc(16px * var(--g-y1, 1))`.
 - iPhone uygulamasında renkleri telefon seçer (`DynamicColorIOS`), gerçek telefonda daha denenmedi. Widget şimdilik açık renktedir.
+
+## Hiza (31 Aralık 2026)
+
+Ölçüler tek yerdedir: `src/components/Head.tsx`. Ekranlar kendi başlığını, geri okunu ya da kenar boşluğunu yazmaz.
+
+- Kenar çizgisi 24 (`EDGE`). Yazı, simge ve düğme soldan bu çizgide başlar, sağdan bu çizgide biter. Simgenin kutusu değil, görünen çizgisi hizalanır (`Back`, `Corner`, `Chevron`).
+- Üst satır her ekranda aynı yerde başlar (`topRoom`) ve 48 boyundadır (`BAR`). Dört yerin adı (`TabHead`), geri oku, artı ve Düzenle bu satırın ortasındadır.
+- Açılan ekran: `PageHead`. Üstte geri ya da kapat, altında ad (37, sığmazsa küçülür), altında 12 boşluk.
+- Liste satırında resim ya da simge 42, ara 14: yazılar her listede aynı yerde başlar.
+- Bugün ekranında ilk yuvarlak kenar çizgisinde başlar, haftanın halkası kenar çizgisinde biter (`gridOf`).
+- Yan uygulamalarda aynı ölçüler `.ust`, `.bas` ve `ortak/ayar.js` içindedir.

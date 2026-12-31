@@ -4,7 +4,8 @@ import { Empty } from '@/components/Gone';
 import { Ring } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
 import { Sorter } from '@/components/Sorter';
-import { IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
 import { countIn, daysIn, goalOf, isLive } from '@/lib/chains';
 import { useStore } from '@/state/store';
@@ -17,8 +18,7 @@ export default function Order() {
   const live = state.chains.filter((c) => isLive(c, today));
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={() => router.back()} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header">Sıralama</Txt>
+      <PageHead title="Sıralama" onBack={() => router.back()} />
       {live.length === 0 ? (
         <Empty title="Henüz zincir yok" body="İki zincirin olunca sıralarını burada değiştirirsin." />
       ) : (

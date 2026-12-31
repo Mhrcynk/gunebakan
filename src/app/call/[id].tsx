@@ -9,7 +9,8 @@ import { PersonRow, WhatTheySee } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { SignInFirst } from '@/components/SignInFirst';
-import { Button, fit, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
 import { useStage } from '@/lib/stage';
 import { MOST, seatsOf } from '@/lib/together';
@@ -68,9 +69,8 @@ function CallFriends() {
         ) : undefined
       }
     >
-      <IconButton icon="back" label="Geri" onPress={back} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" numberOfLines={2} style={fit(`${chain.name}, kiminle?`, width - 48, 38, 2)}>{chain.name}, kiminle?</Txt>
-      <Txt style={{ marginTop: 4 }}>Herkes kendi halkasını kapatır. En çok {MOST} kişi.</Txt>
+      <PageHead title={`${chain.name}, kiminle?`} lines={2} onBack={back} />
+      <Txt>Herkes kendi halkasını kapatır. En çok {MOST} kişi.</Txt>
       <View style={{ alignItems: 'center', marginTop: 10, marginBottom: 4 }}><GroupRing r={small ? 42 : 50} face={small ? 34 : 38} slices={slices} label={`${slices.filter((s) => !('empty' in s)).length} kişilik halka`} /></View>
       {!together.friends && <Txt style={{ color: color.mute }}>Arkadaşların geliyor…</Txt>}
       {list.map((f) => {

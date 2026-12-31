@@ -5,7 +5,7 @@
  */
 import { kimlik } from '../../ortak/profil';
 import { type Aim, type Done, readAim, readDone } from './aim';
-import { DAY, Day, formatDay, ISODate, mondayOf, MONTHS, toDay, toISO, WEEK } from './calendar';
+import { Day, formatDay, ISODate, mondayOf, MONTHS, toDay, toISO, WEEK } from './calendar';
 import { BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, slips, startsOn } from './chains';
 
 /** 30 Aralık 2026'da altıdan dörde indi. Daha kalabalık eski grup bozulmaz, yalnızca yeni kişi çağrılamaz */

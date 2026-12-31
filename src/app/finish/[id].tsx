@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { withChain } from '@/components/Gone';
 import { CROP, Figure, FIGURE } from '@/components/Figure';
 import { Screen } from '@/components/Screen';
+import { Title } from '@/components/Head';
 import { Button, fit, Txt } from '@/components/ui';
 import { aimLine, aimState, aimWeek, carry } from '@/lib/aim';
 import { mondayOf, WEEK, yearOf } from '@/lib/calendar';
@@ -68,7 +69,7 @@ function Finish() {
         </>
       }
     >
-      <Txt kind="display" accessibilityRole="header">Sonuna geldin</Txt>
+      <Title>Sonuna geldin</Title>
       <Txt style={{ marginTop: 8 }}>
         {chain.name} zincirin tamamlandı. {n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : closed ? `${n} halkadan ${closed} tanesi kapandı.` : total.days ? `${totalText(total)} ${chain.quit ? 'uzak durdun' : 'yaptın'}.` : 'Burada bitirebilir ya da yeniden başlayabilirsin.'}
       </Txt>

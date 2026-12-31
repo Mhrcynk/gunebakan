@@ -4,7 +4,8 @@ import { SvgXml } from 'react-native-svg';
 import { logoSvg } from '../../../ortak/dock';
 import { Press } from '@/components/motion';
 import { Screen } from '@/components/Screen';
-import { Icon, Txt } from '@/components/ui';
+import { Chevron, TabHead } from '@/components/Head';
+import { Txt } from '@/components/ui';
 import { mondayOf, toISO } from '@/lib/calendar';
 import { useLook } from '@/lib/look';
 import { openSister } from '@/lib/openSister';
@@ -37,7 +38,7 @@ export default function Apps() {
   };
   return (
     <Screen>
-      <View style={{ minHeight: 48, justifyContent: 'center' }}><Txt kind="display" accessibilityRole="header">Uygulamalar</Txt></View>
+      <TabHead title="Uygulamalar" />
       <Txt style={{ marginTop: 6, marginBottom: 6 }}>Bir zincirin yanında duran üç küçük uygulama. Google ile giriş yaptıysan orada yaptığın gün zincirine kendiliğinden işlenir.</Txt>
       {SISTERS.map((s) => (
         <Press key={s.id} to={0.98} accessibilityRole="link" accessibilityLabel={`${s.name}. ${s.about}. ${note(s)}`} onPress={() => openSister(s)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 26, padding: 16, marginTop: 12, backgroundColor: color[s.id] }}>
@@ -47,7 +48,7 @@ export default function Apps() {
             <Txt>{s.about}</Txt>
             <Txt kind="note" style={{ marginTop: 2 }}>{note(s)}</Txt>
           </View>
-          <Icon name="next" />
+          <Chevron />
         </Press>
       ))}
     </Screen>

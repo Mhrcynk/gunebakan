@@ -15,7 +15,7 @@ export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goa
     <View>
       <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="Haftada kaç gün?">
         {GOALS.map((g) => (
-          <Press key={g} to={0.88} accessibilityRole="radio" accessibilityState={{ checked: g === value }} accessibilityLabel={goalText(g)} onPress={() => onChange(g)} style={styles.cell}>
+          <Press key={g} to={0.88} hitSlop={{ left: 3, right: 3 }} accessibilityRole="radio" accessibilityState={{ checked: g === value }} accessibilityLabel={goalText(g)} onPress={() => onChange(g)} style={styles.cell}>
             <View style={[styles.dot, g === value && { backgroundColor: color.ink, borderColor: color.ink }]}>
               <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 24, color: g === value ? color.white : color.ink }}>{g}</Txt>
             </View>
@@ -33,8 +33,8 @@ export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goa
   );
 }
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: -2 },
-  cell: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderColor: color.faint, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
+  cell: { flexShrink: 1, width: 42, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: '100%', aspectRatio: 1, borderRadius: 21, borderWidth: 2, borderColor: color.faint, alignItems: 'center', justifyContent: 'center' },
   show: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
 });

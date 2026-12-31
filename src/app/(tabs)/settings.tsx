@@ -6,7 +6,8 @@ import { Collapse, Enter, Press } from '@/components/motion';
 import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
-import { Button, Card, Icon, Txt } from '@/components/ui';
+import { Chevron, TabHead } from '@/components/Head';
+import { Button, Card, Txt } from '@/components/ui';
 import { canBackup, LOSS } from '@/lib/backupFile';
 import { canGrow, useLook } from '@/lib/look';
 import { openPrivacy } from '@/lib/openSister';
@@ -47,10 +48,10 @@ export default function Settings() {
   };
   return (
     <Screen>
-      <View style={{ minHeight: 48, justifyContent: 'center' }}><Txt kind="display" accessibilityRole="header">Ben</Txt></View>
+      <TabHead title="Ben" />
       {cloud.status === 'in' && (
         <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${together.me.ad}, adını ve resmini değiştir`} onPress={() => router.push('/profile')} style={{ paddingVertical: 14, borderBottomWidth: 1, borderColor: color.line }}>
-          <Person pic={together.me.resim} name={together.me.ad} note={cloud.email} noteLines={1} right={<Icon name="next" />} />
+          <Person pic={together.me.resim} name={together.me.ad} note={cloud.email} noteLines={1} right={<Chevron />} />
         </Press>
       )}
       {cloud.status !== 'in' && cloud.status !== 'none' && (

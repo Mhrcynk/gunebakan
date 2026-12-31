@@ -12,7 +12,7 @@ type Props = { chain: Chain; week: Day; today: Day; size?: number; onToggle?: (d
 /** Haftanın yedi günü, adı ve tarihiyle */
 export function WeekStrip({ chain, week, today, size = 40, onToggle, plain }: Props) {
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {DAYS_SHORT.map((name, i) => {
         const day = week + i * DAY;
         const marked = !!chain.days[toISO(day)];
@@ -22,7 +22,8 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, plain }: Pr
           <Press
             to={0.9}
             key={name}
-            style={{ flex: 1, alignItems: 'center', gap: 3, minHeight: plain ? size : 58 }}
+            hitSlop={{ left: 5, right: 5 }}
+            style={{ width: size, alignItems: 'center', gap: 3, minHeight: plain ? size : 58 }}
             disabled={off || !onToggle}
             onPress={() => onToggle?.(day, marked)}
             accessibilityRole={onToggle ? 'checkbox' : 'text'}

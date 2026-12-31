@@ -4,7 +4,8 @@ import { View } from 'react-native';
 
 import { Empty } from '@/components/Gone';
 import { Screen } from '@/components/Screen';
-import { Button, IconButton, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Txt } from '@/components/ui';
 import { YearTurner } from '@/components/YearTurner';
 import { YearPaper } from '@/components/YearPaper';
 import { canPrint, paperFiles, paperWay, printPapers, sendPapers } from '@/lib/paperFile';
@@ -54,8 +55,7 @@ export default function YearPage() {
   const w = Math.min(width - 48, 440);
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={() => router.back()} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 12 }}>Yıl sayfası</Txt>
+      <PageHead title="Yıl sayfası" onBack={() => router.back()} />
       {!papers.length && <Empty title="Henüz zincir yok" body="İlk zincirini başlatınca yılı burada tek kâğıtta görünür." />}
       {years.length > 1 && <YearTurner years={years} at={at} onTurn={(y) => { setNote(''); setPicked(y); }} />}
       <View style={{ alignItems: 'center', gap: 18 }}>

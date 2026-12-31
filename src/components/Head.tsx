@@ -1,0 +1,50 @@
+import { ReactNode } from 'react';
+import { StyleProp, View, ViewStyle } from 'react-native';
+
+import { useStage } from '@/lib/stage';
+import { color } from '@/theme';
+import { fit, Icon, IconButton, Txt } from './ui';
+
+/** Bütün ekranların kenar çizgisi. Yazı, simge ve düğme soldan da sağdan da bu çizgide başlar, bu çizgide biter */
+export const EDGE = 24;
+/** Üst satır her ekranda aynı yerde başlar */
+export const topRoom = (inset: number) => Math.max(16, inset + 4);
+/** Üst satırın boyu: geri oku, sekme başlığı ve sağdaki düğmeler bunun ortasındadır */
+export const BAR = 48;
+
+type BackProps = { icon?: 'back' | 'close'; label?: string; onPress: () => void; style?: StyleProp<ViewStyle> };
+/** Sol üstteki düğme. 48'lik dokunma alanı taşar, simgenin çizgisi kenar çizgisinde durur */
+export const Back = ({ icon = 'back', label = icon === 'back' ? 'Geri' : 'Kapat', onPress, style }: BackProps) => (
+  <IconButton icon={icon} label={label} onPress={onPress} style={[{ marginLeft: icon === 'back' ? -19 : -17 }, style]} />
+);
+/** Sağ üstteki düğmeler: sonuncunun çizgisi kenar çizgisinde biter */
+export const Corner = ({ children }: { children: ReactNode }) => <View style={{ flexDirection: 'row', alignItems: 'center', height: BAR, marginRight: -16 }}>{children}</View>;
+/** Satırın sonundaki ok, kenar çizgisinde biter */
+export const Chevron = () => <View style={{ marginRight: -7 }}><Icon name="next" /></View>;
+
+/** Ekranın adı: her yerde aynı boyda, sığmazsa küçülür */
+export function Title({ children, lines = 1, style }: { children: string; lines?: number; style?: StyleProp<ViewStyle> }) {
+  const { width } = useStage();
+  return <View style={style}><Txt kind="display" accessibilityRole="header" numberOfLines={lines} style={fit(children, width - EDGE * 2, 37, lines)}>{children}</Txt></View>;
+}
+/** Açılan ekranların başı: üstte geri, altında ad ve istenirse tek satır bilgi */
+export const PageHead = ({ title, note, lines, onBack, ...back }: { title: string; note?: string; lines?: number; onBack: () => void } & Omit<BackProps, 'onPress' | 'style'>) => (
+  <View style={{ marginBottom: 12 }}>
+    <Back {...back} onPress={onBack} />
+    <Title lines={lines}>{title}</Title>
+    {!!note && <Txt kind="note">{note}</Txt>}
+  </View>
+);
+/** Alttaki dört yerin başı: ad ve sağdaki düğmeler aynı satırda, bilgi altında */
+export function TabHead({ title, note, room = 0, children, style }: { title: string; note?: string; /** Sağdaki düğmelerin eni */ room?: number; children?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { width } = useStage();
+  return (
+    <View style={style}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: BAR }}>
+        <View style={{ flex: 1 }}><Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(title, Math.min(width, 560) - EDGE * 2 - room, 37)}>{title}</Txt></View>
+        {!!children && <Corner>{children}</Corner>}
+      </View>
+      {!!note && <Txt accessibilityLiveRegion="polite" style={{ color: color.mute }}>{note}</Txt>}
+    </View>
+  );
+}

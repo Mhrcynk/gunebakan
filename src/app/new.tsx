@@ -8,6 +8,7 @@ import { Collapse, Enter, Shake, Swap } from '@/components/motion';
 import { Screen } from '@/components/Screen';
 import { ReminderNote } from '@/components/ReminderNote';
 import { TimeField } from '@/components/TimeField';
+import { Back, Title } from '@/components/Head';
 import { Button, Chips, Field, IconButton, Txt } from '@/components/ui';
 import { DAY, Day, formatDay, formatDayLong, mondayOf, toISO, WEEK } from '@/lib/calendar';
 import { BLANK, MAX_WEEKS, startFor, startLimits, weeksIn, yearAt } from '@/lib/chains';
@@ -75,9 +76,9 @@ export default function NewChain() {
 
   return (
     <Screen footer={<Button title={step === 2 ? 'Zinciri başlat' : 'Devam'} onPress={next} />}>
-      <IconButton icon={step === 1 ? 'close' : 'back'} label={step === 1 ? 'Vazgeç' : 'Önceki ekrana dön'} onPress={() => (step === 1 ? router.back() : go(1))} style={{ marginLeft: -14 }} />
+      <Back icon={step === 1 ? 'close' : 'back'} label={step === 1 ? 'Vazgeç' : 'Önceki ekrana dön'} onPress={() => (step === 1 ? router.back() : go(1))} />
       <Enter key={step} x={dir * 20}>
-        <Txt kind="display" accessibilityRole="header" numberOfLines={2} style={{ fontSize: 34, lineHeight: 42, marginBottom: 14 }}>{step === 1 ? 'Yeni zincir' : name}</Txt>
+        <Title lines={2} style={{ marginBottom: 12 }}>{step === 1 ? 'Yeni zincir' : name}</Title>
         {step === 1 ? (
           <>
             <Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => (setMissing(0), turn(v === 'quit'))} options={[{ value: 'do', label: 'Yapacağım' }, { value: 'quit', label: 'Bırakacağım' }]} />

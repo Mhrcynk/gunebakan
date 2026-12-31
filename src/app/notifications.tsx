@@ -3,7 +3,8 @@ import { View } from 'react-native';
 
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
-import { Button, Card, IconButton, type LineName, Txt } from '@/components/ui';
+import { PageHead } from '@/components/Head';
+import { Button, Card, type LineName, Txt } from '@/components/ui';
 import type { Notify } from '@/lib/reminders';
 import { useStore } from '@/state/store';
 import { usePush } from '@/state/usePush';
@@ -29,8 +30,7 @@ export default function Notifications() {
 
   return (
     <Screen>
-      <IconButton icon="back" label="Geri" onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} style={{ marginLeft: -14 }} />
-      <Txt kind="display" accessibilityRole="header" style={{ marginBottom: 14 }}>Bildirimler</Txt>
+      <PageHead title="Bildirimler" onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
       {block ? (
         <Card>
           <Txt kind="strong">{block.title}</Txt>

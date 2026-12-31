@@ -108,6 +108,7 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 7. Yazı ile zemin farkı 4,5'in, dokunma yeri 44 px'in altında kalan var mı?
 - Her ekran koyu görünümde ve büyük yazıyla da bakılır (320 ve 390 genişlik)
 - Tarihin değiştiği ekranda (yıl oku, hafta seçme, defter, geçen hafta) her yıl ve hafta tek tek gezilir: zincir başlamadan önce, arkadaş gelmeden önce, bittikten sonra, gelecek yıl. Dört ayrı bugün ile denenir: yıl sonu, yılın ilk haftası, yıl ortası, sonraki yıl. Her yazı için sorulur: bu cümle o tarihte doğru muydu? Kurallar `zaman.test.ts` içinde
+- Hiza ölçülür, gözle bakılmaz: başlığın, geri okunun, artının ve satır sonundaki okların yeri bütün ekranlarda aynı mı (TASARIM.md, Hiza)
 - Ekran açık dururken gece yarısı geçerse yazılanlar açıldığı güne ve haftaya yazılır
 - Mantık değişince rastgele hayatlar uzun çalıştırılır: `HAYAT=25 npx jest hayat` (tek başına `hayat.test.ts`, birlikte `birlikte-hayat.test.ts`). Aynı bilginin her ekranda aynı çıktığını sınarlar
 - Uygulama günlerce açılmamış, bütün zincirler bitmiş, arkadaş ayrılmış ve yanlış sayı düzeltilmiş hâlleriyle de gezilir
