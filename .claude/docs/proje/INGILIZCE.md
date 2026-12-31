@@ -30,7 +30,7 @@
 ## Arayüz
 - Günebakan'ın çizgisi, mürekkebi ve Nunito; vurgu deniz mavisi. Puan, rozet, seri yok.
 - Hareketler transitions.dev ve beUI'daki kalıplardan elle yazıldı: yana kayan ekran, çizilen onay, sallanan yanlış, kayan seçim, alttan açılan sayfa, çalarken oynayan çubuklar, kayıt süresini gösteren çizgi. Kod kopyalanmadı. Hareketi azalt açıksa hepsi durur.
-- Ana ekranda tek öneri satırı durur: önce seviye, sonra kelime testi, hafta bitince bir üst seviye.
+- Ana ekranda tek öneri satırı durur: önce seviye, sonra kelime testi, hafta bitince bir üst seviye. Yedi gün ara verilmişse ve ilk hikâye kaydı bu cihazda duruyorsa onun yerine "İlk anlatışını dinle" çıkar (`sesimSatiri`).
 - Ana ekrandaki sıradaki adım düğmesi günün dersini başlatır, sonraki adımlar kapalıdır.
 - Ana ekranda kelime listesi durmaz (kullanıcı kaldırdı, 29 Aralık 2026). Bütün kelimeler ve boyama üstteki Kelimeler düğmesindedir; o günün solanları derse başlayınca da sorulur.
 - Geri tuşu ve kaydırma ana ekrana, açık sayfa varsa önce onu kapatmaya gider.

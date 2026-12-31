@@ -80,6 +80,11 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - Nerede görünür: zincir ekranı (alt göz, yatık şekil, süreli zincirin ortası, ışınlı halka, alttaki satır), birlikte, `aim`, `aim-write`, `aim-day`, `aim-ready`, bitiş, biten zincirler, gün seçildi haberi (`News`), karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, bildirimler
 - Hâlleri: yazılmadı, sayılıyor, zamanı geldi, gün seçildi, bugün, günü geçti. Tek başına, yalnızca çağrı bekleyen ve dört kişiyle
 
+## Güneşler ve kendi sözü
+- Günün güneşi: Bugün başlığı ve üç yan uygulamanın bitiş kutusu (`DaySun.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Bir, iki, yedi ve dokuz zincirle; izinli, tatilli ve halkası kapanmış zincirle
+- Yılın güneşi: Ben, yıl sayfası, yeni yıl, Nasıl çalışır
+- Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş ve pazar kartı, hatırlatma; Geçer dalgası, Sayfa Arası ana ekranı, Dile Gel ana ekranı
+
 ## İpuçları ve yıl geçişi
 - Yeni ipucu `tips.ts` sırasına girer, aynı anda iki ipucu çıkmaz. Girişli, girişsiz, iPhone'da Safari ve ana ekran simgesinde denenir
 - Yıl hesabı değişirse: 28 Aralık ile 4 Ocak arasında başlayan zincir, yeni zincir metni, zincir ekranı, kapanış, defter, yeni yıl

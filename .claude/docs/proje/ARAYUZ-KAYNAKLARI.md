@@ -349,3 +349,16 @@ Yeni kullanıcı gözüyle inceleme yapıldı, altı öneri çizildi. Kullanıc�
 | evilcharts.com | Radial chart | Alınmadı, küçük halkada okunmuyor |
 | bencho.dev | Step player, Pill accordion, Arc ring | Alınmadı, uygulamanın kendi parçaları yeterli |
 | horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
+
+## Güneşler ve kendi sözü (31 Aralık 2026)
+
+Yeni ekran açılmadı, var olan ekranlara çizim ve tek satır eklendi. Sitelerin ana sayfasındaki parça listesine bakıldı, parçalar tek tek açılmadı.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Away Summary, Progress Tracker | Alındı: ara verene önce durumu söyleyen tek kart. Kontrol listesi alınmadı |
+| transitions.dev | Success check, Confetti burst, Progress bar | Alındı: iş bitince bir kez ve kısa hareket. Konfeti alınmadı, kutlama kendi ışınlarımız |
+| boardui.com, uiarc.dev | Activity rings, Now playing | Fikir aynı: birden çok iş tek çizimde. Üst üste halka alınmadı, küçükte okunmuyor |
+| bencho.dev | Progress tracker, Simple player | Alınmadı, Dile Gel'in kendi çalma düğmesi yeterli |
+| evilcharts.com | Radial chart | Alınmadı, küçükte okunmuyor |
+| kobra.systems, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |

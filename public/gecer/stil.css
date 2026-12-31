@@ -183,6 +183,8 @@ a.dugme, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 .uyari b { display: block; font-size: calc(17px * var(--g-y1, 1)); margin-bottom: 2px; }
 .gunebakan { display: flex; align-items: center; gap: 14px; background: var(--g-kutu); border-radius: 22px; padding: 12px 18px 12px 12px; margin-top: 24px; text-align: left; width: 100%; max-width: 330px; }
 .gunebakan img { width: 50px; height: 50px; border-radius: 13px; }
+.gunebakan i { flex: none; width: 50px; height: 50px; }
+.gunebakan .kalan { display: block; }
 .gunebakan b { display: block; font-size: calc(17.5px * var(--g-y1, 1)); }
 .bitti { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px 0; }
 .bitti h1 { font-size: calc(30px * var(--g-y2, 1)); line-height: 1.2; margin-top: 22px; }

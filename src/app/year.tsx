@@ -36,7 +36,8 @@ export default function YearPage() {
   const [picked, setPicked] = useState<number | null>(null);
   const year = years.find((y) => y === picked) ?? years.find((y) => String(y) === asked) ?? openYear(state.chains, today);
   const at = years.indexOf(year ?? 0);
-  const papers = year === undefined ? [] : papersOf(chainsIn(state.chains, year, today));
+  const every = year === undefined ? [] : chainsIn(state.chains, year, today);
+  const papers = papersOf(every);
   const way = paperWay();
   const [note, setNote] = useState('');
   // Paylaşma penceresi dokunuştan hemen sonra açılmak ister, görsel önceden hazırlanır
@@ -72,7 +73,7 @@ export default function YearPage() {
       {!papers.length && <Empty title="Henüz zincir yok" body="İlk zincirini başlatınca yılı burada tek kâğıtta görünür." />}
       {years.length > 1 && <YearTurner years={years} at={at} onTurn={(y) => { setNote(''); setPicked(y); }} />}
       <View style={{ alignItems: 'center', gap: 18 }}>
-        {papers.map((list, i) => <YearPaper key={list[0].id} chains={list} year={year!} today={today} width={w} title={yearNameOf(state.chains, year!)} page={papers.length > 1 ? `${i + 1}/${papers.length}` : undefined} />)}
+        {papers.map((list, i) => <YearPaper key={list[0].id} chains={list} every={every} year={year!} today={today} width={w} title={yearNameOf(state.chains, year!)} page={papers.length > 1 ? `${i + 1}/${papers.length}` : undefined} />)}
       </View>
       {papers.some((l) => l.some((c) => !c.weeks)) && <YearName key={year} year={year!} />}
       {papers.length > 0 && way && (

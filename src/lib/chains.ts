@@ -275,10 +275,27 @@ export const aheadOf = (c: Chain, today: Day): { done: Total; total: Total; year
   };
 };
 
-export const closedCount = (c: Chain, year: number, until: Day = Infinity) => weeksIn(c, year).filter((w) => w < until && isClosed(c, w)).length;
+export const closedWeeks = (c: Chain, year: number): Day[] => weeksIn(c, year).filter((w) => w >= firstWeek(c) && isClosed(c, w));
+export const closedCount = (c: Chain, year: number, until: Day = Infinity) => closedWeeks(c, year).filter((w) => w < until).length;
 
 /** Yılın güneşi: kapanan her halka bir ışın. Boş hafta ışın eklemez, var olanı da silmez. total, zincirin başladığı haftadan yılın sonuna, dinlenen haftalar hariç. */
 export const raysOf = (c: Chain, year: number): { n: number; total: number } => ({ n: closedCount(c, year), total: weeksIn(c, year).filter((w) => w >= firstWeek(c) && !restsIn(c, w)).length });
+
+/** Bütün zincirlerin tek güneşi: yılın her haftası bir ışın, n o hafta kapanan halka. Yılın önündeki son haftada kapanan varsa o da başa girer */
+export const wholeSun = (chains: Chain[], year: number): { week: Day; n: number }[] => {
+  const closed = chains.flatMap((c) => closedWeeks(c, year));
+  return [...new Set([...weeksOfYear(year), ...closed])].sort((a, b) => a - b).map((week) => ({ week, n: closed.filter((w) => w === week).length }));
+};
+
+/**
+ * Günün güneşi: bugün bir şey isteyen zincirler. Başlamamış, bugün izinli ya da tatil olan sayılmaz.
+ * Halkası bu hafta kapanan zincir bugün işaretlenmese de tamamdır: haftada üç gün yapılan bir alışkanlık her gün istenmez
+ */
+export const dayParts = (chains: Chain[], today: Day): { all: Chain[]; left: Chain[] } => {
+  const done = (c: Chain) => !!c.days[toISO(today)];
+  const all = chains.filter((c) => isLive(c, today) && !isWaiting(c, today) && (done(c) || !offOf(c, today)));
+  return { all, left: all.filter((c) => !done(c) && !isClosed(c, mondayOf(today))) };
+};
 
 /** Yılda bir kez: yeni zincir yılı başladıysa ve süren yıllık zincir varsa sorulur */
 export const needsNewYear = (chains: Chain[], seenYear: number | null, today: Day) =>

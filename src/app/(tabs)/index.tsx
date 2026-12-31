@@ -9,6 +9,7 @@ import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
 import { ChainCard } from '@/components/ChainCard';
+import { DAY_SUN, DaySun } from '@/components/DaySun';
 import { News } from '@/components/News';
 import { MomentCard } from '@/components/Moment';
 import { HomeTipCard, useHomeTip } from '@/components/Tips';
@@ -17,9 +18,8 @@ import { Button, IconButton, Txt } from '@/components/ui';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
-import { BLANK, Chain, goalOf, isLive, isWaiting, nextMoment, nextNudge, shownIn } from '@/lib/chains';
+import { BLANK, Chain, dayParts, goalOf, isLive, nextMoment, nextNudge, shownIn } from '@/lib/chains';
 import { useLook } from '@/lib/look';
-import { offOf } from '@/lib/workdays';
 import { isSeen } from '@/lib/tips';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
@@ -65,9 +65,10 @@ function Today() {
   const rows = past ? state.chains.filter((c) => shownIn(c, shownWeek)) : live;
   const older = state.chains.some((c) => mondayOf(toDay(c.start)) < shownWeek);
   const go = (weeks: number) => setBack(weeks ? { day: today, weeks } : null);
-  // Başlamayı bekleyen ve bugün izinli olan zincir bugünden bir şey istemez
-  const due = live.filter((c) => !isWaiting(c, today) && (c.days[toISO(today)] || !offOf(c, today)));
-  const all = due.length > 0 && due.every((c) => c.days[toISO(today)]);
+  const { all: due, left } = dayParts(state.chains, today);
+  const all = due.length > 0 && !left.length;
+  // Tek zincirde günün güneşi zincirin kendi kutusudur
+  const sun = !past && due.length > 1;
   /** Geçmiş gün olduğu yerde işaretlenir ya da işareti kalkar */
   const togglePast = (c: Chain, d: Day) => {
     if (c.days[toISO(d)]) return dispatch({ type: 'mark', id: c.id, day: toISO(d), mark: null });
@@ -160,7 +161,7 @@ function Today() {
   const note = past ? formatWeek(shownWeek) : !all ? formatDayLong(today) : done.length * 8.2 * scale < lane - 140 ? done : `${formatDay(today)}, tamam`;
   const buttons = [older, past, !past && (live.length > 0 || together.calls.length > 0)].filter(Boolean).length;
   const head = (
-    <TabHead title={title} note={note} room={buttons * 48} ring={!past} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
+    <TabHead title={title} note={note} room={buttons * 48 + (sun ? DAY_SUN + 6 : 0)} ring={!past} mark={sun && <DaySun n={due.length - left.length} total={due.length} hot={due.some((c) => c.days[toISO(today)])} />} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
       {older && <IconButton icon="back" label="Önceki hafta" onPress={() => go(ago + 1)} />}
       {past && <IconButton icon="next" label={ago === 1 ? 'Bu haftaya dön' : 'Sonraki hafta'} onPress={() => go(ago - 1)} />}
       {!past && (live.length > 0 || together.calls.length > 0) && <IconButton ring="full" icon="plus" label="Yeni zincir ekle" onPress={add} />}

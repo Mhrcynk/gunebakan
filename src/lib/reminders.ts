@@ -1,6 +1,7 @@
 import { atLocalTime, DAY, Day, mondayOf, toDay, toISO, WEEK, weekday } from './calendar';
 import { readAim } from './aim';
 import { Chain, countIn, daysIn, endOf, freeDays, goalOf, isAway, isClosed, lineFor, restsIn, slips } from './chains';
+import { ownWord } from './ownWord';
 import { andList } from './together';
 import { offOf, worksIn } from './workdays';
 
@@ -52,6 +53,8 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
       // Her gün hedefinde "her gün gerekli" demek her gün sıkıştırmak olur
       // Hiç işaret yoksa dönülecek bir şey de yoktur
       const kind = away && isAway(c, day) ? 'comeback' : !every && !slipped && daysLeft - need <= 1 ? 'risk' : 'day';
+      // Zor anda en iyi söz kendi yazdığıdır (ownWord.ts)
+      const word = kind === 'comeback' || slipped ? ownWord(c, day) : null;
       out.push({
         ...base,
         chainId: c.id,
@@ -62,11 +65,11 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
         body: own
           ? `${c.name}: ${own}`
           : kind === 'comeback'
-            ? `${c.name}. Bugün yeniden başlayabilirsin.`
+            ? (word ? `${c.name}. “${word.text}”` : `${c.name}. Bugün yeniden başlayabilirsin.`)
             : kind === 'risk'
               ? `${c.name}. ${daysLeft === need ? (need === 1 ? 'Bugün yaparsan kapanır.' : 'Bugün dahil her gün gerekli.') : 'Bir gün payın var.'}`
               : slipped
-                ? `${c.name}. Halka yarım kalsa da bugün sayılır.`
+                ? (word ? `${c.name}. Bugün de sayılır. “${word.text}”` : `${c.name}. Halka yarım kalsa da bugün sayılır.`)
                 : `${c.name}. İşaretle, halkana bir parça eklensin.`,
       });
     }

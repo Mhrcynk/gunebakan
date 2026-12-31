@@ -18,9 +18,9 @@ const Points = ({ items }: { items: [string, string][] }) => (
 );
 const ART = 88;
 const STEPS: { art: ReactNode; title: string; body: string }[] = [
-  { art: <Ring bare size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yaptığın gün Yaptım’a dokun. O haftanın halkasına bir parça eklenir.' },
+  { art: <Ring bare size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yaptığın gün Yaptım’a dokun. O haftanın halkasına bir parça eklenir. Bugünkü zincirlerin hepsi tamamlanınca Bugün’ün güneşi doğar.' },
   { art: <Ring bare size={ART} n={4} goal={4} seed={4} />, title: 'Her hafta bir halka', body: 'Dört gün seçtiysen dört parçada kapanır. Kapanmazsa yarım kalır, pazartesi yenisi başlar.' },
-  { art: <YearSun size={ART} n={10} total={52} />, title: 'Her yıl bir güneş', body: 'Kapanan her halka güneşe bir ışın ekler. Boş hafta kazandığını silmez.' },
+  { art: <YearSun size={ART} n={10} total={52} />, title: 'Her yıl bir güneş', body: 'Kapanan her halka güneşe bir ışın ekler. Boş hafta kazandığını silmez. Bütün zincirlerinin ortak güneşi Ben ekranında durur.' },
 ];
 /** Üç adım açık durur, dört başlık merak edince açılır. Ötekiler (zincirin ucu, defter, yarına bir satır, gün sayısı) kendi ekranında anlatılır */
 export default function How() {

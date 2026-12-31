@@ -4,7 +4,7 @@ Sigara bırakma uygulaması. Günebakan'dan ayrı, aynı adresin altında duran 
 
 ## Mantık
 - **Tek bırakma günü, öncesinde hazırlık.** Azaltma programı yok. Hazırlık beş iş: nedenler, zor anlar ve plan, kendi sesi, destek, evdeki sigarayı atmak.
-- **Canım çekti:** Üç dakikalık dalga (`DALGA`). İstek bastırılmaz, izlenir. "Hâlâ sürüyor" yeni ve daha alçak bir dalga açar, üçüncüde 171 öne çıkar. Sayfa kapanıp 15 dakika içinde açılırsa dalga sürer. Uygulama isteğin gerçekten azaldığını bilemez, kesin söz söylemez.
+- **Canım çekti:** Üç dakikalık dalga (`DALGA`). İstek bastırılmaz, izlenir. "Hâlâ sürüyor" yeni ve daha alçak bir dalga açar, üçüncüde 171 öne çıkar. Sayfa kapanıp 15 dakika içinde açılırsa dalga sürer. Uygulama isteğin gerçekten azaldığını bilemez, kesin söz söylemez. Dalganın ortasında kendi yazdığı nedenlerden biri yazar, her dalgada sıradaki; neden yazmadıysa nefes cümlesi durur.
 - **Kumbara:** Yalnızca "içmedim" denen günler sayılır. Fiyat ve miktar tarihle saklanır (`sigara`), zam eski günleri değiştirmez. Alınan hedef düşülür (`harcama`).
 - **Bedenim:** Süreler son sigaradan sayılır. "Ciğerin yüzde şu kadar iyileşti" ve "kazandığın ömür" yazılmaz.
 - **Kayma:** Bir sigara sıfırlamaz, o günün parçası açık kalır. Üç gün üst üste içilirse yeni bir bırakma günü önerilir.

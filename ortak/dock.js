@@ -4,6 +4,7 @@
  * Yan uygulamalar bunun kopyasını okur: değişince "npm run build:dock". Testi dock.test.ts içinde.
  */
 import { CUBUK } from './cubuk.js';
+import { gunesHesap, gunesSvg, gunesYazi } from './gunes.js';
 import { LOGOLAR } from './logolar.js';
 import { cizgiRengi } from './renk.js';
 import { TAKVIM_STIL } from './takvim.js';
@@ -54,7 +55,7 @@ const oku = () => {
 /** Sayfadaki tek çubuk: { n, o, secili } */
 let duran = null;
 /**
- * Aynı adresteki uygulamalar bu kaydı paylaşır: { veri: {}, hesap, cagri }. Verilen alanlar değişir, ötekiler kalır. null: çıkış yapıldı.
+ * Aynı adresteki uygulamalar bu kaydı paylaşır: { veri: {}, hesap, cagri }. gunes: bugün hangi zincirlerin beklediği (gunes.js). Verilen alanlar değişir, ötekiler kalır. null: çıkış yapıldı.
  * "veri" alanı Günebakan'ın bu cihazda kullanıldığını söyler, yan uygulamaların index.html dosyası da ona bakar
  */
 export const dockSakla = (v) => {
@@ -67,6 +68,15 @@ export const dockSakla = (v) => {
   }
   if (duran) yenile();
 };
+/** Günün güneşi: bu zincir bugün yapıldı. Kalanı kayda yazar, { svg, yazi } verir; o gün Günebakan açılmadıysa null (gunes.js) */
+export const gunesKoy = (zincir, bugun) => {
+  const h = gunesHesap(oku().gunes, zincir, bugun);
+  if (!h) return null;
+  dockSakla({ gunes: h.gunes });
+  return { svg: gunesSvg(h), yazi: gunesYazi(h) };
+};
+/** Bugünün işareti geri alındı: sayı artık doğru değildir, Günebakan açılınca yeniden yazar */
+export const gunesSil = () => oku().gunes && dockSakla({ gunes: null });
 let hazirlandi = false;
 /** Öteki uygulamalar boş anda cihaza alınır, ilk geçişte de internet beklenmez. Veri tasarrufu açıksa yapılmaz */
 export const dockHazirla = (aktif) => {

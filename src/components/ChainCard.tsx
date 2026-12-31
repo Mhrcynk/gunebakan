@@ -7,6 +7,7 @@ import { DAY, Day, dateOf, DAYS_SHORT, formatDayLong, toDay, toISO } from '@/lib
 import { Chain, closesOn, countIn, daysIn, endOf, goalOf, isWaiting, lineFor, slips, weekLine } from '@/lib/chains';
 import { offOf, worksIn } from '@/lib/workdays';
 import { useShades } from '@/lib/look';
+import { ownWord } from '@/lib/ownWord';
 import { scribbled } from '@/lib/pencil';
 import { friendLine, type Group, groupSay, startsLine } from '@/lib/together';
 import { color, font } from '@/theme';
@@ -114,6 +115,8 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
   const status = cheer.on ? `Oldu! ${n >= goal ? 'Bir gün daha' : slips(chain, week, today) ? `Bu hafta ${n} gün` : `${goal - n} gün kaldı`}` : weekLine(chain, week, today, first);
   // Kendine bıraktığın satır bugün yapılana kadar durur
   const own = done || past ? '' : lineFor(chain, today);
+  // Halka bu hafta artık kapanamıyorsa kendi sözü geri gelir
+  const word = !own && !done && !past && !chain.archived && !isWaiting(chain, today) && !offOf(chain, today) && slips(chain, week, today) ? ownWord(chain, today) : null;
   const left = done && !past ? chain.next[toISO(today)] : '';
   // Az önce işaretlendiyse yarına satır bırakılabilir. Yalnızca son işaretlenende ve o an sorulur
   const ask = last && !past && done && cheer.key > 0 && !cheer.on && !chain.next[toISO(today)] && !closesOn(chain, today) && endOf(chain) > today + DAY;
@@ -170,6 +173,12 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
         </View>
       )}
       {!!own && <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: color.own, marginTop: 6 }}>{own}</Txt>}
+      {!!word && (
+        <View accessible style={{ marginTop: 7 }}>
+          <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: color.own }}>“{word.text}”</Txt>
+          <Txt kind="note" style={{ fontSize: 13, lineHeight: 18 }}>{word.from}</Txt>
+        </View>
+      )}
       {!!left && (
         <Press accessibilityRole="button" accessibilityLabel={`${chain.name}, yarına bıraktığın satır: ${left}. Değiştir`} onPress={onNote} hitSlop={{ top: 4, bottom: 6 }} style={{ alignSelf: 'flex-start', marginTop: 6 }}>
           <Enter y={6}><Txt kind="note" numberOfLines={2}>Yarına: {left}</Txt></Enter>

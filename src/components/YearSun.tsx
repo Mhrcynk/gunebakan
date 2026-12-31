@@ -47,3 +47,26 @@ export const YearSun = ({ size, n, total }: { size: number; n: number; total: nu
     <RingShape bare cx={size / 2} cy={size / 2} r={size * 0.265} n={n ? 4 : 0} goal={4} seed={3} />
   </Svg>
 );
+
+/** Işın hiç kısalmaz: sonradan zincir eklenince eskiler küçülmesin diye boy yılın en iyi haftasına göre değil, kapanan halka sayısına göredir */
+export const rayLength = (n: number) => (n > 0 ? 1 - 0.5 ** n : 0);
+type WholeProps = { cx: number; cy: number; size: number; weeks: { week: number; n: number }[]; /** Bu haftanın ışını turuncudur. Kâğıtta verilmez */ now?: number };
+/** Bütün zincirlerin tek güneşi: her ışın bir hafta, o hafta kapanan halka kadar uzun. Ben, yeni yıl ve yıl sayfası */
+export function WholeRays({ cx, cy, size, weeks, now }: WholeProps) {
+  const r = size * 0.2;
+  const from = r * 1.32;
+  return (
+    <>
+      {weeks.map(({ week, n }, i) => {
+        const a = (i / weeks.length) * Math.PI * 2 - Math.PI / 2;
+        const [x, y] = [Math.cos(a), Math.sin(a)];
+        const to = from + (n ? r * (0.2 + rayLength(n)) : r * 0.1);
+        return <Line key={week} x1={cx + x * from} y1={cy + y * from} x2={cx + x * to} y2={cy + y * to} stroke={!n ? color.faint : week === now ? color.sun : color.ink} strokeWidth={size * (n ? 0.016 : 0.01)} strokeLinecap="round" />;
+      })}
+      <RingShape bare cx={cx} cy={cy} r={r} n={weeks.some((w) => w.n) ? 4 : 0} goal={4} seed={3} />
+    </>
+  );
+}
+export const WholeSun = ({ size, ...rest }: Omit<WholeProps, 'cx' | 'cy'>) => (
+  <Svg width={size} height={size}><WholeRays cx={size / 2} cy={size / 2} size={size} {...rest} /></Svg>
+);

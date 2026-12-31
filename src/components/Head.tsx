@@ -36,12 +36,12 @@ export const PageHead = ({ title, note, lines, onBack, ...back }: { title: strin
   </View>
 );
 /** Alttaki dört yerin başı: ad ve sağdaki düğmeler aynı satırda, bilgi altında */
-export function TabHead({ title, note, room = 0, ring, children, style }: { ring?: boolean; title: string; note?: string; /** Sağdaki düğmelerin eni */ room?: number; children?: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function TabHead({ title, note, room = 0, ring, mark, children, style }: { ring?: boolean; title: string; /** Adın hemen yanındaki çizim. Eni room içinde sayılır */ mark?: ReactNode; note?: string; /** Sağdaki düğmelerin ve varsa çizimin eni */ room?: number; children?: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { width } = useStage();
   return (
     <View style={style}>
       <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: BAR }}>
-        <View style={{ flex: 1 }}><Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(title, Math.min(width, 560) - EDGE * 2 - room, 37)}>{title}</Txt></View>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}><Txt kind="display" accessibilityRole="header" numberOfLines={1} style={fit(title, Math.min(width, 560) - EDGE * 2 - room, 37)}>{title}</Txt>{mark}</View>
         {!!children && <Corner ring={ring}>{children}</Corner>}
       </View>
       {!!note && <Txt accessibilityLiveRegion="polite" style={{ color: color.mute }}>{note}</Txt>}

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { Box } from '@/components/Box';
@@ -8,18 +8,21 @@ import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { Chevron, TabHead } from '@/components/Head';
+import { WholeSun } from '@/components/YearSun';
 import { Button, Card, Txt } from '@/components/ui';
 import { canBackup, LOSS } from '@/lib/backupFile';
 import { canGrow, useLook } from '@/lib/look';
 import { openPrivacy } from '@/lib/openSister';
-import { allPages, isLive } from '@/lib/chains';
+import { mondayOf } from '@/lib/calendar';
+import { allPages, isLive, wholeSun } from '@/lib/chains';
 import { deviceId, stopPush } from '@/lib/push';
 import { shareApp } from '@/lib/share';
 import { andList } from '@/lib/together';
+import { chainsIn, openYear } from '@/lib/yearPage';
 import { usePush } from '@/state/usePush';
 import { leaveNote, showsLeave } from '@/lib/workdays';
 import { useStore } from '@/state/store';
-import { color } from '@/theme';
+import { color, font } from '@/theme';
 
 const LOOKS = { cihaz: 'Cihaza uyar', acik: 'Açık', koyu: 'Koyu' };
 const Head = ({ children }: { children: string }) => <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>{children}</Txt>;
@@ -41,6 +44,10 @@ export default function Settings() {
   const mates = state.chains.filter((c) => c.ortak?.kod);
   const friends = together.friends ?? [];
   const lines = state.chains.reduce((n, c) => n + allPages(c).length, 0);
+  // Dokununca açılan Yıl sayfası da bu yılı gösterir
+  const year = openYear(state.chains, today);
+  const sun = useMemo(() => (year === undefined ? [] : wholeSun(chainsIn(state.chains, year, today), year)), [state.chains, year, today]);
+  const rays = sun.filter((w) => w.n).length;
   const leave = () => {
     // Çıkılan hesabın bildirimleri bu cihaza gelmeye devam etmesin. İnternet yoksa çıkış beklemez.
     stopPush().catch(() => {});
@@ -66,7 +73,20 @@ export default function Settings() {
       {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
       <Head>Emeğin</Head>
       <Box rows>
-      <Row icon="yil" title="Yıl sayfası" note="Yılın adı ve bütün zincirlerin tek kâğıtta" onPress={() => router.push('/year')} />
+      {year === undefined ? (
+        <Row icon="yil" title="Yıl sayfası" note="Yılın adı ve bütün zincirlerin tek kâğıtta" onPress={() => router.push('/year')} />
+      ) : (
+        <Press to={0.985} accessibilityRole="button" accessibilityLabel={`${year} güneşin: ${rays ? `${rays} haftada halka kapattın` : 'ilk ışınını bekliyor'}. Yıl sayfasını aç`} onPress={() => router.push('/year')} style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 12, borderBottomWidth: 1, borderColor: color.line }}>
+          <WholeSun size={196} weeks={sun} now={mondayOf(today)} />
+          <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+            <View style={{ flex: 1, paddingRight: 14 }}>
+              <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{`${year} güneşin`}</Txt>
+              <Txt kind="note">{rays ? 'Her hafta bir ışın, kapattığın halka kadar uzar. Dokununca yıl sayfan açılır' : 'Kapanan ilk halkan ilk ışını ekler. Dokununca yıl sayfan açılır'}</Txt>
+            </View>
+            <Chevron />
+          </View>
+        </Press>
+      )}
       <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
       <Row icon="defter" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Halkan kapanınca yazdığın cümleler'} onPress={() => router.push('/book')} />
       </Box>

@@ -651,6 +651,21 @@
   // ---- ana ekran ----
   /** Docktaki kendi halkası */
   const bitenGun = () => hafta().adim.length;
+  /** Bu kadar gün çalışılmadıysa ana ekranda kendi ilk anlatışı önerilir */
+  const ARA = 7;
+  /** Aradan dönene kendi sesi: ilk kaydı bu cihazda duruyorsa ana ekrandaki tek önerinin yerine geçer */
+  const sesimSatiri = (oneri) => {
+    const son = Kayit.calisilan(S).sort().pop();
+    if (!son || gunFarki(son, bugun()) < ARA) return oneri;
+    const yer = el('div', {}, oneri);
+    getir(sesAdi('ilk')).then((ilk) => {
+      if (!ilk || !yer.isConnected) return;
+      const b = el('button', { type: 'button', class: 'serit' }, Dock.im('mik'), el('span', {}, el('b', {}, 'İlk anlatışını dinle'), el('span', {}, 'Kendi sesin burada duruyor')), el('span', { html: calIkon(22) }));
+      b.addEventListener('click', () => calarken(b.lastChild, () => dizi(() => cal(ilk))));
+      yer.replaceChildren(b);
+    }).catch(() => {});
+    return yer;
+  };
   const bugunBitti = () => hafta().adim[bitenGun() - 1] === bugun();
   /** Günün kelimeleri. Bilinenlerin yerine önce geçmiş günlerde kalanlar, sonra yedekten yenileri gelir */
   const gununKelimeleri = (n) => {
@@ -707,7 +722,7 @@
       S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, Dock.im('kilit'), el('span', {}, el('b', {}, 'Oturumun kapandı'), el('span', {}, 'Çalışman bu cihazda duruyor, hesabına gitmiyor')), el('span', { html: ikon('ileri', 22) })),
       bagSor() && el('button', { type: 'button', class: 'serit', 'data-bag': '1', on: () => zincirSec(() => evdeMi() && ana(null)) }, Dock.im('zincir'), el('span', {}, el('b', {}, 'Zincirine de işlensin mi?'), el('span', {}, 'Hangi zincir olduğunu sen seçersin')), el('span', { html: ikon('ileri', 22) })),
       yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.'),
-      oneri && !bagSor() && el('button', { type: 'button', class: 'serit', on: oneri[2] }, Dock.im(S.ayar.seviye && oneri[2] === olcumBasla ? 'test' : 'seviye'), el('span', {}, el('b', {}, oneri[0]), el('span', {}, oneri[1])), el('span', { html: ikon('ileri', 22) })),
+      !bagSor() && sesimSatiri(oneri && el('button', { type: 'button', class: 'serit', on: oneri[2] }, Dock.im(S.ayar.seviye && oneri[2] === olcumBasla ? 'test' : 'seviye'), el('span', {}, el('b', {}, oneri[0]), el('span', {}, oneri[1])), el('span', { html: ikon('ileri', 22) }))),
     );
   }
 
@@ -747,19 +762,22 @@
     }
     const tam = bitenGun() >= H.gunler.length;
     const h = Kayit.halka(S, g || bugun());
-    const not = el('p', { class: 'sessiz', role: 'status' });
+    const z = S.ayar.zincir;
+    const gunes = z && (g || bugun()) === bugun() && bugunBitti() && Kayit.islenir(S, bugun()) && Dock.gunesKoy(z.id, bugun());
+    const not = el(gunes ? 'span' : 'p', { class: gunes ? null : 'sessiz', role: 'status' }, gunes && (S.bekleyen.length ? 'İşaretleniyor' : 'Günebakan’da işaretlendi'));
+    const kutu = gunes ? el('div', { class: 'gunebakan' }, el('i', { html: gunes.svg }), el('span', {}, el('b', {}, 'Yaptım'), not, el('span', { class: 'kalan' }, gunes.yazi))) : not;
     iceri(
       el('div', { class: 'bitti' },
         haftaHalkasi(g || bugun(), ilkMi),
         el('h1', {}, ilkMi && h.sayilan === h.hedef ? 'Halkan kapandı' : tam ? 'Ders bitti' : g && g !== bugun() ? 'Dün tamam' : 'Bugünlük tamam'),
-        el('p', { class: 'sessiz' }, tam ? `“${H.ad}” dersinin beş adımını da bitirdin.` : g && g !== bugun() ? `Sırada: ${H.gunler[n + 1].adim}. Kelimeler bir gün sonra solmaya başlar.` : `Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`), not),
+        el('p', { class: 'sessiz' }, tam ? `“${H.ad}” dersinin beş adımını da bitirdin.` : g && g !== bugun() ? `Sırada: ${H.gunler[n + 1].adim}. Kelimeler bir gün sonra solmaya başlar.` : `Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`), kutu),
       el('div', { class: 'alt' }, tam && calDugme(hikayeDinle, 'dugme bos', 'Hikâyeni dinle', 20), dugme('Ana ekran', eve)),
     );
     if (S.ayar.zincir && S.bekleyen.length) {
       Promise.resolve(esitliyor).then(() => esitle()).then(() => {
         const ad = S.ayar.zincir ? S.ayar.zincir.ad : 'İngilizce';
         // İş günü zincirine hafta sonu, tatil ve izin günü yazılmaz; ders burada durur
-        not.textContent = S.ayar.zincir && !Kayit.islenir(S, g || bugun()) ? `${g && g !== bugun() ? 'O gün' : 'Bugün'} iş günü değil, “${ad}” zinciri değişmedi.` : S.bekleyen.length ? `Günebakan’daki “${ad}” internete bağlanınca işaretlenecek.` : `Günebakan’da “${ad}” işaretlendi.`;
+        not.textContent = S.ayar.zincir && !Kayit.islenir(S, g || bugun()) ? `${g && g !== bugun() ? 'O gün' : 'Bugün'} iş günü değil, “${ad}” zinciri değişmedi.` : S.bekleyen.length ? `Günebakan’daki “${ad}” internete bağlanınca işaretlenecek.` : `Günebakan’da “${ad}” işaretlendi`;
       });
     }
   }

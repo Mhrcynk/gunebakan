@@ -6,12 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Press } from '@/components/motion';
 import { Box } from '@/components/Box';
 import { Screen } from '@/components/Screen';
-import { YearSun } from '@/components/YearSun';
+import { WholeSun, YearSun } from '@/components/YearSun';
 import { Switch } from '@/components/Switch';
 import { Title, topRoom } from '@/components/Head';
 import { Button, Field, Txt } from '@/components/ui';
 import { chainYear, formatDay, formatDayLong, toDay, weeksOfYear } from '@/lib/calendar';
-import { pagesOf, raysOf, yearAt, yearNameOf } from '@/lib/chains';
+import { pagesOf, raysOf, wholeSun, yearAt, yearNameOf } from '@/lib/chains';
+import { chainsIn } from '@/lib/yearPage';
 import { withNames } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -26,6 +27,9 @@ export default function NewYear() {
   const [drop, setDrop] = useState<string[]>([]);
   const [title, setTitle] = useState(yearNameOf(state.chains, year));
   const weeks = weeksOfYear(year);
+  // Tek zincirde kendi güneşi aşağıda zaten durur
+  const kept = chainsIn(state.chains, past, today);
+  const whole = kept.length > 1 ? wholeSun(kept, past) : [];
   const start = () => {
     chains.filter((c) => drop.includes(c.id)).forEach(together.end);
     dispatch({ type: 'newYear', year, keep: chains.filter((c) => !drop.includes(c.id)).map((c) => c.id), title });
@@ -42,6 +46,13 @@ export default function NewYear() {
       }
       footer={<Button title={`${year} zincirine başla`} onPress={start} />}
     >
+      {whole.some((w) => w.n) && (
+        <View accessible accessibilityLabel={`${past} güneşin: ${whole.filter((w) => w.n).length} haftada halka kapattın`} style={{ alignItems: 'center', marginBottom: 18 }}>
+          <WholeSun size={184} weeks={whole} />
+          <Txt kind="strong" style={{ marginTop: 2 }}>{`${past} güneşin`}</Txt>
+          <Txt kind="note" style={{ textAlign: 'center' }}>Bütün zincirlerinin bir yılı</Txt>
+        </View>
+      )}
       {old.length > 0 && <Txt kind="label">Hangileri devam etsin?</Txt>}
       <Box rows>{old.map((c) => {
         const keep = !drop.includes(c.id);

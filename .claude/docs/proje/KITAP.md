@@ -7,6 +7,7 @@ Basılı kitap takibi. `public/kitap/`, yayında `/gunebakan/kitap/`. Çatı kul
 - **Süre isteğe bağlıdır.** Sayaç ekran kapansa da işler (`sure`, yalnızca bu cihazda), elle de yazılır. Parça çizmek için sayfa ya da süreden biri yeter.
 - **Bitiş günü** (`bitis`): iki ayrı gün okunmadan söylenmez, son üç haftanın hızına bakar. "Şu gün bitsin" (`gunluk`) zincirin haftalık hedefine göre günde kaç sayfa düştüğünü söyler.
 - **Yarına bir satır:** Günebakan'daki satırın kendisidir, ayrı bir not yeri yoktur. Zincirin `next` alanına yazılır, orada değiştirilirse buraya gelir.
+- **Uzun ara** (`ARA`, on gün): ana ekran kalan sayfayı değil okunan sayfayı söyler, altı çizilen son cümleyi gösterir. Kitap gitmiyorsa rafını değiştirmeyi önerir; bırakmak kötü bir şey gibi anlatılmaz.
 - **Raflar:** Okuyorum, Sırada, Bitti, Yarım. Biten kitabın sırtı o yılın rafında durur, eni sayfa sayısından gelir.
 - **Alıntılar** kitap bittikten 7 ve 30 gün sonra bir kez daha çıkar, günde en çok bir tane. "Bu kitaptan kalan cümle" de sayfasız bir alıntıdır.
 - Puan, yıldız, rozet, seri, sosyal akış yok.

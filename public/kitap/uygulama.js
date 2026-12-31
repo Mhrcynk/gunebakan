@@ -11,6 +11,8 @@
   // ---- tarih ----
   const isoGun = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const bugun = () => isoGun(new Date());
+  /** Bu kadar gün okunmayan kitapta ana ekran dönüşe göre konuşur */
+  const ARA = 10;
   const AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
   const GUNLER = 'Pazar Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi'.split(' ');
   const utc = (g) => new Date(g + 'T00:00:00Z');
@@ -54,6 +56,7 @@
   const gunGonder = (g) => {
     if (S.gun[g] && S.gun[g].d !== null) S.gun[g] = { d: null, z: Date.now() };
     if (zincir()) S.bekleyen[g] = Kayit.gunDurumu(S, g) === 1 ? 1 : 0;
+    if (g === bugun() && Kayit.gunDurumu(S, g) !== 1) Dock.gunesSil();
   };
   const kimlik = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
@@ -500,13 +503,19 @@
     const y = Kayit.yer(S, id);
     const satir = Kayit.gecenSatir(S, id);
     const surer = S.sure && S.sure.k === id;
+    // Uzun aradan sonra kalan sayfa değil, okuduğu yer ve altını çizdiği son cümle
+    const l = Kayit.okumalar(S, id);
+    const ara = !surer && l.length > 0 && Kayit.fark(l[l.length - 1].g, b) >= ARA;
+    const cizili = ara && Object.values(S.alinti).filter((a) => a.k === id && a.m && !a.sil).sort((x, z) => (x.z || 0) - (z.z || 0)).pop();
     goster(yon, bas,
       y > 0 ? halkaCiz(`${y}.`, 'sayfadasın') : halkaCiz('0', 'sayfa'),
-      el('button', { type: 'button', class: 'kart', on: () => kitapSayfasi(id) }, kitapCizim(y / k.sayfa), el('span', {}, el('b', {}, k.ad), el('span', { class: 'sola' }, kalanYazi(id)), satir && el('span', { class: 'gecen' }, 'Geçen sefer: ', el('b', {}, satir)))),
+      el('button', { type: 'button', class: 'kart', on: () => kitapSayfasi(id) }, kitapCizim(y / k.sayfa), el('span', {}, el('b', {}, k.ad), el('span', { class: 'sola' }, ara ? `${y} sayfa okudun, yerin duruyor` : kalanYazi(id)), satir && el('span', { class: 'gecen' }, 'Geçen sefer: ', el('b', {}, satir)))),
+      cizili && el('div', { class: 'cizili' }, el('span', { class: 'sola' }, `Altını çizdiğin son cümle${cizili.s > 0 ? `, ${cizili.s}. sayfa` : ''}`), el('blockquote', {}, cizili.m)),
       el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme('Okudum', () => nerede(id), 'dugme cekti'), dugme(surer ? 'Okumaya dön' : 'Okumaya başla', () => okurken(id), 'dugme bos')),
       uyari, kapali,
       bagSor() && bagSatiri(),
-      cumle,
+      ara && serit('Bu kitap gitmiyor mu?', 'Yarım rafına kaldır, sonra dönersin', () => kitapSayfasi(id), 'serit', 'raf'),
+      !cizili && cumle,
       okuyor.filter((x) => x.id !== id).slice(0, 2).map((x) => serit(x.ad, `${Kayit.yer(S, x.id)}. sayfadasın`, () => { koy('tek', 'secili', { id: x.id }); ana('ileri'); }, 'serit', 'kitap')));
   }
   function donenSayfasi(d) {
@@ -738,7 +747,8 @@
     const yazi = el('span', {}, 'İşaretleniyor');
     clearTimeout(bekleyenEsitleme);
     Promise.resolve(esitliyor).then(() => esitle()).then((oldu) => { yazi.textContent = oldu && !(g in S.bekleyen) ? 'Günebakan’da işaretlendi' : 'İnternet gelince Günebakan’da işaretlenecek'; });
-    return el('div', { class: 'gunebakan', role: 'status' }, el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, 'Yaptım'), yazi));
+    const gunes = g === bugun() && Dock.gunesKoy(zincir().id, g);
+    return el('div', { class: 'gunebakan', role: 'status' }, gunes ? el('i', { html: gunes.svg }) : el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, 'Yaptım'), yazi, gunes && el('span', { class: 'kalan' }, gunes.yazi)));
   };
   function parca(id, g, n, dk) {
     const h = Kayit.halka(S, bugun());

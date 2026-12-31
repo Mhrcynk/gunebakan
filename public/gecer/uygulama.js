@@ -83,6 +83,7 @@
   const hedef = () => (tek('hedef').tl > 0 ? tek('hedef') : null);
   const gunYaz = (g, d) => {
     if (zincir()) S.bekleyen[g] = d === 1 ? 1 : 0;
+    if (d !== 1 && g === bugun()) Dock.gunesSil();
     koy('gun', g, { d });
   };
   const nedenler = () => Object.entries(S.neden).filter(([, n]) => n.m && !n.sil).sort((a, b) => (a[0] < b[0] ? -1 : 1));
@@ -725,8 +726,9 @@
     const parca = Kayit.halka(S, g);
     const z = zincir();
     const yazi = el('span', {}, 'İşaretleniyor');
+    const gunes = z && Dock.gunesKoy(z.id, g);
     const bagla = z
-      ? el('div', { class: 'gunebakan', role: 'status' }, el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, 'Direndim'), yazi))
+      ? el('div', { class: 'gunebakan', role: 'status' }, gunes ? el('i', { html: gunes.svg }) : el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, 'Direndim'), yazi, gunes && el('span', { class: 'kalan' }, gunes.yazi)))
       : bagSor() && dugme('Zincirine de işlensin', () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
     iceri(el('div', { class: 'bitti' },
       halka(parca, String(toplam), 'gün içmedin', { bugun: Kayit.fark(Kayit.haftaBasi(S, g), g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
@@ -831,9 +833,12 @@
     const govde = el('p', { style: 'font-size:calc(17px * var(--g-y1, 1));margin-top:8px;min-height:4.3em' });
     const sure = el('p', { class: 'sure' });
     let evre = -1;
+    // Dalganın ortasında kendi yazdığı neden, her dalgada sıradaki
+    const n1 = nedenler();
+    const nedeni = n1.length ? n1[(Object.keys(S.istek).length + w.n - 1) % n1.length][1].m : '';
     const SOZ = [
       ['Kal, izle.', 'İsteği bastırmaya çalışma. Ağzında mı, ellerinde mi, ona bak. Çoğu istek birkaç dakikada diner.'],
-      ['İzle, geçiyor.', 'Nefesini yavaşça ver. Şu an başka bir şey yapman gerekmiyor.'],
+      ['İzle, geçiyor.', nedeni ? `“${nedeni}” Bunu bırakırken sen yazdın.` : 'Nefesini yavaşça ver. Şu an başka bir şey yapman gerekmiyor.'],
       ['Geçti mi?', 'Geçtiyse dokun. Sürüyorsa bir tur daha buradayız.'],
     ];
     if (w.n > 1) SOZ[0] = ['Yeni bir dalga.', w.n > 2 ? 'Yer değiştir, birini ara. 171 günün her saati açık.' : 'Bu kez yerini değiştir: kalk, su iç, biraz yürü.'];
