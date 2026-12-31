@@ -74,12 +74,10 @@
     ileri: '<path d="M9.500 5.500L16 12l-6.500 6.500"/>',
     kapat: '<path d="M6 6l12 12M18 6L6 18"/>',
     tik: '<path class="tik" pathLength="1" d="M5.500 12.500l4.200 4.200L18.500 7.500"/>',
-    ayar: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>',
     arti: '<path d="M12 5.500v13M5.500 12h13"/>',
     eksi: '<path d="M5.500 12h13"/>',
-    ara: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20 20"/>',
-    cop: '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/>',
   };
+  /** Yalın işaretler. Anlam taşıyan simge boyalıdır, Dock.simge ve Dock.im çizer (ortak/simge.js) */
   const ikon = (k, z = 24) => `<svg class="ik" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[k]}</svg>`;
   const dugme = (yazi, on, sinif = 'dugme', attrs = {}) => el('button', { class: sinif, type: 'button', on, ...attrs }, yazi);
 
@@ -471,7 +469,7 @@
     if (acikSayfa) acikSayfa();
     if (!S.girdi) return karsila();
     const b = bugun();
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(24), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': 'Raf', on: () => raf(), html: `${Dock.simge('raf', 24)}<span>Raf</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) })));
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(24), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': 'Raf', on: () => raf(), html: `${Dock.simge('raf', 30)}<span>Raf</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: Dock.simge('ayar', 32) })));
     const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
     const okuyor = Kayit.kitaplar(S, 'okuyorum');
@@ -542,7 +540,7 @@
     kutu.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(bekle); kutu.blur(); ara(); } });
     birakirken = () => { clearTimeout(bekle); sira++; if (kesici) kesici.abort(); };
     const cik = birakirken;
-    iceri(ust('Kitap ekle'), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: ikon('ara', 22) }), kutu), durum, sonuc),
+    iceri(ust('Kitap ekle'), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: Dock.simge('ara', 30) }), kutu), durum, sonuc),
       el('div', { class: 'alt' }, dugme('Listede yok, elle ekle', () => baski({ ad: Kayit.isbn(kutu.value) ? '' : kutu.value.trim(), yazar: '', sayfa: 0 }), 'dugme bos')));
     birakirken = cik;
     if (!ilk) kutu.focus({ preventScroll: true });

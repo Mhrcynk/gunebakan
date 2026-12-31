@@ -43,7 +43,7 @@ export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: nu
       {!past && !joined && (tip || doneList(chain).length > 0 || (!chain.archived && chain.weeks !== 1)) && (
         <Row icon="uc" title="Zincirin ucunda" note={tipNote || 'Halkaların kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
       )}
-      {pages > 0 && <Row icon="kitap" title="Defter" note={`Kapanan haftalardan ${pages} cümle`} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
+      {pages > 0 && <Row icon="defter" title="Defter" note={`Kapanan haftalardan ${pages} cümle`} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
       {!past && chain.archived && <Row icon="bayrak" title="Bu zincir bitti" note="Yeniden sürdürebilir ya da silebilirsin" onPress={() => router.push({ pathname: '/edit/[id]', params })} />}
       {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id, dark)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
     </Box>

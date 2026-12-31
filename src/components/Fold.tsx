@@ -5,11 +5,10 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTimin
 import { TIME } from '@/lib/motion';
 import { color, font } from '@/theme';
 import { Collapse, Press } from './motion';
-import { HalkaMark } from './Halka';
-import { Icon, Line, LineName, Txt } from './ui';
+import { Icon, Simge, SimgeName, Txt } from './ui';
 
 /** Dokununca altında açılan satır. Ok aşağı döner */
-export function Fold({ title, note, icon, bare, onOpen, children }: { title: string; note?: string; icon?: LineName; /** Kartın içinde: alt çizgisi olmaz */ bare?: boolean; onOpen?: (open: boolean) => void; children: ReactNode }) {
+export function Fold({ title, note, icon, bare, onOpen, children }: { title: string; note?: string; icon?: SimgeName; /** Kartın içinde: alt çizgisi olmaz */ bare?: boolean; onOpen?: (open: boolean) => void; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const still = useReducedMotion();
   const p = useSharedValue(0);
@@ -20,7 +19,7 @@ export function Fold({ title, note, icon, bare, onOpen, children }: { title: str
   return (
     <View style={!bare && { borderBottomWidth: 1, borderColor: color.line }}>
       <Press to={0.985} accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => (setOpen(!open), onOpen?.(!open))} style={[styles.row, icon && { minHeight: 66 }]}>
-        {icon && <View style={styles.icon}><HalkaMark><Line name={icon} size={21} /></HalkaMark></View>}
+        {icon && <View style={styles.icon}><Simge name={icon} /></View>}
         <View style={{ flex: 1, paddingRight: 14 }}>
           <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{title}</Txt>
           {!!note && <Txt kind="note">{note}</Txt>}
@@ -31,4 +30,4 @@ export function Fold({ title, note, icon, bare, onOpen, children }: { title: str
     </View>
   );
 }
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 54, paddingVertical: 10 }, icon: { marginRight: 14 } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 54, paddingVertical: 10 }, icon: { width: 42, alignItems: 'center', marginRight: 14 } });

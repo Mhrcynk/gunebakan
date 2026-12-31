@@ -311,8 +311,8 @@
     geri: '<path d="M14.500 5.500L8 12l6.500 6.500"/>',
     ileri: '<path d="M9.500 5.500L16 12l-6.500 6.500"/>',
     tik: '<path class="tik" pathLength="1" d="M5.500 12.500l4.200 4.200L18.500 7.500"/>',
-    ayar: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>',
   };
+  /** Yalın işaretler. Anlam taşıyan simge boyalıdır, Dock.simge ve Dock.im çizer (ortak/simge.js) */
   const ikon = (k, z = 24, renk = 'currentColor') => `<svg class="ik" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color:${renk}" aria-hidden="true">${IKON[k]}</svg>`;
   const cubuk = '<span class="cubuk" aria-hidden="true"><i></i><i></i><i></i></span>';
   const calIkon = (z, renk) => ikon('cal', z, renk) + cubuk;
@@ -642,7 +642,7 @@
       ana('ileri');
     });
     goster(yon,
-      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(42px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1))' }, 'Haftada bir konuşma, günde dört kelime.'), Dock.vaatler([['liste', 'Seviyeni bul, dersler ona göre gelsin.'], ['ses', 'Önce dinle, sonra sen söyle.'], ['kelime', 'Öğrendiğin kelimeler birikir.']])),
+      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(42px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1))' }, 'Haftada bir konuşma, günde dört kelime.'), Dock.vaatler([['seviye', 'Seviyeni bul, dersler ona göre gelsin.'], ['ses', 'Önce dinle, sonra sen söyle.'], ['kelime', 'Öğrendiğin kelimeler birikir.']])),
       el('div', {},
         el('div', { class: 'yigin', style: 'margin-top:24px' }, icerden ? basla : [g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')]),
         hata,
@@ -702,14 +702,14 @@
       : tam && ust1 && !hafta(ust1).adim.length ? [`${ust1} seviyesine bak`, C.seviyeler[ust1].haftalar[0].ad, seviyeSec]
       : olc && n > 0 ? [olc, '3-4 dakikalık test', olcumBasla] : null;
     goster(yon,
-      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu basSeviye', 'aria-label': `Seviyen ${seviye()}, değiştir`, on: seviyeSec }, seviye()), el('button', { type: 'button', class: 'basKonu', 'aria-label': 'Kelimelerim', on: () => kelimelerim(), html: `<i>${Dock.simge('kelime', 24)}</i><span>Kelimeler</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) }))),
+      el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu basSeviye', 'aria-label': `Seviyen ${seviye()}, değiştir`, on: seviyeSec }, seviye()), el('button', { type: 'button', class: 'basKonu', 'aria-label': 'Kelimelerim', on: () => kelimelerim(), html: `<i>${Dock.simge('kelime', 30)}</i><span>Kelimeler</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: Dock.simge('ayar', 32) }))),
       halka(n, { simdi: n, orta: H.ad }),
       el('div', { class: 'haftaBas' }, el('b', {}, '1. hafta'), el('span', {}, tam ? 'Halka kapandı' : bugunBitti() ? `Sırada ${n + 1}. gün` : `${n + 1}. gün, yaklaşık 12 dakika`)),
       el('div', { class: 'adimlar' }, adimlar),
       el('div', { class: 'yigin' }, orta),
       S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, Dock.im('kilit'), el('span', {}, el('b', {}, 'Oturumun kapandı'), el('span', {}, 'Çalışman bu cihazda duruyor, hesabına gitmiyor')), el('span', { html: ikon('ileri', 22) })),
       yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.'),
-      oneri && el('button', { type: 'button', class: 'serit', on: oneri[2] }, Dock.im('liste'), el('span', {}, el('b', {}, oneri[0]), el('span', {}, oneri[1])), el('span', { html: ikon('ileri', 22) })),
+      oneri && el('button', { type: 'button', class: 'serit', on: oneri[2] }, Dock.im(S.ayar.seviye && oneri[2] === olcumBasla ? 'test' : 'seviye'), el('span', {}, el('b', {}, oneri[0]), el('span', {}, oneri[1])), el('span', { html: ikon('ileri', 22) })),
     );
   }
 
@@ -996,9 +996,9 @@
       el('div', { class: 'orta', 'data-seviyesor': '1' },
         el('p', { class: 'giris' }, 'Dersler seviyene göre gelir. İstediğin zaman değiştirirsin.'),
         el('div', { class: 'yigin', style: 'margin-top:16px' },
-          yol('liste', 'Seviyemi bul', `Yaklaşık 5 dakika, en çok ${Kayit.SINAV_EN_COK} soru`, sinavBasla, true),
-          yol('isaret', 'Seviyemi biliyorum', 'Altı seviyeden birini seç', seviyeSec),
-          yol('bayrak', 'Sıfırdan başlıyorum', 'Test yok, doğrudan A1', () => seviyeyeGec('A1')))),
+          yol('test', 'Seviyemi bul', `Yaklaşık 5 dakika, en çok ${Kayit.SINAV_EN_COK} soru`, sinavBasla, true),
+          yol('seviye', 'Seviyemi biliyorum', 'Altı seviyeden birini seç', seviyeSec),
+          yol('basa', 'Sıfırdan başlıyorum', 'Test yok, doğrudan A1', () => seviyeyeGec('A1')))),
     ];
     if (Kayit.seviye(S)) iceri(...govde);
     else goster(yon, ...govde);
@@ -1146,9 +1146,9 @@
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kelimelerin ve haftaların hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
             : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla gir, zincirin de kendiliğinden bağlansın.`), giris], hata),
           Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: S.ayar.zincir ? `“${S.ayar.zincir.ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: zincirSec }),
-          Dock.ayarSatiri({ ad: 'bayrak', baslik: 'Seviye', not: `${seviye()}, ${C.seviyeler[seviye()].ad}`, on: seviyeSec }),
+          Dock.ayarSatiri({ ad: 'seviye', baslik: 'Seviye', not: `${seviye()}, ${C.seviyeler[seviye()].ad}`, on: seviyeSec }),
           Dock.ayarSatiri({ ad: 'ses', baslik: 'Yavaş ses', not: 'Cümleler daha yavaş okunur', acik: !!S.ayar.yavas, on: (v) => { ayarYaz({ yavas: v }); de(H.kalip.en); } }),
-          Dock.ayarSatiri({ ad: 'liste', baslik: 'Kelime testi', not: l.length ? `${tarih(l[l.length - 1][0])}: yaklaşık ${binlik(l[l.length - 1][1].sayi)}` : '3-4 dakika sürer', on: () => (l.length ? olcumSonuc() : olcumBasla()) }),
+          Dock.ayarSatiri({ ad: 'test', baslik: 'Kelime testi', not: l.length ? `${tarih(l[l.length - 1][0])}: yaklaşık ${binlik(l[l.length - 1][1].sayi)}` : '3-4 dakika sürer', on: () => (l.length ? olcumSonuc() : olcumBasla()) }),
           bitenGun() > 0 && Dock.ayarSatiri({ ad: 'basa', baslik: 'Haftayı baştan al', not: 'Kelimelerin silinmez', on: bastan }),
           Dock.ayarSatiri({ ad: 'kilit', baslik: 'Gizlilik', not: 'Hangi bilgi nerede durur', href: '../gizlilik/' }),
         ),

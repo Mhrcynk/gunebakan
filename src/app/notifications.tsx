@@ -5,13 +5,13 @@ import { Box } from '@/components/Box';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { PageHead } from '@/components/Head';
-import { Button, Card, type LineName, Txt } from '@/components/ui';
+import { Button, Card, type SimgeName, Txt } from '@/components/ui';
 import type { Notify } from '@/lib/reminders';
 import { useStore } from '@/state/store';
 import { usePush } from '@/state/usePush';
 import { color } from '@/theme';
 
-const KINDS: { kind: keyof Notify; icon: LineName; title: string; note: string }[] = [
+const KINDS: { kind: keyof Notify; icon: SimgeName; title: string; note: string }[] = [
   { kind: 'daily', icon: 'zil', title: 'Günlük hatırlatma', note: 'O günü işaretlemediysen seçtiğin saatte gelir. Yarına bir satır yazdıysan onu gösterir.' },
   { kind: 'weekly', icon: 'takvim', title: 'Haftalık özet', note: 'Pazar 20.00’de o hafta kaç halkanın kapandığını söyler.' },
   { kind: 'friends', icon: 'kisiler', title: 'Arkadaş haberleri', note: 'Çağrı gelince, biri zincirine katılınca ve ortak halkanız kapanınca gelir.' },

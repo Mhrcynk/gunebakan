@@ -73,7 +73,27 @@ Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnı
 
 - İnce kenarlı beyaz kutu (`Box`, köşe 26, kenar 2 `line`): dokunulan ya da birbirine ait olan şey. Her zincir bir kutu, birbirine ait satırlar tek kutu (`Box rows`), son satırın çizgisi görünmez. `Row` ve `PersonRow` hep kutunun içindedir.
 - Kum rengi ya da uygulamanın soluk rengi: yalnızca okunan ya da karar isteyen kart (`Card`, haber, çağrı, giriş kartı).
-- Satırın başındaki simge ince halkanın içindedir (`HalkaMark`, yan uygulamada `.im`).
+- Satırın başındaki simge boyalıdır, çevresinde halka yoktur (`Simge`, yan uygulamada `Dock.im`).
+- Uygulamalar ekranında her yan uygulama Bugün'deki zincirler gibi kendi kutusundadır: logo, ne işe yaradığı, bu hafta ne yapıldığı, kendi renginde dolu düğmesi ("Devam et" ya da "Başla") ve bağlıysa "Zincire git" (31 Aralık 2026, kullanıcı seçti, "Bugün gibi kutular"). Düğmenin rengi `renk.js` içindeki `gecerBoya`, `gecerTara` ve eşleridir, yan uygulamanın `--tint` ve `--sea` değerleriyle aynı kalır.
+
+## Simgeler (31 Aralık 2026)
+
+Üç takım çizildi, "Boyalı çizim" seçildi. Logonun dilidir: kalın, yuvarlak uçlu, hafif titrek çizgi ve güneş gibi taranan bir yer.
+
+- Biçimleri `araclar/simgeler.mjs` tutar, `npm run build:dock` ile `ortak/boyali.js` yazılır. Üretilen dosya elle değiştirilmez. Yeni simge biçim listesine eklenir.
+- Günebakan `Simge` (`ui.tsx`), yan uygulamalar `Dock.im` (satır başı, 38) ve `Dock.simge(ad, boy)` ile kullanır. Boya yan uygulamada o uygulamanın rengidir. 24'ten küçük kullanılmaz, tarama seçilmez olur.
+- Yalın kalanlar yol ve iş işaretleridir: geri, ileri, kapat, artı, eksi, tik, oklar, oynat, dur ve yuvarlak kayıt düğmesindeki mikrofon. Alttaki çubuğun simgeleri ve logolar ayrıdır, değişmedi.
+
+## Zincir ekranı (31 Aralık 2026)
+
+Ekran karışık bulunduğu için dört seçenek çizildi, "Sade sekiz" seçildi. Dizi, hafta mantığı ve gözlerin yeri aynıdır, yalnızca ağırlıklar değişti (`Figure.tsx`, `screenMonths`).
+
+- Yaşanmamış hafta: ince bir daire ve soluk tarih. Parça ve ışın çizilmez.
+- Yaşanmış hafta: parçaları ve yalnızca kazanılan ışınları.
+- Seçili halka (ilk açılışta bu hafta) büyür ve çevresi boyanır. Yıl başlamadıysa bu ilk halkadır.
+- İçinde olunan ayın adı renkli, gelecek ayların adı incedir. Ekranda yön oku yoktur.
+- Haftanın adı, düğmesi ve yedi günü tek kutudadır, siyah çizgi kalktı.
+- Yıl sayfası (kâğıt) bu sadeliğe uymaz: orada kalemle doldurulacak parça ve ışınlar basılır (`paper`).
 - Yan uygulamalarda biçim `araclar/dugme.mjs` içindeki listelerden gelir: boş halka, dolu halka, seçenek, yuvarlak tuş, kutu, yazı yeri. Dokunulan yeni bir sınıf bu listelerden birine yazılır, `stil.css` kenar ve zemin yazmaz. `bicim.test.ts` listede olmayanı ve eskiye döneni bulur.
 
 ## Yazı kuralları (31 Aralık 2026)

@@ -219,19 +219,16 @@
     ileri: '<path d="M9.500 5.500L16 12l-6.500 6.500"/>',
     kapat: '<path d="M6 6l12 12M18 6L6 18"/>',
     tik: '<path class="tik" pathLength="1" d="M5.500 12.500l4.200 4.200L18.500 7.500"/>',
-    ayar: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>',
     mik: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',
     dur: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',
     cal: '<path d="M8 5.500l10.500 6.500L8 18.500z" fill="currentColor"/>',
-    neden: '<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.300 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',
-    yuru: '<circle cx="13" cy="4.500" r="1.800"/><path d="M12.500 8.500L10 14l4 3 1 4.500M10 14l-3 6.500M12.500 8.500l3.500 3 3 .5M12.500 8.500L8.500 10 7 13"/>',
-    tel: '<path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 5.500 5.500l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/>',
     arti: '<path d="M12 5.500v13M5.500 12h13"/>',
     eksi: '<path d="M5.500 12h13"/>',
   };
+  /** Yalın işaretler. Anlam taşıyan simge boyalıdır, Dock.simge ve Dock.im çizer (ortak/simge.js) */
   const ikon = (k, z = 24) => `<svg class="ik" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[k]}</svg>`;
   const dugme = (yazi, on, sinif = 'dugme', attrs = {}) => el('button', { class: sinif, type: 'button', on, ...attrs }, yazi);
-  const ara171 = (sinif = 'dugme bos') => el('a', { class: sinif, href: 'tel:171', html: sinif.startsWith('kose') ? `${ikon('tel')}<span>171’i ara</span>` : '171’i ara' });
+  const ara171 = (sinif = 'dugme bos') => el('a', { class: sinif, href: 'tel:171', html: sinif.startsWith('kose') ? `${Dock.simge('tel', 28)}<span>171’i ara</span>` : '171’i ara' });
 
   // ---- ekranlar arası geçiş ----
   let icerde = false;
@@ -322,7 +319,7 @@
   const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Geri', on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
-  const kare = (baslik, yazi, on, ad) => el('button', { type: 'button', class: 'kare', on }, el('span', { html: Dock.simge(ad, 25) }), el('b', {}, baslik), el('span', {}, yazi));
+  const kare = (baslik, yazi, on, ad) => el('button', { type: 'button', class: 'kare', on }, el('span', { html: Dock.simge(ad, 38) }), el('b', {}, baslik), el('span', {}, yazi));
   /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, 0 noktalı, null ince çizgi. bugun: renkli parça */
   const halka = (parca, sayi, alt, { bugun: gun = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
     el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: 'var(--sea)', acik: 'var(--tint)', tarama: 'var(--tarama)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
@@ -676,7 +673,7 @@
     if (!S.tek.birak || !Object.keys(S.sigara).length) return kurulum(1, undefined, yon || 'ileri');
     const b = bugun();
     const n = Kayit.kacinci(S, b);
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': `Kumbara: ${kumbaraYazi()}`, on: () => kumbara(), html: `${Dock.simge('kumbara', 25)}<span>${tl(Math.max(0, Kayit.biriken(S)))}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: ikon('ayar', 26) })));
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': `Kumbara: ${kumbaraYazi()}`, on: () => kumbara(), html: `${Dock.simge('kumbara', 30)}<span>${tl(Math.max(0, Kayit.biriken(S)))}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': 'Ayarlar', on: ayarlar, html: Dock.simge('ayar', 32) })));
     const kapali = S.uid && oturumBelli && !hesap && serit('Oturumun kapandı', 'Kaydın bu cihazda duruyor, hesabına gitmiyor', ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, 'Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.');
     if (n < 0) {
@@ -854,9 +851,9 @@
       el('div', { class: 'ust', style: 'margin-left:0' }, el('h1', {}, prova ? 'Deneme' : 'Dalga'), kapatDugmesi),
       baslik, govde, cizim, sure,
       el('div', { class: 'koseler' },
-        el('button', { type: 'button', class: 'kose', on: sesDinle, html: `${ikon('mik')}<span>Sesimi dinle</span>` }),
-        el('button', { type: 'button', class: 'kose', on: nedenGoster, html: `${ikon('neden')}<span>Nedenlerim</span>` }),
-        el('button', { type: 'button', class: 'kose', on: yuruyus, html: `${ikon('yuru')}<span>Kısa yürüyüş</span>` }),
+        el('button', { type: 'button', class: 'kose', on: sesDinle, html: `${Dock.simge('mik', 28)}<span>Sesimi dinle</span>` }),
+        el('button', { type: 'button', class: 'kose', on: nedenGoster, html: `${Dock.simge('kalp', 28)}<span>Nedenlerim</span>` }),
+        el('button', { type: 'button', class: 'kose', on: yuruyus, html: `${Dock.simge('yuru', 28)}<span>Kısa yürüyüş</span>` }),
         ara171(w.n > 2 ? 'kose vur' : 'kose')),
       el('div', { class: 'alt', style: 'padding-top:12px;gap:2px' }, dugme('Geçti', bitir),
         dugme('Hâlâ sürüyor', () => { w = { ...w, tur: Date.now(), n: w.n + 1 }; sakla(); if (prova) return provaBitti(); dalgaAc(false); }, 'yazi')),
@@ -1075,7 +1072,7 @@
 
   // ---- destek ----
   function destek() {
-    const hat = (b, y, tel) => el('a', { class: 'serit', href: `tel:${tel}` }, el('span', {}, el('b', {}, b), el('span', {}, y)), el('span', { html: ikon('tel', 22) }));
+    const hat = (b, y, tel) => el('a', { class: 'serit', href: `tel:${tel}` }, el('span', {}, el('b', {}, b), el('span', {}, y)), el('span', { html: Dock.simge('tel', 32) }));
     iceri(docklu(ust('Destek al')), el('div', { class: 'orta' },
       el('p', { class: 'ana' }, 'Hekimin uygun gördüğü ilaçlar bırakma şansını artırır. Bunlara tek başına başlama.'),
       hat('171’i ara', 'Sigara Bırakma Danışma Hattı, her gün 24 saat', '171'),

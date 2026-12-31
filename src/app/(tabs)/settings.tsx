@@ -65,17 +65,17 @@ export default function Settings() {
       {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
       <Head>Emeğin</Head>
       <Box rows>
-      <Row icon="takvim" title="Yıl sayfası" note="Yılın adı ve bütün zincirlerin tek kâğıtta" onPress={() => router.push('/year')} />
+      <Row icon="yil" title="Yıl sayfası" note="Yılın adı ve bütün zincirlerin tek kâğıtta" onPress={() => router.push('/year')} />
       <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
-      <Row icon="kitap" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Halkan kapanınca yazdığın cümleler'} onPress={() => router.push('/book')} />
+      <Row icon="defter" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Halkan kapanınca yazdığın cümleler'} onPress={() => router.push('/book')} />
       </Box>
       <Head>Uygulama</Head>
       <Box rows>
       <Row icon="zil" title="Bildirimler" note={bell} onPress={() => router.push('/notifications')} />
       <Row icon="gorunum" title="Görünüm" note={`${LOOKS[look.g]}${canGrow ? `, ${look.y === 'buyuk' ? 'büyük' : 'normal'} yazı` : ''}`} onPress={() => router.push('/look')} />
-      {live > 1 && <Row icon="liste" title="Sıralama" note="Zincirlerin Bugün ekranındaki sırası" onPress={() => router.push('/order')} />}
+      {live > 1 && <Row icon="sirala" title="Sıralama" note="Zincirlerin Bugün ekranındaki sırası" onPress={() => router.push('/order')} />}
       <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
-      {canBackup && <Row icon="dosya" title="Yedek" note="Kayıtlarını dosyaya al ya da geri yükle" onPress={() => router.push('/backup')} />}
+      {canBackup && <Row icon="yedek" title="Yedek" note="Kayıtlarını dosyaya al ya da geri yükle" onPress={() => router.push('/backup')} />}
       <Row icon="soru" title="Nasıl çalışır?" onPress={() => router.push('/how')} />
       <Row icon="paylas" title="Uygulamayı paylaş" note={sent || undefined} onPress={() => shareApp().then((r) => setSent(r === 'copied' ? 'Bağlantı kopyalandı, istediğin yere yapıştır' : ''))} />
       <Row icon="kilit" title="Gizlilik" note="Hangi bilgi nerede durur" onPress={openPrivacy} />
@@ -92,7 +92,7 @@ export default function Settings() {
             <Txt kind="strong">Hesabın silinsin mi?</Txt>
             <Txt style={{ marginTop: 2 }}>Zincirlerin, notların ve yan uygulamalardaki kayıtların Google’dan ve bu cihazdan silinir.{mates.length || friends.length ? ' Arkadaşların artık seni göremez, listelerinden çıkarsın.' : ''} Geri alınamaz. Google ile bir kez daha girmen istenebilir.</Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-              <Button small title={erase === 'busy' ? 'Siliniyor' : 'Evet, hepsini sil'} icon="trash" look="danger" disabled={erase === 'busy'} onPress={() => { setErase('busy'); cloud.erase().then((ok) => !ok && setErase('ask')); }} />
+              <Button small title={erase === 'busy' ? 'Siliniyor' : 'Evet, hepsini sil'} icon="cop" look="danger" disabled={erase === 'busy'} onPress={() => { setErase('busy'); cloud.erase().then((ok) => !ok && setErase('ask')); }} />
               <Button small title="Vazgeç" look="text" disabled={erase === 'busy'} onPress={() => setErase('')} />
             </View>
           </Collapse>

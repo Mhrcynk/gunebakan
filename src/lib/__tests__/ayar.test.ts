@@ -1,4 +1,4 @@
-import { simge, SIMGELER } from '../../../ortak/simge';
+import { BOYALI, simge, SIMGELER } from '../../../ortak/simge';
 
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
 
@@ -17,11 +17,22 @@ test('kullanılan her simge ortak takımda var', () => {
     const kod = oku(`public/${a}/uygulama.js`);
     for (const m of kod.matchAll(/Dock\.(?:im|simge)\('([a-z]+)'/g)) adlar.add(m[1]);
     for (const m of kod.matchAll(/ayarSatiri\(\{ ad: '([a-z]+)'/g)) adlar.add(m[1]);
+    for (const m of kod.matchAll(/\byol\('([a-z]+)'/g)) adlar.add(m[1]);
     for (const m of kod.matchAll(/'serit(?: renk| acikRenk)?', '([a-z]+)'/g)) adlar.add(m[1]);
   }
   expect(adlar.size).toBeGreaterThan(12);
-  expect([...adlar].filter((ad) => !(ad in SIMGELER))).toEqual([]);
+  expect([...adlar].filter((ad) => !(ad in BOYALI) && !(ad in SIMGELER))).toEqual([]);
   expect(simge('zil')).toContain('stroke="currentColor"');
+});
+test('anlamı olan simge boyalıdır, yalın kalan yalnızca işaretlerdir', () => {
+  // Boyalı simgenin üç katı vardır: boya, tarama ve kalın çizgi
+  for (const [ad, b] of Object.entries(BOYALI)) expect([ad, !!b.boya && !!b.tara && !!b.cizgi]).toEqual([ad, true]);
+  expect(Object.keys(SIMGELER).filter((ad) => ad in BOYALI)).toEqual([]);
+  // Yan uygulamaların kendi çizimi yalnızca geri, kapat, artı, oynat gibi işaretlerdir. Boyalı takımdaki bir ad orada ikinci kez çizilmez (mikrofon yuvarlak kayıt düğmesinde yalındır)
+  for (const a of YAN) {
+    const kendi = /const IKON = \{([\s\S]*?)\n  \};/.exec(oku(`public/${a}/uygulama.js`))![1].match(/^ {4}([a-z]+):/gm)!.map((m) => m.trim().slice(0, -1));
+    expect([a, kendi.filter((ad) => ad in BOYALI && ad !== 'mik')]).toEqual([a, []]);
+  }
 });
 test('Ben ekranındaki her satırın simgesi var', () => {
   const satir = oku('src/app/(tabs)/settings.tsx').match(/<Row [^>]*?title/g) ?? [];

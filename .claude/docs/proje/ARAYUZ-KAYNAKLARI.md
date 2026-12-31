@@ -313,3 +313,15 @@ Beş biçim çizildi: şimdiki, Halka, Güneş, Basılan, Ucunda halka. Kullanı
 | boardui.com, uiarc.dev | Ayar ekranı, Danger zone | Hesabı silme en altta ve kırmızı. Basılı tutarak silme alınmadı |
 | bencho.dev, beui.dev | Week planner, kart destesi | Alınmadı, sürükleme günü işaretlemeyi zorlaştırır |
 | horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Zincir ekranı, simgeler ve Uygulamalar (31 Aralık 2026)
+
+Zincir için dört, simgeler için üç, Uygulamalar için üç seçenek çizildi. Kullanıcı "Sade sekiz", "Boyalı çizim" ve "Bugün gibi kutular"ı seçti.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Calendar (yıl ve seçilen günün bölmesi), App Directory | Alındı: yıl sakin durur, seçilen hafta altta kendi kutusunda açılır. Uygulamalar'da her biri tek kutu |
+| kobra.systems | Item | Alındı: resim, ad, açıklama ve altında eylem |
+| transitions.dev | Drawer | Alttan açılan hafta için düşünüldü (C seçeneği), seçilmedi |
+| evilcharts.com | Örnekler açılmadı | Kaynak yetersiz |
+| bencho.dev, uiarc.dev, beui.dev, boardui.com, libraries.dev, horizonx.so | Bakıldı | Uygun parça yok |

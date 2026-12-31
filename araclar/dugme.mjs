@@ -40,8 +40,6 @@ const YUV_DOLU = ['.cal', '.mik:not(.acik)', '.ekle'];
 const KUTU = ['.serit:not(.renk)', '.kare', '.alinti', '.durum', '.seviyeK:not(.sec)', '.ayarKart:has(.kisi)'];
 /** Yazı yazılan yer */
 const ALAN = ['.alan'];
-/** Satır başındaki simge: ince halkanın içinde, dokunulmaz (Günebakan'daki HalkaMark) */
-const SIMGE = ['.im'];
 const is = (...l) => `:is(${l.flat().join(', ')})`;
 const once = (...l) => l.flat().map((s) => `${s}::before`).join(', ');
 writeFileSync(
@@ -55,12 +53,11 @@ ${is(ALAN)}:focus { outline: none; box-shadow: inset 0 0 0 2.5px var(--ink); }
 ${is(BOS, DOLU)} { position: relative; border-radius: 99px; box-shadow: none; color: var(--ink); }
 ${is(BOS)} { background: var(--g-white); }
 ${is(YUV_BOS, YUV_DOLU)} { position: relative; border-radius: 50%; color: var(--ink); }
-${is(SIMGE)} { position: relative; border-radius: 50%; color: var(--ink); }
-${once(BOS, DOLU, YUV_BOS, YUV_DOLU, SIMGE)} { content: ''; position: absolute; inset: 0; background: var(--ink); pointer-events: none; }
+.im { color: var(--ink); }
+${once(BOS, DOLU, YUV_BOS, YUV_DOLU)} { content: ''; position: absolute; inset: 0; background: var(--ink); pointer-events: none; }
 ${once(BOS, DOLU)} { ${hap(3.3, 3.4)} }
 .dugme:not(.bos, [aria-pressed=false])::before { ${hap(4, 3.4)} }
 ${once(YUV_BOS, YUV_DOLU)} { ${yuvarlak(3.4, 3.2)} }
-${once(SIMGE)} { ${yuvarlak(2.67, 2.93)} }
 ${is(DOLU, YUV_DOLU)} { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--sea) 30%, transparent) 0 2.4px, transparent 0 6.4px), var(--tint); }
 .kaydir i { position: absolute; }
 /* Kelime solarken halkası da solar, bitince kesik çizgi olur */

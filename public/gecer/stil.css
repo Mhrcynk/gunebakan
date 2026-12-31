@@ -146,7 +146,8 @@ a.dugme, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 .dalga i { position: absolute; width: 33px; height: 33px; margin: -16.5px 0 0 -16.5px; border-radius: 50%; background: var(--g-white); border: 7px solid var(--ink); }
 .sure { font-weight: 900; text-align: center; margin-top: 10px; }
 .koseler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: auto; padding-top: 14px; }
-.kose { line-height: 1.15; min-height: 58px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-weight: 900; font-size: calc(15.5px * var(--g-y1, 1)); text-align: left; }
+.kose { line-height: 1.15; min-height: 58px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-weight: 900; font-size: calc(15.5px * var(--g-y1, 1)); text-align: left; }
+.kose svg { flex: none; }
 
 /* Kumbara */
 .hedef { display: block; width: min(62vw, 236px); margin: 18px auto 0; }
@@ -190,7 +191,7 @@ a.dugme, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 .mik { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 calc(10px + var(--ses, 0) * 26px) var(--pale); transition: box-shadow .08s; }
 .mik.acik { background: var(--ink); color: var(--g-white); }
 
-@media (max-width: 350px) { #ekran { padding-left: 18px; padding-right: 18px; } .dalga { width: calc(100% + 36px); margin-left: -18px; margin-right: -18px; } .kose { font-size: calc(14px * var(--g-y1, 1)); padding: 0 10px; gap: 5px; } .kose svg { flex: none; width: 18px; height: 18px; } .cip { padding: 0 14px; font-size: calc(15.5px * var(--g-y1, 1)); } .buyukBaslik { font-size: calc(23px * var(--g-y2, 1)); } .harita { gap: 5px; grid-template-columns: 34px repeat(6, 1fr); } }
+@media (max-width: 350px) { #ekran { padding-left: 18px; padding-right: 18px; } .dalga { width: calc(100% + 36px); margin-left: -18px; margin-right: -18px; } .kose { font-size: calc(14px * var(--g-y1, 1)); padding: 0 10px; gap: 5px; } .kose svg { flex: none; width: 24px; height: 24px; } .cip { padding: 0 14px; font-size: calc(15.5px * var(--g-y1, 1)); } .buyukBaslik { font-size: calc(23px * var(--g-y2, 1)); } .harita { gap: 5px; grid-template-columns: 34px repeat(6, 1fr); } }
 @media (max-height: 700px) { .halka { width: min(46vw, 168px); margin-top: 8px; } .halka .sayi b { font-size: calc(34px * var(--g-y2, 1)); } .halka .sayi span { font-size: calc(16px * var(--g-y1, 1)); } .dugme.cekti { min-height: 64px; } .say { padding: 12px 0; } .dalga { height: 24dvh; margin-top: 6px; } #ekran:has(.koseler) { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); } #ekran:has(.koseler) .buyukBaslik { font-size: calc(24px * var(--g-y2, 1)) !important; margin-top: 2px; } #ekran:has(.koseler) .buyukBaslik + p { font-size: calc(15.5px * var(--g-y1, 1)) !important; margin-top: 3px !important; } .sure { margin-top: 4px; font-size: calc(15px * var(--g-y1, 1)); } .koseler { gap: 7px; padding-top: 6px; } .kose { min-height: 46px; } #ekran:has(.koseler) .alt { padding-top: 7px !important; } #ekran:has(.koseler) .dugme { min-height: 50px; } }
 @media (min-width: 700px) { html, body { background: var(--pale); } #ekran { padding-left: 32px; padding-right: 32px; } .dalga { width: calc(100% + 64px); margin-left: -32px; margin-right: -32px; } }
 /* Silinen şeyin yerinde duran satır. Yükselme ve yumuşatma transitions.dev, "sil, sonra geri al" kalıbı bencho.dev */

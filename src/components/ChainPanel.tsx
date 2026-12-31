@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { EdgeInsets } from 'react-native-safe-area-context';
 
+import { Box } from './Box';
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
 import { Enter, Press, Swap } from './motion';
 import { Back, BAR, Corner, EDGE, topRoom } from './Head';
@@ -21,8 +22,8 @@ import { useMark } from '@/state/useMark';
 import { COLUMN } from '@/lib/stage';
 import { color } from '@/theme';
 
-/** Haftanın adı, düğmesi ve günleri */
-const WEEK_BOX = 142;
+/** Haftanın kutusu: adı, düğmesi ve günleri */
+const WEEK_BOX = 154;
 
 /** Zincirin içi. PDF'teki sayfa: yılın bütün halkaları, gözlerin içinde ne yaptığı ve yılın adı. Yan çevrilince sonsuzluk olur. Süreli zincirde çember. */
 type Props = { chain: Chain; width: number; height: number; insets: EdgeInsets; /** Yan çevrilmiş telefon: yalnızca şekil */ bare?: boolean; onClose?: () => void };
@@ -69,8 +70,14 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   // Yıl sonu hesabı yalnızca süren yılda anlamlı
   const ahead = !chain.archived && endOf(chain) > current ? aheadOf(chain, today) : null;
   const goal = ahead && (chain.weeks || ahead.year === year) ? totalText(ahead.total) : null;
-  /** Alt gözün yazısı: yılın adı varsa o, yoksa süren yılda varılacak yer, eski yılda kapanan halkalar */
-  const low = goal ? { big: titled ? name : goal, small: titled ? `her halkayı kapatırsan\n${goal}` : 'her halkayı kapatırsan' } : { big: titled ? name : `${closed} halka`, small: titled ? `${closed} halka kapandı` : 'kapandı' };
+  // Süren yılda bu hafta da sayılır
+  const left = !chain.archived && weeks.includes(current) ? weeks.length - weeks.indexOf(current) : 0;
+  const more = left ? `${left} hafta daha var` : '';
+  /** Alt gözün yazısı: yılın adı varsa o, yoksa süren yılda varılacak yer. Altında kapanan halkalar ve kalan haftalar */
+  const plain = weeks[0] > current
+    ? { big: titled ? name : `${weeks.length} halka`, small: `Her halka bir hafta,\nilki ${formatDayIn(weeks[0])}` }
+    : { big: titled ? name : `${closed} halka`, small: [titled ? `${closed} halka kapandı` : 'kapandı', more].filter(Boolean).join('\n') };
+  const low = goal && !titled ? { big: goal, small: 'her halkayı kapatırsan' } : plain;
   // Yer enine genişse şekil yatar
   const infinity = !bare && kind === 'eight' && width > height;
 
@@ -131,8 +138,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   // Üst satır öteki ekranlarla aynı yerde ve boydadır
   const sky = topRoom(insets.top);
   const top = BAR + (long ? 0 : guide.on ? 124 : 66);
-  // Haftanın paneli ve altındaki ilk satırın ucu görünür ki sayfanın aşağı kaydığı belli olsun
-  const foot = WEEK_BOX + (infinity ? 72 : 44);
+  // Haftanın paneli ve altındaki ilk satırın ucu görünür ki sayfanın aşağı kaydığı belli olsun. Kısa ekranda yer zincirindir
+  const foot = WEEK_BOX + (infinity ? 72 : height < 620 ? 14 : 44);
   const room = height - sky - Math.max(0, insets.bottom) - top - foot;
   const at = years.indexOf(year);
   // Tek yılı olan zincirde ok durmaz
@@ -149,7 +156,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const toEdit = () => router.push({ pathname: '/edit/[id]', params: { id: chain.id } });
   const edit =
     (width + mid) / 2 > width - EDGE - word ? (
-      <Corner><IconButton icon="edit" label="Zinciri düzenle" onPress={toEdit} /></Corner>
+      <Corner><IconButton icon="duzenle" label="Zinciri düzenle" onPress={toEdit} /></Corner>
     ) : (
       <Button small title="Düzenle" look="outline" accessibilityLabel="Zinciri düzenle" onPress={toEdit} style={{ paddingHorizontal: 11 }} />
     );
@@ -232,11 +239,12 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           )}
         </Enter>
       </View>
-      <View style={{ borderTopWidth: infinity ? 0 : 3, borderColor: color.ink, width: '100%', maxWidth: infinity ? COLUMN : undefined, alignSelf: 'center' }}>
-        <View style={{ paddingHorizontal: 24, paddingTop: 10, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+      <View style={{ paddingHorizontal: 24, paddingTop: 8, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
+        {/* Dar ekranda yedi gün kutuya küçülmeden sığsın */}
+        <Box style={{ paddingTop: 10, paddingBottom: 14, paddingHorizontal: width < 350 ? 7 : 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
             <View style={{ flex: 1 }}>
-              <Swap value={formatWeek(selected)}>{(t) => <Txt kind="label" style={{ fontSize: 15.5, lineHeight: 22 }}>{t}</Txt>}</Swap>
+              <Swap value={selected === current ? 'Bu hafta' : formatWeek(selected)}>{(t) => <Txt kind="strong">{t}</Txt>}</Swap>
               <Swap value={note || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={scale > 1 ? 2 : 1}>{t}</Txt>}</Swap>
             </View>
             {can && selected !== current && <Button small look="outline" title="Bu hafta" accessibilityLabel="Bu haftaya dön" onPress={() => turn(null)} />}
@@ -249,8 +257,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             size={36}
             onToggle={chain.archived ? undefined : (day, marked) => (marked ? dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null }) : markDay(chain.id, 1, day))}
           />
-          <View style={{ marginTop: 8 }}><ChainLinks chain={chain} year={year} past={year !== now} week={selected} /></View>
-        </View>
+        </Box>
+        <View style={{ marginTop: 4 }}><ChainLinks chain={chain} year={year} past={year !== now} week={selected} /></View>
       </View>
     </View>
   );

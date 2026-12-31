@@ -25,7 +25,7 @@ const STIL = `
 .vaatler { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
 .vaatler li { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 23px; }
 [data-karsila] .buyukLogo { width: min(44vw, 176px, 24dvh); }
-@media (max-height: 620px) { .vaatler { gap: 6px; margin-top: 10px; } .vaatler li { font-size: 15.5px; line-height: 20px; } .vaatler .im { width: 36px; height: 36px; } [data-karsila] .buyukLogo { width: 92px; } }
+@media (max-height: 620px) { .vaatler { gap: 6px; margin-top: 10px; } .vaatler li { font-size: 15.5px; line-height: 20px; } .vaatler .im { width: 36px; height: 36px; } .vaatler .im svg { width: 32px; height: 32px; } [data-karsila] .buyukLogo { width: 92px; } }
 [aria-checked=true] > .anahtar2 u { transform: translateX(24px); }
 `;
 const stilKoy = () => {
@@ -44,7 +44,7 @@ const dugum = (tag, sinif, html) => {
 /** Satırın başındaki simge */
 export const im = (ad) => {
   stilKoy();
-  const i = dugum('i', 'im', simge(ad, 21));
+  const i = dugum('i', 'im', simge(ad, 38));
   i.setAttribute('aria-hidden', 'true');
   return i;
 };

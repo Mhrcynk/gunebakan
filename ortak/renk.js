@@ -8,6 +8,9 @@ export const ACIK = {
   sun: '#DD8B3F',
   /** Turuncunun koyusu: taramanın ikinci katı, bekleyen çağrı noktası */
   deep: '#C2712A',
+  /** Arkadaşın yeşili: iki kişilik simgenin ikinci halkası */
+  es: '#CFE3C0',
+  esKoyu: '#5E9A52',
   /** Üstünde sayı duran tarama */
   hatch: '#DD8B3F',
   hatchDeep: '#C2712A',
@@ -40,12 +43,21 @@ export const ACIK = {
   gecer: '#EDF5E6',
   ingilizce: '#E6F1F5',
   kitap: '#FBEEF0',
+  /** Uygulamalar ekranında her uygulamanın kendi dolu düğmesi: boyası ve taraması. Yan uygulamanın stil.css'indeki --tint ve --sea ile aynıdır */
+  gecerBoya: '#CDE3BC',
+  gecerTara: '#5B8F47',
+  ingilizceBoya: '#BFDDE8',
+  ingilizceTara: '#2F7F9E',
+  kitapBoya: '#F0C7CC',
+  kitapTara: '#A24B5C',
 };
 /** "Gece" (kullanıcı seçti, 30 Aralık 2026) */
 export const KOYU = {
   ink: '#F3EBDD',
   sun: '#E8994C',
   deep: '#C97A34',
+  es: '#35502B',
+  esKoyu: '#7FB568',
   hatch: '#8F5522',
   hatchDeep: '#A9672B',
   own: '#F2B36F',
@@ -68,6 +80,12 @@ export const KOYU = {
   gecer: '#202A1A',
   ingilizce: '#182931',
   kitap: '#2F1C20',
+  gecerBoya: '#35502B',
+  gecerTara: '#7FB568',
+  ingilizceBoya: '#204B5C',
+  ingilizceTara: '#5AAAC8',
+  kitapBoya: '#5C2E38',
+  kitapTara: '#D58696',
 };
 /** Logoların içi iki görünümde de aynı kalır, yalnızca koyu çizgileri değişir */
 export const LOGO_ICI = '#F8D3A2';

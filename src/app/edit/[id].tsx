@@ -91,15 +91,15 @@ function Edit() {
       <View style={{ marginTop: 30, paddingTop: 20, borderTopWidth: 1, borderColor: color.line }}>
         <Collapse open={!asking}>
           <Txt kind="strong" style={{ marginBottom: 12 }}>{chain.archived ? 'Bu zincir bitti' : 'Bu zincirle işin bitti mi?'}</Txt>
-          {chain.archived ? <Button title="Zinciri sürdür" icon="undo" look="outline" onPress={resume} /> : <Button title="Zinciri bitir" icon="flag" look="outline" onPress={() => setAsking('finish')} />}
-          <Button title="Zinciri sil" icon="trash" look="danger" onPress={() => setAsking('remove')} style={{ marginTop: 10 }} />
+          {chain.archived ? <Button title="Zinciri sürdür" icon="undo" look="outline" onPress={resume} /> : <Button title="Zinciri bitir" icon="bayrak" look="outline" onPress={() => setAsking('finish')} />}
+          <Button title="Zinciri sil" icon="cop" look="danger" onPress={() => setAsking('remove')} style={{ marginTop: 10 }} />
         </Collapse>
         <Collapse open={asking === 'finish'}>
           <Card>
             <Txt kind="strong">{chain.name} bitsin mi?</Txt>
             <Txt style={{ marginTop: 2 }}>Bugün ekranından kalkar, günlerin silinmez. Ben’de, Biten zincirler’den yeniden sürdürebilirsin.{mate ? ` ${mate} ile birlikte yapmanız biter, o geri gelmez.` : ''}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-              <Button small title="Evet, bitir" icon="flag" onPress={finish} />
+              <Button small title="Evet, bitir" icon="bayrak" onPress={finish} />
               <Button small title="Vazgeç" look="text" onPress={() => setAsking(null)} />
             </View>
           </Card>
@@ -109,7 +109,7 @@ function Edit() {
             <Txt kind="strong">{chain.name} silinsin mi?</Txt>
             <Txt style={{ marginTop: 2 }}>Bütün günleri ve notları silinir, geri alınamaz.{mate ? ` ${mate} ile birlikte yapmanız da biter.` : ''}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-              <Button small title="Evet, sil" icon="trash" look="danger" onPress={remove} />
+              <Button small title="Evet, sil" icon="cop" look="danger" onPress={remove} />
               <Button small title="Vazgeç" look="text" onPress={() => setAsking(null)} />
             </View>
           </Card>

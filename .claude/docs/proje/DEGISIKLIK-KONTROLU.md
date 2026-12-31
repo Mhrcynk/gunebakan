@@ -60,11 +60,12 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - `Slides` hem açılış ekranında hem davet bağlantısında görünür (`/join`); ikisine de bakılır, `public/davet` içindeki cümleye de
 
 ## Halka çizimi
+- Zincirin sekizi iki yerdedir: ekranda sade (`Figure`), kâğıtta parçalı (`YearPaper`). Ayrıca karşılamada, boş geniş ekranda ve bitişte görünür
 - `src/lib/pencil.ts` değişirse `npm run build:dock` da çalışır: Geçer ve Sayfa Arası halkası aynı dosyadan gelir (`ortak/halka.js`)
 
 ## Ayarlar ve simgeler
 - Ayar satırı, başlık ya da kart değişince Günebakan'daki `Row` ile `ortak/ayar.js` birlikte değişir, dört ayar ekranına bakılır
-- Yeni satır ya da şeridin simgesi `ortak/simge.js` içinden gelir, sonra `npm run build:dock` ve üç `index.html` içinde `?v=`
+- Yeni satır ya da şeridin simgesi `araclar/simgeler.mjs` içine çizilir, sonra `npm run build:dock` ve üç `index.html` içinde `?v=`
 
 ## Arkadaşlar ve birlikte zincir
 - Nerede görünür: ana ekran (bugün ve geçmiş gün, gelen çağrı ve haberler), zincir ekranı, gün sayfası, kapanış, halkanız kapandı, bitiş, yeni yıl, düzenle, Birlikte (`(tabs)/friends`), arkadaşının sayfası, birlikte (`together`, geçen haftalar `PastWeeks`), birlikte ayarları (`group`), çağırma (`call`), karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, davet sayfası
@@ -92,7 +93,7 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - Boş liste `Empty` (Gone.tsx) ile çizilir: boş halka, ne olduğu, ne zaman dolacağı
 - Geri dönüşü zor her düğme (bitir, sil, bırak, çıkar, çıkış) önce sorar, "Vazgeç" yanında durur
 - Metin "ben" ya da "biz" diye konuşmaz (gösteririm, sorarız), ne olacağını söyler
-- Simge tek anlam taşır: bayrak biten zincir, `uc` zincirin ucunda, `cikis` ayrılmak
+- Simge tek anlam taşır: bayrak biten zincir, `uc` zincirin ucunda, `cikis` ayrılmak, `seviye` İngilizce seviyesi, `test` sınav, `basa` sıfırdan başlamak, `takvim` hafta ve yarın, `kitap` yalnızca Sayfa Arası, `defter` cümlelerin yeri
 
 ## Gizlilik ve hesap
 - `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı dört karşılama ekranında ve ayarlarda durur

@@ -10,7 +10,7 @@ import { useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { Avatar } from './Avatar';
 import { Enter } from './motion';
-import { Button, Card, Icon, Line, Txt } from './ui';
+import { Button, Card, Simge, Txt } from './ui';
 
 type News = { pic?: string; title: string; note: string };
 /** Kum rengi haber kartı. Dar ekranda düğmeler alta iner ki uzun ad bölünmesin */
@@ -20,7 +20,7 @@ function Say({ pic, title, note, children, below, mark }: News & { /** Kişi res
     <Enter y={10}>
       <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 12, gap: 10, ...(!narrow && { flexDirection: 'row', alignItems: 'center' }) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, ...(!narrow && { flex: 1 }) }}>
-          {pic === undefined ? mark ?? <Icon name="people" size={30} /> : <Avatar pic={pic} size={48} />}
+          {pic === undefined ? mark ?? <Simge name="kisiler" size={42} /> : <Avatar pic={pic} size={48} />}
           <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
             <Txt kind="strong">{title}</Txt>
             <Txt kind="note">{note}</Txt>
@@ -73,7 +73,7 @@ export function News() {
         if (s?.kind !== 'today' && s?.kind !== 'past') return null;
         const many = !!g?.mates.length;
         return (
-          <Say key={`gun-${c.id}`} mark={<Line name="uc" size={30} />} below title={s.kind === 'today' ? `Bugün: ${s.aim.ad}` : s.aim.ad} note={s.kind === 'today' ? `${c.name} zincirinin ucundaki gün geldi.` : `${formatDayLong(s.day!)} günüydü. ${many ? 'Yapabildiniz mi?' : 'Yapabildin mi?'}`}>
+          <Say key={`gun-${c.id}`} mark={<Simge name="uc" size={42} />} below title={s.kind === 'today' ? `Bugün: ${s.aim.ad}` : s.aim.ad} note={s.kind === 'today' ? `${c.name} zincirinin ucundaki gün geldi.` : `${formatDayLong(s.day!)} günüydü. ${many ? 'Yapabildiniz mi?' : 'Yapabildin mi?'}`}>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button small title={many ? 'Yaptık' : 'Yaptım'} accessibilityLabel={`${s.aim.ad}: yapıldı`} onPress={() => together.didAim(c, s.aim, s.aim.gun!).catch(() => {})} style={{ flex: 1 }} />
               <Button small look="outline" title="Başka gün" accessibilityLabel={`${s.aim.ad}: başka gün seç`} onPress={() => router.push({ pathname: '/aim-day/[id]', params: { id: c.id } })} style={{ flex: 1 }} />

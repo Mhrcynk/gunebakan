@@ -1,6 +1,6 @@
 import { chainYear, dateOf, formatWeek, mondayOf, toDay, toISO, weeksOfYear, DAY } from '../calendar';
 import { Chain, countIn, durationName, endOf, goalOf, isComeback, isFinished, isLive, nextMoment, nextNudge, ringsOf, startFor, startLimits, statusText, totalOf, totalText } from '../chains';
-import { layoutFor, monthLabels } from '../layout';
+import { layoutFor, linksOf, monthLabels, PICKED, PICKED_HALO, screenMonths } from '../layout';
 import { parseMeasure, shortName } from '../measure';
 import { ringArt } from '../pencil';
 import { planReminders } from '../reminders';
@@ -166,6 +166,27 @@ describe('çizim', () => {
         expect(l.spots).toHaveLength(n);
         l.spots.forEach((a, i) => l.spots.slice(0, i).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(2 * l.radius + 4)));
       }
+  });
+  test('ekrandaki sekizde ay adı seçili halkanın boyasına değmez', () => {
+    const weeks = weeksOfYear(2027);
+    for (const wide of [false, true]) {
+      const l = layoutFor(52, wide);
+      weeks.forEach((_, sel) => {
+        const s = l.spots[sel];
+        const r = l.radius + PICKED + PICKED_HALO;
+        for (const m of screenMonths(l, weeks, 0, 0, wide, sel)) {
+          const dx = Math.max(0, Math.abs(m.x - s.x) - m.label.length * 3.2);
+          const dy = Math.max(0, Math.abs(m.y - 4 - s.y) - 4.5);
+          expect([wide, sel, m.label, Math.hypot(dx, dy) > r - 1]).toEqual([wide, sel, m.label, true]);
+        }
+      });
+    }
+  });
+  test('sekizin geçmiş ve gelecek çizgileri birlikte bütün zinciri bağlar', () => {
+    const l = layoutFor(52);
+    const count = (d: string) => (d.match(/M/g) ?? []).length;
+    const all = count(linksOf(l, 0, 0));
+    expect(count(linksOf(l, 0, 0, (i) => i <= 20)) + count(linksOf(l, 0, 0, (i) => i > 20))).toBe(all);
   });
   test('her ay bir kez yazılır', () => expect(monthLabels(layoutFor(52), weeksOfYear(2027), 0, 0).map((m) => m.label)).toHaveLength(12));
   test('çizim kararlı, dolunca taranır', () => {

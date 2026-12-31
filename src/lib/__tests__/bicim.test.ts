@@ -29,7 +29,7 @@ test.each(APPS)('%s: ortak biçimin üstüne yazan eski kenar, zemin ya da köş
     sel.split(',').some((s) => new RegExp(`^\\s*\\.(${shared.join('|')})(:[\\w-]+)?\\s*$`).test(s)) && /(^|[;\s])(background(-color)?|border-radius|box-shadow|border):(?!\s*0)/.test(body));
   expect(bad.map(([, sel, body]) => `${sel.trim()} {${body.trim()}}`)).toEqual([]);
 });
-test('Günebakan: satırlar kutunun, simgeler halkanın içinde', () => {
+test('Günebakan: satırlar kutunun içinde', () => {
   const { readdirSync, statSync } = jest.requireActual('fs') as { readdirSync: (d: string) => string[]; statSync: (f: string) => { isDirectory(): boolean } };
   const files = (d: string): string[] => readdirSync(d).flatMap((n) => (n === '__tests__' ? [] : statSync(`${d}/${n}`).isDirectory() ? files(`${d}/${n}`) : [`${d}/${n}`]));
   const open = [...files('src/app'), ...files('src/components')].filter((f) => /<(Row|PersonRow)\b/.test(read(f)) && !/<Box rows/.test(read(f)) && !/components\/(Row|Person)\.tsx$/.test(f));

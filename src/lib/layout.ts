@@ -64,9 +64,9 @@ export const layoutFor = (count: number, wide = false): Layout => {
 };
 
 /** Halkaları bağlayan çizgiler. Sekizde her göz ortadaki ilk halkaya bağlanır. */
-export const linksOf = (l: Layout, cx: number, cy: number): string => {
+export const linksOf = (l: Layout, cx: number, cy: number, /** Yalnızca ucundaki halkası buna uyan çizgiler */ only: (i: number) => boolean = () => true, /** Çizgi halkanın ne kadar dışında başlar */ away = 3): string => {
   const k = Math.min(1.7, l.radius / 12.5);
-  const g = l.radius + 3 * k;
+  const g = l.radius + away * k;
   let d = '';
   const link = (a: Spot, b: Spot) => {
     const len = Math.hypot(b.x - a.x, b.y - a.y);
@@ -76,7 +76,7 @@ export const linksOf = (l: Layout, cx: number, cy: number): string => {
     d += `M${(cx + a.x + ux * g).toFixed(1)} ${(cy + a.y + uy * g).toFixed(1)}L${(cx + b.x - ux * g).toFixed(1)} ${(cy + b.y - uy * g).toFixed(1)}`;
   };
   l.spots.forEach((s, i) => {
-    if (!i) return;
+    if (!i || !only(i)) return;
     const eightShape = l.kind === 'eight';
     link(eightShape && i === l.upper + 1 ? l.spots[0] : l.spots[i - 1], s);
     if (eightShape && (i === l.upper || i === l.spots.length - 1)) link(s, l.spots[0]);
@@ -98,7 +98,7 @@ export const arrowOf = (l: Layout, cx: number, cy: number): string => {
   return `M${p(4.5 * k, 0)}L${p(-4 * k, 4.5 * k)}L${p(-4 * k, -4.5 * k)}Z`;
 };
 
-export type MonthLabel = { label: string; x: number; y: number };
+export type MonthLabel = { label: string; x: number; y: number; /** Ayın ilk haftasının sırası */ i: number };
 export const monthLabels = (l: Layout, weeks: Day[], cx: number, cy: number, wide = false, /** Yazı boyu: büyüdükçe ad halkalardan içeri kayar */ size = 12): MonthLabel[] => {
   const big = size / 12;
   if (l.kind === 'one') return [];
@@ -120,7 +120,29 @@ export const monthLabels = (l: Layout, weeks: Day[], cx: number, cy: number, wid
       const clear = () => Math.hypot(Math.max(0, Math.abs(x - s.x) - half), Math.max(0, Math.abs(y - s.y) - 6));
       while (l.kind === 'circle' && clear() < l.radius + 12) [x, y] = [x - s.nx, y - s.ny];
     }
-    out.push({ label: MONTHS[m], x: cx + x, y: cy + y + 5 });
+    out.push({ label: MONTHS[m], x: cx + x, y: cy + y + 5, i });
   });
   return out;
+};
+
+/** Ekrandaki sekizde seçili halka bu kadar büyür, çevresindeki boya da bu kadar taşar */
+export const PICKED = 6;
+export const PICKED_HALO = 7;
+/** Ay adları, ekrandaki sekizde. Seçili halka büyüyünce yanındaki ad, yazı boyaya değmeyene kadar gözün içine çekilir */
+export const screenMonths = (l: Layout, weeks: Day[], cx: number, cy: number, wide: boolean, sel: number, /** Ortadaki halkalarda arkadaşın küçük halkası var: ilk ayın adı ona değmesin */ busy = false): MonthLabel[] => {
+  const k = l.radius / 12.5;
+  const at = sel < 0 ? null : l.spots[sel];
+  return monthLabels({ ...l, radius: l.radius + 3 * k }, weeks, cx, cy, wide).map((m) => {
+    const s = l.spots[m.i];
+    // Ocak ortadaki halkanın yanında, yılın ortasındaki ay üstünde durur: ikisi kendi boşluğuna doğru kayar
+    const [ux, uy] = !m.i ? (wide ? [0, -1] : [1, 0]) : m.i === l.upper && weeks.length > 40 ? (wide ? [-1, 0] : [0, -1]) : [-s.nx, -s.ny];
+    const far = busy && !m.i ? 13 * k : 0;
+    let [x, y] = [m.x + ux * far, m.y + uy * far];
+    if (at) {
+      const half = m.label.length * 3.3;
+      const gap = () => Math.hypot(Math.max(0, Math.abs(x - cx - at.x) - half), Math.max(0, Math.abs(y - 4 - cy - at.y) - 4.5));
+      for (let i = 0; i < 40 && gap() < l.radius + PICKED + PICKED_HALO + 1; i++) [x, y] = [x + ux, y + uy];
+    }
+    return { ...m, x: x + ux * 2.5, y: y + uy * 2.5 };
+  });
 };

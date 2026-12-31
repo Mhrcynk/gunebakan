@@ -4,13 +4,14 @@ import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 
 import { color } from '@/theme';
 
-type Look = { /** Dolu halka: ana iş ya da seçili olan. Kapanmış halka gibi taranır */ full?: boolean; red?: boolean; stroke?: number; gap?: number };
+export type Hue = { boya: string; tara: string };
+type Look = { /** Dolu halka: ana iş ya da seçili olan. Kapanmış halka gibi taranır */ full?: boolean; red?: boolean; /** Yan uygulamanın kendi rengi: boya ve tarama. Yoksa güneşinki */ hue?: Hue; stroke?: number; gap?: number };
 let last = 0;
 /**
  * Düğmenin halkası: hap ya da yuvarlak, çizgisi logodaki gibi dört parça. Zincirin halkalarını Ring.tsx çizer.
  * Yan uygulamalardaki eşi araclar/dugme.mjs içindedir, ölçüler aynı kalmalı.
  */
-export function Halka({ w, h, full, red, stroke = 3, gap = 2.6 }: Look & { w: number; h: number }) {
+export function Halka({ w, h, full, red, hue, stroke = 3, gap = 2.6 }: Look & { w: number; h: number }) {
   const [id] = useState(() => `dh${++last}`);
   const s = stroke / 2;
   const r = h / 2 - s;
@@ -25,11 +26,11 @@ export function Halka({ w, h, full, red, stroke = 3, gap = 2.6 }: Look & { w: nu
   for (let i = -h; full && i < w; i += 9) hatch += `M${i} ${h}L${i + h} 0`;
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-      <Path d={d} fill={full ? color.tint : color.white} />
+      <Path d={d} fill={full ? hue?.boya ?? color.tint : color.white} />
       {full && (
         <>
           <Defs><ClipPath id={id}><Path d={d} /></ClipPath></Defs>
-          <G clipPath={`url(#${id})`}><Path d={hatch} stroke={color.sun} strokeWidth={2.4} opacity={0.3} /></G>
+          <G clipPath={`url(#${id})`}><Path d={hatch} stroke={hue?.tara ?? color.sun} strokeWidth={2.4} opacity={0.3} /></G>
         </>
       )}
       <Path d={d} fill="none" stroke={red ? color.danger : color.ink} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={dash} strokeDashoffset={(round ? quarter : 0) / 2 - space / 2} />
@@ -41,16 +42,9 @@ export function HalkaBack(p: Look) {
   const [box, setBox] = useState<{ w: number; h: number }>();
   const measure = ({ nativeEvent: { layout } }: LayoutChangeEvent) => setBox({ w: layout.width, h: layout.height });
   return (
-    <View pointerEvents="none" onLayout={measure} style={[StyleSheet.absoluteFill, styles.back, !box && { borderRadius: 40, borderWidth: p.stroke ?? 3, borderColor: p.red ? color.danger : color.ink, backgroundColor: p.full ? color.tint : color.white }]}>
+    <View pointerEvents="none" onLayout={measure} style={[StyleSheet.absoluteFill, styles.back, !box && { borderRadius: 40, borderWidth: p.stroke ?? 3, borderColor: p.red ? color.danger : color.ink, backgroundColor: p.full ? p.hue?.boya ?? color.tint : color.white }]}>
       {box && <Halka {...box} {...p} />}
     </View>
   );
 }
-/** Satırın başındaki simge, ince halkanın içinde */
-export const HalkaMark = ({ children, size = 42 }: { children: ReactNode; size?: number }) => (
-  <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-    <View style={StyleSheet.absoluteFill}><Halka w={size} h={size} stroke={2} gap={2.2} /></View>
-    <View>{children}</View>
-  </View>
-);
 const styles = StyleSheet.create({ back: { zIndex: -1 } });

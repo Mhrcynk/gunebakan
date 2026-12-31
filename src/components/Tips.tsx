@@ -7,7 +7,7 @@ import { canBackup, LOSS } from '@/lib/backupFile';
 import { usePush } from '@/state/usePush';
 import { useStore } from '@/state/store';
 import { Enter, Press } from './motion';
-import { Button, Card, Line, LineName, Txt } from './ui';
+import { Button, Card, Simge, SimgeName, Txt } from './ui';
 
 /** Ana ekranda sırası gelen ipucu ve onu kapatma */
 export const useHomeTip = (): { tip: HomeTip | null; close: () => void } => {
@@ -19,12 +19,12 @@ export const useHomeTip = (): { tip: HomeTip | null; close: () => void } => {
   return { tip, close: () => tip && dispatch({ type: 'tip', id: tip.id }) };
 };
 
-function TipCard({ icon, title, body, children }: { icon: LineName; title: string; body: string; children: ReactNode }) {
+function TipCard({ icon, title, body, children }: { icon: SimgeName; title: string; body: string; children: ReactNode }) {
   return (
     <Enter y={10} style={{ paddingHorizontal: 24 }}>
       <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
         <View style={{ flexDirection: 'row', gap: 12 }}>
-          <Line name={icon} size={26} />
+          <Simge name={icon} size={36} />
           <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
             <Txt kind="strong">{title}</Txt>
             <Txt style={{ marginTop: 2 }}>{body}</Txt>
