@@ -6,9 +6,11 @@
 import { CUBUK } from './cubuk.js';
 import { LOGOLAR } from './logolar.js';
 import { cizgiRengi } from './renk.js';
+import { TAKVIM_STIL } from './takvim.js';
 
 export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
+export { takvim } from './takvim.js';
 export { birarada } from './metin.js';
 export { halkaSvg } from './halka.js';
 export { surumIzle } from './surum.js';
@@ -97,7 +99,7 @@ body:has(#ekran.renkli) .dock { --dkZemin: var(--pale); }
 #ekran.dockta { padding-bottom: calc(${OLCU.boy + 14}px + var(--dkAlt)) !important; }
 ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(cubuk), ::view-transition-new(cubuk) { animation-duration: .2s; }
 @media (prefers-reduced-motion: reduce) { .dock, .dock * { transition: none !important; } }
-`;
+${TAKVIM_STIL}`;
 const kur = () => {
   const s = document.createElement('style');
   s.textContent = STIL;

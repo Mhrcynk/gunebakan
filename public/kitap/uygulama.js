@@ -812,7 +812,9 @@
     let g = k.hedef && k.hedef >= b ? k.hedef : adaylar[Math.min(1, adaylar.length - 1)];
     const kutu = el('div', { class: 'plan', role: 'status' });
     const d = dugme('', () => { degistir('kitap', id, { hedef: g }); kapat(); kitapSayfasi(id); });
-    const takvim = el('input', { type: 'date', class: 'alan', 'aria-label': 'Bitiş günü', min: b, max: Kayit.ekle(b, 365), style: 'margin-top:12px' });
+    const takvim = Dock.takvim('Bitiş günü', b);
+    takvim.min = b;
+    takvim.max = Kayit.ekle(b, 365);
     const ciz = () => {
       const p = Kayit.gunluk(S, id, g, b);
       d.disabled = !p;

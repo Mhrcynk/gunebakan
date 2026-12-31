@@ -16,7 +16,7 @@ export const coz = (ham) => {
   return { g: v && ['acik', 'koyu'].includes(v.g) ? v.g : 'cihaz', y: v && v.y === 'buyuk' ? 'buyuk' : 'normal' };
 };
 const satir = (r) => Object.entries(r).map(([k, v]) => `--g-${k}:${v}`).join(';');
-export const stil = () => `:root{color-scheme:light;${satir(ACIK)};--g-y1:1;--g-y2:1}:root[data-gorunum=koyu]{color-scheme:dark;${satir(KOYU)}}:root[data-yazi=buyuk]{--g-y1:${BUYUK.yazi};--g-y2:${BUYUK.baslik}}`;
+export const stil = () => `:root{color-scheme:only light;${satir(ACIK)};--g-y1:1;--g-y2:1}:root[data-gorunum=koyu]{color-scheme:dark;${satir(KOYU)}}:root[data-yazi=buyuk]{--g-y1:${BUYUK.yazi};--g-y2:${BUYUK.baslik}}`;
 
 if (typeof document !== 'undefined' && typeof matchMedia === 'function') {
   const cihaz = matchMedia('(prefers-color-scheme: dark)');

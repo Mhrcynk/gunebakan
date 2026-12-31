@@ -570,7 +570,7 @@
     const p2 = Kayit.ekle(p1, 7);
     const kutu = el('div', { class: 'yigin', role: 'radiogroup', 'aria-label': 'Bırakma günü', style: 'margin-top:18px' });
     const kalan = (g) => { const n = Kayit.fark(b, g); return n <= 0 ? '' : `${n} gün hazırlık`; };
-    const takvim = el('input', { type: 'date', class: 'alan', 'aria-label': 'Tarih seç', style: 'margin-top:0' });
+    const takvim = Dock.takvim('Tarih seç', b);
     const satirlar = [];
     const sec = (d, g, kip) => {
       satirlar.forEach((x) => { x.classList.toggle('sec', x === d); x.setAttribute('aria-checked', String(x === d)); });

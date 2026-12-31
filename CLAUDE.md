@@ -43,6 +43,7 @@ Kayıt cihazda durur. Tarayıcıda Google ile giriş yapılırsa kullanıcının
 
 7. Bir değişiklik uygulamanın her yerine uygulanır. Metin, renk, çizim ya da davranış değişince `.claude/docs/proje/DEGISIKLIK-KONTROLU.md` baştan sona geçilir, geride kalan yer aynı değişiklikte düzeltilir. Kaldırılan söz `eski-sozler.test.ts` listesine eklenir. Buna yan uygulamalar da girer, dokunulan parçaların biçimini `bicim.test.ts` denetler. Bugün ekranının düzeni kullanıcıya çizimle sorulmadan değiştirilmez.
 8. Yeni bir ekran yapılırken ya da ekran baştan düzenlenirken `.claude/docs/proje/ARAYUZ-KAYNAKLARI.md` içindeki on site kontrol edilir. İşe yarayan kalıp uygulamanın diliyle yazılır, ne alındığı kullanıcıya söylenir. Dile Gel (`public/ingilizce`), Geçer (`public/gecer`) ve Sayfa Arası (`public/kitap`) için de geçerlidir.
+9. iPhone'da ve Android'de aynı görünür (31 Aralık 2026). Telefonun kendi saat, tarih, renk ya da liste penceresi açılmaz: saat `TimeField.tsx`, gün `Calendar.tsx`, yan uygulamalarda `ortak/takvim.js`. Testi `ayni-gorunum.test.ts`.
 
 ## Belgeler
 
