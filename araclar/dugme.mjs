@@ -16,8 +16,8 @@ const hap = (kalin, ara) => {
   const sag = cizgi(`M${n(W - x)} ${n(y)}A${n(r)} ${n(r)} 0 0 1 ${n(W - x)} ${n(56 - y)}M${n(W - 28 - yari)} ${n(kalin / 2)}H-4M${n(W - 28 - yari)} ${n(alt)}H-4`);
   const uc = `<rect width='${W}' height='56'/>`;
   const orta = `<rect width='100' height='${kalin}'/><rect y='${n(56 - kalin)}' width='100' height='${kalin}'/>`;
-  const katlar = [`${adres(W, 56, sol)} left/auto 100% no-repeat`, `${adres(W, 56, sag)} right/auto 100% no-repeat`, `${adres(100, 56, orta, " preserveAspectRatio='none'")} center/100% 100% no-repeat`, `${adres(W, 56, uc)} -1px 0/auto 100% no-repeat`, `${adres(W, 56, uc)} calc(100% + 1px) 0/auto 100% no-repeat`].join(', ');
-  // Uçlar bir nokta taşar, yoksa kesirli genişlikte kenarda ince bir çizgi kalır.
+  const katlar = [`${adres(W, 56, sol)} left/auto 100% no-repeat`, `${adres(W, 56, sag)} right/auto 100% no-repeat`, `${adres(100, 56, orta, " preserveAspectRatio='none'")} center/100% 100% no-repeat`, `${adres(W, 56, uc)} -1px -1px/auto calc(100% + 2px) no-repeat`, `${adres(W, 56, uc)} calc(100% + 1px) -1px/auto calc(100% + 2px) no-repeat`].join(', ');
+  // Uçlar bir nokta taşar, yoksa kesirli ende ve boyda kenarda ince bir çizgi kalır.
   // Ortadaki iki çizgiden uçların yeri düşülür, uçlar kendi çizimleriyle eklenir
   return `-webkit-mask: ${katlar}; -webkit-mask-composite: source-over, source-over, source-out, source-over; mask: ${katlar}; mask-composite: add, add, subtract, add;`;
 };
