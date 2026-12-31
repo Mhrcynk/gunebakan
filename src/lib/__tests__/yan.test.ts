@@ -1,5 +1,5 @@
 /** Yan uygulamalarla Günebakan arasındaki bağ: zincir açma, iki yönlü işaret, halkaya yazılan hafta */
-import { gelenler, sonrasi, uygunZincir, yeniZincir } from '../../../ortak/bag';
+import { gelenler, sonrasi, yeniZincir } from '../../../ortak/bag';
 import { emptyState, restore } from '@/state/model';
 import { toDay } from '../calendar';
 import { fromTree } from '../cloudDoc';
@@ -21,14 +21,6 @@ test('yan uygulamanın açtığı zincir Günebakan’ın kendi açtığıyla ay
   expect(s.chains).toEqual([c]);
   expect(restore(JSON.stringify(s), today).chains).toEqual([c]);
 });
-test('uygun zincir varsa yenisi açılmaz, tür ve ad gözetilir', () => {
-  const z = [{ id: 'a', name: 'Kitap' }, { id: 'b', name: 'Sigarasız gün' }, { id: 'c', name: 'SİGARA', quit: true, archived: true }, { id: 'd', name: 'Sigara', quit: true }];
-  const ara = (l: object[]) => uygunZincir(l, 'gecer', { birakma: true, kalip: /sigara/ })?.id;
-  expect(ara(z)).toBe('d');
-  expect(ara(z.slice(0, 3))).toBeUndefined();
-  expect(uygunZincir([{ id: 'x', name: 'İngilizce' }], 'ingilizce', { birakma: false, kalip: /[iı]ngilizce/ })?.id).toBe('x');
-});
-
 const gel = (orada: string[], bilinen: string[] | null, bekleyen: Record<string, number>, kendi: Record<string, 0 | 1>) => {
   const kume = (l: string[]) => Object.fromEntries(l.map((g) => [g, 1]));
   return gelenler({ zincir: { days: kume(orada) }, bilinen: bilinen && kume(bilinen), bekleyen, kendi: (g: string) => kendi[g] ?? null, bas: '2027-01-04', bugun: '2027-01-08' });

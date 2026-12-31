@@ -21,12 +21,6 @@ export const yeniZincir = ({ uygulama, ad, birakma, hafta, saat, bas }) => ({
   archived: false,
 });
 
-/** Zaten uygun bir zinciri varsa yenisi açılmaz */
-export const uygunZincir = (zincirler, uygulama, { birakma, kalip }) =>
-  zincirler.find((c) => c.id === zincirKimligi(uygulama)) ||
-  zincirler.find((c) => !c.archived && !!c.quit === !!birakma && kalip.test(c.name.toLocaleLowerCase('tr'))) ||
-  null;
-
 /**
  * Günebakan'da yapılan değişiklikleri bulur.
  * zincir: oradaki zincir, bilinen: son eşitlemede orada işaretli olan günler (ilk seferde null),

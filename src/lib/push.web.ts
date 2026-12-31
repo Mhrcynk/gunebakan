@@ -41,7 +41,7 @@ export const stopPush = async (): Promise<void> => {
 };
 /** Yan uygulamalar aynı adresin altında durur: hesap silinince onların kopyası ve ses kayıtları da gider, sayfa baştan açılır */
 export const clearDevice = (): void => {
-  for (const k of ['gecer/v1', 'ingilizce/v1', 'kitap/v1', 'izle/v1', 'dock/v1', ID]) for (const x of [k, `${k}/yedek`]) localStorage.removeItem(x);
+  for (const k of ['gecer/v1', 'ingilizce/v1', 'kitap/v1', 'izle/v1', 'dock/v1', 'yan/v1', ID]) for (const x of [k, `${k}/yedek`]) localStorage.removeItem(x);
   for (const db of ['gecer', 'ingilizce']) indexedDB.deleteDatabase(db);
   setTimeout(() => window.location.replace('/gunebakan/'), 600);
 };

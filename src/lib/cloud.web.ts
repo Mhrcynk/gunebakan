@@ -112,6 +112,7 @@ export const openCloud = async (): Promise<Cloud | null> => {
         { cihazlar: { [device]: sub === null ? fs.deleteField() : { abone: sub, dilim: Intl.DateTimeFormat().resolvedOptions().timeZone } } },
         { merge: true },
       ),
+    askSister: (uid, id, ask) => fs.setDoc(doc(uid), { yan: { [id]: { istek: ask } } }, { merge: true }),
     send: (uid, patch) => fs.setDoc(doc(uid), encode(patch), { merge: true }),
     erase: async (uid, groups) => {
       const now = () => user.currentUser;

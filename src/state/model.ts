@@ -48,6 +48,8 @@ export type Action =
   | { type: 'enter' }
   | { type: 'tip'; id: string }
   | { type: 'restore'; chains: Chain[] }
+  /** Girişsiz kullanılan yan uygulamadan gelenler (ortak/yerel.js): yeni zincir, başlangıcı, işaretler (0 kaldırır), yarına bir satır */
+  | { type: 'sister'; ac?: Chain; bas?: { id: string; start: ISODate }; giden?: Record<string, Record<ISODate, 0 | 1>>; satir?: { id: string; gun: ISODate; metin: string } }
   | { type: 'merge'; marks: { id: string; day: ISODate }[] };
 
 const edit = (s: AppState, id: string, change: (c: Chain) => Chain): AppState => ({ ...s, chains: s.chains.map((c) => (c.id === id ? change(c) : c)) });
@@ -139,6 +141,15 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return { ...s, entered: true };
     case 'restore':
       return { ...s, chains: inOrder(mergeChains(s.chains, a.chains)), entered: true };
+    case 'sister': {
+      let next = s;
+      if (a.ac && !s.chains.some((c) => c.id === a.ac!.id)) next = { ...next, chains: [...next.chains, a.ac] };
+      if (a.bas) next = edit(next, a.bas.id, (c) => ({ ...c, start: a.bas!.start }));
+      for (const [id, days] of Object.entries(a.giden ?? {}))
+        next = edit(next, id, (c) => Object.entries(days).reduce((x, [day, on]) => ({ ...x, days: on ? { ...x.days, [day]: x.days[day] ?? 1 } : without(x.days, day) }), c));
+      if (a.satir) next = reduce(next, { type: 'next', id: a.satir.id, day: a.satir.gun, text: a.satir.metin });
+      return next;
+    }
     case 'merge': {
       // Widget ve bildirimden gelen işaretler. Var olan işaretin üstüne yazılmaz.
       const fresh = a.marks.filter((m) => s.chains.some((c) => c.id === m.id && !c.days[m.day]));

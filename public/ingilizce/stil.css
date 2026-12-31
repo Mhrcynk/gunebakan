@@ -43,8 +43,8 @@ body:has(#ekran.renkli) { background: var(--pale); }
 .yuvarlak { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .gizliYazi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .haftaBas { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; font-size: calc(17px * var(--g-y1, 1)); }
-.haftaBas b { white-space: nowrap; }
-.haftaBas span { text-align: right; }
+.haftaBas { gap: 12px; }
+.haftaBas span { text-align: right; flex: none; }
 .haftaBas span { color: var(--deep); font-weight: 900; font-size: calc(15.5px * var(--g-y1, 1)); }
 .bugun { list-style: none; padding: 0; display: grid; gap: 2px; margin-bottom: 8px; }
 .bugun li { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: calc(17px * var(--g-y1, 1)); }
@@ -79,8 +79,10 @@ body:has(#ekran.renkli) { background: var(--pale); }
 
 .halka { position: relative; margin: 16px auto 0; flex: none; width: min(64vw, 232px); aspect-ratio: 1; }
 .halka svg { width: 100%; height: 100%; display: block; }
-.halka b { position: absolute; inset: 20% 17%; display: grid; place-items: center; text-align: center; font-size: calc(23px * var(--g-y2, 1)); line-height: 1.18; text-wrap: balance; }
-.halka.tam b { inset: auto 0; top: 50%; transform: translateY(-50%); width: max-content; max-width: 70%; margin: 0 auto; background: color-mix(in srgb, var(--g-white) 90%, transparent); border-radius: 14px; padding: 4px 12px; }
+.halka div.sayi { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; }
+.halka .sayi b { font-size: calc(44px * var(--g-y2, 1)); line-height: 1; }
+.halka .sayi span { font-size: calc(17px * var(--g-y1, 1)); }
+.halka.tam div.sayi { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--g-white) 92%, transparent); border-radius: 18px; padding: 8px 16px 9px; white-space: nowrap; }
 .ciz { stroke-dasharray: 1; animation: ciz .9s ease-out both; }
 @keyframes ciz { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .bel { animation: bel .6s ease-out both; }
@@ -192,7 +194,7 @@ h2 { font-size: calc(17.5px * var(--g-y1, 1)); margin: 24px 0 2px; }
 .bitti { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
 .bitti h1 { font-size: calc(27px * var(--g-y2, 1)); line-height: 1.2; margin-top: 20px; }
 @media (max-width: 350px) { #ekran { padding-left: 18px; padding-right: 18px; } .adimlar { gap: 5px; } .adimlar button { min-width: 44px; padding: 0 3px; font-size: calc(13px * var(--g-y1, 1)); } .iki .dugme { font-size: calc(16px * var(--g-y1, 1)); } }
-@media (max-height: 640px) { .kelime { padding: 8px 0; } .kelime .cumle { font-size: calc(26px * var(--g-y2, 1)); } .ornek { margin-top: 14px; } .secenek { gap: 7px; } .secenek button { min-height: 48px; } .alt { padding-top: 12px; }  .halka { width: min(50vw, 168px); margin-top: 14px; } .halka b { font-size: calc(19px * var(--g-y1, 1)); } .adimlar { margin: 6px 0 10px; } .haftaBas { margin-top: 12px; } .bugun li { min-height: 34px; } .cumle { margin-top: 18px; } .yuva { min-height: 108px; } .konusma { gap: 6px; } }
+@media (max-height: 640px) { .kelime { padding: 8px 0; } .kelime .cumle { font-size: calc(26px * var(--g-y2, 1)); } .ornek { margin-top: 14px; } .secenek { gap: 7px; } .secenek button { min-height: 48px; } .alt { padding-top: 12px; }  .halka { width: min(50vw, 168px); margin-top: 14px; } .halka .sayi b { font-size: calc(34px * var(--g-y2, 1)); } .halka .sayi span { font-size: calc(14px * var(--g-y1, 1)); } .adimlar { margin: 6px 0 10px; } .haftaBas { margin-top: 12px; } .bugun li { min-height: 34px; } .cumle { margin-top: 18px; } .yuva { min-height: 108px; } .konusma { gap: 6px; } }
 @media (min-width: 700px) { html, body { background: var(--pale); } #ekran { padding-left: 32px; padding-right: 32px; } }
 /* Renkli zeminde ikincil yazı koyulaşır, okunurluk 4,5'in altına inmesin */
 .ornek.calan, .kalipK.calan, .balon.acik, .tamam .tas { --mute: var(--g-soft); --deep: var(--ink); }

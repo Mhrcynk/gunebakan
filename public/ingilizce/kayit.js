@@ -111,18 +111,32 @@
   const turPuani = (cevaplar) => Object.fromEntries(TURLER.map((t) => [t, Math.round(Math.max(0.04, Math.min(1, (yer(cevaplar.filter((c) => c.t === t), true).orta + 0.5) / 6)) * 100) / 100]));
 
   const GUN = 864e5;
+  const pazartesi = (g) => {
+    const n = Date.parse(g + 'T00:00:00Z') / GUN;
+    return new Date((n - ((n + 3) % 7)) * GUN).toISOString().slice(0, 10);
+  };
+  /** Bütün seviyelerde bir adım bitirilen günler. once: baştan alınan dersin günleri */
+  const calisilan = (s) => [...new Set(Object.values(s.hafta).flatMap((h) => [...(h.once || []), ...(h.adim || [])]))].sort();
+  /** Haftanın halkası, Günebakan'daki zincirle aynı: pazartesi başlar, hedef kadar parça. Zincir yoksa hedef beş gün */
+  const halka = (s, gun) => {
+    const p = pazartesi(gun);
+    const z = s.ayar.zincir || {};
+    let hedef = z.hafta || 5;
+    if (z.bas && pazartesi(z.bas) === p) hedef = Math.min(hedef, 7 - (Date.parse(z.bas) - Date.parse(p)) / GUN);
+    const n = calisilan(s).filter((g) => pazartesi(g) === p).length;
+    return { hedef, n, dolu: Math.min(n, hedef) };
+  };
   /** Günebakan'da halkaya dokununca görünen satırlar: pazartesi -> o hafta yapılan dersler */
   const haftalar = (s, adlar) => {
     const h = {};
     for (const x of Object.values(s.hafta))
       (x.adim || []).forEach((g, i) => {
-        const n = Date.parse(g + 'T00:00:00Z') / GUN;
-        const p = new Date((n - ((n + 3) % 7)) * GUN).toISOString().slice(0, 10);
+        const p = pazartesi(g);
         (h[p] = h[p] || []).push(adlar[i] || `${i + 1}. ders`);
       });
     return Object.fromEntries(Object.entries(h).map(([p, l]) => [p, l.length === adlar.length ? `${l.length} dersin hepsi` : `Dersler: ${[...new Set(l)].join(', ')}`]));
   };
-  const Kayit = { SEVIYELER, SINAV_EN_COK, haftaAdi, seviye, yer, seviyeBul, siradaki, turPuani, haftalar, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
+  const Kayit = { SEVIYELER, SINAV_EN_COK, haftaAdi, seviye, yer, seviyeBul, siradaki, turPuani, haftalar, pazartesi, calisilan, halka, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

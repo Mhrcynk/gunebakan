@@ -69,7 +69,7 @@
     } catch (e) {
       yazamadi = true;
     }
-    if (yalniz || !S.uid) return;
+    if (yalniz || !(S.uid || kaynak())) return;
     clearTimeout(bekleyenEsitleme);
     bekleyenEsitleme = setTimeout(() => esitle(), 1200);
   };
@@ -406,12 +406,16 @@
     ana('ileri');
   };
   const evdeMi = () => !!ekran.querySelector('[data-ev]') && !acikSayfa;
+  /** Zincirlerin durduğu yer: hesap ya da girişsizse bu cihazdaki Günebakan. İkisi de yoksa null */
+  const kaynak = () => (S.uid ? (hesap && S.uid === hesap.uid && window.GecerBulut) || null : hesap ? null : Dock.yerel('gecer'));
+  /** Zincire işlensin mi, daha seçilmedi */
+  const bagSor = () => !S.tek.zincir && !!S.tek.birak && !!kaynak();
   /** Hesaptaki kayıtla buradakini birleştirir, farkı ve bekleyen işaretleri gönderir */
   const esitle = () => {
     if (esitliyor) return esitliyor;
-    const B = window.GecerBulut;
-    if (!B || !hesap || S.uid !== hesap.uid) return Promise.resolve(false);
-    const uid = hesap.uid;
+    const B = kaynak();
+    if (!B) return Promise.resolve(false);
+    const uid = S.uid;
     esitliyor = (async () => {
       const uzak = await B.oku(uid);
       profil = uzak.profil;
@@ -420,21 +424,19 @@
       const once = Kayit.agac(S);
       Object.assign(S, Kayit.birlestir(once, uzak.kayit));
       const birak = S.tek.birak && S.tek.birak.g;
-      // Zincir hiç seçilmediyse uygun olan bağlanır, yoksa açılır. Bağlantıyı kaldırana bir daha açılmaz.
-      if (birak && !S.tek.zincir) {
-        let yeni = B.uygunZincir(zincirler, 'gecer', { birakma: true, kalip: /sigara/ });
-        if (!yeni) {
-          yeni = B.yeniZincir({ uygulama: 'gecer', ad: 'Sigara', birakma: true, hafta: 7, saat: '21:30', bas: birak });
-          await B.zincirAc(uid, yeni);
-          zincirler = [...zincirler, yeni];
+      const karar = Dock.bagKarari({ uygulama: 'gecer', zincirler, ozet: uzak.ozet, z: tek('zincir').z, secildi: !!S.tek.zincir });
+      if (karar) {
+        const ayni = zincir() && karar.zincir && zincir().id === karar.zincir.id;
+        S.tek.zincir = { ...(karar.zincir ? { id: karar.zincir.id, ad: karar.zincir.name } : { id: '', ad: '' }), z: karar.z };
+        if (!ayni) {
+          S.bekleyen = karar.zincir ? Object.fromEntries(Kayit.temiz(S).map((g) => [g, 1])) : {};
+          S.bilinen = null;
         }
-        S.tek.zincir = { id: yeni.id, ad: yeni.name, z: Date.now() };
-        S.bekleyen = Object.fromEntries(Kayit.temiz(S).map((g) => [g, 1]));
       }
       const z = zincir() && zincirler.find((c) => c.id === zincir().id);
       if (z && birak) {
         // Bırakma günü değiştiyse, henüz işaret yokken zincirin başlangıcı da değişir
-        if (z.id === B.zincirKimligi('gecer') && z.start !== birak && !Object.keys(z.days || {}).length) {
+        if (z.start !== birak && Dock.kendiZinciri('gecer', z)) {
           await B.baslat(uid, z.id, birak);
           z.start = birak;
         }
@@ -453,10 +455,10 @@
         S.bilinen = B.sonrasi(z, gidecek);
         yaz(true);
       }
-      const ozet = { zincir: z ? z.id : '', haftalar: Kayit.haftalar(S) };
-      if (!Kayit.ayni(ozet, uzak.ozet)) await B.ozetYaz(uid, ozet);
+      const ozet = { zincir: z ? z.id : '', haftalar: Kayit.haftalar(S), z: tek('zincir').z || 0 };
+      if (!Dock.ozetGuncel(ozet, uzak.ozet, Kayit.ayni)) await B.ozetYaz(uid, ozet);
       hesapHata = '';
-      if (degisti && evdeMi()) ana(null);
+      if ((degisti || (bagSor() && !ekran.querySelector('[data-bag]'))) && evdeMi()) ana(null);
       return true;
     })()
       .catch((e) => {
@@ -514,7 +516,7 @@
     };
     document.head.append(s);
   };
-  window.addEventListener('online', () => S && S.uid && esitle());
+  window.addEventListener('online', () => S && esitle());
 
   // ---- karşılama ----
   function karsila(yon = 'ileri') {
@@ -551,7 +553,7 @@
       el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(44px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1));margin-top:8px' }, 'Canın çeker, büyür, sonra geçer.'), Dock.vaatler([['dalga', 'İstek gelince dalgayı izle, geçsin.'], ['kumbara', 'İçmediğin gün kumbaran dolsun.'], ['nabiz', 'Bedeninin toparlanışını gör.']])),
       el('div', { class: 'yigin' }, icerden ? basla : [g, dugme('Girişsiz dene', () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')]),
       hata,
-      !icerden && el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yapınca Günebakan’daki zincirine bağlanır.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik'));
+      !icerden && el('p', { class: 'sessiz', style: 'margin-top:8px' }, 'Giriş yaparsan kaydın hesabında durur.'), el('a', { class: 'gizlilik', href: '../gizlilik/' }, 'Gizlilik'));
     ekran.classList.add('renkli');
   }
 
@@ -665,6 +667,11 @@
   };
   const gecenGun = () => Math.max(0, Kayit.fark(Kayit.sonSigara(S, bugun()), bugun()));
   const bedenSirada = () => BEDEN.findIndex((x) => gecenGun() < x[3]);
+  const bagSatiri = () => {
+    const s = serit('Zincirine de işlensin mi?', 'Hangi zincir olduğunu sen seçersin', () => zincirSec(() => ana(null)), 'serit', 'zincir');
+    s.dataset.bag = '1';
+    return s;
+  };
   function ana(yon = 'geri') {
     sus();
     kaydiBirak();
@@ -705,6 +712,7 @@
       Object.keys(S.istek).length >= 5
         ? el('div', { class: 'kareler' }, kare('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]}`, bedenim, 'nabiz'), kare('Zor anların', haritaYazi(), zorAnlar, 'dalga'))
         : serit('Bedenim', sira < 0 ? 'Bütün aşamalar geçti' : `Sırada ${BEDEN_KISA[sira]} var`, bedenim, 'serit', 'nabiz'),
+      bagSor() && bagSatiri(),
       d !== 0 && el('div', { style: 'text-align:center;margin-top:auto;padding-top:12px' }, dugme('Sigara içtim', () => ictim(b), 'yazi')));
   }
 
@@ -719,7 +727,7 @@
     const yazi = el('span', {}, 'İşaretleniyor');
     const bagla = z
       ? el('div', { class: 'gunebakan', role: 'status' }, el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, 'Direndim'), yazi))
-      : dugme('Günebakan zincirine bağla', () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
+      : bagSor() && dugme('Zincirine de işlensin', () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
     iceri(el('div', { class: 'bitti' },
       halka(parca, String(toplam), 'gün içmedin', { bugun: Kayit.fark(Kayit.haftaBasi(S, g), g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
       el('h1', {}, parca.every((d) => d === 1) ? 'Halkan kapandı.' : toplam > 1 ? 'Bugün de içmedin.' : 'Bugün içmedin.'),
@@ -1089,7 +1097,7 @@
     const kapat = sayfa('Bırakma günü', el('h2', {}, 'Bırakma günün'), el('p', { class: 'sola' }, 'İçmediğin günler ve kumbaran silinmez.'), gunSecici(S.tek.birak.g, (g, zaten) => { k = { g, zaten }; kaydetD.disabled = !g; }), el('div', { class: 'yigin' }, kaydetD));
   }
   function zincirSec(sonra) {
-    if (!S.uid) {
+    if (!S.uid && !kaynak()) {
       const hata = el('p', { class: 'hata', role: 'status' });
       const g = dugme('Google ile giriş yap', () => { g.disabled = true; girisYap((oldu) => { g.disabled = false; if (oldu) { kapat0(); zincirSec(sonra); } else hata.textContent = hesapHata; }); });
       const kapat0 = sayfa('Günebakan', el('h2', {}, 'Önce giriş yap'), el('p', { class: 'sola' }, 'Zincirlerinin burada görünmesi için Günebakan’da kullandığın Google hesabıyla gir.'), el('div', { class: 'yigin' }, g), hata);
@@ -1103,9 +1111,9 @@
         koy('tek', 'zincir', z || { id: '', ad: '' });
         S.bekleyen = z ? Object.fromEntries(Kayit.temiz(S).map((g) => [g, 1])) : {};
         S.bilinen = null;
-        yaz();
+        yaz(true);
         kapat();
-        sonra();
+        Promise.resolve(esitliyor).then(() => esitle()).then(sonra);
       };
       kutu.replaceChildren(...[
         ...l.map((c) => {
@@ -1114,12 +1122,19 @@
         }),
         l.length > 0 && el('p', { class: 'sola' }, 'İçmediğin günler o zincirde “Direndim” olarak işaretlenir.'),
         !l.length && el('p', { class: 'sola' }, zincirler ? 'Günebakan’da bırakma zincirin yok.' : hesapHata || 'Zincirler getirilemedi. İnternetini kontrol et.'),
-        !l.length && zincirler && dugme('Sigara zincirini aç', () => { delete S.tek.zincir; S.bilinen = null; kapat(); Promise.resolve(esitliyor).then(() => esitle()).then(sonra); }),
-        zincir() && dugme('Bağlantıyı kaldır', () => bagla(null), 'dugme bos'),
+        zincirler && !l.some((c) => c.id.startsWith('yan-gecer')) && dugme('Yeni Sigara zinciri aç', async () => {
+          const B = kaynak();
+          try {
+            const yeni = { ...B.yeniZincir({ uygulama: 'gecer', ad: 'Sigara', birakma: true, hafta: 7, saat: '21:30', bas: tek('birak').g || bugun() }), id: Dock.yeniKimlik('gecer', zincirler) };
+            await B.zincirAc(S.uid, yeni);
+            bagla({ id: yeni.id, ad: yeni.name });
+          } catch (e) { kutu.append(el('p', { class: 'hata' }, neden(e || {}))); }
+        }, 'dugme bos'),
+        zincir() ? dugme('Bağlantıyı kaldır', () => bagla(null), 'dugme bos') : bagSor() && dugme('Zincire işlenmesin', () => bagla(null), 'yazi', { style: 'align-self:center' }),
       ].filter(Boolean));
     };
     // Giriş yeni yapıldıysa hesap bağlantısı bir an sonra gelir
-    const bekle = (n) => (hesap || n <= 0 ? Promise.resolve() : new Promise((ok) => setTimeout(ok, 150)).then(() => bekle(n - 1)));
+    const bekle = (n) => (kaynak() || n <= 0 ? Promise.resolve() : new Promise((ok) => setTimeout(ok, 150)).then(() => bekle(n - 1)));
     bekle(20).then(() => Promise.resolve(esitliyor)).then(() => esitle()).then(doldur);
   }
   /** Resim, ad soyad ve e-posta. Resim açılmazsa yerine güneş gelir */
@@ -1154,8 +1169,8 @@
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
             ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, 'Kaydın hesabında durur. Kendi sesin yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.'), dugme('Çıkış yap', cikis, 'kucuk')]
-            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla gir, zincirin de kendiliğinden bağlansın.`), giris], hata),
-          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” kendiliğinden işaretlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ciz(null)) }),
+            : [el('b', {}, S.uid ? 'Oturumun kapandı' : 'Kaydın yalnızca bu cihazda'), el('p', {}, S.uid ? 'Girince buradaki kaydın hesabına gider.' : `${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`), giris], hata),
+          Dock.ayarSatiri({ ad: 'zincir', baslik: 'Günebakan zinciri', not: zincir() ? `“${zincir().ad}” zincirine işlenir` : 'Bağlı değil, dokunup seç', on: () => zincirSec(() => ciz(null)) }),
           Dock.ayarSatiri({ ad: 'takvim', baslik: 'Bırakma günü', not: `${tarih(S.tek.birak.g)} ${haftaGunu(S.tek.birak.g)}`, on: () => gunDegistir(() => ciz(null)) }),
           Dock.ayarSatiri({ ad: 'etiket', baslik: 'Sigara fiyatı', not: `Günde ${x.adet} adet, paketi ${tl(x.tl)}`, on: () => sigaraSayfasi(() => ciz(null)) }),
           Dock.ayarSatiri({ ad: 'kalp', baslik: 'Nedenlerim', not: nedenler().length ? `${nedenler().length} neden yazdın` : 'Neden bırakıyorsun?', on: nedenlerim }),
@@ -1204,7 +1219,7 @@
     if (document.hidden || !S) return;
     const ev = ekran.querySelector('[data-ev]');
     if (ev && !acikSayfa && ev.dataset.ev !== bugun()) ana(null);
-    if (S.uid) esitle();
+    esitle();
   });
   logoCizim = document.getElementById('logo').innerHTML;
   S = oku();
@@ -1212,6 +1227,7 @@
   ana(null);
   // Dalganın ortasında kapanıp açıldıysa doğrudan oraya döner
   if (S.dalga && S.tek.birak && Date.now() - S.dalga.t < 15 * 60e3) dalgaAc(false);
+  esitle();
   bulutuAc();
   // Yeni sürüm gelince yalnızca ana ekranda ya da karşılamada, açık sayfa yokken tazelenir
   Dock.surumIzle('/gunebakan/gecer/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-karsila]'));

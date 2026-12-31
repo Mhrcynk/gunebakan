@@ -85,7 +85,7 @@ test('uygulamada söylenen her metnin hazır sesi vardır, kullanılmayan ses du
   expect(new Set(Object.values(list)).size).toBe(Object.keys(list).length);
 });
 
-type Hal = { kelime: Record<string, { d: number; t: string; z?: number }>; hafta: Record<string, { n: number; adim: string[] }>; olcum: Record<string, unknown>; sinav: Record<string, { s: string; z: number }>; ayar: { zincir: unknown; yavas: boolean; seviye?: string | null; z: number } };
+type Hal = { kelime: Record<string, { d: number; t: string; z?: number }>; hafta: Record<string, { n: number; adim: string[]; once?: string[] }>; olcum: Record<string, unknown>; sinav: Record<string, { s: string; z: number }>; ayar: { zincir: unknown; yavas: boolean; seviye?: string | null; z: number } };
 type Cevap = { s: number; t: Tur; i?: number; c: 'dogru' | 'yanlis' | 'bos' };
 const Kayit = jest.requireActual('../../../public/ingilizce/kayit.js') as {
   bos: () => Hal; onar: (s: unknown) => Hal & { girdi: boolean; gun: unknown }; agac: (s: Hal) => Hal; birlestir: (a: Hal, b: unknown) => Hal; ayni: (a: unknown, b: unknown) => boolean;
@@ -93,6 +93,7 @@ const Kayit = jest.requireActual('../../../public/ingilizce/kayit.js') as {
   yanlislar: (w: string, gun: string[], bildigi: string[], hepsi: string[], uyar: string[], karis: (l: string[]) => string[]) => string[];
   haftaAdi: (s: string, no?: number) => string; seviye: (s: Hal) => string | null; seviyeBul: (c: Cevap[]) => string; SINAV_EN_COK: number;
   siradaki: (c: Cevap[], havuz: unknown) => { s: number; t: Tur; i: number } | null; turPuani: (c: Cevap[]) => Record<Tur, number>;
+  calisilan: (s: Hal) => string[]; halka: (s: Hal, gun: string) => { hedef: number; n: number; dolu: number };
 };
 const hal = (x: Partial<Hal>): Hal => ({ ...Kayit.agac(Kayit.bos()), ...x });
 
@@ -179,6 +180,22 @@ test('baştan alınan hafta öbür cihazdaki eski halkayla geri gelmez', () => {
   const yeni = hal({ hafta: { 1: { n: 1, adim: [] } } });
   expect(Kayit.birlestir(eski, yeni).hafta['1']).toEqual({ n: 1, adim: [] });
   expect(Kayit.birlestir(yeni, eski).hafta['1']).toEqual({ n: 1, adim: [] });
+});
+test('halka haftanın günlerini sayar: dersin adımlarını değil', () => {
+  // 2027-01-04 pazartesi. Aynı gün iki adım tek gündür, seviyeler birlikte sayılır
+  const s = hal({ hafta: { 1: { n: 0, adim: ['2027-01-03', '2027-01-04', '2027-01-04'] }, 'B1-1': { n: 0, adim: ['2027-01-06'] } } });
+  expect(Kayit.halka(s, '2027-01-07')).toEqual({ hedef: 5, n: 2, dolu: 2 });
+  // Pazartesi yenisi başlar
+  expect(Kayit.halka(s, '2027-01-11')).toEqual({ hedef: 5, n: 0, dolu: 0 });
+  // Hedef bağlı zincirinkidir, ortadan başlayan hafta kısadır, fazlası taşmaz
+  const z = (hafta: number, bas: string): Hal => ({ ...s, ayar: { ...s.ayar, zincir: { id: 'x', hafta, bas } } });
+  expect(Kayit.halka(z(1, '2026-12-01'), '2027-01-07')).toEqual({ hedef: 1, n: 2, dolu: 1 });
+  expect(Kayit.halka(z(5, '2027-01-08'), '2027-01-08').hedef).toBe(3);
+});
+test('dersi baştan alan, o hafta çalıştığı günleri kaybetmez', () => {
+  const s = hal({ hafta: { 1: { n: 1, adim: ['2027-01-07'], once: ['2027-01-05', '2027-01-06'] } } });
+  expect(Kayit.calisilan(s)).toEqual(['2027-01-05', '2027-01-06', '2027-01-07']);
+  expect(Kayit.halka(s, '2027-01-07').n).toBe(3);
 });
 test('kelime tahmini: hepsi doğru 3.000, rastgele cevap sıfıra yakın', () => {
   const l = (f: (i: number) => string): [number, string][] => Array.from({ length: 50 }, (_, i) => [Math.floor(i / 10), f(i)]);

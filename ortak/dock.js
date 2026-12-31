@@ -13,6 +13,7 @@ export { birarada } from './metin.js';
 export { halkaSvg } from './halka.js';
 export { surumIzle } from './surum.js';
 export { geceMi, kayip, yedekAl } from './kayit.js';
+export { bagKarari, kendiZinciri, ozetGuncel, yeniKimlik, yerel } from './yerel.js';
 
 /** Yan uygulamaların sırası */
 export const SIRA = ['gecer', 'ingilizce', 'kitap'];

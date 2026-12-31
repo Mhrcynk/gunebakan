@@ -1,6 +1,6 @@
 import type { Tree } from './cloudDoc';
 import type { ISODate } from './calendar';
-import type { SisterNotes } from './sisters';
+import type { SisterId, SisterNote, SisterNotes } from './sisters';
 import type { Aim, Done } from './aim';
 import type { Bond, Card, GroupDoc, Side } from './together';
 
@@ -50,6 +50,8 @@ export type Cloud = {
   watch: (uid: string, onTree: (t: Tree) => void, onError: (code: string) => void, onExtra: (e: Extra) => void) => () => void;
   /** Bu cihazın bildirim aboneliğini yazar, null siler */
   saveDevice: (uid: string, device: string, sub: string | null) => Promise<void>;
+  /** Uygulamalar'daki anahtar. Yan uygulama açılınca uygular */
+  askSister: (uid: string, id: SisterId, ask: NonNullable<SisterNote['istek']>) => Promise<void>;
   send: (uid: string, patch: Tree) => Promise<void>;
   /** Hesabı siler: önce buluttaki kayıt, sonra Google girişinin kaydı. Google yakın zamanda girilmiş olmasını ister. */
   erase: (uid: string, groups: string[]) => Promise<void>;

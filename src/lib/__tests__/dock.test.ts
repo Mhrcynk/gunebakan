@@ -90,9 +90,9 @@ test('çubuğun hareketi yalnızca yer, boy ve saydamlıkla yapılır', () => {
   expect(readFileSync('public/index.html', 'utf8')).toContain(`calc(${OLCU.boy}px + var(--dkAlt, max(${OLCU.alt}px,`);
 });
 test("Dile Gel'in sayfayla gelen içeriği günceldir", () => {
-  const w: { DileGelVeri?: { icerik: unknown; halka: unknown } } = {};
+  const w: { DileGelVeri?: { icerik: unknown } } = {};
   new Function('window', readFileSync('public/ingilizce/veri.js', 'utf8'))(w);
-  for (const ad of ['icerik', 'halka'] as const) expect(w.DileGelVeri![ad]).toEqual(JSON.parse(readFileSync(`public/ingilizce/${ad}.json`, 'utf8')));
+  expect(w.DileGelVeri!.icerik).toEqual(JSON.parse(readFileSync('public/ingilizce/icerik.json', 'utf8')));
 });
 test('yan uygulamalardaki kopyalar aynıdır ve günceldir', () => {
   const l = SISTERS.map((s) => readFileSync(`public/${s.path}dock.js`, 'utf8'));

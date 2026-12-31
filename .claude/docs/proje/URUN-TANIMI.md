@@ -72,7 +72,7 @@ Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır (`warmWee
 - Nasıl çalışır: üç çizimli adım (gün, hafta, yıl) ve kapalı duran dört başlık.
 - Yılın adı zincire değil yıla aittir, bir kez yazılır (`yearName`, `yearNameOf`): yeni yıl ekranında sorulur, Ben, Yıl sayfası'ndan değişir. Bütün yıllık zincirlerde görünür, yeni zincir onu kendiliğinden alır. Düzenle'de sorulmaz (31 Aralık 2026).
 - Alttaki çubuk (30 Aralık 2026, kullanıcı onayladı): Bugün, Birlikte, Uygulamalar, Ben. Aynı çubuk yan uygulamalarda da durur (`YAN-UYGULAMALAR.md`).
-- Birlikte: gelen çağrılar, ortak zincirler, arkadaşlar. Uygulamalar: üç yan uygulama. Ben: hesap, biten zincirler, defter, bildirimler, ses, nasıl çalışır, paylaş, gizlilik.
+- Birlikte: gelen çağrılar, ortak zincirler, arkadaşlar. Uygulamalar: üç yan uygulama, başlanmış olanın altında "Zincirine işlensin" anahtarı. Açınca hangi zincir olduğunu sorar, girişsiz de çalışır. Ben: hesap, biten zincirler, defter, bildirimler, ses, nasıl çalışır, paylaş, gizlilik.
 - Uzun aradan dönüş ve yarım kalan haftanın pazarı ayrı ekran değildir, ana ekranda bir karttır (`Moment.tsx`, `nextNudge`). Tam ekran yalnızca kutlamalar, zincirin bitişi ve yeni yıl içindir.
 - Gün sayfasında hafta şeridi yoktur; "Bugünü geri al" ve ana ekrandan gelindiyse "Zincire git" durur.
 

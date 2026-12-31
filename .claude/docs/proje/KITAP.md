@@ -13,7 +13,7 @@ Basılı kitap takibi. `public/kitap/`, yayında `/gunebakan/kitap/`. Çatı kul
 
 ## Kayıt ve hesap
 - Cihazda `kitap/v1`, hesapta `kullanicilar/{uid}.kitap`. Hesaplar `kayit.js`, testi `src/lib/__tests__/kitap.test.ts`.
-- Zincir yoksa "Kitap" zincirini kendisi açar (haftada 5 gün, 21.00). Halkanın hedefi zincirden gelir (`haftaHedefi`).
+- Zinciri kişi seçer, "Yeni Kitap zinciri aç" haftada 5 günlük, 21.00 hatırlatmalı zincir açar. Halkanın hedefi zincirden gelir (`haftaHedefi`).
 - Günebakan'da elle işaretlenen gün burada da parça olur (`gun`: 1). Oradan kaldırılan işaret parçayı siler, okuma kaydı durur (`gun`: 0).
 - Kitap silinince okumaları gider, Günebakan'daki işaretler kalır.
 - `../ortak/bulut.js` derlenmiş dosyadır: `npm run build:bulut`. Dosya değişince `index.html` içindeki `?v=` artırılır.

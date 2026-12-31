@@ -60,3 +60,4 @@ Yıl sayfası kayıt tutmaz: `yearPage.ts` var olan kayıttan hesaplar, görsel 
 
 ## Yedek dosyası (30 Aralık 2026)
 `src/lib/backup.ts`: `gunebakan-<gün>.json`, içinde `zincirler` ve `yan` (`gecer/v1`, `ingilizce/v1`, `kitap/v1`). `uid`, `ortak`, profil ve ses kayıtları girmez. Geri yüklenince zincirler `mergeChains` ile tamamlanır, şimdiki kayıt önde kalır. Yan uygulamanın kaydı `<anahtar>/yedek` olarak bırakılır, uygulama ilk açılışta kendi `birlestir` kuralıyla alır (`ortak/kayit.js`, `yedekAl`). `gonderilen` içindeki günlük hatırlatma anahtarı saatini de taşır: `2027-03-18-daily-0840`.
+- `yan/v1` (yalnızca bu cihaz): girişsiz kullanımda yan uygulamalarla Günebakan arasındaki kutu, biçimi `ortak/yerel.js` başında. Hesap silinince temizlenir, yedeğe girmez.

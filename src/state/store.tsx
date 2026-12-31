@@ -10,7 +10,8 @@ import { useLook } from '@/lib/look';
 import { openCloud, type Account, type Cloud, type Extra } from '@/lib/cloud';
 import { cloudConfig } from '@/lib/cloudConfig';
 import { clearDevice, stopPush } from '@/lib/push';
-import type { SisterNotes } from '@/lib/sisters';
+import { askBox, dropAsk, watchBox } from '@/lib/sisterBox';
+import { settled, type SisterId, type SisterNotes } from '@/lib/sisters';
 import { emptyState, Action, AppState, restore } from './model';
 import { type Together, useTogether } from './together';
 import { pending, reduceSynced, Synced, SyncAction } from './sync';
@@ -38,6 +39,8 @@ export type CloudState = {
   devices: string[];
   /** Yan uygulamaların bağlı zincirleri ve haftaları */
   sisters: SisterNotes;
+  /** Yan uygulamayı zincire bağlar, boş kimlik bağı kaldırır. Hesapta da girişsizde de çalışır */
+  linkSister: (id: SisterId, chain: string) => void;
   saveDevice: (device: string, sub: string | null) => Promise<void>;
 };
 type Store = {
@@ -97,11 +100,13 @@ const explain = (e: unknown) => {
 };
 
 type Opened = { state: CloudState; uid: string | undefined; erasing: boolean; ref: { current: Cloud | null } };
-function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean): Opened {
+function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: boolean): Opened {
   const cloud = useRef<Cloud | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [status, setStatus] = useState<CloudState['status']>(Platform.OS === 'web' && cloudConfig ? 'loading' : 'none');
   const [extra, setExtra] = useState<Extra>({ key: '', devices: [], sisters: {} });
+  /** Girişsiz kullanılan yan uygulamaların bağı bu cihazdadır */
+  const [box, setBox] = useState<SisterNotes>({});
   const [error, setError] = useState('');
   /** Silinirken eşitleme durur, yoksa kayıt yeniden yazılır */
   const [erasing, setErasing] = useState(false);
@@ -140,6 +145,19 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
 
   const uid = account?.uid;
   useEffect(() => {
+    if (!ready) return;
+    return watchBox((notes, work) => {
+      work.forEach((w) => act(w));
+      setBox((old) => (JSON.stringify(old) === JSON.stringify(notes) ? old : notes));
+    });
+  }, [ready, act]);
+  // Girişten önce yapılmış, yan uygulamanın daha görmediği seçim hesaba geçer
+  useEffect(() => {
+    if (!uid || erasing || !cloud.current) return;
+    for (const [id, n] of Object.entries(box) as [SisterId, SisterNotes[SisterId]][])
+      if (n?.istek && n.istek.z > (n.z ?? 0)) cloud.current.askSister(uid, id, n.istek).then(() => dropAsk(id), () => {});
+  }, [uid, erasing, box]);
+  useEffect(() => {
     if (!uid || erasing || !cloud.current) return;
     return cloud.current.watch(
       uid,
@@ -165,7 +183,13 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
       fetching: status === 'in' && !synced.base && !error,
       pushKey: extra.key,
       devices: extra.devices,
-      sisters: extra.sisters,
+      sisters: settled(uid ? { ...box, ...extra.sisters } : box),
+      linkSister: (id, chain) => {
+        const ask = { zincir: chain, z: Date.now() };
+        if (uid) return void cloud.current?.askSister(uid, id, ask).catch((e) => setError(explain(e)));
+        askBox(id, ask.zincir, ask.z);
+        setBox((old) => ({ ...old, [id]: { ...old[id], istek: ask } }));
+      },
       saveDevice: async (device, sub) => {
         if (uid) await cloud.current?.saveDevice(uid, device, sub);
       },
@@ -197,7 +221,7 @@ function useCloud(synced: Synced, act: (a: SyncAction) => void, ready: boolean):
         cloud.current?.signOut().then(() => act({ type: 'signedOut', today: localToday() }), (e) => setError(explain(e)));
       },
     }),
-    [status, account, uid, error, act, extra, synced.base],
+    [status, account, uid, error, act, extra, box, synced.base],
   );
   return { state, uid, erasing, ref: cloud };
 }

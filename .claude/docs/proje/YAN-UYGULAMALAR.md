@@ -16,14 +16,16 @@ Tek adres vardır: `mhrcynk.github.io/gunebakan` (30 Aralık 2026'da `/zincir`de
 
 ## Kayıt
 Tek belge: `kullanicilar/{uid}`.
-- `chains`: zincirler. Yan uygulama yalnızca bağlı zincirin `days` alanını, Geçer ayrıca başlangıç gününü, Sayfa Arası yarına bırakılan satırı (`next`) yazar. Zincir yoksa `yan-<uygulama>` kimliğiyle açar, silinirse kendiliğinden yeniden açmaz.
+- `chains`: zincirler. Yan uygulama yalnızca bağlı zincirin `days` alanını, kendi açtığı ve daha işaretlenmemiş zincirin başlangıç gününü, Sayfa Arası ayrıca yarına bırakılan satırı (`next`) yazar. Zinciri kendiliğinden seçmez ve açmaz (31 Aralık 2026, kullanıcı kararı): kişi seçer ya da "Yeni ... zinciri aç" der, o zaman `yan-<uygulama>` kimliğiyle açılır.
 - `gecer`, `ingilizce`, `kitap`: yan uygulamanın kendi kaydı. Günebakan dokunmaz.
-- `yan.<uygulama>`: `{ zincir, haftalar: { pazartesi: metin } }`. Yan uygulama yazar, Günebakan yalnızca okur. Halkaya dokununca o haftanın metni zincir ekranının alt satırında görünür.
+- `yan.<uygulama>`: `{ zincir, haftalar: { pazartesi: metin }, z, istek }`. Yan uygulama yazar. Günebakan yalnızca `istek` alanını yazar: Uygulamalar'daki anahtarla seçilen zincir `{ zincir, z }`, boşsa bağ kalkar. `istek.z`, `z`'den yeniyse yan uygulama açılınca uygular (`bagKarari`), o zamana kadar Günebakan da isteği gösterir (`settled`). Halkaya dokununca o haftanın metni zincir ekranının alt satırında görünür.
 
 İki yönlü işaretin kararı `ortak/bag.js` içindedir (`gelenler`, `sonrasi`), testi `src/lib/__tests__/yan.test.ts`. Buradaki, daha gönderilmemiş değişiklik öndedir.
 
 ## Oturum
 Hepsi aynı Firebase oturumunu kullanır: birinde giriş yapınca hepsinde açılır, birinden çıkınca hepsinden çıkılır. Bağlantı `ortak/bulut.mjs`, giriş `ortak/giris.mjs`. `ortak` değişince `npm run build:bulut` ve `build:dock`, ardından `?v=` sayıları.
+
+Girişsizde de zincire işlenir (31 Aralık 2026): `ortak/yerel.js`, `BulutKur` ile aynı işlevleri bu cihazdaki kayıtla yapar. Yan uygulama `zincir/v1`i yalnızca okur, işaretlerini `yan/v1` kutusuna bırakır; Günebakan öne gelince kutuyu alır (`src/lib/sisterBox.web.ts`, `sister` işlemi). Günebakan hesapla kullanılıyorsa bu yol kapalıdır. Yan uygulamada kaynağı `kaynak()` seçer, bağ seçilmediyse ana ekranda "Zincirine de işlensin mi?" satırı durur (`bagSor`).
 
 ## Yeni sürüm (`ortak/surum.js`)
 Saklanan sayfa hemen açılır, hizmet çalışanı yenisini arkada alıp sayfaya haber verir. Kimse dokunmadıysa ve ana ekran ya da karşılama duruyorsa sayfa bir kez tazelenir; kullanılıyorsa uygulamaya dönüşü bekler. Kaldırılan bir şey telefonda görünmeye devam etmesin diye eklendi (29 Aralık 2026).
