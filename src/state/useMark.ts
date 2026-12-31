@@ -7,7 +7,7 @@ import { playDrawing } from '@/lib/sound';
 import { useStore } from './store';
 
 /**
- * "Bugün yaptım": işaretler, halka kapandıysa kutlamayı, değilse gün sayfasını açar.
+ * "Yaptım": işaretler, halka kapandıysa kutlamayı, değilse gün sayfasını açar.
  * inPlace: gün sayfası açılmaz, parça olduğu yerde karalanır (ana ekrandaki güneş).
  */
 export const useMark = (inPlace = false) => {

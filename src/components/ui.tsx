@@ -3,6 +3,7 @@ import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextProps, Text
 import Svg, { G, Path } from 'react-native-svg';
 
 import { birarada } from '../../ortak/metin';
+import { KAPALI, KAPALI_OK } from '../../ortak/renk';
 import { BOYALI } from '../../ortak/boyali';
 import { textScale, useLook } from '@/lib/look';
 import { color, font } from '@/theme';
@@ -57,14 +58,15 @@ export const fit = (text: string, width: number, size: number, lines = 1): TextS
   return { fontSize, lineHeight: Math.round(fontSize * 1.22) };
 };
 
+const SUN: Hue = { boya: color.tint, tara: color.dugmeTara };
 type IconName = keyof typeof ICONS;
 const isMark = (n: string): n is IconName => n in ICONS;
 type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName | SimgeName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; /** Yazının rengi, yalnızca yazı düğmesinde */ tint?: string; /** Yan uygulamanın rengi, yalnızca dolu düğmede */ hue?: Hue; accessibilityRole?: 'button' | 'link' };
 /** solid: ekranın ana işi, dolu halka. outline ve danger: ikinci iş, boş halka. text: yalnızca yazı */
 export function Button({ title, onPress, look = 'solid', small, icon, iconAfter, accessibilityLabel, style, disabled, tint: own, hue, accessibilityRole = 'button' }: ButtonProps) {
-  const tint = own ?? (look === 'danger' ? color.danger : color.ink);
+  const tint = own ?? (look === 'danger' ? color.danger : look === 'solid' ? color.on : color.ink);
   const { scale } = useLook();
-  const mark = icon && (isMark(icon) ? <Icon name={icon} size={small ? 18 : 22} tint={tint} /> : <Simge name={icon} size={small ? 25 : 29} tint={tint} />);
+  const mark = icon && (isMark(icon) ? <Icon name={icon} size={small ? 18 : 22} tint={tint} /> : <Simge name={icon} size={small ? 25 : 29} tint={tint} hue={look === 'solid' ? hue ?? SUN : undefined} />);
   return (
     <Press
       accessibilityRole={accessibilityRole}
@@ -72,7 +74,7 @@ export function Button({ title, onPress, look = 'solid', small, icon, iconAfter,
       disabled={disabled}
       onPress={onPress}
       hitSlop={small ? 4 : 0}
-      style={[styles.button, look === 'text' && styles.text, small && styles.small, small && look === 'text' && { paddingHorizontal: 8 }, disabled && { opacity: 0.4 }, style]}
+      style={[styles.button, look === 'text' && styles.text, small && styles.small, small && look === 'text' && { paddingHorizontal: 8 }, disabled && { opacity: KAPALI }, style]}
       hoverStyle={look === 'text' ? { backgroundColor: color.sand } : styles.over}
     >
       {look !== 'text' && <HalkaBack full={look === 'solid'} red={look === 'danger'} hue={hue} stroke={(small ? 3 : 4) - (look === 'solid' ? 0 : 0.8)} gap={small ? 2.6 : 3.4} />}
@@ -105,13 +107,13 @@ export function Icon({ name, size = 24, tint = color.ink }: { name: IconName; si
 }
 export type SimgeName = keyof typeof BOYALI;
 /** Dört uygulamanın boyalı simgesi: kalın çizgi, güneş gibi taranan bir yer. Yalın işaretler (geri, artı, tik) Icon'dadır */
-export function Simge({ name, size = 38, tint = color.ink }: { name: SimgeName; size?: number; tint?: string }) {
+export function Simge({ name, size = 38, tint = color.ink, hue }: { name: SimgeName; size?: number; tint?: string; /** Dolu düğmenin üstünde düğmenin kendi rengi */ hue?: Hue }) {
   const b: { boya: string; tara: string; es?: string; esTara?: string; cizgi: string } = BOYALI[name];
   return (
     <Svg width={size} height={size} viewBox="0 0 480 480">
       <G fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <Path d={b.boya} fill={color.tint} />
-        <Path d={b.tara} stroke={color.sun} strokeWidth={25} />
+        <Path d={b.boya} fill={hue?.boya ?? color.simgeBoya} />
+        <Path d={b.tara} stroke={hue?.tara ?? color.simgeTara} strokeWidth={25} />
         {!!b.es && <Path d={b.es} fill={color.es} />}
         {!!b.esTara && <Path d={b.esTara} stroke={color.esKoyu} strokeWidth={25} />}
         <Path d={b.cizgi} stroke={tint} strokeWidth={35} />
@@ -122,9 +124,9 @@ export function Simge({ name, size = 38, tint = color.ink }: { name: SimgeName; 
 /** Gezinme tuşu (geri, kapat, oklar) yalın durur. İş yapan tuş halkadır: full ekler, empty sayıyı değiştirir */
 export function IconButton({ icon, label, onPress, style, disabled, ring, size = 40 }: { icon: IconName | SimgeName; label: string; onPress: () => void; disabled?: boolean; ring?: 'full' | 'empty'; /** Halkanın boyu */ size?: number; style?: StyleProp<ViewStyle> }) {
   return (
-    <Press accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, size > 48 && { width: size, height: size, borderRadius: size / 2 }, disabled && { opacity: 0.3 }, style]} hoverStyle={ring ? styles.over : { backgroundColor: color.press }}>
+    <Press accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, size > 48 && { width: size, height: size, borderRadius: size / 2 }, disabled && { opacity: KAPALI_OK }, style]} hoverStyle={ring ? styles.over : { backgroundColor: color.press }}>
       {ring && <View pointerEvents="none" style={{ position: 'absolute', zIndex: -1 }}><Halka w={size} h={size} full={ring === 'full'} stroke={ring === 'full' ? 3 : 2.6} gap={2.4} /></View>}
-      {isMark(icon) ? <Icon name={icon} size={ring ? size / 2 : 26} /> : <Simge name={icon} size={30} />}
+      {isMark(icon) ? <Icon name={icon} size={ring ? size / 2 : 26} tint={ring === 'full' ? color.on : color.ink} /> : <Simge name={icon} size={30} />}
     </Press>
   );
 }

@@ -183,14 +183,14 @@ export const friendLine = (c: Chain, week: Day, day: Day, past = false): string 
   const left = goalOf(c, week) - n;
   const on = !!c.days[toISO(day)];
   // Bu hafta işareti yoksa düzeni söylenir
-  const usual = `${goalText(goalOf(c, week)).toLocaleLowerCase('tr')} ${c.quit ? 'uzak duruyor' : 'yapıyor'}`;
+  const usual = `${goalText(goalOf(c, week)).toLocaleLowerCase('tr')} ${c.quit ? 'direniyor' : 'yapıyor'}`;
   if (toDay(c.start) > day) return past ? 'daha başlamamıştı' : startsOn(c);
-  if (past) return on ? (c.quit ? 'o gün uzak durdu' : 'o gün yaptı') : 'o gün boş';
+  if (past) return on ? (c.quit ? 'o gün direndi' : 'o gün yaptı') : 'o gün boş';
   if (isResting(c, week)) return 'ara verdi';
   if (left <= 0) return 'halkasını kapattı';
   // Kapanamayacak halkada kalan gün söylenmez, yalnızca yaptığı
-  if (slips(c, week, day)) return on ? `bugün ${c.quit ? 'uzak durdu' : 'yaptı'}` : n ? `${n} gün oldu` : usual;
-  if (on) return `bugün ${c.quit ? 'uzak durdu' : 'yaptı'}, ${left}\u00A0günü\u00A0kaldı`;
+  if (slips(c, week, day)) return on ? `bugün ${c.quit ? 'direndi' : 'yaptı'}` : n ? `${n} gün oldu` : usual;
+  if (on) return `bugün ${c.quit ? 'direndi' : 'yaptı'}, ${left}\u00A0günü\u00A0kaldı`;
   return n ? `${n} gün oldu, ${left}\u00A0kaldı` : usual;
 };
 const OF = ['', '1’i', '2’si', '3’ü', '4’ü', '5’i', '6’sı'];

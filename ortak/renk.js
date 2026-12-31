@@ -5,6 +5,18 @@
  */
 export const ACIK = {
   ink: '#2A2418',
+  /** Dolu düğmenin, seçili yerin ve işaretli günün üstündeki yazı. onSoft: aynı yerde ikinci derece yazı */
+  on: '#2A2418',
+  onSoft: '#4F4839',
+  /** Kutunun ve kutudaki boş yerlerin içi: koyuda zeminden bir ton açık */
+  kutu: '#FFFFFF',
+  /** Açık anahtarın topuzu */
+  topuz: '#2A2418',
+  /** Dolu düğmenin çizgileri */
+  dugmeTara: '#DD8B3F',
+  /** Boyalı simgenin yeri ve taraması. Çizgisi ink olduğundan koyuda dolu düğme gibi parlamaz */
+  simgeBoya: '#F8D3A2',
+  simgeTara: '#DD8B3F',
   sun: '#DD8B3F',
   /** Turuncunun koyusu: taramanın ikinci katı, bekleyen çağrı noktası */
   deep: '#C2712A',
@@ -51,42 +63,55 @@ export const ACIK = {
   kitapBoya: '#F0C7CC',
   kitapTara: '#A24B5C',
 };
-/** "Gece" (kullanıcı seçti, 30 Aralık 2026) */
+/**
+ * "Kömür" (kullanıcı seçti, 31 Aralık 2026, önceki "Gece" kahverengiydi). Zemin gri, kutular bir ton açık,
+ * dolu yerler açık görünümdeki gibi parlak ve üstündeki yazı koyudur.
+ */
 export const KOYU = {
-  ink: '#F3EBDD',
+  ink: '#F3F1EC',
+  on: '#2A2418',
+  onSoft: '#4F4839',
+  kutu: '#212529',
+  topuz: '#15171A',
+  dugmeTara: '#DD8B3F',
+  simgeBoya: '#6B4418',
+  simgeTara: '#BC7430',
   sun: '#E8994C',
   deep: '#C97A34',
   es: '#35502B',
   esKoyu: '#7FB568',
-  hatch: '#8F5522',
-  hatchDeep: '#A9672B',
+  hatch: '#DD8B3F',
+  hatchDeep: '#C97A34',
   own: '#F2B36F',
-  tint: '#5E4120',
-  sand: '#2A2318',
-  template: '#7F745D',
+  tint: '#F3BC7C',
+  sand: '#2B3035',
+  template: '#929BA5',
   danger: '#F0927A',
-  blush: '#3A231B',
-  line: '#3A3326',
-  faint: '#574E3D',
-  mute: '#B8AD97',
-  hint: '#A69B85',
-  soft: '#D2C7B2',
-  side: '#0F0D09',
-  white: '#17140E',
-  hover: '#D9CFBD',
-  press: 'rgba(243,235,221,0.1)',
+  blush: '#3B2624',
+  line: '#444B53',
+  faint: '#7B848E',
+  mute: '#BAC1C9',
+  hint: '#A3ABB4',
+  soft: '#D3D8DD',
+  side: '#0D0F11',
+  white: '#15171A',
+  hover: '#D3D8DD',
+  press: 'rgba(243,241,236,0.1)',
   veil: 'rgba(0,0,0,0.62)',
-  edge: '#3A3326',
-  gecer: '#202A1A',
-  ingilizce: '#182931',
-  kitap: '#2F1C20',
-  gecerBoya: '#35502B',
-  gecerTara: '#7FB568',
-  ingilizceBoya: '#204B5C',
-  ingilizceTara: '#5AAAC8',
-  kitapBoya: '#5C2E38',
-  kitapTara: '#D58696',
+  edge: '#444B53',
+  gecer: '#22302A',
+  ingilizce: '#1D303B',
+  kitap: '#35252D',
+  gecerBoya: '#BBD9A6',
+  gecerTara: '#5B8F47',
+  ingilizceBoya: '#A9D3E2',
+  ingilizceTara: '#2F7F9E',
+  kitapBoya: '#EDB9C1',
+  kitapTara: '#A24B5C',
 };
+/** Kapalı düğme ve satırın, basılamayan okun solukluğu. Yazısı seçilir kalır */
+export const KAPALI = 0.55;
+export const KAPALI_OK = 0.4;
 /** Logoların içi iki görünümde de aynı kalır, yalnızca koyu çizgileri değişir */
 export const LOGO_ICI = '#F8D3A2';
 /** Büyük yazı: küçük yazılar ve başlıklar ayrı büyür ki düzen kırılmasın */
@@ -97,5 +122,5 @@ const ton = (ad, koyu) => (web ? `var(--g-${ad})` : (koyu ? KOYU : ACIK)[ad]);
 /** Çizim metnindeki koyu çizgi rengini görünüme uydurur. Tarayıcıda değişkenle, telefonda renk koduyla. zemin: çizginin altındaki daire de uyar */
 export const cizgiRengi = (svg, koyu = false, zemin = false) => {
   const o = svg.replace(/#2A2418/gi, ton('ink', koyu)).replace(/#6B6250/gi, ton('mute', koyu));
-  return zemin ? o.replace(/#F8D3A2/gi, ton('tint', koyu)) : o;
+  return zemin ? o.replace(/#F8D3A2/gi, ton('simgeBoya', koyu)) : o;
 };

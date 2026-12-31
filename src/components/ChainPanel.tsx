@@ -5,6 +5,7 @@ import { EdgeInsets } from 'react-native-safe-area-context';
 
 import { Box } from './Box';
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
+import { DoneButton } from './DoneButton';
 import { Enter, Press, Swap } from './motion';
 import { Back, BAR, Corner, EDGE, topRoom } from './Head';
 import { Button, fit, IconButton, Txt } from './ui';
@@ -13,7 +14,7 @@ import { EyeTip, LineTip, useChainTip } from './Tips';
 import { WeekStrip } from './WeekStrip';
 import { aimLine, aimState, aimWeek } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDayIn, formatRangeShort, formatWeek, mondayOf, toISO, WEEK } from '@/lib/calendar';
-import { aheadOf, askedIn, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearNameOf, yearsOf } from '@/lib/chains';
+import { aheadOf, askedIn, Chain, closedCount, durationName, endOf, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearNameOf, yearsOf } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useLook } from '@/lib/look';
 import { sharedWeeks, weeksWith } from '@/lib/together';
@@ -100,7 +101,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       {!infinity && <Txt kind="title" style={{ position: 'absolute', top: 18 * scale, left: 0, right: 0, textAlign: 'center' }}>{chain.weeks ? durationName(chain.weeks) : year}</Txt>}
       <View pointerEvents="none" style={{ position: 'absolute', left: 95 * scale, width: 220 * scale, top: 150 * scale }}>
         <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(chain.name, 220 * scale, 29, 2)]}>{chain.name}</Txt>
-        <Txt kind="note" style={{ textAlign: 'center' }}>{total.days ? `${days} ${chain.quit ? 'uzak durdun' : 'oldu'}` : rule}</Txt>
+        <Txt kind="note" style={{ textAlign: 'center' }}>{total.days ? `${days} ${chain.quit ? 'direndin' : 'oldu'}` : rule}</Txt>
         {!!withWhom && <Txt kind="note" style={{ textAlign: 'center' }}>{withWhom}</Txt>}
       </View>
       {guide.on && !bare ? (
@@ -175,7 +176,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
     return (
       <View>
         <Figure chain={chain} weeks={weeks} today={today} scale={scale} selected={selected} onSelect={pick} shared={shared} tip={tipWeek} />
-        {words(112, chain.name, total.days ? `${days} ${chain.quit ? 'uzak durdun' : 'oldu'}${withWhom && `\n${withWhom}`}` : withWhom || rule)}
+        {words(112, chain.name, total.days ? `${days} ${chain.quit ? 'direndin' : 'oldu'}${withWhom && `\n${withWhom}`}` : withWhom || rule)}
         {guide.on ? (
           <View style={{ position: 'absolute', left: (scale < 0.76 ? 74 : 98) * scale, width: (scale < 0.76 ? 242 : 194) * scale, top: 443 * scale }}><EyeTip size={scale < 0.76 ? 12 : 14.5} tight={scale < 0.86} onClose={guide.close} /></View>
         ) : tip ? (
@@ -248,7 +249,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
               <Swap value={note || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={scale > 1 ? 2 : 1}>{t}</Txt>}</Swap>
             </View>
             {can && selected !== current && <Button small look="outline" title="Bu hafta" accessibilityLabel="Bu haftaya dön" onPress={() => turn(null)} />}
-            {can && selected === current && <Button small icon={done ? 'check' : undefined} title={width < 350 ? (done ? 'Tamam' : chain.quit ? 'Uzak durdum' : 'Yaptım') : done ? 'Bugün tamam' : doneToday(chain)} look={done ? 'outline' : 'solid'} onPress={() => mark(chain)} style={width < 360 && { paddingHorizontal: 10 }} />}
+            {can && selected === current && <DoneButton chain={chain} done={done} onPress={() => mark(chain)} />}
           </View>
           <WeekStrip
             chain={chain}

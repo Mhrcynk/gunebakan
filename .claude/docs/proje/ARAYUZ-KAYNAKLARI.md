@@ -325,3 +325,13 @@ Zincir için dört, simgeler için üç, Uygulamalar için üç seçenek çizild
 | transitions.dev | Drawer | Alttan açılan hafta için düşünüldü (C seçeneği), seçilmedi |
 | evilcharts.com | Örnekler açılmadı | Kaynak yetersiz |
 | bencho.dev, uiarc.dev, beui.dev, boardui.com, libraries.dev, horizonx.so | Bakıldı | Uygun parça yok |
+
+## Küçük Bugün kutuları ve Kömür (31 Aralık 2026)
+
+Kutular için dört, koyu görünüm için üç seçenek çizildi. Kullanıcı "Düğme günlerin yanında" ve "Kömür"ü seçti.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Agent Inbox, Agent Vitals | Alındı: bir satırda ad ve durum, altında küçük işaretler ve yanında tek eylem |
+| transitions.dev | Card resize, List row | Açılan satır için düşünüldü (4 numara), seçilmedi |
+| kobra.systems, boardui.com, uiarc.dev, horizonx.so, evilcharts.com, bencho.dev, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |

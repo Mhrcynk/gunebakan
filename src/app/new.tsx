@@ -102,7 +102,7 @@ export default function NewChain() {
           </>
         ) : (
           <>
-            <Txt kind="label" style={{ marginBottom: 6 }}>{quit ? 'Haftada kaç gün uzak duracaksın?' : 'Haftada kaç gün?'}</Txt>
+            <Txt kind="label" style={{ marginBottom: 6 }}>{quit ? 'Haftada kaç gün direneceksin?' : 'Haftada kaç gün?'}</Txt>
             <GoalPicker value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
             <Txt kind="label" style={styles.gap}>Ne kadar sürsün?</Txt>
             <Chips<Length>

@@ -1,6 +1,6 @@
 /**
  * Yan uygulamaların halka düğmesi: public/ortak/dugme.css bunun çıktısıdır (npm run build:dock).
- * Günebakan'daki eşi src/components/Halka.tsx, ölçüler aynı kalmalı. Renkler uygulamanın kendi --ink, --sea ve --tint değişkenleridir.
+ * Günebakan'daki eşi src/components/Halka.tsx, ölçüler aynı kalmalı. Renkler uygulamanın kendi --ink, --dolu, --dsea ve --on değişkenleridir.
  * Çizgi maskeyle çizilir: düğme uzasa da uçları yuvarlak, parça araları aynı kalır.
  */
 import { writeFileSync } from 'node:fs';
@@ -45,23 +45,24 @@ const once = (...l) => l.flat().map((s) => `${s}::before`).join(', ');
 writeFileSync(
   new URL('../public/ortak/dugme.css', import.meta.url),
   `/* araclar/dugme.mjs yazar, elle değiştirme */
-${is(SECENEK)} { border-radius: 99px; background: var(--g-white); box-shadow: inset 0 0 0 2px var(--g-faint); color: var(--ink); }
-${is(KUTU)} { border-radius: 26px; background: var(--g-white); box-shadow: inset 0 0 0 2px var(--g-line); color: var(--ink); }
+${is(SECENEK)} { border-radius: 99px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-faint); color: var(--ink); }
+${is(KUTU)} { border-radius: 26px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-line); color: var(--ink); }
 .serit.renk { border-radius: 26px; }
-${is(ALAN)} { border-radius: 18px; background: var(--g-white); box-shadow: inset 0 0 0 2px var(--g-faint); }
+${is(ALAN)} { border-radius: 18px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-faint); }
 ${is(ALAN)}:focus { outline: none; box-shadow: inset 0 0 0 2.5px var(--ink); }
 ${is(BOS, DOLU)} { position: relative; border-radius: 99px; box-shadow: none; color: var(--ink); }
-${is(BOS)} { background: var(--g-white); }
+${is(BOS)} { background: var(--g-kutu); }
 ${is(YUV_BOS, YUV_DOLU)} { position: relative; border-radius: 50%; color: var(--ink); }
 .im { color: var(--ink); }
 ${once(BOS, DOLU, YUV_BOS, YUV_DOLU)} { content: ''; position: absolute; inset: 0; background: var(--ink); pointer-events: none; }
 ${once(BOS, DOLU)} { ${hap(3.3, 3.4)} }
 .dugme:not(.bos, [aria-pressed=false])::before { ${hap(4, 3.4)} }
 ${once(YUV_BOS, YUV_DOLU)} { ${yuvarlak(3.4, 3.2)} }
-${is(DOLU, YUV_DOLU)} { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--sea) 30%, transparent) 0 2.4px, transparent 0 6.4px), var(--tint); }
+/* Dolu yerin yazısı ve simgesi kendi boyasına göre: koyuda da parlak zeminde koyu yazı */
+${is(DOLU, YUV_DOLU)} { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dsea) 30%, transparent) 0 2.4px, transparent 0 6.4px), var(--dolu); color: var(--on); --mute: var(--g-onSoft); --simgeBoya: var(--dolu); --simge: var(--dsea); }
 .kaydir i { position: absolute; }
 /* Kelime solarken halkası da solar, bitince kesik çizgi olur */
-.boya.sol { position: relative; border-radius: 99px; border: 2px solid var(--g-faint); background: var(--g-white); color: var(--ink); }
+.boya.sol { position: relative; border-radius: 99px; border: 2px solid var(--g-faint); background: var(--g-kutu); color: var(--ink); }
 .boya.bitik { border-style: dashed; }
 .boya.sol i { inset: 3px; }
 .ekle { display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
@@ -70,9 +71,9 @@ ${is(DOLU, YUV_DOLU)} { background: repeating-linear-gradient(135deg, color-mix(
 .yazi { color: var(--ink); }
 /* Onay yeri ve sıra numarası yuvarlaktır, dolunca Günebakan'daki kişi seçimi gibi */
 .kutucuk { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--line); }
-.turlar .oldu .turNo { background: var(--tint); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); }
+.turlar .oldu .turNo { background: var(--dolu); color: var(--on); box-shadow: inset 0 0 0 2.5px var(--ink); }
 [aria-checked=true] > .anahtar2 { background: var(--sea); }
-:is(.dugme, .say button, .yerSor button, .cal, .dinlet button):disabled { opacity: .4; cursor: default; }
+:is(.dugme, .say button, .yerSor button, .cal, .dinlet button):disabled { opacity: .55; cursor: default; }
 @media (hover: hover) { ${is(BOS, '.dugme', YUV_BOS, '.cal', '.mik', '.yol')}:hover:not(:disabled) { opacity: .78; } ${is(KUTU)}:not(.ayarKart):hover { background: var(--pale); } ${is(SECENEK)}:not(.sec, .dogru, .secili, .yanlis, [aria-checked=true], [aria-pressed=true]):hover:not(:disabled) { background: var(--pale); } }
 `,
 );

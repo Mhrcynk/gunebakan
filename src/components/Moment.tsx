@@ -19,7 +19,7 @@ export function MomentCard({ nudge }: { nudge: Nudge | null }) {
   const away = nudge.kind === 'comeback';
   const body = away
     ? `Son işaretin ${formatDayLong(lastDay(chain, today) ?? today)}. ${left > need ? `Bu halka hâlâ kapanabilir, ${need} gün yeter.` : left === need ? `Bu halka hâlâ kapanabilir, pazara kadar tam ${left} gün var.` : 'Bu halka yarım kalabilir, olsun. Zincir dönünce sürer.'}`
-    : `${n ? `Bu hafta ${n} gün ${chain.quit ? 'uzak durdun' : 'yaptın'}.` : 'Bu hafta boş kaldı, öyle kalsın.'}${endOf(chain) > today + DAY ? ' Yarın yeni halka başlıyor.' : ''}`;
+    : `${n ? `Bu hafta ${n} gün ${chain.quit ? 'direndin' : 'yaptın'}.` : 'Bu hafta boş kaldı, öyle kalsın.'}${endOf(chain) > today + DAY ? ' Yarın yeni halka başlıyor.' : ''}`;
   return (
     <Enter y={10} style={{ paddingHorizontal: 24 }}>
       <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 }}>

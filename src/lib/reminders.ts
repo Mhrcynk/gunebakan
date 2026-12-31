@@ -6,7 +6,7 @@ import { andList } from './together';
 export type Kind = 'day' | 'risk' | 'comeback' | 'weekly' | 'aim';
 /** Her zincir kendi saatinde hatırlatır (daily), aynı saattekiler tek bildirimde birleşir. Pazar akşamı özet (summary). Zincirin ucundakinin günü gelince o sabah bir kez (aim) */
 export type Slot = 'daily' | 'summary' | 'aim';
-export type Reminder = { /** Birkaç zinciri birden hatırlatıyorsa boş */ chainId: string; day: string; at: Date; slot: Slot; kind: Kind; /** Bırakma zinciri: düğmede "Uzak durdum" yazar */ quit?: boolean; /** Zincirin ucundakinin kimliği */ aim?: string; title: string; body: string };
+export type Reminder = { /** Birkaç zinciri birden hatırlatıyorsa boş */ chainId: string; day: string; at: Date; slot: Slot; kind: Kind; /** Bırakma zinciri: düğmede "Direndim" yazar */ quit?: boolean; /** Zincirin ucundakinin kimliği */ aim?: string; title: string; body: string };
 
 /** Kullanıcının açıp kapattığı türler */
 export type Notify = { daily: boolean; weekly: boolean; /** Arkadaş haberleri: yalnızca tarayıcıda, sunucudan gelir (friendNews.ts) */ friends: boolean };
@@ -49,7 +49,7 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
         chainId: c.id,
         kind,
         ...(c.quit ? { quit: true } : null),
-        title: kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${need} gün kaldı` : c.quit ? 'Bugün uzak durabildin mi?' : 'Bugün yaptın mı?',
+        title: kind === 'comeback' ? 'Sıradaki halka seni bekliyor' : kind === 'risk' ? `Halkana ${need} gün kaldı` : c.quit ? 'Bugün direnebildin mi?' : 'Bugün yaptın mı?',
         // Kendine bıraktığın satır varsa en iyi hatırlatma odur
         body: own
           ? `${c.name}: ${own}`
@@ -87,7 +87,7 @@ export const planSummaries = (chains: Chain[], now: Date, today: Day, notify: No
     const [title, body] =
       done === live.length ? [`Bu haftanın ${one ? 'halkası' : 'halkaları'} kapandı`, one ? `${one.name} tamam.${tail}` : `${live.length} zincirde toplam ${n} gün.${tail}`]
       : !n ? [more ? fresh : 'Haftan bitiyor', one ? `${one.name} bu hafta boş kaldı, öyle kalsın.` : 'Bu hafta boş kaldı, öyle kalsın.']
-      : one ? [`Bu hafta ${n} gün`, `${one.name}.${open ? (slips(one, week, day) ? ' Bugün de sayılır.' : ` Bugün de ${one.quit ? 'uzak durursan' : 'yaparsan'} halka kapanır.`) : ''}${open && !slips(one, week, day) ? '' : tail}`]
+      : one ? [`Bu hafta ${n} gün`, `${one.name}.${open ? (slips(one, week, day) ? ' Bugün de sayılır.' : ` Bugün de ${one.quit ? 'direnirsen' : 'yaparsan'} halka kapanır.`) : ''}${open && !slips(one, week, day) ? '' : tail}`]
       : [done ? `${done} halkan kapandı` : `Bu hafta ${n} gün`, `${live.length} zincirde toplam ${n} gün.${tail}`];
     out.push({ chainId: '', day: toISO(day), at, slot: 'summary', kind: 'weekly', title, body });
   }

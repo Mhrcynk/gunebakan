@@ -39,7 +39,7 @@ Bilgisayarda hızlı bakmak için: `npm run web`. Tarayıcıda titreşim ve widg
 ## Telefonda denenecekler
 
 - Gün ekle: çizim, ses ve titreşim aynı anda mı?
-- Bildirimdeki "Yaptım" ya da "Uzak durdum" uygulamayı açmadan işaretliyor mu?
+- Bildirimdeki "Yaptım" ya da "Direndim" uygulamayı açmadan işaretliyor mu?
 - Widget'a dokununca gün işaretleniyor, uygulama açılınca orada da görünüyor mu?
 - Zincir ekranında telefonu yatırınca sonsuzluk oluyor mu?
 

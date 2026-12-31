@@ -218,7 +218,7 @@ function FromLink() {
       <Screen ground={color.sand} footer={footer}>
         <Yes when={yes && inside && !to && settle && where === 'open' && !error} run={accept} />
         <Brand size={26} />
-        <Card style={{ backgroundColor: color.white, marginTop: 14, paddingTop: 14, paddingBottom: 0 }}>
+        <Card style={{ backgroundColor: color.kutu, marginTop: 14, paddingTop: 14, paddingBottom: 0 }}>
           <View accessible accessibilityRole="header" accessibilityLabel={`${who.ad} ${to ? 'seni zincirine çağırıyor' : 'arkadaşın olmak istiyor'}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Avatar pic={who.resim} size={58} />
@@ -258,7 +258,7 @@ function FromLink() {
       <Txt style={{ textAlign: 'center', marginTop: 8 }}>
         {to ? <>Zinciri: <Txt style={{ fontFamily: font.heavy }}>{to.ad}</Txt>, {goalText(to.hedef).toLocaleLowerCase('tr')}. Sen de kendi halkanı kapatırsın, boş gün ötekilerinkini bozmaz.</> : 'Kabul edince listenizde görünürsünüz. Sonra istediğiniz zinciri yan yana yürütürsünüz.'}
       </Txt>
-      <Card style={{ backgroundColor: color.white, marginTop: 20, paddingVertical: 0 }}>{sees}</Card>
+      <Card style={{ backgroundColor: color.kutu, marginTop: 20, paddingVertical: 0 }}>{sees}</Card>
     </Screen>
   );
 }
@@ -306,10 +306,10 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
     <Press key={id || 'new'} to={0.985} accessibilityRole="radio" accessibilityState={{ checked: pick === id }} onPress={() => setPick(id)} style={[{ minHeight: 56, borderRadius: 40, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 22, paddingVertical: 8 }, pick !== id && { borderWidth: 2, borderColor: color.faint, paddingHorizontal: 20, paddingVertical: 6 }]}>
       {pick === id && <HalkaBack full />}
       <View style={{ flex: 1 }}>
-        <Txt style={{ fontFamily: font.heavy, fontSize: 16.5 }}>{title}</Txt>
-        {!!note && <Txt kind="note" style={pick === id && { color: color.ink }}>{note}</Txt>}
+        <Txt style={{ fontFamily: font.heavy, fontSize: 16.5, ...(pick === id && { color: color.on }) }}>{title}</Txt>
+        {!!note && <Txt kind="note" style={pick === id && { color: color.on }}>{note}</Txt>}
       </View>
-      {pick === id && <Icon name="check" />}
+      {pick === id && <Icon name="check" tint={color.on} />}
     </Press>
   );
   return (
@@ -332,7 +332,7 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
             <Field label={quit ? 'Neyi bırakıyorsun?' : 'Neyi yapacaksın?'} value={text} onChangeText={(v) => (setText(v), setMissing(0))} maxLength={40} style={{ marginTop: 20 }} />
             {missing > 0 && <Txt kind="note" style={{ marginTop: 6, color: color.danger }}>{quit ? 'Önce neyi bıraktığını yaz.' : 'Önce ne yapacağını yaz.'}</Txt>}
           </Shake>
-          <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{quit ? 'Haftada kaç gün uzak duracaksın?' : 'Haftada kaç gün?'}</Txt>
+          <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{quit ? 'Haftada kaç gün direneceksin?' : 'Haftada kaç gün?'}</Txt>
           <GoalPicker value={goal} onChange={setGoal} />
           <Txt kind="note" style={{ marginTop: 8 }}>Bugün başlar. Hatırlatma saatini ve nedenini sonra Düzenle’den yazabilirsin.</Txt>
         </Enter>

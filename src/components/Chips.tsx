@@ -45,7 +45,7 @@ export function Chips<T extends string | number | null>({ options, value, onChan
           }}
           style={[styles.cell, columns !== 2 && { flexBasis: `${Math.floor(100 / columns) - 1}%` }]}
         >
-          <Txt maxFontSizeMultiplier={1.2} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, textAlign: 'center' }}>{o.label}</Txt>
+          <Txt maxFontSizeMultiplier={1.2} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, textAlign: 'center', ...(at && o.value === value && { color: color.on }) }}>{o.label}</Txt>
         </Pressable>
       ))}
     </View>

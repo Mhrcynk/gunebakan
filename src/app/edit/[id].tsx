@@ -64,7 +64,7 @@ function Edit() {
       <PageHead title="Zinciri düzenle" icon="close" label="Vazgeç" onBack={() => router.back()} />
       <Chips<string> value={d.quit ? 'quit' : 'do'} onChange={(v) => set({ quit: v === 'quit' })} options={[{ value: 'do', label: 'Yapıyorum' }, { value: 'quit', label: 'Bırakıyorum' }]} />
       <Field label={d.quit ? 'Neyi bırakıyorsun?' : 'Ne yapıyorsun?'} value={d.name} onChangeText={(name) => set({ name })} maxLength={40} style={{ marginTop: 20 }} />
-      <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{d.quit ? 'Haftada kaç gün uzak duracaksın?' : 'Haftada kaç gün?'}</Txt>
+      <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{d.quit ? 'Haftada kaç gün direneceksin?' : 'Haftada kaç gün?'}</Txt>
       <GoalPicker value={goal} onChange={setGoal} />
       {goal !== chain.goal && <Txt kind="note" style={{ marginTop: 6 }}>Bu haftadan geçerli olur, eski halkaların değişmez.</Txt>}
       <Press accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>

@@ -54,7 +54,7 @@ function DaySheet() {
   const marked = chain.days[iso];
   const back = comeback === '1' && !!marked;
   const lost = slips(chain, week, today);
-  const title = asking ? 'Hangi gün için?' : !marked ? (n ? `Bu hafta ${n} gün` : chain.quit ? 'Bugün uzak durabildin mi?' : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? 'Haftanın her günü' : 'Bir ışın daha') : 'Halka kapandı') : `${n}. gün tamam`;
+  const title = asking ? 'Hangi gün için?' : !marked ? (n ? `Bu hafta ${n} gün` : chain.quit ? 'Bugün direnebildin mi?' : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? 'Haftanın her günü' : 'Bir ışın daha') : 'Halka kapandı') : `${n}. gün tamam`;
   const body = asking
     ? 'Gece yarısı geçti, yaptığın gün hangisi?'
     : back
@@ -62,7 +62,7 @@ function DaySheet() {
     : n >= goal
       ? `Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}.`
       : lost
-        ? `Bu halka yarım kalacak ama ${chain.quit ? 'uzak durduğun' : 'yaptığın'} günler sayılır.`
+        ? `Bu halka yarım kalacak ama ${chain.quit ? 'direndiğin' : 'yaptığın'} günler sayılır.`
         : `Halkanın kapanmasına ${left} gün kaldı.`;
 
   const toggle = (was: boolean) => {

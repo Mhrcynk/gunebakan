@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { KAPALI } from '../../ortak/renk';
 import { color, font } from '@/theme';
 import { Avatar } from './Avatar';
 import { Press } from './motion';
@@ -48,8 +49,8 @@ export function PersonRow({ pic, name, note, onPress, on, disabled, right, label
         {!!note && <Txt kind="note">{note}</Txt>}
       </View>
       {right ?? (on === undefined ? onPress && <Chevron /> : (
-        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: on ? color.ink : color.template, backgroundColor: on ? color.tint : color.white }}>
-          {on && <Icon name="check" size={20} />}
+        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: on ? color.ink : color.template, backgroundColor: on ? color.tint : color.kutu }}>
+          {on && <Icon name="check" size={20} tint={color.on} />}
         </View>
       ))}
     </>
@@ -57,7 +58,7 @@ export function PersonRow({ pic, name, note, onPress, on, disabled, right, label
   const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14, minHeight: tight ? 60 : 68, paddingVertical: tight ? 4 : 8, borderBottomWidth: 1, borderColor: color.line };
   if (!onPress) return <View style={row}>{body}</View>;
   return (
-    <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'checkbox'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} accessibilityLabel={label} onPress={onPress} style={[row, disabled && { opacity: 0.45 }]}>
+    <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'checkbox'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} accessibilityLabel={label} onPress={onPress} style={[row, disabled && { opacity: KAPALI }]}>
       {body}
     </Press>
   );

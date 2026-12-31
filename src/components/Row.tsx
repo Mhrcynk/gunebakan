@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { KAPALI } from '../../ortak/renk';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 import { Switch } from './Switch';
@@ -28,7 +29,7 @@ export function Row({ title, icon, pic, note, onPress, on, right, disabled, bare
   );
   if (!onPress) return <View style={[styles.row, bare && { borderBottomWidth: 0 }]}>{body}</View>;
   return (
-    <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'switch'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} onPress={onPress} style={[styles.row, bare && { borderBottomWidth: 0 }, disabled && { opacity: 0.45 }]}>
+    <Press to={0.985} disabled={disabled} accessibilityRole={on === undefined ? 'button' : 'switch'} accessibilityState={on === undefined ? undefined : { checked: on, disabled }} onPress={onPress} style={[styles.row, bare && { borderBottomWidth: 0 }, disabled && { opacity: KAPALI }]}>
       {body}
     </Press>
   );

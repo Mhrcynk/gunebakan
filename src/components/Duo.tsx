@@ -33,7 +33,7 @@ export function EmptySeat({ size, label }: { size: number; label?: string }) {
           <RingShape cx={c} cy={c} r={size * 0.4} n={0} goal={4} seed={3} bare templateWidth={3} />
         ) : (
           <>
-            <Circle cx={c} cy={c} r={r} fill={color.white} stroke={color.template} strokeWidth={2.2} strokeDasharray="5 5" />
+            <Circle cx={c} cy={c} r={r} fill={color.kutu} stroke={color.template} strokeWidth={2.2} strokeDasharray="5 5" />
             <Path d={`M${c - arm} ${c}H${c + arm}M${c} ${c - arm}V${c + arm}`} stroke={color.mute} strokeWidth={Math.max(2.4, r * 0.09)} strokeLinecap="round" />
           </>
         )}

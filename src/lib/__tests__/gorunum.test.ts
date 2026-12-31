@@ -11,21 +11,28 @@ const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)]
 test('her rengin iki hâli vardır', () => expect(Object.keys(KOYU)).toEqual(Object.keys(ACIK)));
 describe.each([['açık', ACIK], ['koyu', KOYU]] as const)('%s görünümde yazı okunur', (_ad, r) => {
   test.each([
-    ['yazı, zeminde', r.ink, r.white], ['yazı, kartta', r.ink, r.sand], ['Yaptım düğmesi', r.ink, r.tint], ['dolu düğme', r.white, r.ink],
-    ['soluk yazı', r.mute, r.white], ['soluk yazı, kartta', r.mute, r.sand], ['kendi satırın', r.own, r.white], ['kendi satırın, kartta', r.own, r.sand],
-    ['uyarı', r.danger, r.white], ['örnek yazı', r.hint, r.white],
+    ['yazı, zeminde', r.ink, r.white], ['yazı, kartta', r.ink, r.sand], ['yazı, kutuda', r.ink, r.kutu], ['Yaptım düğmesi', r.on, r.tint], ['dolu yerde ikinci yazı', r.onSoft, r.tint], ['dolu düğme', r.white, r.ink],
+    ['soluk yazı', r.mute, r.white], ['soluk yazı, kartta', r.mute, r.sand], ['soluk yazı, kutuda', r.mute, r.kutu], ['kendi satırın', r.own, r.white], ['kendi satırın, kartta', r.own, r.sand], ['kendi satırın, kutuda', r.own, r.kutu],
+    ['uyarı', r.danger, r.white], ['uyarı, kutuda', r.danger, r.kutu], ['örnek yazı', r.hint, r.white], ['örnek yazı, kutuda', r.hint, r.kutu],
     ['Geçer kartı', r.mute, r.gecer], ['Dile Gel kartı', r.mute, r.ingilizce], ['Sayfa Arası kartı', r.mute, r.kitap],
   ])('%s', (_n, a, b) => expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5));
   test('boyalı halkanın üstündeki sayı seçilir', () => {
-    expect(contrast(r.ink, r.hatch)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(r.ink, r.tint)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(r.on, r.hatch)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(r.on, r.tint)).toBeGreaterThanOrEqual(4.5);
+    for (const a of ['gecer', 'ingilizce', 'kitap'] as const) expect([a, contrast(r.on, r[`${a}Boya`]) >= 4.5]).toEqual([a, true]);
   });
+  test('boyalı simgenin çizgisi seçilir', () => expect(contrast(r.ink, r.simgeBoya)).toBeGreaterThanOrEqual(4.5));
+});
+test('koyuda yazı olmayan parçalar da seçilir', () => {
+  const k = KOYU;
+  for (const [ad, a, b] of [['boş günün kenarı', k.faint, k.kutu], ['anahtarın topuzu', k.topuz, k.sun], ['kapalı anahtarın kenarı', k.faint, k.white], ['simgenin taraması', k.simgeTara, k.kutu], ['bugünün kenarı', k.ink, k.kutu]] as const)
+    expect([ad, contrast(a, b) >= 3]).toEqual([ad, true]);
 });
 test('yan uygulamaların kendi renkleri gecede de okunur', () => {
   for (const a of ['gecer', 'ingilizce', 'kitap'] as const) {
     const css = readFileSync(`public/${a}/stil.css`, 'utf8');
     const v = Object.fromEntries([...css.match(/:root\[data-gorunum=koyu\] \{([^}]*)\}/)![1].matchAll(/--(\w+): (#\w+)/g)].map((m) => [m[1], m[2]]));
-    for (const [on, under] of [[v.deep, KOYU.white], [v.deep, KOYU[a]], [KOYU.ink, v.tint], [KOYU.ink, v.tarama], [KOYU.white, v.deep], [KOYU.mute, KOYU[a]]]) expect([a, on, under, contrast(on, under) >= 4.5]).toEqual([a, on, under, true]);
+    for (const [on, under] of [[v.deep, KOYU.white], [v.deep, KOYU[a]], [KOYU.ink, v.tint], [KOYU.ink, v.tarama], [KOYU.white, v.deep], [KOYU.mute, KOYU[a]], [KOYU.on, v.dolu], [KOYU.onSoft, v.dolu], [v.deep, KOYU.kutu]]) expect([a, on, under, contrast(on, under) >= 4.5]).toEqual([a, on, under, true]);
   }
 });
 test('ekranlarda ve stillerde renk kodu yazılmaz', () => {

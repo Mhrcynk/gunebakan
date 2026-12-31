@@ -11,7 +11,7 @@ export type Mark = 1;
 export type Chain = {
   id: string;
   name: string;
-  /** Bırakma zinciri: gün, yapılınca değil uzak durulunca işaretlenir */
+  /** Bırakma zinciri: gün, yapılınca değil direnilince işaretlenir */
   quit?: boolean;
   time: string; // "08:40"
   why: string;
@@ -211,8 +211,8 @@ export const nightAsk = (c: Chain, now: Date, today: Day): boolean =>
 
 export type Total = { days: number; amount: Measure | null };
 /** Düğmede ve bildirimde yazan. Bırakan biri "yaptım" demez. */
-export const doneLabel = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Uzak durdum' : 'Yaptım');
-export const doneToday = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Bugün uzak durdum' : 'Bugün yaptım');
+export const doneLabel = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Direndim' : 'Yaptım');
+export const doneToday = (c: Pick<Chain, 'quit'>) => (c.quit ? 'Bugün direndim' : 'Bugün yaptım');
 
 /** Adındaki ölçü. "2 saat telefon" bırakılıyorsa saat toplanmaz, gün sayılır. */
 const measureOf = (c: Chain): Measure | null => (c.quit ? null : parseMeasure(c.name));
@@ -321,7 +321,7 @@ export const weekLine = (c: Chain, week: Day, today: Day, /** Daha hiçbir gün 
   // Geçen haftada kalan gün söylenmez
   if (today >= week + WEEK) return n ? `${n} gün` : 'Boş kaldı';
   // İlk işaret: neye dokunulacağı bir kez söylenir
-  if (first) return c.quit ? 'Gün bitince aşağıdan işaretle' : 'Yapınca aşağıdan işaretle';
+  if (first) return c.quit ? 'Gün bitince Direndim’e dokun' : 'Yapınca Yaptım’a dokun';
   // Kalan gün yetmiyorsa sayı söz vermez, bugünün yine de sayıldığı söylenir
   if (slips(c, week, today)) return c.days[toISO(today)] ? `Bu hafta ${n} gün` : n ? `${n} gün oldu, bugün de sayılır` : 'Bugün de sayılır';
   // Hafta ortasında başladıysa hedef, pazara kadar kalan gündür

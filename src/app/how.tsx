@@ -18,7 +18,7 @@ const Points = ({ items }: { items: [string, string][] }) => (
 );
 const ART = 88;
 const STEPS: { art: ReactNode; title: string; body: string }[] = [
-  { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yapınca zincirinin kutusunda Bugün yaptım’a dokun. Halkana bir parça eklenir.' },
+  { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yapınca zincirinin kutusunda Yaptım’a dokun. Halkana bir parça eklenir.' },
   { art: <Ring size={ART} n={4} goal={4} seed={4} />, title: 'Hedefine varınca kapanır', body: 'Dört gün seçtiysen dört parça. Hangi günler olduğu fark etmez.' },
   { art: <Ring size={ART} n={2} goal={4} seed={6} />, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. O hafta yaptığın her gün yine sayılır, pazartesi yeni halka başlar.' },
   { art: <YearSun size={ART} n={10} total={52} />, title: 'Kapanan halka yılına ışın olur', body: '52 hafta, bir güneş. Boş geçen hafta kazandığını silmez.' },
@@ -88,16 +88,16 @@ export default function How() {
         </Fold>
         <Fold title="Bir şeyi bırakmak">
           <Points items={[
-            ['Yeni zincirde Bırakacağım’ı seç.', 'Uzak durduğun her gün bir parça olur.'],
+            ['Yeni zincirde Bırakacağım’ı seç.', 'Direndiğin her gün bir parça olur.'],
             ['Olmadığı gün boş kalır.', 'Zincir ertesi gün sürer.'],
           ]} />
         </Fold>
         <Fold title="Günler ve sayılar">
           <Points items={[
-            ['İşaretlemek için', 'Bugün yaptım’a dokun. Unuttuğun geçmiş gün için o günün yuvarlağına dokun.'],
+            ['İşaretlemek için', 'Yaptım’a dokun. Unuttuğun geçmiş gün için o günün yuvarlağına dokun.'],
             ['Eski haftalara', 'yukarıdaki oktan gidersin.'],
             ['Her zincir kendi kutusundadır.', 'Adının yanındaki halka o haftanındır.'],
-            ['Zincire git', 'zincirin bütün yılını açar.'],
+            ['Kutudaki ok', 'zincirin bütün yılını açar.'],
             ['Arkadaşının resminin çevresi', 'bugün işaretlediyse turuncu olur.'],
             ['Gece dörde kadar', 'uygulama, günün dün için mi bugün için mi olduğunu sorar.'],
             ['Zincirin içindeki sayı', 'o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.'],

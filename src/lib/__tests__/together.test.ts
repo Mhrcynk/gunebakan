@@ -128,7 +128,7 @@ test('satırlar yapılanı söyler', () => {
   const w = toDay(MON);
   expect(friendLine(theirs, w, today)).toBe('halkasını kapattı');
   expect(friendLine({ ...theirs, goal: 3 }, w, today)).toBe('bugün yaptı, 1\u00A0günü\u00A0kaldı');
-  expect(friendLine({ ...theirs, goal: 7, quit: true }, w, today)).toBe('bugün uzak durdu');
+  expect(friendLine({ ...theirs, goal: 7, quit: true }, w, today)).toBe('bugün direndi');
   expect(friendLine({ ...theirs, goal: 4 }, w, today + DAY)).toBe('2 gün oldu, 2\u00A0kaldı');
   expect(friendLine({ ...theirs, start: '2027-03-08', days: {} }, w, today)).toBe('haftada 2 gün yapıyor');
   expect(['Elif Demir', 'Can Er', 'Mert Aydın', 'Gül', 'Sıla', 'Onur'].map(too)).toEqual(['de', 'de', 'da', 'de', 'da', 'da']);

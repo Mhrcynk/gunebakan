@@ -322,7 +322,7 @@
   const kare = (baslik, yazi, on, ad) => el('button', { type: 'button', class: 'kare', on }, el('span', { html: Dock.simge(ad, 38) }), el('b', {}, baslik), el('span', {}, yazi));
   /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, 0 noktalı, null ince çizgi. bugun: renkli parça */
   const halka = (parca, sayi, alt, { bugun: gun = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
-    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: 'var(--sea)', acik: 'var(--tint)', tarama: 'var(--tarama)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   /** Tek seçimli ya da çok seçimli etiketler */
   const cipler = (secili, degisti, cok = false) => {
     const kutu = el('div', { class: 'cipler', role: cok ? 'group' : 'radiogroup', 'aria-label': 'Ne çektirdi' });
@@ -718,7 +718,7 @@
     const z = zincir();
     const yazi = el('span', {}, 'İşaretleniyor');
     const bagla = z
-      ? el('div', { class: 'gunebakan', role: 'status' }, el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, 'Uzak durdum'), yazi))
+      ? el('div', { class: 'gunebakan', role: 'status' }, el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, 'Direndim'), yazi))
       : dugme('Günebakan zincirine bağla', () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
     iceri(el('div', { class: 'bitti' },
       halka(parca, String(toplam), 'gün içmedin', { bugun: Kayit.fark(Kayit.haftaBasi(S, g), g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
@@ -1112,7 +1112,7 @@
           const sec = zincir() && zincir().id === c.id;
           return el('button', { type: 'button', class: sec ? 'sira sec' : 'sira', 'aria-pressed': String(!!sec), on: () => bagla({ id: c.id, ad: c.name }) }, el('span', {}, c.name), sec && el('span', { html: ikon('tik', 22) }));
         }),
-        l.length > 0 && el('p', { class: 'sola' }, 'İçmediğin günler o zincirde “Uzak durdum” olarak işaretlenir.'),
+        l.length > 0 && el('p', { class: 'sola' }, 'İçmediğin günler o zincirde “Direndim” olarak işaretlenir.'),
         !l.length && el('p', { class: 'sola' }, zincirler ? 'Günebakan’da bırakma zincirin yok.' : hesapHata || 'Zincirler getirilemedi. İnternetini kontrol et.'),
         !l.length && zincirler && dugme('Sigara zincirini aç', () => { delete S.tek.zincir; S.bilinen = null; kapat(); Promise.resolve(esitliyor).then(() => esitle()).then(sonra); }),
         zincir() && dugme('Bağlantıyı kaldır', () => bagla(null), 'dugme bos'),

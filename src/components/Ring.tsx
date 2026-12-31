@@ -41,7 +41,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
   return (
     <G>
       {halo && <Circle cx={cx} cy={cy} r={r + Math.max(4, r * 0.14)} fill={color.tint} />}
-      <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.tint : color.white} />
+      <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.tint : num === undefined ? color.kutu : color.white} />
       {art.hatch.map((s) => (under ? { ...s, color: s.color === 'sun' ? ('hatch' as const) : ('hatchDeep' as const) } : s)).map((h, i) =>
         closes ? (
           <Fresh key={`f${n}-${i}`} stroke={h} delay={i ? 1500 : 650} duration={i ? 600 : 850} />
@@ -55,7 +55,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
       {live && <Fresh key={`d${n}`} stroke={last ?? dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} tint={hot && closes ? color.sun : undefined} duration={650} />}
       {closes && hot && <Fresh key={`k${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} delay={900} duration={500} />}
       {num !== undefined && (
-        <SvgText x={cx} y={cy + size * 0.353} textAnchor="middle" fontFamily={font.heavy} fontSize={size} fill={dim ? color.mute : color.ink}>
+        <SvgText x={cx} y={cy + size * 0.353} textAnchor="middle" fontFamily={font.heavy} fontSize={size} fill={n >= goal ? color.on : dim ? color.mute : color.ink}>
           {num}
         </SvgText>
       )}

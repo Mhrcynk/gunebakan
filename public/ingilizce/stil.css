@@ -1,8 +1,9 @@
 @font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(../ortak/nunito-600.woff2?v=1) format('woff2'); }
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(../ortak/nunito-900.woff2?v=1) format('woff2'); }
-:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #2f7f9e; --deep: #236a86; --tint: #bfdde8; --tarama: #2f7f9e; --pale: var(--g-ingilizce); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; }
-/* Gece görünümü. Ortak renkler ortak/renk.js içinde, buradakiler uygulamanın kendi renkleri */
-:root[data-gorunum=koyu] { --sea: #5AAAC8; --deep: #8CCAE0; --tint: #204B5C; --tarama: #2A6480; --sand: var(--g-sand); }
+:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #2f7f9e; --deep: #236a86; --tint: #bfdde8; --tarama: #2f7f9e; --pale: var(--g-ingilizce); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --dolu: var(--tint); --dsea: var(--sea); --on: var(--g-on); }
+/* Koyu görünüm. Ortak renkler ortak/renk.js içinde, buradakiler uygulamanın kendi renkleri.
+   --dolu ve --dsea: dolu düğme, onay ve biten adım (üstündeki yazı --on). --tint: üstünde uzun yazı duran yüzey. --simge: simgenin taraması */
+:root[data-gorunum=koyu] { --sea: #5AAAC8; --deep: #97D1E5; --tint: #22566B; --tarama: #2A6480; --simge: #3F839D; --dolu: #A9D3E2; --dsea: #2F7F9E; --sand: var(--g-sand); }
 .logo [stroke="#2A2418"], .buyukLogo [stroke="#2A2418"] { stroke: var(--ink); }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html { background: var(--g-white); color: var(--ink); font: 600 calc(16px * var(--g-y1, 1))/1.45 Nunito, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
@@ -33,7 +34,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 .buyukLogo { width: min(58vw, 236px, 34dvh); aspect-ratio: 340 / 356; animation: belir .6s var(--ease) both; }
 #ekran.renkli { background: var(--pale); }
 body:has(#ekran.renkli) { background: var(--pale); }
-.renkli .dugme.bos { background: var(--g-white); }
+.renkli .dugme.bos { background: var(--g-kutu); }
 .renkli .bitti { padding: 16px 0 26px; }
 .yigin { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .hata { color: var(--g-danger); font-size: calc(15px * var(--g-y1, 1)); margin-top: 8px; }
@@ -49,7 +50,7 @@ body:has(#ekran.renkli) { background: var(--pale); }
 .bugun li { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: calc(17px * var(--g-y1, 1)); }
 .bugun .oldu { color: var(--mute); }
 .kutucuk { display: grid; place-items: center; flex: none; }
-.kutucuk.dolu { background: var(--tint); box-shadow: inset 0 0 0 2.5px var(--ink); color: var(--ink); }
+.kutucuk.dolu { background: var(--dolu); box-shadow: inset 0 0 0 2.5px var(--ink); color: var(--on); }
 .tik { stroke-dasharray: 1; animation: ciz .35s .1s ease-out both; }
 .tamamlandi { display: flex; align-items: center; gap: 12px; padding: 4px 0 6px; }
 .tamamlandi b { display: block; font-size: calc(18px * var(--g-y1, 1)); line-height: 1.3; }
@@ -71,7 +72,7 @@ body:has(#ekran.renkli) { background: var(--pale); }
 .olcek { height: 22px; border-radius: 11px; background: var(--pale); margin-top: 18px; width: 100%; overflow: hidden; }
 .olcek i { transition-duration: .9s; }
 .dugme { width: 100%; min-height: 56px; font-weight: 900; font-size: calc(17px * var(--g-y1, 1)); padding: 8px 20px; }
-.dugme.bos { background: var(--g-white); }
+.dugme.bos { background: var(--g-kutu); }
 .iki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .iki .dugme { padding: 8px 6px; }
 .yazi { min-height: 44px; padding: 0 12px; font-weight: 900; font-size: calc(15.5px * var(--g-y1, 1)); }
@@ -86,7 +87,7 @@ body:has(#ekran.renkli) { background: var(--pale); }
 @keyframes bel { from { opacity: 0; } }
 .adimlar { display: flex; gap: 6px; margin: 8px 0 14px; }
 .adimlar button { flex: 1 1 auto; min-height: 44px; border-radius: 99px; background: var(--pale); color: var(--mute); font-weight: 900; font-size: calc(13.5px * var(--g-y1, 1)); padding: 0 5px; }
-.adimlar .oldu { background: var(--tint); color: var(--ink); }
+.adimlar .oldu { background: var(--dolu); color: var(--on); }
 
 .kucuk { font-weight: 900; font-size: calc(15px * var(--g-y1, 1)); min-height: 44px; padding: 0 16px; }
 .boyalar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
@@ -194,7 +195,7 @@ h2 { font-size: calc(17.5px * var(--g-y1, 1)); margin: 24px 0 2px; }
 @media (max-height: 640px) { .kelime { padding: 8px 0; } .kelime .cumle { font-size: calc(26px * var(--g-y2, 1)); } .ornek { margin-top: 14px; } .secenek { gap: 7px; } .secenek button { min-height: 48px; } .alt { padding-top: 12px; }  .halka { width: min(50vw, 168px); margin-top: 14px; } .halka b { font-size: calc(19px * var(--g-y1, 1)); } .adimlar { margin: 6px 0 10px; } .haftaBas { margin-top: 12px; } .bugun li { min-height: 34px; } .cumle { margin-top: 18px; } .yuva { min-height: 108px; } .konusma { gap: 6px; } }
 @media (min-width: 700px) { html, body { background: var(--pale); } #ekran { padding-left: 32px; padding-right: 32px; } }
 /* Renkli zeminde ikincil yazı koyulaşır, okunurluk 4,5'in altına inmesin */
-.sira.sec, .ornek.calan, .secenek .dogru, .balon.acik, .tamam .tas, .cip.sec { --mute: var(--g-soft); }
+.ornek.calan, .kalipK.calan, .balon.acik, .tamam .tas { --mute: var(--g-soft); --deep: var(--ink); }
 a.gizlilik { align-self: center; display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; color: var(--ink); font-weight: 900; font-size: calc(15px * var(--g-y1, 1)); text-decoration: none; }
 a.dugme { text-decoration: none; }
 a.dugme.bos { color: var(--ink); }
@@ -226,7 +227,7 @@ a.dugme.bos { color: var(--ink); }
 .yol b, .seviyeBas b { display: block; font-size: calc(18px * var(--g-y1, 1)); line-height: 1.3; }
 .yol > span > span, .seviyeK > span > span { display: block; color: var(--mute); font-size: calc(15px * var(--g-y1, 1)); line-height: 1.4; }
 .yol > span:last-child { display: grid; }
-.yol.one, .seviyeK.sec { --mute: var(--g-soft); }
+.seviyeK.sec { --mute: var(--g-soft); --deep: var(--ink); }
 .seviyeK.sec { border-radius: 26px; background: var(--tint); box-shadow: inset 0 0 0 3px var(--ink); }
 .seviyeK { align-items: flex-start; }
 .seviyeK > span:last-child { flex: 1; min-width: 0; }

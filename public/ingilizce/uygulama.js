@@ -414,8 +414,8 @@
     let o = '';
     if (tam) {
       const g = yeni >= 0;
-      o += `<circle cx="180" cy="180" r="124" fill="var(--tint)" class="${g ? 'bel' : ''}"${g ? ' style="animation-delay:.8s"' : ''}/>`;
-      o += halkaCizim.h.map((d, i) => `<path d="${d}" pathLength="1" class="${g ? 'ciz' : ''}"${g ? ` style="animation-delay:${0.9 + i * 0.4}s"` : ''} fill="none" stroke="var(--tarama)" stroke-width="${i ? 4 : 6.4}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+      o += `<circle cx="180" cy="180" r="124" fill="var(--dolu)" class="${g ? 'bel' : ''}"${g ? ' style="animation-delay:.8s"' : ''}/>`;
+      o += halkaCizim.h.map((d, i) => `<path d="${d}" pathLength="1" class="${g ? 'ciz' : ''}"${g ? ` style="animation-delay:${0.9 + i * 0.4}s"` : ''} fill="none" stroke="var(--dsea)" stroke-width="${i ? 4 : 6.4}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
     }
     halkaCizim.p.forEach((d, i) => {
       const a0 = i * 72 + 9;

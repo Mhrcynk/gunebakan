@@ -4,7 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useShar
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { DAY, Day, dateOf, DAYS_SHORT, formatDayLong, toDay, toISO } from '@/lib/calendar';
-import { Chain, closesOn, countIn, daysIn, doneToday, endOf, goalOf, isWaiting, lineFor, slips, weekLine } from '@/lib/chains';
+import { Chain, closesOn, countIn, daysIn, endOf, goalOf, isWaiting, lineFor, slips, weekLine } from '@/lib/chains';
 import { useShades } from '@/lib/look';
 import { scribbled } from '@/lib/pencil';
 import { friendLine, type Group, groupLine, partsOf, startsLine } from '@/lib/together';
@@ -12,16 +12,22 @@ import { color, font } from '@/theme';
 import { Avatar } from './Avatar';
 import { Box } from './Box';
 import { Burst } from './Burst';
+import { DONE_WIDTH, DoneButton, useDoneWidth } from './DoneButton';
 import { EmptySeat } from './Duo';
 import { Enter, Press, Swap } from './motion';
 import { Fresh, RingShape } from './Ring';
-import { Button, Txt } from './ui';
+import { Button, IconButton, Txt } from './ui';
 
 /** Kutunun iç boşluğu */
-const PAD = 14;
-const NAME = 19;
-const TALL = 46;
-const radius = (cell: number, now: boolean) => Math.min(now ? 21 : 18, cell * (now ? 0.45 : 0.41));
+const PAD = 12;
+const GAP = 8;
+const NAME = 17;
+const TALL = 34;
+/** Günler bundan dar kalacaksa düğme alt satıra iner (320'lik telefon ya da büyük yazıyla 360), bundan geniş açılmaz */
+const NARROW = 25;
+const NARROW_BIG = 29;
+const WIDE = 46;
+const radius = (cell: number, now: boolean) => Math.min(13.8, cell * 0.39) + (now ? 1.2 : 0);
 
 /** Yanında yürüyenlerin resimleri. Bugün işaretleyenin çevresi turuncudur */
 function Mates({ chain, group, week, today, onPress }: { chain: Chain; group: Group; week: Day; today: Day; onPress: () => void }) {
@@ -30,7 +36,7 @@ function Mates({ chain, group, week, today, onPress }: { chain: Chain; group: Gr
   return (
     <Press to={0.92} hitSlop={{ top: 8, bottom: 8, left: 4, right: 6 }} accessibilityRole="button" accessibilityLabel={`${one ? one.ad : `${group.mates.length + 1} kişi birlikte`}${line && `: ${line}`}. Birlikte ekranını aç`} onPress={onPress} style={{ flexDirection: 'row', minHeight: 30, alignItems: 'center' }}>
       {group.mates.map((m, i) => (
-        <View key={m.uid} style={{ marginLeft: i ? -7 : 0, padding: 2, borderRadius: 16, borderWidth: 2.5, borderColor: m.chain.days[toISO(today)] ? color.sun : color.white, backgroundColor: color.white }}><Avatar pic={m.resim} size={21} /></View>
+        <View key={m.uid} style={{ marginLeft: i ? -7 : 0, padding: 2, borderRadius: 16, borderWidth: 2.5, borderColor: m.chain.days[toISO(today)] ? color.sun : color.kutu, backgroundColor: color.kutu }}><Avatar pic={m.resim} size={21} /></View>
       ))}
     </Press>
   );
@@ -54,7 +60,7 @@ function Spot({ name, day, today, cell, marked, inside, locked, seed, label, onP
   const art = scribbled(c, y, r - 2.5, seed);
   return (
     <Press to={0.88} disabled={off} accessibilityRole="checkbox" accessibilityState={{ checked: marked, disabled: off }} accessibilityLabel={label} onPress={onPress} style={{ width: cell, height: NAME + TALL }}>
-      <Txt numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ textAlign: 'center', fontFamily: now ? font.heavy : font.regular, fontSize: 13, lineHeight: NAME, color: now ? color.ink : color.mute }}>{name}</Txt>
+      <Txt numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ textAlign: 'center', fontFamily: now ? font.heavy : font.regular, fontSize: cell < 32 ? 11.5 : 12, lineHeight: NAME, color: now ? color.ink : color.mute }}>{name}</Txt>
       <View style={{ width: cell, height: TALL }}>
         {now && fresh > 0 && <Burst key={fresh} cx={c} cy={y} r={r} delay={380} />}
         <Svg width={cell} height={TALL}>
@@ -62,24 +68,29 @@ function Spot({ name, day, today, cell, marked, inside, locked, seed, label, onP
             <Circle cx={c} cy={y} r={2.6} fill={color.faint} />
           ) : (
             <>
-              <Circle cx={c} cy={y} r={r} fill={marked ? color.tint : color.white} stroke={marked || now ? color.ink : color.faint} strokeWidth={now ? 3 : marked ? 2.2 : 1.8} />
-              {marked && (fresh ? <Fresh key={fresh} stroke={{ ...art, width: 2.4, color: 'hatch' }} duration={420} /> : <Path d={art.d} fill="none" stroke={color.hatch} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />)}
-              {marked && now && <Path transform={`translate(${c - 12} ${y - 12})`} d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.ink} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />}
+              <Circle cx={c} cy={y} r={r} fill={marked ? color.tint : color.kutu} stroke={marked || now ? color.ink : color.faint} strokeWidth={now ? 2.6 : marked ? 2 : 1.6} />
+              {marked && (fresh ? <Fresh key={fresh} stroke={{ ...art, width: 2, color: 'hatch' }} duration={420} /> : <Path d={art.d} fill="none" stroke={color.hatch} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />)}
+              {marked && now && <Path transform={`translate(${c - 9.6} ${y - 9.6}) scale(0.8)`} d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.on} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />}
             </>
           )}
         </Svg>
-        {inside && !(marked && now) && <Text allowFontScaling={false} style={{ position: 'absolute', left: 0, right: 0, top: 0, lineHeight: TALL, textAlign: 'center', fontFamily: font.heavy, fontSize: Math.min(14.5, r * 0.84), color: day > today ? color.mute : color.ink }}>{dateOf(day)}</Text>}
+        {inside && !(marked && now) && <Text allowFontScaling={false} style={{ position: 'absolute', left: 0, right: 0, top: 0, lineHeight: TALL, textAlign: 'center', fontFamily: font.heavy, fontSize: Math.min(13.5, r * 0.92), color: marked ? color.on : day > today ? color.mute : color.ink }}>{dateOf(day)}</Text>}
       </View>
     </Press>
   );
 }
 
 type Props = { chain: Chain; /** Son dokunulan zincir */ last: boolean; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Uygulamada daha hiçbir gün işaretlenmedi */ first: boolean; group: Group | null; /** Çağrı gitti, katılan yok */ invited: boolean; onSeen: () => void; onDay: (day: Day) => void; onFriend: () => void; onNote: () => void; onOpen: () => void };
-/** Bugün ekranında bir zincir, kendi kutusunda: haftanın halkası, adı ve kalanı, yedi günü, altta "Bugün yaptım" ile "Zincire git" */
+/** Bugün ekranında bir zincir, kendi kutusunda: haftanın halkası, adı ve kalanı, yedi günü ve günlerin yanında düğmesi. Ok zincirin içini açar */
 export function ChainCard({ chain, last, week, today, width, on, fresh, first, group, invited, onSeen, onDay, onFriend, onNote, onOpen }: Props) {
   const shades = useShades();
-  const cell = (width - PAD * 2 - 4) / 7;
   const past = today >= week + 7 * DAY;
+  // Düğmenin yeri, düğmesi olmayan zincirde de boş durur ki günler bütün kutularda alt alta gelsin. Geçen haftada düğme yoktur
+  const doneWidth = useDoneWidth();
+  const inner = width - PAD * 2 - 4;
+  const beside = (inner - doneWidth - GAP) / 7;
+  const under = beside < (doneWidth > DONE_WIDTH ? NARROW_BIG : NARROW);
+  const cell = Math.min(WIDE, past || under ? inner / 7 : beside);
   const done = !!chain.days[toISO(today)];
   const n = countIn(chain, week);
   const goal = goalOf(chain, week);
@@ -113,26 +124,31 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
   // Başlamamış ya da bitmiş zincir bugünden bir şey istemez
   const asks = !past && !chain.archived && !isWaiting(chain, today) && endOf(chain) > today;
   return (
-    <Box style={[{ width, padding: PAD, marginTop: 12 }, on && { borderColor: color.ink }]}>
+    <Box style={[{ width, paddingHorizontal: PAD, paddingTop: 7, paddingBottom: 10, marginTop: 9, borderRadius: 24 }, on && { borderColor: color.ink }]}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, back]} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View accessible accessibilityRole="image" accessibilityLabel={`Haftanın halkası: ${n >= goal ? 'kapandı' : `${goal} günün ${n} tanesi oldu`}`} style={{ marginLeft: -3, marginTop: -5 }}>
-          <Svg width={56} height={56} viewBox="4 3 56 56"><RingShape cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} hot={done && !past} seed={goal + 3} /></Svg>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View accessible accessibilityRole="image" accessibilityLabel={`Haftanın halkası: ${n >= goal ? 'kapandı' : `${goal} günün ${n} tanesi oldu`}`} style={{ marginLeft: -2, marginTop: -3 }}>
+          <Svg width={46} height={46} viewBox="4 3 56 56"><RingShape cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} hot={done && !past} seed={goal + 3} /></Svg>
         </View>
         <View style={{ flex: 1 }}>
-          <Txt accessibilityRole="header" numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 24 }}>{chain.name}</Txt>
+          <Txt accessibilityRole="header" numberOfLines={4} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 22 }}>{chain.name}</Txt>
           <View accessibilityLiveRegion="polite"><Swap value={status}>{(t) => <Txt kind="note" style={(t.startsWith('Oldu') || t === 'Halka kapandı') && { fontFamily: font.heavy, color: color.ink }}>{t}</Txt>}</Swap></View>
         </View>
-        {group ? <Mates chain={chain} group={group} week={week} today={today} onPress={onFriend} /> : invited && <Press hitSlop={8} accessibilityRole="button" accessibilityLabel="Arkadaşın bekleniyor. Çağrıyı aç" onPress={onFriend}><EmptySeat size={34} /></Press>}
+        {group ? <Mates chain={chain} group={group} week={week} today={today} onPress={onFriend} /> : invited && <Press hitSlop={8} accessibilityRole="button" accessibilityLabel="Arkadaşın bekleniyor. Çağrıyı aç" onPress={onFriend}><EmptySeat size={32} /></Press>}
+        <IconButton icon="next" label={`${chain.name} zincirine git`} onPress={onOpen} style={{ width: 40, height: 44, marginLeft: -6, marginRight: -6 }} />
       </View>
-      <View accessibilityRole="none" style={{ flexDirection: 'row', marginTop: 8 }}>
-        {DAYS_SHORT.map((short, i) => {
-          const day = week + i * DAY;
-          const marked = !!chain.days[toISO(day)];
-          const inside = day >= from && day < endOf(chain);
-          return <Spot key={day} name={day === today && cell >= 42 ? 'Bugün' : short} day={day} today={today} cell={cell} marked={marked} inside={inside || marked} locked={chain.archived} seed={i + chain.id.charCodeAt(chain.id.length - 1)} label={`${chain.name}, ${formatDayLong(day)}${day === today ? ', bugün' : !inside ? ', zincirde değil' : day > today ? ', henüz gelmedi' : ''}`} onPress={() => onDay(day)} />;
-        })}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 3 }}>
+        <View accessibilityRole="none" style={{ flexDirection: 'row' }}>
+          {DAYS_SHORT.map((short, i) => {
+            const day = week + i * DAY;
+            const marked = !!chain.days[toISO(day)];
+            const inside = day >= from && day < endOf(chain);
+            return <Spot key={day} name={day === today && cell >= 42 ? 'Bugün' : short} day={day} today={today} cell={cell} marked={marked} inside={inside || marked} locked={chain.archived} seed={i + chain.id.charCodeAt(chain.id.length - 1)} label={`${chain.name}, ${formatDayLong(day)}${day === today ? ', bugün' : !inside ? ', zincirde değil' : day > today ? ', henüz gelmedi' : ''}`} onPress={() => onDay(day)} />;
+          })}
+        </View>
+        {asks && !under && <DoneButton chain={chain} done={done} onPress={() => onDay(today)} />}
       </View>
+      {asks && under && <DoneButton wide chain={chain} done={done} onPress={() => onDay(today)} style={{ marginTop: 8 }} />}
       {!!own && <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: color.own, marginTop: 6 }}>{own}</Txt>}
       {!!left && (
         <Press accessibilityRole="button" accessibilityLabel={`${chain.name}, yarına bıraktığın satır: ${left}. Değiştir`} onPress={onNote} hitSlop={{ top: 4, bottom: 6 }} style={{ alignSelf: 'flex-start', marginTop: 6 }}>
@@ -140,10 +156,6 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
         </Press>
       )}
       {ask && <Enter y={6} style={{ alignSelf: 'flex-start', marginLeft: -8, marginTop: 4, marginBottom: -6 }}><Button small look="text" title="Yarına bir satır bırak" accessibilityLabel={`${chain.name}: yarına bir satır bırak`} onPress={onNote} /></Enter>}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-        {asks && <Button small look={done ? 'outline' : 'solid'} icon={done ? 'check' : undefined} title={done ? 'Bugün tamam' : doneToday(chain)} accessibilityLabel={`${chain.name}: ${done ? 'bugün tamam, gün sayfasını aç' : doneToday(chain)}`} onPress={() => onDay(today)} style={{ flexGrow: 1 }} />}
-        <Button small look="outline" title="Zincire git" accessibilityLabel={`${chain.name} zincirine git`} onPress={onOpen} style={(!asks || width < 300) && { flexGrow: 1 }} />
-      </View>
     </Box>
   );
 }

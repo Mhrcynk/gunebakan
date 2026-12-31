@@ -11,7 +11,7 @@ const STIL = `
 .ayarKart .dugme { margin-top: 14px; min-height: 54px; }
 .ayarKart .kucuk { margin-top: 12px; }
 .ayarKart .kisi { margin-bottom: 0; }
-.ayarSatir { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 10px 16px 10px 14px; text-align: left; border: 2px solid var(--g-line); border-top: 0; border-bottom-width: 1px; background: var(--g-white); color: var(--ink); text-decoration: none; }
+.ayarSatir { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 10px 16px 10px 14px; text-align: left; border: 2px solid var(--g-line); border-top: 0; border-bottom-width: 1px; background: var(--g-kutu); color: var(--ink); text-decoration: none; }
 /* Art arda gelen satırlar tek kutudadır (Günebakan'daki Box) */
 .ayarSatir:first-child, :not(.ayarSatir) + .ayarSatir { border-top: 2px solid var(--g-line); border-top-left-radius: 26px; border-top-right-radius: 26px; margin-top: 8px; }
 .ayarSatir:not(:has(+ .ayarSatir)) { border-bottom-width: 2px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; }
@@ -20,13 +20,13 @@ const STIL = `
 .ayarSatir b { display: block; font-size: 16px; line-height: 23px; }
 .ayarSatir > span > span { display: block; font-size: 14px; line-height: 20px; color: var(--mute); }
 .ayarSatir > .ik { flex: none; margin-right: -7px; }
-.anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: var(--g-white); position: relative; transition: background-color .2s; }
+.anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: var(--g-kutu); position: relative; transition: background-color .2s; }
 .anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
 .vaatler { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
 .vaatler li { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 23px; }
 [data-karsila] .buyukLogo { width: min(44vw, 176px, 24dvh); }
 @media (max-height: 620px) { .vaatler { gap: 6px; margin-top: 10px; } .vaatler li { font-size: 15.5px; line-height: 20px; } .vaatler .im { width: 36px; height: 36px; } .vaatler .im svg { width: 32px; height: 32px; } [data-karsila] .buyukLogo { width: 92px; } }
-[aria-checked=true] > .anahtar2 u { transform: translateX(24px); }
+[aria-checked=true] > .anahtar2 u { transform: translateX(24px); background: var(--g-topuz); }
 `;
 const stilKoy = () => {
   if (document.getElementById('ayar-stil')) return;

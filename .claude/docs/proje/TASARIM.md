@@ -39,11 +39,15 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Yalnızca ortak zincirden tanınan kişi de başka zincire çağrılabilir.
 
 ## Renkler ve görünüm (31 Aralık 2026)
-- Bütün renkler `ortak/renk.js` içinde, açık ve koyu (Gece) hâliyle. Ekrana ve stile renk kodu yazılmaz; `gorunum.test.ts` bunu ve okunurluğu (en az 4,5) denetler.
+- Bütün renkler `ortak/renk.js` içinde, açık ve koyu (Kömür, 31 Aralık 2026, kullanıcı seçti) hâliyle. Ekrana ve stile renk kodu yazılmaz; `gorunum.test.ts` bunu ve okunurluğu (en az 4,5) denetler.
 - Tarayıcıda renkler değişkendir (`--g-ink`). `public/ortak/gorunum.js` her sayfanın başında, ilk çizimden önce kurar. Kaynağı `ortak/gorunum.js`, derlemesi `npm run build:dock`. Değişince sayfalardaki `?v=` artırılır.
 - Günebakan `color.ink`, yan uygulamalar `var(--ink)` ve kendi renkleri için `stil.css` başındaki iki blok.
 - Renk değişimi canlandırılan yerde (`interpolateColor`) değişken çalışmaz, `useShades()` kullanılır.
-- Üstünde sayı duran tarama koyuda geri çekilir (`hatch`). Logoların ve profil çizimlerinin içi iki görünümde aynıdır.
+- Koyuda zemin gri (`white`), kutunun içi bir ton açıktır (`kutu`). Kutu, boş düğme, boş gün ve seçilmemiş yer `kutu` ile boyanır, `white` yalnızca sayfanın zeminidir.
+- Dolu yer (ana düğme, seçili gün, biten adım) iki görünümde de parlaktır: boyası `tint`, çizgisi `dugmeTara`, üstündeki yazı ve simge `on`, ikinci yazı `onSoft`. Dolu yerin üstüne `ink` yazılmaz, koyuda okunmaz. Yan uygulamada bunlar `--dolu`, `--dsea` ve `--on`; `--tint` üstünde uzun yazı duran yüzeydir.
+- Boyalı simgenin içi koyuda koyu turuncudur (`simgeBoya`, `simgeTara`), çizgisi açık kalır. Açık anahtarın topuzu `topuz`dur.
+- Kapalı düğme ve satır 0,55 solar (`KAPALI`), basılamayan ok 0,4. Yazı en az 4,5, yazı olmayan parça en az 3 fark ister.
+- Logoların ve profil çizimlerinin içi iki görünümde aynıdır.
 - Seçim cihazda durur (`gorunum/v1`): cihaza uy, açık, koyu; yazı normal, büyük. Büyük yazı 1,2 kat, başlıklar 1,1-1,15 kat. Yeni yazı `Txt` ile yazılır, yan uygulamada `calc(16px * var(--g-y1, 1))`.
 - iPhone uygulamasında renkleri telefon seçer (`DynamicColorIOS`), gerçek telefonda daha denenmedi. Widget şimdilik açık renktedir.
 
@@ -55,7 +59,7 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Üst satır her ekranda aynı yerde başlar (`topRoom`) ve 48 boyundadır (`BAR`). Dört yerin adı (`TabHead`), geri oku, artı ve Düzenle bu satırın ortasındadır.
 - Açılan ekran: `PageHead`. Üstte geri ya da kapat, altında ad (37, sığmazsa küçülür), altında 12 boşluk.
 - Liste satırında resim ya da simge 42, ara 14: yazılar her listede aynı yerde başlar.
-- Kutular kenar çizgisinde başlar ve biter. Bugün kutusunun iç boşluğu 14, satır kutusununki solda 14, sağda 16.
+- Kutular kenar çizgisinde başlar ve biter. Bugün kutusunun iç boşluğu 12, satır kutusununki solda 14, sağda 16.
 - Yan uygulamalarda aynı ölçüler `.ust`, `.bas` ve `ortak/ayar.js` içindedir.
 
 ## Düğmeler: halka (31 Aralık 2026)
@@ -74,7 +78,7 @@ Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnı
 - İnce kenarlı beyaz kutu (`Box`, köşe 26, kenar 2 `line`): dokunulan ya da birbirine ait olan şey. Her zincir bir kutu, birbirine ait satırlar tek kutu (`Box rows`), son satırın çizgisi görünmez. `Row` ve `PersonRow` hep kutunun içindedir.
 - Kum rengi ya da uygulamanın soluk rengi: yalnızca okunan ya da karar isteyen kart (`Card`, haber, çağrı, giriş kartı).
 - Satırın başındaki simge boyalıdır, çevresinde halka yoktur (`Simge`, yan uygulamada `Dock.im`).
-- Uygulamalar ekranında her yan uygulama Bugün'deki zincirler gibi kendi kutusundadır: logo, ne işe yaradığı, bu hafta ne yapıldığı, kendi renginde dolu düğmesi ("Devam et" ya da "Başla") ve bağlıysa "Zincire git" (31 Aralık 2026, kullanıcı seçti, "Bugün gibi kutular"). Düğmenin rengi `renk.js` içindeki `gecerBoya`, `gecerTara` ve eşleridir, yan uygulamanın `--tint` ve `--sea` değerleriyle aynı kalır.
+- Uygulamalar ekranında her yan uygulama Bugün'deki zincirler gibi kendi kutusundadır: logo, ne işe yaradığı, bu hafta ne yapıldığı, kendi renginde dolu düğmesi ("Devam et" ya da "Başla") ve bağlıysa "Zincire git" (31 Aralık 2026, kullanıcı seçti, "Bugün gibi kutular"). Düğmenin rengi `renk.js` içindeki `gecerBoya`, `gecerTara` ve eşleridir, yan uygulamanın `--dolu` ve `--dsea` değerleriyle aynı kalır.
 
 ## Simgeler (31 Aralık 2026)
 

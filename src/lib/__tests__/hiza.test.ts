@@ -18,3 +18,7 @@ test('yan uygulamaların üst satırı Günebakan ile aynı ölçüdedir', () =>
     ['padding: max(16px, calc(4px + env(safe-area-inset-top))) 24px', '.ust > .yuvarlak:first-child { width: 48px; height: 48px; margin-left: -7px; }', 'min-height: 48px; margin: 0 -14px 0 0;'].forEach((x) => expect([a, x, css.includes(x)]).toEqual([a, x, true]));
   });
 });
+test('Yaptım, Direndim ve Tamam her yerde aynı düğmedir ki işaretlenince hiçbir şey kaymasın', () => {
+  expect(found(/<DoneButton/).map((f) => f.split('/').pop()).sort()).toEqual(['ChainCard.tsx', 'ChainPanel.tsx']);
+  expect(found(/'Tamam' : /, ['DoneButton.tsx'])).toEqual([]);
+});

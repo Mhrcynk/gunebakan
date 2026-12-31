@@ -17,7 +17,7 @@ const Together = ({ h }: Art) => <GroupRing edged r={h * 0.27} face={Math.round(
 const Apps = ({ w, h }: Art) => <Capsule k={Math.min(1.1, w / CAPSULE.w, h / 160)} />;
 /** Uygulamanın işini anlatan dört sayfa. Gerisini yeri gelince çıkan ipuçları söyler (Tips.tsx) */
 export const SLIDES: { title: string; body: string; art: (a: Art) => ReactNode }[] = [
-  { title: 'Her gün bir parça.', body: 'Haftada kaç gün, sen seç. Yaptığın ya da uzak durduğun her gün bir parça olur.', art: () => null },
+  { title: 'Her gün bir parça.', body: 'Haftada kaç gün, sen seç. Yaptığın ya da direndiğin her gün bir parça olur.', art: () => null },
   { title: '52 hafta, bir güneş.', body: 'Kapanan her halka yılına bir ışın ekler. Boş gün zinciri bozmaz, pazartesi yeni halka başlar.', art: ({ h }) => <YearSun size={h} n={31} total={52} /> },
   { title: 'Yan yana daha kolay.', body: 'Bir zinciri arkadaşlarınla yürüt. Herkes haftasını kapatınca ortak halkanız da kapanır.', art: (a) => <Together {...a} /> },
   { title: 'Yanında üç uygulama.', body: 'Sigarayı bırak, İngilizce konuş, kitabını oku. Hepsi zincirine işlenir.', art: (a) => <Apps {...a} /> },

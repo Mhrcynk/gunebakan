@@ -26,11 +26,11 @@ export function Halka({ w, h, full, red, hue, stroke = 3, gap = 2.6 }: Look & { 
   for (let i = -h; full && i < w; i += 9) hatch += `M${i} ${h}L${i + h} 0`;
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-      <Path d={d} fill={full ? hue?.boya ?? color.tint : color.white} />
+      <Path d={d} fill={full ? hue?.boya ?? color.tint : color.kutu} />
       {full && (
         <>
           <Defs><ClipPath id={id}><Path d={d} /></ClipPath></Defs>
-          <G clipPath={`url(#${id})`}><Path d={hatch} stroke={hue?.tara ?? color.sun} strokeWidth={2.4} opacity={0.3} /></G>
+          <G clipPath={`url(#${id})`}><Path d={hatch} stroke={hue?.tara ?? color.dugmeTara} strokeWidth={2.4} opacity={0.3} /></G>
         </>
       )}
       <Path d={d} fill="none" stroke={red ? color.danger : color.ink} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={dash} strokeDashoffset={(round ? quarter : 0) / 2 - space / 2} />

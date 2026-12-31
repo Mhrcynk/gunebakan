@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 
 import { DAY, Day, DAYS_SHORT, formatDayLong, monthOf, MONTHS, weekday, yearOf } from '@/lib/calendar';
 import { SPRING, TIME } from '@/lib/motion';
+import { KAPALI, KAPALI_OK } from '../../ortak/renk';
 import { color, font } from '@/theme';
 import { aria, Swap } from './motion';
 import { IconButton, Txt } from './ui';
@@ -51,9 +52,9 @@ export function Calendar({ value, min, max, today, onChange }: Props) {
   return (
     <View style={styles.box}>
       <View style={styles.head}>
-        <IconButton icon="back" label="Önceki ay" onPress={() => first > min && turn(-1)} style={first <= min && { opacity: 0.25 }} />
+        <IconButton icon="back" label="Önceki ay" onPress={() => first > min && turn(-1)} style={first <= min && { opacity: KAPALI_OK }} />
         <Swap value={`${MONTHS[monthOf(first)]} ${yearOf(first)}`}>{(t) => <Txt kind="label" accessibilityLiveRegion="polite">{t}</Txt>}</Swap>
-        <IconButton icon="next" label="Sonraki ay" onPress={() => month(1) <= max && turn(1)} style={month(1) > max && { opacity: 0.25 }} />
+        <IconButton icon="next" label="Sonraki ay" onPress={() => month(1) <= max && turn(1)} style={month(1) > max && { opacity: KAPALI_OK }} />
       </View>
       <Animated.View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[styles.grid, grid]}>
         {here && width > 0 && <Animated.View pointerEvents="none" style={[styles.ball, ball]} />}
@@ -68,7 +69,7 @@ export function Calendar({ value, min, max, today, onChange }: Props) {
           return (
             <Pressable key={i} disabled={off} accessibilityRole="button" accessibilityLabel={formatDayLong(day)} accessibilityState={{ selected: on, disabled: off }} {...aria({ selected: on }, 'button')} onPress={() => onChange(day)} style={styles.cell}>
               <View style={[styles.day, day === today && { borderColor: color.ink }]}>
-                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, opacity: off ? 0.3 : 1 }}>{i + 1}</Txt>
+                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, opacity: off ? KAPALI : 1, ...(on && { color: color.on }) }}>{i + 1}</Txt>
               </View>
             </Pressable>
           );
