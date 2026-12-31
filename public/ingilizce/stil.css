@@ -216,7 +216,9 @@ a.dugme.bos { color: var(--ink); }
 .marka { white-space: nowrap; }
 .basKonu { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 13px; font-weight: 900; font-size: calc(15px * var(--g-y1, 1)); white-space: nowrap; }
 .basKonu i { display: none; }
-@media (max-width: 350px) { .basKonu { padding: 0 9px; } .basKonu span { display: none; } .basKonu i { display: grid; } }
+/* Dar telefonda ve büyük yazıda ad ile düğmeler yan yana sığsın diye Kelimeler simgeye iner */
+@media (max-width: 389px) { .basKonu { padding: 0 9px; } .basKonu span { display: none; } .basKonu i { display: grid; } }
+@media (max-width: 410px) { :root[data-yazi=buyuk] .basKonu:not(.basSeviye) { padding: 0 9px; } :root[data-yazi=buyuk] .basKonu span { display: none; } :root[data-yazi=buyuk] .basKonu i { display: grid; } }
 
 /* Seviye */
 .basSeviye { padding: 0 13px; }
