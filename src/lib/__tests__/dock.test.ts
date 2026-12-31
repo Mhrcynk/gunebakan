@@ -41,7 +41,7 @@ test('iç ekran hangi yerin içindeyse o seçilidir', () => {
   expect(TABS.map((t) => tabOf(t.path))).toEqual(['bugun', 'birlikte', 'uygulamalar', 'ben']);
   expect(['/chain/a', '/aim/a', '/day/a', '/new'].map(tabOf)).toEqual(['bugun', 'bugun', 'bugun', 'bugun']);
   expect(['/together/a', '/friend/b', '/invite', '/call/a', '/group/a'].map(tabOf)).toEqual(Array(5).fill('birlikte'));
-  expect(['/profile', '/book', '/how', '/archive', '/notifications', '/backup'].map(tabOf)).toEqual(Array(6).fill('ben'));
+  expect(['/profile', '/book', '/month/2027-03', '/how', '/archive', '/notifications', '/backup'].map(tabOf)).toEqual(Array(7).fill('ben'));
   expect([isRoot('/'), isRoot('/friends'), isRoot('/chain/a')]).toEqual([true, true, false]);
 });
 test('bekleyen çağrı ekran okuyucuya da söylenir', () => {

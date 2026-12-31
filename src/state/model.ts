@@ -45,6 +45,7 @@ export type Action =
   | { type: 'newYear'; year: number; keep: string[]; title: string }
   | { type: 'sawSunday'; today: Day }
   | { type: 'sawComeback'; id: string; today: Day }
+  | { type: 'sawMonth'; month: string }
   | { type: 'sound'; on: boolean }
   | { type: 'reminders'; on: boolean }
   | { type: 'notify'; kind: keyof Notify; on: boolean }
@@ -145,6 +146,8 @@ const step = (s: AppState, a: Action): AppState => {
       };
     case 'sawSunday':
       return { ...s, seen: { ...s.seen, sunday: toISO(mondayOf(a.today)) } };
+    case 'sawMonth':
+      return { ...s, seen: { ...s.seen, month: a.month } };
     case 'sawComeback':
       return { ...s, seen: { ...s.seen, comeback: { ...s.seen.comeback, [a.id]: toISO(a.today) } } };
     case 'sound':

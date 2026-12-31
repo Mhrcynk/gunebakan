@@ -11,6 +11,7 @@ import { PageHead } from '@/components/Head';
 import { Button, Field, Txt } from '@/components/ui';
 import { chainYear, formatWeek, toISO } from '@/lib/calendar';
 import { Chain, countIn, daysIn, goalOf, Page, allPages, pageYear } from '@/lib/chains';
+import { monthName, monthsOf } from '@/lib/month';
 import { LINE_MAX } from '@/lib/words';
 import { useStore } from '@/state/store';
 
@@ -60,16 +61,27 @@ export default function Book() {
   // Tek zincirin süreli defteri bölünmez; ötekiler cümlenin yılına göre ayrılır
   const all = state.chains.filter((c) => !id || c.id === id).map((c) => ({ c, pages: allPages(c) }));
   const split = !only?.weeks;
-  const years = [...new Set(all.flatMap(({ c, pages }) => pages.map((p) => pageYear(c, p.week))))].sort((a, b) => a - b);
+  // Ay sayfaları bütün zincirlerindir, tek zincirin defterinde durmaz
+  const lived = id ? [] : monthsOf(state.chains, today);
+  const years = [...new Set([...all.flatMap(({ c, pages }) => pages.map((p) => pageYear(c, p.week))), ...lived.map((m) => Number(m.slice(0, 4)))])].sort((a, b) => a - b);
   const [picked, setPicked] = useState<number | null>(null);
   // Kayıt ekrandan sonra gelebilir: elle seçilmediyse yıl her çizimde yeniden bulunur
   const year = [picked, Number(asked)].find((y) => !!y && years.includes(y)) ?? years[years.length - 1] ?? chainYear(today);
   const at = years.indexOf(year);
+  const months = lived.filter((m) => Number(m.slice(0, 4)) === year);
   const books = all.map(({ c, pages }) => ({ c, pages: split ? pages.filter((p) => pageYear(c, p.week) === year) : pages })).filter((x) => x.pages.length);
   return (
     <Screen>
       <PageHead title={split && years.length === 1 ? `${year} defteri` : 'Defter'} note={only?.name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       {split && years.length > 1 && <YearTurner years={years} at={at} onTurn={setPicked} />}
+      {months.length > 0 && (
+        <View style={{ marginBottom: 6 }}>
+          <Txt kind="label" accessibilityRole="header">Ayların</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+            {months.map((m) => <Button key={m} small look="outline" title={monthName(m)} accessibilityLabel={`${monthName(m)} ${year} sayfası`} onPress={() => router.push({ pathname: '/month/[ay]', params: { ay: m } })} />)}
+          </View>
+        </View>
+      )}
       {!books.length && <Empty title="Henüz cümle yok" body="Halkan kapanınca o haftadan aklında kalanı yazarsın, burada birikir." />}
       {books.map(({ c, pages }) => (
         <View key={c.id}>

@@ -140,6 +140,16 @@
       }
     return Object.fromEntries(Object.keys(t).sort().map((h) => [h, [t[h].n > 0 && `${t[h].n} sayfa`, t[h].dk > 0 && sureYazi(t[h].dk)].filter(Boolean).join(', ')]).filter(([, y]) => y));
   };
+  /** Günebakan'ın ay sayfası için: ay -> "412 sayfa, bir kitap bitti". Hafta, pazartesisinin ayına sayılır */
+  const aylar = (s) => {
+    const t = {};
+    const ay = (g) => (t[pazartesi(g).slice(0, 7)] = t[pazartesi(g).slice(0, 7)] || { n: 0, son: 0 });
+    for (const k of kitaplar(s)) {
+      for (const o of okumalar(s, k.id)) ay(o.g).n += o.n;
+      if (k.durum === 'bitti' && k.son) ay(k.son).son += 1;
+    }
+    return Object.fromEntries(Object.keys(t).sort().map((h) => [h, [t[h].n > 0 && `${t[h].n} sayfa`, t[h].son > 0 && `${t[h].son === 1 ? 'bir' : t[h].son} kitap bitti`].filter(Boolean).join(', ')]).filter(([, y]) => y));
+  };
 
   // ---- bitiş günü ----
   const PENCERE = 21;
@@ -228,7 +238,7 @@
   /** 10 ya da 13 haneliyse ISBN sayılır */
   const isbn = (t) => { const x = String(t).replace(/[\s-]/g, ''); return /^(\d{13}|\d{9}[\dXx])$/.test(x) ? x.toUpperCase() : null; };
 
-  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, bitis, gunluk, alintilar, donen, sonuclar, isbn };
+  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, aylar, bitis, gunluk, alintilar, donen, sonuclar, isbn };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

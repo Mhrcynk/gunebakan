@@ -307,7 +307,7 @@ export type Moment =
   | { kind: 'newYear' }
   | { kind: 'finish'; id: string };
 
-export type Seen = { year: number | null; sunday: ISODate | null; comeback: Record<string, ISODate>; /** Okunan ipuçları (tips.ts) */ tips?: Record<string, 1> };
+export type Seen = { year: number | null; sunday: ISODate | null; comeback: Record<string, ISODate>; /** Sayfası gösterilen son ay: '2027-03' (month.ts) */ month?: string; /** Okunan ipuçları (tips.ts) */ tips?: Record<string, 1> };
 
 /** Uygulama açılınca tam ekran gösterilecek tek özel an: yeni yıl ya da biten zincir */
 export const nextMoment = (chains: Chain[], seen: Seen, today: Day): Moment | null => {

@@ -447,7 +447,7 @@
         S.bilinen = B.sonrasi(z, gidecek);
         yaz(true);
       }
-      const ozet = { zincir: z ? z.id : '', haftalar: Kayit.haftalar(S), z: tek('zincir').z || 0 };
+      const ozet = { zincir: z ? z.id : '', haftalar: Kayit.haftalar(S), aylar: Kayit.aylar(S), z: tek('zincir').z || 0 };
       if (!Dock.ozetGuncel(ozet, uzak.ozet, Kayit.ayni)) await B.ozetYaz(uid, ozet);
       hesapHata = '';
       if ((degisti || (bagSor() && !ekran.querySelector('[data-bag]'))) && evdeMi()) ana(null);

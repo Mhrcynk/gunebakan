@@ -88,7 +88,7 @@ export default function Settings() {
         </Press>
       )}
       <Row icon="bayrak" title="Biten zincirler" note={old ? `${old} zincir` : 'Henüz yok'} onPress={() => router.push('/archive')} />
-      <Row icon="defter" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Halkan kapanınca yazdığın cümleler'} onPress={() => router.push('/book')} />
+      <Row icon="defter" title="Defterin" note={lines ? `Kapanan haftalardan ${lines} cümle` : 'Yazdığın cümleler ve ayların sayfası'} onPress={() => router.push('/book')} />
       </Box>
       <Head>Uygulama</Head>
       <Box rows>

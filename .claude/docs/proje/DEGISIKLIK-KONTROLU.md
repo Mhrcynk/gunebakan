@@ -22,7 +22,7 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 
 ## Ara sıra çıkanlar
 - Dönüş ve pazar kartı (`Moment`), bitiş (`finish`), yeni yıl (`new-year`)
-- Defter (`book`)
+- Defter (`book`) ve ayın sayfası (`month`): kendiliğinden açılan ve Defter'den açılan hâli, bir ve dört zincirle, boş ayla, geçen yılın ayıyla, yan uygulaması olan ve olmayan zincirle
 - Ben (`(tabs)/settings`), Bildirimler, Biten zincirler
 
 ## Uygulamanın dışı

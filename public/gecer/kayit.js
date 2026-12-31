@@ -124,6 +124,17 @@
     }
     return Object.fromEntries(Object.entries(h).map(([p, [n, g]]) => [p, `${n} kez canın çekti, ${g === n ? 'hepsi' : g} geçti`]));
   };
+  /** Günebakan'ın ay sayfası için: ay -> metin. Hafta, pazartesisinin ayına sayılır */
+  const aylar = (s) => {
+    const h = {};
+    for (const x of Object.values(s.istek)) {
+      const p = pazartesi(x.s < 6 ? ekle(x.g, -1) : x.g).slice(0, 7);
+      h[p] = h[p] || [0, 0];
+      h[p][0] += 1;
+      if (x.son === 'gecti') h[p][1] += 1;
+    }
+    return Object.fromEntries(Object.entries(h).map(([p, [n, g]]) => [p, `${n} kez canın çekti, ${g === n ? (n === 1 ? 'geçti' : 'hepsi geçti') : `${g} kez geçti`}`]));
+  };
   /** Son iki günde işaretlenmeden kalan gün */
   const unutulan = (s, bugun) => {
     if (!s.tek.birak) return null;
@@ -200,7 +211,7 @@
     return t ? `${TETIK[t][0]}: ${plan(t)}` : 'Canın çekerse “Canım çekti”ye dokun.';
   };
 
-  const Kayit = { DILIM, TETIK, haberSaati, haberSozu, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, istekGunleri, temiz };
+  const Kayit = { DILIM, TETIK, haberSaati, haberSozu, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, aylar, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, istekGunleri, temiz };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

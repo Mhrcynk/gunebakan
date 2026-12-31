@@ -15,7 +15,7 @@ export const SISTERS: Sister[] = [
  * Belgenin "yan" alanı, girişsizde yan/v1 kutusu. Yan uygulama yazar (ortak/bulut.mjs, ortak/yerel.js), Günebakan yalnızca istek yazar.
  * z: bağın yan uygulamada seçildiği an. istek: Uygulamalar'daki anahtarla yapılan seçim
  */
-export type SisterNote = { zincir?: string; haftalar?: Record<ISODate, string>; z?: number; istek?: { zincir: string; z: number } };
+export type SisterNote = { zincir?: string; haftalar?: Record<ISODate, string>; /** Ay -> o ay yapılan iş: '2027-03' (month.ts) */ aylar?: Record<string, string>; z?: number; istek?: { zincir: string; z: number } };
 export type SisterNotes = Partial<Record<SisterId, SisterNote>>;
 
 /** Yan uygulama için açılan zincirin kimliği. Eskisi biten zincirlerde duruyorsa üstüne yazılmaz (ortak/yerel.js, yeniKimlik) */

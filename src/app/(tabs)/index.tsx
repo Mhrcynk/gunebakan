@@ -20,6 +20,7 @@ import { aimState, isNewlyReady } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
 import { BLANK, Chain, dayParts, goalOf, isLive, nextMoment, nextNudge, shownIn } from '@/lib/chains';
 import { useLook } from '@/lib/look';
+import { dueMonth } from '@/lib/month';
 import { isSeen } from '@/lib/tips';
 import { openUrge } from '@/lib/urge';
 import { arcsOf } from '@/lib/pencil';
@@ -141,10 +142,13 @@ function Today() {
       const linked = m ? null : live.map((c) => { const g = together.withOthers(c); const w = g && toCelebrate(c, g, today); return w ? { id: c.id, week: toISO(w) } : null; }).find(Boolean);
       // Zincir bittiyse de ucundaki önce söylenir
       const ready = m?.kind === 'newYear' || linked ? undefined : state.chains.find((c) => !c.archived && isNewlyReady(c, aimState(c, together.groupOf(c), today)));
-      if ((!m && !linked && !ready) || isaret || ac) return;
+      // Ayın sayfası hiçbirinin önüne geçmez
+      const month = m || linked || ready || nudge ? null : dueMonth(state.chains, state.seen, today);
+      if ((!m && !linked && !ready && !month) || isaret || ac) return;
       const timer = setTimeout(() => {
         if (linked) return router.push({ pathname: '/linked/[id]', params: linked });
         if (ready) return router.push({ pathname: '/aim-ready/[id]', params: { id: ready.id } });
+        if (month) return router.push({ pathname: '/month/[ay]', params: { ay: month, yeni: '1' } });
         if (!m) return;
         if (m.kind === 'newYear') router.push('/new-year');
         else router.push({ pathname: '/finish/[id]', params: { id: m.id } });
