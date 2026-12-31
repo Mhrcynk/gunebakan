@@ -21,7 +21,7 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - Zincir ekranı (`ChainPanel`, `Figure`, `WeekStrip`) ve altındaki satırlar (`ChainLinks`)
 
 ## Ara sıra çıkanlar
-- Dönüş ve pazar kartı (`Moment`), bitiş (`finish`), yeni yıl (`new-year`)
+- Dönüş ve pazar kartı (`Moment`; pazar kartının hedef soran hâli de: 2 gün, 2 ya da 3 gün, 1 ile 4 gün arası, iş günü zinciri, yanıttan sonra Bugün, zincir ekranı ve bağlı yan uygulama), bitiş (`finish`), yeni yıl (`new-year`)
 - Defter (`book`) ve ayın sayfası (`month`): kendiliğinden açılan ve Defter'den açılan hâli, bir ve dört zincirle, boş ayla, geçen yılın ayıyla, yan uygulaması olan ve olmayan zincirle
 - Ben (`(tabs)/settings`), Bildirimler, Biten zincirler
 

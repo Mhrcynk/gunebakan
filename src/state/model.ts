@@ -1,4 +1,4 @@
-import { chainYear, Day, ISODate, mondayOf, toISO } from '@/lib/calendar';
+import { chainYear, Day, ISODate, mondayOf, toISO, WEEK } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
 import type { Aim, Done } from '@/lib/aim';
 import { mergeChains } from '@/lib/backup';
@@ -45,6 +45,8 @@ export type Action =
   | { type: 'newYear'; year: number; keep: string[]; title: string }
   | { type: 'sawSunday'; today: Day }
   | { type: 'sawComeback'; id: string; today: Day }
+  /** "Halkan sana uysun" yanıtı. goal yarından geçerli olur, boşsa böyle kalır */
+  | { type: 'easier'; id: string; goal: Goal | null; today: Day }
   | { type: 'sawMonth'; month: string }
   | { type: 'sound'; on: boolean }
   | { type: 'reminders'; on: boolean }
@@ -150,6 +152,11 @@ const step = (s: AppState, a: Action): AppState => {
       return { ...s, seen: { ...s.seen, month: a.month } };
     case 'sawComeback':
       return { ...s, seen: { ...s.seen, comeback: { ...s.seen.comeback, [a.id]: toISO(a.today) } } };
+    case 'easier': {
+      // Pazarın öteki kartı da o gün çıkmaz
+      const seen = { ...s.seen, sunday: toISO(mondayOf(a.today)), easier: { ...s.seen.easier, [a.id]: toISO(a.today) } };
+      return edit({ ...s, seen }, a.id, (c) => (a.goal ? withGoal(c, a.goal, mondayOf(a.today) + WEEK) : c));
+    }
     case 'sound':
       return { ...s, sound: a.on };
     case 'reminders':

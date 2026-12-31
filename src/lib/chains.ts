@@ -127,8 +127,14 @@ export const daysIn = (c: Chain, week: Day): number => roomOf(c, week);
 export const restsIn = (c: Chain, week: Day): boolean => week >= firstWeek(c) && daysIn(c, week) === 0;
 /** Yeni gün sayısı bu haftadan geçerlidir, kapanmış eski halkalar değişmez */
 export const withGoal = (c: Chain, goal: Goal, today: Day): Chain => {
-  if (goal === c.goal) return c;
   const week = toISO(mondayOf(today));
+  // Yarından geçerli olacak diye yazılmış yeni sayı varsa önce o geri alınır, yoksa eski haftaların hedefi karışır
+  const waiting = Object.keys(c.past ?? {}).find((k) => k > week);
+  if (waiting) {
+    const { [waiting]: old, ...past } = c.past!;
+    return withGoal({ ...c, goal: old, past }, goal, today);
+  }
+  if (goal === c.goal) return c;
   const past = firstWeek(c) >= mondayOf(today) || c.past?.[week] ? c.past : { ...c.past, [week]: c.goal };
   return { ...c, goal, ...(past ? { past } : null) };
 };
@@ -307,7 +313,7 @@ export type Moment =
   | { kind: 'newYear' }
   | { kind: 'finish'; id: string };
 
-export type Seen = { year: number | null; sunday: ISODate | null; comeback: Record<string, ISODate>; /** Sayfası gösterilen son ay: '2027-03' (month.ts) */ month?: string; /** Okunan ipuçları (tips.ts) */ tips?: Record<string, 1> };
+export type Seen = { year: number | null; sunday: ISODate | null; comeback: Record<string, ISODate>; /** Sayfası gösterilen son ay: '2027-03' (month.ts) */ month?: string; /** Okunan ipuçları (tips.ts) */ tips?: Record<string, 1>; /** Zincir -> "halkan sana uysun" sorusunun yanıtlandığı gün */ easier?: Record<string, ISODate> };
 
 /** Uygulama açılınca tam ekran gösterilecek tek özel an: yeni yıl ya da biten zincir */
 export const nextMoment = (chains: Chain[], seen: Seen, today: Day): Moment | null => {
@@ -316,7 +322,26 @@ export const nextMoment = (chains: Chain[], seen: Seen, today: Day): Moment | nu
   return finished ? { kind: 'finish', id: finished.id } : null;
 };
 /** Ana ekranda kart olarak durur, araya tam ekran girmez */
-export type Nudge = { kind: 'comeback' | 'sunday'; id: string };
+export type Nudge = { kind: 'comeback' | 'sunday'; id: string } | { kind: 'easier'; id: string; /** Üç haftada yapılan gün sayıları, bu hafta sonda */ did: number[]; goal: Goal };
+/** Yanıtlanınca aynı zincir için bu kadar hafta sorulmaz */
+const ASK_AGAIN = 12;
+/**
+ * Halkan sana uysun: üç hafta üst üste yarım kalan zincire yapabildiği kadarı önerilir. Hedefi düşürmek yalnızca yapma zincirinde sorulur:
+ * bırakma zincirinde az gün direnmek hedef gibi görünmesin. Hiç yapılmayan hafta aradır, tatille kısalan hafta sayılmaz.
+ */
+export const easierFor = (c: Chain, seen: Seen, today: Day): { did: number[]; goal: Goal } | null => {
+  const week = mondayOf(today);
+  if (c.quit || endOf(c) <= week + WEEK || toDay(c.start) > week - 2 * WEEK) return null;
+  const asked = seen.easier?.[c.id];
+  if (asked && today - toDay(asked) < ASK_AGAIN * WEEK) return null;
+  const did: number[] = [];
+  for (const w of [week - 2 * WEEK, week - WEEK, week]) {
+    const n = countIn(c, w);
+    if (!n || askedIn(c, w) !== c.goal || goalOf(c, w) !== c.goal || n >= c.goal) return null;
+    did.push(n);
+  }
+  return { did, goal: Math.max(...did) as Goal };
+};
 export const nextNudge = (chains: Chain[], seen: Seen, now: Date, today: Day): Nudge | null => {
   const live = chains.filter((c) => isLive(c, today) && !isWaiting(c, today));
   // Dönüş kartı günde en çok bir kez çıkar; aynı zincir için bir hafta sonra yeniden sorar
@@ -331,6 +356,10 @@ export const nextNudge = (chains: Chain[], seen: Seen, now: Date, today: Day): N
   if (weekday(today) === 6 && now.getHours() >= 17 && seen.sunday !== toISO(week)) {
     // Bugünü işaretleyince kapanacak halka için henüz sorma
     const reach = (c: Chain) => countIn(c, week) + (c.days[toISO(today)] || offOf(c, today) ? 0 : 1);
+    for (const c of live) {
+      const easier = reach(c) < goalOf(c, week) ? easierFor(c, seen, today) : null;
+      if (easier) return { kind: 'easier', id: c.id, ...easier };
+    }
     const half = live.find((c) => reach(c) < goalOf(c, week) && firstWeek(c) < week + DAY);
     if (half) return { kind: 'sunday', id: half.id };
   }
