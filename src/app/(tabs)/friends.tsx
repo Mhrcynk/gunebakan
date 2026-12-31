@@ -13,7 +13,7 @@ import { Chevron, TabHead } from '@/components/Head';
 import { Button, IconButton, Txt } from '@/components/ui';
 import { DAY, formatDay, localToday, mondayOf } from '@/lib/calendar';
 import { isLive } from '@/lib/chains';
-import { andList, friendLine, groupLine, partsOf, seatsOf, startsLine } from '@/lib/together';
+import { andList, friendLine, groupSay, seatsOf, startsLine } from '@/lib/together';
 import { useInvite } from '@/state/useInvite';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -57,7 +57,7 @@ function List() {
     const soon = startsLine(c, g, week);
     if (soon) return soon;
     if (g.mates.length === 1) return `${g.mates[0].ad.split(' ')[0]} ile, ${friendLine(g.mates[0].chain, week, today)}`;
-    return `${g.mates.length + 1} kişi, ${groupLine(partsOf(c, together.me, g, week, today), today)}`;
+    return `${g.mates.length + 1} kişi, ${groupSay(c, together.me, g, week, today)}`;
   };
   const friendNote = (uid: string) => {
     const names = shared.filter(({ g }) => g.mates.some((m) => m.uid === uid)).map(({ c }) => c.name);

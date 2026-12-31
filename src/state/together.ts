@@ -5,7 +5,7 @@ import { type Aim, carry, type Done, kept } from '@/lib/aim';
 import { Day, mondayOf, toISO } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
 import type { Cloud } from '@/lib/cloud';
-import { andList, Bond, Card, Friend, friendsFrom, Group, GroupDoc, groupIn, INVITE_DAYS, INVITE_URL, Link, linksFrom, mySide, newBond, newGroup, sameSide, shortNames, sideOf, tieNames } from '@/lib/together';
+import { andList, Bond, Card, Friend, friendsFrom, Group, GroupDoc, groupIn, INVITE_DAYS, INVITE_URL, Link, linksFrom, mySide, newBond, newGroup, onlyWork, sameSide, shortNames, sideOf, tieNames } from '@/lib/together';
 import type { Action, AppState } from './model';
 
 /** Bir arkadaştan gelen, daha yanıtlanmamış çağrı */
@@ -67,6 +67,8 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
   const codes = [...new Set(state.chains.flatMap((c) => c.ortak?.kod ?? []))].sort().join();
   const tidied = useRef(new Set<string>());
   const seeded = useRef(new Set<string>());
+  /** İş günü alanlarıyla en son gönderilen taraf */
+  const sentWork = useRef(new Map<string, string>());
   const latest = useRef({ chains: state.chains, docs });
   latest.current = { chains: state.chains, docs };
 
@@ -160,7 +162,14 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
       const p = kod ? docs[kod] : null;
       if (!kod || !p || !p.kisiler.includes(uid)) return [];
       const side = mySide(c, me, p, uid);
-      return sameSide(side, p.k[uid]) ? [] : [() => cloud.current?.groups.write(kod, uid, side).catch(quiet('Ortak kayıt yazılamadı'))];
+      if (sameSide(side, p.k[uid])) return [];
+      const text = JSON.stringify(side);
+      // Eski sürüm sildiyse bir kez daha yazılmaz, uygulama yeniden açılınca ya da kayıt değişince gider
+      if (onlyWork(side, p.k[uid]) && sentWork.current.get(kod) === text) return [];
+      return [() => {
+        sentWork.current.set(kod, text);
+        cloud.current?.groups.write(kod, uid, side).catch(quiet('Ortak kayıt yazılamadı'));
+      }];
     });
     for (const [kod, b] of Object.entries(bonds ?? {})) {
       const mine = b.k[uid];

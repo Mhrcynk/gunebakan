@@ -61,7 +61,7 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
   const active = play && !still && n > 0 ? play : null;
   const [doneKey, setDoneKey] = useState<number | null>(null);
   const running = !!active && doneKey !== active.key;
-  const full = n >= goal;
+  const full = goal > 0 && n >= goal;
   const arcs = arcsOf(goal);
   const plan = drawingPlan(active?.index ?? 0, active?.closes ?? false, arcs);
   const t = useSharedValue(running ? 0 : plan.total);
@@ -126,7 +126,8 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
       {active && <Burst key={active.key} cx={cx} cy={cy} r={r} big={active.closes} delay={arc * 1000} />}
       <Animated.View style={[{ position: 'absolute', width, height, transformOrigin: [cx, cy, 0] }, pop]}>
         <Svg width={width} height={height}>
-          <Path d={templatePath(cx, cy, r, n, 0, arcs, !bare, length)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
+          {goal === 0 && <Circle cx={cx} cy={cy} r={r} fill={color.sand} />}
+          <Path d={goal === 0 ? '' : templatePath(cx, cy, r, n, 0, arcs, !bare, length)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
           {full && !(running && closes) && hatch.map((h, i) => <Still key={`h${i}`} stroke={h} />)}
           {running && closes && timed.filter((x) => hatch.includes(x.stroke)).map((x, i) => <Drawn key={`a${i}`} item={x} t={t} />)}
           {days.filter((d) => !live.includes(d)).map((d, i) => (

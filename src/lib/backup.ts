@@ -1,12 +1,13 @@
 import { Day, ISODate, toISO } from './calendar';
 import type { Chain } from './chains';
 import type { SisterId } from './sisters';
+import { type Leave, readLeave } from './workdays';
 
 /** Kayıt dosyası: zincirler ve yan uygulamaların bu cihazdaki kaydı. Hesap kimliği, arkadaşlar ve resim girmez */
-export type Backup = { uygulama: 'gunebakan'; surum: 1; tarih: ISODate; zincirler: Chain[]; yan: Partial<Record<SisterId, unknown>> };
+export type Backup = { uygulama: 'gunebakan'; surum: 1; tarih: ISODate; zincirler: Chain[]; /** İzin günleri. Eski dosyada yoktur */ izin?: Leave; yan: Partial<Record<SisterId, unknown>> };
 export const SISTER_KEYS: Record<SisterId, string> = { gecer: 'gecer/v1', ingilizce: 'ingilizce/v1', kitap: 'kitap/v1' };
 
-export const makeBackup = (chains: Chain[], sisters: Partial<Record<SisterId, string | null>>, today: Day): Backup => {
+export const makeBackup = (chains: Chain[], sisters: Partial<Record<SisterId, string | null>>, today: Day, leave: Leave = {}): Backup => {
   const yan: Backup['yan'] = {};
   for (const id of Object.keys(SISTER_KEYS) as SisterId[]) {
     try {
@@ -16,7 +17,7 @@ export const makeBackup = (chains: Chain[], sisters: Partial<Record<SisterId, st
       // Okunamayan kayıt dosyaya girmez, ötekiler yine yazılır
     }
   }
-  return { uygulama: 'gunebakan', surum: 1, tarih: toISO(today), zincirler: chains.map(({ ortak: _tie, ...c }) => c), yan };
+  return { uygulama: 'gunebakan', surum: 1, tarih: toISO(today), zincirler: chains.map(({ ortak: _tie, izin: _leave, ...c }) => c), ...(Object.keys(leave).length ? { izin: leave } : null), yan };
 };
 export const backupName = (today: Day) => `gunebakan-${toISO(today)}.json`;
 
@@ -25,7 +26,7 @@ export const readBackup = (text: string): Backup | null => {
   try {
     const b = JSON.parse(text) as Partial<Backup> | null;
     if (b?.uygulama !== 'gunebakan' || !Array.isArray(b.zincirler)) return null;
-    return { uygulama: 'gunebakan', surum: 1, tarih: b.tarih ?? '', zincirler: b.zincirler, yan: b.yan && typeof b.yan === 'object' ? b.yan : {} };
+    return { uygulama: 'gunebakan', surum: 1, tarih: b.tarih ?? '', zincirler: b.zincirler, ...(b.izin ? { izin: readLeave(b.izin) } : null), yan: b.yan && typeof b.yan === 'object' ? b.yan : {} };
   } catch {
     return null;
   }

@@ -10,7 +10,7 @@ import { Collapse } from '@/components/motion';
 import { Row } from '@/components/Row';
 import { Button, Txt } from '@/components/ui';
 import { mondayOf, toISO } from '@/lib/calendar';
-import { goalText } from '@/lib/chains';
+import { ruleOf } from '@/lib/chains';
 import { useLook } from '@/lib/look';
 import { openSister } from '@/lib/openSister';
 import { freshId, Sister, SisterId, SISTERS } from '@/lib/sisters';
@@ -77,7 +77,7 @@ export default function Apps() {
                   bare
                   on={!!chain || asking === s.id}
                   title={chain ? `${chain.name} zincirine işlenir` : 'Zincirine işlensin'}
-                  note={chain ? (waits ? 'Uygulamayı açınca yaptığın günler de gelir' : `${goalText(chain.goal)}, ${chain.time}`) : asking === s.id ? 'Hangi zincire işlensin?' : 'Açınca hangi zincir olduğunu sorar'}
+                  note={chain ? (waits ? 'Uygulamayı açınca yaptığın günler de gelir' : `${ruleOf(chain, today)}, ${chain.time}`) : asking === s.id ? 'Hangi zincire işlensin?' : 'Açınca hangi zincir olduğunu sorar'}
                   onPress={() => (chain ? pick(s, '') : setAsking(asking === s.id ? null : s.id))}
                 />
                 <Collapse open={!chain && asking === s.id}>

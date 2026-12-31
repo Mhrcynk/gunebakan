@@ -15,7 +15,7 @@ import { closesOn, countIn, doneLabel, doneToday, daysIn, endOf, goalOf, lineFor
 import { arcsOf } from '@/lib/pencil';
 import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
-import { friendLine, groupLine, partsOf, seatsOf, startsLine } from '@/lib/together';
+import { friendLine, groupSay, seatsOf, startsLine } from '@/lib/together';
 import { useStage } from '@/lib/stage';
 import { useChain, useStore } from '@/state/store';
 import { font } from '@/theme';
@@ -114,7 +114,7 @@ function DaySheet() {
           {group && !friend && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}>
               <GroupRing r={17} slices={seatsOf(chain, together.me, group, week, today)} />
-              <Txt numberOfLines={2} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{group.mates.length + 1} kişi birlikte</Txt>, {startsLine(chain, group, week) || groupLine(partsOf(chain, together.me, group, week), today)}</Txt>
+              <Txt numberOfLines={2} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{group.mates.length + 1} kişi birlikte</Txt>, {startsLine(chain, group, week) || groupSay(chain, together.me, group, week, today)}</Txt>
             </View>
           )}
           {asking ? (

@@ -19,7 +19,7 @@ import { Slides } from '@/components/Slides';
 import { PageHead } from '@/components/Head';
 import { Button, Card, Field, Icon, Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
-import { Chain, countIn, Goal, goalOf, goalText } from '@/lib/chains';
+import { Chain, countIn, Goal, goalOf, goalText, ruleOf } from '@/lib/chains';
 import { openPrivacy } from '@/lib/openSister';
 import { dropInvite, pendingInvite, saidYes, sayYes } from '@/lib/pendingInvite';
 import { useStage } from '@/lib/stage';
@@ -65,7 +65,7 @@ function FromCall({ kod }: { kod: string }) {
       from={call.from.ad}
       onBack={back}
       take={(chain, add) => together.join(kod, chain, add)}
-      ring={<GroupRing r={48} face={38} slices={[...call.doc.kisiler.map((id) => { const c = chainOf(call.doc.k[id]); const week = mondayOf(today); return { q: c ? Math.min(1, countIn(c, week) / goalOf(c, week)) : 0, pic: kimlik(call.doc.k[id], null).resim }; }), { q: 0, pic: together.me.resim }]} label={`${call.doc.kisiler.length + 1} kişilik halka`} />}
+      ring={<GroupRing r={48} face={38} slices={[...call.doc.kisiler.map((id) => { const c = chainOf(call.doc.k[id]); const week = mondayOf(today); return { q: c ? Math.min(1, countIn(c, week) / Math.max(1, goalOf(c, week))) : 0, pic: kimlik(call.doc.k[id], null).resim }; }), { q: 0, pic: together.me.resim }]} label={`${call.doc.kisiler.length + 1} kişilik halka`} />}
     />
   );
 }
@@ -324,7 +324,7 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
       <PageHead title="Hangi zincirinle?" onBack={onBack} />
       {ring && <View style={{ alignItems: 'center', marginTop: 6 }}>{ring}</View>}
       <Txt style={{ marginTop: 6 }}><Txt style={{ fontFamily: font.heavy }}>{andList([from, ...shortNames(names)])}</Txt> ile <Txt style={{ fontFamily: font.heavy }}>{theirs.name}</Txt> zincirini yürüteceksin. Adı ve gün sayısı aynı olmak zorunda değil.</Txt>
-      {free.length > 0 && <View accessibilityRole="radiogroup" accessibilityLabel="Zincir" style={{ gap: 8, marginTop: 18 }}>{option('', 'Yeni zincir aç')}{free.map((c) => option(c.id, c.name, goalText(c.goal)))}</View>}
+      {free.length > 0 && <View accessibilityRole="radiogroup" accessibilityLabel="Zincir" style={{ gap: 8, marginTop: 18 }}>{option('', 'Yeni zincir aç')}{free.map((c) => option(c.id, c.name, ruleOf(c, today)))}</View>}
       {!pick && (
         <Enter y={8}>
           <View style={{ marginTop: 22 }}><Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => setQuit(v === 'quit')} options={[{ value: 'do', label: 'Yapacağım' }, { value: 'quit', label: 'Bırakacağım' }]} /></View>

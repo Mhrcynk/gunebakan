@@ -19,6 +19,7 @@ import { aimState, isNewlyReady } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
 import { BLANK, Chain, goalOf, isLive, isWaiting, nextMoment, nextNudge, shownIn } from '@/lib/chains';
 import { useLook } from '@/lib/look';
+import { offOf } from '@/lib/workdays';
 import { isSeen } from '@/lib/tips';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
@@ -64,8 +65,8 @@ function Today() {
   const rows = past ? state.chains.filter((c) => shownIn(c, shownWeek)) : live;
   const older = state.chains.some((c) => mondayOf(toDay(c.start)) < shownWeek);
   const go = (weeks: number) => setBack(weeks ? { day: today, weeks } : null);
-  // Başlamayı bekleyen zincir bugünden bir şey istemez
-  const due = live.filter((c) => !isWaiting(c, today));
+  // Başlamayı bekleyen ve bugün izinli olan zincir bugünden bir şey istemez
+  const due = live.filter((c) => !isWaiting(c, today) && (c.days[toISO(today)] || !offOf(c, today)));
   const all = due.length > 0 && due.every((c) => c.days[toISO(today)]);
   /** Geçmiş gün olduğu yerde işaretlenir ya da işareti kalkar */
   const togglePast = (c: Chain, d: Day) => {
@@ -204,6 +205,7 @@ function Today() {
                   if (d === today) mark(c);
                   else togglePast(c, d);
                 }}
+                onOff={(d) => router.push({ pathname: '/off/[day]', params: { day: toISO(d) } })}
                 onNote={() => mark(c)}
                 onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
                 onOpen={() => enter(c)}

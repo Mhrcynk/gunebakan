@@ -173,7 +173,7 @@
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, null ince çizgi. bugun: renkli parça */
   const halka = (parca, sayi, alt, { bugun: gun = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
-    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+    el('div', { class: `halka ${sinif}${parca.length && parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   let no = 0;
   const sayac = (soru, birim, deger, { adim = 1, az = 1, cok = 99 }, degisti) => {
     const id = `s-${++no}`;
@@ -277,9 +277,9 @@
       }
       if (z) {
         // Halka burada da oradaki hedefle çizilir
-        const hafta = B.haftaHedefi(z, Kayit.pazartesi(bugun()));
-        const t = zincir();
-        if (t.ad !== z.name || t.hafta !== hafta || t.bas !== z.start) S.tek.zincir = { id: z.id, ad: z.name, hafta, bas: z.start, z: Date.now() };
+        const t = B.zincirBilgisi(z, bugun());
+        const { z: _z, ...simdi } = zincir();
+        if (!Kayit.ayni(t, simdi)) S.tek.zincir = { ...t, z: Date.now() };
         const al = B.gelenler({ zincir: z, bilinen: S.bilinen, bekleyen: S.bekleyen, kendi: (g) => Kayit.gunDurumu(S, g), bas: z.start, bugun: bugun() });
         // Oradan kalkan işaret, okuma kaydını silmez
         for (const g of Object.keys(al)) S.gun[g] = { d: al[g] === 1 ? 1 : Object.values(S.okuma).some((o) => !o.sil && o.g === g) ? 0 : null, z: Date.now() };
@@ -298,7 +298,7 @@
       if (!Kayit.ayni(son, uzak.kayit)) await B.yaz(uid, son);
       if (z) {
         const gunler = Object.entries(S.bekleyen);
-        const gidecek = Object.fromEntries(gunler.filter(([g]) => g >= z.start));
+        const gidecek = Object.fromEntries(gunler.filter(([g, v]) => g >= z.start && (!v || B.istenir(z, g))));
         if (Object.keys(gidecek).length) await B.isaretle(uid, z.id, gidecek, z.ortak);
         for (const [g, v] of gunler) if (S.bekleyen[g] === v) delete S.bekleyen[g];
         S.bilinen = B.sonrasi(z, gidecek);
@@ -360,7 +360,7 @@
       window.KitapBulut.dinle(hesabaBaglan);
       window.KitapBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=3', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=4', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -458,7 +458,7 @@
   /** Docktaki kendi halkası */
   const halkaCiz = (sayi, alt, ek = {}) => {
     const h = Kayit.halka(S, bugun());
-    return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), sayi, alt, { bugun: Kayit.gunDurumu(S, bugun()) === 1 && h.n <= h.hedef ? h.dolu - 1 : -1, etiket: `${sayi} ${alt}. Bu hafta ${h.n} gün okudun, hedefin ${h.hedef} gün`, ...ek });
+    return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), sayi, alt, { bugun: Kayit.gunDurumu(S, bugun()) === 1 && Kayit.islenir(S, bugun()) && h.sayilan <= h.hedef ? h.dolu - 1 : -1, etiket: `${sayi} ${alt}. Bu hafta ${h.n} gün okudun, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, ...ek });
   };
   /** "103 sayfa kaldı, bu hızla 22 Ocak’ta biter" */
   const kalanYazi = (id) => {
@@ -733,6 +733,8 @@
   /** Günebakan'a işaretin gidip gitmediğini söyleyen kutu */
   const isaretKutusu = (g) => {
     if (!zincir()) return bagSor() && dugme('Zincirine de işlensin', () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
+    // İş günü zincirine hafta sonu, tatil ve izin günü yazılmaz; okuma burada durur
+    if (!Kayit.islenir(S, g)) return el('p', { class: 'sola', role: 'status', style: 'margin-top:14px' }, `${g === bugun() ? 'Bugün' : 'O gün'} iş günü değil, “${zincir().ad}” zinciri değişmedi.`);
     const yazi = el('span', {}, 'İşaretleniyor');
     clearTimeout(bekleyenEsitleme);
     Promise.resolve(esitliyor).then(() => esitle()).then((oldu) => { yazi.textContent = oldu && !(g in S.bekleyen) ? 'Günebakan’da işaretlendi' : 'İnternet gelince Günebakan’da işaretlenecek'; });
@@ -740,10 +742,10 @@
   };
   function parca(id, g, n, dk) {
     const h = Kayit.halka(S, bugun());
-    const ilkMi = Object.values(S.okuma).filter((o) => !o.sil && o.g === g).length === 1 && Kayit.pazartesi(g) === Kayit.pazartesi(bugun());
-    const kapandi = ilkMi && h.n === h.hedef;
+    const ilkMi = Object.values(S.okuma).filter((o) => !o.sil && o.g === g).length === 1 && Kayit.pazartesi(g) === Kayit.pazartesi(bugun()) && Kayit.islenir(S, g);
+    const kapandi = ilkMi && h.sayilan === h.hedef;
     iceri(el('div', { class: 'bitti' },
-      halkaCiz(n > 0 ? String(n) : dk > 0 ? String(dk) : `${Kayit.yer(S, id)}.`, n > 0 ? 'sayfa' : dk > 0 ? 'dakika' : 'sayfa', { yeni: ilkMi && h.n <= h.hedef ? h.n - 1 : -1, sinif: 'genis' }),
+      halkaCiz(n > 0 ? String(n) : dk > 0 ? String(dk) : `${Kayit.yer(S, id)}.`, n > 0 ? 'sayfa' : dk > 0 ? 'dakika' : 'sayfa', { yeni: ilkMi && h.sayilan <= h.hedef ? h.sayilan - 1 : -1, sinif: 'genis' }),
       el('h1', {}, kapandi ? 'Halkan kapandı.' : n > 0 || dk > 0 ? `${Kayit.yer(S, id)}. sayfadasın.` : 'Kaldığın yer düzeldi.'),
       el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, `${kapandi ? `${Kayit.yer(S, id)}. sayfadasın, ` : ''}${kalanYazi(id)}.`),
       isaretKutusu(g)),

@@ -93,7 +93,7 @@ const Kayit = jest.requireActual('../../../public/ingilizce/kayit.js') as {
   yanlislar: (w: string, gun: string[], bildigi: string[], hepsi: string[], uyar: string[], karis: (l: string[]) => string[]) => string[];
   haftaAdi: (s: string, no?: number) => string; seviye: (s: Hal) => string | null; seviyeBul: (c: Cevap[]) => string; SINAV_EN_COK: number;
   siradaki: (c: Cevap[], havuz: unknown) => { s: number; t: Tur; i: number } | null; turPuani: (c: Cevap[]) => Record<Tur, number>;
-  calisilan: (s: Hal) => string[]; halka: (s: Hal, gun: string) => { hedef: number; n: number; dolu: number };
+  calisilan: (s: Hal) => string[]; halka: (s: Hal, gun: string) => { hedef: number; n: number; sayilan: number; dolu: number };
 };
 const hal = (x: Partial<Hal>): Hal => ({ ...Kayit.agac(Kayit.bos()), ...x });
 
@@ -184,12 +184,12 @@ test('baştan alınan hafta öbür cihazdaki eski halkayla geri gelmez', () => {
 test('halka haftanın günlerini sayar: dersin adımlarını değil', () => {
   // 2027-01-04 pazartesi. Aynı gün iki adım tek gündür, seviyeler birlikte sayılır
   const s = hal({ hafta: { 1: { n: 0, adim: ['2027-01-03', '2027-01-04', '2027-01-04'] }, 'B1-1': { n: 0, adim: ['2027-01-06'] } } });
-  expect(Kayit.halka(s, '2027-01-07')).toEqual({ hedef: 5, n: 2, dolu: 2 });
+  expect(Kayit.halka(s, '2027-01-07')).toEqual({ hedef: 5, n: 2, sayilan: 2, dolu: 2 });
   // Pazartesi yenisi başlar
-  expect(Kayit.halka(s, '2027-01-11')).toEqual({ hedef: 5, n: 0, dolu: 0 });
+  expect(Kayit.halka(s, '2027-01-11')).toEqual({ hedef: 5, n: 0, sayilan: 0, dolu: 0 });
   // Hedef bağlı zincirinkidir, ortadan başlayan hafta kısadır, fazlası taşmaz
   const z = (hafta: number, bas: string): Hal => ({ ...s, ayar: { ...s.ayar, zincir: { id: 'x', hafta, bas } } });
-  expect(Kayit.halka(z(1, '2026-12-01'), '2027-01-07')).toEqual({ hedef: 1, n: 2, dolu: 1 });
+  expect(Kayit.halka(z(1, '2026-12-01'), '2027-01-07')).toEqual({ hedef: 1, n: 2, sayilan: 2, dolu: 1 });
   expect(Kayit.halka(z(5, '2027-01-08'), '2027-01-08').hedef).toBe(3);
 });
 test('dersi baştan alan, o hafta çalıştığı günleri kaybetmez', () => {

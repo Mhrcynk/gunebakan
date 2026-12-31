@@ -1,4 +1,10 @@
 /** Yan uygulama ile Günebakan'daki zinciri arasındaki bağ. Ekran ve ağ bilmez, testi yan.test.ts içinde. */
+import { haftaGunu, isHaftasi, kapali } from './isgunu.js';
+
+const GUN = 864e5;
+const gunu = (g) => Date.parse(`${g}T00:00:00Z`);
+const iso = (g) => new Date(g).toISOString().slice(0, 10);
+const pazartesisi = (g) => g - ((new Date(g).getUTCDay() + 6) % 7) * GUN;
 
 /** Yan uygulamanın kendi açtığı zincirin kimliği. Sabittir: iki cihaz aynı anda açsa da tek zincir olur */
 export const zincirKimligi = (uygulama) => `yan-${uygulama}`;
@@ -50,13 +56,32 @@ export const sonrasi = (zincir, giden) => {
   return o;
 };
 
-/** O haftanın halkasında kaç parça var. Günebakan'daki goalOf ile aynı sonuç, pazartesi ISO tarihiyle */
-export const haftaHedefi = (zincir, pazartesi) => {
-  const gun = (g) => Math.round(Date.parse(`${g}T00:00:00Z`) / 864e5);
-  const pzt = (n) => n - ((n + 3) % 7);
+/** Hesaptaki izinler zincirin yanına konur, iş günü hesabı ikisini birlikte ister (Günebakan'da withLeave) */
+export const izinle = (zincirler, izin) => zincirler.map((c) => (c.is ? { ...c, izin: izin || {} } : c));
+/** O gün zincirden isteniyor mu: iş günü zincirine hafta sonu, tatil ve izin günü yazılmaz */
+export const istenir = (zincir, gun) => !kapali(zincir, gunu(gun));
+
+const istenen = (zincir, pazartesi) => {
   let hedef = zincir.goal;
   let sinir = Infinity;
-  for (const g of Object.keys(zincir.past || {})) if (g > pazartesi && gun(g) < sinir) [sinir, hedef] = [gun(g), zincir.past[g]];
-  const bas = gun(zincir.start);
-  return Math.min(hedef, pzt(bas) === gun(pazartesi) ? 7 - (bas - pzt(bas)) : 7);
+  for (const g of Object.keys(zincir.past || {})) if (g > pazartesi && gunu(g) < sinir) [sinir, hedef] = [gunu(g), zincir.past[g]];
+  return hedef;
+};
+/** O haftanın halkasında kaç parça var, dinlenen haftada 0. Günebakan'daki goalOf ile aynı sonuç, pazartesi ISO tarihiyle */
+export const haftaHedefi = (zincir, pazartesi) => Math.min(istenen(zincir, pazartesi), haftaGunu(zincir, gunu(pazartesi)));
+
+/** Yan uygulamanın kapalı günleri kaç hafta sonrasına kadar bildiği: internet olmasa da halkası doğru çizilsin */
+const ILERI = 8;
+/**
+ * Yan uygulamada duran zincir bilgisi. İş günü zincirinde hafta: istenen gün, kapali: istenmeyen günler (1, zincirde yine de işaretliyse 2)
+ * @returns {{ id: string, ad: string, hafta: number, bas: string, kapali?: Record<string, 1 | 2> }}
+ */
+export const zincirBilgisi = (zincir, bugun) => {
+  const pzt = pazartesisi(gunu(bugun));
+  const bilgi = { id: zincir.id, ad: zincir.name, hafta: haftaHedefi(zincir, iso(pzt)), bas: zincir.start };
+  if (!zincir.is) return bilgi;
+  /** @type {Record<string, 1 | 2>} */
+  const kapaliGunler = {};
+  for (let g = pzt - 7 * GUN; g < pzt + ILERI * 7 * GUN; g += GUN) if (kapali(zincir, g)) kapaliGunler[iso(g)] = zincir.days && zincir.days[iso(g)] ? 2 : 1;
+  return isHaftasi(zincir, pzt) || Object.keys(kapaliGunler).length ? { ...bilgi, hafta: istenen(zincir, iso(pzt)), kapali: kapaliGunler } : bilgi;
 };

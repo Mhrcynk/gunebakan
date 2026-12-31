@@ -412,9 +412,9 @@
     const h = Kayit.halka(S, g);
     const parca = Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null));
     const son = h.dolu - 1;
-    const renkli = Kayit.calisilan(S).includes(bugun()) && h.n <= h.hedef ? son : -1;
-    return el('div', { class: h.dolu === h.hedef ? 'halka tam' : 'halka', role: 'img', 'aria-label': `Bu hafta ${h.n} gün çalıştın, hedefin ${h.hedef} gün` },
-      el('div', { html: Dock.halkaSvg(parca, { bugun: renkli, yeni: yeni && h.n <= h.hedef ? son : -1, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }),
+    const renkli = Kayit.calisilan(S).includes(bugun()) && Kayit.islenir(S, bugun()) && h.sayilan <= h.hedef ? son : -1;
+    return el('div', { class: h.hedef && h.dolu === h.hedef ? 'halka tam' : 'halka', role: 'img', 'aria-label': `Bu hafta ${h.n} gün çalıştın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}` },
+      el('div', { html: Dock.halkaSvg(parca, { bugun: renkli, yeni: yeni && h.sayilan <= h.hedef ? son : -1, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }),
       el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, String(h.n)), el('span', {}, 'gün çalıştın')));
   };
   const parcaBoya = (w, on, sira = 0) => {
@@ -529,7 +529,7 @@
       }
       if (z) {
         // Halka burada da oradaki hedefle çizilir
-        const t = { id: z.id, ad: z.name, hafta: B.haftaHedefi(z, Kayit.pazartesi(bugun())), bas: z.start };
+        const t = B.zincirBilgisi(z, bugun());
         if (!Kayit.ayni(t, S.ayar.zincir)) S.ayar = { ...S.ayar, zincir: t, z: Date.now() };
       }
       const son = Kayit.agac(S);
@@ -538,7 +538,7 @@
       if (!Kayit.ayni(son, uzak.kayit)) await B.yaz(uid, son);
       if (z && S.bekleyen.length) {
         const gunler = [...S.bekleyen];
-        const gidecek = gunler.filter((g) => g >= z.start);
+        const gidecek = gunler.filter((g) => g >= z.start && B.istenir(z, g));
         if (gidecek.length) await B.isaretle(uid, z.id, Object.fromEntries(gidecek.map((g) => [g, 1])), z.ortak);
         S.bekleyen = S.bekleyen.filter((g) => !gunler.includes(g));
         yaz(true);
@@ -596,7 +596,7 @@
       window.DileGelBulut.dinle(hesabaBaglan);
       window.DileGelBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=3', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=4', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -739,7 +739,7 @@
         );
       }
       const gun = g || bugun();
-      ilkMi = !Kayit.calisilan(S).includes(gun);
+      ilkMi = !Kayit.calisilan(S).includes(gun) && Kayit.islenir(S, gun);
       S.hafta[haftaAdi()] = { ...h, n: h.n || 0, adim: [...h.adim, gun] };
       S.gun = null;
       if (S.ayar.zincir && !S.bekleyen.includes(gun)) S.bekleyen.push(gun);
@@ -751,14 +751,15 @@
     iceri(
       el('div', { class: 'bitti' },
         haftaHalkasi(g || bugun(), ilkMi),
-        el('h1', {}, ilkMi && h.n === h.hedef ? 'Halkan kapandı' : tam ? 'Ders bitti' : g && g !== bugun() ? 'Dün tamam' : 'Bugünlük tamam'),
+        el('h1', {}, ilkMi && h.sayilan === h.hedef ? 'Halkan kapandı' : tam ? 'Ders bitti' : g && g !== bugun() ? 'Dün tamam' : 'Bugünlük tamam'),
         el('p', { class: 'sessiz' }, tam ? `“${H.ad}” dersinin beş adımını da bitirdin.` : g && g !== bugun() ? `Sırada: ${H.gunler[n + 1].adim}. Kelimeler bir gün sonra solmaya başlar.` : `Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`), not),
       el('div', { class: 'alt' }, tam && calDugme(hikayeDinle, 'dugme bos', 'Hikâyeni dinle', 20), dugme('Ana ekran', eve)),
     );
     if (S.ayar.zincir && S.bekleyen.length) {
       Promise.resolve(esitliyor).then(() => esitle()).then(() => {
         const ad = S.ayar.zincir ? S.ayar.zincir.ad : 'İngilizce';
-        not.textContent = S.bekleyen.length ? `Günebakan’daki “${ad}” internete bağlanınca işaretlenecek.` : `Günebakan’da “${ad}” işaretlendi.`;
+        // İş günü zincirine hafta sonu, tatil ve izin günü yazılmaz; ders burada durur
+        not.textContent = S.ayar.zincir && !Kayit.islenir(S, g || bugun()) ? `${g && g !== bugun() ? 'O gün' : 'Bugün'} iş günü değil, “${ad}” zinciri değişmedi.` : S.bekleyen.length ? `Günebakan’daki “${ad}” internete bağlanınca işaretlenecek.` : `Günebakan’da “${ad}” işaretlendi.`;
       });
     }
   }

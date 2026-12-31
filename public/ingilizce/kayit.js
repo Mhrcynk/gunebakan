@@ -117,15 +117,21 @@
   };
   /** Bütün seviyelerde bir adım bitirilen günler. once: baştan alınan dersin günleri */
   const calisilan = (s) => [...new Set(Object.values(s.hafta).flatMap((h) => [...(h.once || []), ...(h.adim || [])]))].sort();
-  /** Haftanın halkası, Günebakan'daki zincirle aynı: pazartesi başlar, hedef kadar parça. Zincir yoksa hedef beş gün */
+  /** Haftanın halkası, Günebakan'daki zincirle aynı: pazartesi başlar, hedef kadar parça. Zincir yoksa hedef beş gün.
+   *  İş günü zincirinde hafta sonu, tatil ve izin sayılmaz. n: bu hafta yapılan gün, sayilan: zincire de sayılanı. Hedef 0 ise hafta dinleniyor */
   const halka = (s, gun) => {
     const p = pazartesi(gun);
     const z = s.ayar.zincir || {};
-    let hedef = z.hafta || 5;
-    if (z.bas && pazartesi(z.bas) === p) hedef = Math.min(hedef, 7 - (Date.parse(z.bas) - Date.parse(p)) / GUN);
-    const n = calisilan(s).filter((g) => pazartesi(g) === p).length;
-    return { hedef, n, dolu: Math.min(n, hedef) };
+    const kapali = z.kapali || {};
+    const ilk = z.bas && pazartesi(z.bas) === p ? z.bas : p;
+    const acik = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(p) + i * GUN).toISOString().slice(0, 10)).filter((g) => g >= ilk && !kapali[g]).length;
+    const yapilan = calisilan(s).filter((g) => pazartesi(g) === p);
+    const sayilan = yapilan.filter((g) => kapali[g] !== 1).length;
+    const hedef = Math.min(z.hafta || 5, acik || sayilan);
+    return { hedef, n: yapilan.length, sayilan, dolu: Math.min(sayilan, hedef) };
   };
+  /** O gün zincire işlenir mi: iş günü zincirinde tatil, izin ve hafta sonu işlenmez */
+  const islenir = (s, g) => !(s.ayar.zincir && s.ayar.zincir.kapali && s.ayar.zincir.kapali[g] === 1);
   /** Günebakan'da halkaya dokununca görünen satırlar: pazartesi -> o hafta yapılan dersler */
   const haftalar = (s, adlar) => {
     const h = {};
@@ -136,7 +142,7 @@
       });
     return Object.fromEntries(Object.entries(h).map(([p, l]) => [p, l.length === adlar.length ? `${l.length} dersin hepsi` : `Dersler: ${[...new Set(l)].join(', ')}`]));
   };
-  const Kayit = { SEVIYELER, SINAV_EN_COK, haftaAdi, seviye, yer, seviyeBul, siradaki, turPuani, haftalar, pazartesi, calisilan, halka, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
+  const Kayit = { SEVIYELER, SINAV_EN_COK, haftaAdi, seviye, yer, seviyeBul, siradaki, turPuani, haftalar, pazartesi, calisilan, halka, islenir, bos, onar, agac, birlestir, ayni, tahmin, yanlislar };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

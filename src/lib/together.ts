@@ -6,13 +6,14 @@
 import { kimlik } from '../../ortak/profil';
 import { type Aim, type Done, readAim, readDone } from './aim';
 import { Day, formatDay, ISODate, mondayOf, MONTHS, toDay, toISO, WEEK } from './calendar';
-import { BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, slips, startsOn } from './chains';
+import { askedIn, BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, restsIn, slips, startsOn } from './chains';
+import { roomOf, worksIn } from './workdays';
 
 /** 30 Aralık 2026'da altıdan dörde indi. Daha kalabalık eski grup bozulmaz, yalnızca yeni kişi çağrılamaz */
 export const MOST = 4;
 export type Card = { ad: string; resim: string };
 /** gir: zincire katıldığı haftanın pazartesisi. Öncesi paylaşılmaz */
-export type Side = Card & { zincir: string; birakma: boolean; hedef: Goal; gecmis: Record<ISODate, Goal>; bas: ISODate; gunler: Record<ISODate, 1>; gir?: ISODate };
+export type Side = Card & { zincir: string; birakma: boolean; hedef: Goal; gecmis: Record<ISODate, Goal>; bas: ISODate; gunler: Record<ISODate, 1>; gir?: ISODate; /** İş günü zinciriyse (Chain.is) */ is?: Record<ISODate, 0 | 1>; /** Kendi izni olan haftada kalan iş günü, pazartesi -> gün. İzin tarihleri gitmez */ kisa?: Record<ISODate, number> };
 export type GroupDoc = {
   kisiler: string[];
   /** Zinciri başlatan. Yeni kişiyi yalnızca o çağırır */
@@ -63,6 +64,12 @@ export const newBond = (uid: string, me: Card, today: Day, now: number, to?: { k
 });
 
 const recent = <T,>(map: Record<ISODate, T> | undefined, from: ISODate) => Object.fromEntries(Object.entries(map ?? {}).filter(([k]) => k >= from)) as Record<ISODate, T>;
+/** Kişinin kendi izniyle değişen haftalar. Resmi tatili arkadaşın uygulaması da bilir, yalnızca izin olan haftanın kalan günü gider */
+const shortWeeks = (c: Chain, from: ISODate): Record<ISODate, number> => {
+  const weeks = [...new Set(Object.keys(c.izin ?? {}).map((k) => mondayOf(toDay(k))))].filter((w) => toISO(w) >= from && worksIn(c, w)).sort((a, b) => a - b);
+  const bare = { ...c, days: {} };
+  return Object.fromEntries(weeks.map((w) => [toISO(w), roomOf(bare, w)]).filter(([w, n]) => n !== roomOf({ ...bare, izin: {} }, toDay(w as ISODate))));
+};
 /** Zincirden arkadaşlara giden kısım. Not, neden, saat ve from haftasından eski günler girmez. */
 export const sideOf = (c: Chain, me: Card, from: ISODate, dated = true): Side => ({
   ad: me.ad,
@@ -74,18 +81,26 @@ export const sideOf = (c: Chain, me: Card, from: ISODate, dated = true): Side =>
   bas: c.start > from ? c.start : from,
   gunler: recent(c.days, from),
   ...(dated ? { gir: from } : null),
+  ...(c.is ? { is: c.is, ...some({ kisa: shortWeeks(c, from) }) } : null),
 });
+/** Boş liste yazılmaz */
+const some = <T extends Record<string, object>>(o: T): Partial<T> => Object.fromEntries(Object.entries(o).filter(([, v]) => Object.keys(v).length)) as Partial<T>;
 /** Kendi tarafımın olması gereken hâli */
 export const mySide = (c: Chain, me: Card, p: GroupDoc, uid: string): Side => {
   const old = p.k[uid]?.gir;
   return sideOf(c, me, old ?? p.ilk, !!old);
+};
+/** Aynı hesapta açık duran eski sürüm iş günü alanlarını bilmez ve onlarsız yazar. Fark yalnızca buysa ikisi birbirinin üstüne yazıp durmasın */
+export const onlyWork = (side: Side, there: Side | undefined): boolean => {
+  const { is: _is, kisa: _kisa, ...rest } = side;
+  return !!side.is && sameSide(rest, there);
 };
 /** Arkadaşın tarafı bir zincir gibi okunur, böylece halka hesabı tek yerde kalır. Gelen kayıt bozuksa null */
 export const chainOf = (s: Side | undefined): Chain | null => {
   if (!s || typeof s !== 'object' || typeof s.zincir !== 'string' || !isISO(s.bas)) return null;
   const goal = (Number.isInteger(s.hedef) && s.hedef >= 1 && s.hedef <= 7 ? s.hedef : 4) as Goal;
   const days = Object.fromEntries(Object.entries(s.gunler ?? {}).filter(([k, v]) => v === 1 && isISO(k))) as Record<ISODate, 1>;
-  return { ...BLANK, id: 'arkadas', name: s.zincir, ...(s.birakma ? { quit: true } : null), goal, past: s.gecmis ?? {}, start: s.bas, days };
+  return { ...BLANK, id: 'arkadas', name: s.zincir, ...(s.birakma ? { quit: true } : null), goal, past: s.gecmis ?? {}, start: s.bas, ...(s.is && typeof s.is === 'object' ? { is: s.is, kisa: s.kisa ?? {} } : null), days };
 };
 
 /** Zincirde yan yana yürünen kişi. since: halkası grubun halkasına bu haftadan sonra girer */
@@ -125,15 +140,25 @@ export type InviteState = 'open' | 'mine' | 'joined' | 'used' | 'late';
 export const inviteState = (p: Pick<Bond, 'kisiler' | 'bitis'>, uid: string, now: number): InviteState =>
   p.kisiler.includes(uid) ? (p.kisiler.length === 1 ? 'mine' : 'joined') : p.kisiler.length > 1 ? 'used' : now >= p.bitis ? 'late' : 'open';
 
-/** İki haftadır hiç işareti yok, bu hafta da başlamadı: ara vermiştir. İşaretleyince kendiliğinden döner */
-export const isResting = (c: Chain, week: Day) => firstWeek(c) <= week - 2 * WEEK && [0, 1, 2].every((i) => !countIn(c, week - i * WEEK));
+/** Bu hafta ortak halkada payı yok. İzinlidir, ya da iki haftadır hiç işareti yok ve bu hafta da başlamadı: ara vermiştir, işaretleyince kendiliğinden döner. İzinli haftalar araya sayılmaz */
+export const isResting = (c: Chain, week: Day): boolean => {
+  if (restsIn(c, week)) return true;
+  if (countIn(c, week)) return false;
+  let empty = 0;
+  for (let w = week - WEEK; w >= firstWeek(c); w -= WEEK) {
+    if (restsIn(c, w)) continue;
+    if (countIn(c, w)) return false;
+    if (++empty === 2) return true;
+  }
+  return false;
+};
 
 /** Grup halkasında bir pay. uid boşsa benimki. q: haftasının dolan kısmı, 1 kapandı. hot: dolanın bugün eklenen kısmı, turuncu çizilir */
 export type Part = { uid: string; pic: string; ad: string; chain: Chain; q: number; hot: number };
-/** O hafta zincirde olanların payları. İlk pay hep benim, ara verenin payı yoktur. day: bugün */
+/** O hafta zincirde olanların payları. İlk pay benim; ara verenin, izinli haftada benim de payım yoktur. day: bugün */
 export const partsOf = (mine: Chain, me: Card, g: Group, week: Day, day?: Day): Part[] =>
   [{ uid: '', ...me, chain: mine, since: Math.max(g.since, firstWeek(mine)) }, ...g.mates]
-    .filter((m) => week >= m.since && (!m.uid || !isResting(m.chain, week)))
+    .filter((m) => week >= m.since && !(m.uid ? isResting(m.chain, week) : restsIn(m.chain, week)))
     .map((m) => {
       const goal = goalOf(m.chain, week);
       const q = Math.min(1, countIn(m.chain, week) / goal);
@@ -145,7 +170,7 @@ export const seatsOf = (mine: Chain, me: Card, g: Group, week: Day, day?: Day): 
   if (parts.length > 1) return parts;
   return [{ uid: '', ...me, chain: mine }, ...g.mates].flatMap((m) => {
     const part = parts.find((p) => p.uid === m.uid);
-    return part ? [part] : m.uid && isResting(m.chain, week) ? [] : [{ uid: m.uid, ad: m.ad, pic: m.resim, chain: m.chain, q: 0, hot: 0 }];
+    return part ? [part] : (m.uid ? isResting(m.chain, week) : restsIn(m.chain, week)) ? [] : [{ uid: m.uid, ad: m.ad, pic: m.resim, chain: m.chain, q: 0, hot: 0 }];
   });
 };
 const NOBODY: Card = { ad: '', resim: '' };
@@ -171,8 +196,8 @@ export const weeksWith = (mine: Chain, g: Group | null, weeks: Day[]): Group | n
   const mates = g.mates.filter((m) => m.since <= last);
   return mates.length ? { ...g, mates } : null;
 };
-/** Herkesin kapattığı haftalar */
-export const sharedWeeks = (mine: Chain, g: Group, today: Day): Day[] => weeksOf(mine, g, today).filter((w) => together(partsOf(mine, NOBODY, g, w)));
+/** Herkesin kapattığı haftalar. Benim izinli olduğum hafta grubun halkası bensiz kapanır, birlikte kapattığımız sayılmaz */
+export const sharedWeeks = (mine: Chain, g: Group, today: Day): Day[] => weeksOf(mine, g, today).filter((w) => !restsIn(mine, w) && together(partsOf(mine, NOBODY, g, w)));
 
 /** "Elif de", "Can da" */
 export const too = (name: string) => (/[eiöü][^aeıioöuü]*$/.test(name.toLocaleLowerCase('tr')) ? 'de' : 'da');
@@ -183,9 +208,10 @@ export const friendLine = (c: Chain, week: Day, day: Day, past = false): string 
   const left = goalOf(c, week) - n;
   const on = !!c.days[toISO(day)];
   // Bu hafta işareti yoksa düzeni söylenir
-  const usual = `${goalText(goalOf(c, week)).toLocaleLowerCase('tr')} ${c.quit ? 'direniyor' : 'yapıyor'}`;
+  const usual = `${(worksIn(c, week) ? goalText(askedIn(c, week), true) : goalText(goalOf(c, week))).toLocaleLowerCase('tr')} ${c.quit ? 'direniyor' : 'yapıyor'}`;
   if (toDay(c.start) > day) return past ? 'daha başlamamıştı' : startsOn(c);
   if (past) return on ? (c.quit ? 'o gün direndi' : 'o gün yaptı') : 'o gün boş';
+  if (restsIn(c, week)) return 'bu hafta izinli';
   if (isResting(c, week)) return 'ara verdi';
   if (left <= 0) return 'halkasını kapattı';
   // Kapanamayacak halkada kalan gün söylenmez, yalnızca yaptığı
@@ -203,6 +229,13 @@ export const groupLine = (parts: Part[], day: Day | null, past = false): string 
   if (past) return did === parts.length ? 'o gün hepiniz' : did ? `o gün ${OF[did]}` : 'o gün boş';
   if (all) return groupLine(parts, null);
   return did === parts.length ? 'bugün hepiniz yaptınız' : did ? `bugün ${OF[did]} yaptı` : 'halkanız sürüyor';
+};
+
+/** Kalabalık grubun haftası, izinli olan varsa onu da bilerek */
+export const groupSay = (mine: Chain, me: Card, g: Group, week: Day, day: Day): string => {
+  if (restsIn(mine, week)) return 'bu hafta izinlisin';
+  const parts = partsOf(mine, me, g, week, day);
+  return parts.length < 2 && g.mates.some((m) => restsIn(m.chain, week)) ? 'ötekiler bu hafta yok' : groupLine(parts, day);
 };
 
 /** Bu hafta ya da geçen hafta herkes kapattıysa ve daha kutlanmadıysa o hafta */

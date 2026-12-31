@@ -1,7 +1,8 @@
 import { View } from 'react-native';
 
-import { DAY, formatDayLong, mondayOf, weekday } from '@/lib/calendar';
-import { countIn, endOf, goalOf, lastDay, type Nudge } from '@/lib/chains';
+import { DAY, formatDayLong, mondayOf } from '@/lib/calendar';
+import { countIn, endOf, freeDays, goalOf, lastDay, type Nudge } from '@/lib/chains';
+import { worksIn } from '@/lib/workdays';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 import { Enter } from './motion';
@@ -15,10 +16,10 @@ export function MomentCard({ nudge }: { nudge: Nudge | null }) {
   const week = mondayOf(today);
   const n = countIn(chain, week);
   const need = goalOf(chain, week) - n;
-  const left = 7 - weekday(today);
+  const left = freeDays(chain, week, today);
   const away = nudge.kind === 'comeback';
   const body = away
-    ? `Son işaretin ${formatDayLong(lastDay(chain, today) ?? today)}. ${left > need ? `Bu halka hâlâ kapanabilir, ${need} gün yeter.` : left === need ? `Bu halka hâlâ kapanabilir, pazara kadar tam ${left} gün var.` : 'Bu halka yarım kalabilir, olsun. Zincir dönünce sürer.'}`
+    ? `Son işaretin ${formatDayLong(lastDay(chain, today) ?? today)}. ${left > need ? `Bu halka hâlâ kapanabilir, ${need} gün yeter.` : left === need ? `Bu halka hâlâ kapanabilir, ${worksIn(chain, week) ? 'bu hafta' : 'pazara kadar'} tam ${left} gün var.` : 'Bu halka yarım kalabilir, olsun. Zincir dönünce sürer.'}`
     : `${n ? `Bu hafta ${n} gün ${chain.quit ? 'direndin' : 'yaptın'}.` : 'Bu hafta boş kaldı, öyle kalsın.'}${endOf(chain) > today + DAY ? ' Yarın yeni halka başlıyor.' : ''}`;
   return (
     <Enter y={10} style={{ paddingHorizontal: 24 }}>

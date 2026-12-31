@@ -41,7 +41,7 @@ export function Calls() {
         const side = doc.k[doc.acan];
         const others = doc.kisiler.length - 1;
         return (
-          <Say key={kod} below pic={from.resim} title={`${from.ad} seni çağırıyor`} note={`${side.zincir} zinciri, ${goalText(side.hedef).toLocaleLowerCase('tr')}${others ? `. ${others + 1} kişi yürütüyor` : ''}`}>
+          <Say key={kod} below pic={from.resim} title={`${from.ad} seni çağırıyor`} note={`${side.zincir} zinciri, ${goalText(side.hedef, !!side.is).toLocaleLowerCase('tr')}${others ? `. ${others + 1} kişi yürütüyor` : ''}`}>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button small title="Katıl" accessibilityLabel={`${from.ad}: ${side.zincir} zincirine katıl`} onPress={() => router.push({ pathname: '/join', params: { cagri: kod } })} style={{ flex: 1 }} />
               <Button small look="text" title="Şimdi değil" accessibilityLabel={`${from.ad}: ${side.zincir} çağrısına hayır de`} onPress={() => together.refuse(kod)} style={{ flex: 1 }} />

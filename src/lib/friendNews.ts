@@ -43,7 +43,7 @@ export const newsFor = (uid: string, a: Account, bonds: Record<string, Bond>, do
     // Yalnızca arkadaşından gelen çağrı haber verilir
     const from = friends.find((f) => f.uid === d.acan);
     if (!side || !from || !d.cagrilan?.includes(uid) || d.kisiler.includes(uid)) continue;
-    out.push({ key: `cagri-${kod}`, title: `${from.ad} seni çağırıyor`, body: `${side.zincir} zinciri, ${goalText(side.hedef).toLocaleLowerCase('tr')}.`, go: `?cagri=${kod}` });
+    out.push({ key: `cagri-${kod}`, title: `${from.ad} seni çağırıyor`, body: `${side.zincir} zinciri, ${goalText(side.hedef, !!side.is).toLocaleLowerCase('tr')}.`, go: `?cagri=${kod}` });
   }
   for (const { c, g } of tied) {
     const week = c.archived ? null : toCelebrate(c, g, today);

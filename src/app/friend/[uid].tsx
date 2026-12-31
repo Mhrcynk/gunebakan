@@ -11,7 +11,7 @@ import { Screen } from '@/components/Screen';
 import { Back, Chevron } from '@/components/Head';
 import { Button, Card, Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
-import { goalText, isLive, isWaiting } from '@/lib/chains';
+import { ruleOf, isLive, isWaiting } from '@/lib/chains';
 import { friendLine, roomIn, seatsOf, sinceMonth } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { Empty } from '@/components/Gone';
@@ -72,7 +72,7 @@ export default function FriendScreen() {
           <Collapse open={picking}>
             <Txt kind="label" accessibilityRole="header">Hangi zincirine çağıracaksın?</Txt>
             {!open.length && <Txt style={{ marginTop: 6 }}>Çağırabileceğin başka zincir yok.</Txt>}
-            <Box rows>{open.map(({ c, g }) => <Row key={c.id} icon="zincir" title={c.name} note={g?.mates.length ? `${g.mates.length + 1} kişi` : goalText(c.goal)} onPress={() => router.push({ pathname: '/call/[id]', params: { id: c.id, kisi: uid } })} />)}
+            <Box rows>{open.map(({ c, g }) => <Row key={c.id} icon="zincir" title={c.name} note={g?.mates.length ? `${g.mates.length + 1} kişi` : ruleOf(c, today)} onPress={() => router.push({ pathname: '/call/[id]', params: { id: c.id, kisi: uid } })} />)}
             <Row icon="zincir" title="Yeni zincir ekle" note="Sonra buradan çağırırsın" onPress={() => router.push('/new')} /></Box>
           </Collapse>
       </View>

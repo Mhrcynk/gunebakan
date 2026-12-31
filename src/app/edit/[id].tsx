@@ -11,10 +11,13 @@ import { Screen } from '@/components/Screen';
 import { ReminderNote } from '@/components/ReminderNote';
 import { TimeField } from '@/components/TimeField';
 import { PageHead } from '@/components/Head';
+import { Box } from '@/components/Box';
+import { Row } from '@/components/Row';
 import { Button, Card, Chips, Field, Txt } from '@/components/ui';
 import { Day, formatDayLong, mondayOf, toDay, toISO } from '@/lib/calendar';
 import { endOf, Goal, startLimits } from '@/lib/chains';
 import { withNames } from '@/lib/together';
+import { isWork } from '@/lib/workdays';
 import { useChain, useStore } from '@/state/store';
 import { color, font } from '@/theme';
 
@@ -28,6 +31,8 @@ function Edit() {
   const [asking, setAsking] = useState<'finish' | 'remove' | null>(null);
   const [d, setD] = useState({ name: chain?.name ?? '', quit: !!chain?.quit, time: chain?.time ?? '20:00', why: chain?.why ?? '' });
   const [goal, setGoal] = useState<Goal>(chain?.goal ?? 4);
+  const was = !!chain && isWork(chain, today);
+  const [work, setWork] = useState(was);
   if (!chain) return null;
   const mate = withNames(chain.ortak);
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
@@ -39,6 +44,7 @@ function Edit() {
   const save = () => {
     dispatch({ type: 'update', id: chain.id, patch: { ...d, name: d.name.trim() || chain.name, why: d.why.trim(), start: toISO(start) } });
     if (goal !== chain.goal) dispatch({ type: 'goal', id: chain.id, goal, today });
+    if (work !== was) dispatch({ type: 'work', id: chain.id, on: work, today });
     router.back();
   };
   const finish = () => {
@@ -65,8 +71,9 @@ function Edit() {
       <Chips<string> value={d.quit ? 'quit' : 'do'} onChange={(v) => set({ quit: v === 'quit' })} options={[{ value: 'do', label: 'Yapıyorum' }, { value: 'quit', label: 'Bırakıyorum' }]} />
       <Field label={d.quit ? 'Neyi bırakıyorsun?' : 'Ne yapıyorsun?'} value={d.name} onChangeText={(name) => set({ name })} maxLength={40} style={{ marginTop: 20 }} />
       <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{d.quit ? 'Haftada kaç gün direneceksin?' : 'Haftada kaç gün?'}</Txt>
-      <GoalPicker value={goal} onChange={setGoal} />
-      {goal !== chain.goal && <Txt kind="note" style={{ marginTop: 6 }}>Bu haftadan geçerli olur, eski halkaların değişmez.</Txt>}
+      <GoalPicker work={work} value={goal} onChange={setGoal} />
+      {!chain.archived && <Box rows style={{ marginTop: 14 }}><Row title="Yalnızca iş günleri" note="Hafta sonu, resmi tatil ve izin günlerin sayılmaz" on={work} onPress={() => (setWork(!work), setGoal(work ? chain.goal : (Math.min(5, goal) as Goal)))} /></Box>}
+      {(goal !== chain.goal || work !== was) && <Txt kind="note" style={{ marginTop: 6 }}>Bu haftadan geçerli olur, eski halkaların değişmez.</Txt>}
       <Press accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
           <Txt kind="label">Başlangıç</Txt>

@@ -12,6 +12,8 @@ const nokta = (a) => `${(180 + R * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${
  */
 export const halkaSvg = (parca, { bugun = -1, yeni = -1, renk, acik, tarama = renk }) => {
   const n = parca.length;
+  // Bütün hafta izin ya da tatil: Günebakan'daki gibi yumuşak bir leke
+  if (!n) return `<svg viewBox="14 14 332 332" aria-hidden="true"><circle cx="180" cy="180" r="${R}" fill="var(--g-sand)"/></svg>`;
   const s = 360 / n;
   const tam = parca.every((d) => d === 1);
   const canli = yeni >= 0;

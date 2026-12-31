@@ -14,6 +14,7 @@ import { closedCount, durationName, firstWeek, MAX_WEEKS, pagesOf, ringsOf, tota
 import { layoutFor } from '@/lib/layout';
 import { Person } from '@/components/Person';
 import { andList, sharedWeeks, shortNames, tieNames } from '@/lib/together';
+import { isWork } from '@/lib/workdays';
 import { newId, useChain, useStore } from '@/state/store';
 import { useStage } from '@/lib/stage';
 import { font } from '@/theme';
@@ -50,9 +51,10 @@ function Finish() {
     if (passed + more <= MAX_WEEKS) return dispatch({ type: 'extend', id: chain.id, weeks: passed + more });
     // Bir şekle sığmayacak kadar uzadıysa eskisi saklanır, aynısı yeniden başlar
     const { name, quit, time, why, goal } = chain;
+    const work = isWork(chain, today);
     close();
     const id = newId();
-    dispatch({ type: 'add', id, draft: { name, quit, time, why, goal, title: '', weeks: more }, today });
+    dispatch({ type: 'add', id, draft: { name, quit, time, why, goal, work, title: '', weeks: more }, today });
     if (tip?.kind === 'going') dispatch({ type: 'aim', id, aim: carry(tip.aim, chain, g, today) });
   };
   const leave = (act: () => void) => () => {

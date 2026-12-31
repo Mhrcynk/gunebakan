@@ -3,14 +3,16 @@ import { ALL_ON, Notify } from '@/lib/reminders';
 import type { Aim, Done } from '@/lib/aim';
 import { mergeChains } from '@/lib/backup';
 import type { Tie } from '@/lib/together';
+import { addLeave, ALWAYS, dropLeave, type Leave, readLeave, setWorking, withWork } from '@/lib/workdays';
 import { Chain, Goal, inOrder, Mark, Seen, startFor, warmWeek, withGoal, yearAt, yearNameOf } from '@/lib/chains';
 
 /** Seçilmeyen alan Google'daki gibi kalır */
 export type Profile = { ad?: string; resim?: string };
-export type AppState = { version: 1; chains: Chain[]; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Kendi seçtiği ad ve resim */ profile: Profile; /** Karşılama ekranı geçildi */ entered: boolean };
+export type AppState = { version: 1; chains: Chain[]; /** İzinler ve "o gün çalışıyorum" denen tatiller. İş günü zincirlerine her değişiklikte işlenir (withLeave) */ izin: Leave; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Kendi seçtiği ad ve resim */ profile: Profile; /** Karşılama ekranı geçildi */ entered: boolean };
 export const emptyState = (today: Day): AppState => ({
   version: 1,
   chains: [],
+  izin: {},
   seen: { year: chainYear(today), sunday: null, comeback: {} },
   sound: true,
   reminders: true,
@@ -19,7 +21,7 @@ export const emptyState = (today: Day): AppState => ({
   entered: false,
 });
 
-export type Draft = { name: string; quit?: boolean; time: string; why: string; title: string; goal: Goal; weeks: number | null; /** Boşsa startFor */ start?: Day };
+export type Draft = { name: string; quit?: boolean; time: string; why: string; title: string; goal: Goal; weeks: number | null; /** Boşsa startFor */ start?: Day; /** Yalnızca iş günleri */ work?: boolean };
 
 export type Action =
   | { type: 'add'; id: string; draft: Draft; today: Day }
@@ -29,6 +31,10 @@ export type Action =
   | { type: 'yearName'; year: number; title: string }
   | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'quit' | 'time' | 'why' | 'titles' | 'start'>> }
   | { type: 'goal'; id: string; goal: Goal; today: Day }
+  | { type: 'work'; id: string; on: boolean; today: Day }
+  | { type: 'leave'; from: Day; to: Day; /** false: kaldırılır */ on: boolean }
+  /** Resmi tatilde ya da izinli günde çalışıyor */
+  | { type: 'working'; day: Day; on: boolean }
   | { type: 'extend'; id: string; weeks: number | null }
   | { type: 'archive'; id: string }
   | { type: 'remove'; id: string }
@@ -47,7 +53,7 @@ export type Action =
   | { type: 'profile'; profile: Profile }
   | { type: 'enter' }
   | { type: 'tip'; id: string }
-  | { type: 'restore'; chains: Chain[] }
+  | { type: 'restore'; chains: Chain[]; izin?: Leave }
   /** Girişsiz kullanılan yan uygulamadan gelenler (ortak/yerel.js): yeni zincir, başlangıcı, işaretler (0 kaldırır), yarına bir satır */
   | { type: 'sister'; ac?: Chain; bas?: { id: string; start: ISODate }; giden?: Record<string, Record<ISODate, 0 | 1>>; satir?: { id: string; gun: ISODate; metin: string } }
   | { type: 'merge'; marks: { id: string; day: ISODate }[] };
@@ -60,7 +66,18 @@ const without = <T,>(map: Record<string, T>, key: string) => {
   return rest;
 };
 
-export const reduce = (s: AppState, a: Action): AppState => {
+/** İzinler hesapta tek yerdedir, zincirler okurken yanlarında bulsun diye buradan işlenir. Değişmeyen zincir aynı nesne kalır */
+export const withLeave = (s: AppState): AppState => {
+  const chains = s.chains.map((c) => {
+    if (c.is ? c.izin === s.izin : !('izin' in c)) return c;
+    const { izin: _old, ...rest } = c;
+    return c.is ? { ...rest, izin: s.izin } : rest;
+  });
+  return chains.every((c, i) => c === s.chains[i]) ? s : { ...s, chains };
+};
+
+export const reduce = (s: AppState, a: Action): AppState => withLeave(step(s, a));
+const step = (s: AppState, a: Action): AppState => {
   switch (a.type) {
     case 'add': {
       const d = a.draft;
@@ -74,6 +91,7 @@ export const reduce = (s: AppState, a: Action): AppState => {
         titles: named(d.weeks, yearAt({ start: toISO(start), weeks: d.weeks }, start), d.title.trim() || yearNameOf(s.chains, yearAt({ start: toISO(start), weeks: d.weeks }, start))),
         goal: d.goal,
         start: toISO(start),
+        ...(d.work ? { is: { [ALWAYS]: 1 as const } } : null),
         weeks: d.weeks,
         days: {},
         notes: {},
@@ -95,6 +113,12 @@ export const reduce = (s: AppState, a: Action): AppState => {
       return edit(s, a.id, (c) => ({ ...c, ...a.patch }));
     case 'goal':
       return edit(s, a.id, (c) => withGoal(c, a.goal, a.today));
+    case 'work':
+      return edit(s, a.id, (c) => withWork(c, a.on, a.today));
+    case 'leave':
+      return { ...s, izin: (a.on ? addLeave : dropLeave)(s.izin, a.from, a.to) };
+    case 'working':
+      return { ...s, izin: setWorking(s.izin, a.day, a.on) };
     case 'extend':
       return edit(s, a.id, (c) => ({ ...c, weeks: a.weeks, archived: false }));
     case 'archive':
@@ -140,14 +164,14 @@ export const reduce = (s: AppState, a: Action): AppState => {
     case 'enter':
       return { ...s, entered: true };
     case 'restore':
-      return { ...s, chains: inOrder(mergeChains(s.chains, a.chains)), entered: true };
+      return { ...s, chains: inOrder(mergeChains(s.chains, a.chains)), izin: { ...readLeave(a.izin), ...s.izin }, entered: true };
     case 'sister': {
       let next = s;
       if (a.ac && !s.chains.some((c) => c.id === a.ac!.id)) next = { ...next, chains: [...next.chains, a.ac] };
       if (a.bas) next = edit(next, a.bas.id, (c) => ({ ...c, start: a.bas!.start }));
       for (const [id, days] of Object.entries(a.giden ?? {}))
         next = edit(next, id, (c) => Object.entries(days).reduce((x, [day, on]) => ({ ...x, days: on ? { ...x.days, [day]: x.days[day] ?? 1 } : without(x.days, day) }), c));
-      if (a.satir) next = reduce(next, { type: 'next', id: a.satir.id, day: a.satir.gun, text: a.satir.metin });
+      if (a.satir) next = step(next, { type: 'next', id: a.satir.id, day: a.satir.gun, text: a.satir.metin });
       return next;
     }
     case 'merge': {
@@ -188,6 +212,10 @@ const tidy = (c: Chain): Chain => {
     if (titles[last] && !titles[next]) titles[next] = titles[last];
     delete titles[last];
   }
+  // Bozuk iş günü kaydı zinciri haftanın her gününe döndürür, silmez
+  const is = Object.fromEntries(Object.entries(rest.is && typeof rest.is === 'object' ? rest.is : {}).filter(([k, v]) => isDay(k) && (v === 0 || v === 1)));
+  if (Object.keys(is).length) rest.is = is;
+  else delete rest.is;
   return { ...rest, ...(quit ? { quit } : null), days: Object.fromEntries(Object.keys(c.days ?? {}).map((k) => [k, 1])), notes: c.notes ?? {}, next: c.next ?? {}, lines: c.lines ?? {}, titles };
 };
 
@@ -201,7 +229,7 @@ export const restore = (raw: string | null, today: Day): AppState => {
     const chains = p.chains.filter((c) => typeof c?.id === 'string' && !!c.id).map((c) => whole(c, today)).map(tidy);
     // Zincir yokken yıl değiştiyse soru sorma
     const year = chains.some((c) => !c.weeks && !c.archived) ? (p.seen?.year ?? base.seen.year) : base.seen.year;
-    return { ...base, ...p, notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly, friends: p.notify?.friends ?? base.notify.friends }, seen: { ...base.seen, ...p.seen, year }, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains };
+    return withLeave({ ...base, ...p, izin: readLeave(p.izin), notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly, friends: p.notify?.friends ?? base.notify.friends }, seen: { ...base.seen, ...p.seen, year }, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains });
   } catch {
     return base;
   }

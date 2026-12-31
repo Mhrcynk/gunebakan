@@ -11,6 +11,18 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Logoyla bağ: büyük halkanın parçaları logodaki gibi kalın ve yuvarlaktır, bugünün parçası turuncudur (`hot`). Halka kapanınca parçalar koyulaşır, turuncu güneşin içine geçer.
 - Hafta ortasında başlayan zincirin ilk haftasında kalan gün kadar işaret yeter.
 
+## İş günü zinciri (31 Aralık 2026)
+Kullanıcı istedi: iş hayatına uyan zincir, hafta sonu yok, resmi tatil yok, yıllık izinde izinli görünür. Çizimlerden Bugün kutusu için "Şerit", yeni zincir için "Anahtar" seçildi. Ayrı yan uygulama açılmadı.
+- Yeni zincir ve Düzenle'de gün sayısının altında "Yalnızca iş günleri" anahtarı, kapalı gelir. Açıkken gün sayısı 1-5 arasıdır. Düzenle'de açılır ya da kapanırsa o haftadan geçerlidir, eski halkalar değişmez.
+- Hafta sonu ve resmi tatil istenmez, hatırlatma gelmez, ara sayılmaz. Haftanın halkası kalan iş günü kadardır: iki iş günü varsa iki parça. Haftada üç gün seçiliyse ve üç iş günü kaldıysa yine üçtür.
+- Resmi tatiller `ortak/isgunu.js` içinde, 2035 sonuna kadar (bayramlar Diyanet'in dini günler listesinden tek tek okundu). 2036'dan önce listeye eklenir. Arife ve 28 Ekim yarım gündür, iş günü sayılır.
+- İzin bir kez girilir, bütün iş günü zincirlerine işlenir: Ben, İzin günlerin (`leave.tsx`, `leave-add.tsx`). Zincir ekranında da satırı vardır. Hafta sonu ve tatil izinden sayılmaz.
+- Bütün haftası izin ya da tatil olan halka dinlenir (`restsIn`): ne boş ne kapanmış sayılır, yılın güneşinde yeri yoktur, zincirin ucundakini bir hafta kaydırır. İzinliyken yapılan gün yine sayılır ve o halkayı kapatır.
+- Tatilde çalışan, o güne dokunup "O gün çalışıyorum" der (`off/[day].tsx`).
+- Arkadaş izin tarihlerini görmez, o hafta "bu hafta izinli" yazar. İzinlinin grup halkasında o hafta payı yoktur, ötekileri bekletmez.
+- Yan uygulamada izinli ya da tatil günü yapılan iş orada durur, zincire işlenmez.
+- Hesap `src/lib/workdays.ts`, testi `isgunu.test.ts`.
+
 ## Kutlama
 - Işık patlaması: gün işaretlenince güneşten 12, halka kapanınca 26 ışık fırlar; ana ekranda kısa süre "Oldu! 1 gün kaldı" yazar.
 - Yılın güneşi: kapanan her halka bir ışın. Kapanış ekranında haftanın halkasını sarar, son ışın turuncu çizilir. Yıl dönümünde her zincirin güneşi görünür. Süreli zincirde ışın sayısı hafta sayısıdır.

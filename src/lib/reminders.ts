@@ -1,7 +1,8 @@
 import { atLocalTime, DAY, Day, mondayOf, toDay, toISO, WEEK, weekday } from './calendar';
 import { readAim } from './aim';
-import { Chain, countIn, endOf, goalOf, isAway, isClosed, lineFor, slips } from './chains';
+import { Chain, countIn, daysIn, endOf, freeDays, goalOf, isAway, isClosed, lineFor, restsIn, slips } from './chains';
 import { andList } from './together';
+import { offOf, worksIn } from './workdays';
 
 export type Kind = 'day' | 'risk' | 'comeback' | 'weekly' | 'aim';
 /** Her zincir kendi saatinde hatırlatır (daily), aynı saattekiler tek bildirimde birleşir. Pazar akşamı özet (summary). Zincirin ucundakinin günü gelince o sabah bir kez (aim) */
@@ -18,19 +19,24 @@ export const MORNING = '09:00';
 
 const running = (chains: Chain[], day: Day) => chains.filter((c) => !c.archived && toDay(c.start) <= day && endOf(c) > day);
 
-/** Gün hatırlatması: halkası açık ve o gün işaretlenmemiş her zincir, kendi saatinde */
+/** Haftanın ilk günü: iş günü zincirinde ilk iş günü */
+const opens = (c: Chain, day: Day) => {
+  for (let d = mondayOf(day); d < day; d += DAY) if (!offOf(c, d)) return false;
+  return true;
+};
+
+/** Gün hatırlatması: halkası açık ve o gün işaretlenmemiş her zincir, kendi saatinde. İş günü zinciri hafta sonu, resmi tatil ve izinde hatırlatmaz */
 export const planReminders = (chains: Chain[], now: Date, today: Day, notify: Notify = ALL_ON): Reminder[] => {
   const out: Reminder[] = [];
   if (!notify.daily) return out;
   for (let i = 0; i < HORIZON; i++) {
     const day = today + i * DAY;
     const week = mondayOf(day);
-    const daysLeft = 7 - weekday(day);
     const open = running(chains, day)
-      .filter((c) => !c.days[toISO(day)])
+      .filter((c) => !c.days[toISO(day)] && !offOf(c, day))
       .map((c) => ({ c, need: goalOf(c, week) - countIn(c, week), at: atLocalTime(day, c.time), away: isAway(c, day, Math.min(today, toDay(c.start))), own: lineFor(c, day) }))
-      // Ara verene ısrar etme: yalnızca pazartesi hatırlat
-      .filter((o) => o.need > 0 && o.at.getTime() > now.getTime() && (!o.away || weekday(day) === 0));
+      // Ara verene ısrar etme: yalnızca haftanın ilk günü hatırlat
+      .filter((o) => o.need > 0 && o.at.getTime() > now.getTime() && (!o.away || opens(o.c, day)));
     for (const time of [...new Set(open.map((o) => +o.at))].sort((a, b) => a - b)) {
       const same = open.filter((o) => +o.at === time);
       const base = { day: toISO(day), at: same[0].at, slot: 'daily' as const };
@@ -41,9 +47,11 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
       }
       const { c, need, away, own } = same[0];
       const slipped = slips(c, week, day);
+      const daysLeft = freeDays(c, week, day);
+      const every = worksIn(c, week) ? goalOf(c, week) === daysIn(c, week) : c.goal === 7;
       // Her gün hedefinde "her gün gerekli" demek her gün sıkıştırmak olur
       // Hiç işaret yoksa dönülecek bir şey de yoktur
-      const kind = away && isAway(c, day) ? 'comeback' : c.goal !== 7 && !slipped && daysLeft - need <= 1 ? 'risk' : 'day';
+      const kind = away && isAway(c, day) ? 'comeback' : !every && !slipped && daysLeft - need <= 1 ? 'risk' : 'day';
       out.push({
         ...base,
         chainId: c.id,
@@ -71,18 +79,19 @@ export const planSummaries = (chains: Chain[], now: Date, today: Day, notify: No
   const out: Reminder[] = [];
   if (!notify.weekly) return out;
   for (let day = mondayOf(today) + 6 * DAY; day < today + horizon * DAY; day += WEEK) {
-    const live = running(chains, day);
+    const week = mondayOf(day);
+    // Bütün hafta izinli olan zincir özete girmez, hepsi izinliyse özet de gelmez
+    const live = running(chains, day).filter((c) => !restsIn(c, week));
     const at = atLocalTime(day, EVENING);
     if (!live.length || at <= now) continue;
-    const week = mondayOf(day);
     const done = live.filter((c) => isClosed(c, week)).length;
     const one = live.length === 1 ? live[0] : null;
     const n = live.reduce((sum, c) => sum + countIn(c, week), 0);
     // Süreli zincirin son pazarıysa yeni halka gelmez
-    const more = live.some((c) => endOf(c) > day + DAY);
+    const more = live.some((c) => endOf(c) > day + DAY && !restsIn(c, week + WEEK));
     const fresh = one ? 'Yarın yeni halka' : 'Yarın yeni halkalar';
     const tail = more ? ` ${fresh}.` : '';
-    const open = one && !one.days[toISO(day)];
+    const open = one && !one.days[toISO(day)] && !offOf(one, day);
     // Önce yapılan söylenir, eksik kalan değil
     const [title, body] =
       done === live.length ? [`Bu haftanın ${one ? 'halkası' : 'halkaları'} kapandı`, one ? `${one.name} tamam.${tail}` : `${live.length} zincirde toplam ${n} gün.${tail}`]

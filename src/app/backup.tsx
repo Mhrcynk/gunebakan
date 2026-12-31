@@ -29,7 +29,7 @@ export default function BackupPage() {
   const any = state.chains.length > 0 || Object.keys(makeBackup([], readSisters(), today).yan).length > 0;
   if (!canBackup) return <Redirect href="/settings" />;
   const save = async () => {
-    const ok = await saveFile(backupName(today), JSON.stringify(makeBackup(state.chains, readSisters(), today), null, 1));
+    const ok = await saveFile(backupName(today), JSON.stringify(makeBackup(state.chains, readSisters(), today, state.izin), null, 1));
     setSaved(ok ? { ok: true, text: 'Dosya hazır. Telefonun ya da bilgisayarın değişirse buradan geri yüklersin.' } : null);
   };
   const load = async () => {
@@ -41,7 +41,7 @@ export default function BackupPage() {
     const chains = restore(JSON.stringify({ version: 1, chains: b.zincirler }), today).chains;
     const after = mergeChains(state.chains, chains);
     const { chains: c, days: d } = gained(state.chains, after);
-    dispatch({ type: 'restore', chains });
+    dispatch({ type: 'restore', chains, izin: b.izin });
     const sisters = leaveSisters(b.yan);
     const got = [c ? `${c} zincir` : '', d ? `${d} gün` : ''].filter(Boolean).join(' ve ');
     setLoaded({ ok: true, text: `${got ? `${got} eklendi.` : 'Zincirlerin zaten tamdı.'}${sisters ? ' Yan uygulamaların kaydı, onları açınca gelir.' : ''}` });

@@ -11,9 +11,11 @@ import { Screen } from '@/components/Screen';
 import { ReminderNote } from '@/components/ReminderNote';
 import { TimeField } from '@/components/TimeField';
 import { Back, Title } from '@/components/Head';
+import { Row } from '@/components/Row';
 import { Button, Chips, Field, IconButton, Txt } from '@/components/ui';
 import { DAY, Day, formatDay, formatDayLong, mondayOf, toISO, WEEK } from '@/lib/calendar';
-import { BLANK, daysIn, durationName, MAX_WEEKS, startFor, startLimits, weeksIn, yearAt } from '@/lib/chains';
+import { ALWAYS, backOn } from '@/lib/workdays';
+import { BLANK, daysIn, type Goal, durationName, MAX_WEEKS, startFor, startLimits, weeksIn, yearAt } from '@/lib/chains';
 import { askPermission } from '@/lib/notifications';
 import { Draft } from '@/state/model';
 import { newId, useStore } from '@/state/store';
@@ -40,21 +42,29 @@ export default function NewChain() {
   // Zincir eklenince sayfa kapanırken başlık değişmesin
   const [first] = useState(!state.chains.length);
   const quit = !!d.quit;
-  const turn = (to: boolean) => set({ quit: to, ...(own.goal ? null : { goal: to ? 7 : 4 }), ...(own.time ? null : { time: to ? '21:30' : '20:00' }) });
+  const work = !!d.work;
+  /** Dokunulmadıysa türe ve düzene göre gelen gün sayısı */
+  const usual = (q: boolean, w: boolean): Goal => (w ? 5 : q ? 7 : 4);
+  const turn = (to: boolean) => set({ quit: to, ...(own.goal ? null : { goal: usual(to, work) }), ...(own.time ? null : { time: to ? '21:30' : '20:00' }) });
+  const turnWork = () => set({ work: !work, goal: !own.goal ? usual(quit, !work) : work ? d.goal : (Math.min(5, d.goal) as Goal) });
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
 
   const weeks = length === 0 ? null : length === -1 ? custom : length;
   const monday = mondayOf(today) + WEEK;
   const limits = startLimits(today, weeks);
-  const chosen: Begin = begin ?? (startFor(today, weeks) === today ? 'today' : 'monday');
-  const start = chosen === 'today' ? today : chosen === 'monday' ? monday : Math.min(limits.max, Math.max(limits.min, day));
+  /** İş günü zinciri tatilde ya da hafta sonunda kurulursa ilk iş günü başlar */
+  const plan = { ...BLANK, ...(work ? { is: { [ALWAYS]: 1 as const }, izin: state.izin } : null) };
+  const soon = backOn(plan, today);
+  const asked: Begin = begin ?? (startFor(today, weeks) === today ? 'today' : 'monday');
+  const chosen: Begin = asked === 'monday' && soon === monday ? 'today' : asked;
+  const start = chosen === 'today' ? soon : chosen === 'monday' ? monday : Math.min(limits.max, Math.max(limits.min, day));
   const end = weeks ? mondayOf(start) + weeks * WEEK - DAY : null;
   const year = yearAt({ start: toISO(start), weeks }, start);
   const rings = weeks ?? weeksIn({ ...BLANK, start: toISO(start), weeks }, year).filter((w) => w >= mondayOf(start)).length;
   const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : `${year} boyunca sürer`}. Toplam ${rings} halka.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
   // Hafta ortasında başlayınca ilk halka kısa olur, sayı şaşırtmasın
-  const left = daysIn({ ...BLANK, start: toISO(start), weeks }, mondayOf(start));
-  const short = left < d.goal ? `İlk haftada ${left} gün var, ilk halkan ${left} günde kapanır.` : '';
+  const left = daysIn({ ...plan, start: toISO(start), weeks }, mondayOf(start));
+  const short = left < d.goal ? left ? `İlk haftada ${left} ${work ? 'iş günü' : 'gün'} var, ilk halkan ${left} günde kapanır.` : `Seçtiğin hafta iş günü yok, ilk halkan ${formatDay(mondayOf(start) + WEEK)} haftasında.` : '';
   const summary = `${start === today ? 'Bugün' : formatDay(start)} başlar, ${weeks ? `${durationName(weeks)} sürer` : 'bütün yıl sürer'}`;
 
   const begins = () => {
@@ -90,8 +100,9 @@ export default function NewChain() {
         {(missing > 0 || !quit) && <Txt kind="note" style={{ marginTop: 6, color: missing ? color.danger : color.mute }}>{missing ? (quit ? 'Önce neyi bıraktığını yaz.' : 'Önce ne yapacağını yaz.') : '“10 sayfa” gibi miktar yazarsan yıl boyunca toplanır.'}</Txt>}
       </Shake>
       <Txt kind="label" style={[styles.gap, { marginBottom: 6 }]}>{quit ? 'Haftada kaç gün direneceksin?' : 'Haftada kaç gün?'}</Txt>
-      <GoalPicker value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
+      <GoalPicker work={work} value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
       <Box rows style={{ marginTop: 18 }}>
+        <Row title="Yalnızca iş günleri" note="Hafta sonu, resmi tatil ve izin günlerin sayılmaz" on={work} onPress={turnWork} />
         <Fold title={summary} note={`Hatırlatma saati ${d.time}`}>
           <Txt kind="label" style={{ marginTop: 4, marginBottom: 10 }}>Ne kadar sürsün?</Txt>
           <Chips<Length>
@@ -110,7 +121,7 @@ export default function NewChain() {
           <Chips<Begin>
             value={chosen}
             onChange={(b) => (b === 'pick' && begin !== 'pick' && setDay(start), setBegin(b))}
-            options={[{ value: 'today', label: 'Bugün' }, { value: 'monday', label: `${formatDay(monday)} Pazartesi` }, { value: 'pick', label: 'Başka bir gün seç' }]}
+            options={[{ value: 'today', label: soon === today ? 'Bugün' : formatDayLong(soon) }, ...(soon === monday ? [] : [{ value: 'monday' as const, label: `${formatDay(monday)} Pazartesi` }]), { value: 'pick', label: 'Başka bir gün seç' }]}
           />
           <Collapse open={chosen === 'pick'}><Calendar value={start} min={limits.min} max={limits.max} today={today} onChange={setDay} /></Collapse>
           <Swap value={span}>{(t) => <Txt kind="note" style={{ marginTop: 8 }}>{t}</Txt>}</Swap>

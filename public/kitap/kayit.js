@@ -14,7 +14,7 @@
     v: 1,
     girdi: false,
     uid: null,
-    /** Tek kayıtlar: zincir { id, ad, hafta, bas }, secili { id } */
+    /** Tek kayıtlar: zincir { id, ad, hafta, bas, kapali }, secili { id } */
     tek: {},
     /** Kimlik -> { ad, yazar, sayfa, durum, ilk, bas, son, hedef, sil }: son sayfası, rafı, başlangıç sayfası ve günü, bittiği gün, bitsin denen gün */
     kitap: {},
@@ -109,16 +109,22 @@
     return e === 0 ? 0 : okunan(s, g) || e === 1 ? 1 : null;
   };
   const isaretliGunler = (s) => [...new Set([...Object.keys(s.gun), ...Object.values(s.okuma).map((o) => o.g)])].filter((g) => gunDurumu(s, g) === 1).sort();
-  /** Haftanın halkası, Günebakan'daki zincirle aynı: pazartesi başlar, hedef kadar parça. Dolu parça sayısı ve hedef */
+  /** Haftanın halkası, Günebakan'daki zincirle aynı: pazartesi başlar, hedef kadar parça. Zincir yoksa hedef beş gün.
+   *  İş günü zincirinde hafta sonu, tatil ve izin sayılmaz. n: bu hafta yapılan gün, sayilan: zincire de sayılanı. Hedef 0 ise hafta dinleniyor */
   const halka = (s, bugun) => {
     const p = pazartesi(bugun);
     const z = s.tek.zincir || {};
-    let hedef = z.hafta || 5;
-    if (z.bas && pazartesi(z.bas) === p) hedef = Math.min(hedef, 7 - fark(p, z.bas));
-    let n = 0;
-    for (let i = 0; i < 7; i++) if (gunDurumu(s, ekle(p, i)) === 1) n++;
-    return { hedef, n, dolu: Math.min(n, hedef) };
+    const kapali = z.kapali || {};
+    const ilk = z.bas && pazartesi(z.bas) === p ? z.bas : p;
+    const gunler = Array.from({ length: 7 }, (_, i) => ekle(p, i));
+    const acik = gunler.filter((g) => g >= ilk && !kapali[g]).length;
+    const yapilan = gunler.filter((g) => gunDurumu(s, g) === 1);
+    const sayilan = yapilan.filter((g) => kapali[g] !== 1).length;
+    const hedef = Math.min(z.hafta || 5, acik || sayilan);
+    return { hedef, n: yapilan.length, sayilan, dolu: Math.min(sayilan, hedef) };
   };
+  /** O gün zincire işlenir mi: iş günü zincirinde tatil, izin ve hafta sonu işlenmez */
+  const islenir = (s, g) => !(s.tek.zincir && s.tek.zincir.kapali && s.tek.zincir.kapali[g] === 1);
   const sureYazi = (dk) => {
     const t = Math.round(dk);
     return t < 60 ? `${t} dk` : t % 60 ? `${Math.floor(t / 60)} sa ${t % 60} dk` : `${t / 60} sa`;
@@ -157,13 +163,17 @@
     const ilk = gunDurumu(s, bugun) === 1 ? ekle(bugun, 1) : bugun;
     const gun = fark(ilk, hedefGun) + 1;
     if (gun < 1 || !n) return null;
-    const hafta = halka(s, bugun).hedef;
+    const bu = halka(s, bugun);
+    const kapali = (s.tek.zincir && s.tek.zincir.kapali) || null;
+    // Tatil ya da izin olan hafta kısalsa da söylenen sayı zincirin kendi düzenidir
+    const hafta = kapali ? s.tek.zincir.hafta || 5 : bu.hedef;
     let sefer = 0;
     for (let p = pazartesi(ilk); p <= hedefGun; p = ekle(p, 7)) {
       const a = p < ilk ? ilk : p;
       const z = ekle(p, 6) > hedefGun ? hedefGun : ekle(p, 6);
-      const acik = fark(a, z) + 1;
-      const kaldi = p <= bugun ? Math.max(0, hafta - halka(s, bugun).n) : (s.tek.zincir && s.tek.zincir.hafta) || 5;
+      let acik = 0;
+      for (let g = a; g <= z; g = ekle(g, 1)) if (!kapali || !kapali[g]) acik++;
+      const kaldi = p <= bugun ? Math.max(0, bu.hedef - bu.sayilan) : (s.tek.zincir && s.tek.zincir.hafta) || 5;
       sefer += Math.min(acik, kaldi);
     }
     return { her: Math.ceil(n / gun), hafta: Math.ceil(n / Math.max(1, sefer)), kac: hafta };
@@ -218,7 +228,7 @@
   /** 10 ya da 13 haneliyse ISBN sayılır */
   const isbn = (t) => { const x = String(t).replace(/[\s-]/g, ''); return /^(\d{13}|\d{9}[\dXx])$/.test(x) ? x.toUpperCase() : null; };
 
-  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, sureYazi, haftalar, bitis, gunluk, alintilar, donen, sonuclar, isbn };
+  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, bitis, gunluk, alintilar, donen, sonuclar, isbn };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

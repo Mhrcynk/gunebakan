@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Goal, GOALS, goalText } from '@/lib/chains';
+import { Goal, GOALS, goalText, WORK_GOALS } from '@/lib/chains';
 import { color, font } from '@/theme';
 import { Press } from './motion';
 import { Ring } from './Ring';
@@ -8,14 +8,15 @@ import { Txt } from './ui';
 
 const WORD = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı'];
 const explain = (g: Goal) => (g === 7 ? 'Yedi günün hepsi dolunca halka kapanır.' : `${g === 1 ? 'Hangi gün' : 'Hangi günler'} olduğu sana kalmış. ${WORD[g]} gün dolunca halka kapanır.`);
+const explainWork = (g: Goal) => `${WORD[g]} iş günü dolunca halka kapanır. Tatil ya da izin olan haftada halka kısalır.`;
 
 /** Halka haftada kaç günde kapansın? Seçilen sayının halkası yanında görünür. */
-export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goal) => void }) {
+export function GoalPicker({ value, onChange, work = false }: { /** Yalnızca iş günleri: en çok beş */ work?: boolean; value: Goal; onChange: (g: Goal) => void }) {
   return (
     <View>
-      <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="Haftada kaç gün?">
-        {GOALS.map((g) => (
-          <Press key={g} to={0.88} hitSlop={{ left: 3, right: 3 }} accessibilityRole="radio" accessibilityState={{ checked: g === value }} accessibilityLabel={goalText(g)} onPress={() => onChange(g)} style={styles.cell}>
+      <View style={[styles.row, work && { justifyContent: 'flex-start', gap: 12 }]} accessibilityRole="radiogroup" accessibilityLabel="Haftada kaç gün?">
+        {(work ? WORK_GOALS : GOALS).map((g) => (
+          <Press key={g} to={0.88} hitSlop={{ left: 3, right: 3 }} accessibilityRole="radio" accessibilityState={{ checked: g === value }} accessibilityLabel={goalText(g, work)} onPress={() => onChange(g)} style={styles.cell}>
             <View style={[styles.dot, g === value && { backgroundColor: color.tint, borderColor: color.ink, borderWidth: 3 }]}>
               <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 24, ...(g === value && { color: color.on }) }}>{g}</Txt>
             </View>
@@ -25,8 +26,8 @@ export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goa
       <View style={styles.show}>
         <Ring bare size={92} n={value - 1} goal={value} hot seed={value + 3} />
         <View style={{ flex: 1 }}>
-          <Txt kind="strong">{goalText(value)}</Txt>
-          <Txt kind="note" style={{ marginTop: 2 }}>{explain(value)}</Txt>
+          <Txt kind="strong">{goalText(value, work)}</Txt>
+          <Txt kind="note" style={{ marginTop: 2 }}>{work ? explainWork(value) : explain(value)}</Txt>
         </View>
       </View>
     </View>

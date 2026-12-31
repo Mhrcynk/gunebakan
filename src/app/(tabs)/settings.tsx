@@ -17,6 +17,7 @@ import { deviceId, stopPush } from '@/lib/push';
 import { shareApp } from '@/lib/share';
 import { andList } from '@/lib/together';
 import { usePush } from '@/state/usePush';
+import { isWork, leaveNote } from '@/lib/workdays';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
 
@@ -73,6 +74,7 @@ export default function Settings() {
       <Box rows>
       <Row icon="zil" title="Bildirimler" note={bell} onPress={() => router.push('/notifications')} />
       <Row icon="gorunum" title="Görünüm" note={`${LOOKS[look.g]}${canGrow ? `, ${look.y === 'buyuk' ? 'büyük' : 'normal'} yazı` : ''}`} onPress={() => router.push('/look')} />
+      {state.chains.some((c) => !c.archived && isWork(c, today)) && <Row icon="takvim" title="İzin günlerin" note={leaveNote(state.izin, today)} onPress={() => router.push('/leave')} />}
       {live > 1 && <Row icon="sirala" title="Sıralama" note="Zincirlerin Bugün ekranındaki sırası" onPress={() => router.push('/order')} />}
       <Row icon="ses" title="Çizim sesi" note="Gün işaretlerken çıkan ses" on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
       {canBackup && <Row icon="yedek" title="Yedek" note="Kayıtlarını dosyaya al ya da geri yükle" onPress={() => router.push('/backup')} />}

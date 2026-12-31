@@ -73,6 +73,13 @@ Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnı
 - Gün sayısı, takvim günü ve kişi seçiminde seçilen yer düz turuncu dolar, kenarı kalındır. Taranmaz ki işaretli günle karışmasın.
 - Günebakan `src/components/Halka.tsx`, yan uygulamalar ve davet sayfası `public/ortak/dugme.css` kullanır. İkincisini `araclar/dugme.mjs` yazar (`npm run build:dock`), ölçüler ikisinde aynı kalır. Renk uygulamanın kendi `--tint` ve `--sea` değişkenidir.
 
+## İş günü olmayan günler (31 Aralık 2026)
+
+- Bugün kutusunda ve zincir ekranında hafta sonu çizilmez, yeri boş kalır: günler bütün kutularda alt alta gelir.
+- Tatil ve izin yumuşak bir şerittir, içinde kelimesi yazar ("tatil", "bayram", "izin", "yıllık izin"). Yan yana günler tek şerittir (`OffBand.tsx`). Tatil ile izin renkle değil kelimeyle ayrılır.
+- Şerit geçmişte ve bugün izinliyken de aynıdır; o gün iş işaretlendiyse gün, şeridin yerine işaretli yuvarlakla durur.
+- Dinlenen haftanın halkası parçasız, dolu yumuşak bir dairedir (`Ring` goal 0, `halka.js` boş liste, renk `sand`).
+
 ## Kutular (31 Aralık 2026)
 
 - İnce kenarlı beyaz kutu (`Box`, köşe 26, kenar 2 `line`): dokunulan ya da birbirine ait olan şey. Her zincir bir kutu, birbirine ait satırlar tek kutu (`Box rows`), son satırın çizgisi görünmez. `Row` ve `PersonRow` hep kutunun içindedir.

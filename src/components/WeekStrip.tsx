@@ -1,23 +1,37 @@
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { DAY, Day, DAYS_LONG, DAYS_SHORT, dateOf, formatDay, toDay, toISO } from '@/lib/calendar';
 import { Chain } from '@/lib/chains';
 import { scribble } from '@/lib/pencil';
+import { offOf } from '@/lib/workdays';
 import { color, font } from '@/theme';
 import { Press } from './motion';
+import { bandsOf, OffBand } from './OffBand';
 
-type Props = { chain: Chain; week: Day; today: Day; size?: number; onToggle?: (day: Day, marked: boolean) => void; /** Arkadaşın satırı: gün adları yazmaz, dokunulmaz */ plain?: boolean };
+type Props = { chain: Chain; week: Day; today: Day; size?: number; onToggle?: (day: Day, marked: boolean) => void; /** Tatil ya da izin gününe dokunuldu */ onOff?: (day: Day) => void; /** Arkadaşın satırı: gün adları yazmaz, dokunulmaz */ plain?: boolean };
 
 /** Haftanın yedi günü, adı ve tarihiyle */
-export function WeekStrip({ chain, week, today, size = 40, onToggle, plain }: Props) {
+export function WeekStrip({ chain, week, today, size = 40, onToggle, onOff, plain }: Props) {
+  // Şeridin eni günlerin aralığından bulunur
+  const [wide, setWide] = useState(0);
+  const step = (wide - size) / 6;
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+    <View onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      {wide > 0 && bandsOf(chain, week).map((b) => <OffBand key={`s${b.i}`} band={b} left={b.i * step} width={(b.n - 1) * step + size} top={21 + size / 2 - 15} height={30} />)}
       {DAYS_SHORT.map((name, i) => {
         const day = week + i * DAY;
         const marked = !!chain.days[toISO(day)];
         const off = day > today || day < toDay(chain.start);
         const isToday = day === today;
+        const no = marked || day < toDay(chain.start) ? null : offOf(chain, day);
+        if (no === 'hafta') return <View key={name} style={{ width: size, minHeight: 58 }} />;
+        if (no) return (
+          <Press key={name} to={0.94} disabled={!onOff} accessibilityRole={onOff ? 'button' : 'text'} accessibilityLabel={`${formatDay(day)} ${DAYS_LONG[i]}, ${no === 'izin' ? 'izinlisin' : 'resmi tatil'}`} onPress={() => onOff?.(day)} style={{ width: size, alignItems: 'center', minHeight: 58 }}>
+            <Text maxFontSizeMultiplier={1.1} style={{ width: size + 16, textAlign: 'center', fontFamily: isToday ? font.heavy : font.regular, fontSize: 13, lineHeight: 18, color: isToday ? color.ink : color.mute }}>{isToday && size >= 36 ? 'Bugün' : name}</Text>
+          </Press>
+        );
         return (
           <Press
             to={0.9}

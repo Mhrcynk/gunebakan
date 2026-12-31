@@ -22,7 +22,7 @@ export function Person({ pic, name, note, size = 52, right, noteLines, big }: { 
   );
 }
 
-const SEES = ['Adın, soyadın ve resmin', 'Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'Boş geçen günlerin', 'Zincirin ucuna yazdığın ve seçtiğin gün'];
+const SEES = ['Adın, soyadın ve resmin', 'Bu zincirin adı ve katıldığın haftadan sonra işaretlediğin günler', 'Boş geçen günlerin', 'İş günü zincirinde izinli olduğun hafta, tarihi yazmadan', 'Zincirin ucuna yazdığın ve seçtiğin gün'];
 const HIDDEN = ['Öteki zincirlerin ve daha eski günlerin', 'Notların, nedenin, e-posta adresin', 'Yan uygulamalara yazdıkların'];
 /** Yalnızca arkadaş olunca: ortak zincir yokken */
 const FRIEND_SEES = ['Adın, soyadın ve resmin'];

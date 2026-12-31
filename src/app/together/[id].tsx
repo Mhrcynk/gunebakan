@@ -16,7 +16,7 @@ import { Back, Chevron, PageHead, Title } from '@/components/Head';
 import { Button, Txt } from '@/components/ui';
 import { aimState } from '@/lib/aim';
 import { formatDay, formatWeek, mondayOf, toISO } from '@/lib/calendar';
-import { Chain, statusText } from '@/lib/chains';
+import { Chain, restsIn, statusText } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
 import { firstShared, friendLine, Group, partsOf, seatsOf, startsLine } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
@@ -59,7 +59,9 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
   const first = firstShared(chain, g) ?? week;
   const soon = !alone && first > week;
   const closed = parts.filter((p) => p.q >= 1).length;
-  const [big, small] = alone ? ['Çağrın', 'yolda'] : soon ? [formatDay(first), 'haftası başlıyor'] : parts.length < 2 ? ['Şimdilik', 'tek başına'] : closed === parts.length ? ['Hepiniz', 'kapattınız'] : closed ? [`${closed} kişi`, 'kapattı'] : ['Bu hafta', 'sürüyor'];
+  // İzinli olduğun hafta halka sensiz sürer
+  const rest = !alone && !soon && restsIn(chain, week);
+  const [big, small] = alone ? ['Çağrın', 'yolda'] : soon ? [formatDay(first), 'haftası başlıyor'] : rest ? ['Bu hafta', 'izinlisin'] : parts.length < 2 ? ['Şimdilik', 'tek başına'] : closed === parts.length ? ['Hepiniz', 'kapattınız'] : closed ? [`${closed} kişi`, 'kapattı'] : ['Bu hafta', 'sürüyor'];
   const s = aimState(chain, g, today);
   // Dört kişi ve zincirin ucundaki de tek ekrana sığsın
   const full = g.mates.length > 2;
@@ -74,7 +76,7 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
       <Title>{`${chain.name}, birlikte`}</Title>
       <View style={{ alignItems: 'center', marginTop: 4 }}>
         <GroupRing r={r} face={face} slices={slices} label={alone ? 'Halkanda çağırdığın arkadaşların yeri hazır' : soon ? `${slices.length} kişilik halka, ${startsLine(chain, g, week)}` : `${parts.length} kişilik halka, ${closed} kişi kapattı`}>
-          {closed < parts.length || parts.length < 2 ? (
+          {rest || closed < parts.length || parts.length < 2 ? (
             <View style={{ alignItems: 'center' }}>
               <Txt style={{ fontFamily: font.heavy, fontSize: 22, lineHeight: 28 }}>{big}</Txt>
               <Txt kind="note">{small}</Txt>
@@ -82,7 +84,7 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
           ) : null}
         </GroupRing>
       </View>
-      {closed === parts.length && parts.length > 1 && <Txt kind="strong" style={{ textAlign: 'center' }}>Halkanız kapandı</Txt>}
+      {!rest && closed === parts.length && parts.length > 1 && <Txt kind="strong" style={{ textAlign: 'center' }}>Halkanız kapandı</Txt>}
       <Box rows>
       <PersonRow tight={full} pic={together.me.resim} name={together.me.ad} note={`Sen, ${small1(statusText(chain, week, today))}`} right={<FaceRing chain={chain} week={week} today={today} size={full ? 48 : 52} />} />
       {g.mates.map((m) => (

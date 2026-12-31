@@ -56,6 +56,8 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 ## Zincirin hâli
 - Her ekran üç hâlde denenir: daha başlamamış, süren, bitmiş zincir. Arkadaş ekranları ayrıca ikisi de başlamamışken
 
+- Gün, hafta ya da halka çizen her yer ayrıca iş günü zinciriyle denenir: hafta sonu, tatilli hafta, bir günü izin, bütün haftası izin, izinliyken işaretli gün. Arkadaş izinliyken ortak ekranlar da
+
 ## Tanıtım
 - `Slides` hem açılış ekranında hem davet bağlantısında görünür (`/join`); ikisine de bakılır, `public/davet` içindeki cümleye de
 

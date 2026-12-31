@@ -3,7 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { AppState as Lifecycle, Platform } from 'react-native';
 
 import { Day, localToday, toISO } from '@/lib/calendar';
-import { goalOf, isComeback, countIn, Mark } from '@/lib/chains';
+import { isClosed, isComeback, countIn, Mark } from '@/lib/chains';
 import { mondayOf } from '@/lib/calendar';
 import { keepStorage } from '@/lib/backupFile';
 import { useLook } from '@/lib/look';
@@ -271,7 +271,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const week = mondayOf(day);
       const n = countIn(c, week);
       const already = !!c.days[toISO(day)];
-      const result = { closes: !already && n + 1 === goalOf(c, week), comeback: !already && isComeback(c, day), index: already ? n - 1 : n };
+      const result = { closes: !already && !isClosed(c, week) && isClosed({ ...c, days: { ...c.days, [toISO(day)]: 1 } }, week), comeback: !already && isComeback(c, day), index: already ? n - 1 : n };
       dispatch({ type: 'mark', id, day: toISO(day), mark });
       return result;
     },

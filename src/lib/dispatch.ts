@@ -1,5 +1,6 @@
 import { localToday } from './calendar';
 import { Chain, doneLabel } from './chains';
+import { type Leave, readLeave } from './workdays';
 import { sisterOf, SisterNotes } from './sisters';
 import { ALL_ON, Notify, planAll, Reminder } from './reminders';
 
@@ -7,13 +8,13 @@ import { ALL_ON, Notify, planAll, Reminder } from './reminders';
  * Tarayıcı bildirimlerini gönderen görevin karar kısmı (bildirim/gonder.ts kullanır).
  * Saat dilimi çağırandan gelir: süreç kullanıcının diliminde çalıştırılır.
  */
-export type Account = { chains?: Record<string, Partial<Chain>>; notify?: Partial<Notify>; gonderilen?: Record<string, string>; yan?: SisterNotes };
+export type Account = { chains?: Record<string, Partial<Chain>>; notify?: Partial<Notify>; gonderilen?: Record<string, string>; yan?: SisterNotes; izin?: Leave };
 const LATE = 90 * 60_000;
 
 export const chainsOf = (a: Account): Chain[] =>
   Object.values(a.chains ?? {})
     .filter((c): c is Partial<Chain> & { id: string; name: string; start: string } => !!c?.id && !!c.name && !!c.start)
-    .map((c) => ({ time: '20:00', why: '', titles: {}, goal: 4, weeks: null, days: {}, notes: {}, next: {}, lines: {}, archived: false, ...c }) as Chain);
+    .map((c) => ({ time: '20:00', why: '', titles: {}, goal: 4, weeks: null, days: {}, notes: {}, next: {}, lines: {}, archived: false, ...c, ...(c.is ? { izin: readLeave(a.izin) } : null) }) as Chain);
 
 const two = (n: number) => String(n).padStart(2, '0');
 /** Günlük hatırlatma saatiyle ayrılır: aynı saatteki zincirlerden biri işaretlense de o saat yeniden gitmez */

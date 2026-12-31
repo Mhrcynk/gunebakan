@@ -11,12 +11,14 @@ import { Back, BAR, Corner, EDGE, topRoom } from './Head';
 import { Button, fit, IconButton, Txt } from './ui';
 import { ChainLinks } from './ChainLinks';
 import { EyeTip, LineTip, useChainTip } from './Tips';
+import { OffWord } from './OffBand';
 import { WeekStrip } from './WeekStrip';
 import { aimLine, aimState, aimWeek } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDayIn, formatRangeShort, formatWeek, mondayOf, toISO, WEEK } from '@/lib/calendar';
-import { aheadOf, askedIn, Chain, closedCount, durationName, endOf, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearNameOf, yearsOf } from '@/lib/chains';
+import { aheadOf, askedIn, Chain, closedCount, durationName, endOf, goalText, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearNameOf, yearsOf } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useLook } from '@/lib/look';
+import { isWork, offOf, worksIn } from '@/lib/workdays';
 import { sharedWeeks, weeksWith } from '@/lib/together';
 import { useStore } from '@/state/store';
 import { useMark } from '@/state/useMark';
@@ -62,7 +64,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const kind = layoutFor(weeks.length).kind;
   // Gün sayısı sonradan değiştiyse eski yılın sayfasında o yılınki yazar
   const asked = year === now ? chain.goal : askedIn(chain, own[own.length - 1] ?? weeks[0]);
-  const rule = asked === 7 ? 'Her gün' : `Haftada ${asked} gün`;
+  const rule = goalText(asked, year === now ? isWork(chain, today) : worksIn(chain, own[own.length - 1] ?? weeks[0]));
+  const off = offOf(chain, today);
   const days = `${total.days} gün${total.amount ? `, ${totalText(total)}` : ''}`;
   const range = formatRangeShort(weeks[0], weeks[weeks.length - 1] + WEEK - DAY);
   const closed = closedCount(chain, year, current + WEEK);
@@ -249,7 +252,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
               <Swap value={note || statusText(chain, selected, today)}>{(t) => <Txt kind="note" numberOfLines={scale > 1 ? 2 : 1}>{t}</Txt>}</Swap>
             </View>
             {can && selected !== current && <Button small look="outline" title="Bu hafta" accessibilityLabel="Bu haftaya dön" onPress={() => turn(null)} />}
-            {can && selected === current && <DoneButton chain={chain} done={done} onPress={() => mark(chain)} />}
+            {can && selected === current && off && !done && <OffWord kind={off} />}
+            {can && selected === current && (!off || done) && <DoneButton chain={chain} done={done} onPress={() => mark(chain)} />}
           </View>
           <WeekStrip
             chain={chain}
@@ -257,6 +261,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             today={today}
             size={36}
             onToggle={chain.archived ? undefined : (day, marked) => (marked ? dispatch({ type: 'mark', id: chain.id, day: toISO(day), mark: null }) : markDay(chain.id, 1, day))}
+            onOff={chain.archived ? undefined : (day) => router.push({ pathname: '/off/[day]', params: { day: toISO(day) } })}
           />
         </Box>
         <View style={{ marginTop: 4 }}><ChainLinks chain={chain} year={year} past={year !== now} week={selected} /></View>

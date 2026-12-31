@@ -49,7 +49,7 @@ export function PastWeeks({ chain, g }: { chain: Chain; g: Group }) {
           const parts = partsOf(chain, together.me, g, week);
           const n = parts.filter((p) => p.q >= 1).length;
           return (
-            <View key={week} accessible accessibilityLabel={`${formatWeek(week)}: ${n === parts.length ? 'hepiniz kapattınız' : `${parts.length} kişiden ${n} kişi kapattı`}`} style={{ position: 'absolute', left: spots[i].x - cell / 2, top: spots[i].y - r, width: cell, height: r * 2 + 34, justifyContent: 'flex-end', alignItems: 'center' }}>
+            <View key={week} accessible accessibilityLabel={`${formatWeek(week)}: ${!parts.length ? 'hepiniz izinliydiniz' : n === parts.length ? 'hepiniz kapattınız' : `${parts.length} kişiden ${n} kişi kapattı`}`} style={{ position: 'absolute', left: spots[i].x - cell / 2, top: spots[i].y - r, width: cell, height: r * 2 + 34, justifyContent: 'flex-end', alignItems: 'center' }}>
               <Txt style={{ fontSize: 14, lineHeight: 20, backgroundColor: color.white, paddingHorizontal: 5, ...(week === current ? { fontFamily: font.heavy } : { color: color.mute }) }}>{week === current ? 'Bu hafta' : `${dateOf(week)} ${MONTHS[monthOf(week)].slice(0, 3)}${yearOf(week) === yearOf(today) ? '' : ` ’${String(yearOf(week)).slice(2)}`}`}</Txt>
             </View>
           );

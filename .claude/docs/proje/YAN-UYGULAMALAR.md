@@ -13,6 +13,7 @@ Tek adres vardır: `mhrcynk.github.io/gunebakan` (30 Aralık 2026'da `/zincir`de
 2. Halka her yerde aynı haftadır, pazartesi başlar.
 3. Yan uygulama kendi serisini, puanını ya da rozetini tutmaz.
 4. Hatırlatma Günebakan'dan gelir. Zincir bağlıysa bildirim yan uygulamayı açar, düğmesi yine Günebakan'da işaretler.
+5. Bağlı zincir iş günü zinciriyse hafta sonu, tatil ve izin günü yapılan iş zincire gitmez (`istenir`, `Kayit.islenir`). Halka o günleri istemez, bütün hafta izinse dolu yumuşak dairedir. Halka hesabı `isgunu.test.ts` ile Günebakan'ınkiyle karşılaştırılır.
 
 ## Kayıt
 Tek belge: `kullanicilar/{uid}`.

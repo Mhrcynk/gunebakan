@@ -9,14 +9,15 @@ import { Chain, pagesOf } from '@/lib/chains';
 import { useLook } from '@/lib/look';
 import { openSister } from '@/lib/openSister';
 import { sisterOf } from '@/lib/sisters';
-import { freeChains, friendLine, groupLine, namesOf, partsOf, startsLine } from '@/lib/together';
+import { freeChains, friendLine, groupSay, namesOf, startsLine } from '@/lib/together';
+import { isWork, leaveNote } from '@/lib/workdays';
 import { useStore } from '@/state/store';
 import { Box } from './Box';
 import { Row } from './Row';
 
-/** Zincirin bağları, haftanın altında sırayla: birlikte, ucundaki, defter ve bağlı uygulama. week: seçilen halkanın haftası */
+/** Zincirin bağları, haftanın altında sırayla: birlikte, ucundaki, defter, izinler ve bağlı uygulama. week: seçilen halkanın haftası */
 export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: number; week: Day; /** Eski ya da gelecek yılın sayfası: bugünü anlatan satırlar durmaz */ past?: boolean }) {
-  const { today, cloud, together } = useStore();
+  const { state, today, cloud, together } = useStore();
   const { dark } = useLook();
   const params = { id: chain.id };
   const g = together.groupOf(chain);
@@ -33,7 +34,7 @@ export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: nu
   const mates = () => {
     if (!shared) return 'Bir arkadaşını çağır, herkes kendi halkasını kapatır';
     if (!g?.mates.length) return 'Arkadaşın bekleniyor';
-    const line = startsLine(chain, g, now) || (g.mates.length === 1 ? friendLine(g.mates[0].chain, now, today) : groupLine(partsOf(chain, together.me, g, now, today), today));
+    const line = startsLine(chain, g, now) || (g.mates.length === 1 ? friendLine(g.mates[0].chain, now, today) : groupSay(chain, together.me, g, now, today));
     return `${line.charAt(0).toLocaleUpperCase('tr')}${line.slice(1)}\n${tipNote ? `Zincirin ucunda ${tipNote}` : 'Zincirin ucuna yapacağınız bir şey yazabilirsiniz'}`;
   };
   return (
@@ -45,6 +46,7 @@ export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: nu
       )}
       {pages > 0 && <Row icon="defter" title="Defter" note={`Kapanan haftalardan ${pages} cümle`} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
       {!past && chain.archived && <Row icon="bayrak" title="Bu zincir bitti" note="Yeniden sürdürebilir ya da silebilirsin" onPress={() => router.push({ pathname: '/edit/[id]', params })} />}
+      {!past && !chain.archived && isWork(chain, today) && <Row icon="takvim" title="İzin günlerin" note={leaveNote(state.izin, today)} onPress={() => router.push('/leave')} />}
       {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id, dark)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
     </Box>
   );

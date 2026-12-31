@@ -16,7 +16,7 @@ export function Fresh({ stroke, tint, delay = 0, duration }: { stroke: Stroke; t
   return <APath d={stroke.d} fill="none" stroke={tint ?? color[stroke.color]} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
 }
 
-type ShapeProps = { cx: number; cy: number; r: number; n: number; goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean; /** Yarıda başlayan ilk haftada yediden az */ days?: number; /** Son parça bugünün: turuncu */ hot?: boolean };
+type ShapeProps = { cx: number; cy: number; r: number; n: number; /** 0: hafta dinleniyor */ goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean; /** Yarıda başlayan ilk haftada yediden az */ days?: number; /** Son parça bugünün: turuncu */ hot?: boolean };
 
 /** Bir haftanın halkası: hedef kadar parça, haftanın kalan günleri ışın, ortada pazartesinin tarihi */
 export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, bare, days = 7, hot }: ShapeProps) {
@@ -27,6 +27,17 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
   if (n !== seen) {
     setSeen(n);
     setFresh(n === seen + 1 && !still);
+  }
+  // Bütün hafta izin ya da tatil: ne boş ne kapanmış, yumuşak bir leke durur
+  if (goal === 0) {
+    const big = r * (r < 20 ? 0.95 : 0.8);
+    return (
+      <G>
+        {halo && <Circle cx={cx} cy={cy} r={r + Math.max(4, r * 0.14)} fill={color.tint} />}
+        <Circle cx={cx} cy={cy} r={r} fill={color.sand} stroke={halo ? color.white : 'none'} strokeWidth={halo ? 2 : 0} />
+        {num !== undefined && <SvgText x={cx} y={cy + big * 0.353} textAnchor="middle" fontFamily={font.heavy} fontSize={big} fill={color.mute}>{num}</SvgText>}
+      </G>
+    );
   }
   const live = fresh && n > 0;
   const under = num !== undefined;

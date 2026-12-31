@@ -9,11 +9,11 @@ import { color, font } from '@/theme';
 import { aria, Swap } from './motion';
 import { IconButton, Txt } from './ui';
 
-type Props = { value: Day; min: Day; max: Day; today: Day; onChange: (d: Day) => void };
+type Props = { value: Day; /** Verilirse value ile bu gün arası seçilidir. İkisi de 0 ise daha seçim yoktur */ to?: Day; /** Seçilebilir ama soluk duran gün: hafta sonu ve tatil */ soft?: (d: Day) => boolean; min: Day; max: Day; today: Day; onChange: (d: Day) => void };
 
 /** Ay takvimi. Hafta pazartesi başlar, seçilemeyen günler soluktur. */
-export function Calendar({ value, min, max, today, onChange }: Props) {
-  const [first, setFirst] = useState(() => Date.UTC(yearOf(value), monthOf(value), 1));
+export function Calendar({ value, to, soft, min, max, today, onChange }: Props) {
+  const [first, setFirst] = useState(() => Date.UTC(yearOf(value || today), monthOf(value || today), 1));
   const month = (by: number) => Date.UTC(yearOf(first), monthOf(first) + by, 1);
   const count = Math.round((month(1) - first) / DAY);
   const cells = Array.from({ length: Math.ceil((weekday(first) + count) / 7) * 7 }, (_, i) => i - weekday(first));
@@ -32,7 +32,8 @@ export function Calendar({ value, min, max, today, onChange }: Props) {
   // Seçili günün dairesi aynı ay içinde kayarak gider
   const [width, setWidth] = useState(0);
   const index = Math.round((value - first) / DAY);
-  const here = index >= 0 && index < count;
+  const range = to !== undefined;
+  const here = !range && index >= 0 && index < count;
   const spot = index + weekday(first);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -64,12 +65,18 @@ export function Calendar({ value, min, max, today, onChange }: Props) {
         {cells.map((i) => {
           if (i < 0 || i >= count) return <View key={i} style={styles.cell} />;
           const day = first + i * DAY;
-          const on = day === value;
+          const on = day === value || day === to;
+          const inside = range && day >= value && day <= to;
+          const column = (i + weekday(first)) % 7;
+          // Şerit ilk ve son günde, satırın başında ve sonunda yuvarlanır
+          const starts = day === value || !column || !i;
+          const ends = day === to || column === 6 || i === count - 1;
           const off = day < min || day > max;
           return (
-            <Pressable key={i} disabled={off} accessibilityRole="button" accessibilityLabel={formatDayLong(day)} accessibilityState={{ selected: on, disabled: off }} {...aria({ selected: on }, 'button')} onPress={() => onChange(day)} style={styles.cell}>
-              <View style={[styles.day, day === today && { borderColor: color.ink }]}>
-                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, opacity: off ? KAPALI : 1, ...(on && { color: color.on }) }}>{i + 1}</Txt>
+            <Pressable key={i} disabled={off} accessibilityRole="button" accessibilityLabel={formatDayLong(day)} accessibilityState={{ selected: on || inside, disabled: off }} {...aria({ selected: on || inside }, 'button')} onPress={() => onChange(day)} style={styles.cell}>
+              {inside && <View style={[styles.band, starts ? { left: day === value ? 4 : 0, borderTopLeftRadius: 18, borderBottomLeftRadius: 18 } : null, ends ? { right: day === to ? 4 : 0, borderTopRightRadius: 18, borderBottomRightRadius: 18 } : null]} />}
+              <View style={[styles.day, day === today && { borderColor: color.ink }, range && on && { borderColor: color.ink, borderWidth: 3, backgroundColor: color.tint }]}>
+                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, opacity: off ? KAPALI : 1, ...(on || inside ? { color: soft?.(day) && !on ? color.onSoft : color.on } : soft?.(day) ? { color: color.mute } : null) }}>{i + 1}</Txt>
               </View>
             </Pressable>
           );
@@ -83,6 +90,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   ball: { position: 'absolute', left: 0, top: 0, width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: color.ink, backgroundColor: color.tint },
+  // Komşu hücreler yarım nokta üst üste biner, aralarında ince çizgi görünmez
+  band: { position: 'absolute', top: 4, height: 36, left: -0.5, right: -0.5, backgroundColor: color.tint },
   cell: { width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' },
   day: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 });

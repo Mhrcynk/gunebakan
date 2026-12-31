@@ -41,8 +41,8 @@ test('şu gün bitsin denirse günlük sayfa, haftalık hedefe göre', () => {
   expect(K.gunluk(kur(), 'm', T, T)).toEqual({ her: 103, hafta: 103, kac: 5 });
 });
 test('halka Günebakan’ın haftasıyla aynıdır, elle yapılan değişiklik sayılır', () => {
-  expect(K.halka(kur(), T)).toEqual({ hedef: 5, n: 2, dolu: 2 });
-  expect(K.halka({ ...kur(), tek: { zincir: { id: 'x', hafta: 3, bas: '2027-01-04' } } }, T)).toEqual({ hedef: 3, n: 2, dolu: 2 });
+  expect(K.halka(kur(), T)).toEqual({ hedef: 5, n: 2, sayilan: 2, dolu: 2 });
+  expect(K.halka({ ...kur(), tek: { zincir: { id: 'x', hafta: 3, bas: '2027-01-04' } } }, T)).toEqual({ hedef: 3, n: 2, sayilan: 2, dolu: 2 });
   expect(K.halka({ ...kur(), tek: { zincir: { id: 'x', hafta: 5, bas: '2027-01-15' } } }, T).hedef).toBe(3);
   const s = kur({ gun: { '2027-01-11': { d: 0 }, '2027-01-13': { d: 1 } } });
   expect([K.gunDurumu(s, '2027-01-11'), K.gunDurumu(s, '2027-01-13'), K.gunDurumu(s, T)]).toEqual([0, 1, null]);

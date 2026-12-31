@@ -449,7 +449,7 @@
       if (!Kayit.ayni(son, uzak.kayit)) await B.yaz(uid, son);
       if (z) {
         const gunler = Object.entries(S.bekleyen);
-        const gidecek = Object.fromEntries(gunler.filter(([g]) => g >= z.start));
+        const gidecek = Object.fromEntries(gunler.filter(([g, v]) => g >= z.start && (!v || B.istenir(z, g))));
         if (Object.keys(gidecek).length) await B.isaretle(uid, z.id, gidecek, z.ortak);
         for (const [g, v] of gunler) if (S.bekleyen[g] === v) delete S.bekleyen[g];
         S.bilinen = B.sonrasi(z, gidecek);
@@ -509,7 +509,7 @@
       window.GecerBulut.dinle(hesabaBaglan);
       window.GecerBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=3', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=4', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });

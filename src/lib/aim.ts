@@ -2,8 +2,8 @@
  * Zincirin ucunda: halkalar kapanınca yapılacak şey. Tek yürüyen zincirde zincirin kendisinde (uc), birlikte yürüyende ortak kayıtta durur.
  * Kaçan hafta sıfırlamaz, yalnızca ileri kaydırır. Uygulama ne yapılacağını önermez.
  */
-import { DAY, Day, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, weekday, yearOf } from './calendar';
-import { Chain, countIn, endOf, firstWeek, goalOf, isClosed } from './chains';
+import { DAY, Day, formatDay, formatDayLong, ISODate, mondayOf, toDay, toISO, WEEK, yearOf } from './calendar';
+import { Chain, countIn, endOf, firstWeek, freeDays, goalOf, isClosed, restsIn } from './chains';
 import { chainOf, firstShared, Group, isResting, sideOf } from './together';
 
 export type Aim = {
@@ -38,15 +38,16 @@ export const readDone = (v: unknown): Record<string, Done> =>
 export const aimOf = (c: Chain, g: Group | null): Aim | null => (g ? g.aim : c.ortak?.kod ? null : readAim(c.uc));
 
 /** O hafta zincirde olanlar. Herkes aynı sonuca varsın diye kendi tarafım da arkadaşların gördüğü gibi okunur */
-const walkers = (c: Chain, g: Group, week: Day): Chain[] => {
+const joined = (c: Chain, g: Group, week: Day): Chain[] => {
   const mine = chainOf(sideOf(c, { ad: '', resim: '' }, toISO(g.since)))!;
-  return [{ chain: mine, since: Math.max(g.since, firstWeek(mine)) }, ...g.mates].filter((m) => week >= m.since && !isResting(m.chain, week)).map((m) => m.chain);
+  return [{ chain: mine, since: Math.max(g.since, firstWeek(mine)) }, ...g.mates].filter((m) => week >= m.since).map((m) => m.chain);
 };
+const walkers = (c: Chain, g: Group, week: Day): Chain[] => joined(c, g, week).filter((x) => !isResting(x, week));
 /** İki kişi zincire katıldı ama ikincisi daha başlamadı: ortak halka da ortak sayım da onun ilk haftasıyla başlar */
 const notYet = (c: Chain, g: Group, week: Day): boolean => {
   const from = firstShared(c, g);
-  const joined = [g.since, ...g.mates.map((m) => m.met)].filter((d) => d <= week).length;
-  return joined > 1 && from !== undefined && week < from;
+  const came = [g.since, ...g.mates.map((m) => m.met)].filter((d) => d <= week).length;
+  return came > 1 && from !== undefined && week < from;
 };
 /** Hedefe sayılan halka: tek başınayken kendi haftan, birlikteyken o hafta yürüyen herkes */
 const counts = (c: Chain, g: Group | null, week: Day): boolean => {
@@ -62,10 +63,15 @@ const closedWeeks = (a: Aim, c: Chain, g: Group | null, today: Day): Day[] => {
 };
 export const closedFor = (a: Aim, c: Chain, g: Group | null, today: Day) => (a.on ?? 0) + closedWeeks(a, c, g, today).length;
 
+/** O hafta sayılacak halka yok: tek başınayken izinli hafta, birlikteyken herkesin izinli olduğu hafta. Hedef bir hafta ileri kayar */
+const noRing = (c: Chain, g: Group | null, week: Day): boolean => {
+  const all = g ? joined(c, g, week) : [c];
+  return all.length > 0 && all.every((x) => restsIn(x, week));
+};
 /** Bu haftanın halkası bugünden sonra hâlâ kapanabilir mi */
 const canClose = (c: Chain, today: Day) => {
   const week = mondayOf(today);
-  return countIn(c, week) + 7 - weekday(today) - (c.days[toISO(today)] ? 1 : 0) >= goalOf(c, week);
+  return countIn(c, week) + freeDays(c, week, today) >= goalOf(c, week);
 };
 /** Yeni hedefte sayılacak ilk hafta: bu haftanın halkası kapandıysa sıradaki */
 export const firstCounted = (c: Chain, g: Group | null, today: Day): Day => {
@@ -81,11 +87,20 @@ export const aimWeek = (a: Aim, c: Chain, g: Group | null, today: Day): Day => {
   if (left <= 0) return weeks[a.n - (a.on ?? 0) - 1] ?? toDay(a.bas);
   let w = Math.max(firstCounted(c, g, today), toDay(a.bas));
   if (w === mondayOf(today) && !(g ? walkers(c, g, w) : [c]).every((x) => canClose(x, today))) w += WEEK;
-  return w + (left - 1) * WEEK;
+  // İki yıldan uzun izin olmaz, yine de döngü biter
+  for (let more = left - 1, most = 110; (more > 0 || noRing(c, g, w)) && most > 0; most--) {
+    if (!noRing(c, g, w)) more--;
+    w += WEEK;
+  }
+  return w;
 };
 /** Süreli zincirde hedef zincirden uzun olamaz */
-export const mostFor = (c: Chain, g: Group | null, today: Day, a?: Aim | null) =>
-  c.weeks ? Math.max(1, (a ? closedFor(a, c, g, today) : 0) + Math.round((endOf(c) - firstCounted(c, g, today)) / WEEK)) : AIM_MAX;
+export const mostFor = (c: Chain, g: Group | null, today: Day, a?: Aim | null): number => {
+  if (!c.weeks) return AIM_MAX;
+  let n = a ? closedFor(a, c, g, today) : 0;
+  for (let w = firstCounted(c, g, today); w < endOf(c); w += WEEK) if (!noRing(c, g, w)) n++;
+  return Math.max(1, n);
+};
 
 export type AimState = { aim: Aim; done: number; left: number; /** Seçilen gün */ day: Day | null; kind: 'going' | 'ready' | 'set' | 'today' | 'past' };
 export const aimState = (c: Chain, g: Group | null, today: Day): AimState | null => {

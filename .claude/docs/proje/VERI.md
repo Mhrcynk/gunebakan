@@ -61,3 +61,11 @@ Yıl sayfası kayıt tutmaz: `yearPage.ts` var olan kayıttan hesaplar, görsel 
 ## Yedek dosyası (30 Aralık 2026)
 `src/lib/backup.ts`: `gunebakan-<gün>.json`, içinde `zincirler` ve `yan` (`gecer/v1`, `ingilizce/v1`, `kitap/v1`). `uid`, `ortak`, profil ve ses kayıtları girmez. Geri yüklenince zincirler `mergeChains` ile tamamlanır, şimdiki kayıt önde kalır. Yan uygulamanın kaydı `<anahtar>/yedek` olarak bırakılır, uygulama ilk açılışta kendi `birlestir` kuralıyla alır (`ortak/kayit.js`, `yedekAl`). `gonderilen` içindeki günlük hatırlatma anahtarı saatini de taşır: `2027-03-18-daily-0840`.
 - `yan/v1` (yalnızca bu cihaz): girişsiz kullanımda yan uygulamalarla Günebakan arasındaki kutu, biçimi `ortak/yerel.js` başında. Hesap silinince temizlenir, yedeğe girmez.
+
+## İş günü ve izin (31 Aralık 2026)
+- `chains[].is`: hangi haftadan beri yalnızca iş günü: pazartesi -> 1 (iş günleri) ya da 0 (her gün). Baştan iş günüyse anahtar `2000-01-03` (`ALWAYS`). Yoksa zincir her günlüdür ve hiçbir hesabı değişmez.
+- `izin` (belgenin kökünde, `AppState.izin`): gün -> 1 izinli, 0 resmi tatil ama çalışıyor. Yalnızca hafta içi günler yazılır. Zincirde görünen `izin` kayda gitmez, her işlemden sonra kökteki alandan takılır (`withLeave`). Gönderici ve yan uygulamalar da kendileri takar (`dispatch.chainsOf`, `bag.izinle`).
+- `birlikte/{kod}.k.{uid}`: `is` (aynı alan) ve `kisa` (hafta -> kendi izniyle kısalan haftada kalan iş günü, 0 izinli). İzin tarihi yazılmaz. `firestore.rules` ikisini de sınırlar.
+- Açık kalmış eski sürüm `izin` alanına dokunmaz, `is` alanını olduğu gibi geri yazar. Ortak kayda yazarken `is` ve `kisa`yı siler; yeni sürüm bunu bir kez düzeltir, karşılıklı yazışma olmaz (`onlyWork`).
+- Yan uygulamadaki zincir bilgisi (`zincirBilgisi`): iş günü zincirinde `kapali`, istenmeyen günler: 1, zincirde yine de işaretliyse 2. Sekiz hafta ilerisine kadar.
+- Yedek dosyasında `izin` bir kez durur.
