@@ -1,7 +1,7 @@
 /** Tarihte gezinince her yıl ve hafta yalnızca kendine ait olanı gösterir */
 import { aimState, aimWeek, firstCounted } from '../aim';
 import { DAY, toDay, toISO, WEEK, weeksOfYear } from '../calendar';
-import { allPages, askedIn, BLANK, Chain, livedIn, pagesOf, pageYear, statusText, yearsOf } from '../chains';
+import { allPages, askedIn, BLANK, Chain, livedIn, pagesOf, pageYear, shownIn, statusText, yearsOf } from '../chains';
 import { groupIn, type GroupDoc, type Side, weeksWith } from '../together';
 
 const run = (from: string, n: number, step = 1) => Object.fromEntries(Array.from({ length: n }, (_, i) => [toISO(toDay(from) + i * step * DAY), 1 as const]));
@@ -79,4 +79,14 @@ describe('birlikte', () => {
     expect(toISO(firstCounted(c, group, today))).toBe('2027-01-04');
     expect(aimWeek(s.aim, c, group, today)).toBe(D('2027-01-04') + 3 * WEEK);
   });
+});
+
+test('Bugün ekranında eski haftaya gidince yalnızca o hafta süren zincirler görünür', () => {
+  const c = chain({ start: '2026-10-07', days: run('2026-10-07', 10) });
+  expect([D('2026-09-28'), D('2026-10-05'), D('2026-11-30')].map((w) => shownIn(c, w))).toEqual([false, true, true]);
+  // Bitirilen zincir son işaretinin haftasına kadar, süreli olan erken bitirildiyse de
+  for (const weeks of [null, 12]) {
+    const old = chain({ start: '2026-10-07', archived: true, weeks, days: run('2026-10-07', 10) });
+    expect([D('2026-10-05'), D('2026-10-12'), D('2026-10-19')].map((w) => shownIn(old, w))).toEqual([true, true, false]);
+  }
 });

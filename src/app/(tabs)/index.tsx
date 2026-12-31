@@ -15,8 +15,9 @@ import { HomeTipCard, useHomeTip } from '@/components/Tips';
 import { Button, fit, IconButton, Txt } from '@/components/ui';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
-import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear } from '@/lib/calendar';
-import { BLANK, Chain, endOf, goalOf, isLive, nextMoment, nextNudge } from '@/lib/chains';
+import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
+import { BLANK, Chain, goalOf, isLive, isWaiting, nextMoment, nextNudge, shownIn } from '@/lib/chains';
+import { useLook } from '@/lib/look';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
 import { toCelebrate } from '@/lib/together';
@@ -40,6 +41,7 @@ function Today() {
   const { state, today, dispatch, markDay, saveFailed, cloud, together } = useStore();
   const insets = useSafeAreaInsets();
   const { width, height, split, full } = useStage();
+  const { scale } = useLook();
   const mark = useMark(true);
   const scroll = useRef<ScrollViewInstance>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -52,12 +54,17 @@ function Today() {
   // Yan tutulan telefonda yedi gün ekrana yayılmaz, ortada durur
   const lane = Math.min(width - insets.left - insets.right, 560);
 
-  // Pazartesi dün geçen haftada kalır: o gün geçen hafta da açılabilir. Gün dönünce kendiliğinden bu haftaya gelir
-  const [back, setBack] = useState<Day | null>(null);
-  const before = state.chains.filter((c) => !c.archived && toDay(c.start) < week && endOf(c) > week - WEEK);
-  const canBack = weekday(today) === 0 && before.length > 0;
-  const past = canBack && back === today;
-  const shownWeek = past ? week - WEEK : week;
+  // Oklarla eski haftalara gidilir. Gün dönünce kendiliğinden bu haftaya gelir
+  const [back, setBack] = useState<{ day: Day; weeks: number } | null>(null);
+  const ago = back?.day === today ? back.weeks : 0;
+  const past = ago > 0;
+  const shownWeek = week - ago * WEEK;
+  const rows = past ? state.chains.filter((c) => shownIn(c, shownWeek)) : live;
+  const older = state.chains.some((c) => mondayOf(toDay(c.start)) < shownWeek);
+  const go = (weeks: number) => setBack(weeks ? { day: today, weeks } : null);
+  // Başlamayı bekleyen zincir bugünden bir şey istemez
+  const due = live.filter((c) => !isWaiting(c, today));
+  const all = due.length > 0 && due.every((c) => c.days[toISO(today)]);
   /** Geçmiş gün olduğu yerde işaretlenir ya da işareti kalkar */
   const togglePast = (c: Chain, d: Day) => {
     if (c.days[toISO(d)]) return dispatch({ type: 'mark', id: c.id, day: toISO(d), mark: null });
@@ -74,16 +81,16 @@ function Today() {
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
 
   // Arkadaş haberinden gelinmişse ilgili ekran açılır
-  const go = useLocalSearchParams<{ kisi?: string; cagri?: string; birlikte?: string; uc?: string }>();
+  const link = useLocalSearchParams<{ kisi?: string; cagri?: string; birlikte?: string; uc?: string }>();
   useEffect(() => {
-    const { kisi, cagri, birlikte, uc } = go;
+    const { kisi, cagri, birlikte, uc } = link;
     if (!kisi && !cagri && !birlikte && !uc) return;
     router.replace('/');
     if (kisi) router.push({ pathname: '/friend/[uid]', params: { uid: kisi } });
     else if (cagri) router.push({ pathname: '/join', params: { cagri } });
     else if (birlikte) router.push({ pathname: '/together/[id]', params: { id: birlikte } });
     else if (uc) router.push({ pathname: '/aim/[id]', params: { id: uc } });
-  }, [go]);
+  }, [link]);
 
   // Bildirimden gelinmişse: ?isaret=zincir~gün~1 işaretler, ?ac=zincir açar
   const { isaret, ac } = useLocalSearchParams<{ isaret?: string; ac?: string }>();
@@ -133,22 +140,28 @@ function Today() {
     }, [state.chains, state.seen, today, wake, together]),
   );
 
-  const shown = live.find((c) => c.id === open) ?? live[0];
+  // Eski haftada bitmiş zincire de girilir
+  const shown = (past ? rows : live).find((c) => c.id === open) ?? live[0];
+  const title = ago === 1 ? 'Geçen hafta' : past ? `${ago} hafta önce` : 'Bugün';
+  // Uzun tarih dar ekranda alt satıra inip satırları oynatmasın
+  const done = `${formatDayLong(today)}, bugün tamam`;
+  const note = past ? formatWeek(shownWeek) : !all ? formatDayLong(today) : done.length * 8.2 * scale < lane - 140 ? done : `${formatDay(today)}, tamam`;
   const head = (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, marginBottom: 10 }}>
       <View style={{ flex: 1 }}>
-        <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={past && fit('Geçen hafta', lane - 150, 37)}>{past ? 'Geçen hafta' : 'Bugün'}</Txt>
-        <Txt style={{ color: color.mute }}>{past ? formatWeek(shownWeek) : formatDayLong(today)}</Txt>
+        <Txt kind="display" accessibilityRole="header" numberOfLines={1} style={past && fit(title, lane - 140, 37)}>{title}</Txt>
+        <Txt accessibilityLiveRegion="polite" style={{ color: color.mute }}>{note}</Txt>
       </View>
-      {canBack && <Button small look="outline" title={past ? 'Bu hafta' : 'Dün'} accessibilityLabel={past ? 'Bu haftaya dön' : 'Dünü aç, geçen haftanın pazarı'} onPress={() => setBack(past ? null : today)} />}
+      {older && <IconButton icon="back" label="Önceki hafta" onPress={() => go(ago + 1)} />}
+      {past && <IconButton icon="next" label={ago === 1 ? 'Bu haftaya dön' : 'Sonraki hafta'} onPress={() => go(ago - 1)} />}
       {(live.length > 0 || together.calls.length > 0) && !past && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
     </View>
   );
   const body = (
     <>
-      <News />
+      {!past && <News />}
       {!past && (nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />)}
-      {live.length === 0 && !cloud.fetching && !together.calls.length && (
+      {!past && live.length === 0 && !cloud.fetching && !together.calls.length && (
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
           <Ring size={168} n={3} goal={4} hot />
           <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>{state.chains.length ? 'Yeni bir halkaya başla' : 'İlk halkana başla'}</Txt>
@@ -158,13 +171,16 @@ function Today() {
         </View>
       )}
       {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>Zincirlerin geliyor…</Txt>}
-      {(past ? before : live).length > 0 && (
+      {past && !rows.length && <Txt style={{ textAlign: 'center', paddingTop: 40, paddingHorizontal: 24, color: color.mute }}>Bu haftada süren zincirin yoktu.</Txt>}
+      {rows.length > 0 && (
         <View style={{ marginTop: 12, alignSelf: 'center' }}>
-          <WeekGrid week={shownWeek} today={today} width={lane}>
-            {(past ? before : live).map((c) => (
+          <WeekGrid week={shownWeek} today={today} width={lane} all={all}>
+            {rows.map((c) => (
               <ChainWeek
                 key={`${c.id}-${shownWeek}`}
                 chain={c}
+                last={open === c.id}
+                all={all}
                 week={shownWeek}
                 today={today}
                 width={lane}

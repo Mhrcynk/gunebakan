@@ -277,3 +277,13 @@ Dört düzen çizildi: Tek güneş, Kalanlar, Yedi gün, Sade güneşler. Kullan
 | boardui.com, uiarc.dev | Activity rings, Date reel | Alınmadı: halkaların karışması kaldırılan şeydi |
 | evilcharts.com | Heatmap | Alınmadı, çizelgeye benzerdi |
 | beui.dev, kobra.systems, horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Bugün ekranı: haftanın halkası, hafta okları, bugün tamam (31 Aralık 2026)
+
+| Site | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Parçalı halka, Calendar | Alındı: her işin bir parça olduğu halka. Uygulamanın kendi halkasıyla çizildi |
+| kobra.systems | Progress, Calendar | Bakıldı, yeni bir şey yok |
+| evilcharts.com | Radial chart | Alınmadı: yüzde halkası gün parçasını göstermez |
+| transitions.dev, bencho.dev, boardui.com, uiarc.dev, beui.dev | Bakıldı | Alınan parça yok, oklar uygulamanın kendi düğmeleridir |
+| horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |

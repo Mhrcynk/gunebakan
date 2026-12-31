@@ -21,9 +21,14 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Kendi cümlesi, ara verince gösterilir.
 - Ara, hedefe göre ölçülür (`isAway`): halkasını her hafta kapatan birinin bırakabileceği en uzun boşluktan uzunu aradır. Haftada 4 ve üstünde 7 gün, 3'te 9, 2'de 11, 1'de 13 gün. Dönüş kartı günde en çok bir kez; aynı zincir için bir hafta geçmeden yeniden çıkmaz.
 - Pazar 17.00'den sonra, artık kapanamayacak halka için haftanın özeti: önce yapılan gün söylenir, yarın yenisi başlar.
-- Kalan gün yetmiyorsa halka söz vermez (`slips`): "2 gün oldu, bugün de say", "yarım kalacak, yaptığın günler sayılır". Arkadaşın satırında ve hatırlatmada da öyledir.
+- Kalan gün yetmiyorsa halka söz vermez (`slips`): "2 gün oldu, bugün de sayılır", "yarım kalacak, yaptığın günler sayılır". Arkadaşın satırında ve hatırlatmada da öyledir.
 - Gece payı: 00.00 ile 04.00 arasında dün boşsa "Bugün yaptım" hangi gün olduğunu sorar (`nightAsk`). Geçer, Dile Gel ve Sayfa Arası da sorar (`ortak/kayit.js`).
-- Dün her zaman erişilir: pazartesi Bugün ekranında Dün düğmesi geçen haftanın yedi gününü açar, dün biten süreli zincir de oradadır.
+- Eski haftalar her zaman erişilir: Bugün ekranında sol ok bir önceki haftayı açar, unutulan gün orada işaretlenir. O hafta süren zincirler görünür (`shownIn`), bitirilen zincirin günü değişmez. Sağ ok ve alttaki Bugün geri getirir. Pazartesiye özel Dün düğmesi kalktı.
+- Haftanın halkası Bugün ekranında her satırın ucundadır; dokununca zincir açılır.
+- Süren bütün zincirler bugün işaretliyse bugünün sütunu koyulaşır, tarihin yanında "bugün tamam" yazar. Başlamayı bekleyen zincir hesaba girmez.
+- "Yarına bir satır bırak" yalnızca son işaretlenen zincirin altında durur.
+- Birlikte yürünen zincirin içinde "… ile birlikte" tek satırdır, zincirin ucundaki de onun içinde yazar.
+- Işın yalnızca yılın kapanan halkasıdır. Halkanın çevresindeki kalan günlere uygulamada "kısa çizgi" denir.
 - Giriş yapmayana kaydın silinebileceği iki kez söylenir: ilk günden sonra ve ilk halka kapanınca. Ben, Yedek sayfası kayıtları dosyaya alır, dosyadan geri yüklemek hiçbir şeyi silmez.
 - Yıl sayfası (Ben): bütün zincirlerin yılı A4 kâğıtta, her zincir kendi sekiziyle; süreli zincir kendi çizimiyle. Bir kâğıda en çok dört zincir, fazlası ikinci kâğıda. Not, cümle ve arkadaş yazmaz, zemin koyu görünümde de beyazdır. Görsel olarak paylaşılır ya da yazdırılır. Yeni yıl ekranından da açılır
 - Sıralama (Ben, en az iki süren zincir varsa): zincirler sürüklenerek ya da oklarla sıralanır, her bırakışta kaydedilir, bütün zincir listeleri bu sırayla durur

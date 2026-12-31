@@ -49,8 +49,8 @@ export default function How() {
         <Fold title="Bildirimler ve ana ekran">
           <Txt>Her zincir seçtiğin saatte hatırlatır. Bunun için alttan Ben'e, oradan Bildirimler'e gir ve bu cihazı aç. iPhone bunun için uygulamanın ana ekranda durmasını ister: Safari'de önce giriş yap, sonra Paylaş düğmesine ve Ana Ekrana Ekle'ye dokun. Ana ekrandaki simgede bir kez daha giriş yaparsın, kayıtların gelir.</Txt>
         </Fold>
-        <Fold title="Gün sayısı ve ışınlar">
-          <Txt>Haftada 1 günden her güne kadar seçersin, Düzenle'den değiştirirsin; eski halkaların bozulmaz. Haftanın kalan günleri ışındır, hedefinden fazla her gün birini koyulaştırır. Her gün seçtiysen halka yedi parçadır, ışını yoktur.</Txt>
+        <Fold title="Haftada kaç gün">
+          <Txt>Haftada 1 günden her güne kadar seçersin, Düzenle'den değiştirirsin; eski halkaların bozulmaz. Halkanın çevresindeki kısa çizgiler haftanın kalan günleridir, hedefinden fazla yaptığın her gün biri koyulaşır. Her gün seçtiysen çizgi olmaz.</Txt>
         </Fold>
         <Fold title="Yarına bir satır ve defter">
           <Txt>Günü işaretleyince yarınki kendine bir satır bırakabilirsin. Yarın Bugün ekranında zincirinin altında çıkar, o günü yapınca kaybolur. Halkan kapanınca haftadan aklında kalan sorulur; cümlelerin zincirin içinde, Defter'de birikir. Hepsi bir arada Ben ekranındadır. İkisini de boş geçebilirsin.</Txt>
@@ -59,7 +59,7 @@ export default function How() {
           <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>
         </Fold>
         <Fold title="Günler ve sayılar">
-          <Txt>Bugün ekranında her zincirin yedi günü yan yana durur, bugünün sütunu boyalıdır. Bugüne ya da unuttuğun geçmiş güne dokunup işaretlersin, pazartesi geçen haftaya Dün düğmesinden gidersin. Arkadaşın bugün işaretlediyse resminin çevresi turuncu olur. Gece dörde kadar uygulama günün dün için mi bugün için mi olduğunu sorar. Zincirin içindeki sayı o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.</Txt>
+          <Txt>Bugün ekranında her zincirin yedi günü yan yana durur, bugünün sütunu boyalıdır, satırın ucunda haftanın halkası vardır. Bugüne ya da unuttuğun geçmiş güne dokunup işaretlersin. Eski haftalara yukarıdaki oktan gidersin. O gün hepsini yaptıysan sütun koyulaşır. Arkadaşın bugün işaretlediyse resminin çevresi turuncu olur. Gece dörde kadar uygulama günün dün için mi bugün için mi olduğunu sorar. Zincirin içindeki sayı o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.</Txt>
         </Fold>
       </View>
       <Txt kind="note" style={{ marginTop: 22 }}>Çizim, Barış Özcan'ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.</Txt>

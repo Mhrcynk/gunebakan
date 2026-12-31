@@ -95,6 +95,9 @@ export const livedIn = (c: Chain, week: Day): boolean => {
   return week <= (last === null ? firstWeek(c) : mondayOf(last));
 };
 
+/** Haftalar arasında gezerken o haftanın satırı olur mu? Bitirilen zincir son işaretinin haftasına kadar görünür */
+export const shownIn = (c: Chain, week: Day): boolean => livedIn(c, week) && (!c.archived || week <= mondayOf(lastDay(c, Infinity) ?? toDay(c.start)));
+
 /** O hafta istenen gün sayısı */
 export const askedIn = (c: Chain, week: Day): Goal => {
   let goal = c.goal;

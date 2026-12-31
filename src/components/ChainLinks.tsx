@@ -25,19 +25,22 @@ export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: nu
   const link = sisterOf(cloud.sisters, chain.id, toISO(week));
   const shared = !!chain.ortak?.kod;
   const canCall = shared || freeChains([chain], today).length > 0;
+  const tipNote = tip && `${tip.aim.ad}, ${chain.archived && tip.kind === 'going' ? 'zincirle birlikte durdu' : aimLine(tip)}`;
+  const withRow = !past && cloud.status !== 'none' && !chain.archived && canCall;
+  // Birlikte yürünen zincirde ikisi aynı ekranı açar: tek satır yeter
+  const joined = withRow && !!g?.mates.length;
   const mates = () => {
     if (!shared) return 'Bir arkadaşını çağır, herkes kendi halkasını kapatır';
     if (!g?.mates.length) return 'Arkadaşın bekleniyor';
-    const soon = startsLine(chain, g, now);
-    if (soon) return `${namesOf(g)}, ${soon}`;
-    return g.mates.length === 1 ? `${namesOf(g)}, ${friendLine(g.mates[0].chain, now, today)}` : `${namesOf(g)}. ${groupLine(partsOf(chain, together.me, g, now, today), today)}`;
+    const line = startsLine(chain, g, now) || (g.mates.length === 1 ? friendLine(g.mates[0].chain, now, today) : groupLine(partsOf(chain, together.me, g, now, today), today));
+    return `${line.charAt(0).toLocaleUpperCase('tr')}${line.slice(1)}\n${tipNote ? `Zincirin ucunda ${tipNote}` : 'Zincirin ucuna yapacağınız bir şey yazabilirsiniz'}`;
   };
   return (
     <View>
-      {!past && cloud.status !== 'none' && !chain.archived && canCall && <Row icon="birlikte" title="Birlikte" note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
+      {withRow && <Row icon="birlikte" title={joined ? `${namesOf(g!)} ile birlikte` : 'Birlikte'} note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
       {/* Tek halkalık zincirin ucu kendisidir */}
-      {!past && (tip || doneList(chain).length > 0 || (!chain.archived && chain.weeks !== 1)) && (
-        <Row icon="uc" title="Zincirin ucunda" note={tip ? `${tip.aim.ad}, ${chain.archived && tip.kind === 'going' ? 'zincirle birlikte durdu' : aimLine(tip)}` : 'Halkaların kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
+      {!past && !joined && (tip || doneList(chain).length > 0 || (!chain.archived && chain.weeks !== 1)) && (
+        <Row icon="uc" title="Zincirin ucunda" note={tipNote || 'Halkaların kapanınca yapacağın bir şey yaz'} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
       )}
       {pages > 0 && <Row icon="kitap" title="Defter" note={`Kapanan haftalardan ${pages} cümle`} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
       {!past && chain.archived && <Row icon="bayrak" title="Bu zincir bitti" note="Yeniden sürdürebilir ya da silebilirsin" onPress={() => router.push({ pathname: '/edit/[id]', params })} />}
