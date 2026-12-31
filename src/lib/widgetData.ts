@@ -1,5 +1,5 @@
 import { DAY, Day, formatDayLong, mondayOf, toDay, toISO, weekday } from './calendar';
-import { Chain, countIn, daysIn, endOf, goalOf, lineFor, restsIn } from './chains';
+import { Chain, countIn, daysIn, endOf, goalOf, lineFor, restsIn, withReturn } from './chains';
 import { shortName } from './measure';
 
 export type WidgetRing = { id: string; name: string; n: number; goal: number; /** O hafta işaretlenebilecek gün */ days: number; marked: boolean; /** Kendine bıraktığın satır, yoksa boş */ line: string };
@@ -12,6 +12,7 @@ export const widgetTimeline = (chains: Chain[], today: Day): { day: Day; props: 
     const week = mondayOf(day);
     const rings = chains
       .filter((c) => !c.archived && toDay(c.start) <= day && endOf(c) > day && !restsIn(c, week))
+      .map((c) => withReturn(c, day))
       .map((c) => ({ id: c.id, name: shortName(c.name), n: countIn(c, week), goal: goalOf(c, week), days: daysIn(c, week), marked: !!c.days[toISO(day)], line: lineFor(c, day) }))
       .sort((a, b) => Number(a.marked) - Number(b.marked) || Number(a.n >= a.goal) - Number(b.n >= b.goal) || a.goal - a.n - (b.goal - b.n))
       .slice(0, 4);

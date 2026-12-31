@@ -1,4 +1,5 @@
 import { iki } from '../../ortak/dil';
+import { donusOku, isaretle } from '../../ortak/donus';
 import { chainYear, Day, ISODate, mondayOf, toISO, WEEK } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
 import type { Aim, Done } from '@/lib/aim';
@@ -26,7 +27,8 @@ export type Draft = { name: string; quit?: boolean; time: string; why: string; t
 
 export type Action =
   | { type: 'add'; id: string; draft: Draft; today: Day }
-  | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
+  /** today: bu haftanın günüyse uzun aradan sonraki ilk işaret halkayı kısaltır (ortak/donus.js). Eski haftaya sonradan konan işaret kısaltmaz */
+  | { type: 'mark'; id: string; day: ISODate; mark: Mark | null; today?: Day }
   | { type: 'next'; id: string; day: ISODate; text: string }
   | { type: 'line'; id: string; week: ISODate; text: string }
   /** "Canım çekti" denen istek geçti */
@@ -108,7 +110,7 @@ const step = (s: AppState, a: Action): AppState => {
       return { ...s, chains: [...s.chains, chain] };
     }
     case 'mark':
-      return edit(s, a.id, (c) => ({ ...c, days: a.mark ? { ...c.days, [a.day]: a.mark } : without(c.days, a.day) }));
+      return edit(s, a.id, (c) => isaretle(c, { [a.day]: a.mark }, (t) => a.today !== undefined && mondayOf(t) === mondayOf(a.today)));
     case 'next':
       return edit(s, a.id, (c) => ({ ...c, next: a.text.trim() ? { [a.day]: a.text.trim() } : without(c.next, a.day) }));
     case 'line':
@@ -185,14 +187,14 @@ const step = (s: AppState, a: Action): AppState => {
       if (a.ac && !s.chains.some((c) => c.id === a.ac!.id)) next = { ...next, chains: [...next.chains, a.ac] };
       if (a.bas) next = edit(next, a.bas.id, (c) => ({ ...c, start: a.bas!.start }));
       for (const [id, days] of Object.entries(a.giden ?? {}))
-        next = edit(next, id, (c) => Object.entries(days).reduce((x, [day, on]) => ({ ...x, days: on ? { ...x.days, [day]: x.days[day] ?? 1 } : without(x.days, day) }), c));
+        next = edit(next, id, (c) => isaretle(c, days));
       if (a.satir) next = step(next, { type: 'next', id: a.satir.id, day: a.satir.gun, text: a.satir.metin });
       return next;
     }
     case 'merge': {
       // Widget ve bildirimden gelen işaretler. Var olan işaretin üstüne yazılmaz.
       const fresh = a.marks.filter((m) => s.chains.some((c) => c.id === m.id && !c.days[m.day]));
-      return fresh.reduce((acc, m) => edit(acc, m.id, (c) => ({ ...c, days: { ...c.days, [m.day]: 1 } })), s);
+      return fresh.reduce((acc, m) => edit(acc, m.id, (c) => isaretle(c, { [m.day]: 1 })), s);
     }
   }
 };
@@ -234,6 +236,9 @@ const tidy = (c: Chain): Chain => {
   const waves = Object.fromEntries(Object.entries(rest.waves && typeof rest.waves === 'object' ? rest.waves : {}).filter(([k, v]) => isDay(k) && Number.isInteger(v) && v > 0));
   if (Object.keys(waves).length) rest.waves = waves;
   else delete rest.waves;
+  const donus = donusOku(rest.donus, c.days ?? {});
+  if (Object.keys(donus).length) rest.donus = donus;
+  else delete rest.donus;
   return { ...rest, ...(quit ? { quit } : null), days: Object.fromEntries(Object.keys(c.days ?? {}).map((k) => [k, 1])), notes: c.notes ?? {}, next: c.next ?? {}, lines: c.lines ?? {}, titles };
 };
 

@@ -112,7 +112,8 @@
   };
   const isaretliGunler = (s) => [...new Set([...Object.keys(s.gun), ...Object.values(s.okuma).map((o) => o.g)])].filter((g) => gunDurumu(s, g) === 1).sort();
   /** Haftanın halkası, Günebakan'daki zincirle aynı: pazartesi başlar, hedef kadar parça. Zincir yoksa hedef beş gün.
-   *  İş günü zincirinde hafta sonu, tatil ve izin sayılmaz. n: bu hafta yapılan gün, sayilan: zincire de sayılanı. Hedef 0 ise hafta dinleniyor */
+   *  İş günü zincirinde hafta sonu, tatil ve izin sayılmaz. n: bu hafta yapılan gün, sayilan: zincire de sayılanı. Hedef 0 ise hafta dinleniyor.
+   *  gunler: pazartesiden pazara 1 zincirde yapıldı, 0 açık, null istenmiyor (Dock.haftaSozu) */
   const halka = (s, bugun) => {
     const p = pazartesi(bugun);
     const z = s.tek.zincir || {};
@@ -122,8 +123,9 @@
     const acik = gunler.filter((g) => g >= ilk && !kapali[g]).length;
     const yapilan = gunler.filter((g) => gunDurumu(s, g) === 1);
     const sayilan = yapilan.filter((g) => kapali[g] !== 1).length;
-    const hedef = Math.min(z.hafta || 5, acik || sayilan);
-    return { hedef, n: yapilan.length, sayilan, dolu: Math.min(sayilan, hedef) };
+    // Aradan dönülen haftada halka kalan gün kadardır (ortak/donus.js)
+    const hedef = Math.min(z.hafta || 5, (z.donus && z.donus[p]) || 7, acik || sayilan);
+    return { hedef, n: yapilan.length, sayilan, dolu: Math.min(sayilan, hedef), gunler: gunler.map((g) => (yapilan.includes(g) && kapali[g] !== 1 ? 1 : g >= ilk && !kapali[g] ? 0 : null)) };
   };
   /** O gün zincire işlenir mi: iş günü zincirinde tatil, izin ve hafta sonu işlenmez */
   const islenir = (s, g) => !(s.tek.zincir && s.tek.zincir.kapali && s.tek.zincir.kapali[g] === 1);
@@ -217,7 +219,14 @@
     for (const k of kitaplar(s, 'bitti')) if (k.son) (t[pazartesi(k.son)] = t[pazartesi(k.son)] || []).push(k.ad);
     return Object.fromEntries(Object.entries(t).map(([h, l]) => [h, iki(`${l.length > 2 ? `${l.length} kitap` : l.join(' ve ')} bitti`, `Finished ${l.length > 2 ? `${l.length} books` : l.join(' and ')}`)]));
   };
-  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, aylar, izler, bitis, gunluk, alintilar, donen };
+  /** Günebakan ve öteki yan uygulamalar halka kapanınca arada bir gösterir (ortak/soz.js): son 40 alıntı. Dizidir, silinen alıntı hesaptan da silinsin */
+  const sozler = (s) =>
+    alintilar(s)
+      .filter((a) => a.g && a.m.length <= 160 && s.kitap[a.k] && !s.kitap[a.k].sil)
+      .sort((a, b) => (a.g !== b.g ? (a.g < b.g ? 1 : -1) : a.id < b.id ? 1 : -1))
+      .slice(0, 40)
+      .map((a) => ({ g: a.g, m: a.m, ad: s.kitap[a.k].ad }));
+  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, aylar, izler, sozler, bitis, gunluk, alintilar, donen };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

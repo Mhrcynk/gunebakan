@@ -99,6 +99,8 @@ Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnı
 ## Zincir ekranı (31 Aralık 2026)
 
 Ekran karışık bulunduğu için dört seçenek çizildi, "Sade sekiz" seçildi. Dizi, hafta mantığı ve gözlerin yeri aynıdır, yalnızca ağırlıklar değişti (`Figure.tsx`, `screenMonths`).
+Son düzlükte (uca dört ya da daha az halka) yerini `LastStretch` alır: üç eski hafta, bu hafta ve kalanlar noktalı bir yolda büyüyerek uca gider. Uç, turuncu kesikli dairedir, çevresinde 24 ışın. Yerler `lastStretch.ts` içindedir, `son-duzluk.test.ts` halkaların birbirine değmediğini denetler. Zincirin adı yolun solunda, son haftada sağ altta durur.
+Kapanışta çıkan eski söz ayın sayfasındaki kutuyla aynıdır: `sand` zemin, köşe 20, üstte not satırı, altta tırnak içinde kalın söz. Yan uygulamalarda `.eskiSoz`.
 
 - Yaşanmamış hafta: ince bir daire ve soluk tarih. Parça ve ışın çizilmez.
 - Yaşanmış hafta: parçaları ve yalnızca kazanılan ışınları.

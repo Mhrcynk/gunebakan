@@ -14,12 +14,13 @@ Tek adres vardır: `mhrcynk.github.io/gunebakan` (30 Aralık 2026'da `/zincir`de
 3. Yan uygulama kendi serisini, puanını ya da rozetini tutmaz.
 4. Hatırlatma Günebakan'dan gelir. Zincir bağlıysa bildirim yan uygulamayı açar, düğmesi yine Günebakan'da işaretler.
 5. Bağlı zincir iş günü zinciriyse hafta sonu, tatil ve izin günü yapılan iş zincire gitmez (`istenir`, `Kayit.islenir`). Halka o günleri istemez, bütün hafta izinse dolu yumuşak dairedir. Halka hesabı `isgunu.test.ts` ile Günebakan'ınkiyle karşılaştırılır.
+6. Haftanın sözü (`Dock.haftaSozu`), dönüş halkası (`Dock` ve `bag.js` içinden `ortak/donus.js`) ve kapanışta çıkan eski söz (`Dock.eskiSoz`) ortaktır, yan uygulama kendi hesabını yazmaz.
 
 ## Kayıt
 Tek belge: `kullanicilar/{uid}`.
 - `chains`: zincirler. Yan uygulama yalnızca bağlı zincirin `days` alanını, kendi açtığı ve daha işaretlenmemiş zincirin başlangıç gününü, Sayfa Arası ayrıca yarına bırakılan satırı (`next`) yazar. Zinciri kendiliğinden seçmez ve açmaz (31 Aralık 2026, kullanıcı kararı): kişi seçer ya da "Yeni ... zinciri aç" der, o zaman `yan-<uygulama>` kimliğiyle açılır.
 - `gecer`, `ingilizce`, `kitap`: yan uygulamanın kendi kaydı. Günebakan dokunmaz.
-- `yan.<uygulama>`: `{ zincir, haftalar: { pazartesi: metin }, aylar: { '2027-03': metin }, izler: { pazartesi: 'Çalıkuşu bitti' }, en: { haftalar, aylar, izler }, z, istek }`. `en` aynı özetlerin İngilizcesidir. Yan uygulama yazar. Günebakan yalnızca `istek` alanını yazar: Uygulamalar'daki anahtarla seçilen zincir `{ zincir, z }`, boşsa bağ kalkar. `istek.z`, `z`'den yeniyse yan uygulama açılınca uygular (`bagKarari`), o zamana kadar Günebakan da isteği gösterir (`settled`). Halkaya dokununca o haftanın metni zincir ekranının alt satırında, ayın metni ayın sayfasında görünür (`Kayit.haftalar`, `Kayit.aylar`). `izler` halkaya takılan işarettir (`Kayit.izler`, `marks.ts`), Geçer yazmaz.
+- `yan.<uygulama>`: `{ zincir, haftalar: { pazartesi: metin }, aylar: { '2027-03': metin }, izler: { pazartesi: 'Çalıkuşu bitti' }, en: { haftalar, aylar, izler }, sozler, z, istek }`. `sozler` Sayfa Arası'nın son 40 alıntısıdır (`[{ g, m, ad }]`, dizi olduğu için silinen alıntı buradan da silinir), halka kapanınca arada bir dört uygulamada geri gelir (`ortak/soz.js`). `en` aynı özetlerin İngilizcesidir. Yan uygulama yazar. Günebakan yalnızca `istek` alanını yazar: Uygulamalar'daki anahtarla seçilen zincir `{ zincir, z }`, boşsa bağ kalkar. `istek.z`, `z`'den yeniyse yan uygulama açılınca uygular (`bagKarari`), o zamana kadar Günebakan da isteği gösterir (`settled`). Halkaya dokununca o haftanın metni zincir ekranının alt satırında, ayın metni ayın sayfasında görünür (`Kayit.haftalar`, `Kayit.aylar`). `izler` halkaya takılan işarettir (`Kayit.izler`, `marks.ts`), Geçer yazmaz.
 
 İki yönlü işaretin kararı `ortak/bag.js` içindedir (`gelenler`, `sonrasi`), testi `src/lib/__tests__/yan.test.ts`. Buradaki, daha gönderilmemiş değişiklik öndedir.
 

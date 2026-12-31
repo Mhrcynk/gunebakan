@@ -7,7 +7,7 @@
  *   izin          izin günleri, iş günü zincirlerinin hepsine işlenir (ortak/isgunu.js), yalnızca okunur
  *   <uygulama>    yan uygulamanın kendi kaydı
  *   profil        seçilen ad ve resim, yalnızca okunur (ortak/profil.js)
- *   yan.<uygulama>  Günebakan'da gösterilen özet: { zincir, haftalar: { pazartesi: 'o hafta ne yapıldı' }, en: { haftalar } İngilizcesi }
+ *   yan.<uygulama>  Günebakan'da gösterilen özet: { zincir, haftalar: { pazartesi: 'o hafta ne yapıldı' }, en: { haftalar } İngilizcesi, sozler: Sayfa Arası'nın alıntıları (soz.js) }
  */
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signOut, updateCurrentUser } from 'firebase/auth';
@@ -71,12 +71,13 @@ export const kur = (uygulama, eskiAd) => {
       const d = s.exists() ? s.data() : {};
       const zincirler = bag.izinle(Object.values(d.chains || {}).filter((c) => c && c.id && c.name && c.start), d.izin);
       Dock.dockSakla({ hesap: true });
-      return { profil: d.profil || null, kayit: d[uygulama] || null, zincirler, ozet: (d.yan || {})[uygulama] || null };
+      return { profil: d.profil || null, kayit: d[uygulama] || null, zincirler, ozet: (d.yan || {})[uygulama] || null, yan: d.yan || {} };
     },
     yaz: (uid, agac) => yaz(uid, { [uygulama]: agac }),
-    /** gunler: gün -> 1 işaretle, 0 işareti kaldır */
-    isaretle: async (uid, zincir, gunler, arkadas) => {
-      await yaz(uid, { chains: { [zincir]: { days: Object.fromEntries(Object.entries(gunler).map(([g, v]) => [g, v ? 1 : deleteField()])) } } });
+    /** gunler: gün -> 1 işaretle, 0 işareti kaldır. donus: dönüş halkasının değişikliği (donusFarki) */
+    isaretle: async (uid, zincir, gunler, arkadas, donus) => {
+      const alan = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v || deleteField()]));
+      await yaz(uid, { chains: { [zincir]: { days: alan(gunler), ...(donus ? { donus: alan(donus) } : null) } } });
       // Olmazsa kayıt kaybolmaz: Günebakan açılınca kendi tarafını yeniden gönderir
       if (arkadas && arkadas.kod) await arkadasa(uid, arkadas.kod, gunler).catch(() => {});
     },

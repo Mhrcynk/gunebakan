@@ -2,7 +2,7 @@
 
 Anahtar `zincir/v1`, tek JSON. `days` içinde işaretli gün 1'dir (eski kayıttaki 2, açılışta 1 olur). Tarihler `YYYY-MM-DD`.
 
-- `chains[]`: id, name, quit (bırakma), time, why, titles (yıl → ad), goal (4 ya da 7), start, weeks (null: yıllık), days, next (yarına bir satır: yazıldığı gün → metin, tek satır), lines (haftanın cümlesi: pazartesi → metin), waves (bırakma zincirinde geçen dalgalar: gün → sayı, arkadaşa gitmez), notes (eski günlük satırlar, artık yazılmaz, defterde okunur), archived
+- `chains[]`: id, name, quit (bırakma), time, why, titles (yıl → ad), goal (4 ya da 7), start, weeks (null: yıllık), days, next (yarına bir satır: yazıldığı gün → metin, tek satır), lines (haftanın cümlesi: pazartesi → metin), waves (bırakma zincirinde geçen dalgalar: gün → sayı, arkadaşa gitmez), notes (eski günlük satırlar, artık yazılmaz, defterde okunur), donus (uzun aradan sonra küçülen halka: pazartesi → parça sayısı, ilk işaretle birlikte yazılır, `ortak/donus.js`; arkadaşa ayrı alan olarak değil `gecmis` içinde o haftanın hedefi olarak gider), archived
 - `seen`: hangi yılın, ayın, pazarın ve dönüşün gösterildiği. `seen.easier`: zincir -> "halkan sana uysun" sorusunun yanıtlandığı gün. Yeni hedef `past` içine gelecek pazartesi anahtarıyla yazılır (`withGoal`); o gün gelmeden Düzenle'den sayı değişirse bu anahtar geri alınır
 - `sound`, `reminders`
 

@@ -4,7 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useShar
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { DAY, Day, dateOf, daysShort, formatDayLong, toDay, toISO } from '@/lib/calendar';
-import { Chain, closesOn, countIn, daysIn, endOf, goalOf, isWaiting, lineFor, slips, weekLine } from '@/lib/chains';
+import { Chain, closesOn, countIn, daysIn, endOf, goalOf, isWaiting, lineFor, needsAll, slips, weekLine } from '@/lib/chains';
 import { offOf, worksIn } from '@/lib/workdays';
 import { useShades } from '@/lib/look';
 import { ownWord } from '@/lib/ownWord';
@@ -20,7 +20,7 @@ import { Enter, Press, Swap } from './motion';
 import { bandsOf, OffBand, OffWord } from './OffBand';
 import { Rays } from './Rays';
 import { Fresh, RingShape } from './Ring';
-import { Button, IconButton, Txt } from './ui';
+import { Button, IconButton, sized, Txt } from './ui';
 import { cogul, iki } from '../../ortak/dil';
 
 /** Kutunun iç boşluğu */
@@ -48,7 +48,7 @@ function Mates({ chain, group, week, today, onPress }: { chain: Chain; group: Gr
 }
 
 /** Tek gün: adı üstte, tarihi içinde. Boş, işaretli, gelecek ya da zincirin dışında */
-function Spot({ name, day, today, cell, marked, inside, locked, seed, label, onPress }: { name: string; /** Bitirilen zincirin günü değişmez */ locked: boolean; day: Day; today: Day; cell: number; marked: boolean; /** Zincirin ömrü içinde */ inside: boolean; seed: number; label: string; onPress: () => void }) {
+function Spot({ name, day, today, cell, marked, inside, need, locked, seed, label, onPress }: { name: string; /** Halka için bu gün de gerek */ need: boolean; /** Bitirilen zincirin günü değişmez */ locked: boolean; day: Day; today: Day; cell: number; marked: boolean; /** Zincirin ömrü içinde */ inside: boolean; seed: number; label: string; onPress: () => void }) {
   const still = useReducedMotion();
   const now = day === today;
   const off = locked || !inside || day > today;
@@ -73,13 +73,13 @@ function Spot({ name, day, today, cell, marked, inside, locked, seed, label, onP
             <Circle cx={c} cy={y} r={2.6} fill={color.faint} />
           ) : (
             <>
-              <Circle cx={c} cy={y} r={r} fill={marked ? color.tint : color.kutu} stroke={marked || now ? color.ink : color.faint} strokeWidth={now ? 2.6 : marked ? 2 : 1.6} />
+              <Circle cx={c} cy={y} r={r} fill={marked ? color.tint : color.kutu} stroke={marked || now || need ? color.ink : color.faint} strokeWidth={now ? 2.6 : marked || need ? 2 : 1.6} />
               {marked && (fresh ? <Fresh key={fresh} stroke={{ ...art, width: 2, color: 'hatch' }} duration={420} /> : <Path d={art.d} fill="none" stroke={color.hatch} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />)}
               {marked && now && <Path transform={`translate(${c - 9.6} ${y - 9.6}) scale(0.8)`} d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.on} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />}
             </>
           )}
         </Svg>
-        {inside && !(marked && now) && <Text allowFontScaling={false} style={{ position: 'absolute', left: 0, right: 0, top: 0, lineHeight: TALL, textAlign: 'center', fontFamily: font.heavy, fontSize: Math.min(13.5, r * 0.92), color: marked ? color.on : day > today ? color.mute : color.ink }}>{dateOf(day)}</Text>}
+        {inside && !(marked && now) && <Text allowFontScaling={false} style={{ position: 'absolute', left: 0, right: 0, top: 0, lineHeight: TALL, textAlign: 'center', fontFamily: font.heavy, fontSize: Math.min(13.5, r * 0.92), color: marked ? color.on : day > today && !need ? color.mute : color.ink }}>{dateOf(day)}</Text>}
       </View>
     </Press>
   );
@@ -117,7 +117,10 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
   // Arkadaşından ışın geldiyse kalan günün yerinde yazar, kapanan halkasını sarar
   const ray = rayLine(chain, group, week, today);
   const lit = !!ray && goal > 0 && n >= goal;
-  const status = cheer.on ? iki(`Oldu! ${n >= goal ? 'Bir gün daha' : slips(chain, week, today) ? `Bu hafta ${n} gün` : `${goal - n} gün kaldı`}`, `Nice! ${n >= goal ? 'One more day' : slips(chain, week, today) ? `${cogul(n, 'day')} this week` : `${cogul(goal - n, 'day')} to go`}`) : ray || weekLine(chain, week, today, first);
+  // Adın altındaki satıra kalan yer: halka, ok ve varsa arkadaşların resimleri dışında. Uzun söz sığmazsa kısası yazar, ikinci satıra inmez
+  const lineRoom = inner - 46 - 28 - 8 - (group ? 38 + (group.mates.length - 1) * 23 : invited ? 40 : 0) - 8;
+  const all = !past && needsAll(chain, week, today);
+  const status = cheer.on ? iki(`Oldu! ${n >= goal ? 'Bir gün daha' : slips(chain, week, today) ? `Bu hafta ${n} gün` : `${goal - n} gün kaldı`}`, `Nice! ${n >= goal ? 'One more day' : slips(chain, week, today) ? `${cogul(n, 'day')} this week` : `${cogul(goal - n, 'day')} to go`}`) : ray || sized((short) => weekLine(chain, week, today, first, short), lineRoom);
   // Kendine bıraktığın satır bugün yapılana kadar durur
   const own = done || past ? '' : lineFor(chain, today);
   // Halka bu hafta artık kapanamıyorsa kendi sözü geri gelir
@@ -165,7 +168,7 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
                 <Txt numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ textAlign: 'center', fontFamily: day === today ? font.heavy : font.regular, fontSize: cell < 32 ? 11.5 : 12, lineHeight: NAME, color: day === today ? color.ink : color.mute }}>{day === today && cell >= 42 ? iki('Bugün', 'Today') : short}</Txt>
               </Press>
             );
-            return <Spot key={day} name={day === today && cell >= 42 ? iki('Bugün', 'Today') : short} day={day} today={today} cell={cell} marked={marked} inside={inside || marked} locked={chain.archived} seed={i + chain.id.charCodeAt(chain.id.length - 1)} label={`${chain.name}, ${formatDayLong(day)}${day === today ? iki(', bugün', ', today') : !inside ? iki(', zincirde değil', ', not in the chain') : day > today ? iki(', henüz gelmedi', ', not here yet') : ''}`} onPress={() => onDay(day)} />;
+            return <Spot key={day} name={day === today && cell >= 42 ? iki('Bugün', 'Today') : short} day={day} today={today} cell={cell} marked={marked} inside={inside || marked} need={all && day > today && !marked} locked={chain.archived} seed={i + chain.id.charCodeAt(chain.id.length - 1)} label={`${chain.name}, ${formatDayLong(day)}${day === today ? iki(', bugün', ', today') : !inside ? iki(', zincirde değil', ', not in the chain') : day > today ? iki(', henüz gelmedi', ', not here yet') : ''}`} onPress={() => onDay(day)} />;
           })}
         </View>
         {asks && off && !under && <OffWord kind={off} width={doneWidth} />}

@@ -28,6 +28,9 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 - Zincir ekranı (`ChainPanel`, `Figure`, `WeekStrip`) ve altındaki satırlar (`ChainLinks`)
 
 ## Ara sıra çıkanlar
+- Haftanın sözü ya da halkanın parçası değişirse: Bugün, zincir ekranı, gün sayfası, dönüş kartı, hatırlatma, widget, Sayfa Arası ve Dile Gel birlikte (`bosgun.test.ts`, `donus.test.ts`)
+- Kapanışta çıkan eski söz: kısa ve 120 harflik söz, alıntı, dört uygulamanın kapanış ekranı (`soz.test.ts`)
+- Son düzlük: uca 4, 3, 2, 1 halka ve son hafta, uzun zincir adı, uzun uç, iz ve arkadaşla kapanan hafta
 - Dönüş ve pazar kartı (`Moment`; pazar kartının hedef soran hâli de: 2 gün, 2 ya da 3 gün, 1 ile 4 gün arası, iş günü zinciri, yanıttan sonra Bugün, zincir ekranı ve bağlı yan uygulama), bitiş (`finish`), yeni yıl (`new-year`)
 - Defter (`book`) ve ayın sayfası (`month`): kendiliğinden açılan ve Defter'den açılan hâli, bir ve dört zincirle, boş ayla, geçen yılın ayıyla, yan uygulaması olan ve olmayan zincirle
 - Ben (`(tabs)/settings`), Bildirimler, Biten zincirler

@@ -41,8 +41,8 @@ test('şu gün bitsin denirse günlük sayfa, haftalık hedefe göre', () => {
   expect(K.gunluk(kur(), 'm', T, T)).toEqual({ her: 103, hafta: 103, kac: 5 });
 });
 test('halka Günebakan’ın haftasıyla aynıdır, elle yapılan değişiklik sayılır', () => {
-  expect(K.halka(kur(), T)).toEqual({ hedef: 5, n: 2, sayilan: 2, dolu: 2 });
-  expect(K.halka({ ...kur(), tek: { zincir: { id: 'x', hafta: 3, bas: '2027-01-04' } } }, T)).toEqual({ hedef: 3, n: 2, sayilan: 2, dolu: 2 });
+  expect(K.halka(kur(), T)).toMatchObject({ hedef: 5, n: 2, sayilan: 2, dolu: 2 });
+  expect(K.halka({ ...kur(), tek: { zincir: { id: 'x', hafta: 3, bas: '2027-01-04' } } }, T)).toMatchObject({ hedef: 3, n: 2, sayilan: 2, dolu: 2 });
   expect(K.halka({ ...kur(), tek: { zincir: { id: 'x', hafta: 5, bas: '2027-01-15' } } }, T).hedef).toBe(3);
   const s = kur({ gun: { '2027-01-11': { d: 0 }, '2027-01-13': { d: 1 } } });
   expect([K.gunDurumu(s, '2027-01-11'), K.gunDurumu(s, '2027-01-13'), K.gunDurumu(s, T)]).toEqual([0, 1, null]);
@@ -78,4 +78,11 @@ test('iki cihazın kaydı sıraya bağlı olmadan birleşir, bozuk kayıt açıl
   expect(Object.keys(K.birlestir(a, b).okuma)).toHaveLength(5);
   expect(K.birlestir(a, b).kitap.m.hedef).toBe('2027-01-24');
   expect(K.onar({ kitap: 3, okuma: { a: 1 }, sure: 'x' })).toEqual(K.bos());
+});
+test('Günebakan’a giden alıntılar: en yenisi önce, uzun, tarihsiz ve silinen gitmez, silinen kitabınki de', () => {
+  const a = (g: string, m: string, over = {}) => ({ k: 'm', m, s: 1, g, goz: 0, ...over });
+  const s = { ...kur(), alinti: { a: a('2027-01-09', 'eski'), b: a('2027-01-12', 'yeni'), c: a('2027-01-10', 'silindi', { sil: true }), d: a('2027-01-11', 'x'.repeat(161)), e: { k: 'm', m: 'tarihsiz', s: 1 } } };
+  expect(K.sozler(s)).toEqual([{ g: '2027-01-12', m: 'yeni', ad: 'Kürk Mantolu Madonna' }, { g: '2027-01-09', m: 'eski', ad: 'Kürk Mantolu Madonna' }]);
+  expect(K.sozler({ ...s, kitap: { m: kitap({ sil: true }) } })).toEqual([]);
+  expect(K.sozler({ ...s, alinti: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`q${i}`, a('2027-01-12', `s${i}`)])) })).toHaveLength(40);
 });

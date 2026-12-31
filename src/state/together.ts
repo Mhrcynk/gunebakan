@@ -168,7 +168,7 @@ export function useTogether({ cloud, uid, account, state, today, dispatch }: Pro
       if (sameSide(side, p.k[uid])) return [];
       const text = JSON.stringify(side);
       // Eski sürüm sildiyse bir kez daha yazılmaz, uygulama yeniden açılınca ya da kayıt değişince gider
-      if (onlyWork(side, p.k[uid]) && sentWork.current.get(kod) === text) return [];
+      if (onlyWork(side, p.k[uid], !!c.donus) && sentWork.current.get(kod) === text) return [];
       return [() => {
         sentWork.current.set(kod, text);
         cloud.current?.groups.write(kod, uid, side).catch(quiet('Ortak kayıt yazılamadı'));

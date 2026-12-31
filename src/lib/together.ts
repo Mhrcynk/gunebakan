@@ -72,6 +72,19 @@ const shortWeeks = (c: Chain, from: ISODate): Record<ISODate, number> => {
   const bare = { ...c, days: {} };
   return Object.fromEntries(weeks.map((w) => [toISO(w), roomOf(bare, w)]).filter(([w, n]) => n !== roomOf({ ...bare, izin: {} }, toDay(w as ISODate))));
 };
+/**
+ * Dönüş halkası arkadaşa o haftanın hedefi olarak gider: onun uygulaması da halkayı aynı günde kapanmış görür, ortak kayda yeni alan eklenmez.
+ * gecmis'te sayı, pazartesisinden önceki haftalarda geçerlidir (Chain.past)
+ */
+const pastFor = (c: Chain): Record<ISODate, Goal> | undefined => {
+  if (!c.donus) return c.past;
+  const past = { ...c.past };
+  for (const [week, n] of Object.entries(c.donus)) {
+    past[week] ??= askedIn(c, toDay(week));
+    past[toISO(toDay(week) + WEEK)] = Math.min(n, askedIn(c, toDay(week))) as Goal;
+  }
+  return past;
+};
 /** Zincirden arkadaşlara giden kısım. Not, neden, saat ve from haftasından eski günler girmez. */
 export const sideOf = (c: Chain, me: Card, from: ISODate, dated = true): Side => ({
   ad: me.ad,
@@ -79,7 +92,7 @@ export const sideOf = (c: Chain, me: Card, from: ISODate, dated = true): Side =>
   zincir: c.name,
   birakma: !!c.quit,
   hedef: c.goal,
-  gecmis: recent(c.past, from),
+  gecmis: recent(pastFor(c), from),
   bas: c.start > from ? c.start : from,
   gunler: recent(c.days, from),
   ...(dated ? { gir: from } : null),
@@ -93,10 +106,10 @@ export const mySide = (c: Chain, me: Card, p: GroupDoc, uid: string): Side => {
   const isin = p.k[uid]?.isin;
   return { ...sideOf(c, me, old ?? p.ilk, !!old), ...(isin ? { isin } : null) };
 };
-/** Aynı hesapta açık duran eski sürüm iş günü alanlarını bilmez ve onlarsız yazar. Fark yalnızca buysa ikisi birbirinin üstüne yazıp durmasın */
-export const onlyWork = (side: Side, there: Side | undefined): boolean => {
-  const { is: _is, kisa: _kisa, ...rest } = side;
-  return !!side.is && sameSide(rest, there);
+/** Aynı hesapta açık duran eski sürüm iş günü alanlarını ve dönüş halkasını bilmez, onlarsız yazar. Fark yalnızca buysa ikisi birbirinin üstüne yazıp durmasın */
+export const onlyWork = (side: Side, there: Side | undefined, /** Zincirin dönüş halkası var */ back = false): boolean => {
+  const plain = ({ is: _is, kisa: _kisa, gecmis, ...rest }: Side) => (back ? rest : { ...rest, gecmis });
+  return (!!side.is || back) && !!there && !(there.is && !back) && sameSide(plain(side), plain(there));
 };
 /** Arkadaşın tarafı bir zincir gibi okunur, böylece halka hesabı tek yerde kalır. Gelen kayıt bozuksa null */
 export const chainOf = (s: Side | undefined): Chain | null => {

@@ -1,5 +1,8 @@
 /** Yan uygulama ile Günebakan'daki zinciri arasındaki bağ. Ekran ve ağ bilmez, testi yan.test.ts içinde. */
+import { donusFarki, donusle, istenen as istenenGun } from './donus.js';
 import { haftaGunu, isHaftasi, kapali } from './isgunu.js';
+
+export { donusFarki };
 
 const GUN = 864e5;
 const gunu = (g) => Date.parse(`${g}T00:00:00Z`);
@@ -61,24 +64,22 @@ export const izinle = (zincirler, izin) => zincirler.map((c) => (c.is ? { ...c, 
 /** O gün zincirden isteniyor mu: iş günü zincirine hafta sonu, tatil ve izin günü yazılmaz */
 export const istenir = (zincir, gun) => !kapali(zincir, gunu(gun));
 
-const istenen = (zincir, pazartesi) => {
-  let hedef = zincir.goal;
-  let sinir = Infinity;
-  for (const g of Object.keys(zincir.past || {})) if (g > pazartesi && gunu(g) < sinir) [sinir, hedef] = [gunu(g), zincir.past[g]];
-  return hedef;
-};
+const istenen = (zincir, pazartesi) => istenenGun(zincir, gunu(pazartesi));
 /** O haftanın halkasında kaç parça var, dinlenen haftada 0. Günebakan'daki goalOf ile aynı sonuç, pazartesi ISO tarihiyle */
 export const haftaHedefi = (zincir, pazartesi) => Math.min(istenen(zincir, pazartesi), haftaGunu(zincir, gunu(pazartesi)));
 
 /** Yan uygulamanın kapalı günleri kaç hafta sonrasına kadar bildiği: internet olmasa da halkası doğru çizilsin */
 const ILERI = 8;
 /**
- * Yan uygulamada duran zincir bilgisi. İş günü zincirinde hafta: istenen gün, kapali: istenmeyen günler (1, zincirde yine de işaretliyse 2)
- * @returns {{ id: string, ad: string, hafta: number, bas: string, kapali?: Record<string, 1 | 2> }}
+ * Yan uygulamada duran zincir bilgisi. İş günü zincirinde hafta: istenen gün, kapali: istenmeyen günler (1, zincirde yine de işaretliyse 2).
+ * donus: aradan dönülen bu haftanın kısa halkası, pazartesi -> parça
+ * @returns {{ id: string, ad: string, hafta: number, bas: string, donus?: Record<string, number>, kapali?: Record<string, 1 | 2> }}
  */
-export const zincirBilgisi = (zincir, bugun) => {
+export const zincirBilgisi = (asil, bugun) => {
   const pzt = pazartesisi(gunu(bugun));
-  const bilgi = { id: zincir.id, ad: zincir.name, hafta: haftaHedefi(zincir, iso(pzt)), bas: zincir.start };
+  const kisa = (donusle(asil, gunu(bugun)).donus || {})[iso(pzt)];
+  const { donus: _donus, ...zincir } = asil;
+  const bilgi = { id: zincir.id, ad: zincir.name, hafta: haftaHedefi(zincir, iso(pzt)), bas: zincir.start, ...(kisa ? { donus: { [iso(pzt)]: kisa } } : null) };
   if (!zincir.is) return bilgi;
   /** @type {Record<string, 1 | 2>} */
   const kapaliGunler = {};

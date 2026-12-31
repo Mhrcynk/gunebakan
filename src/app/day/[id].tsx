@@ -11,7 +11,7 @@ import { Play, SketchRing } from '@/components/SketchRing';
 import { Button, Field, Txt } from '@/components/ui';
 import { OwnLine } from '@/components/OwnLine';
 import { DAY, formatDayLong, mondayOf, toISO } from '@/lib/calendar';
-import { closesOn, countIn, didToday, doneLabel, doneToday, daysIn, endOf, goalOf, lineFor, slips, totalOf, totalText, yearAt } from '@/lib/chains';
+import { closesOn, countIn, didToday, doneLabel, doneToday, daysIn, endOf, goalOf, lineFor, slips, spareLine, totalOf, totalText, yearAt } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
@@ -55,18 +55,21 @@ function DaySheet() {
   const marked = chain.days[iso];
   const back = comeback === '1' && !!marked;
   const lost = slips(chain, week, today);
+  // Boş gün azaldıysa Bugün kutusundaki söz burada da durur
+  const spare = spareLine(chain, week, today);
+  const go = left < 1 ? '' : spare ? `${spare}.` : iki(`Bu halkaya ${left} gün kaldı.`, `${cogul(left, 'day')} to go for this ring.`);
   /** Zaten yapılmış güne yeniden bakılıyor: kutlama yok, ne olduğu yazar */
   const seen = !!marked && !play && !asking;
   const title = asking ? iki('Hangi gün için?', 'For which day?') : seen ? didToday(chain) : !marked ? (n ? iki(`Bu hafta ${n} gün`, `${cogul(n, 'day')} this week`) : chain.quit ? iki('Bugün direnebildin mi?', 'Did you resist today?') : iki('Bugün yaptın mı?', 'Did you do it today?')) : back ? iki('Geri döndün', 'You’re back') : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? iki('Haftanın her günü', 'Every day of the week') : iki('Bir ışın daha', 'One more ray')) : iki('Halka kapandı', 'Ring closed')) : iki(`${n}. gün tamam`, `Day ${n} done`);
   const body = asking
     ? iki('Gece yarısı geçti, yaptığın gün hangisi?', 'It’s past midnight. Which day did you do it?')
     : back
-    ? iki(`Zor olan buydu. ${lost ? 'Zincir kaldığı yerden sürüyor.' : left > 0 ? `Bu halkaya ${left} gün kaldı.` : 'Üstelik halka da kapandı.'}`, `That was the hard part. ${lost ? 'The chain goes on from where it was.' : left > 0 ? `${cogul(left, 'day')} to go for this ring.` : 'And the ring closed too.'}`)
+    ? iki(`Zor olan buydu. ${lost ? 'Zincir kaldığı yerden sürüyor.' : go || 'Üstelik halka da kapandı.'}`, `That was the hard part. ${lost ? 'The chain goes on from where it was.' : go || 'And the ring closed too.'}`)
     : n >= goal
       ? iki(`${seen ? 'Halka kapandı. ' : ''}Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}.`, `${seen ? 'Ring closed. ' : ''}${totalText(totalOf(chain, yearAt(chain, week)))} so far.`)
       : lost
         ? iki(`Bu halka yarım kalacak ama ${chain.quit ? 'direndiğin' : 'yaptığın'} günler sayılır.`, `This ring won’t close, but the days you ${chain.quit ? 'resisted' : 'did it'} still count.`)
-        : iki(`Bu halkaya ${left} gün kaldı.`, `${cogul(left, 'day')} to go for this ring.`);
+        : go;
 
   const toggle = (was: boolean) => {
     if (was) {

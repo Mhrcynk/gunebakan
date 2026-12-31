@@ -1,10 +1,11 @@
+import { bosGun } from '../../ortak/bosgun';
 import { cogul, iki } from '../../ortak/dil';
 import { atLocalTime, DAY, Day, mondayOf, toDay, toISO, WEEK, weekday } from './calendar';
 import { readAim } from './aim';
-import { Chain, countIn, daysIn, endOf, freeDays, goalOf, isAway, isClosed, lineFor, restsIn, slips } from './chains';
+import { Chain, countIn, daysIn, endOf, freeDays, goalOf, isAway, isClosed, lineFor, restsIn, slips, withReturn } from './chains';
 import { ownWord } from './ownWord';
 import { andList } from './together';
-import { offOf, worksIn } from './workdays';
+import { offOf } from './workdays';
 
 export type Kind = 'day' | 'risk' | 'comeback' | 'weekly' | 'aim';
 /** Her zincir kendi saatinde hatırlatır (daily), aynı saattekiler tek bildirimde birleşir. Pazar akşamı özet (summary). Zincirin ucundakinin günü gelince o sabah bir kez (aim) */
@@ -51,6 +52,7 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
     const week = mondayOf(day);
     const open = running(chains, day)
       .filter((c) => !c.days[toISO(day)] && !offOf(c, day))
+      .map((c) => withReturn(c, day))
       .map((c) => ({ c, need: goalOf(c, week) - countIn(c, week), at: atLocalTime(day, c.time), away: isAway(c, day, Math.min(today, toDay(c.start))), own: lineFor(c, day) }))
       // Ara verene ısrar etme: yalnızca haftanın ilk günü hatırlat
       .filter((o) => o.need > 0 && o.at.getTime() > now.getTime() && (!o.away || opens(o.c, day)));
@@ -65,8 +67,8 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
       const { c, need, away, own } = same[0];
       const slipped = slips(c, week, day);
       const daysLeft = freeDays(c, week, day);
-      const every = worksIn(c, week) ? goalOf(c, week) === daysIn(c, week) : c.goal === 7;
-      // Her gün hedefinde "her gün gerekli" demek her gün sıkıştırmak olur
+      const every = goalOf(c, week) === daysIn(c, week);
+      // Bütün günleri isteyen haftada (her gün, ilk hafta, dönüş halkası) "hepsi gerek" demek her gün sıkıştırmak olur
       // Hiç işaret yoksa dönülecek bir şey de yoktur
       const kind = away && isAway(c, day) ? 'comeback' : !every && !slipped && daysLeft - need <= 1 ? 'risk' : 'day';
       // Zor anda en iyi söz kendi yazdığıdır (ownWord.ts)
@@ -84,7 +86,7 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
           : kind === 'comeback'
             ? `${c.name}. ${said || iki('Bugün yeniden başlayabilirsin.', 'You can start again today.')}`
             : kind === 'risk'
-              ? `${c.name}. ${said || (daysLeft > need ? iki('Bir gün payın var.', 'You have one day to spare.') : need === 1 ? iki(`Bugün ${c.quit ? 'direnirsen' : 'yaparsan'} kapanır.`, c.quit ? 'Resist today and it closes.' : 'Do it today and it closes.') : iki('Bugün dahil her gün gerekli.', 'It needs every day, starting today.'))}`
+              ? `${c.name}. ${said || `${bosGun({ kaldi: need, bos: daysLeft - need, bugun: true, birakma: c.quit, kisa: true })}.`}`
               : slipped
                 ? (word ? iki(`Bugün de sayılır. ${said}`, `Today still counts. ${said}`) : iki('Halka yarım kalsa da bugün sayılır.', 'The ring won’t close, but today still counts.'))
                 : plain(c, week, day),

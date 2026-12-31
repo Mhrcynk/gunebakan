@@ -37,7 +37,7 @@ const mostWaves = (a: Chain['waves'] = {}, b: Chain['waves'] = {}) => Object.fro
 /** Dosyadaki eksik olanı tamamlar, şimdiki hiçbir kaydı değiştirmez ve silmez */
 export const mergeChains = (mine: Chain[], file: Chain[]): Chain[] => {
   const known = new Map(mine.map((c) => [c.id, c]));
-  const fill = (c: Chain, f: Chain): Chain => ({ ...c, days: { ...f.days, ...c.days }, notes: { ...f.notes, ...c.notes }, lines: { ...f.lines, ...c.lines }, titles: { ...f.titles, ...c.titles }, ...(c.past || f.past ? { past: { ...f.past, ...c.past } } : null), ...(c.waves || f.waves ? { waves: mostWaves(c.waves, f.waves) } : null), start: f.start < c.start ? f.start : c.start });
+  const fill = (c: Chain, f: Chain): Chain => ({ ...c, days: { ...f.days, ...c.days }, notes: { ...f.notes, ...c.notes }, lines: { ...f.lines, ...c.lines }, titles: { ...f.titles, ...c.titles }, ...(c.past || f.past ? { past: { ...f.past, ...c.past } } : null), ...(c.donus || f.donus ? { donus: { ...f.donus, ...c.donus } } : null), ...(c.waves || f.waves ? { waves: mostWaves(c.waves, f.waves) } : null), start: f.start < c.start ? f.start : c.start });
   return [...mine.map((c) => { const f = file.find((x) => x.id === c.id); return f ? fill(c, f) : c; }), ...file.filter((f) => !known.has(f.id)).map(({ ortak: _tie, ...f }) => f)];
 };
 /** Geri yüklenince ne değişti */

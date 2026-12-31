@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { DAY, mondayOf } from '@/lib/calendar';
-import { type Chain, countIn, endOf, freeDays, type Goal, goalOf, type Nudge } from '@/lib/chains';
+import { type Chain, countIn, endOf, freeDays, type Goal, goalOf, isReturn, type Nudge } from '@/lib/chains';
 import { ownWord } from '@/lib/ownWord';
 import { worksIn } from '@/lib/workdays';
 import { useStore } from '@/state/store';
@@ -47,7 +47,7 @@ export function MomentCard({ nudge }: { nudge: Nudge | null }) {
   const left = freeDays(chain, week, today);
   const away = nudge.kind === 'comeback';
   const body = away
-    ? iki(`Şimdiye kadar ${Object.keys(chain.days).length} gün ${chain.quit ? 'direndin' : 'yaptın'}, hepsi duruyor. ${left > need ? `Bu halka hâlâ kapanabilir, ${need} gün yeter.` : left === need ? `Bu halka hâlâ kapanabilir, ${worksIn(chain, week) ? 'bu hafta' : 'pazara kadar'} tam ${left} gün var.` : 'Bu halka yarım kalabilir, olsun. Zincir dönünce sürer.'}`, `You’ve ${chain.quit ? 'resisted' : 'done'} ${cogul(Object.keys(chain.days).length, 'day')} so far, and they all stay. ${left > need ? `This ring can still close, ${cogul(need, 'day')} will do.` : left === need ? `This ring can still close, there are exactly ${cogul(left, 'day')} left ${worksIn(chain, week) ? 'this week' : 'until Sunday'}.` : 'This ring may stay open, and that’s fine. The chain goes on when you’re back.'}`)
+    ? iki(`Şimdiye kadar ${Object.keys(chain.days).length} gün ${chain.quit ? 'direndin' : 'yaptın'}, hepsi duruyor. ${isReturn(chain, week) ? `Bu haftanın halkası kalan günlere göre küçüldü: ${need} gün ${chain.quit ? 'diren' : 'yap'}, kapansın.` : left > need ? `Bu halka hâlâ kapanabilir, ${need} gün yeter.` : left === need ? `Bu halka hâlâ kapanabilir, ${worksIn(chain, week) ? 'bu hafta' : 'pazara kadar'} tam ${left} gün var.` : 'Bu halka yarım kalabilir, olsun. Zincir dönünce sürer.'}`, `You’ve ${chain.quit ? 'resisted' : 'done'} ${cogul(Object.keys(chain.days).length, 'day')} so far, and they all stay. ${isReturn(chain, week) ? `This week’s ring shrank to the days left: ${chain.quit ? 'resist' : 'do'} ${cogul(need, 'day')} to close it.` : left > need ? `This ring can still close, ${cogul(need, 'day')} will do.` : left === need ? `This ring can still close, there are exactly ${cogul(left, 'day')} left ${worksIn(chain, week) ? 'this week' : 'until Sunday'}.` : 'This ring may stay open, and that’s fine. The chain goes on when you’re back.'}`)
     : `${n ? iki(`Bu hafta ${n} gün ${chain.quit ? 'direndin' : 'yaptın'}.`, `${cogul(n, 'day')} ${chain.quit ? 'resisted' : 'done'} this week.`) : iki('Bu hafta boş kaldı, öyle kalsın.', 'This week stayed empty, and that’s fine.')}${endOf(chain) > today + DAY ? iki(' Yarın yeni halka başlıyor.', ' A new ring starts tomorrow.') : ''}`;
   const word = ownWord(chain, today);
   return (

@@ -368,6 +368,8 @@
   /** Oturumun açık ya da kapalı olduğu öğrenildi mi */
   let oturumBelli = false;
   let zincirler = null;
+  /** Öteki yan uygulamaların özetleri (ortak/soz.js) */
+  let yanlar = {};
   let esitliyor = null;
   let hesapHata = '';
   /** Google'dan yeni dönüldü, giriş tamamlanıyor (ana ekran simgesinden giriş) */
@@ -416,6 +418,7 @@
       profil = uzak.profil;
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
+      yanlar = uzak.yan || {};
       const once = Kayit.agac(S);
       Object.assign(S, Kayit.birlestir(once, uzak.kayit));
       const birak = S.tek.birak && S.tek.birak.g;
@@ -445,7 +448,7 @@
       if (z) {
         const gunler = Object.entries(S.bekleyen);
         const gidecek = Object.fromEntries(gunler.filter(([g, v]) => g >= z.start && (!v || B.istenir(z, g))));
-        if (Object.keys(gidecek).length) await B.isaretle(uid, z.id, gidecek, z.ortak);
+        if (Object.keys(gidecek).length) await B.isaretle(uid, z.id, gidecek, z.ortak, B.donusFarki(z, gidecek));
         for (const [g, v] of gunler) if (S.bekleyen[g] === v) delete S.bekleyen[g];
         S.bilinen = B.sonrasi(z, gidecek);
         yaz(true);
@@ -505,7 +508,7 @@
       window.GecerBulut.dinle(hesabaBaglan);
       window.GecerBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=5', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=6', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -713,6 +716,11 @@
   }
 
   // ---- günün işareti ----
+  /** Halka kapanınca arada bir kendi eski sözü (ortak/soz.js). Yoksa null */
+  const eskiSoz = (g) => {
+    const s = zincir() && Dock.eskiSoz({ zincir: zincir().id, hafta: Kayit.pazartesi(g), liste: Dock.sozListesi(zincirler || [], yanlar, zincir().id) });
+    return s && el('div', { class: 'eskiSoz' }, el('span', {}, Dock.sozYeri(s)), el('b', {}, `“${s.m}”`));
+  };
   function icmedim(g) {
     const ilk = Kayit.gunDurumu(S, g) !== 1;
     gunYaz(g, 1);
@@ -728,7 +736,7 @@
     iceri(el('div', { class: 'bitti' },
       halka(parca, String(toplam), iki('gün içmedin', toplam === 1 ? 'smoke-free day' : 'smoke-free days'), { bugun: Kayit.fark(Kayit.haftaBasi(S, g), g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
       el('h1', {}, parca.every((d) => d === 1) ? iki('Halkan kapandı.', 'Your ring is closed.') : toplam > 1 ? iki('Bugün de içmedin.', 'Smoke-free today too.') : iki('Bugün içmedin.', 'Smoke-free today.')),
-      el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, iki(`Kumbarana ${tl(Kayit.gunluk(S, g))} girdi.`, `${tl(Kayit.gunluk(S, g))} went into your savings.`)),
+      (ilk && parca.every((d) => d === 1) && eskiSoz(g)) || el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, iki(`Kumbarana ${tl(Kayit.gunluk(S, g))} girdi.`, `${tl(Kayit.gunluk(S, g))} went into your savings.`)),
       bagla),
       el('div', { class: 'alt' }, dugme(iki('Tamam', 'OK'), eve)));
     ekran.classList.add('renkli');
@@ -942,10 +950,13 @@
     const v = Kayit.varis(S, bugun());
     const x = Kayit.sigaraOl(S, bugun());
     const tam = h && b >= h.tl;
-    const halkaSvg = `<svg class="hedef" viewBox="0 0 360 360" role="img" aria-label="${h ? iki(`${tl(b)}, hedefin ${tl(h.tl)}`, `${tl(b)}, your goal is ${tl(h.tl)}`) : iki(`${tl(b)} birikti`, `${tl(b)} saved`)}"><circle cx="180" cy="180" r="135" fill="none" stroke="var(--pale)" stroke-width="22"/>${h ? `<circle class="yol" cx="180" cy="180" r="135" fill="none" stroke="var(--sea)" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 180 180)"${oran > 0 ? '' : ' visibility="hidden"'}/>` : ''}<text x="180" y="${h ? 180 : 192}" text-anchor="middle" font-weight="900" font-size="${tl(b).length > 9 ? 44 : 54}" fill="var(--ink)">${tl(b)}</text>${h ? `<text x="180" y="218" text-anchor="middle" font-weight="600" font-size="25" fill="var(--mute)">${iki(`hedefin ${tl(h.tl)}`, `goal ${tl(h.tl)}`)}</text>` : ''}</svg>`;
+    // Son düzlük: hedefin son onda birinde halkada kalan para yazar, biriken altta durur
+    const az = h && !tam && b >= h.tl * 0.9;
+    const orta = az ? tl(Math.ceil(h.tl - b)) : tl(b);
+    const halkaSvg = `<svg class="hedef" viewBox="0 0 360 360" role="img" aria-label="${h ? iki(`${tl(b)}, hedefin ${tl(h.tl)}`, `${tl(b)}, your goal is ${tl(h.tl)}`) : iki(`${tl(b)} birikti`, `${tl(b)} saved`)}"><circle cx="180" cy="180" r="135" fill="none" stroke="var(--pale)" stroke-width="22"/>${h ? `<circle class="yol" cx="180" cy="180" r="135" fill="none" stroke="var(--sea)" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 180 180)"${oran > 0 ? '' : ' visibility="hidden"'}/>` : ''}<text x="180" y="${h ? 180 : 192}" text-anchor="middle" font-weight="900" font-size="${orta.length > 9 ? 44 : 54}" fill="var(--ink)">${orta}</text>${h ? `<text x="180" y="218" text-anchor="middle" font-weight="600" font-size="25" fill="var(--mute)">${az ? iki('kaldı', 'to go') : iki(`hedefin ${tl(h.tl)}`, `goal ${tl(h.tl)}`)}</text>` : ''}</svg>`;
     const kutu = el('div', { html: halkaSvg });
     const govde = [docklu(ust(iki('Kumbara', 'Savings'))), el('div', { class: 'orta' }, kutu,
-      el('p', { class: 'ortali' }, h ? [el('b', {}, h.ad), el('br'), tam ? iki('Hedefin hazır.', 'Your goal is ready.') : v ? iki(`Bu gidişle ${tarihte(v)}`, `At this rate, by ${tarih(v)}`) : ''] : iki('Biriken para neye gitsin?', 'What should the money go to?')),
+      el('p', { class: 'ortali' }, h ? [el('b', {}, h.ad), el('br'), tam ? iki('Hedefin hazır.', 'Your goal is ready.') : az ? iki(`${tl(b)} birikti${v ? `, bu gidişle ${tarihte(v)}` : ''}`, `${tl(b)} saved${v ? `, at this rate by ${tarih(v)}` : ''}`) : v ? iki(`Bu gidişle ${tarihte(v)}`, `At this rate, by ${tarih(v)}`) : ''] : iki('Biriken para neye gitsin?', 'What should the money go to?')),
       el('div', { class: 'kayitlar' },
         el('div', {}, el('span', {}, iki('Günde biriken', 'Saved per day')), el('b', {}, tl(Kayit.gunluk(S, bugun())))),
         el('div', {}, el('span', {}, iki('Paket fiyatı', 'Pack price')), el('b', {}, tl(x.tl))),
@@ -1243,6 +1254,7 @@
         hesap = null;
         profil = null;
         zincirler = null;
+        yanlar = {};
         S = Kayit.bos();
         await sesSil();
         yaz(true);

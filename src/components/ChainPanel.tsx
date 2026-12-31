@@ -5,18 +5,20 @@ import { EdgeInsets } from 'react-native-safe-area-context';
 
 import { Box } from './Box';
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
-import { DoneButton } from './DoneButton';
+import { DoneButton, useDoneWidth } from './DoneButton';
 import { Enter, Press, Swap } from './motion';
 import { Back, BAR, Corner, EDGE, topRoom } from './Head';
-import { Button, fit, IconButton, Txt } from './ui';
+import { Button, fit, IconButton, sized, Txt } from './ui';
 import { ChainLinks } from './ChainLinks';
 import { EyeTip, LineTip, useChainTip } from './Tips';
+import { LastStretch } from './LastStretch';
 import { OffWord } from './OffBand';
 import { WeekStrip } from './WeekStrip';
 import { aimLine, aimState, aimWeek } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDayIn, formatRangeShort, formatWeek, mondayOf, toISO, WEEK } from '@/lib/calendar';
 import { aheadOf, askedIn, Chain, closedCount, durationName, endOf, goalText, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearNameOf, yearsOf } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
+import { STRETCH, stretchOf } from '@/lib/lastStretch';
 import { useLook } from '@/lib/look';
 import { markIn, marksOf } from '@/lib/marks';
 import { isWork, offOf, worksIn } from '@/lib/workdays';
@@ -36,6 +38,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const { state, today, dispatch, markDay, cloud, together } = useStore();
   const mark = useMark();
   const { scale } = useLook();
+  const doneWidth = useDoneWidth();
   const g = together.groupOf(chain);
   const aim = aimState(chain, g, today);
   const aimAt = aim ? aimWeek(aim.aim, chain, g, today) : null;
@@ -98,6 +101,9 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const tip = chain.weeks || (!chain.archived && year === now) || year === aimYear ? aim : null;
   const tipWeek = tip ? aimAt : null;
   const guide = useChainTip();
+  // Uca az kalınca sekizin yerine son halkalar. "Bütün yıl" sekizi geri açar
+  const near = still && !guide.on && year === now ? stretchOf(tip, tipWeek, current) : null;
+  const [whole, setWhole] = useState(false);
   const toTip = () => router.push({ pathname: '/aim/[id]', params: { id: chain.id } });
 
   /** Yatık sonsuzluk */
@@ -144,7 +150,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const iz = markIn(marks, selected);
   // Arkadaştan gelen ışın, haftanın durumunun yerine geçer
   const ray = rayLine(chain, g, selected, today);
-  const say = iz && !note && selected !== current ? iz : note || ray || statusText(chain, selected, today);
+  const say = iz && !note && selected !== current ? iz : note || ray || sized((short) => statusText(chain, selected, today, short), Math.min(width, COLUMN) - 48 - (width < 350 ? 18 : 32) - 12 - doneWidth);
   const long = kind === 'eight';
   const column = Math.min(width, COLUMN);
   // Üst satır öteki ekranlarla aynı yerde ve boydadır
@@ -175,6 +181,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
 
   /** Yılın sekizi: halkaya dokununca o hafta altta açılır */
   const eight = () => {
+    if (near && !whole)
+      return <LastStretch chain={chain} stops={near} tip={tip!} scale={Math.min(width / STRETCH.width, room / STRETCH.height, 1.35)} today={today} selected={selected} weeks={weeks} onSelect={pick} onTip={toTip} note={total.days ? `${days} ${chain.quit ? iki('direndin', 'resisted') : iki('oldu', 'done')}` : rule} shared={shared} marks={marks} />;
     const scale = Math.min((width - 8) / FIGURE.width, room / FIGURE.height, 1.35);
     const at = (y: number) => ({ position: 'absolute' as const, left: 100 * scale, width: 190 * scale, top: y * scale });
     const f = Math.min(1, scale * 1.05);
@@ -241,7 +249,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         {!long && guide.on && <View style={{ height: 58, justifyContent: 'center', paddingHorizontal: 24 }}><LineTip tight={width < 350} onClose={guide.close} /></View>}
       </View>
       <View style={{ height: room, alignItems: 'center', justifyContent: 'center' }}>
-        <Enter key={`${chain.id}-${year}`} y={8}>
+        <Enter key={`${chain.id}-${year}${near && !whole ? '-son' : ''}`} y={8}>
           {infinity ? (
             spread(Math.min((width - 48) / WIDE.width, room / WIDE.height, 1.9))
           ) : long ? (
@@ -250,6 +258,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             circle()
           )}
         </Enter>
+        {/* Son düzlük ile sekiz arasında gidip gelen düğme, ikisinde de aynı yerde */}
+        {near && long && !infinity && <Button small look="text" title={whole ? iki('Yakından', 'Close up') : iki('Bütün yıl', 'Whole year')} onPress={() => { setPicked(null); setWhole(!whole); }} style={{ position: 'absolute', right: (width - column) / 2 + 16, bottom: 0 }} />}
       </View>
       <View style={{ paddingHorizontal: 24, paddingTop: 8, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
         {/* Dar ekranda yedi gün kutuya küçülmeden sığsın */}

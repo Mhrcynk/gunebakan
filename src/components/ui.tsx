@@ -59,6 +59,12 @@ export const fit = (text: string, width: number, size: number, lines = 1): TextS
   return { fontSize, lineHeight: Math.round(fontSize * 1.22), paddingTop: 3, marginTop: -3 };
 };
 
+/** Tek satırda durması gereken not: sığmayacaksa kısası yazar. Eni harf sayısından hesaplanır, tarayıcıda yazı ölçülmeden önce de doğrudur */
+export const sized = (say: (short: boolean) => string, width: number, size = 14): string => {
+  const long = say(false);
+  return long.length * size * 0.52 * textScale() > width ? say(true) : long;
+};
+
 const SUN: Hue = { boya: color.tint, tara: color.dugmeTara };
 type IconName = keyof typeof ICONS;
 const isMark = (n: string): n is IconName => n in ICONS;

@@ -381,3 +381,18 @@ Halkan sana uysun (aynı gün) yeni ekran açmadı: var olan pazar kartı ve iki
 Işın gönder (aynı gün) yeni ekran açmadı: Birlikte satırında var olan küçük düğme, halkanın çevresinde günün güneşinin ışınları.
 
 Zincirde iz (aynı gün) yeni ekran açmadı: kitap ve konuşma balonu uygulamanın kendi kalemiyle, yan uygulamanın kendi rengiyle çizildi.
+
+## Son düzlük (31 Aralık 2026)
+
+On sitenin ana sayfasına bakıldı, parçalar tek tek açılmadı.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | Stepper progress | Alındı: adımların arasındaki çizgi, uca kadar tek yol |
+| affectui.com | Progress Tracker, Stepper Form, Onboarding | Alınmadı: kontrol listesi, halkanın yerini tutmaz |
+| boardui.com | "5 steps left" listesi, Activity rings | Alındı: yapılan değil kalan söylenir. Liste ve iç içe halka alınmadı |
+| bencho.dev | Roadmap, Progress tracker, Segment timer | Alınmadı: geri sayım sıkıştırır, takvim şeridi halkaları küçültür |
+| evilcharts.com | Radial chart | Alınmadı, küçükte okunmuyor |
+| kobra.systems, uiarc.dev, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
+
+Boş günün, Dönüş halkası ve Defterden gelen (aynı gün) yeni ekran açmadı: var olan satır, halka ve kapanış ekranı.

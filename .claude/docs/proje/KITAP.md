@@ -33,3 +33,5 @@ Kod `arama.js`, testi `kitap-arama.test.ts`. İki açık kaynağa aynı anda sor
 Vurgu mürdüm (`#A24B5C`, koyu `#7D3042`). Yazdıkça gelen arama sonuçları ve hazır günlerle tarih seçimi uiarc.dev'den, alttan açılan sayfa kobra.systems'ten, ekran geçişi transitions.dev'den esinlendi, elle yazıldı. horizonx.so 29 Aralık 2026'da açılmadı.
 
 Silinen okuma kaydı ve alıntının yerinde "Geri al" durur, ekrandan çıkınca kaybolur. Kitabı silmek sorar.
+- **Son onda bir** (31 Aralık 2026): kitabın son onda birinde ana ekrandaki halka kaldığı yeri değil kalan sayfayı söyler ("24 sayfa kaldı"), kaldığı yer kitabın altına iner (`azKaldi`). On gün okunmayan kitapta olmaz, orada okuduğu yer yazar.
+- **Alıntılar Günebakan'a da gider** (`Kayit.sozler`): son 40'ı, 160 harfe kadar, silinen gitmez.

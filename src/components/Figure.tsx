@@ -21,7 +21,7 @@ type ArtProps = Omit<Props, 'scale' | 'onSelect' | 'crop'> & { /** Kâğıtta: b
 const centre = (wide: boolean) => (wide ? { cx: 422, cy: 200 } : { cx: 195, cy: 324 });
 
 /** Yaşanmamış hafta: tarihi içinde, ince bir daire */
-const Later = memo(function Later({ cx, cy, r, date }: { cx: number; cy: number; r: number; date: number }) {
+export const Later = memo(function Later({ cx, cy, r, date }: { cx: number; cy: number; r: number; date: number }) {
   const size = r < 20 ? r * 0.95 : r * 0.8;
   return (
     <G>
@@ -32,7 +32,7 @@ const Later = memo(function Later({ cx, cy, r, date }: { cx: number; cy: number;
 });
 
 /** Halkaya takılan iz. r: yarı boyu */
-const MarkShape = memo(function MarkShape({ cx, cy, r, kind }: { cx: number; cy: number; r: number; kind: Mark['kind'] }) {
+export const MarkShape = memo(function MarkShape({ cx, cy, r, kind }: { cx: number; cy: number; r: number; kind: Mark['kind'] }) {
   const line = { stroke: color.ink, strokeWidth: 1.7, strokeLinejoin: 'round' as const };
   return (
     <G transform={`translate(${cx} ${cy}) scale(${r / 7})`}>

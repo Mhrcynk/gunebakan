@@ -120,17 +120,20 @@
   /** Bütün seviyelerde bir adım bitirilen günler. once: baştan alınan dersin günleri */
   const calisilan = (s) => [...new Set(Object.values(s.hafta).flatMap((h) => [...(h.once || []), ...(h.adim || [])]))].sort();
   /** Haftanın halkası, Günebakan'daki zincirle aynı: pazartesi başlar, hedef kadar parça. Zincir yoksa hedef beş gün.
-   *  İş günü zincirinde hafta sonu, tatil ve izin sayılmaz. n: bu hafta yapılan gün, sayilan: zincire de sayılanı. Hedef 0 ise hafta dinleniyor */
+   *  İş günü zincirinde hafta sonu, tatil ve izin sayılmaz. n: bu hafta yapılan gün, sayilan: zincire de sayılanı. Hedef 0 ise hafta dinleniyor.
+   *  gunler: pazartesiden pazara 1 zincirde yapıldı, 0 açık, null istenmiyor (Dock.haftaSozu) */
   const halka = (s, gun) => {
     const p = pazartesi(gun);
     const z = s.ayar.zincir || {};
     const kapali = z.kapali || {};
     const ilk = z.bas && pazartesi(z.bas) === p ? z.bas : p;
-    const acik = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(p) + i * GUN).toISOString().slice(0, 10)).filter((g) => g >= ilk && !kapali[g]).length;
+    const gunler = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(p) + i * GUN).toISOString().slice(0, 10));
+    const acik = gunler.filter((g) => g >= ilk && !kapali[g]).length;
     const yapilan = calisilan(s).filter((g) => pazartesi(g) === p);
     const sayilan = yapilan.filter((g) => kapali[g] !== 1).length;
-    const hedef = Math.min(z.hafta || 5, acik || sayilan);
-    return { hedef, n: yapilan.length, sayilan, dolu: Math.min(sayilan, hedef) };
+    // Aradan dönülen haftada halka kalan gün kadardır (ortak/donus.js)
+    const hedef = Math.min(z.hafta || 5, (z.donus && z.donus[p]) || 7, acik || sayilan);
+    return { hedef, n: yapilan.length, sayilan, dolu: Math.min(sayilan, hedef), gunler: gunler.map((g) => (yapilan.includes(g) && kapali[g] !== 1 ? 1 : g >= ilk && !kapali[g] ? 0 : null)) };
   };
   /** O gün zincire işlenir mi: iş günü zincirinde tatil, izin ve hafta sonu işlenmez */
   const islenir = (s, g) => !(s.ayar.zincir && s.ayar.zincir.kapali && s.ayar.zincir.kapali[g] === 1);

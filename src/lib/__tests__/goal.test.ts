@@ -104,7 +104,8 @@ describe('Bugün ekranındaki cümle', () => {
     expect(say({ days: did(15, 16, 17, 18) })).toBe('Halka kapandı');
     expect(say({ start: '2027-03-22' })).toBe('22 Mart günü başlıyor');
     expect(weekLine(chain({ start: '2027-03-15' }), w, d, true)).toBe('4 gün dolunca halka kapanır');
-    expect(say({ start: '2027-03-15' })).toBe('4 gün yap, kapansın');
+    expect(say({ start: '2027-03-15' })).toBe('4 gün kaldı, hepsi gerek');
+    expect(say({ start: '2027-03-15' }, w)).toBe('4 gün yap, kapansın');
   });
   test('geçen haftada kalan gün söylenmez', () => {
     const monday = toDay('2027-03-22');

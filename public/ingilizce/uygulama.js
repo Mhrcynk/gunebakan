@@ -422,6 +422,12 @@
       el('div', { html: Dock.halkaSvg(parca, { bugun: renkli, yeni: yeni && h.sayilan <= h.hedef ? son : -1, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }),
       el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, String(h.n)), el('span', {}, iki('gün çalıştın', h.n === 1 ? 'day studied' : 'days studied'))));
   };
+  /** Halkanın altında yalnızca gerektiği gün duran satır: "2 gün kaldı, 1 boş günün var" (ortak/bosgun.js) */
+  const bosSatir = () => {
+    const h = Kayit.halka(S, bugun());
+    const y = S.ayar.zincir && Dock.haftaSozu({ gunler: h.gunler, hedef: h.hedef, bugun: (new Date(`${bugun()}T00:00:00Z`).getUTCDay() + 6) % 7 });
+    return y && el('p', { class: 'bosGun', role: 'status' }, y);
+  };
   const parcaBoya = (w, on, sira = 0) => {
     const a = tazelik(w);
     const b = el('i');
@@ -467,6 +473,8 @@
   /** Oturumun açık ya da kapalı olduğu öğrenildi mi */
   let oturumBelli = false;
   let zincirler = null;
+  /** Öteki yan uygulamaların özetleri (ortak/soz.js) */
+  let yanlar = {};
   let esitliyor = null;
   let hesapHata = '';
   /** Google'dan yeni dönüldü, giriş tamamlanıyor (ana ekran simgesinden giriş) */
@@ -516,6 +524,7 @@
       profil = uzak.profil;
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
+      yanlar = uzak.yan || {};
       const once = Kayit.agac(S);
       Object.assign(S, Kayit.birlestir(once, uzak.kayit));
       haftayiKur();
@@ -544,7 +553,8 @@
       if (z && S.bekleyen.length) {
         const gunler = [...S.bekleyen];
         const gidecek = gunler.filter((g) => g >= z.start && B.istenir(z, g));
-        if (gidecek.length) await B.isaretle(uid, z.id, Object.fromEntries(gidecek.map((g) => [g, 1])), z.ortak);
+        const isaret = Object.fromEntries(gidecek.map((g) => [g, 1]));
+        if (gidecek.length) await B.isaretle(uid, z.id, isaret, z.ortak, B.donusFarki(z, isaret));
         S.bekleyen = S.bekleyen.filter((g) => !gunler.includes(g));
         yaz(true);
       }
@@ -607,7 +617,7 @@
       window.DileGelBulut.dinle(hesabaBaglan);
       window.DileGelBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=5', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=6', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -664,6 +674,12 @@
   const bitenGun = () => hafta().adim.length;
   /** Bu kadar gün çalışılmadıysa ana ekranda kendi ilk anlatışı önerilir */
   const ARA = 7;
+  /** Bu cihazda duran ilk anlatışını çalan satır */
+  const sesDugmesi = (ses) => {
+    const b = el('button', { type: 'button', class: 'serit' }, Dock.im('mik'), el('span', {}, el('b', {}, iki('İlk anlatışını dinle', 'Listen to your first story')), el('span', {}, iki('Kendi sesin burada duruyor', 'Your own voice is still here'))), el('span', { html: calIkon(22) }));
+    b.addEventListener('click', () => calarken(b.lastChild, () => dizi(() => cal(ses))));
+    return b;
+  };
   /** Aradan dönene kendi sesi: ilk kaydı bu cihazda duruyorsa ana ekrandaki tek önerinin yerine geçer */
   const sesimSatiri = (oneri) => {
     const son = Kayit.calisilan(S).sort().pop();
@@ -671,9 +687,7 @@
     const yer = el('div', {}, oneri);
     getir(sesAdi('ilk')).then((ilk) => {
       if (!ilk || !yer.isConnected) return;
-      const b = el('button', { type: 'button', class: 'serit' }, Dock.im('mik'), el('span', {}, el('b', {}, iki('İlk anlatışını dinle', 'Listen to your first story')), el('span', {}, iki('Kendi sesin burada duruyor', 'Your own voice is still here'))), el('span', { html: calIkon(22) }));
-      b.addEventListener('click', () => calarken(b.lastChild, () => dizi(() => cal(ilk))));
-      yer.replaceChildren(b);
+      yer.replaceChildren(sesDugmesi(ilk));
     }).catch(() => {});
     return yer;
   };
@@ -727,6 +741,8 @@
     goster(yon,
       el('div', { class: 'bas', 'data-ev': '1' }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu basSeviye', 'aria-label': iki(`Seviyen ${seviye()}, değiştir`, `Your level is ${seviye()}, change it`), on: seviyeSec }, seviye()), el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Kelimelerim', 'My words'), on: () => kelimelerim(), html: `<i>${Dock.simge('kelime', 30)}</i><span>${iki('Kelimeler', 'Words')}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 32) }))),
       haftaHalkasi(),
+      // Dersler bittiyse bugün yapılacak ders yoktur, söz de çıkmaz
+      !tam && bosSatir(),
       el('div', { class: 'haftaBas' }, el('b', {}, H.ad), el('span', {}, tam ? iki('Ders bitti', 'Lesson finished') : bugunBitti() ? iki(`Sırada ${n + 1}. adım`, `Step ${n + 1} is next`) : iki(`${n + 1}. adım, 12 dakika`, `Step ${n + 1}, 12 minutes`))),
       el('div', { class: 'adimlar' }, adimlar),
       el('div', { class: 'yigin' }, orta),
@@ -751,6 +767,21 @@
     if (solanlar().length && !S.gun.kelimeBitti && !S.gun.kuyruk) tekrar(yeni);
     else yeni();
   }
+  /** Halka kapanınca arada bir kendi eski sözü ya da bu cihazda duran ilk anlatışı (ortak/soz.js). Yoksa null. yerine: ses kaydı bulunamazsa duracak yazı */
+  const eskiSoz = (g, yerine) => {
+    if (!S.ayar.zincir) return null;
+    const h = hafta();
+    const ilkGun = h.once && h.once.length ? [...h.once].sort().pop() : (h.adim || [])[H.gunler.length - 1];
+    const s = Dock.eskiSoz({ zincir: S.ayar.zincir.id, hafta: Kayit.pazartesi(g), liste: [...Dock.sozListesi(zincirler || [], yanlar, S.ayar.zincir.id), ...(ilkGun ? [{ g: ilkGun, m: sesAdi('ilk'), tur: 'ses' }] : [])] });
+    if (!s) return null;
+    if (s.tur !== 'ses') return el('div', { class: 'eskiSoz' }, el('span', {}, Dock.sozYeri(s)), el('b', {}, `“${s.m}”`));
+    const yer = el('div', {}, yerine);
+    getir(s.m).then((ses) => {
+      if (!ses || !yer.isConnected) return;
+      yer.replaceChildren(sesDugmesi(ses));
+    }).catch(() => {});
+    return yer;
+  };
   /** g: dersin sayılacağı gün. Gece yarısı geçtiyse ve dün ders yoksa önce hangi gün olduğu sorulur */
   function gunBitti(n, g = null) {
     sus();
@@ -777,11 +808,13 @@
     const gunes = z && (g || bugun()) === bugun() && bugunBitti() && Kayit.islenir(S, bugun()) && Dock.gunesKoy(z.id, bugun());
     const not = el(gunes ? 'span' : 'p', { class: gunes ? null : 'sessiz', role: 'status' }, gunes && (S.bekleyen.length ? iki('İşaretleniyor', 'Marking') : iki('Günebakan’da işaretlendi', 'Marked in Günebakan')));
     const kutu = gunes ? el('div', { class: 'gunebakan' }, el('i', { html: gunes.svg }), el('span', {}, el('b', {}, iki('Yaptım', 'I did it')), not, el('span', { class: 'kalan' }, gunes.yazi))) : not;
+    const kapandi = ilkMi && h.sayilan === h.hedef;
+    const siradaki = el('p', { class: 'sessiz' }, tam ? iki(`“${H.ad}” dersinin beş adımını da bitirdin.`, `You finished all five steps of “${H.ad}”.`) : g && g !== bugun() ? iki(`Sırada: ${H.gunler[n + 1].adim}. Kelimeler bir gün sonra solmaya başlar.`, `Next: ${H.gunler[n + 1].adim}. The words start to fade in a day.`) : iki(`Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`, `Tomorrow: ${H.gunler[n + 1].adim}. Today’s words start to fade tomorrow.`));
     iceri(
       el('div', { class: 'bitti' },
         haftaHalkasi(g || bugun(), ilkMi),
-        el('h1', {}, ilkMi && h.sayilan === h.hedef ? iki('Halkan kapandı', 'Your ring is closed') : tam ? iki('Ders bitti', 'Lesson finished') : g && g !== bugun() ? iki('Dün tamam', 'Yesterday is done') : iki('Bugünlük tamam', 'Done for today')),
-        el('p', { class: 'sessiz' }, tam ? iki(`“${H.ad}” dersinin beş adımını da bitirdin.`, `You finished all five steps of “${H.ad}”.`) : g && g !== bugun() ? iki(`Sırada: ${H.gunler[n + 1].adim}. Kelimeler bir gün sonra solmaya başlar.`, `Next: ${H.gunler[n + 1].adim}. The words start to fade in a day.`) : iki(`Yarın: ${H.gunler[n + 1].adim}. Bugünün kelimeleri yarın solmaya başlar.`, `Tomorrow: ${H.gunler[n + 1].adim}. Today’s words start to fade tomorrow.`)), kutu),
+        el('h1', {}, kapandi ? iki('Halkan kapandı', 'Your ring is closed') : tam ? iki('Ders bitti', 'Lesson finished') : g && g !== bugun() ? iki('Dün tamam', 'Yesterday is done') : iki('Bugünlük tamam', 'Done for today')),
+        (kapandi && eskiSoz(g || bugun(), siradaki)) || siradaki, kutu),
       el('div', { class: 'alt' }, tam && calDugme(hikayeDinle, 'dugme bos', iki('Hikâyeni dinle', 'Listen to your story'), 20), dugme(iki('Ana ekran', 'Home screen'), eve)),
     );
     if (S.ayar.zincir && S.bekleyen.length) {
@@ -1248,6 +1281,7 @@
         hesap = null;
         profil = null;
         zincirler = null;
+        yanlar = {};
         S = Kayit.bos();
         await sesleriSil();
         yaz(true);

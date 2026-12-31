@@ -3,7 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { AppState as Lifecycle, Platform } from 'react-native';
 
 import { Day, localToday, toISO } from '@/lib/calendar';
-import { isClosed, isComeback, countIn, Mark } from '@/lib/chains';
+import { isClosed, isComeback, countIn, Mark, withReturn } from '@/lib/chains';
 import { mondayOf } from '@/lib/calendar';
 import { keepStorage } from '@/lib/backupFile';
 import { useLook } from '@/lib/look';
@@ -237,7 +237,13 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const today = useToday();
   const [synced, act] = useReducer(reduceSynced, today, (d): Synced => ({ app: emptyState(d), uid: null, base: null }));
-  const state = synced.app;
+  /** Kayıt */
+  const saved = synced.app;
+  /** Ekranların gördüğü: uzun aradan sonra bu haftanın halkası kalan gün kadar görünür, kayda işaretlenince geçer */
+  const state = useMemo(() => {
+    const chains = saved.chains.map((c) => withReturn(c, today));
+    return chains.every((c, i) => c === saved.chains[i]) ? saved : { ...saved, chains };
+  }, [saved, today]);
   const dispatch = act as (a: Action) => void;
   const [ready, setReady] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -261,10 +267,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
-    Promise.all([AsyncStorage.setItem(KEY, JSON.stringify(state)), AsyncStorage.setItem(CLOUD_KEY, JSON.stringify({ uid: synced.uid, base: synced.base }))])
+    Promise.all([AsyncStorage.setItem(KEY, JSON.stringify(saved)), AsyncStorage.setItem(CLOUD_KEY, JSON.stringify({ uid: synced.uid, base: synced.base }))])
       .then(() => setSaveFailed(false))
       .catch(() => setSaveFailed(true));
-  }, [state, synced.uid, synced.base, ready]);
+  }, [saved, synced.uid, synced.base, ready]);
 
   // Giriş yapılmadıysa kaydın tek yeri bu cihazdır: tarayıcıdan silmemesi istenir
   const kept = ready && state.chains.length > 0;
@@ -280,7 +286,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const n = countIn(c, week);
       const already = !!c.days[toISO(day)];
       const result = { closes: !already && !isClosed(c, week) && isClosed({ ...c, days: { ...c.days, [toISO(day)]: 1 } }, week), comeback: !already && isComeback(c, day), index: already ? n - 1 : n };
-      dispatch({ type: 'mark', id, day: toISO(day), mark });
+      dispatch({ type: 'mark', id, day: toISO(day), mark, today });
       return result;
     },
     [today, dispatch],
@@ -289,7 +295,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const opened = useCloud(synced, act, ready);
   const cloud = opened.state;
   // Zincirler hesaptan gelmeden ortak kayda yazılmaz
-  const together = useTogether({ cloud: opened.ref, uid: opened.erasing || !synced.base || synced.uid !== opened.uid ? undefined : opened.uid, account: cloud, state, today, dispatch });
+  const together = useTogether({ cloud: opened.ref, uid: opened.erasing || !synced.base || synced.uid !== opened.uid ? undefined : opened.uid, account: cloud, state: saved, today, dispatch });
 
   // Başlıkların sığdığı boy ekran çizilirken hesaplanır: yazı boyu değişince bütün ekranlar yeniden çizilir
   const { scale } = useLook();

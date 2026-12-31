@@ -3,7 +3,7 @@ import { type AppState, emptyState, reduce, restore } from '@/state/model';
 import { aimState, aimWeek, firstCounted } from '../aim';
 import { makeBackup, mergeChains, readBackup } from '../backup';
 import { DAY, Day, mondayOf, toDay, toISO, WEEK, weekday } from '../calendar';
-import { aheadOf, allPages, Chain, closedCount, countIn, endOf, freeDays, Goal, goalOf, isClosed, isFinished, isLive, isWaiting, livedIn, MAX_WEEKS, firstWeek, nextMoment, nextNudge, pageYear, raysOf, ringsOf, slips, startFor, startLimits, statusText, totalOf, weekLine, weeksIn, yearAt, yearsOf } from '../chains';
+import { aheadOf, allPages, Chain, closedCount, countIn, endOf, freeDays, Goal, goalOf, isClosed, isFinished, isLive, isWaiting, livedIn, MAX_WEEKS, firstWeek, nextMoment, nextNudge, pageYear, raysOf, ringsOf, slips, startFor, startLimits, statusText, totalOf, weekLine, weeksIn, withReturn, yearAt, yearsOf } from '../chains';
 import { diff, fromTree, toTree } from '../cloudDoc';
 import { planAll } from '../reminders';
 import { widgetTimeline } from '../widgetData';
@@ -18,9 +18,16 @@ const rng = (seed: number) => () => {
 const NAMES = ['10 sayfa kitap', '30 dakika yürüyüş', 'Şeker', 'İngilizce', '2 saat telefon', 'Her akşam yatmadan önce 20 sayfa kitap'];
 const LIVES = Number(process.env.HAYAT ?? 4);
 
-const check = (s: AppState, today: Day, say: (why: string, c?: Chain, more?: unknown) => void) => {
+const check = (saved: AppState, today: Day, say: (why: string, c?: Chain, more?: unknown) => void) => {
   const now = new Date(new Date(today).getUTCFullYear(), new Date(today).getUTCMonth(), new Date(today).getUTCDate(), 12);
   const week = mondayOf(today);
+  // Ekranlar dönüş halkasını daha işaretlenmeden gösterir (store.tsx)
+  let s: AppState = { ...saved, chains: saved.chains.map((c) => withReturn(c, today)) };
+  for (const c of saved.chains) {
+    const back = Object.keys(c.donus ?? {}).sort().map(toDay);
+    if (back.some((w) => !countIn(c, w) || c.donus![toISO(w)] < 2)) say('dönüş halkası boş haftada', c);
+    if (back.some((w, i) => i > 0 && w - back[i - 1] < 4 * WEEK)) say('dönüş halkası sık', c);
+  }
   for (const c of s.chains) {
     const marks = Object.keys(c.days);
     const years = yearsOf(c, today);
@@ -80,7 +87,7 @@ const check = (s: AppState, today: Day, say: (why: string, c?: Chain, more?: unk
     if (r.slot === 'daily' && c && (c.archived || toDay(c.start) > toDay(r.day) || endOf(c) <= toDay(r.day) || isClosed(c, mondayOf(toDay(r.day))))) say('olmayacak hatırlatma', c, r);
   }
   for (const { day, props } of widgetTimeline(s.chains, today)) for (const r of props.rings) {
-    const c = s.chains.find((x) => x.id === r.id)!;
+    const c = withReturn(s.chains.find((x) => x.id === r.id)!, day);
     if (r.n !== countIn(c, mondayOf(day)) || r.goal !== goalOf(c, mondayOf(day))) say('ana ekran kutusu farklı', c, r);
   }
   const m = nextMoment(s.chains, s.seen, today);
@@ -91,6 +98,7 @@ const check = (s: AppState, today: Day, say: (why: string, c?: Chain, more?: unk
   const py = paperYears(s.chains, today);
   for (const c of s.chains) if ((!c.archived || yearsOf(c, today).some((y) => closedCount(c, y))) && !py.some((y) => chainsIn(s.chains, y, today).includes(c))) say('zincir yıl sayfasında yok', c);
   // Kayıt: hesap, cihaz ve yedek aynı şeyi geri verir
+  s = saved;
   const cloud = fromTree(toTree(s), s, today);
   // Yılın adı, başlangıç yılın son haftasına alınınca açılışta yerine taşınır
   const only = (x: AppState) => ({ chains: toTree({ ...x, chains: x.chains.map((c) => ({ ...c, titles: {} })) }).chains ?? {} });
@@ -150,7 +158,7 @@ const live = (seed: number, found: Map<string, { n: number; text: string }>) => 
       if (c.archived) continue;
       const day = today - pick([0, 0, 0, 1, upto(weekday(today)), upto(30)]) * DAY;
       if (day < toDay(c.start) || day >= endOf(c)) continue;
-      act({ type: 'mark', id: c.id, day: toISO(day), mark: c.days[toISO(day)] ? null : 1 });
+      act({ type: 'mark', id: c.id, day: toISO(day), mark: c.days[toISO(day)] ? null : 1, today });
     } else if (x < 0.67) act({ type: 'goal', id: c.id, goal: (1 + upto(6)) as Goal, today });
     else if (x < 0.72) {
       const first = Object.keys(c.days).sort()[0];

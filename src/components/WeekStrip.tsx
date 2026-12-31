@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { DAY, Day, dateOf, daysShort, formatDayLong, toDay, toISO } from '@/lib/calendar';
-import { Chain } from '@/lib/chains';
+import { Chain, needsAll } from '@/lib/chains';
 import { scribble } from '@/lib/pencil';
 import { offOf } from '@/lib/workdays';
 import { color, font } from '@/theme';
@@ -18,6 +18,8 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, onOff, plai
   // Şeridin eni günlerin aralığından bulunur
   const [wide, setWide] = useState(0);
   const step = (wide - size) / 6;
+  // Kalan günlerin hepsi gerekiyorsa yuvarlakları belirginleşir. Arkadaşın satırında gösterilmez
+  const all = !plain && needsAll(chain, week, today);
   return (
     <View onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {wide > 0 && bandsOf(chain, week).map((b) => <OffBand key={`s${b.i}`} band={b} left={b.i * step} width={(b.n - 1) * step + size} top={21 + size / 2 - 15} height={30} />)}
@@ -26,6 +28,7 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, onOff, plai
         const marked = !!chain.days[toISO(day)];
         const off = day > today || day < toDay(chain.start);
         const isToday = day === today;
+        const need = all && day > today && !marked;
         const no = marked || day < toDay(chain.start) ? null : offOf(chain, day);
         if (no === 'hafta') return <View key={name} style={{ width: size, minHeight: 58 }} />;
         if (no) return (
@@ -49,10 +52,10 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, onOff, plai
               {isToday && size >= 36 ? iki('Bugün', 'Today') : name}
             </Text>}
             <Svg width={size} height={size} viewBox="0 0 40 40">
-              <Circle cx={20} cy={20} r={isToday ? 18.4 : 19} fill={marked ? color.tint : color.kutu} stroke={isToday || marked ? color.ink : color.faint} strokeWidth={isToday ? 2.8 : marked ? 2 : 1.6} />
+              <Circle cx={20} cy={20} r={isToday ? 18.4 : 19} fill={marked ? color.tint : color.kutu} stroke={isToday || marked || need ? color.ink : color.faint} strokeWidth={isToday ? 2.8 : marked || need ? 2 : 1.6} />
               {marked && <Path d={scribble(20, 20, 16.5, i + dateOf(week))} fill="none" stroke={color.hatch} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />}
             </Svg>
-            {size >= 28 && <Text allowFontScaling={false} style={{ position: 'absolute', bottom: 0, height: size, lineHeight: size, fontFamily: font.heavy, fontSize: Math.min(14.5, size * 0.42), color: marked ? color.on : off ? color.mute : color.ink }}>
+            {size >= 28 && <Text allowFontScaling={false} style={{ position: 'absolute', bottom: 0, height: size, lineHeight: size, fontFamily: font.heavy, fontSize: Math.min(14.5, size * 0.42), color: marked ? color.on : off && !need ? color.mute : color.ink }}>
               {dateOf(day)}
             </Text>}
           </Press>

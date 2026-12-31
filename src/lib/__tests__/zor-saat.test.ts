@@ -23,7 +23,7 @@ test('sıradan günün başlığı zincirin adı, cümlesi haftanın neresinde o
 });
 test('sıkışan günde kendi sözü, yoksa ne kaldığı söylenir', () => {
   const c = chain({ days: { ...run('2027-03-08', 4), ...run('2027-03-15', 1) } });
-  expect(say(c, '2027-03-18')).toEqual(['2027-03-18', 'Halkana 3 gün kaldı', 'Yürüyüş. Bir gün payın var.']);
+  expect(say(c, '2027-03-18')).toEqual(['2027-03-18', 'Halkana 3 gün kaldı', 'Yürüyüş. 1 boş günün var.']);
   expect(say({ ...c, why: 'Kafam açılsın' }, '2027-03-18')).toEqual(['2027-03-18', 'Halkana 3 gün kaldı', 'Yürüyüş. “Kafam açılsın”']);
 });
 test('yedi günün hiçbirinde bozuk cümle yok', () => {

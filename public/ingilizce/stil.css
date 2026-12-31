@@ -297,3 +297,9 @@ a.dugme.bos { color: var(--ink); }
 .cal.ufak { width: 60px; height: 60px; }
 [hidden] { display: none !important; }
 @media (max-height: 640px) { .altBas { margin-bottom: 6px; } .yol { padding: 11px 12px; } .turlar li { min-height: 44px; } .balon.kapali { padding: 13px 16px; } .kalipK { padding: 16px 18px; } }
+/* Halkanın altındaki söz yalnızca bir boş gün kaldığında ya da hiç kalmadığında çıkar (ortak/bosgun.js) */
+.bosGun { margin: 10px 0 0; text-align: center; font-size: calc(16px * var(--g-y1, 1)); font-weight: 900; color: var(--g-ink); }
+/* Halka kapanınca arada bir çıkan eski sözü (ortak/soz.js), Günebakan'ın kapanış ekranındakiyle aynı kutu */
+.eskiSoz { width: 100%; max-width: 330px; margin-top: 14px; padding: 12px 18px 13px; border-radius: 20px; background: var(--g-sand); text-align: left; overflow-wrap: anywhere; }
+.eskiSoz span { display: block; color: var(--g-mute); font-size: calc(14px * var(--g-y1, 1)); line-height: 1.4; }
+.eskiSoz b { display: block; margin-top: 2px; font-size: calc(17px * var(--g-y1, 1)); line-height: 1.4; }
