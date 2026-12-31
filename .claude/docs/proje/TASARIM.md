@@ -28,14 +28,14 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Günebakan'ı ilk kez gören: logo, istek kartı, açılış ekranının tanıtımı (`Slides`, aynı dosya), "Google ile gir ve kabul et". Tanıtım değişirse davet de değişir.
 - Zaten kullanan: tanıtım çıkmaz, istek büyük durur.
 - "Google ile gir ve kabul et" tek dokunuştur: giriş bitince istek kabul edilir, bir daha sorulmaz. Zincir çağrısında zincir seçme ekranı gelir.
-- "Senden neyi görecek?" iki durumda da kartın içinde kapalı durur.
+- "Neleri görecek?" iki durumda da kartın içinde kapalı durur.
 - Google girişine izin vermeyen pencerede (Instagram gibi) `public/davet` uygulamayı tek cümleyle anlatır ve bağlantıyı kopyalatır.
 
 ## Boş duran halka olmaz (30 Aralık 2026)
 - Ortak zincir daha başlamadıysa halkada herkesin yeri çizilir (`seatsOf`), ortasında başlayacağı hafta yazar. Hesap yine `partsOf` ile yapılır.
 - Başlamamış zincir her ekranda aynı cümleyle söylenir: "4 Ocak günü başlıyor" (`startsOn`).
 - Kimi çağıracağın seçilmeden önce halkada kesikli bir boş yer durur.
-- Arkadaş ekle ve arkadaşla yap: iki resim, üç numaralı adım, sonra "Seni böyle görecek". Uzun liste "Senden neyi görür?" satırının içindedir.
+- Arkadaş ekle ve arkadaşla yap: iki resim, üç numaralı adım, sonra "Seni böyle görecek". Uzun liste "Neleri görür?" satırının içindedir.
 - Yalnızca ortak zincirden tanınan kişi de başka zincire çağrılabilir.
 
 ## Renkler ve görünüm (31 Aralık 2026)
@@ -57,3 +57,23 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Liste satırında resim ya da simge 42, ara 14: yazılar her listede aynı yerde başlar.
 - Bugün ekranında ilk yuvarlak kenar çizgisinde başlar, haftanın halkası kenar çizgisinde biter (`gridOf`).
 - Yan uygulamalarda aynı ölçüler `.ust`, `.bas` ve `ortak/ayar.js` içindedir.
+
+## Düğmeler: halka (31 Aralık 2026)
+
+Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnız iş yapan halka" seçildi.
+
+- Halka bir iş yapar, yalın ok gezdirir. Çizgi logodaki gibi dört parçadır.
+- Dolu, taranmış halka: ekranın ana işi (`Button look="solid"`), seçili olan (`Chips`) ve ekleme tuşu (`IconButton ring="full"`). Bir ekranda tek ana iş olur.
+- Boş halka: ikinci iş (`outline`), silme (`danger`, kırmızı çizgi), sayıyı azaltıp artıran tuşlar (`ring="empty"`).
+- Halkasız: geri, kapat, hafta, ay ve yıl okları, sıralama okları. Yalnızca yazı: vazgeçme ve az kullanılan işler (`text`).
+- Gün sayısı, takvim günü ve kişi seçiminde seçilen yer düz turuncu dolar, kenarı kalındır. Taranmaz ki işaretli günle karışmasın.
+- Günebakan `src/components/Halka.tsx`, yan uygulamalar ve davet sayfası `public/ortak/dugme.css` kullanır. İkincisini `araclar/dugme.mjs` yazar (`npm run build:dock`), ölçüler ikisinde aynı kalır. Renk uygulamanın kendi `--tint` ve `--sea` değişkenidir.
+
+## Yazı kuralları (31 Aralık 2026)
+
+- Cümle tek okuyuşta anlaşılır, kendi başına tamdır. "1'i kapattı" değil "1'i halkasını kapattı". Tarih ekini alır: "11 Nisan'da bitiyor" (`formatDayIn`).
+- Kalın: başlık, düğme, satır adı, cümlenin içindeki zincir ve kişi adı, maddenin başı. Açıklama kalın olmaz.
+- Dört satırdan uzun açıklama maddelere bölünür (`Points`, how.tsx), kalın baş tek başına da bir şey söyler.
+- Sayı kelimesinden, "ve" bağladığı kelimeden ayrılmaz (`ortak/metin.js`, `Txt` ve `el()` kendiliğinden uygular). Son satırda tek kelime kalmasın diye `text-wrap: pretty`, başlıklarda `balance`; iPhone'da `lineBreakStrategyIOS`.
+- Kurulum dili (Firebase, kural dosyası) kullanıcıya gösterilmez. Kesme işareti her yerde ’ biçimindedir.
+- Testi `metin.test.ts` içinde.

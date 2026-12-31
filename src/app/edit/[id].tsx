@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { withChain } from '@/components/Gone';
 import { Calendar } from '@/components/Calendar';
+import { HalkaBack } from '@/components/Halka';
 import { Collapse, Press, Swap } from '@/components/motion';
 import { GoalPicker } from '@/components/GoalPicker';
 import { Screen } from '@/components/Screen';
@@ -73,7 +74,8 @@ function Edit() {
           <Txt kind="label">Başlangıç</Txt>
           <Swap value={formatDayLong(start)}>{(t) => <Txt kind="note">{t}</Txt>}</Swap>
         </View>
-        <View style={{ marginLeft: 12, minHeight: 36, borderRadius: 18, borderWidth: 2, borderColor: color.ink, paddingHorizontal: 14, justifyContent: 'center' }}>
+        <View style={{ marginLeft: 12, minHeight: 38, paddingHorizontal: 15, justifyContent: 'center' }}>
+          <HalkaBack stroke={2.2} />
           <Txt style={{ fontFamily: font.heavy, fontSize: 13.5 }}>{open ? 'Kapat' : 'Değiştir'}</Txt>
         </View>
       </Press>

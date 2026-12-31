@@ -16,8 +16,8 @@ export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goa
       <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="Haftada kaç gün?">
         {GOALS.map((g) => (
           <Press key={g} to={0.88} hitSlop={{ left: 3, right: 3 }} accessibilityRole="radio" accessibilityState={{ checked: g === value }} accessibilityLabel={goalText(g)} onPress={() => onChange(g)} style={styles.cell}>
-            <View style={[styles.dot, g === value && { backgroundColor: color.ink, borderColor: color.ink }]}>
-              <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 24, color: g === value ? color.white : color.ink }}>{g}</Txt>
+            <View style={[styles.dot, g === value && { backgroundColor: color.tint, borderColor: color.ink, borderWidth: 3 }]}>
+              <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 24}}>{g}</Txt>
             </View>
           </Press>
         ))}

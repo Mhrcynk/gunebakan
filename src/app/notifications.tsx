@@ -11,9 +11,9 @@ import { usePush } from '@/state/usePush';
 import { color } from '@/theme';
 
 const KINDS: { kind: keyof Notify; icon: LineName; title: string; note: string }[] = [
-  { kind: 'daily', icon: 'zil', title: 'Günlük hatırlatma', note: 'Seçtiğin saatte, o gün işaretlemediysen. Kendine satır bıraktıysan onu yazar.' },
-  { kind: 'weekly', icon: 'takvim', title: 'Haftalık özet', note: 'Pazar 20.00. Kaç halkan kapandı?' },
-  { kind: 'friends', icon: 'kisiler', title: 'Arkadaş haberleri', note: 'Arkadaş oldunuz, çağrı geldi, zincirine katıldı, halkanız kapandı.' },
+  { kind: 'daily', icon: 'zil', title: 'Günlük hatırlatma', note: 'Seçtiğin saatte, o gün işaretlemediysen gelir. Yarına bir satır yazdıysan onu gösterir.' },
+  { kind: 'weekly', icon: 'takvim', title: 'Haftalık özet', note: 'Pazar 20.00’de o hafta kaç halkanın kapandığını söyler.' },
+  { kind: 'friends', icon: 'kisiler', title: 'Arkadaş haberleri', note: 'Çağrı gelince, biri zincirine katılınca ve ortak halkanız kapanınca gelir.' },
 ];
 
 export default function Notifications() {
@@ -21,11 +21,11 @@ export default function Notifications() {
   const { web, mode, on, busy, error, toggle } = usePush();
   const block =
     mode === null ? null
-    : mode === 'install' ? { title: 'Önce ana ekrana ekle', body: "iPhone, bildirimi yalnızca ana ekrana eklenen sayfalara izin veriyor. Safari'de Paylaş düğmesine, sonra Ana Ekrana Ekle'ye dokun. Günebakan'ı oradan açıp bu sayfaya dön." }
+    : mode === 'install' ? { title: 'Önce ana ekrana ekle', body: "iPhone, bildirimi yalnızca ana ekrana eklenen sayfalara izin veriyor. Safari’de Paylaş düğmesine, sonra Ana Ekrana Ekle’ye dokun. Günebakan’ı oradan açıp bu sayfaya dön." }
     : mode === 'none' ? { title: 'Bu tarayıcı bildirim göstermiyor', body: 'Chrome, Edge ya da güncel Safari ile aç.' }
     : mode === 'denied' ? { title: 'Bildirim izni kapalı', body: 'Adres çubuğunun solundaki simgeye dokunup Günebakan için bildirimlere izin ver, sonra sayfayı yenile.' }
     : web && cloud.status !== 'in' ? { title: 'Önce giriş yap', body: 'Tarayıcı kapalıyken hatırlatabilmek için zincirlerinin Google hesabında olması gerekiyor.' }
-    : web && !cloud.pushKey ? { title: 'Gönderici henüz çalışmadı', body: 'Kurulum bittikten sonra ilk çalışmada burası kendiliğinden açılır.' }
+    : web && !cloud.pushKey ? { title: 'Bildirimler şu an gönderilemiyor', body: 'Biraz sonra yeniden bak, düzelince burası kendiliğinden açılır.' }
     : null;
 
   return (

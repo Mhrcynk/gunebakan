@@ -92,7 +92,8 @@ export default function Settings() {
             </View>
           </Collapse>
           <Collapse open={asking}>
-            <Txt>Yan uygulamalardan da çıkılır. Zincirlerin Google hesabında kalır, bu cihazdan kaldırılır.</Txt>
+            <Txt kind="strong">Çıkış yapılsın mı?</Txt>
+              <Txt style={{ marginTop: 4 }}>Yan uygulamalardan da çıkılır. Zincirlerin Google hesabında kalır, bu cihazdan kaldırılır.</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
               <Button small title="Evet, çık" onPress={leave} />
               <Button small title="Vazgeç" look="text" onPress={() => setAsking(false)} />

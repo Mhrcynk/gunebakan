@@ -71,7 +71,7 @@ function Finish() {
     >
       <Title>Sonuna geldin</Title>
       <Txt style={{ marginTop: 8 }}>
-        {chain.name} zincirin tamamlandı. {n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : closed ? `${n} halkadan ${closed} tanesi kapandı.` : total.days ? `${totalText(total)} ${chain.quit ? 'uzak durdun' : 'yaptın'}.` : 'Burada bitirebilir ya da yeniden başlayabilirsin.'}
+        <Txt style={{ fontFamily: font.heavy }}>{chain.name}</Txt> zincirin tamamlandı. {n === 1 ? (closed ? 'Halkan kapandı.' : 'Halkan yarım kaldı ama başladın.') : closed ? `${n} halkadan ${closed} tanesi kapandı.` : total.days ? `${totalText(total)} ${chain.quit ? 'uzak durdun' : 'yaptın'}.` : 'Burada bitirebilir ya da yeniden başlayabilirsin.'}
       </Txt>
       {group && <View style={{ marginTop: 14 }}><Person pic={group.mates[0].resim} name={andList(shortNames(group.mates.map((m) => m.ad)))} size={44} note={both.length ? `${both.length} haftayı birlikte kapattınız` : 'Yan yana yürüdünüz'} /></View>}
       {group && <Txt kind="note" style={{ marginTop: 8 }}>Burada bitirirsen birlikte yapmanız da biter.</Txt>}

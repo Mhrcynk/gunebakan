@@ -61,7 +61,7 @@ export default function NewChain() {
   const end = weeks ? mondayOf(start) + weeks * WEEK - DAY : null;
   const year = yearAt({ start: toISO(start), weeks }, start);
   const rings = weeks ?? weeksIn({ ...BLANK, start: toISO(start), weeks }, year).filter((w) => w >= mondayOf(start)).length;
-  const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : `${year} boyunca sürer`}, ${rings} halka.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
+  const span = `${formatDayLong(start)} başlar, ${end ? `${formatDayLong(end)} biter` : `${year} boyunca sürer`}. Toplam ${rings} halka.${start < today ? ' Geçen günleri zincirin içinden işaretleyebilirsin.' : ''}`;
   const name = d.name.trim();
 
   const next = () => {
@@ -95,10 +95,10 @@ export default function NewChain() {
                 returnKeyType="done"
                 style={styles.input}
               />
-              {(missing > 0 || !quit) && <Txt kind="note" style={{ marginTop: 6, color: missing ? color.danger : color.mute }}>{missing ? (quit ? 'Önce neyi bıraktığını yaz.' : 'Önce ne yapacağını yaz.') : 'Ne kadar yapacağını da yazarsan emeğin toplanır.'}</Txt>}
+              {(missing > 0 || !quit) && <Txt kind="note" style={{ marginTop: 6, color: missing ? color.danger : color.mute }}>{missing ? (quit ? 'Önce neyi bıraktığını yaz.' : 'Önce ne yapacağını yaz.') : '“10 sayfa” gibi miktar yazarsan yıl boyunca toplanır.'}</Txt>}
             </Shake>
             <Field label="Neden?" value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder="Kendi cümlenle yaz" style={{ marginTop: 26 }} />
-            <Txt kind="note" style={{ marginTop: 6 }}>İstersen boş bırak. Ara verip dönünce karşına çıkar.</Txt>
+            <Txt kind="note" style={{ marginTop: 6 }}>Boş bırakabilirsin. Yazarsan, ara verip döndüğünde karşına çıkar.</Txt>
           </>
         ) : (
           <>
@@ -112,9 +112,9 @@ export default function NewChain() {
             />
             <Collapse open={length === -1}>
               <View style={styles.stepper}>
-                <IconButton icon="minus" label="Bir hafta azalt" onPress={() => setCustom(Math.max(2, custom - 1))} />
+                <IconButton ring="empty" icon="minus" label="Bir hafta azalt" onPress={() => setCustom(Math.max(2, custom - 1))} />
                 <Txt kind="label" accessibilityLiveRegion="polite">{custom} hafta</Txt>
-                <IconButton icon="plus" label="Bir hafta artır" onPress={() => setCustom(Math.min(MAX_WEEKS, custom + 1))} />
+                <IconButton ring="empty" icon="plus" label="Bir hafta artır" onPress={() => setCustom(Math.min(MAX_WEEKS, custom + 1))} />
               </View>
             </Collapse>
             <Txt kind="label" style={styles.gap}>Ne zaman başlasın?</Txt>

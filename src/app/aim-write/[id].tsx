@@ -4,10 +4,10 @@ import { View } from 'react-native';
 
 import { withChain } from '@/components/Gone';
 import { AimRings, Waiting } from '@/components/Aim';
-import { Press, Shake, Swap } from '@/components/motion';
+import { Shake, Swap } from '@/components/motion';
 import { Screen } from '@/components/Screen';
 import { PageHead } from '@/components/Head';
-import { Button, Field, Icon, Txt } from '@/components/ui';
+import { Button, Field, IconButton, Txt } from '@/components/ui';
 import { Aim, aimOf, aimWeek, closedFor, firstCounted, lastDayOfWeek, mostFor, NAME_MAX } from '@/lib/aim';
 import { formatDay, toISO } from '@/lib/calendar';
 import { useStage } from '@/lib/stage';
@@ -62,9 +62,7 @@ function AimWrite({ id }: { id: string }) {
   };
   const save = () => (next.ad ? write(next) : setMiss(miss + 1));
   const step = (icon: 'minus' | 'plus', by: number, off: boolean) => (
-    <Press accessibilityRole="button" accessibilityLabel={by < 0 ? 'Bir halka az' : 'Bir halka çok'} accessibilityState={{ disabled: off }} disabled={off} to={0.9} onPress={() => setN(n + by)} style={{ width: 56, height: 56, borderRadius: 28, borderWidth: 2.5, borderColor: color.ink, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.3 : 1 }}>
-      <Icon name={icon} />
-    </Press>
+    <IconButton ring="empty" size={56} icon={icon} label={by < 0 ? 'Bir halka az' : 'Bir halka çok'} disabled={off} onPress={() => setN(n + by)} />
   );
   return (
     <Screen
@@ -94,7 +92,7 @@ function AimWrite({ id }: { id: string }) {
           </View>
           <View style={{ marginTop: 16 }}><AimRings width={Math.min(width, 430) - 48} n={n} done={done} chain={chain} g={g} /></View>
           <Txt style={{ textAlign: 'center', marginTop: 10 }}>{left > 0 ? <>Hiç aksamazsa <Txt style={{ fontFamily: font.heavy }}>{formatDay(lastDayOfWeek(aimWeek(next, chain, g, today)))}</Txt> akşamı</> : 'Bu kadar halka kapandı, zamanı geldi.'}</Txt>
-          <Txt kind="note" style={{ textAlign: 'center', marginTop: 4 }}>Kaçan hafta sıfırlamaz, bir hafta ileri kayar.</Txt>
+          <Txt kind="note" style={{ textAlign: 'center', marginTop: 4 }}>Kaçan hafta sayımı sıfırlamaz, bir hafta ileri kaydırır.</Txt>
           {!!chain.weeks && n >= most && <Txt kind="note" style={{ textAlign: 'center', marginTop: 4 }}>Zincirin bu kadar sürüyor.</Txt>}
           {many && <Txt kind="note" style={{ textAlign: 'center', marginTop: 4 }}>Hepiniz görür ve değiştirebilirsiniz.</Txt>}
         </>

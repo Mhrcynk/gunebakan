@@ -78,22 +78,22 @@ const readCloud = (raw: string | null): Pick<Synced, 'uid' | 'base'> => {
   }
 };
 
-const NOT_OPEN = "Firebase'de Google ile giriş açık değil. Authentication, Sign-in method bölümünde Google'ı aç.";
+const NOT_OPEN = "Google ile giriş şu an çalışmıyor. Biraz sonra yeniden dene.";
 const WHY: Record<string, string> = {
   'auth/operation-not-allowed': NOT_OPEN,
   'auth/configuration-not-found': NOT_OPEN,
   'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
-  'auth/unauthorized-domain': "Bu adres Firebase'de izinli değil. Authentication ayarlarındaki alan adlarına ekle.",
+  'auth/unauthorized-domain': "Google ile giriş bu adreste çalışmıyor. Uygulamayı mhrcynk.github.io/gunebakan adresinden aç.",
   'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',
   unavailable: 'İnternet bağlantısı yok. Hiçbir şey silinmedi, bağlanınca yeniden dene.',
   'giris/baska-hesap': 'Başka bir hesapla girdin. Hiçbir şey silinmedi.',
-  'permission-denied': "Google kaydı izin vermedi. firestore.rules dosyasındaki kuralları Firebase'de yayımla. Kayıtların bu cihazda duruyor.",
+  'permission-denied': "Google hesabına şu an kaydedilemiyor. Kayıtların bu cihazda duruyor, biraz sonra yeniden denenir.",
 };
 const explain = (e: unknown) => {
   const code = typeof e === 'string' ? e : ((e as { code?: string })?.code ?? '');
   // Pencereyi kendisi kapattıysa hata göstermeye gerek yok
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return '';
-  return WHY[code] ?? `Google'a bağlanılamadı. Kayıtların bu cihazda duruyor.${code ? ` (${code})` : ''}`;
+  return WHY[code] ?? `Google’a bağlanılamadı. Kayıtların bu cihazda duruyor.${code ? ` (${code})` : ''}`;
 };
 
 type Opened = { state: CloudState; uid: string | undefined; erasing: boolean; ref: { current: Cloud | null } };

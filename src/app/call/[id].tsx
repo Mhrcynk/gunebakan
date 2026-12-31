@@ -77,10 +77,10 @@ function CallFriends() {
         const on = picked.includes(f.uid);
         return <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={on ? 'Kendi halkasını kapatır' : undefined} on={on} disabled={!on && chosen.length >= room} onPress={() => setPicked(on ? picked.filter((x) => x !== f.uid) : [...picked, f.uid])} />;
       })}
-      {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? 'Listendeki herkes zaten burada. Başka birini bağlantıyla çağırabilirsin.' : 'Listende daha arkadaşın yok. Bağlantıyı açan hem arkadaşın olur hem bu zincire katılır.'}</Txt>}
+      {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? 'Listendeki herkes zaten burada. Başka birini bağlantıyla çağırabilirsin.' : 'Listende henüz arkadaşın yok. Bağlantıyı açan hem arkadaşın olur hem bu zincire katılır.'}</Txt>}
       {list.length > 0 && chosen.length >= room && <Txt kind="note" style={{ marginTop: 10 }}>Bir zinciri en çok {MOST} kişi yürütür.</Txt>}
-      {list.length > 0 && room > 0 && <Row icon="kisiEkle" title="Listende olmayan biri" note={link.error || (link.busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder: hem arkadaşın olur hem katılır')} disabled={link.busy} onPress={() => link.send()} />}
-      <Fold icon="kilit" title="Senden neyi görürler?" note="Adın, resmin ve bu zincirin günleri"><WhatTheySee /></Fold>
+      {list.length > 0 && room > 0 && <Row icon="kisiEkle" title="Listende olmayan biri" note={link.error || (link.busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder, hem arkadaşın olur hem katılır')} disabled={link.busy} onPress={() => link.send()} />}
+      <Fold icon="kilit" title="Neleri görürler?" note="Adın, resmin ve bu zincirin günleri"><WhatTheySee /></Fold>
     </Screen>
   );
 }

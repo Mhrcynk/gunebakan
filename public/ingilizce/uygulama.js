@@ -280,7 +280,7 @@
       dugme.classList.remove('acik');
       dugme.style.removeProperty('--ses');
       dugme.setAttribute('aria-label', 'Kaydet');
-      dugme.innerHTML = ikon('mik', 36, 'var(--g-white)');
+      dugme.innerHTML = ikon('mik', 36, 'currentColor');
       if (k.iptal) return;
       if (parca.length) bitince(new Blob(parca, { type: rec.mimeType || parca[0].type }));
       else olmadi();
@@ -289,7 +289,7 @@
     rec.start();
     dugme.classList.add('acik');
     dugme.setAttribute('aria-label', 'Kaydı bitir');
-    dugme.innerHTML = ikon('dur', 40, 'var(--g-white)');
+    dugme.innerHTML = ikon('dur', 40, 'currentColor');
   };
 
   // ---- çizim yardımcıları ----
@@ -301,7 +301,7 @@
       else if (a === 'html') e.innerHTML = v;
       else e.setAttribute(a, v === true ? '' : v);
     }
-    e.append(...cocuk.flat(3).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
+    e.append(...cocuk.flat(3).filter((c) => c !== null && c !== undefined && c !== false && c !== '').map((c) => (typeof c === 'string' ? Dock.birarada(c) : c)));
     return e;
   };
   const IKON = {
@@ -458,7 +458,7 @@
   const kelimeSayfasi = (w) => {
     const k = C.kelimeler[w];
     const sonraki = YARI[S.kelime[w].d] - gunFarki(S.kelime[w].t, bugun());
-    const cal1 = calDugme(() => dizi(() => soyle(w, 0.8), () => soyle(k.en)), 'cal', '', 34, 'var(--g-white)', { 'aria-label': 'Dinle' });
+    const cal1 = calDugme(() => dizi(() => soyle(w, 0.8), () => soyle(k.en)), 'cal', '', 34, 'currentColor', { 'aria-label': 'Dinle' });
     sayfa(w,
       el('div', { class: 'kelimeBas' }, el('div', {}, el('div', { class: 'buyuk', lang: 'en' }, w), el('div', { class: 'anlam' }, k.tr)), cal1),
       ornekDugme(k),
@@ -479,7 +479,7 @@
   const NEDEN = {
     'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
     'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',
-    'auth/unauthorized-domain': 'Bu adres Firebase’de izinli değil.',
+    'auth/unauthorized-domain': 'Google ile giriş bu adreste çalışmıyor.',
     'permission-denied': 'Google kaydına ulaşılamadı. Çıkış yapıp yeniden gir.',
     unavailable: 'İnternet yok. Çalışman bu cihazda duruyor, bağlanınca gönderilir.',
   };
@@ -779,7 +779,7 @@
       const w = liste[G.i];
       const k = C.kelimeler[w];
       const dinlet = () => dizi(() => soyle(w, 0.8), () => soyle(k.en));
-      const cal1 = calDugme(dinlet, 'cal', '', 34, 'var(--g-white)', { 'aria-label': 'Tekrar dinle' });
+      const cal1 = calDugme(dinlet, 'cal', '', 34, 'currentColor', { 'aria-label': 'Tekrar dinle' });
       iceri(
         ust('Yeni kelimeler', `${G.i + 1} / ${liste.length}`),
         el('div', { class: 'kelime' },
@@ -860,7 +860,7 @@
   };
   function soruDuy(w, ks, oran, cevap) {
     const yazi = el('div', { class: 'buyuk', lang: 'en', 'aria-live': 'polite' }, sesYok() ? w : '');
-    const calan = calDugme(() => de(w, 0.75), 'cal', '', 34, 'var(--g-white)', { 'aria-label': 'Tekrar dinle' });
+    const calan = calDugme(() => de(w, 0.75), 'cal', '', 34, 'currentColor', { 'aria-label': 'Tekrar dinle' });
     iceri(ust('Alıştırma'), cizgi(oran), el('div', { class: 'kelime' }, el('p', { class: 'soru' }, 'Ne duydun?'), el('div', { class: 'duy' }, calan, yazi), sesUyari()), sec(w, ks, (x) => C.kelimeler[x].tr, 'tr', cevap, () => { yazi.textContent = w; yazi.classList.add('belir'); }));
     calarken(calan, () => de(w, 0.85));
   }
@@ -1067,7 +1067,7 @@
           if (kez >= 2) { calan.disabled = true; not.textContent = 'İki kez dinledin.'; }
           await de(metin);
         };
-        calan = calDugme(is, 'cal', '', 34, 'var(--g-white)', { 'aria-label': 'Cümleyi dinle' });
+        calan = calDugme(is, 'cal', '', 34, 'currentColor', { 'aria-label': 'Cümleyi dinle' });
         ust1 = [el('p', { class: 'soru' }, q.s > 2 ? 'What does the speaker mean?' : 'Ne söylüyor?'), el('div', { class: 'duy' }, calan, not)];
       }
       iceri(ust('Seviye testi', String(cevaplar.length + 1)), cizgi(Math.min(0.95, cevaplar.length / 18)),
@@ -1293,7 +1293,7 @@
     doldur(false);
     iceri(ust(H.ad, gun), orta, alt);
     if (acik) ac();
-    else alt.replaceChildren(calDugme(oynat, 'cal', '', 34, 'var(--g-white)', { 'aria-label': 'Konuşmayı dinle' }), el('p', { class: 'sessiz' }, 'Önce yalnızca dinle, yazı sonra açılır.'));
+    else alt.replaceChildren(calDugme(oynat, 'cal', '', 34, 'currentColor', { 'aria-label': 'Konuşmayı dinle' }), el('p', { class: 'sessiz' }, 'Önce yalnızca dinle, yazı sonra açılır.'));
   }
   const kalipKarti = () => {
     const b = el('button', { type: 'button', class: 'kalipK' }, el('span', { class: 'kalipE' }, 'Haftanın kalıbı'), el('b', { lang: 'en' }, H.kalip.en), el('span', {}, H.kalip.tr));
@@ -1355,7 +1355,7 @@
     kart();
   }
   const mikDugme = (bitince, olmadi, sn = 8) => {
-    const b = el('button', { type: 'button', class: 'mik', 'aria-label': 'Kaydet', html: ikon('mik', 36, 'var(--g-white)') });
+    const b = el('button', { type: 'button', class: 'mik', 'aria-label': 'Kaydet', html: ikon('mik', 36, 'currentColor') });
     // Çevredeki çizgi kaydın süresini gösterir
     const kutu = el('div', { class: 'mikKutu', style: `--sure:${sn}s` }, el('span', { html: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" pathLength="1"/></svg>' }), b);
     b.addEventListener('click', () => kaydet(b, bitince, olmadi, sn));
@@ -1476,7 +1476,7 @@
       const parca = (t, n) => el('u', { class: n === degisen ? 'belir' : '' }, t);
       cumle.replaceChildren('Can I have a ', parca(b, 0), ' ', parca(i, 1), ...(e ? [' ', parca(e, 2)] : []), ', please?');
       tr.textContent = `${turkce(sec)} alabilir miyim, lütfen?`;
-      gruplar.forEach((g, n) => [...g.querySelectorAll('.cip')].forEach((c) => { const s = c.textContent === sec[n]; c.classList.toggle('sec', s); c.setAttribute('aria-pressed', String(s)); }));
+      gruplar.forEach((g, n) => [...g.querySelectorAll('.cip')].forEach((c) => { const s = !!sec[n] && c.textContent === Dock.birarada(sec[n]); c.classList.toggle('sec', s); c.setAttribute('aria-pressed', String(s)); }));
       ekler.style.visibility = i === 'water' ? 'hidden' : '';
     };
     [['Hangi boy?', D.boy], ['Ne içeceksin?', D.icecek], ['Nasıl olsun?', D.ek]].forEach(([ad, l], n) => gruplar[n].append(el('b', {}, ad), el('div', {}, l.map(([x]) => dugme(x, () => {
@@ -1525,7 +1525,7 @@
       // Kayıt yoksa karşılaştıracak bir şey de yoktur
       if (!bir || !sonu) return son();
       sus();
-      const satir = (ad, not, blob) => el('div', { class: 'kiyas' }, calDugme(() => dizi(() => cal(blob)), 'cal ufak', '', 26, 'var(--g-white)', { 'aria-label': `${ad} dinle` }), el('span', {}, el('b', {}, ad), el('span', {}, not)));
+      const satir = (ad, not, blob) => el('div', { class: 'kiyas' }, calDugme(() => dizi(() => cal(blob)), 'cal ufak', '', 26, 'currentColor', { 'aria-label': `${ad} dinle` }), el('span', {}, el('b', {}, ad), el('span', {}, not)));
       iceri(ust('Kendi hikâyen', gun), cizgi(1), el('div', { class: 'orta' }, el('p', { class: 'giris', style: 'margin-top:16px' }, 'İkisini peş peşe dinle. Nerede daha az durakladın?'), satir('İlk anlatışın', 'Bugün, birinci tur', bir), satir('Son anlatışın', 'Bugün, üçüncü tur', sonu)), el('div', { class: 'alt' }, dugme('Bitir', son)));
     };
     if (tur === 2) ornekEkrani();

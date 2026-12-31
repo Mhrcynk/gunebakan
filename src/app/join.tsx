@@ -87,7 +87,7 @@ function FromLink() {
   const ready = cloud.status !== 'loading';
   const inside = cloud.status === 'in';
   const { read } = together;
-  // Günebakan'ı ilk kez gören önce uygulamayı tanır. Girince ekran değişmesin diye bir kez karar verilir
+  // Günebakan’ı ilk kez gören önce uygulamayı tanır. Girince ekran değişmesin diye bir kez karar verilir
   const [fresh, setFresh] = useState<boolean | null>(null);
   if (fresh === null && ready) setFresh(!inside && !state.entered && !state.chains.length);
 
@@ -211,7 +211,7 @@ function FromLink() {
       {fresh && !late && links}
     </>
   );
-  const sees = <Fold bare title="Senden neyi görecek?" onOpen={setOpen}><WhatTheySee friend={!to} /></Fold>;
+  const sees = <Fold bare title="Neleri görecek?" onOpen={setOpen}><WhatTheySee friend={!to} /></Fold>;
   if (fresh)
     return (
       <Screen ground={color.sand} footer={footer}>
@@ -321,7 +321,7 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
     >
       <PageHead title="Hangi zincirinle?" onBack={onBack} />
       {ring && <View style={{ alignItems: 'center', marginTop: 6 }}>{ring}</View>}
-      <Txt style={{ marginTop: 6 }}>{andList([from, ...shortNames(names)])} ile {theirs.name} zincirini yürüteceksin. Adı ve gün sayısı aynı olmak zorunda değil.</Txt>
+      <Txt style={{ marginTop: 6 }}><Txt style={{ fontFamily: font.heavy }}>{andList([from, ...shortNames(names)])}</Txt> ile <Txt style={{ fontFamily: font.heavy }}>{theirs.name}</Txt> zincirini yürüteceksin. Adı ve gün sayısı aynı olmak zorunda değil.</Txt>
       {free.length > 0 && <View accessibilityRole="radiogroup" accessibilityLabel="Zincir" style={{ gap: 8, marginTop: 18 }}>{option('', 'Yeni zincir aç')}{free.map((c) => option(c.id, c.name, goalText(c.goal)))}</View>}
       {!pick && (
         <Enter y={8}>
@@ -337,7 +337,7 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
       )}
       <Txt kind="label" style={{ marginTop: 24, marginBottom: 10 }}>{ring ? 'Seni böyle görecekler' : 'Seni böyle görecek'}</Txt>
       <Person pic={together.me.resim} name={together.me.ad} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
-      {ring && <><Txt kind="label" style={{ marginTop: 24 }}>Senden neyi görecekler?</Txt><WhatTheySee /></>}
+      {ring && <><Txt kind="label" style={{ marginTop: 24 }}>Neleri görecekler?</Txt><WhatTheySee /></>}
     </Screen>
   );
 }

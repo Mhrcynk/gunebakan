@@ -16,6 +16,8 @@
   const utc = (g) => new Date(g + 'T00:00:00Z');
   const tarih = (g) => `${utc(g).getUTCDate()} ${AYLAR[utc(g).getUTCMonth()]}${g.slice(0, 4) === bugun().slice(0, 4) || Math.abs(Kayit.fark(bugun(), g)) < 180 ? '' : ` ${g.slice(0, 4)}`}`;
   const haftaGunu = (g) => GUNLER[utc(g).getUTCDay()];
+  /** "22 Ocak’ta" */
+  const tarihte = (g) => { const t = tarih(g); return /\d$/.test(t) ? `${t} günü` : `${t}’${['ta', 'ta', 'ta', 'da', 'ta', 'da', 'da', 'ta', 'de', 'de', 'da', 'ta'][utc(g).getUTCMonth()]}`; };
   const gunAdi = (g) => (g === bugun() ? 'Bugün' : Kayit.fark(g, bugun()) === 1 ? 'Dün' : tarih(g));
 
   // ---- kayıt ----
@@ -64,7 +66,7 @@
       else if (a === 'html') e.innerHTML = v;
       else e.setAttribute(a, v === true ? '' : v);
     }
-    e.append(...cocuk.flat(3).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
+    e.append(...cocuk.flat(3).filter((c) => c !== null && c !== undefined && c !== false && c !== '').map((c) => (typeof c === 'string' ? Dock.birarada(c) : c)));
     return e;
   };
   const IKON = {
@@ -217,7 +219,7 @@
   const NEDEN = {
     'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
     'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',
-    'auth/unauthorized-domain': 'Bu adres Firebase’de izinli değil.',
+    'auth/unauthorized-domain': 'Google ile giriş bu adreste çalışmıyor.',
     'permission-denied': 'Google kaydına ulaşılamadı. Çıkış yapıp yeniden gir.',
     unavailable: 'İnternet yok. Kaydın bu cihazda duruyor, bağlanınca gönderilir.',
   };
@@ -453,17 +455,17 @@
     const h = Kayit.halka(S, bugun());
     return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), sayi, alt, { bugun: Kayit.gunDurumu(S, bugun()) === 1 && h.n <= h.hedef ? h.dolu - 1 : -1, etiket: `${sayi} ${alt}. Bu hafta ${h.n} gün okudun, hedefin ${h.hedef} gün`, ...ek });
   };
-  /** "103 sayfa kaldı, bu hızla 22 Ocak" */
+  /** "103 sayfa kaldı, bu hızla 22 Ocak’ta biter" */
   const kalanYazi = (id) => {
     const n = Kayit.kalan(S, id);
     const k = S.kitap[id];
     const b = bugun();
     if (k.hedef && k.hedef >= b) {
       const p = Kayit.gunluk(S, id, k.hedef, b);
-      if (p) return `${n} sayfa kaldı, ${tarih(k.hedef)} için günde ${p.hafta}`;
+      if (p) return `${n} sayfa kaldı, ${tarih(k.hedef)} için günde ${p.hafta} sayfa`;
     }
     const son = Kayit.bitis(S, id, b);
-    return `${n} sayfa kaldı${son ? `, bu hızla ${tarih(son)}` : ''}`;
+    return `${n} sayfa kaldı${son ? `, bu hızla ${tarihte(son)} biter` : ''}`;
   };
   function ana(yon = 'geri') {
     if (acikSayfa) acikSayfa();
@@ -693,14 +695,14 @@
       parca(id, o.g, Math.max(0, okunan), o.dk);
     };
     ciz();
-    iceri(ust(duzelt ? `${gunAdi(o.g)}, düzelt` : 'Nerede kaldın?', null, duzelt ? () => kitapSayfasi(id) : surer ? () => okurken(id) : eve),
+    iceri(ust(duzelt ? (o.g === bugun() ? 'Bugünkü kayıt' : Kayit.fark(o.g, bugun()) === 1 ? 'Dünkü kayıt' : `${tarih(o.g)} kaydı`) : 'Nerede kaldın?', null, duzelt ? () => kitapSayfasi(id) : surer ? () => okurken(id) : eve),
       el('div', { class: 'orta' },
         el('div', { class: 'yerSor' }, el('p', {}, k.ad), el('div', {}, eksi, kutu, arti), bilgi),
         gunler,
         el('div', { class: 'satir sureSatiri' }, el('label', { for: 'sure' }, 'Süre'), el('span', {}, sure, ' dakika')),
         surer && gecenDk() > 180 && el('p', { class: 'sola' }, 'Süre açık kalmış olabilir, düzeltebilirsin.'),
         el('label', { class: 'etiket', for: 'satir' }, 'Yarına bir satır'), satir,
-        el('p', { class: 'sola', style: 'margin-top:8px' }, 'İstersen. Bir dahaki sefere burada ve Günebakan’da çıkar.')),
+        el('p', { class: 'sola', style: 'margin-top:8px' }, 'İsteğe bağlı. Bir dahaki sefere burada ve Günebakan’da karşına çıkar.')),
       el('div', { class: 'alt' }, kaydetD, duzelt && dugme('Bu kaydı sil', () => {
         S.okuma[duzelt] = { ...eski, sil: true, z: Date.now() };
         const acildi = k.durum === 'bitti' && Kayit.yer(S, id) < k.sayfa;
@@ -758,7 +760,7 @@
       el('div', { class: 'orta' }, silinen,
         el('div', { class: 'kart duz' }, kitapCizim(k.durum === 'bitti' ? 1 : y / k.sayfa), el('span', {}, el('b', {}, `${k.durum === 'bitti' ? k.sayfa : y} / ${k.sayfa}`), k.yazar && el('span', { class: 'sola' }, k.yazar), el('span', { class: 'sola' }, DURUM[k.durum]))),
         satirlari.length > 0 && el('div', { class: 'kayitlar' }, satirlari.map(([a, b]) => el('div', {}, el('span', {}, a), el('b', {}, b)))),
-        okuyor && Kayit.kalan(S, id) > 0 && serit('Ne zaman bitsin?', plan ? `${tarih(k.hedef)} için günde ${plan.hafta} sayfa` : k.hedef && k.hedef < bugun() ? `${tarih(k.hedef)} geçti, yeni gün seçebilirsin` : son ? `Bu hızla ${tarih(son)}` : 'Gün seç, günde kaç sayfa olduğunu gör', () => bitisSayfasi(id), 'serit', 'takvim'),
+        okuyor && Kayit.kalan(S, id) > 0 && serit('Ne zaman bitsin?', plan ? `${tarih(k.hedef)} için günde ${plan.hafta} sayfa` : k.hedef && k.hedef < bugun() ? `${tarih(k.hedef)} geçti, yeni gün seçebilirsin` : son ? `Bu hızla ${tarihte(son)} biter` : 'Bir gün seç, günde kaç sayfa okuyacağını gör', () => bitisSayfasi(id), 'serit', 'takvim'),
         serit('Alıntılar', n ? `${n} cümle` : 'Altını çizdiğin cümleleri sakla', () => (n ? alintiListesi(id) : alintiEkle(id)), 'serit', 'tirnak'),
         l.length > 0 && el('h2', {}, 'Son okumaların'),
         l.length > 0 && el('div', { class: 'okumalar' }, l.slice(-5).reverse().map((o) => el('button', { type: 'button', 'aria-label': `${gunAdi(o.g)}, ${o.s}. sayfa, düzelt`, on: () => nerede(id, o.id) }, el('span', {}, gunAdi(o.g)), el('span', {}, [o.n > 0 && `${o.n} sayfa`, o.dk > 0 && Kayit.sureYazi(o.dk)].filter(Boolean).join(', ') || `${o.s}. sayfa`), el('span', { html: ikon('ileri', 18) })))),

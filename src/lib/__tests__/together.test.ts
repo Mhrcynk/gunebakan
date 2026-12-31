@@ -133,7 +133,7 @@ test('satırlar yapılanı söyler', () => {
   expect(friendLine({ ...theirs, start: '2027-03-08', days: {} }, w, today)).toBe('haftada 2 gün yapıyor');
   expect(['Elif Demir', 'Can Er', 'Mert Aydın', 'Gül', 'Sıla', 'Onur'].map(too)).toEqual(['de', 'de', 'da', 'de', 'da', 'da']);
   const parts = partsOf(mine, me, groupIn('k', three(), 'ben')!, w);
-  expect(groupLine(parts, today)).toBe('2’si kapattı');
+  expect(groupLine(parts, today)).toBe('2’si halkasını kapattı');
   expect(groupLine(parts.slice(0, 2), today)).toBe('hepiniz kapattınız');
   expect(groupLine([parts[2], parts[2]], null)).toBe('yarım kaldı');
   expect(groupLine(parts, today, true)).toBe('o gün 2’si');

@@ -148,7 +148,7 @@ Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, çağr�
 |---|---|---|
 | affectui.com | Team Invite | Alındı: çağıranın yanında boş yer |
 | kobra.systems | Card, Carousel | Alındı: istek kartta, tanıtım altında yana kayar |
-| bencho.dev | FAQ accordion, Step player | Alındı: "Senden neyi görecek?" dokununca açılır |
+| bencho.dev | FAQ accordion, Step player | Alındı: "Neleri görecek?" dokununca açılır |
 | boardui.com | Welcome back kartı | Bakıldı, giriş düzeni zaten böyle |
 | transitions.dev, uiarc.dev, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
 
@@ -287,3 +287,18 @@ Dört düzen çizildi: Tek güneş, Kalanlar, Yedi gün, Sade güneşler. Kullan
 | evilcharts.com | Radial chart | Alınmadı: yüzde halkası gün parçasını göstermez |
 | transitions.dev, bencho.dev, boardui.com, uiarc.dev, beui.dev | Bakıldı | Alınan parça yok, oklar uygulamanın kendi düğmeleridir |
 | horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Düğmeler: halka (31 Aralık 2026)
+
+Beş biçim çizildi: şimdiki, Halka, Güneş, Basılan, Ucunda halka. Kullanıcı Halka'yı, simge tuşlarında "Yalnız iş yapan halka"yı seçti.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Birincil, ikincil, yazı ve silme düğmeleri, kayan seçim | Alındı: dört derece ve seçilenin altına kayan dolgu. Çizgi uygulamanın kendi halkasıdır |
+| transitions.dev | Basınca hafif küçülme, kayan sekme | Zaten vardı, korundu |
+| bencho.dev, uiarc.dev, kobra.systems | Basılı tutarak silme, anahtar, sekme | Alınmadı: silme yerinde soruluyor |
+| beui.dev | Mıknatıslı düğme | Alınmadı, telefonda karşılığı yok |
+| boardui.com, horizonx.so, libraries.dev, evilcharts.com | Bakıldı | Uygun parça yok |
+| Streaks (inceleme yazıları) | Yuvarlak yalnızca alışkanlıktır, basınca kenarı dolar | Halkanın her tuşa konmamasının gerekçesi |
+| Apple arayüz kılavuzu | Geri ve kapat | Alışılmış simge, yazısız. Uyuluyor |
+| Duolingo (inceleme yazıları) | Alt kenarı kalın düğme | "Basılan" seçeneği buna benzediği için önerilmedi |

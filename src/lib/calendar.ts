@@ -51,6 +51,8 @@ export const weeksOfYear = (year: number): Day[] => {
 export const chainYear = (day: Day) => yearOf(mondayOf(day));
 
 export const formatDay = (day: Day) => `${dateOf(day)} ${MONTHS[monthOf(day)]}`;
+/** "11 Nisan’da" */
+export const formatDayIn = (day: Day) => `${formatDay(day)}’${['ta', 'ta', 'ta', 'da', 'ta', 'da', 'da', 'ta', 'de', 'de', 'da', 'ta'][monthOf(day)]}`;
 export const formatDayLong = (day: Day) => `${formatDay(day)} ${DAYS_LONG[weekday(day)]}`;
 export const formatRange = (from: Day, to: Day) =>
   monthOf(from) === monthOf(to) && yearOf(from) === yearOf(to)

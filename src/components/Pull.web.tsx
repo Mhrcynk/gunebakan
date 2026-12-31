@@ -5,7 +5,7 @@ import { SPRING } from '@/lib/motion';
 import type { PullProps } from './Pull';
 
 type P = { clientY: number; pointerId: number; currentTarget: HTMLElement; timeStamp: number };
-/** Pull.tsx'in tarayıcıdaki hâli: aynı ölçüler, parmak olaylarıyla */
+/** Pull.tsx’in tarayıcıdaki hâli: aynı ölçüler, parmak olaylarıyla */
 export function Pull({ y, tall, enabled, onClose, children }: PullProps) {
   const from = useRef<{ y: number; at: number; last: number; speed: number; on: boolean } | null>(null);
   const end = () => {

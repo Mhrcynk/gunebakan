@@ -149,10 +149,10 @@ function Today() {
   const note = past ? formatWeek(shownWeek) : !all ? formatDayLong(today) : done.length * 8.2 * scale < lane - 140 ? done : `${formatDay(today)}, tamam`;
   const buttons = [older, past, !past && (live.length > 0 || together.calls.length > 0)].filter(Boolean).length;
   const head = (
-    <TabHead title={title} note={note} room={buttons * 48} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
+    <TabHead title={title} note={note} room={buttons * 48} ring={!past} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
       {older && <IconButton icon="back" label="Önceki hafta" onPress={() => go(ago + 1)} />}
       {past && <IconButton icon="next" label={ago === 1 ? 'Bu haftaya dön' : 'Sonraki hafta'} onPress={() => go(ago - 1)} />}
-      {!past && (live.length > 0 || together.calls.length > 0) && <IconButton icon="plus" label="Yeni zincir ekle" onPress={add} />}
+      {!past && (live.length > 0 || together.calls.length > 0) && <IconButton ring="full" icon="plus" label="Yeni zincir ekle" onPress={add} />}
     </TabHead>
   );
   const body = (

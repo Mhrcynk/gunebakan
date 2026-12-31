@@ -198,7 +198,7 @@ const OF = ['', '1’i', '2’si', '3’ü', '4’ü', '5’i', '6’sı'];
 export const groupLine = (parts: Part[], day: Day | null, past = false): string => {
   if (parts.length < 2) return 'ötekiler ara verdi';
   const all = parts.filter((p) => p.q >= 1).length;
-  if (day === null) return all === parts.length ? 'hepiniz kapattınız' : all ? `${OF[all]} kapattı` : 'yarım kaldı';
+  if (day === null) return all === parts.length ? 'hepiniz kapattınız' : all ? `${OF[all]} halkasını kapattı` : 'yarım kaldı';
   const did = parts.filter((p) => p.chain.days[toISO(day)]).length;
   if (past) return did === parts.length ? 'o gün hepiniz' : did ? `o gün ${OF[did]}` : 'o gün boş';
   if (all) return groupLine(parts, null);

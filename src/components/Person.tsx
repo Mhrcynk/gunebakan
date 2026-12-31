@@ -48,8 +48,8 @@ export function PersonRow({ pic, name, note, onPress, on, disabled, right, label
         {!!note && <Txt kind="note">{note}</Txt>}
       </View>
       {right ?? (on === undefined ? onPress && <Chevron /> : (
-        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 0 : 2.5, borderColor: color.template, backgroundColor: on ? color.ink : color.white }}>
-          {on && <Icon name="check" size={20} tint={color.white} />}
+        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: on ? color.ink : color.template, backgroundColor: on ? color.tint : color.white }}>
+          {on && <Icon name="check" size={20} />}
         </View>
       ))}
     </>

@@ -56,14 +56,14 @@ function DaySheet() {
   const lost = slips(chain, week, today);
   const title = asking ? 'Hangi gün için?' : !marked ? (n ? `Bu hafta ${n} gün` : chain.quit ? 'Bugün uzak durabildin mi?' : 'Bugün yaptın mı?') : back ? 'Geri döndün' : n >= goal ? (n > goal && n > arcsOf(goal) ? (n === 7 ? 'Haftanın her günü' : 'Bir ışın daha') : 'Halka kapandı') : `${n}. gün tamam`;
   const body = asking
-    ? `${chain.name}. Gece yarısı geçti, yaptığın gün hangisi?`
+    ? 'Gece yarısı geçti, yaptığın gün hangisi?'
     : back
     ? `Zor olan buydu. ${lost ? 'Zincir kaldığı yerden sürüyor.' : left > 0 ? `Bu halkaya ${left} gün kaldı.` : 'Üstelik halka da kapandı.'}`
     : n >= goal
-      ? `${chain.name}. Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}.`
+      ? `Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}.`
       : lost
-        ? `${chain.name}. Bu halka yarım kalacak, ${chain.quit ? 'uzak durduğun' : 'yaptığın'} günler sayılır.`
-        : `${chain.name}. ${left} gün daha, halka kapanır.`;
+        ? `Bu halka yarım kalacak ama ${chain.quit ? 'uzak durduğun' : 'yaptığın'} günler sayılır.`
+        : `Halkanın kapanmasına ${left} gün kaldı.`;
 
   const toggle = (was: boolean) => {
     if (was) {
@@ -97,7 +97,8 @@ function DaySheet() {
           <SketchRing width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} days={daysIn(chain, week)} hot={!!chain.days[toISO(today)]} play={play} />
           <View style={{ flex: 1 }}>
             <Swap value={title}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ fontSize: 25, lineHeight: 31 }}>{t}</Txt>}</Swap>
-            <Swap value={body}>{(t) => <Txt style={{ marginTop: 4 }}>{t}</Txt>}</Swap>
+            <Txt numberOfLines={1} style={{ fontFamily: font.heavy, marginTop: 4 }}>{chain.name}</Txt>
+            <Swap value={body}>{(t) => <Txt>{t}</Txt>}</Swap>
           </View>
         </View>
       }

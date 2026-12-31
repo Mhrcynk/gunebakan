@@ -20,7 +20,7 @@ export function Dock({ width, ground = color.white, middle, tab: own, onAgain }:
   const calls = together.calls.length;
   const waiting = cloud.status === 'loading' || cloud.fetching;
   const inside = state.entered || state.chains.length > 0 || cloud.status === 'in';
-  // Yan uygulamalar buradan Günebakan'ın kullanıldığını, girişi ve bekleyen çağrıyı öğrenir
+  // Yan uygulamalar buradan Günebakan’ın kullanıldığını, girişi ve bekleyen çağrıyı öğrenir
   useEffect(() => {
     if (!waiting && inside) dockSakla({ hesap: cloud.status === 'in', cagri: calls });
   }, [waiting, inside, cloud.status, calls]);

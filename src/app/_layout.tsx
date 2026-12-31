@@ -23,7 +23,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 // Tarayıcıda yeni sürüm, ana ekranda ya da tanıtımda kimse dokunmadan dururken gelir
 if (Platform.OS === 'web') surumIzle('/gunebakan/', () => window.location.pathname === '/gunebakan/' && !window.location.search);
 
-/** Kayıt değiştikçe bildirim ve widget'ı tazeler; dışarıdan gelen işaretleri içeri alır */
+/** Kayıt değiştikçe bildirim ve widget’ı tazeler; dışarıdan gelen işaretleri içeri alır */
 function Sync() {
   const { state, today, dispatch, markDay } = useStore();
   const merged = useRef(false);
@@ -98,7 +98,7 @@ function Screens() {
   );
 }
 
-// Ana ekrana eklenmiş iPhone'da tarayıcı alt boşluğu 0 bildirebiliyor, düğmeler ana ekran çizgisine yapışıyor
+// Ana ekrana eklenmiş iPhone’da tarayıcı alt boşluğu 0 bildirebiliyor, düğmeler ana ekran çizgisine yapışıyor
 const HOME_BAR = Platform.OS === 'web' && typeof navigator !== 'undefined' && (navigator as { standalone?: boolean }).standalone === true && Math.max(window.screen.height, window.screen.width) >= 812 ? 34 : 0;
 
 export default function Layout() {

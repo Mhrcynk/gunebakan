@@ -97,10 +97,10 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
           <Chevron />
         </Press>
       ))}
-      {s?.kind === 'going' ? <AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /> : s ? <View style={{ marginTop: 14, marginBottom: 6 }}><AimCard chain={chain} g={g} s={s} /></View> : <Row icon="uc" title="Zincirin ucunda" note={alone ? 'Halkalar kapanınca yapacağın bir şey yaz' : 'Halkalar kapanınca ne yapacaksınız?'} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} />}
+      {s?.kind === 'going' ? <AimRow chain={chain} g={g} s={s} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} /> : s ? <View style={{ marginTop: 14, marginBottom: 6 }}><AimCard chain={chain} g={g} s={s} /></View> : <Row icon="uc" title="Zincirin ucunda" note={alone ? 'Halkalarınız kapanınca yapacağınız bir şey yaz' : 'Halkalarınız kapanınca ne yapacaksınız?'} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id: chain.id } })} />}
       <DoneList chain={chain} many={!alone} />
       <PastWeeks chain={chain} g={g} />
-      <Row icon="ayar" title="Birlikte ayarları" note={g.mine ? 'Çağır, çıkar, ne görünür' : 'Ne görünür, bırak'} onPress={() => router.push({ pathname: '/group/[id]', params: { id: chain.id } })} />
+      <Row icon="ayar" title="Birlikte ayarları" note={g.mine ? 'Kişi çağır ya da çıkar, görünenlere bak' : 'Görünenlere bak ya da ayrıl'} onPress={() => router.push({ pathname: '/group/[id]', params: { id: chain.id } })} />
     </Screen>
   );
 }

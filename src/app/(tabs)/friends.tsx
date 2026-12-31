@@ -42,7 +42,7 @@ export default function Friends() {
   );
 }
 
-const Top = ({ add }: { add?: boolean }) => <TabHead title="Birlikte">{add && <IconButton icon="plus" label="Arkadaş ekle" onPress={() => router.push('/invite')} />}</TabHead>;
+const Top = ({ add }: { add?: boolean }) => <TabHead ring title="Birlikte">{add && <IconButton ring="full" icon="plus" label="Arkadaş ekle" onPress={() => router.push('/invite')} />}</TabHead>;
 
 function List() {
   const { state, today, together } = useStore();
@@ -68,10 +68,10 @@ function List() {
       {none && (
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
           <EmptySeat size={150} />
-          <Txt style={{ textAlign: 'center', marginTop: 10 }}>Arkadaşına bir bağlantı gönder. Kabul edince burada belirir, onu istediğin zincirine çağırırsın.</Txt>
+          <Txt style={{ textAlign: 'center', marginTop: 10 }}>Arkadaşına bir bağlantı gönder. Kabul edince burada görünür, sonra istediğin zincirine çağırırsın.</Txt>
           {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{error}</Txt>}
           <Button title={busy ? 'Bağlantı hazırlanıyor' : 'Bağlantı gönder'} disabled={busy} onPress={() => send(true)} style={{ alignSelf: 'stretch', marginTop: 20, marginBottom: 12 }} />
-          <View style={{ alignSelf: 'stretch', borderTopWidth: 1, borderColor: color.line }}><Fold icon="kilit" title="Senden neyi görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></View>
+          <View style={{ alignSelf: 'stretch', borderTopWidth: 1, borderColor: color.line }}><Fold icon="kilit" title="Neleri görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></View>
         </View>
       )}
       {!friends && <Txt accessibilityLiveRegion="polite" style={{ color: color.mute, marginTop: 8 }}>Arkadaşların geliyor…</Txt>}

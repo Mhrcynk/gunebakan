@@ -11,7 +11,7 @@ import { ChainLinks } from './ChainLinks';
 import { EyeTip, LineTip, useChainTip } from './Tips';
 import { WeekStrip } from './WeekStrip';
 import { aimLine, aimState, aimWeek } from '@/lib/aim';
-import { chainYear, DAY, Day, formatDay, formatRangeShort, formatWeek, mondayOf, toISO, WEEK } from '@/lib/calendar';
+import { chainYear, DAY, Day, formatDayIn, formatRangeShort, formatWeek, mondayOf, toISO, WEEK } from '@/lib/calendar';
 import { aheadOf, askedIn, Chain, closedCount, doneToday, durationName, endOf, isLive, isWaiting, lastDayOf, livedIn, pagesOf, ringsOf, statusText, totalOf, totalText, warmWeek, yearAt, yearsOf } from '@/lib/chains';
 import { layoutFor } from '@/lib/layout';
 import { useLook } from '@/lib/look';
@@ -60,7 +60,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const kind = layoutFor(weeks.length).kind;
   // Gün sayısı sonradan değiştiyse eski yılın sayfasında o yılınki yazar
   const asked = year === now ? chain.goal : askedIn(chain, own[own.length - 1] ?? weeks[0]);
-  const rule = asked === 7 ? 'Her gün' : `Haftada en az ${asked} gün`;
+  const rule = asked === 7 ? 'Her gün' : `Haftada ${asked} gün`;
   const days = `${total.days} gün${total.amount ? `, ${totalText(total)}` : ''}`;
   const range = formatRangeShort(weeks[0], weeks[weeks.length - 1] + WEEK - DAY);
   const closed = closedCount(chain, year, current + WEEK);
@@ -215,7 +215,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           <View style={{ flexDirection: 'row', alignItems: 'center', height: 60, paddingHorizontal: EDGE }}>
             <View style={{ flex: 1 }}>
               <Txt kind="title" accessibilityRole="header" numberOfLines={1} style={fit(chain.name, column - EDGE * 2, 27)}>{chain.name}</Txt>
-              <Txt kind="note" numberOfLines={1}>{`${withWhom ? `${withWhom}, ` : ''}${rule}, ${formatDay(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
+              <Txt kind="note" numberOfLines={1}>{`${withWhom ? `${withWhom}, ` : ''}${rule}, ${formatDayIn(lastDayOf(chain))} ${endOf(chain) <= current ? 'bitti' : 'bitiyor'}`}</Txt>
             </View>
           </View>
         )}

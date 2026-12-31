@@ -28,7 +28,7 @@
     ['12 saat ile birkaç gün', 'Kandaki karbonmonoksit normale döner.', 'DSÖ, CDC', 3],
     ['2 ile 12 hafta', 'Dolaşım ve akciğer işlevi iyileşir.', 'DSÖ', 84],
     ['1 ile 12 ay', 'Öksürük ve nefes darlığı azalır.', 'DSÖ, CDC', 365],
-    ['3 ile 6 yıl', 'Kalp hastalığının ek riski yarıya iner. DSÖ 1 yıl diyor.', 'CDC', 2192],
+    ['3 ile 6 yıl', 'Kalp hastalığının ek riski yarıya iner. DSÖ’ye göre bu 1 yıl sürer.', 'CDC', 2192],
     ['10 ile 15 yıl', 'Akciğer kanserinin ek riski yarıya iner.', 'DSÖ, CDC', 5479],
     ['15 yıl', 'Kalp hastalığı riski içmeyeninkine yaklaşır.', 'DSÖ, CDC', 5480],
   ];
@@ -211,7 +211,7 @@
       else if (a === 'html') e.innerHTML = v;
       else e.setAttribute(a, v === true ? '' : v);
     }
-    e.append(...cocuk.flat(3).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
+    e.append(...cocuk.flat(3).filter((c) => c !== null && c !== undefined && c !== false && c !== '').map((c) => (typeof c === 'string' ? Dock.birarada(c) : c)));
     return e;
   };
   const IKON = {
@@ -383,7 +383,7 @@
   const NEDEN = {
     'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.',
     'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca yeniden dene.',
-    'auth/unauthorized-domain': 'Bu adres Firebase’de izinli değil.',
+    'auth/unauthorized-domain': 'Google ile giriş bu adreste çalışmıyor.',
     'permission-denied': 'Google kaydına ulaşılamadı. Çıkış yapıp yeniden gir.',
     unavailable: 'İnternet yok. Kaydın bu cihazda duruyor, bağlanınca gönderilir.',
   };
@@ -570,7 +570,7 @@
     const p1 = pazartesi(b, 4);
     const p2 = Kayit.ekle(p1, 7);
     const kutu = el('div', { class: 'yigin', role: 'radiogroup', 'aria-label': 'Bırakma günü', style: 'margin-top:18px' });
-    const kalan = (g) => { const n = Kayit.fark(b, g); return n <= 0 ? '' : `Hazırlığa ${n} gün`; };
+    const kalan = (g) => { const n = Kayit.fark(b, g); return n <= 0 ? '' : `${n} gün hazırlık`; };
     const takvim = el('input', { type: 'date', class: 'alan', 'aria-label': 'Tarih seç', style: 'margin-top:0' });
     const satirlar = [];
     const sec = (d, g, kip) => {
@@ -611,9 +611,9 @@
     if (adim === 1) {
       const ileri = dugme('Devam', () => kurulum(2, k));
       const secici = gunSecici(k.g, (g, zaten) => { k.g = g; k.zaten = zaten; ileri.disabled = !g; });
-      goster(yon, bas('Bırakma günün'), el('div', { class: 'orta' }, el('h2', { class: 'buyukBaslik' }, 'Hangi gün bırakıyorsun?'), el('p', { class: 'sola', style: 'margin-top:6px' }, 'Birkaç gün hazırlık iyi gelir: nedenlerini yazar, zor anlarına plan yaparsın.'), secici), el('div', { class: 'alt' }, ileri));
+      goster(yon, bas('Bırakma günün'), el('div', { class: 'orta' }, el('h2', { class: 'buyukBaslik' }, 'Hangi gün bırakıyorsun?'), el('p', { class: 'sola', style: 'margin-top:6px' }, 'Birkaç gün hazırlık iyi gelir: nedenlerini yazar, zor anların için plan yaparsın.'), secici), el('div', { class: 'alt' }, ileri));
     } else if (adim === 2) {
-      goster(yon, bas('Sigaran'), el('div', { class: 'orta', style: 'padding-top:6px' },
+      goster(yon, bas('Sigara ve harcama'), el('div', { class: 'orta', style: 'padding-top:6px' },
         sayac(k.zaten ? 'Günde kaç tane içiyordun?' : 'Günde kaç tane içiyorsun?', 'adet', k.adet, { cok: 100 }, (v) => { k.adet = v; }),
         sayac(k.zaten ? 'Bir paketi kaça alıyordun?' : 'Bir paketi kaça alıyorsun?', 'TL', k.tl, { adim: 5, az: 1, cok: 9999 }, (v) => { k.tl = v; }),
         sayac('Pakette kaç tane var?', 'tane', k.paket, { cok: 50 }, (v) => { k.paket = v; }),
@@ -788,7 +788,7 @@
     });
     const temiz = Kayit.temiz(S).filter((x) => x !== g).length;
     const kapat = sayfa('Sigara içtim', el('h2', {}, 'Bir sigara, sıfırdan başlamak değil.'),
-      el('p', {}, temiz ? `İçmediğin ${temiz} gün yerinde, kumbaran da. ${dunku ? 'O günün' : 'Bugünün'} parçası açık kalır.` : 'Bırakmayı deneyen çok kişi bunu yaşar. Yarın yeni bir parça.'),
+      el('p', {}, temiz ? `İçmediğin ${temiz} gün yerinde, kumbaran da. ${dunku ? 'O günün' : 'Bugünün'} parçası boş kalır.` : 'Bırakmayı deneyen çok kişi bunu yaşar. Yarın yeni bir parça.'),
       el('b', { class: 'etiket' }, 'Ne oldu?'),
       cipler(null, (k, v) => { t = v ? k : null; plan.value = (t && S.zor[t] && S.zor[t].plan) || plan.value; }),
       etiket, plan,
@@ -868,7 +868,7 @@
     birakirken = () => { clearInterval(saat); sus(); };
   }
   function provaBitti() {
-    iceri(el('div', { class: 'bitti' }, el('span', { class: 'logo', style: 'width:150px;height:150px', html: logoCizim, 'aria-hidden': 'true' }), el('h1', {}, 'Böyle çalışıyor.'), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, 'Canın çektiğinde “Canım çekti”ye bas, dalga geçene kadar burada kal.')), el('div', { class: 'alt' }, dugme('Tamam', eve)));
+    iceri(el('div', { class: 'bitti' }, el('span', { class: 'logo', style: 'width:150px;height:150px', html: logoCizim, 'aria-hidden': 'true' }), el('h1', {}, 'Böyle çalışıyor.'), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, 'Canın çektiğinde “Canım çekti”ye bas, istek dinene kadar burada kal.')), el('div', { class: 'alt' }, dugme('Tamam', eve)));
     ekran.classList.add('renkli');
   }
   function sesDinle() {
@@ -924,7 +924,7 @@
     const govde = [docklu(ust('Kumbara')), el('div', { class: 'orta' }, kutu,
       el('p', { class: 'ortali' }, h ? [el('b', {}, h.ad), el('br'), tam ? 'Hedefin hazır.' : v ? `Bu gidişle ${tarihte(v)}` : ''] : 'Biriken para neye gitsin?'),
       el('div', { class: 'kayitlar' },
-        el('div', {}, el('span', {}, 'Günde ayrılan'), el('b', {}, tl(Kayit.gunluk(S, bugun())))),
+        el('div', {}, el('span', {}, 'Günde biriken'), el('b', {}, tl(Kayit.gunluk(S, bugun())))),
         el('div', {}, el('span', {}, 'Paket fiyatı'), el('b', {}, tl(x.tl))),
         el('div', {}, el('span', {}, 'İçilmeyen sigara'), el('b', {}, Math.round(Kayit.icilmeyen(S)).toLocaleString('tr-TR'))),
         Object.entries(S.harcama).filter(([, y]) => y.tl > 0).sort((p, q) => (p[0] < q[0] ? -1 : 1)).map(([, y]) => el('div', {}, el('span', {}, `${y.ad}, ${tarih(y.g)}`), el('b', {}, `−${tl(y.tl)}`)))),
@@ -949,7 +949,7 @@
   }
   function sigaraSayfasi(sonra) {
     const x = { ...Kayit.sigaraOl(S, bugun()) };
-    const kapat = sayfa('Sigaran', el('h2', {}, 'Paket fiyatı değişti mi?'), el('p', { class: 'sola' }, 'Yeni fiyat bugünden başlar, eski günler aynı kalır.'),
+    const kapat = sayfa('Sigara fiyatı', el('h2', {}, 'Paket fiyatı değişti mi?'), el('p', { class: 'sola' }, 'Yeni fiyat bugünden başlar, eski günler aynı kalır.'),
       sayac('Bir paket', 'TL', x.tl, { adim: 5, az: 1, cok: 9999 }, (v) => { x.tl = v; }),
       sayac('Bırakmadan önce günde', 'adet', x.adet, { cok: 100 }, (v) => { x.adet = v; }),
       el('div', { class: 'yigin' }, dugme('Kaydet', () => {

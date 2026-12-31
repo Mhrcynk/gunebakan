@@ -37,7 +37,7 @@ function GroupSettings() {
       <PageHead title="Birlikte ayarları" onBack={back} />
       {g.mine && spare > 0 && <Row icon="kisiEkle" title="Birini daha çağır" note={`${spare} kişilik yer var`} onPress={() => router.push({ pathname: '/call/[id]', params: { id } })} />}
       {g.mine && g.mates.length > 1 && (
-        <Fold icon="kisiler" title="Birini çıkar" note="Payı halkadan kalkar">
+        <Fold icon="kisiler" title="Birini çıkar" note="Ortak halkadaki payı da kalkar">
           <Collapse open={!gone}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{g.mates.map((m) => <Button key={m.uid} small look="outline" title={m.ad} accessibilityLabel={`${m.ad} zincirden çıksın`} onPress={() => setDropping(m.uid)} />)}</View>
           </Collapse>
@@ -51,7 +51,7 @@ function GroupSettings() {
           </Collapse>
         </Fold>
       )}
-      <Fold icon="kilit" title="Senden neyi görüyorlar?" note="Adın, resmin ve bu zincirin günleri">
+      <Fold icon="kilit" title="Neleri görüyorlar?" note="Adın, resmin ve bu zincirin günleri">
         <Person pic={together.me.resim} name={together.me.ad} note={`${chain.name} zinciri`} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
         <View style={{ marginTop: 6 }}><WhatTheySee /></View>
       </Fold>

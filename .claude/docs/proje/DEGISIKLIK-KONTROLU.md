@@ -112,3 +112,9 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 - Ekran açık dururken gece yarısı geçerse yazılanlar açıldığı güne ve haftaya yazılır
 - Mantık değişince rastgele hayatlar uzun çalıştırılır: `HAYAT=25 npx jest hayat` (tek başına `hayat.test.ts`, birlikte `birlikte-hayat.test.ts`). Aynı bilginin her ekranda aynı çıktığını sınarlar
 - Uygulama günlerce açılmamış, bütün zincirler bitmiş, arkadaş ayrılmış ve yanlış sayı düzeltilmiş hâlleriyle de gezilir
+
+## Yazı değiştiyse
+
+- Cümle ekranda, 320, 390 ve büyük yazıda okunur: tek başına kalan kelime, kesilen yazı, sayısından ayrılan kelime var mı?
+- Aynı iş her ekranda aynı sözle mi anlatılıyor (Bugün, zincir, Birlikte, bildirim, nasıl çalışır, gizlilik, yan uygulamalar)?
+- Uygulamayı bilmeyen biri cümleyi ilk okuyuşta anlar mı?

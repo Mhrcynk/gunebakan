@@ -7,7 +7,7 @@ import { SPRING, TIME } from '@/lib/motion';
 const APressable = Animated.createAnimatedComponent(Pressable);
 
 /**
- * Tarayıcıda react-native-web accessibilityState'i okumaz, ekran okuyucu her şeye "işaretli değil" der. Aynı bilgi aria adlarıyla da yazılır.
+ * Tarayıcıda react-native-web accessibilityState’i okumaz, ekran okuyucu her şeye "işaretli değil" der. Aynı bilgi aria adlarıyla da yazılır.
  * Düğmede "seçili" yoktur, sıradaki yer (aria-current) denir
  */
 export const aria = (s: PressableProps['accessibilityState'], role?: PressableProps['accessibilityRole']): object =>

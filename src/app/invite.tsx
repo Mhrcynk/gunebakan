@@ -59,7 +59,7 @@ function Ready() {
         <Avatar pic={together.me.resim} size={92} />
         <View style={{ marginLeft: -14 }}><EmptySeat size={114} /></View>
       </View>
-      {['Bağlantıyı arkadaşına gönder.', 'Açıp girince listende belirir.', 'Onu istediğin zincirine çağır.'].map((t, i) => (
+      {['Bağlantıyı arkadaşına gönder.', 'Bağlantıyı açıp giriş yapınca listene gelir.', 'Onu istediğin zincirine çağır.'].map((t, i) => (
         <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 }}>
           <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: color.sand, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 20 }}>{i + 1}</Txt></View>
           <Txt style={{ flex: 1 }}>{t}</Txt>
@@ -67,7 +67,7 @@ function Ready() {
       ))}
       <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>Seni böyle görecek</Txt>
       <Person pic={together.me.resim} name={together.me.ad} note={google ? 'Google’daki adın ve resmin' : 'Seçtiğin ad ve resim'} right={<Button small look="outline" title="Değiştir" accessibilityLabel="Adını ve resmini değiştir" onPress={() => router.push('/profile')} />} />
-      <View style={{ marginTop: 10, borderTopWidth: 1, borderColor: color.line }}><Fold icon="kilit" title="Senden neyi görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></View>
+      <View style={{ marginTop: 10, borderTopWidth: 1, borderColor: color.line }}><Fold icon="kilit" title="Neleri görür?" note="Yalnızca adın ve resmin"><WhatTheySee friend /></Fold></View>
     </Screen>
   );
 }

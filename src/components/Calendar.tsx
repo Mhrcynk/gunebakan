@@ -68,7 +68,7 @@ export function Calendar({ value, min, max, today, onChange }: Props) {
           return (
             <Pressable key={i} disabled={off} accessibilityRole="button" accessibilityLabel={formatDayLong(day)} accessibilityState={{ selected: on, disabled: off }} {...aria({ selected: on }, 'button')} onPress={() => onChange(day)} style={styles.cell}>
               <View style={[styles.day, day === today && { borderColor: color.ink }]}>
-                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, color: on ? color.white : color.ink, opacity: off ? 0.3 : 1 }}>{i + 1}</Txt>
+                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, opacity: off ? 0.3 : 1 }}>{i + 1}</Txt>
               </View>
             </Pressable>
           );
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   box: { marginTop: 10, backgroundColor: color.sand, borderRadius: 20, padding: 8 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  ball: { position: 'absolute', left: 0, top: 0, width: 40, height: 40, borderRadius: 20, backgroundColor: color.ink },
+  ball: { position: 'absolute', left: 0, top: 0, width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: color.ink, backgroundColor: color.tint },
   cell: { width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' },
   day: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 });

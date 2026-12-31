@@ -34,7 +34,7 @@ export default function Apps() {
     if (done) return `Bu hafta: ${done}`;
     const chain = state.chains.find((c) => c.id === own?.zincir);
     if (chain) return `${chain.name} zincirine bağlı`;
-    return own || here(s) ? 'Zincire bağlı değil' : 'Daha başlamadın';
+    return own || here(s) ? 'Zincire bağlı değil' : 'Henüz başlamadın';
   };
   return (
     <Screen>

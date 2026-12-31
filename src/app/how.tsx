@@ -9,13 +9,18 @@ import { YearSun } from '@/components/YearSun';
 import { Screen } from '@/components/Screen';
 import { PageHead } from '@/components/Head';
 import { Button, Txt } from '@/components/ui';
+import { font } from '@/theme';
 
+/** Kısa maddeler: kalın kısım tek başına da anlaşılır, göz ona tutunur */
+const Points = ({ items }: { items: [string, string][] }) => (
+  <View style={{ gap: 9 }}>{items.map(([lead, rest]) => <Txt key={lead}><Txt style={{ fontFamily: font.heavy }}>{lead}</Txt> {rest}</Txt>)}</View>
+);
 const ART = 88;
 const STEPS: { art: ReactNode; title: string; body: string }[] = [
-  { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yaptığın ya da uzak durduğun gün Bugün ekranında bugünün yuvarlağına dokun. Halkana bir parça eklenir.' },
+  { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yapınca Bugün ekranında bugünün yuvarlağına dokun. Halkana bir parça eklenir.' },
   { art: <Ring size={ART} n={4} goal={4} seed={4} />, title: 'Hedefine varınca kapanır', body: 'Dört gün seçtiysen dört parça. Hangi günler olduğu fark etmez.' },
   { art: <Ring size={ART} n={2} goal={4} seed={6} />, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. O hafta yaptığın her gün yine sayılır, pazartesi yeni halka başlar.' },
-  { art: <YearSun size={ART} n={10} total={52} />, title: 'Kapanan halka yılın ışını', body: '52 hafta, bir güneş. Boş hafta kazandığını silmez.' },
+  { art: <YearSun size={ART} n={10} total={52} />, title: 'Kapanan halka yılına ışın olur', body: '52 hafta, bir güneş. Boş geçen hafta kazandığını silmez.' },
 ];
 /** Dört adım açık durur, gerisi merak edince açılır */
 export default function How() {
@@ -34,35 +39,71 @@ export default function How() {
       ))}
       <View style={{ marginTop: 8 }}>
         <Fold title="Birlikte yapmak">
-          <Txt>Alttaki Birlikte'den arkadaşını bağlantıyla bir kez eklersin, sonra zincirin içinden çağırırsın. En çok dört kişi. Herkesin hedefi kendine, kimsenin boş günü ötekini bozmaz.</Txt>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
+          <Points items={[
+            ['Önce arkadaşını ekle.', 'Birlikte ekranından bağlantı gönder, açınca listene gelir.'],
+            ['Sonra zincirine çağır.', 'Zincirin içinden çağırırsın. Bir zincirde en çok dört kişi olur.'],
+            ['Herkesin hedefi kendine.', 'Kimsenin boş günü ötekini bozmaz.'],
+          ]} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
             <GroupRing r={34} slices={[{ q: 1 }, { q: 1 }, { q: 0.67, hot: 0.33 }, { q: 0 }]} />
-            <Txt style={{ flex: 1 }}>Birlikte ekranındaki halkada herkesin bir payı vardır. Herkes kapatınca o da kapanır. İki hafta hiç işaretlemeyen ara vermiş sayılır, dönünce payı geri gelir.</Txt>
+            <View style={{ flex: 1 }}><Points items={[['Ortak halkada herkesin payı var.', 'Herkes kapatınca o da kapanır. İki hafta hiç işaretlemeyen ara vermiş sayılır, dönünce payı geri gelir.']]} /></View>
           </View>
         </Fold>
         <Fold title="Zincirin ucunda">
-          <Txt>Zincirin içinde, aşağıda durur. Halkaların kapanınca yapacağın bir şey yazabilirsin: ne olduğunu ve kaç halka sonra olacağını sen belirlersin. Kaçan hafta onu silmez, bir hafta ileri kaydırır. Birlikte yürüyen zincirde herkesin kapattığı haftalar sayılır, hepiniz yazıp gününü seçebilirsiniz.</Txt>
+          <Points items={[
+            ['Halkaların kapanınca ne yapacaksın?', 'Onu yazarsın, kaç halka sonra olacağını da sen seçersin.'],
+            ['Kaçan hafta onu silmez.', 'Yalnızca bir hafta ileri kaydırır.'],
+            ['Birlikte yürüyorsanız', 'herkesin kapattığı haftalar sayılır, gününü birlikte seçersiniz.'],
+            ['Yeri:', 'zincirin içinde, aşağıda.'],
+          ]} />
         </Fold>
         <Fold title="Yan uygulamalar">
-          <Txt>Alttaki Uygulamalar'da üç küçük uygulama durur: Geçer sigarayı bırakırken, Dile Gel İngilizce konuşurken, Sayfa Arası kitap okurken yanında durur. Google ile giriş yaptıysan orada yaptığın gün buradaki zincirine kendiliğinden işlenir. Alttaki Bugün'e dokununca Günebakan'a dönersin.</Txt>
+          <Points items={[
+            ['Geçer', 'sigarayı bırakırken yanında durur.'],
+            ['Dile Gel', 'İngilizce konuşturur.'],
+            ['Sayfa Arası', 'basılı kitabında kaldığın yeri tutar.'],
+            ['Zincirine kendiliğinden işlenir.', 'Google ile giriş yaptıysan orada yaptığın gün burada da işaretlenir.'],
+          ]} />
         </Fold>
         <Fold title="Bildirimler ve ana ekran">
-          <Txt>Her zincir seçtiğin saatte hatırlatır. Bunun için alttan Ben'e, oradan Bildirimler'e gir ve bu cihazı aç. iPhone bunun için uygulamanın ana ekranda durmasını ister: Safari'de önce giriş yap, sonra Paylaş düğmesine ve Ana Ekrana Ekle'ye dokun. Ana ekrandaki simgede bir kez daha giriş yaparsın, kayıtların gelir.</Txt>
+          <Points items={[
+            ['Açmak için', 'alttan Ben’e, oradan Bildirimler’e gir. Her zincir kendi saatinde hatırlatır.'],
+            ['iPhone’da önce ana ekrana ekle.', 'Safari’de giriş yap, Paylaş düğmesine, sonra Ana Ekrana Ekle’ye dokun.'],
+            ['Ana ekrandan ilk açışta', 'bir kez daha giriş yaparsın, kayıtların gelir.'],
+          ]} />
         </Fold>
         <Fold title="Haftada kaç gün">
-          <Txt>Haftada 1 günden her güne kadar seçersin, Düzenle'den değiştirirsin; eski halkaların bozulmaz. Halkanın çevresindeki kısa çizgiler haftanın kalan günleridir, hedefinden fazla yaptığın her gün biri koyulaşır. Her gün seçtiysen çizgi olmaz.</Txt>
+          <Points items={[
+            ['1 ile 7 gün arası seçersin.', 'Düzenle’den değiştirirsin, eski halkaların bozulmaz.'],
+            ['Halkanın çevresindeki kısa çizgiler', 'haftanın kalan günleridir. Hedefinden fazla yaptığın her gün biri koyulaşır.'],
+          ]} />
         </Fold>
         <Fold title="Yarına bir satır ve defter">
-          <Txt>Günü işaretleyince yarınki kendine bir satır bırakabilirsin. Yarın Bugün ekranında zincirinin altında çıkar, o günü yapınca kaybolur. Halkan kapanınca haftadan aklında kalan sorulur; cümlelerin zincirin içinde, Defter'de birikir. Hepsi bir arada Ben ekranındadır. İkisini de boş geçebilirsin.</Txt>
+          <Points items={[
+            ['Yarına bir satır:', 'günü işaretleyince yarınki kendine yazarsın. Yarın zincirinin altında çıkar, o günü yapınca kaybolur.'],
+            ['Defter:', 'halkan kapanınca haftadan aklında kalanı yazarsın. Cümlelerin zincirin içinde ve Ben ekranında birikir.'],
+            ['İkisi de isteğe bağlı.', 'Boş geçebilirsin.'],
+          ]} />
         </Fold>
         <Fold title="Bir şeyi bırakmak">
-          <Txt>Yeni zincirde Bırakacağım'ı seç. Uzak durduğun her gün bir parça olur. Olmadığı gün boş kalır, zincir ertesi gün sürer.</Txt>
+          <Points items={[
+            ['Yeni zincirde Bırakacağım’ı seç.', 'Uzak durduğun her gün bir parça olur.'],
+            ['Olmadığı gün boş kalır.', 'Zincir ertesi gün sürer.'],
+          ]} />
         </Fold>
         <Fold title="Günler ve sayılar">
-          <Txt>Bugün ekranında her zincirin yedi günü yan yana durur, bugünün sütunu boyalıdır, satırın ucunda haftanın halkası vardır. Bugüne ya da unuttuğun geçmiş güne dokunup işaretlersin. Eski haftalara yukarıdaki oktan gidersin. O gün hepsini yaptıysan sütun koyulaşır. Arkadaşın bugün işaretlediyse resminin çevresi turuncu olur. Gece dörde kadar uygulama günün dün için mi bugün için mi olduğunu sorar. Zincirin içindeki sayı o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.</Txt>
+          <Points items={[
+            ['İşaretlemek için', 'bugünün ya da unuttuğun geçmiş günün yuvarlağına dokun.'],
+            ['Eski haftalara', 'yukarıdaki oktan gidersin.'],
+            ['Satırın ucundaki halka', 'o haftanın halkasıdır.'],
+            ['Bugünün sütunu koyulaştıysa', 'hepsini yaptın demektir.'],
+            ['Arkadaşının resminin çevresi', 'bugün işaretlediyse turuncu olur.'],
+            ['Gece dörde kadar', 'uygulama, günün dün için mi bugün için mi olduğunu sorar.'],
+            ['Zincirin içindeki sayı', 'o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.'],
+          ]} />
         </Fold>
       </View>
-      <Txt kind="note" style={{ marginTop: 22 }}>Çizim, Barış Özcan'ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.</Txt>
+      <Txt kind="note" style={{ marginTop: 22 }}>Çizim, Barış Özcan’ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.</Txt>
       <Button title="Anladım" onPress={back} style={{ marginTop: 20 }} />
     </Screen>
   );

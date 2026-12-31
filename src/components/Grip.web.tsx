@@ -5,7 +5,7 @@ import { GripMark } from './GripMark';
 
 type P = { clientY: number; pointerId: number; button: number; currentTarget: HTMLElement; preventDefault: () => void };
 export const GRIP = 48;
-/** Grip.tsx'in tarayıcıdaki hâli. Klavyede yukarı ve aşağı okları satırı taşır */
+/** Grip.tsx’in tarayıcıdaki hâli. Klavyede yukarı ve aşağı okları satırı taşır */
 export function Grip({ label, open, onTap, onStart, onMove, onEnd, onStep }: GripProps) {
   const from = useRef<{ y: number; on: boolean } | null>(null);
   /** Sürüklemenin sonunda gelen tıklama dokunuş sayılmaz */

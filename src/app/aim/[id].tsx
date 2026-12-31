@@ -27,7 +27,7 @@ function AimScreen() {
       {!s && !waiting && !chain.archived && (
         <View>
           <Txt>Halkaların kapanınca yapacağın bir şey yaz. Kaçan hafta onu silmez, bir hafta ileri kaydırır.</Txt>
-          <Button title="Ucuna yaz" onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id } })} style={{ marginTop: 18 }} />
+          <Button title="Zincirin ucuna yaz" onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id } })} style={{ marginTop: 18 }} />
         </View>
       )}
       <DoneList chain={chain} />

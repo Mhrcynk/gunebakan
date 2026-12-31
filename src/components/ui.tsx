@@ -1,10 +1,12 @@
-import { ReactNode } from 'react';
+import { Children, ReactNode } from 'react';
 import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextProps, TextStyle, View, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { birarada } from '../../ortak/metin';
 import { SIMGELER } from '../../ortak/simge';
 import { textScale, useLook } from '@/lib/look';
 import { color, font } from '@/theme';
+import { Halka, HalkaBack } from './Halka';
 import { Press } from './motion';
 
 export { Chips } from './Chips';
@@ -26,13 +28,25 @@ export const grow = (style: StyleProp<TextStyle>, scale: number, cap: number): S
   const f = StyleSheet.flatten(style) ?? {};
   return { ...f, ...(typeof f.fontSize === 'number' && { fontSize: f.fontSize * k }), ...(typeof f.lineHeight === 'number' && { lineHeight: f.lineHeight * k }) };
 };
-export function Txt({ kind = 'body', style, ...rest }: TextProps & { kind?: Kind }) {
+/** Yan yana gelen yazı ve sayılar tek parça olur, sayı kelimesinden ayrılmaz. İçteki kalın parçalar yerinde kalır */
+const joined = (children: ReactNode): ReactNode => {
+  const out: ReactNode[] = [];
+  Children.forEach(children, (c) => {
+    const last = out[out.length - 1];
+    if (typeof c !== 'string' && typeof c !== 'number') out.push(c);
+    else if (typeof last === 'string') out[out.length - 1] = last + c;
+    else out.push(String(c));
+  });
+  const tied = out.map((c) => (typeof c === 'string' ? birarada(c) : c));
+  return tied.length < 2 ? tied[0] : Children.toArray(tied);
+};
+export function Txt({ kind = 'body', style, children, ...rest }: TextProps & { kind?: Kind }) {
   // Büyük yazı ayarına uyar, ama düzen kırılmasın diye üst sınırı var
   // Tarayıcıda bölüm başlığı ikinci düzeydir, ekranın adı birinci
   const level = kind === 'label' && rest.accessibilityRole === 'header' ? { 'aria-level': 2 } : null;
   const { scale } = useLook();
   const cap = kind === 'display' || kind === 'title' ? TITLE_CAP : 1.35;
-  return <Text maxFontSizeMultiplier={cap} style={grow([{ color: color.ink }, kinds[kind], style], scale, rest.maxFontSizeMultiplier ?? cap)} {...rest} {...level} />;
+  return <Text maxFontSizeMultiplier={cap} style={grow([{ color: color.ink }, kinds[kind], style], scale, rest.maxFontSizeMultiplier ?? cap)} lineBreakStrategyIOS="push-out" {...rest} {...level}>{joined(children)}</Text>;
 }
 
 /** Başlığı genişliğe sığdırır. adjustsFontSizeToFit tarayıcıda çalışmadığı için harf sayısından hesaplanır. */
@@ -44,9 +58,10 @@ export const fit = (text: string, width: number, size: number, lines = 1): TextS
 };
 
 type IconName = keyof typeof ICONS;
-type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; /** Koyu zeminde yazının rengi */ tint?: string };
+type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; /** Yazının rengi, yalnızca yazı düğmesinde */ tint?: string };
+/** solid: ekranın ana işi, dolu halka. outline ve danger: ikinci iş, boş halka. text: yalnızca yazı */
 export function Button({ title, onPress, look = 'solid', small, icon, iconAfter, accessibilityLabel, style, disabled, tint: own }: ButtonProps) {
-  const tint = own ?? (look === 'solid' ? color.white : look === 'danger' ? color.danger : color.ink);
+  const tint = own ?? (look === 'danger' ? color.danger : color.ink);
   const { scale } = useLook();
   const mark = icon && <Icon name={icon} size={small ? 18 : 22} tint={tint} />;
   return (
@@ -56,12 +71,13 @@ export function Button({ title, onPress, look = 'solid', small, icon, iconAfter,
       disabled={disabled}
       onPress={onPress}
       hitSlop={small ? 4 : 0}
-      style={[styles.button, styles[look], small && styles.small, small && look === 'text' && { paddingHorizontal: 8 }, disabled && { opacity: 0.4 }, style]}
-      hoverStyle={look === 'solid' ? { backgroundColor: color.hover } : look === 'danger' ? { backgroundColor: color.blush } : { backgroundColor: color.sand }}
+      style={[styles.button, look === 'text' && styles.text, small && styles.small, small && look === 'text' && { paddingHorizontal: 8 }, disabled && { opacity: 0.4 }, style]}
+      hoverStyle={look === 'text' ? { backgroundColor: color.sand } : styles.over}
     >
+      {look !== 'text' && <HalkaBack full={look === 'solid'} red={look === 'danger'} stroke={(small ? 3 : 4) - (look === 'solid' ? 0 : 0.8)} gap={small ? 2.6 : 3.4} />}
       {!iconAfter && mark}
       <Text maxFontSizeMultiplier={1.25} style={grow({ fontFamily: font.heavy, fontSize: small ? 14.5 : look === 'text' ? 15.5 : 17, color: tint, textAlign: 'center' }, scale, small ? 1.12 : 1.25)}>
-        {title}
+        {birarada(title)}
       </Text>
       {iconAfter && mark}
     </Press>
@@ -96,10 +112,12 @@ export type LineName = keyof typeof SIMGELER;
 export const Line = ({ name, size = 24, tint = color.ink }: { name: LineName; size?: number; tint?: string }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={SIMGELER[name]} fill="none" stroke={tint} strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" /></Svg>
 );
-export function IconButton({ icon, label, onPress, style, disabled }: { icon: keyof typeof ICONS; label: string; onPress: () => void; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+/** Gezinme tuşu (geri, kapat, oklar) yalın durur. İş yapan tuş halkadır: full ekler, empty sayıyı değiştirir */
+export function IconButton({ icon, label, onPress, style, disabled, ring, size = 40 }: { icon: keyof typeof ICONS; label: string; onPress: () => void; disabled?: boolean; ring?: 'full' | 'empty'; /** Halkanın boyu */ size?: number; style?: StyleProp<ViewStyle> }) {
   return (
-    <Press accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, disabled && { opacity: 0.3 }, style]} hoverStyle={{ backgroundColor: color.press }}>
-      <Icon name={icon} />
+    <Press accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, size > 48 && { width: size, height: size, borderRadius: size / 2 }, disabled && { opacity: 0.3 }, style]} hoverStyle={ring ? styles.over : { backgroundColor: color.press }}>
+      {ring && <View pointerEvents="none" style={{ position: 'absolute', zIndex: -1 }}><Halka w={size} h={size} full={ring === 'full'} stroke={ring === 'full' ? 3 : 2.6} gap={2.4} /></View>}
+      <Icon name={icon} size={ring ? size / 2 : 26} />
     </Press>
   );
 }
@@ -120,11 +138,9 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 
 const styles = StyleSheet.create({
   button: { minHeight: 54, borderRadius: 28, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 10 },
-  solid: { backgroundColor: color.ink },
-  outline: { borderWidth: 2, borderColor: color.ink, backgroundColor: color.white },
-  danger: { borderWidth: 2, borderColor: color.danger, backgroundColor: color.white },
   text: { minHeight: 46, borderRadius: 23 },
   small: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 6, gap: 5 },
+  over: { opacity: 0.78 },
   icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 46, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.regular, fontSize: 17.5, color: color.ink, paddingVertical: 8 },
   card: { backgroundColor: color.sand, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 18 },
