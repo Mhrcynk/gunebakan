@@ -207,6 +207,8 @@ a.dugme.bos { color: var(--ink); }
 .yuz { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
 .yuz img, .yuz svg { display: block; width: 100%; height: 100%; object-fit: cover; }
 .basSag { display: flex; align-items: center; gap: 6px; }
+/* Simgenin görünen çizgisi kenar çizgisinde biter */
+.basSag .yuvarlak:last-child { margin-right: 6px; }
 .basSag .yuvarlak { margin-left: -4px; }
 .marka { white-space: nowrap; }
 .basKonu { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 13px; font-weight: 900; font-size: calc(15px * var(--g-y1, 1)); white-space: nowrap; }
