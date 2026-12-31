@@ -25,12 +25,13 @@ function Line({ row }: { row: MonthRow }) {
   const { chain, weeks, note, sister } = row;
   const closed = weeks.filter((w) => isClosed(chain, w)).length;
   return (
-    <View accessible accessibilityLabel={`${chain.name}: ${weeks.length} halkanın ${closed} tanesi kapandı. ${sister ? `${SISTERS.find((s) => s.id === sister)!.name}: ` : ''}${note}`}>
+    <View accessible accessibilityLabel={`${chain.name}: ${weeks.length} halka, ${closed ? `${closed} tanesi kapandı` : 'kapanan yok'}. ${sister ? `${SISTERS.find((s) => s.id === sister)!.name}: ` : ''}${note}`}>
       <Box style={{ paddingHorizontal: 14, paddingTop: 9, paddingBottom: 9, marginTop: 9, borderRadius: 24 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <Txt style={{ flexGrow: 1, flexShrink: 1, flexBasis: 110, fontFamily: font.heavy, fontSize: 17.5, lineHeight: 23 }}>{chain.name}</Txt>
-          <Svg width={weeks.length * STEP} height={36}>
-            {weeks.map((w, i) => <RingShape key={w} bare cx={STEP / 2 + i * STEP} cy={18} r={12.5} n={countIn(chain, w)} goal={goalOf(chain, w)} days={daysIn(chain, w)} seed={dateOf(w)} />)}
+          {/* Hedeften fazla yapılan günün ışını halkanın üstüne taşar, yeri ayrılır */}
+          <Svg width={weeks.length * STEP} height={46} style={{ marginVertical: -5 }}>
+            {weeks.map((w, i) => <RingShape key={w} bare cx={STEP / 2 + i * STEP} cy={25} r={12.5} n={countIn(chain, w)} goal={goalOf(chain, w)} days={daysIn(chain, w)} seed={dateOf(w)} />)}
           </Svg>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
