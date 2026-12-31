@@ -4,7 +4,7 @@
   const AD = 'Geçer';
   const KEY = 'gecer/v1';
   /** Bir dalganın ekrandaki süresi. Çoğu istek birkaç dakikada diner (smokefree.gov) */
-  const DALGA = 180;
+  const DALGA = Dock.DALGA;
   const KAYIT_SURESI = 60;
   const ekran = document.getElementById('ekran');
   let S;
@@ -803,11 +803,8 @@
   }
 
   // ---- canım çekti ----
-  const G = 390;
-  const YUK = 250;
-  const tepe = (x, h) => YUK - 46 - h * Math.exp(-(((x - 165) / 72) ** 2));
   const dalgaCizimi = (h) => {
-    const egri = (a, b) => { const p = []; for (let x = a; x < b; x += 3) p.push(`${x} ${tepe(x, h).toFixed(1)}`); p.push(`${b} ${tepe(b, h).toFixed(1)}`); return p.join('L'); };
+    const G = Dock.DALGA_EN, YUK = Dock.DALGA_BOY, egri = (a, b) => Dock.dalgaEgrisi(a, b, h);
     let tara = '';
     for (let x = -260; x < 400; x += 20) tara += `M${x} ${YUK}L${x + YUK} 0`;
     const kutu = el('div', { class: 'dalga', html: `<svg viewBox="0 0 ${G} ${YUK}" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="dc"><path d="M0 ${YUK}L${egri(0, G)}L${G} ${YUK}Z"/></clipPath><clipPath id="dg"><rect width="0" height="${YUK}"/></clipPath></defs><path d="M0 ${YUK}L${egri(0, G)}L${G} ${YUK}Z" fill="var(--tint)"/><g clip-path="url(#dg)"><g clip-path="url(#dc)"><path d="${tara}" stroke="var(--sea)" stroke-width="8"/></g></g><path d="M${egri(0, G)}" fill="none" stroke="var(--line)" stroke-width="5"/><g clip-path="url(#dg)"><path d="M${egri(0, G)}" fill="none" stroke="var(--ink)" stroke-width="7"/></g></svg><i></i>` });
@@ -815,20 +812,36 @@
     const nk = kutu.querySelector('i');
     /** p: 0 ile 1 arası, noktanın yolu */
     const git = (p) => {
-      const x = 16 + Math.max(0, Math.min(1, p)) * (G - 44);
+      const x = Dock.dalgaNokta(p);
       kare.setAttribute('width', x.toFixed(1));
       nk.style.left = `${((x / G) * 100).toFixed(2)}%`;
-      nk.style.top = `${((tepe(x, h) / YUK) * 100).toFixed(2)}%`;
+      nk.style.top = `${((Dock.dalgaTepe(x, h) / YUK) * 100).toFixed(2)}%`;
     };
     return [kutu, git];
+  };
+  /** Haftalar ilk sayılan dalgadan başlar: hiç dokunulmamış hafta sakin geçmiş gibi durmasın */
+  const dalgaHaftalari = () => {
+    const h = Kayit.istekGunleri(S), b = S.tek.birak ? S.tek.birak.g : bugun();
+    const ilk = Object.keys(h).sort().find((g) => g >= b);
+    return Dock.dalgaHaftalari(h, ilk || bugun(), bugun());
+  };
+  /** Haftaların dalgaları, yan yana. Boyu o hafta gelen istek. Tek hafta bir şey anlatmaz, null döner */
+  const haftaDalgasi = () => {
+    const l = dalgaHaftalari();
+    if (l.length < 2 || !l.some((x) => x.n)) return null;
+    const w = Dock.dalgaDizisi(l.map((x) => x.n), 342, 120);
+    return el('div', { class: 'haftalar', role: 'img', 'aria-label': `Son ${l.length} haftada gelen dalgalar: ${l.map((x) => x.n).join(', ')}` },
+      el('div', { class: 'sayilar' }, l.map((x) => el('b', {}, String(x.n)))),
+      el('div', { html: `<svg viewBox="0 0 342 120" aria-hidden="true"><path d="${w.alan}" fill="var(--tint)"/><path d="${w.tara}" stroke="var(--sea)" stroke-width="3" stroke-linecap="round"/><path d="${w.cizgi}" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/></svg>` }),
+      el('div', { class: 'uclar' }, el('span', { class: 'sola' }, `${tarih(l[0].hafta)} haftası`), el('span', { class: 'sola' }, 'bu hafta')));
   };
   function dalgaAc(prova) {
     sus();
     // Yarıda kalan dalga (sayfa kapanıp açıldıysa) kaldığı yerden sürer
-    let w = !prova && S.dalga && Date.now() - S.dalga.t < 15 * 60e3 ? S.dalga : { t: Date.now(), tur: Date.now(), n: 1 };
+    let w = !prova && S.dalga && Date.now() - S.dalga.t < Dock.DALGA_BEKLER ? S.dalga : { t: Date.now(), tur: Date.now(), n: 1 };
     const sakla = () => { if (!prova) { S.dalga = w; yaz(true); } };
     sakla();
-    const [cizim, git] = dalgaCizimi(Math.max(80, 170 - w.n * 20));
+    const [cizim, git] = dalgaCizimi(Dock.dalgaBoyu(w.n));
     const baslik = el('h2', { class: 'buyukBaslik', 'aria-live': 'polite', style: 'font-size:calc(29px * var(--g-y2, 1))' });
     const govde = el('p', { style: 'font-size:calc(17px * var(--g-y1, 1));margin-top:8px;min-height:4.3em' });
     const sure = el('p', { class: 'sure' });
@@ -910,10 +923,15 @@
     const kayitli = { g: bugun(), s: new Date().getHours(), n: null, sn, son: 'gecti' };
     koy('istek', id, kayitli);
     let t = null;
+    const hd = haftaDalgasi();
     const [cizim, git] = dalgaCizimi(150);
+    const hepsi = Object.values(S.istek);
+    const gecen = hepsi.filter((x) => x.son === 'gecti').length;
+    const az = Dock.dalgaSozu(dalgaHaftalari());
     const dk = Math.round(sn / 60);
     const bitir = () => { if (t) koy('istek', id, { ...kayitli, n: t }); eve(); };
-    iceri(cizim, el('div', { class: 'orta' }, el('h1', { style: 'font-size:calc(38px * var(--g-y2, 1));line-height:1.1;margin-top:24px' }, 'Geçti.'), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:6px' }, dk < 1 ? 'Bir dakikadan kısa sürdü.' : `${dk} dakika sürdü.`),
+    iceri(!hd && cizim, el('div', { class: 'orta' }, el('h1', { style: `font-size:calc(38px * var(--g-y2, 1));line-height:1.1;margin-top:${hd ? 44 : 24}px` }, 'Geçti.'), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:6px' }, dk < 1 ? 'Bir dakikadan kısa sürdü.' : `${dk} dakika sürdü.`),
+      hd && [hd, el('b', { style: 'display:block;margin-top:14px;font-size:calc(18px * var(--g-y1, 1))' }, gecen === hepsi.length ? `${gecen} dalganın hepsi geçti.` : `${hepsi.length} dalganın ${gecen} tanesi geçti.`), az && el('p', { style: 'margin-top:2px' }, az)],
       el('h2', { style: 'margin-top:26px;font-size:calc(19px * var(--g-y1, 1))' }, 'Ne çektirdi?'), cipler(null, (k, v) => { t = v ? k : null; tamam.textContent = t ? 'Kaydet' : 'Tamam'; })));
     const tamam = dugme('Tamam', bitir);
     ekran.append(el('div', { class: 'alt' }, tamam));
@@ -992,8 +1010,14 @@
       kare.push(el('em', {}, haftaGunu(h.gunler[i]).replace('Pazartesi', 'Pzt').replace('Cumartesi', 'Cmt').slice(0, 3)));
       r.forEach((v) => kare.push(el('u', { class: v > 1 ? 'iki2' : v ? 'bir' : '' })));
     });
-    iceri(docklu(ust('Zor anların', 'son 7 gün')),
-      el('h2', { class: 'buyukBaslik' }, yeter ? `En çok ${DILIMLER[h.en]}${h.tetik && TETIK[h.tetik][1] ? `, çoğu ${TETIK[h.tetik][1]}` : ''}.` : 'Haritan birkaç günde belirir.'),
+    const hd = haftaDalgasi();
+    // Son iki haftada uygulama da kullanıldıysa azalan istektir, kayıt değil
+    const surdu = Kayit.temiz(S).filter((g) => Kayit.fark(g, bugun()) < 21).length >= 8;
+    const azaldi = Dock.seyreldi(dalgaHaftalari(), surdu);
+    iceri(docklu(ust('Zor anların', hd ? null : 'son 7 gün')),
+      el('h2', { class: 'buyukBaslik' }, azaldi ? 'Dalgaların seyrekleşiyor.' : yeter ? `En çok ${DILIMLER[h.en]}${h.tetik && TETIK[h.tetik][1] ? `, çoğu ${TETIK[h.tetik][1]}` : ''}.` : Object.keys(S.istek).length >= 5 ? 'Son 7 gün sakin geçti.' : 'Haritan birkaç günde belirir.'),
+      hd,
+      hd && el('h2', { style: 'margin-top:22px' }, 'Son 7 gün'),
       el('p', { class: 'ana' }, h.toplam ? `${h.toplam} kez canın çekti, ${h.gecti} kez geçti.` : '“Canım çekti”ye her bastığında saati buraya işlenir.'),
       el('div', { class: 'harita', role: 'img', 'aria-label': h.toplam ? `Son yedi günde ${h.toplam} istek, en çok ${DILIMLER[h.en]}` : 'Henüz istek yok' }, kare),
       el('div', { class: 'anahtar', 'aria-hidden': 'true' }, el('u'), 'yok', el('u', { class: 'bir' }), '1', el('u', { class: 'iki2' }), '2 ve üstü'),
@@ -1231,7 +1255,10 @@
   Dock.yedekAl(KEY, S, Kayit);
   ana(null);
   // Dalganın ortasında kapanıp açıldıysa doğrudan oraya döner
-  if (S.dalga && S.tek.birak && Date.now() - S.dalga.t < 15 * 60e3) dalgaAc(false);
+  // Günebakan'daki "Canım çekti" de doğrudan dalgayı açar (?dalga=1). Adres temizlenir ki yenileyince yeniden açılmasın
+  const istendi = new URLSearchParams(location.search).has('dalga');
+  if (istendi) history.replaceState(history.state, '', location.pathname);
+  if (S.tek.birak && ((istendi && S.tek.birak.g <= bugun()) || (S.dalga && Date.now() - S.dalga.t < Dock.DALGA_BEKLER))) dalgaAc(false);
   esitle();
   bulutuAc();
   // Yeni sürüm gelince yalnızca ana ekranda ya da karşılamada, açık sayfa yokken tazelenir

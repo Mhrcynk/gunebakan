@@ -228,3 +228,10 @@ a.gizlilik { align-self: center; display: flex; align-items: center; justify-con
 /* Birkaç gün birden işaretlenirken günler */
 .gunler { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; margin: 16px 0; max-height: 42vh; overflow-y: auto; padding: 3px; }
 .gunler .cip { justify-content: center; min-height: 46px; }
+/* Haftaların dalgaları (ortak/dalga.js) */
+.haftalar { margin-top: 26px; }
+.haftalar svg { display: block; width: 100%; }
+.haftalar .sayilar { display: flex; }
+.haftalar .sayilar b { flex: 1; text-align: center; font-size: 14px; color: var(--mute); }
+.haftalar .sayilar b:last-child { color: var(--ink); }
+.haftalar .uclar { display: flex; justify-content: space-between; margin-top: 4px; }

@@ -21,6 +21,7 @@ import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, to
 import { BLANK, Chain, dayParts, goalOf, isLive, nextMoment, nextNudge, shownIn } from '@/lib/chains';
 import { useLook } from '@/lib/look';
 import { isSeen } from '@/lib/tips';
+import { openUrge } from '@/lib/urge';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
 import { toCelebrate } from '@/lib/together';
@@ -208,6 +209,7 @@ function Today() {
                 }}
                 onOff={(d) => router.push({ pathname: '/off/[day]', params: { day: toISO(d) } })}
                 onNote={() => mark(c)}
+                onUrge={() => openUrge(c.id, cloud.sisters)}
                 onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
                 onOpen={() => enter(c)}
               />

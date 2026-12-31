@@ -28,6 +28,8 @@ export type Action =
   | { type: 'mark'; id: string; day: ISODate; mark: Mark | null }
   | { type: 'next'; id: string; day: ISODate; text: string }
   | { type: 'line'; id: string; week: ISODate; text: string }
+  /** "Canım çekti" denen istek geçti */
+  | { type: 'wave'; id: string; day: ISODate }
   | { type: 'yearName'; year: number; title: string }
   | { type: 'update'; id: string; patch: Partial<Pick<Chain, 'name' | 'quit' | 'time' | 'why' | 'titles' | 'start'>> }
   | { type: 'goal'; id: string; goal: Goal; today: Day }
@@ -107,6 +109,8 @@ const step = (s: AppState, a: Action): AppState => {
       return edit(s, a.id, (c) => ({ ...c, next: a.text.trim() ? { [a.day]: a.text.trim() } : without(c.next, a.day) }));
     case 'line':
       return edit(s, a.id, (c) => ({ ...c, lines: a.text.trim() ? { ...c.lines, [a.week]: a.text.trim() } : without(c.lines, a.week) }));
+    case 'wave':
+      return edit(s, a.id, (c) => ({ ...c, waves: { ...c.waves, [a.day]: (c.waves?.[a.day] ?? 0) + 1 } }));
     case 'yearName':
       return { ...s, chains: s.chains.map((c) => (c.weeks ? c : { ...c, titles: a.title.trim() ? { ...c.titles, [String(a.year)]: a.title.trim() } : without(c.titles, String(a.year)) })) };
     case 'update':
@@ -216,6 +220,9 @@ const tidy = (c: Chain): Chain => {
   const is = Object.fromEntries(Object.entries(rest.is && typeof rest.is === 'object' ? rest.is : {}).filter(([k, v]) => isDay(k) && (v === 0 || v === 1)));
   if (Object.keys(is).length) rest.is = is;
   else delete rest.is;
+  const waves = Object.fromEntries(Object.entries(rest.waves && typeof rest.waves === 'object' ? rest.waves : {}).filter(([k, v]) => isDay(k) && Number.isInteger(v) && v > 0));
+  if (Object.keys(waves).length) rest.waves = waves;
+  else delete rest.waves;
   return { ...rest, ...(quit ? { quit } : null), days: Object.fromEntries(Object.keys(c.days ?? {}).map((k) => [k, 1])), notes: c.notes ?? {}, next: c.next ?? {}, lines: c.lines ?? {}, titles };
 };
 

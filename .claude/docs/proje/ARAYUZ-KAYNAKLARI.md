@@ -362,3 +362,16 @@ Yeni ekran açılmadı, var olan ekranlara çizim ve tek satır eklendi. Siteler
 | bencho.dev | Progress tracker, Simple player | Alınmadı, Dile Gel'in kendi çalma düğmesi yeterli |
 | evilcharts.com | Radial chart | Alınmadı, küçükte okunmuyor |
 | kobra.systems, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
+
+## Canım çekti, seyrekleşen dalgalar ve ayın sayfası (31 Aralık 2026)
+
+Sitelerin ana sayfasındaki parça listesine bakıldı, parçalar tek tek açılmadı.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Voice Orb, Trend Chart, Usage ekranı | Alındı: ekranda hareket eden tek şey, dönemi öncekiyle karşılaştıran tek çizim. Gösterge kartları alınmadı |
+| evilcharts.com, boardui.com | Area chart, Earnings chart | Alındı: haftalar yan yana dolu alan, sayı tepenin üstünde. Eksen, ızgara ve açılır kutu alınmadı |
+| evilcharts.com | Calendar heatmap | Ayın sayfasında alınmadı, zincirin kendi halkaları aynı şeyi söylüyor |
+| bencho.dev | Segment timer, Stories | Alınmadı: geri sayım isteği uzatır, hikâye düzeni ay sayfasını birkaç ekrana böler |
+| transitions.dev | Texts reveal, Page side-by-side | Uygulamanın kendi `Enter` hareketi aynı işi görüyor |
+| kobra.systems, uiarc.dev, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |

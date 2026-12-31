@@ -83,9 +83,9 @@ function Spot({ name, day, today, cell, marked, inside, locked, seed, label, onP
   );
 }
 
-type Props = { chain: Chain; /** Son dokunulan zincir */ last: boolean; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Uygulamada daha hiçbir gün işaretlenmedi ve en üstteki kutu bu: altında nasıl işaretleneceği yazar */ first: boolean; group: Group | null; /** Çağrı gitti, katılan yok */ invited: boolean; onSeen: () => void; onDay: (day: Day) => void; /** Tatil ya da izin gününe dokunuldu */ onOff: (day: Day) => void; onFriend: () => void; onNote: () => void; onOpen: () => void };
+type Props = { chain: Chain; /** Son dokunulan zincir */ last: boolean; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Uygulamada daha hiçbir gün işaretlenmedi ve en üstteki kutu bu: altında nasıl işaretleneceği yazar */ first: boolean; group: Group | null; /** Çağrı gitti, katılan yok */ invited: boolean; onSeen: () => void; onDay: (day: Day) => void; /** Tatil ya da izin gününe dokunuldu */ onOff: (day: Day) => void; onFriend: () => void; onNote: () => void; /** Bırakma zincirinde: canı çekti */ onUrge: () => void; onOpen: () => void };
 /** Bugün ekranında bir zincir, kendi kutusunda: haftanın halkası, adı ve kalanı, yedi günü ve günlerin yanında düğmesi. Ok zincirin içini açar */
-export function ChainCard({ chain, last, week, today, width, on, fresh, first, group, invited, onSeen, onDay, onOff, onFriend, onNote, onOpen }: Props) {
+export function ChainCard({ chain, last, week, today, width, on, fresh, first, group, invited, onSeen, onDay, onOff, onFriend, onNote, onUrge, onOpen }: Props) {
   const shades = useShades();
   const past = today >= week + 7 * DAY;
   // Düğmenin yeri, düğmesi olmayan zincirde de boş durur ki günler bütün kutularda alt alta gelsin. Geçen haftada düğme yoktur
@@ -184,7 +184,12 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
           <Enter y={6}><Txt kind="note" numberOfLines={2}>Yarına: {left}</Txt></Enter>
         </Press>
       )}
-      {ask && <Enter y={6} style={{ alignSelf: 'flex-start', marginLeft: -8, marginTop: 4, marginBottom: -6 }}><Button small look="text" title="Yarına bir satır bırak" accessibilityLabel={`${chain.name}: yarına bir satır bırak`} onPress={onNote} /></Enter>}
+      {(ask || (chain.quit && asks && !off)) && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginHorizontal: -8, marginTop: 3, marginBottom: -7 }}>
+          {chain.quit && asks && !off && <Button small look="text" title="Canım çekti" icon="dalga" accessibilityLabel={`${chain.name}: canım çekti`} onPress={onUrge} />}
+          {ask && <Enter y={6}><Button small look="text" title="Yarına bir satır bırak" accessibilityLabel={`${chain.name}: yarına bir satır bırak`} onPress={onNote} /></Enter>}
+        </View>
+      )}
     </Box>
   );
 }

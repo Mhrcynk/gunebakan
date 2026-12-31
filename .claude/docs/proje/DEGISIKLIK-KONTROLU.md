@@ -39,7 +39,7 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - `index.html` (`?v=` sayıları), sekme simgesi, `INGILIZCE.md`
 
 ## Geçer (`public/gecer`)
-- Karşılama, üç adımlı kurulum, hazırlık haftası, ana ekran, dalga, Geçti, Sigara içtim, Kumbara, Bedenim, Zor anların, Destek al, ayarlar
+- Karşılama, üç adımlı kurulum, hazırlık haftası, ana ekran, dalga (`?dalga=1` ile de), Geçti, Sigara içtim, Kumbara, Bedenim, Zor anların, Destek al, ayarlar
 - Sağlık metni değişiyorsa `GECER.md` içindeki kaynak tablosu
 - `index.html` (`?v=` sayıları), sekme simgesi
 
@@ -84,6 +84,10 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - Günün güneşi: Bugün başlığı ve üç yan uygulamanın bitiş kutusu (`DaySun.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Bir, iki, yedi ve dokuz zincirle; izinli, tatilli ve halkası kapanmış zincirle
 - Yılın güneşi: Ben, yıl sayfası, yeni yıl, Nasıl çalışır
 - Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş ve pazar kartı, hatırlatma; Geçer dalgası, Sayfa Arası ana ekranı, Dile Gel ana ekranı
+
+## Dalgalar (`ortak/dalga.js`)
+- Nerede görünür: zincir kutusu ve zincir ekranındaki "Canım çekti", `urge`, Geçer dalgası, Geçer "Geçti" ve "Zor anların", Nasıl çalışır, gizlilik sayfası
+- Hâlleri: ilk dalga, tek hafta, azalan, artan, boş hafta; kendi sözü olan ve olmayan; Geçer'e bağlı olan ve olmayan zincir; işaretlenmiş, izinli ve bitmiş gün
 
 ## İpuçları ve yıl geçişi
 - Yeni ipucu `tips.ts` sırasına girer, aynı anda iki ipucu çıkmaz. Girişli, girişsiz, iPhone'da Safari ve ana ekran simgesinde denenir

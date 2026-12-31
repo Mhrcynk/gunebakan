@@ -148,6 +148,12 @@
 
   // ---- zor anlar ----
   const DILIM = [6, 9, 12, 15, 18, 21];
+  /** İsteğin sayıldığı gün -> kaç kez. Gece yarısından sonrası önceki gecenin parçasıdır */
+  const istekGunleri = (s) => {
+    const h = {};
+    for (const x of Object.values(s.istek)) { const g = x.s < 6 ? ekle(x.g, -1) : x.g; h[g] = (h[g] || 0) + 1; }
+    return h;
+  };
   /** Son yedi gün x altı saat dilimi. Gece yarısından sonrası önceki gecenin parçasıdır */
   const harita = (s, bugun) => {
     const gunler = Array.from({ length: 7 }, (_, i) => ekle(bugun, i - 6));
@@ -171,7 +177,7 @@
     return { gunler, kare, toplam, gecti, en: toplam ? en : null, tetik: ad && kac * 2 > sutun[en] ? ad : null };
   };
 
-  const Kayit = { DILIM, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, temiz };
+  const Kayit = { DILIM, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, istekGunleri, temiz };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -13,6 +13,7 @@ export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
 export { simge } from './simge.js';
 export { takvim } from './takvim.js';
 export { birarada } from './metin.js';
+export { DALGA, DALGA_BEKLER, DALGA_BOY, DALGA_EN, dalgaBoyu, dalgaDizisi, dalgaEgrisi, dalgaHaftalari, dalgaNokta, dalgaSozu, dalgaTepe, seyreldi } from './dalga.js';
 export { halkaSvg } from './halka.js';
 export { surumIzle } from './surum.js';
 export { geceMi, kayip, yedekAl } from './kayit.js';

@@ -4,11 +4,11 @@ Sigara bırakma uygulaması. Günebakan'dan ayrı, aynı adresin altında duran 
 
 ## Mantık
 - **Tek bırakma günü, öncesinde hazırlık.** Azaltma programı yok. Hazırlık beş iş: nedenler, zor anlar ve plan, kendi sesi, destek, evdeki sigarayı atmak.
-- **Canım çekti:** Üç dakikalık dalga (`DALGA`). İstek bastırılmaz, izlenir. "Hâlâ sürüyor" yeni ve daha alçak bir dalga açar, üçüncüde 171 öne çıkar. Sayfa kapanıp 15 dakika içinde açılırsa dalga sürer. Uygulama isteğin gerçekten azaldığını bilemez, kesin söz söylemez. Dalganın ortasında kendi yazdığı nedenlerden biri yazar, her dalgada sıradaki; neden yazmadıysa nefes cümlesi durur.
+- **Canım çekti:** Üç dakikalık dalga (`DALGA`). İstek bastırılmaz, izlenir. "Hâlâ sürüyor" yeni ve daha alçak bir dalga açar, üçüncüde 171 öne çıkar. Sayfa kapanıp 15 dakika içinde açılırsa dalga sürer. Uygulama isteğin gerçekten azaldığını bilemez, kesin söz söylemez. Dalganın ortasında kendi yazdığı nedenlerden biri yazar, her dalgada sıradaki; neden yazmadıysa nefes cümlesi durur. Günebakan'daki "Canım çekti" buraya `?dalga=1` ile gelir. Çizim ve süre `ortak/dalga.js` içindedir, Günebakan'ın dalgası da odur.
 - **Kumbara:** Yalnızca "içmedim" denen günler sayılır. Fiyat ve miktar tarihle saklanır (`sigara`), zam eski günleri değiştirmez. Alınan hedef düşülür (`harcama`).
 - **Bedenim:** Süreler son sigaradan sayılır. "Ciğerin yüzde şu kadar iyileşti" ve "kazandığın ömür" yazılmaz.
 - **Kayma:** Bir sigara sıfırlamaz, o günün parçası açık kalır. Üç gün üst üste içilirse yeni bir bırakma günü önerilir.
-- **Zor anların:** Son yedi gün, üçer saatlik altı dilim. Gece yarısından sonrası önceki gecedir. Beş istekten önce yorum yapılmaz.
+- **Zor anların:** Son yedi gün, üçer saatlik altı dilim. Gece yarısından sonrası önceki gecedir. Beş istekten önce yorum yapılmaz. Üstte haftaların dalgaları durur (`haftaDalgasi`, "Geçti" ekranında da): ilk sayılan dalgadan bu haftaya, en çok sekiz hafta, tek hafta çizilmez. "Dalgaların seyrekleşiyor" ancak biten dört hafta varsa, son ikisi ilk ikisinin üçte ikisinden azsa ve bu sürede günler de işaretlendiyse yazar (`seyreldi`).
 - **Önceden haber ver:** Bildirim yerine takvim dosyası (`hatirlat/<saat>.ics`), dilimden 15 dakika önce, her gün. Bildirim altyapısı gerektirmez.
 - **Sade ana ekran** (29 Aralık 2026): Bırakınca "Hazırlık" kutusu kalkar, hazırlananlar ayarlardadır. "Zor anların" beş istekten sonra çıkar, Bedenim ile yan yana durur ki "Sigara içtim" açıkta kalsın (30 Aralık 2026).
 - Puan, rozet, sohbet yok.

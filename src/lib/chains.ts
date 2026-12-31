@@ -38,6 +38,8 @@ export type Chain = {
   next: Record<ISODate, string>;
   /** Haftanın cümlesi: pazartesi -> metin */
   lines: Record<ISODate, string>;
+  /** Bırakma zincirinde geçen istekler: gün -> "Canım çekti" dalgası sayısı (urge/[id].tsx). Kimse görmez */
+  waves?: Record<ISODate, number>;
   archived: boolean;
   /** Kullanıcının verdiği sıra. Sıralamadan sonra açılan zincirde yoktur, sona gelir */
   sira?: number;
