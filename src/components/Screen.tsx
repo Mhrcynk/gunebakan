@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ComponentRef, ReactNode, Ref } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleProp, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +10,7 @@ import { EDGE, topRoom } from './Head';
 import { Enter } from './motion';
 
 /** Kaydırılabilir gövde ve altta sabit düğmeler. Küçük telefonda ve büyük yazıda içerik taşmaz. Altta düğme yoksa ekran bakılan bir ekrandır, dock durur. */
-export function Screen({ children, footer, top, style, ground = color.white }: { children: ReactNode; footer?: ReactNode; top?: ReactNode; /** Zemin rengi */ ground?: string; style?: StyleProp<ViewStyle> }) {
+export function Screen({ children, footer, top, style, scroll, ground = color.white }: { children: ReactNode; footer?: ReactNode; top?: ReactNode; /** Sayfayı başa sarmak için */ scroll?: Ref<ComponentRef<typeof ScrollView>>; /** Zemin rengi */ ground?: string; style?: StyleProp<ViewStyle> }) {
   const insets = useSafeAreaInsets();
   const { width } = useStage();
   return (
@@ -18,6 +18,7 @@ export function Screen({ children, footer, top, style, ground = color.white }: {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: ground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {top}
       <ScrollView
+        ref={scroll}
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[{ paddingHorizontal: EDGE, paddingTop: top ? 20 : topRoom(insets.top), paddingBottom: footer ? 20 : dockRoom(insets.bottom) + 12 }, style]}

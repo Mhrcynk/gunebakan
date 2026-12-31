@@ -21,7 +21,7 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Uygulamanın rengi (turuncu, yeşil, bordo) halkada yalnızca bugünün parçasıdır. Geçen günler ve kapanan halka koyu çizgidir. Dört uygulamada aynıdır.
 - Geçer ve Sayfa Arası'nın halkası Günebakan'ın kalemiyle çizilir (`ortak/halka.js`, `Dock.halkaSvg`). Taralı kutu parçalar kaldırıldı. Kapanan halkada sayı beyaz zeminde durur.
 - Seyrek kullanılan iş ana ekrana ya da birlikte ekranına konmaz: "Birlikte ayarları" gibi tek satırın arkasında, `Fold` ile açılır.
-- Nasıl çalışır: dört çizimli adım açık, gerisi kapalı. Yeni açıklama buraya kapalı satır olarak eklenir.
+- Nasıl çalışır: üç çizimli adım açık, gerisi kapalı. Yeni açıklama buraya kapalı satır olarak eklenir.
 - Zincirin en alt satırında yalnızca düğmeler durur, ipucu yazılmaz.
 
 ## Davet bağlantısı (30 Aralık 2026)

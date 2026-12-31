@@ -42,7 +42,7 @@ function Week({ chain, page }: { chain: Chain; page: Page }) {
       onPress={() => (setText(page.line), setOpen(true))}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 88, paddingVertical: 7, marginLeft: -8 }}
     >
-      <Ring size={80} n={countIn(chain, page.week)} goal={goalOf(chain, page.week)} days={daysIn(chain, page.week)} seed={new Date(page.week).getUTCDate()} />
+      <Ring bare size={80} n={countIn(chain, page.week)} goal={goalOf(chain, page.week)} days={daysIn(chain, page.week)} seed={new Date(page.week).getUTCDate()} />
       <View style={{ flex: 1 }}>
         <Txt kind="label">{date}</Txt>
         {!!page.line && <Txt>{page.line}</Txt>}

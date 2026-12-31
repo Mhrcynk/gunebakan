@@ -1,26 +1,70 @@
 import { ComponentRef, ReactNode, useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 
+import { chainYear, DAY, DAYS_SHORT, formatDay, localToday, weeksOfYear } from '@/lib/calendar';
 import { TIME } from '@/lib/motion';
+import { scribbled } from '@/lib/pencil';
 import { color, font } from '@/theme';
-import { CAPSULE, Capsule } from './Capsule';
 import { Press } from './motion';
-import { GroupRing } from './GroupRing';
+import { RingShape } from './Ring';
 import { SketchRing } from './SketchRing';
 import { Txt } from './ui';
-import { YearSun } from './YearSun';
 
 type Art = { w: number; h: number };
-/** Dört kişinin halkası */
-const Together = ({ h }: Art) => <GroupRing edged r={h * 0.27} face={Math.round(h * 0.17)} slices={[{ q: 1, pic: 'cizim:dag' }, { q: 1, pic: 'cizim:gunes' }, { q: 1, pic: 'cizim:dalga' }, { q: 1, pic: 'cizim:fincan' }]} />;
-const Apps = ({ w, h }: Art) => <Capsule k={Math.min(1.1, w / CAPSULE.w, h / 160)} />;
-/** Uygulamanın işini anlatan dört sayfa. Gerisini yeri gelince çıkan ipuçları söyler (Tips.tsx) */
+const PLAY = { key: 1, index: 2, closes: false };
+/** Yapılan günler ve onlardan oluşan halka: haftanın yedi günü altta, üçü dolu, dördüncüsü bekler */
+function Week({ w, h }: Art) {
+  // Kısa ekranda çizim küçülür, okunmayacak kadar küçülen günler çizilmez
+  const days = h >= 170;
+  const cell = Math.min(40, w / 7);
+  const sky = days ? h - 58 : h;
+  const r = sky * (days ? 0.44 : 0.4);
+  return (
+    <View style={{ alignItems: 'center' }}>
+      <SketchRing bare width={w} height={sky} cx={w / 2} cy={sky / 2} r={r} n={3} goal={4} hot play={PLAY} />
+      {days && (
+        <View style={{ flexDirection: 'row', height: 58 }}>
+          {DAYS_SHORT.map((name, i) => {
+            const on = i === 0 || i === 2 || i === 4;
+            return (
+              <View key={name} style={{ width: cell }}>
+                <Txt maxFontSizeMultiplier={1} style={{ textAlign: 'center', fontSize: 12.5, lineHeight: 20, ...(on ? { fontFamily: font.heavy } : { color: color.mute }) }}>{name}</Txt>
+                <Svg width={cell} height={34}>
+                  <Circle cx={cell / 2} cy={17} r={14} fill={on ? color.tint : color.kutu} stroke={on ? color.ink : color.faint} strokeWidth={on ? 2.2 : 1.8} />
+                  {on && <Path d={scribbled(cell / 2, 17, 11.5, i + 2).d} fill="none" stroke={color.hatch} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />}
+                </Svg>
+              </View>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
+}
+/** Yılın ilk dört haftası yan yana: üçüncüsü yarım kalmış, zincir sürüyor */
+function Links({ w, h }: Art) {
+  const today = localToday();
+  const weeks = weeksOfYear(chainYear(today + 7 * DAY)).slice(0, 4);
+  const cell = Math.min(84, w / 4);
+  const r = Math.min(cell * 0.4, h * 0.3);
+  return (
+    <View>
+      <Svg width={cell * 4} height={r * 2.4}>
+        {[1, 2, 3].map((i) => <Line key={i} x1={cell * (i - 0.5) + r + 3} x2={cell * (i + 0.5) - r - 3} y1={r * 1.2} y2={r * 1.2} stroke={color.template} strokeWidth={2.4} strokeLinecap="round" />)}
+        {weeks.map((week, i) => <RingShape key={week} bare cx={cell * (i + 0.5)} cy={r * 1.2} r={r} n={i === 2 ? 2 : 4} goal={4} seed={i + 3} />)}
+      </Svg>
+      <View style={{ flexDirection: 'row', marginTop: 4 }}>
+        {weeks.map((week) => <Txt key={week} maxFontSizeMultiplier={1} style={{ width: cell, textAlign: 'center', fontSize: 13.5, lineHeight: 19, color: color.mute }}>{formatDay(week)}</Txt>)}
+      </View>
+    </View>
+  );
+}
+/** Uygulamanın ne işe yaradığını anlatan iki sayfa: bir hafta, sonra bütün yıl. Birlikte ve Uygulamalar kendi ekranlarında anlatılır */
 export const SLIDES: { title: string; body: string; art: (a: Art) => ReactNode }[] = [
-  { title: 'Her gün bir parça.', body: 'Haftada kaç gün, sen seç. Yaptığın ya da direndiğin her gün bir parça olur.', art: () => null },
-  { title: '52 hafta, bir güneş.', body: 'Kapanan her halka yılına bir ışın ekler. Boş gün zinciri bozmaz, pazartesi yeni halka başlar.', art: ({ h }) => <YearSun size={h} n={31} total={52} /> },
-  { title: 'Yan yana daha kolay.', body: 'Bir zinciri arkadaşlarınla yürüt. Herkes haftasını kapatınca ortak halkanız da kapanır.', art: (a) => <Together {...a} /> },
-  { title: 'Yanında üç uygulama.', body: 'Sigarayı bırak, İngilizce konuş, kitabını oku. Hepsi zincirine işlenir.', art: (a) => <Apps {...a} /> },
+  { title: 'Bir alışkanlık seç, her hafta bir halka kapat.', body: 'Haftada kaç gün yapacağını sen belirle. Yaptığın her gün halkaya bir parça ekler, hedefin dolunca o haftanın halkası kapanır.', art: (a) => <Week {...a} /> },
+  { title: 'Halkalar birleşir, yıl boyu bir zincir olur.', body: 'Boş gün zinciri bozmaz. Yetişemediğin hafta yarım kalır, pazartesi yeni halka başlar.', art: (a) => <Links {...a} /> },
 ];
 function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const look = useAnimatedStyle(() => ({ width: withTiming(on ? 26 : 9, TIME.fast), backgroundColor: on ? color.ink : color.template }));
@@ -33,7 +77,6 @@ function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () =
 /** Karşılamada yana kayan anlatım. Kendi kendine ilerlemez */
 export function Slides({ width, art, small = false }: { width: number; /** Çizimin boyu */ art: number; /** Üstünde bir şey açıldı: çizim yarıya iner */ small?: boolean }) {
   const [at, setAt] = useState(0);
-  const [play] = useState({ key: 1, index: 3, closes: true });
   const p = useSharedValue(small ? 1 : 0);
   useEffect(() => {
     p.value = withTiming(small ? 1 : 0, TIME.fast);
@@ -52,10 +95,10 @@ export function Slides({ width, art, small = false }: { width: number; /** Çizi
           <View key={s.title} style={{ width }}>
             <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={box}>
               <Animated.View style={[{ height: art, alignItems: 'center', justifyContent: 'center' }, pic]}>
-              {i === 0 ? <SketchRing width={width} height={art} cx={width / 2} cy={art * 0.56} r={art * 0.33} n={4} goal={4} hot play={play} /> : s.art({ w: width - 32, h: art })}
+              {s.art({ w: width - 32, h: art })}
               </Animated.View>
             </Animated.View>
-            <View style={{ paddingHorizontal: 24, paddingTop: 10, minHeight: 142 }}>
+            <View style={{ paddingHorizontal: 24, paddingTop: 10, minHeight: 158 }}>
               <Txt accessibilityRole="header" style={{ fontFamily: font.heavy, fontSize: width < 350 ? 22 : 27, lineHeight: width < 350 ? 28 : 34, textAlign: 'center' }}>{s.title}</Txt>
               <Txt style={{ marginTop: 6, fontSize: 17, lineHeight: 24, textAlign: 'center' }}>{s.body}</Txt>
             </View>

@@ -18,12 +18,11 @@ const Points = ({ items }: { items: [string, string][] }) => (
 );
 const ART = 88;
 const STEPS: { art: ReactNode; title: string; body: string }[] = [
-  { art: <Ring size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yapınca zincirinin kutusunda Yaptım’a dokun. Halkana bir parça eklenir.' },
-  { art: <Ring size={ART} n={4} goal={4} seed={4} />, title: 'Hedefine varınca kapanır', body: 'Dört gün seçtiysen dört parça. Hangi günler olduğu fark etmez.' },
-  { art: <Ring size={ART} n={2} goal={4} seed={6} />, title: 'Yarım kalan yarım kalır', body: 'Ceza yok, sıfırlanma yok. O hafta yaptığın her gün yine sayılır, pazartesi yeni halka başlar.' },
-  { art: <YearSun size={ART} n={10} total={52} />, title: 'Kapanan halka yılına ışın olur', body: '52 hafta, bir güneş. Boş geçen hafta kazandığını silmez.' },
+  { art: <Ring bare size={ART} n={1} goal={4} seed={3} hot />, title: 'Her gün bir parça', body: 'Yaptığın gün Yaptım’a dokun. O haftanın halkasına bir parça eklenir.' },
+  { art: <Ring bare size={ART} n={4} goal={4} seed={4} />, title: 'Her hafta bir halka', body: 'Dört gün seçtiysen dört parçada kapanır. Kapanmazsa yarım kalır, pazartesi yenisi başlar.' },
+  { art: <YearSun size={ART} n={10} total={52} />, title: 'Her yıl bir güneş', body: 'Kapanan her halka güneşe bir ışın ekler. Boş hafta kazandığını silmez.' },
 ];
-/** Dört adım açık durur, gerisi merak edince açılır */
+/** Üç adım açık durur, dört başlık merak edince açılır. Ötekiler (zincirin ucu, defter, yarına bir satır, gün sayısı) kendi ekranında anlatılır */
 export default function How() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
@@ -39,68 +38,37 @@ export default function How() {
         </View>
       ))}
       <Box rows style={{ marginTop: 14 }}>
-        <Fold title="Birlikte yapmak">
+        <Fold title="Unuttuğun günü işaretlemek">
+          <Points items={[
+            ['O günün yuvarlağına dokun.', 'Bir daha dokununca işaret kalkar.'],
+            ['Daha eski hafta için', 'Bugün ekranında yukarıdaki oka dokun.'],
+            ['Gece dörde kadar', 'uygulama, günün dün için mi bugün için mi olduğunu sorar.'],
+          ]} />
+        </Fold>
+        <Fold title="Arkadaşınla yapmak">
           <Points items={[
             ['Önce arkadaşını ekle.', 'Birlikte ekranından bağlantı gönder, açınca listene gelir.'],
             ['Sonra zincirine çağır.', 'Zincirin içinden çağırırsın. Bir zincirde en çok dört kişi olur.'],
-            ['Herkesin hedefi kendine.', 'Kimsenin boş günü ötekini bozmaz.'],
+            ['Herkesin hedefi kendine.', 'Kimsenin boş günü ötekini bozmaz. Resminin çevresi turuncuysa arkadaşın bugün işaretledi.'],
           ]} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
             <GroupRing r={34} slices={[{ q: 1 }, { q: 1 }, { q: 0.67, hot: 0.33 }, { q: 0 }]} />
             <View style={{ flex: 1 }}><Points items={[['Ortak halkada herkesin payı var.', 'Herkes kapatınca o da kapanır. İki hafta hiç işaretlemeyen ara vermiş sayılır, dönünce payı geri gelir.']]} /></View>
           </View>
         </Fold>
-        <Fold title="Zincirin ucunda">
-          <Points items={[
-            ['Halkaların kapanınca ne yapacaksın?', 'Onu yazarsın, kaç halka sonra olacağını da sen seçersin.'],
-            ['Kaçan hafta onu silmez.', 'Yalnızca bir hafta ileri kaydırır.'],
-            ['Birlikte yürüyorsanız', 'herkesin kapattığı haftalar sayılır, gününü birlikte seçersiniz.'],
-            ['Yeri:', 'zincirin içinde, aşağıda.'],
-          ]} />
-        </Fold>
         <Fold title="Yan uygulamalar">
           <Points items={[
             ['Geçer', 'sigarayı bırakırken yanında durur.'],
             ['Dile Gel', 'İngilizce konuşturur.'],
             ['Sayfa Arası', 'basılı kitabında kaldığın yeri tutar.'],
-            ['Zincirine kendiliğinden işlenir.', 'Google ile giriş yaptıysan orada yaptığın gün burada da işaretlenir.'],
+            ['Zincirine işlensin istersen', 'Uygulamalar ekranında anahtarını aç ve zincirini seç. Orada yaptığın gün burada da işaretlenir.'],
           ]} />
         </Fold>
-        <Fold title="Bildirimler ve ana ekran">
+        <Fold title="Bildirim ve ana ekran">
           <Points items={[
             ['Açmak için', 'alttan Ben’e, oradan Bildirimler’e gir. Her zincir kendi saatinde hatırlatır.'],
             ['iPhone’da önce ana ekrana ekle.', 'Safari’de giriş yap, Paylaş düğmesine, sonra Ana Ekrana Ekle’ye dokun.'],
             ['Ana ekrandan ilk açışta', 'bir kez daha giriş yaparsın, kayıtların gelir.'],
-          ]} />
-        </Fold>
-        <Fold title="Haftada kaç gün">
-          <Points items={[
-            ['1 ile 7 gün arası seçersin.', 'Düzenle’den değiştirirsin, eski halkaların bozulmaz.'],
-            ['Halkanın çevresindeki kısa çizgiler', 'haftanın kalan günleridir. Hedefinden fazla yaptığın her gün biri koyulaşır.'],
-          ]} />
-        </Fold>
-        <Fold title="Yarına bir satır ve defter">
-          <Points items={[
-            ['Yarına bir satır:', 'günü işaretleyince yarınki kendine yazarsın. Yarın zincirinin altında çıkar, o günü yapınca kaybolur.'],
-            ['Defter:', 'halkan kapanınca haftadan aklında kalanı yazarsın. Cümlelerin zincirin içinde ve Ben ekranında birikir.'],
-            ['İkisi de isteğe bağlı.', 'Boş geçebilirsin.'],
-          ]} />
-        </Fold>
-        <Fold title="Bir şeyi bırakmak">
-          <Points items={[
-            ['Yeni zincirde Bırakacağım’ı seç.', 'Direndiğin her gün bir parça olur.'],
-            ['Olmadığı gün boş kalır.', 'Zincir ertesi gün sürer.'],
-          ]} />
-        </Fold>
-        <Fold title="Günler ve sayılar">
-          <Points items={[
-            ['İşaretlemek için', 'Yaptım’a dokun. Unuttuğun geçmiş gün için o günün yuvarlağına dokun.'],
-            ['Eski haftalara', 'yukarıdaki oktan gidersin.'],
-            ['Her zincir kendi kutusundadır.', 'Adının yanındaki halka o haftanındır.'],
-            ['Kutudaki ok', 'zincirin bütün yılını açar.'],
-            ['Arkadaşının resminin çevresi', 'bugün işaretlediyse turuncu olur.'],
-            ['Gece dörde kadar', 'uygulama, günün dün için mi bugün için mi olduğunu sorar.'],
-            ['Zincirin içindeki sayı', 'o haftanın pazartesisidir. Hafta pazartesi başlar, pazar biter.'],
           ]} />
         </Fold>
       </Box>

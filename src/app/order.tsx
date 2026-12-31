@@ -31,7 +31,7 @@ export default function Order() {
               const c = live.find((x) => x.id === id);
               return c ? (
                 <>
-                  <Ring size={46} n={countIn(c, week)} goal={goalOf(c, week)} days={daysIn(c, week)} />
+                  <Ring bare size={46} n={countIn(c, week)} goal={goalOf(c, week)} days={daysIn(c, week)} />
                   <Txt numberOfLines={2} style={{ flex: 1, fontFamily: font.heavy }}>{c.name}</Txt>
                 </>
               ) : null;

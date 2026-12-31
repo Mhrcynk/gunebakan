@@ -316,8 +316,8 @@ export const weekLine = (c: Chain, week: Day, today: Day, /** Daha hiçbir gün 
   if (left <= 0) return n === 7 ? 'Haftanın her günü' : left < 0 ? `Kapandı, ${-left} gün fazla` : 'Halka kapandı';
   // Geçen haftada kalan gün söylenmez
   if (today >= week + WEEK) return n ? `${n} gün` : 'Boş kaldı';
-  // İlk işaret: neye dokunulacağı bir kez söylenir
-  if (first) return c.quit ? 'Gün bitince Direndim’e dokun' : 'Yapınca Yaptım’a dokun';
+  // İlk gün: halkanın nasıl kapandığı söylenir, neye dokunulacağını kutunun altındaki açıklama anlatır (ChainCard)
+  if (first) return `${left} gün dolunca halka kapanır`;
   // Kalan gün yetmiyorsa sayı söz vermez, bugünün yine de sayıldığı söylenir
   if (slips(c, week, today)) return c.days[toISO(today)] ? `Bu hafta ${n} gün` : n ? `${n} gün oldu, bugün de sayılır` : 'Bugün de sayılır';
   // Hafta ortasında başladıysa hedef, pazara kadar kalan gündür

@@ -5,7 +5,8 @@
 import { Day, mondayOf, WEEK } from './calendar';
 import { Chain, countIn, firstWeek, isClosed, isLive, Seen } from './chains';
 
-export type TipId = 'kur' | 'giris' | 'guven' | 'zincir' | 'uc';
+/** ilk: ilk zinciri kurma sayfası bir kez kendiliğinden açıldı */
+export type TipId = 'ilk' | 'kur' | 'giris' | 'guven' | 'zincir' | 'uc';
 export type HomeTip = { id: 'kur' | 'giris' | 'guven' } | { id: 'uc'; chain: string };
 type Facts = {
   chains: Chain[];

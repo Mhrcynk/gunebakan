@@ -27,7 +27,7 @@ Bir alışkanlığı edinmeyi ya da bırakmayı kolaylaştırır; haftada kaç g
 - Süren bütün zincirler bugün işaretliyse tarihin yanında "bugün tamam" yazar. Başlamayı bekleyen zincir hesaba girmez.
 - "Yarına bir satır bırak" yalnızca son işaretlenen zincirin altında durur. Yazılınca yerine soluk "Yarına: …" gelir, dokununca değiştirilir.
 - Birlikte yürünen zincirin içinde "… ile birlikte" tek satırdır, zincirin ucundaki de onun içinde yazar.
-- Işın yalnızca yılın kapanan halkasıdır. Halkanın çevresindeki kalan günlere uygulamada "kısa çizgi" denir.
+- Işın yalnızca yılın kapanan halkasıdır. Küçük halkanın çevresinde kalan günler çizilmez, hedeften fazla yapılan gün koyu bir ışın olarak durur (31 Aralık 2026).
 - Giriş yapmayana kaydın silinebileceği iki kez söylenir: ilk günden sonra ve ilk halka kapanınca. Ben, Yedek sayfası kayıtları dosyaya alır, dosyadan geri yüklemek hiçbir şeyi silmez.
 - Yıl sayfası (Ben): bütün zincirlerin yılı A4 kâğıtta, her zincir kendi sekiziyle; süreli zincir kendi çizimiyle. Bir kâğıda en çok dört zincir, fazlası ikinci kâğıda. Not, cümle ve arkadaş yazmaz, zemin koyu görünümde de beyazdır. Görsel olarak paylaşılır ya da yazdırılır. Yeni yıl ekranından da açılır
 - Sıralama (Ben, en az iki süren zincir varsa): zincirler sürüklenerek ya da oklarla sıralanır, her bırakışta kaydedilir, bütün zincir listeleri bu sırayla durur
@@ -64,10 +64,12 @@ Ayrı bir tanıtım turu yok, yeri gelince tek cümle çıkar ve "Tamam" deyince
 Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır (`warmWeek`, `yearAt`, `weeksIn`). O haftanın halkası emeğe ve ışınlara girer, çizim yine yılın 52 halkasıdır. Altta o hafta seçili durur, yeni yıl sorusu bu zincir için çıkmaz (30 Aralık 2026).
 
 ## Ekranlar
-- Karşılama: yana kayan dört slogan (30 Aralık 2026'da yediden indi, gerisini ipuçları anlatır) (`src/components/Slides.tsx`), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
+- Karşılama: yana kayan iki sayfa (`src/components/Slides.tsx`): ilki uygulamanın ne olduğunu ve bir haftayı, ikincisi bütün yılı anlatır (31 Aralık 2026'da dörtten indi; Birlikte ve Uygulamalar kendi ekranlarında anlatılır), altında hep görünen giriş düğmeleri. Kendi kendine ilerlemez. Yeni bir özellik eklenince sloganlara da bakılır. Zincirler görünmez. "Girişsiz dene" kaydı cihazda tutar.
 - Bugün: başlık, zincir kutuları. Geçen haftalarda kutuda düğme yoktur, günler bütün satıra yayılır.
 - Zincir: yılın şekli, haftanın günleri, "Yaptım" ya da "Direndim". Zincirle ilgili her şey buradadır: aşağı kayınca Birlikte, Zincirin ucunda, Defter ve bağlı yan uygulama satırları gelir (`ChainLinks`). "Düzenle" yalnızca formdur, altında bitir ve sil durur. İkisi de önce sorulur. Biten zincir silinmez: Ben, Biten zincirler'den açılır ve "Zinciri sürdür" ile geri gelir (süresi dolmuşsa ne kadar uzayacağı sorulur). Birlikte yürüyen bağ ise geri gelmez.
-- Yeni zincir: iki ekran. İlkinde tür (Yapacağım, Bırakacağım), ad ve neden; ikincisinde gün sayısı, süre, başlangıç ve saat.
+- Yeni zincir: tek sayfa (31 Aralık 2026). Tür (Yapacağım, Bırakacağım), ad ve gün sayısı açık durur. Süre, başlangıç, saat ve neden hazır gelir, "Bugün başlar, bütün yıl sürer" kutusunda yazar ve orada değişir.
+- İlk giriş: hiç zinciri olmayana ilk zincir sayfası bir kez kendiliğinden açılır (`ilk` ipucu). Vazgeçen boş Bugün ekranına döner. İlk zincirin kutusunda, ilk işarete kadar, ne yapılacağı bir satırda yazar (`ChainCard`).
+- Nasıl çalışır: üç çizimli adım (gün, hafta, yıl) ve kapalı duran dört başlık.
 - Yılın adı zincire değil yıla aittir, bir kez yazılır (`yearName`, `yearNameOf`): yeni yıl ekranında sorulur, Ben, Yıl sayfası'ndan değişir. Bütün yıllık zincirlerde görünür, yeni zincir onu kendiliğinden alır. Düzenle'de sorulmaz (31 Aralık 2026).
 - Alttaki çubuk (30 Aralık 2026, kullanıcı onayladı): Bugün, Birlikte, Uygulamalar, Ben. Aynı çubuk yan uygulamalarda da durur (`YAN-UYGULAMALAR.md`).
 - Birlikte: gelen çağrılar, ortak zincirler, arkadaşlar. Uygulamalar: üç yan uygulama. Ben: hesap, biten zincirler, defter, bildirimler, ses, nasıl çalışır, paylaş, gizlilik.

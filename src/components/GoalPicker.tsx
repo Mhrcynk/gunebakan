@@ -23,7 +23,7 @@ export function GoalPicker({ value, onChange }: { value: Goal; onChange: (g: Goa
         ))}
       </View>
       <View style={styles.show}>
-        <Ring size={92} n={value - 1} goal={value} hot seed={value + 3} />
+        <Ring bare size={92} n={value - 1} goal={value} hot seed={value + 3} />
         <View style={{ flex: 1 }}>
           <Txt kind="strong">{goalText(value)}</Txt>
           <Txt kind="note" style={{ marginTop: 2 }}>{explain(value)}</Txt>

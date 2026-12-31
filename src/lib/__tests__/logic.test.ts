@@ -50,7 +50,7 @@ describe('zincir', () => {
       expect(isWaiting(c, today)).toBe(false);
       expect(goalOf(c, mondayOf(today))).toBe(kalan);
       expect(goalOf(c, mondayOf(today) + 7 * DAY)).toBe(4);
-      expect(weekLine(c, mondayOf(today), today, true)).toBe('Yapınca Yaptım’a dokun');
+      expect(weekLine(c, mondayOf(today), today, true)).toBe(`${kalan} gün dolunca halka kapanır`);
     });
   });
   test('bir aylık zincir 4 halka, sonra biter', () => {

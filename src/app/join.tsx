@@ -241,7 +241,7 @@ function FromLink() {
           <View style={{ borderTopWidth: 1, borderColor: color.line, marginTop: 12 }}>{sees}</View>
         </Card>
         <View style={{ marginHorizontal: -24, marginTop: 12 }}>
-          <Slides width={width} art={Math.max(110, Math.min(230, height - insets.top - (to ? 696 : 580)))} small={open} />
+          <Slides width={width} art={Math.max(110, Math.min(230, height - insets.top - (to ? 712 : 596)))} small={open} />
         </View>
         {late && links}
       </Screen>

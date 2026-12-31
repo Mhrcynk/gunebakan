@@ -10,8 +10,8 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - Bugün ekranının düzeni değişecekse önce çizimlerle seçenek sunulur, onay gelmeden değiştirilmez.
 
 ## İlk görülenler
-- Karşılama (`Welcome`, `Slides`): dört slogan, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
-- Boş ana ekran (`(tabs)/index.tsx`, "İlk halkana başla")
+- Karşılama (`Welcome`, `Slides`): iki sayfa, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
+- İlk zincir sayfası (`new.tsx`, kendiliğinden bir kez açılır), boş ana ekran (`(tabs)/index.tsx`, "İlk halkana başla"), ilk günün açıklaması (`ChainCard`)
 - Nasıl çalışır (`how.tsx`)
 - Yeni zincir ve Düzenle (`new.tsx`, `edit`), gün seçici (`GoalPicker`)
 

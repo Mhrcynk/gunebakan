@@ -11,7 +11,7 @@ import { Button, Txt } from './ui';
 /** Boş yer: boş halka, ne olduğu ve ne zaman dolacağı. Bütün boş ekranlar böyle görünür */
 export const Empty = ({ title, body, main }: { title: string; body: string; /** Ekranın tek başlığı buysa */ main?: boolean }) => (
   <View style={{ alignItems: 'center', paddingTop: 48 }}>
-    <Ring size={150} n={0} goal={4} />
+    <Ring bare size={150} n={0} goal={4} />
     <Txt kind="title" accessibilityRole={main ? 'header' : undefined} style={{ textAlign: 'center', marginTop: 20 }}>{title}</Txt>
     <Txt style={{ textAlign: 'center', marginTop: 8 }}>{body}</Txt>
   </View>

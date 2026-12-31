@@ -80,7 +80,7 @@ function Spot({ name, day, today, cell, marked, inside, locked, seed, label, onP
   );
 }
 
-type Props = { chain: Chain; /** Son dokunulan zincir */ last: boolean; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Uygulamada daha hiçbir gün işaretlenmedi */ first: boolean; group: Group | null; /** Çağrı gitti, katılan yok */ invited: boolean; onSeen: () => void; onDay: (day: Day) => void; onFriend: () => void; onNote: () => void; onOpen: () => void };
+type Props = { chain: Chain; /** Son dokunulan zincir */ last: boolean; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Uygulamada daha hiçbir gün işaretlenmedi ve en üstteki kutu bu: altında nasıl işaretleneceği yazar */ first: boolean; group: Group | null; /** Çağrı gitti, katılan yok */ invited: boolean; onSeen: () => void; onDay: (day: Day) => void; onFriend: () => void; onNote: () => void; onOpen: () => void };
 /** Bugün ekranında bir zincir, kendi kutusunda: haftanın halkası, adı ve kalanı, yedi günü ve günlerin yanında düğmesi. Ok zincirin içini açar */
 export function ChainCard({ chain, last, week, today, width, on, fresh, first, group, invited, onSeen, onDay, onFriend, onNote, onOpen }: Props) {
   const shades = useShades();
@@ -128,7 +128,7 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, back]} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View accessible accessibilityRole="image" accessibilityLabel={`Haftanın halkası: ${n >= goal ? 'kapandı' : `${goal} günün ${n} tanesi oldu`}`} style={{ marginLeft: -2, marginTop: -3 }}>
-          <Svg width={46} height={46} viewBox="4 3 56 56"><RingShape cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} hot={done && !past} seed={goal + 3} /></Svg>
+          <Svg width={46} height={46} viewBox="4 3 56 56"><RingShape bare cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} hot={done && !past} seed={goal + 3} /></Svg>
         </View>
         <View style={{ flex: 1 }}>
           <Txt accessibilityRole="header" numberOfLines={4} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 22 }}>{chain.name}</Txt>
@@ -149,6 +149,11 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
         {asks && !under && <DoneButton chain={chain} done={done} onPress={() => onDay(today)} />}
       </View>
       {asks && under && <DoneButton wide chain={chain} done={done} onPress={() => onDay(today)} style={{ marginTop: 8 }} />}
+      {first && asks && !done && (
+        <View style={{ marginTop: 9, paddingTop: 9, borderTopWidth: 1, borderColor: color.line }}>
+          <Txt style={{ fontSize: 15, lineHeight: 21 }}>{chain.quit ? 'Bu kutu, bu haftan. Direndiğin günün sonunda Direndim’e dokun: günün yuvarlağı dolar, halkaya bir parça eklenir.' : 'Bu kutu, bu haftan. Yaptığın gün Yaptım’a dokun: günün yuvarlağı dolar, halkaya bir parça eklenir.'}</Txt>
+        </View>
+      )}
       {!!own && <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: color.own, marginTop: 6 }}>{own}</Txt>}
       {!!left && (
         <Press accessibilityRole="button" accessibilityLabel={`${chain.name}, yarına bıraktığın satır: ${left}. Değiştir`} onPress={onNote} hitSlop={{ top: 4, bottom: 6 }} style={{ alignSelf: 'flex-start', marginTop: 6 }}>

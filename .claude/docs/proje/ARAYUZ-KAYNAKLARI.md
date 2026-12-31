@@ -335,3 +335,17 @@ Kutular için dört, koyu görünüm için üç seçenek çizildi. Kullanıcı "
 | affectui.com | Agent Inbox, Agent Vitals | Alındı: bir satırda ad ve durum, altında küçük işaretler ve yanında tek eylem |
 | transitions.dev | Card resize, List row | Açılan satır için düşünüldü (4 numara), seçilmedi |
 | kobra.systems, boardui.com, uiarc.dev, horizonx.so, evilcharts.com, bencho.dev, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
+
+## İlk açılış, zincir anahtarı ve Dile Gel'in haftası (31 Aralık 2026)
+
+Yeni kullanıcı gözüyle inceleme yapıldı, altı öneri çizildi. Kullanıcı altısını da seçti.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Stepper Form, Progress Tracker, Switch satırı, Project Card (parçalı halka) | Alındı: iki satırlı anahtar satırı, her parçası bir iş olan halka. Adım adım kurulum alınmadı, tek sayfa daha kısa |
+| kobra.systems | Carousel, Collapsible, Item ve Switch | Alındı: hazır gelen ayarlar kapalı satırda |
+| transitions.dev | Page side-by-side, Accordion, Panel reveal | Alındı: açılan satır ve anahtarın altında açılan seçim |
+| boardui.com, uiarc.dev | Activity Rings, Switch | Halka zaten kendi kalemimizle çiziliyor, alınmadı |
+| evilcharts.com | Radial chart | Alınmadı, küçük halkada okunmuyor |
+| bencho.dev | Step player, Pill accordion, Arc ring | Alınmadı, uygulamanın kendi parçaları yeterli |
+| horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |

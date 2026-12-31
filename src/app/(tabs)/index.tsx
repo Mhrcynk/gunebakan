@@ -19,6 +19,7 @@ import { aimState, isNewlyReady } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
 import { BLANK, Chain, goalOf, isLive, isWaiting, nextMoment, nextNudge, shownIn } from '@/lib/chains';
 import { useLook } from '@/lib/look';
+import { isSeen } from '@/lib/tips';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
 import { toCelebrate } from '@/lib/together';
@@ -76,6 +77,15 @@ function Today() {
 
   const first = state.chains.every((c) => !Object.keys(c.days).length);
   const add = () => router.push('/new');
+  // Uygulamaya ilk kez giren, boş ekranda durmadan ilk zincirini kurar. Bir kez olur, vazgeçen boş ekrana döner
+  const fresh = !state.chains.length && !isSeen(state.seen, 'ilk') && cloud.status !== 'loading' && !cloud.fetching && !cloud.error && !together.calls.length;
+  useFocusEffect(
+    useCallback(() => {
+      if (!fresh) return;
+      dispatch({ type: 'tip', id: 'ilk' });
+      router.push('/new');
+    }, [fresh, dispatch]),
+  );
   const { tip, close } = useHomeTip();
   const nudge = nextNudge(state.chains, state.seen, new Date(), today);
 
@@ -161,7 +171,7 @@ function Today() {
       {!past && (nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />)}
       {!past && live.length === 0 && !cloud.fetching && !together.calls.length && (
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
-          <Ring size={168} n={3} goal={4} hot />
+          <Ring bare size={168} n={3} goal={4} hot />
           <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>{state.chains.length ? 'Yeni bir halkaya başla' : 'İlk halkana başla'}</Txt>
           <Txt style={{ textAlign: 'center', marginTop: 8 }}>{state.chains.length ? 'Şu an süren zincirin yok. Bitirdiklerin Ben’de, Biten zincirler’de durur; oradan yeniden sürdürebilirsin.' : 'Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.'}</Txt>
           <Button title="Yeni zincir ekle" icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
@@ -172,7 +182,7 @@ function Today() {
       {past && !rows.length && <Txt style={{ textAlign: 'center', paddingTop: 40, paddingHorizontal: 24, color: color.mute }}>Bu haftada süren zincirin yoktu.</Txt>}
       {rows.length > 0 && (
         <View style={{ marginHorizontal: EDGE }}>
-            {rows.map((c) => (
+            {rows.map((c, i) => (
               <ChainCard
                 key={`${c.id}-${shownWeek}`}
                 chain={c}
@@ -184,7 +194,7 @@ function Today() {
                 invited={!past && !!together.groupOf(c) && !together.withOthers(c)}
                 on={split && c.id === shown?.id}
                 fresh={!known.current.has(c.id)}
-                first={first}
+                first={first && !i}
                 onSeen={() => {
                   if (!known.current.has(c.id)) setOpen(c.id);
                   known.current.add(c.id);

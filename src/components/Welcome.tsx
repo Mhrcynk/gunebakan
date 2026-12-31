@@ -21,7 +21,7 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
   const { width, height, split, full } = useStage();
   const google = cloud.status === 'out';
   // Kısa ekranda (tarayıcı çubukları açıkken) çizim küçülür ki düğmeler görünsün; yine sığmazsa sayfa kayar
-  const art = Math.max(120, Math.min(250, height - insets.top - 560));
+  const art = Math.max(120, Math.min(250, height - insets.top - 590));
   const left = (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top, paddingBottom: Math.max(18, insets.bottom), justifyContent: 'space-between' }}>
       <View style={{ paddingHorizontal: 24, paddingTop: 16 }}><Brand size={26} /></View>
