@@ -11,8 +11,8 @@ const { existsSync, readdirSync, readFileSync } = jest.requireActual('fs') as {
 };
 const oku = (f: string) => readFileSync(f, 'utf8');
 const gez = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((f) => (/^(__tests__|testing)$/.test(f.name) ? [] : f.isDirectory() ? gez(`${d}/${f.name}`) : [`${d}/${f.name}`]));
-const YAN = ['gecer', 'ingilizce', 'kitap'];
-const KOD = [...gez('src'), ...gez('widgets'), ...gez('ortak').filter((f) => !/bulut|giris|\/sw\.js|\/dil\.js/.test(f)), 'bildirim/gonderici.ts', ...YAN.flatMap((a) => [`public/${a}/uygulama.js`, `public/${a}/kayit.js`]), 'public/kitap/arama.js'].filter((f) => /\.(js|tsx?)$/.test(f));
+const YAN = ['gecer', 'ingilizce', 'kitap', 'spor'];
+const KOD = [...gez('src'), ...gez('widgets'), ...gez('ortak').filter((f) => !/bulut|giris|\/sw\.js|\/dil\.js/.test(f)), 'bildirim/gonderici.ts', ...YAN.flatMap((a) => [`public/${a}/uygulama.js`, `public/${a}/kayit.js`]), 'public/kitap/arama.js', 'public/spor/hareketler.js'].filter((f) => /\.(js|tsx?)$/.test(f));
 
 /** Yazının içindeki yazı ve ifadeleri atlayarak bir sonraki sınırı bulur */
 const atla = (s: string, i: number): number => {

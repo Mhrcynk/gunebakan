@@ -34,7 +34,7 @@ const DOLU = ['.dugme:not(.bos, [aria-pressed=false])', '.kose.vur', '.dinlet .s
 /** Seçilmemiş seçenek: ince soluk kenar, seçilince halka olur */
 const SECENEK = ['.cip', '.sira', '.secenek button', '.tas'];
 /** Yuvarlak tuşlar: sayıyı değiştiren boş, dinleten, kaydeden ve ekleyen dolu */
-const YUV_BOS = ['.say button', '.yerSor button'];
+const YUV_BOS = ['.say button', '.yerSor button', '.sy button'];
 const YUV_DOLU = ['.cal', '.mik:not(.acik)', '.ekle'];
 /** Dokununca bir şey açan kart: ince kenarlı kutu (Günebakan'daki Box). Kum rengi ve soluk zemin yalnız okunan yerdedir */
 const KUTU = ['.serit:not(.renk)', '.kare', '.alinti', '.durum', '.seviyeK:not(.sec)', '.ayarKart:has(.kisi)'];
@@ -75,7 +75,7 @@ ${is(DOLU, YUV_DOLU)} { background: repeating-linear-gradient(135deg, color-mix(
 .kutucuk { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--line); }
 .turlar .oldu .turNo { background: var(--dolu); color: var(--on); box-shadow: inset 0 0 0 2.5px var(--ink); }
 [aria-checked=true] > .anahtar2 { background: var(--sea); }
-:is(.dugme, .say button, .yerSor button, .cal, .dinlet button):disabled { opacity: .55; cursor: default; }
+:is(.dugme, .say button, .yerSor button, .sy button, .cal, .dinlet button):disabled { opacity: .55; cursor: default; }
 @media (hover: hover) { ${is(BOS, '.dugme', YUV_BOS, '.cal', '.mik', '.yol')}:hover:not(:disabled) { opacity: .78; } ${is(KUTU)}:not(.ayarKart):hover { background: var(--pale); } ${is(SECENEK)}:not(.sec, .dogru, .secili, .yanlis, [aria-checked=true], [aria-pressed=true]):hover:not(:disabled) { background: var(--pale); } }
 `,
 );

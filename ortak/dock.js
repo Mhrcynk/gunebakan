@@ -28,7 +28,7 @@ export { geceMi, kayip, yedekAl } from './kayit.js';
 export { bagKarari, kendiZinciri, ozetGuncel, yeniKimlik, yerel } from './yerel.js';
 
 /** Yan uygulamaların sırası */
-export const SIRA = ['gecer', 'ingilizce', 'kitap'];
+export const SIRA = ['gecer', 'ingilizce', 'kitap', 'spor'];
 /** Çubuktaki yerler. yol: /gunebakan/ altındaki adresi. Adı dile göre her okunuşta bulunur: telefon uygulamasında dil sonradan belli olur */
 export const YERLER = [
   { id: 'bugun', get ad() { return iki('Bugün', 'Today'); }, yol: '' },

@@ -1,0 +1,1148 @@
+/* Spor Yap: antrenman, setler ve gelişim. Kayıt cihazda durur, giriş yapılırsa Google hesabına da yazılır. */
+(() => {
+  'use strict';
+  const { cogul, iki } = Dock;
+  const AD = Dock.ADLAR.spor;
+  const KEY = 'spor/v1';
+  const ekran = document.getElementById('ekran');
+  let S;
+  let logoCizim = '';
+
+  // ---- tarih ----
+  const isoGun = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const bugun = () => isoGun(new Date());
+  const utc = (g) => Date.parse(g + 'T00:00:00Z');
+  const uzakGun = (g) => g.slice(0, 4) !== bugun().slice(0, 4) && Math.abs(Kayit.fark(bugun(), g)) >= 180;
+  const tarih = (g) => `${Dock.gunYaz(utc(g))}${uzakGun(g) ? iki(` ${g.slice(0, 4)}`, `, ${g.slice(0, 4)}`) : ''}`;
+  /** "4 Ocak Pazartesi" ya da "Monday, January 4" */
+  const tamGun = (g) => { const ad = Dock.gunler()[(new Date(utc(g)).getUTCDay() + 6) % 7]; return iki(`${tarih(g)} ${ad}`, `${ad}, ${tarih(g)}`); };
+  /** "22 Ocak’ta" ya da "on January 22" */
+  const tarihte = (g) => (uzakGun(g) ? iki(`${tarih(g)} günü`, `on ${tarih(g)}`) : Dock.gundeYaz(utc(g)));
+  const gunAdi = (g) => (g === bugun() ? iki('Bugün', 'Today') : Kayit.fark(g, bugun()) === 1 ? iki('Dün', 'Yesterday') : tarih(g));
+
+  // ---- kayıt ----
+  const oku = () => {
+    try {
+      return Kayit.onar(JSON.parse(localStorage.getItem(KEY)));
+    } catch (e) {
+      return Kayit.bos();
+    }
+  };
+  let yazamadi = false;
+  let bekleyenEsitleme = 0;
+  /** yalniz: hesaba gitmeyecek değişiklik (süren antrenman gibi) */
+  const yaz = (yalniz = false) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+      yazamadi = false;
+    } catch (e) {
+      yazamadi = true;
+    }
+    if (yalniz || !(S.uid || kaynak())) return;
+    clearTimeout(bekleyenEsitleme);
+    bekleyenEsitleme = setTimeout(() => esitle(), 1200);
+  };
+  /** Her kaydın son değişme anı vardır, iki cihaz ona göre birleşir */
+  const koy = (alan, k, v) => {
+    S[alan][k] = { ...v, z: Date.now() };
+    yaz();
+  };
+  const degistir = (alan, k, v) => koy(alan, k, { ...S[alan][k], ...v });
+  const tek = (k) => S.tek[k] || {};
+  const zincir = () => (tek('zincir').id ? tek('zincir') : null);
+  /** Kaydı eklenen ya da silinen günün işareti Günebakan'a gider */
+  const gunGonder = (g) => {
+    if (S.gun[g] && S.gun[g].d !== null) S.gun[g] = { d: null, z: Date.now() };
+    if (zincir()) S.bekleyen[g] = Kayit.gunDurumu(S, g) === 1 ? 1 : 0;
+    if (g === bugun() && Kayit.gunDurumu(S, g) !== 1) Dock.gunesSil();
+  };
+  const kimlik = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+  // ---- çizim yardımcıları ----
+  const el = (tag, attrs = {}, ...cocuk) => {
+    const e = document.createElement(tag);
+    for (const [a, v] of Object.entries(attrs)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (a === 'on') e.addEventListener('click', v);
+      else if (a === 'html') e.innerHTML = v;
+      else e.setAttribute(a, v === true ? '' : v);
+    }
+    e.append(...cocuk.flat(3).filter((c) => c !== null && c !== undefined && c !== false && c !== '').map((c) => (typeof c === 'string' ? Dock.birarada(c) : c)));
+    return e;
+  };
+  const IKON = {
+    geri: '<path d="M14.500 5.500L8 12l6.500 6.500"/>',
+    ileri: '<path d="M9.500 5.500L16 12l-6.500 6.500"/>',
+    kapat: '<path d="M6 6l12 12M18 6L6 18"/>',
+    tik: '<path class="tik" pathLength="1" d="M5.500 12.500l4.200 4.200L18.500 7.500"/>',
+    arti: '<path d="M12 5.500v13M5.500 12h13"/>',
+    eksi: '<path d="M5.500 12h13"/>',
+  };
+  /** Yalın işaretler. Anlam taşıyan simge boyalıdır, Dock.simge ve Dock.im çizer (ortak/simge.js) */
+  const ikon = (k, z = 24) => `<svg class="ik" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[k]}</svg>`;
+  const dugme = (yazi, on, sinif = 'dugme', attrs = {}) => el('button', { class: sinif, type: 'button', on, ...attrs }, yazi);
+
+  // ---- ekranlar arası geçiş ----
+  let icerde = false;
+  let acikSayfa = null;
+  let birakirken = null;
+  /** yon: ileri, geri ya da null (aynı ekran yenilendi) */
+  const goster = (yon, ...cocuk) => {
+    if (birakirken) birakirken();
+    birakirken = null;
+    ekran.classList.remove('ileri', 'geri', 'renkli');
+    ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
+    // Alttaki çubuk ana ekranda, kayıt beklenirken ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
+    const evde = !!ekran.querySelector('[data-ev]');
+    const icte = !!ekran.querySelector('[data-dock]');
+    const dockta = evde || icte || (!!ekran.querySelector('[data-bekle]') && Dock.dockVar());
+    Dock.dockKoy(dockta ? { aktif: 'uygulamalar', uygulama: 'spor' } : null);
+    ekran.classList.toggle('dockta', dockta);
+    if (!yon) return;
+    window.scrollTo(0, 0);
+    void ekran.offsetWidth;
+    ekran.classList.add(yon);
+    ekran.focus({ preventScroll: true });
+  };
+  /** Ana ekrandan içeri girilince geri tuşu ve kaydırma da ana ekrana döner */
+  const iceri = (...cocuk) => {
+    if (!icerde) {
+      icerde = true;
+      history.pushState({ ic: 1 }, '');
+    }
+    goster('ileri', ...cocuk);
+  };
+  const eve = () => (icerde ? history.back() : ana('geri'));
+  window.addEventListener('popstate', () => {
+    if (acikSayfa) {
+      history.pushState({ ic: 1 }, '');
+      return acikSayfa();
+    }
+    icerde = false;
+    ana('geri');
+  });
+  /** Alttan açılan sayfa: dışına dokununca, Esc ile ya da aşağı çekince kapanır */
+  const sayfa = (baslik, ...govde) => {
+    if (acikSayfa) acikSayfa();
+    const once = document.activeElement;
+    const tut = el('div', { class: 'tut', 'aria-hidden': 'true' });
+    const kutu = el('div', { class: 'sayfa', role: 'dialog', 'aria-modal': 'true', 'aria-label': baslik, tabindex: '-1' }, tut, govde);
+    const perde = el('div', { class: 'perde' }, kutu);
+    let bitti = false;
+    const kapat = () => {
+      if (bitti) return;
+      bitti = true;
+      acikSayfa = null;
+      document.removeEventListener('keydown', tus);
+      perde.classList.add('kapanir');
+      ekran.removeAttribute('inert');
+      Dock.dockDurdur(false);
+      if (once && once.isConnected) once.focus({ preventScroll: true });
+      setTimeout(() => perde.remove(), 230);
+    };
+    const tus = (e) => e.key === 'Escape' && kapat();
+    let y0 = null;
+    tut.addEventListener('pointerdown', (e) => { y0 = e.clientY; tut.setPointerCapture(e.pointerId); });
+    tut.addEventListener('pointermove', (e) => { if (y0 !== null) kutu.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; });
+    const birakti = (e) => {
+      if (y0 === null) return;
+      const cekti = e.clientY - y0;
+      y0 = null;
+      if (cekti > 80) kapat();
+      else kutu.style.transform = '';
+    };
+    tut.addEventListener('pointerup', birakti);
+    tut.addEventListener('pointercancel', birakti);
+    perde.addEventListener('click', (e) => e.target === perde && kapat());
+    document.addEventListener('keydown', tus);
+    document.body.append(perde);
+    ekran.setAttribute('inert', '');
+    Dock.dockDurdur(true);
+    kutu.focus({ preventScroll: true });
+    acikSayfa = kapat;
+    return kapat;
+  };
+
+  // ---- ortak parçalar ----
+  const logo = () => el('span', { class: 'logo', html: logoCizim, 'aria-hidden': 'true' });
+  const marka = () => el('h1', { class: 'marka' }, logo(), AD);
+  /** İç ekranın başlığı docklu olursa altında dock durur */
+  const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
+  /** Uzun ad başlıkta küçülür, ekranı doldurmaz. kapat: geri oku yerine çarpı */
+  const ust = (yazi, sag, geri = eve, kapat = null) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': kapat || iki('Geri', 'Back'), on: geri, html: ikon(kapat ? 'kapat' : 'geri', 26) }), el('h1', { class: yazi.length > 24 ? 'uzun' : null }, yazi), sag && el('span', {}, sag));
+  /** Silinenin yerinde durur: ekrandan çıkana kadar geri alınabilir */
+  const geriAl = (yazi, on) => el('div', { class: 'geriAl' }, el('span', { role: 'status' }, yazi), dugme(iki('Geri al', 'Undo'), on, 'kucuk'));
+  const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
+  /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, null ince çizgi. sirada: sıradaki parça, renkli */
+  const halka = (parca, sayi, alt, { sirada = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
+    el('div', { class: `halka ${sinif}${parca.length && parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { sirada, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+  let no = 0;
+  /** Eksi, yazılabilen sayı ve artı. adim, az ve cok ekrandaki birimdedir */
+  const adimla = ({ ad, birim, adim = 1, az = 1, cok = 999, ondalik = false, yaz: yazi = Kayit.sayiYaz, oku: okunan = null, sinif = 'sy' }, deger, degisti) => {
+    const id = `s-${++no}`;
+    let v = deger;
+    const kutu = el('input', { id, type: 'text', inputmode: ondalik ? 'decimal' : 'numeric', autocomplete: 'off', maxlength: '6', 'aria-label': `${ad}${birim ? `, ${birim}` : ''}` });
+    const eksi = el('button', { type: 'button', 'aria-label': iki(`${ad} azalt`, `Decrease: ${ad}`), html: ikon('eksi', 26) });
+    const arti = el('button', { type: 'button', 'aria-label': iki(`${ad} artır`, `Increase: ${ad}`), html: ikon('arti', 26) });
+    const koyv = (x, elle) => {
+      v = Math.max(az, Math.min(cok, Math.round(x * 100) / 100));
+      if (!elle) kutu.value = yazi(v);
+      kutu.style.width = `${Math.max(1, kutu.value.replace(/[.,:]/g, '').length + (/[.,:]/.test(kutu.value) ? 0.45 : 0)) + 0.25}ch`;
+      eksi.disabled = v <= az;
+      arti.disabled = v >= cok;
+    };
+    const git = (x, elle) => { koyv(x, elle); degisti(v); };
+    eksi.addEventListener('click', () => git(v - adim));
+    arti.addEventListener('click', () => git(v + adim));
+    kutu.addEventListener('focus', () => kutu.select());
+    kutu.addEventListener('input', () => {
+      kutu.value = kutu.value.replace(ondalik ? /[^\d.,]/g : okunan ? /[^\d:]/g : /\D/g, '');
+      const n = okunan ? okunan(kutu.value) : Number(kutu.value.replace(',', '.'));
+      if (Number.isFinite(n)) git(n || az, true);
+    });
+    kutu.addEventListener('blur', () => koyv(v));
+    kutu.addEventListener('keydown', (e) => e.key === 'Enter' && kutu.blur());
+    koyv(v);
+    return el('div', { class: sinif }, eksi, el('label', { for: id }, kutu, birim && el('small', {}, birim)), arti);
+  };
+  const metinAlani = (deger, ipucu, attrs = {}) => {
+    const a = el('textarea', { class: 'alan', rows: '2', maxlength: '400', placeholder: ipucu, ...attrs });
+    a.value = deger || '';
+    return a;
+  };
+
+  // ---- hesap ve eşitleme ----
+  let hesap = null; // { uid, eposta, ad, resim }
+  let profil = null; // Günebakan'da seçilen ad ve resim
+  /** Oturumun açık ya da kapalı olduğu öğrenildi mi */
+  let oturumBelli = false;
+  let zincirler = null;
+  /** Öteki yan uygulamaların özetleri (ortak/soz.js) */
+  let yanlar = {};
+  let esitliyor = null;
+  let hesapHata = '';
+  /** Google'dan yeni dönüldü, giriş tamamlanıyor (ana ekran simgesinden giriş) */
+  let donuyor = location.hash.startsWith('#giris&');
+  const NEDEN = {
+    'auth/popup-blocked': iki('Tarayıcı giriş penceresini engelledi. Açılır pencereye izin verip yeniden dene.', 'Your browser blocked the sign-in window. Allow pop-ups and try again.'),
+    'auth/network-request-failed': iki('İnternet bağlantısı yok. Bağlanınca yeniden dene.', 'No internet connection. Try again once you’re online.'),
+    'auth/unauthorized-domain': iki('Google ile giriş bu adreste çalışmıyor.', 'Google sign-in doesn’t work at this address.'),
+    'permission-denied': iki('Google kaydına ulaşılamadı. Çıkış yapıp yeniden gir.', 'Couldn’t reach your Google data. Sign out and sign in again.'),
+    unavailable: iki('İnternet yok. Kaydın bu cihazda duruyor, bağlanınca gönderilir.', 'No internet. Your data stays on this device and is sent once you’re online.'),
+  };
+  const neden = (e) => {
+    const kod = (e && e.code) || '';
+    if (kod === 'auth/popup-closed-by-user' || kod === 'auth/cancelled-popup-request') return '';
+    if (!navigator.onLine) return NEDEN.unavailable;
+    return NEDEN[kod.replace('firestore/', '')] || iki(`Google’a bağlanılamadı. Kaydın bu cihazda duruyor.${kod ? ` (${kod})` : ''}`, `Couldn’t connect to Google. Your data stays on this device.${kod ? ` (${kod})` : ''}`);
+  };
+  /** Ayarlardaki Google girişinden dönüldü. Kaydı ilkAcilis ile hesabaBaglan getirir */
+  const donusBitti = (e) => {
+    donuyor = false;
+    if (!e) return;
+    hesapHata = neden(e);
+    if (hesapHata) sayfa(iki('Giriş', 'Sign in'), el('h2', {}, iki('Giriş yapılamadı', 'Couldn’t sign you in')), el('p', {}, hesapHata));
+  };
+  const evdeMi = () => !!ekran.querySelector('[data-ev]') && !acikSayfa;
+  /** Zincirlerin durduğu yer: hesap ya da girişsizse bu cihazdaki Günebakan. İkisi de yoksa null */
+  const kaynak = () => (S.uid ? (hesap && S.uid === hesap.uid && window.SporBulut) || null : hesap ? null : Dock.yerel('spor'));
+  /** Zincire işlensin mi, daha seçilmedi */
+  const bagSor = () => !S.tek.zincir && !!Kayit.seanslar(S).length && !!kaynak();
+  /** Hesaptaki kayıtla buradakini birleştirir, farkı ve bekleyen işaretleri gönderir */
+  const esitle = () => {
+    if (esitliyor) return esitliyor;
+    const B = kaynak();
+    if (!B) return Promise.resolve(false);
+    const uid = S.uid;
+    esitliyor = (async () => {
+      const uzak = await B.oku(uid);
+      profil = uzak.profil;
+      if (S.uid !== uid) return false;
+      zincirler = uzak.zincirler;
+      yanlar = uzak.yan || {};
+      const once = Kayit.agac(S);
+      Object.assign(S, Kayit.birlestir(once, uzak.kayit));
+      const karar = Dock.bagKarari({ uygulama: 'spor', zincirler, ozet: uzak.ozet, z: tek('zincir').z, secildi: !!S.tek.zincir });
+      if (karar) {
+        const ayni = zincir() && karar.zincir && zincir().id === karar.zincir.id;
+        S.tek.zincir = { ...(karar.zincir ? { id: karar.zincir.id, ad: karar.zincir.name } : { id: '', ad: '' }), z: karar.z };
+        if (!ayni) {
+          S.bekleyen = karar.zincir ? Object.fromEntries(Kayit.isaretliGunler(S).map((g) => [g, 1])) : {};
+          S.bilinen = null;
+        }
+      }
+      const z = zincir() && zincirler.find((c) => c.id === zincir().id);
+      const ilk = Kayit.isaretliGunler(S)[0];
+      if (z && ilk < z.start && Dock.kendiZinciri('spor', z)) {
+        await B.baslat(uid, z.id, ilk);
+        z.start = ilk;
+      }
+      if (z) {
+        // Halka burada da oradaki hedefle çizilir
+        const t = B.zincirBilgisi(z, bugun());
+        const { z: _z, ...simdi } = zincir();
+        if (!Kayit.ayni(t, simdi)) S.tek.zincir = { ...t, z: Date.now() };
+        const al = B.gelenler({ zincir: z, bilinen: S.bilinen, bekleyen: S.bekleyen, kendi: (g) => Kayit.gunDurumu(S, g), bas: z.start, bugun: bugun() });
+        // Oradan kalkan işaret, antrenman kaydını silmez
+        for (const g of Object.keys(al)) S.gun[g] = { d: al[g] === 1 ? 1 : Object.values(S.seans).some((x) => !x.sil && x.g === g) ? 0 : null, z: Date.now() };
+      }
+      const son = Kayit.agac(S);
+      const degisti = !Kayit.ayni(once, son);
+      yaz(true);
+      if (!Kayit.ayni(son, uzak.kayit)) await B.yaz(uid, son);
+      if (z) {
+        const gunler = Object.entries(S.bekleyen);
+        const gidecek = Object.fromEntries(gunler.filter(([g, v]) => g >= z.start && (!v || B.istenir(z, g))));
+        if (Object.keys(gidecek).length) await B.isaretle(uid, z.id, gidecek, z.ortak, B.donusFarki(z, gidecek));
+        for (const [g, v] of gunler) if (S.bekleyen[g] === v) delete S.bekleyen[g];
+        S.bilinen = B.sonrasi(z, gidecek);
+        yaz(true);
+      }
+      const yazilar = () => ({ haftalar: Kayit.haftalar(S), aylar: Kayit.aylar(S) });
+      const ozet = { zincir: z ? z.id : '', ...Dock.dilIle('tr', yazilar), en: Dock.dilIle('en', yazilar), z: tek('zincir').z || 0 };
+      if (!Dock.ozetGuncel(ozet, uzak.ozet, Kayit.ayni)) await B.ozetYaz(uid, ozet);
+      hesapHata = '';
+      if ((degisti || (bagSor() && !ekran.querySelector('[data-bag]'))) && evdeMi()) ana(null);
+      return true;
+    })()
+      .catch((e) => {
+        hesapHata = neden(e);
+        return false;
+      })
+      .finally(() => { esitliyor = null; });
+    return esitliyor;
+  };
+  const girisYap = async (sonra) => {
+    const B = window.SporBulut;
+    if (!B) {
+      hesapHata = navigator.onLine ? iki('Giriş hazırlanıyor, birkaç saniye sonra yeniden dokun.', 'Sign-in is getting ready, tap again in a few seconds.') : NEDEN.unavailable;
+      return sonra(false);
+    }
+    try {
+      await B.giris();
+      hesapHata = '';
+      sonra(true);
+    } catch (e) {
+      hesapHata = neden(e);
+      sonra(false);
+    }
+  };
+  const hesabaBaglan = (h) => {
+    hesap = h;
+    oturumBelli = true;
+    if (!h) {
+      if (evdeMi()) ana(null);
+      return;
+    }
+    if (S.uid !== h.uid) {
+      // Başka bir hesabın kaydı bu hesaba karışmaz. Girişsiz tutulan kayıt ise hesaba taşınır.
+      if (S.uid) S = Kayit.bos();
+      S.uid = h.uid;
+      yaz(true);
+      if (evdeMi()) ana(null);
+    }
+    esitle();
+  };
+  const bulutuAc = () => {
+    window.addEventListener('bulut-hazir', () => {
+      window.SporBulut = window.BulutKur('spor');
+      window.SporBulut.dinle(hesabaBaglan);
+      window.SporBulut.donus.then((d) => d && donusBitti(), donusBitti);
+    }, { once: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=8', async: true });
+    s.onerror = () => {
+      s.remove();
+      if (donuyor) donusBitti({ code: 'unavailable' });
+    };
+    document.head.append(s);
+  };
+  window.addEventListener('online', () => S && esitle());
+
+  // ---- ilk açılış ----
+  /**
+   * Ayrı bir giriş ekranı yoktur (1 Ocak 2027, kullanıcı kararı): oturum Günebakan'ınkidir, uygulama doğrudan açılır.
+   * Kayıt hesapta olabilecekse önce o beklenir, yoksa ilk soruların cevabı hesaptaki kaydın üstüne yazılır (ortak/kapi.js)
+   */
+  function ilkAcilis(yon) {
+    const gir = () => {
+      S.girdi = true;
+      yaz(true);
+      ana(yon);
+    };
+    const k = Dock.kapi({ donuyor, hesap });
+    if (k === 'gir') return gir();
+    if (k === 'disari') return location.replace('../');
+    goster(yon, ...Dock.bekleEkrani(logoCizim));
+    Dock.kaydiBekle({ belli: () => oturumBelli && !donuyor, hesap: () => hesap, esitle: () => esitliyor || esitle() }).then((sonuc) => {
+      if (!ekran.querySelector('[data-bekle]')) return;
+      if (sonuc === 'gir') gir();
+      else goster(null, ...Dock.kapaliEkrani(sonuc));
+    });
+  }
+
+  // ---- çizimler ----
+  /** Gelişim çizgisi: sayılar eşit aralıkla, ucunda bugünkü nokta. dolu: altı boyanır (hareketin kendi ekranı) */
+  const cizgi = (l, en, boy, dolu) => {
+    const [a, b] = [Math.min(...l), Math.max(...l)];
+    const pay = dolu ? 9 : 7;
+    const n = l.map((v, i) => [l.length < 2 ? en - pay : pay + (i * (en - 2 * pay)) / (l.length - 1), b === a ? boy / 2 : boy - pay - ((v - a) * (boy - 2 * pay)) / (b - a)].map((x) => x.toFixed(1)));
+    const yol = n.map((x) => x.join(' ')).join('L');
+    const son = n[n.length - 1];
+    return `<svg viewBox="0 0 ${en} ${boy}" ${dolu ? '' : `width="${en}" height="${boy}" `}fill="none" aria-hidden="true">${dolu && l.length > 1 ? `<path d="M${n[0][0]} ${boy}L${yol}L${son[0]} ${boy}Z" fill="var(--tint)" opacity=".55"/>` : ''}<path d="M${yol}" stroke="var(--ink)" stroke-width="${dolu ? 4.5 : 4}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${son[0]}" cy="${son[1]}" r="${dolu ? 7.5 : 6}" fill="var(--sea)"/></svg>`;
+  };
+  /** Yapılan setin karalaması */
+  const KARALAMA = '<svg viewBox="0 0 44 44" aria-hidden="true"><path class="KLAS" pathLength="1" d="M9 25L23 8L12 32L31 10L17 36L36 15L25 36L37 24"/></svg>';
+  const sureMetni = (sn) => (sn < 60 ? iki(`${sn} saniye`, cogul(sn, 'second')) : sn % 60 ? iki(`${Kayit.saat(sn)} dakika`, `${Kayit.saat(sn)} minutes`) : iki(`${sn / 60} dakika`, cogul(sn / 60, 'minute')));
+  const dkMetni = (dk) => iki(`${dk} dakika`, cogul(dk, 'minute'));
+  const setMetni = (n) => iki(`${n} set`, cogul(n, 'set'));
+  const TUR = { a: iki('Ağırlık ve tekrar', 'Weight and reps'), t: iki('Yalnızca tekrar', 'Reps only'), s: iki('Süre', 'Time') };
+  const TUR_IM = { a: 'halter', t: 'basa', s: 'saat' };
+  const ayar = () => ({ dinlen: Kayit.DINLEN, ses: 1, ekran: 1, birim: 'kg', ...S.tek.ayar });
+  const agirlikBirimi = () => Kayit.birim(S);
+
+  // ---- ana ekran ----
+  const halkaCiz = (ek = {}) => {
+    const h = Kayit.halka(S, bugun());
+    const alt = iki('gün yaptın', h.n === 1 ? 'day done' : 'days done');
+    return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), String(h.n), alt, { sirada: Kayit.basladi(S, bugun()) ? Dock.siradaki(h, Kayit.fark(Kayit.pazartesi(bugun()), bugun())) : -1, etiket: iki(`Bu hafta ${h.n} gün yaptın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `${cogul(h.n, 'day')} done this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`), ...ek });
+  };
+  /** Halkanın altında yalnızca gerektiği gün duran satır (ortak/bosgun.js) */
+  const bosSatir = () => {
+    const h = Kayit.halka(S, bugun());
+    const y = zincir() && Dock.haftaSozu({ gunler: h.gunler, hedef: h.hedef, bugun: Kayit.fark(Kayit.pazartesi(bugun()), bugun()) });
+    return y && el('p', { class: 'bosGun', role: 'status' }, y);
+  };
+  const bagSatiri = () => {
+    const s = serit(iki('Zincirine de işlensin mi?', 'Mark your chain too?'), iki('Zincirini sen seçersin', 'You choose the chain'), () => zincirSec(() => ana(null)), 'serit', 'zincir');
+    s.dataset.bag = '1';
+    return s;
+  };
+  /** Son yapılan: dünse ve bugünse öyle söyler */
+  const sonSerit = () => {
+    const x = Kayit.sonSeans(S);
+    if (!x) return null;
+    const f = Kayit.fark(x.g, bugun());
+    const ne = x.spor ? Kayit.sporAdi(x) : setMetni(Kayit.setSayisi(x));
+    const ad = f === 0 ? (x.spor ? iki('Bugün', 'Today') : iki('Bugünkü antrenman', 'Today’s workout')) : f === 1 ? (x.spor ? iki('Dün', 'Yesterday') : iki('Dünkü antrenman', 'Yesterday’s workout')) : iki('Geçen sefer', 'Last time');
+    return serit(ad, [f > 1 && tarih(x.g), x.spor && ne, dkMetni(x.dk), f < 2 && !x.spor && ne].filter(Boolean).join(', '), () => seansSayfasi(x.id), 'serit', 'takvim');
+  };
+  function ana(yon = 'geri') {
+    if (acikSayfa) acikSayfa();
+    if (!S.girdi) return ilkAcilis(yon);
+    const b = bugun();
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Gelişim', 'Progress'), on: () => gelisim(), html: `${Dock.simge('seviye', 30)}<span>${iki('Gelişim', 'Progress')}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 32) })));
+    const kapali = S.uid && oturumBelli && !hesap && serit(iki('Oturumun kapandı', 'You’ve been signed out'), iki('Kaydın yalnızca bu cihazda', 'Kept only on this device'), ayarlar, 'serit renk', 'kilit');
+    const uyari = yazamadi && el('p', { class: 'uyari' }, iki('Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.', 'This browser doesn’t allow saving data. If you’re in a private tab, open it in a normal one.'));
+    const baska = dugme(iki('Başka bir spor yaptım', 'I did another sport'), baskaSpor, 'dugme bos');
+    const son = [uyari, kapali, bagSor() && bagSatiri(), sonSerit()];
+    const p = Kayit.siradaki(S);
+    const plan = p && Kayit.planlar(S).find((x) => x.id === p);
+    if (!S.acik && (!plan || !plan.h.length)) {
+      return goster(yon, bas, halkaCiz(), bosSatir(),
+        el('div', { class: 'ortali', style: 'margin-top:22px' }, el('b', { style: 'font-size:calc(22px * var(--g-y2, 1))' }, iki('Bugün ne yapıyorsun?', 'What are you doing today?')), el('p', { style: 'margin-top:6px' }, iki('İlk antrenmanını yaparken kur. Sonraki sefer aynısı hazır gelir.', 'Build your first workout as you do it. Next time the same one is ready.'))),
+        el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme(iki('İlk hareketi ekle', 'Add the first exercise'), () => hareketEkle(p, { don: eve, sonra: (k, kim) => { basla(kim, k); } }), 'dugme'), baska), son);
+    }
+    const dinlen = !S.acik && Kayit.gunDurumu(S, b) !== 1 && Kayit.gunDurumu(S, Kayit.ekle(b, -1)) === 1;
+    const oldu = !S.acik && Kayit.gunDurumu(S, b) === 1;
+    const no = S.acik ? S.acik.p : p;
+    const l = S.acik ? S.acik.h.map((x) => x.k) : plan.h;
+    const ad = Kayit.planAdi(S, no);
+    const say = S.acik && Kayit.acikSay(S.acik);
+    const not = !S.acik && Kayit.seanslar(S).filter((x) => x.p === p && !x.spor).pop();
+    goster(yon, bas, halkaCiz(), dinlen ? el('p', { class: 'bosGun', role: 'status' }, iki('Dün yaptın, bugün dinlenebilirsin.', 'You worked out yesterday, you can rest today.')) : bosSatir(),
+      el('div', { class: 'sirada' }, el('h2', {}, dinlen || oldu ? iki(`Sırada ${ad}`, `Next: ${ad}`) : ad), !S.acik && dugme(iki('Düzenle', 'Edit'), () => duzenle(p), 'yazi')),
+      el('p', { class: 'sola' }, say ? iki(`${say.n} setin ${say.y} tanesi yapıldı`, `${say.y} of ${say.n} sets done`) : l.map((k) => Kayit.hareket(S, k).ad).join(', ')),
+      not && not.not && el('p', { class: 'gecen' }, iki('Geçen sefer: ', 'Last time:\u00a0'), el('b', {}, not.not)),
+      el('div', { class: 'yigin', style: 'margin-top:18px' }, S.acik ? dugme(iki('Antrenmana dön', 'Back to the workout'), () => antrenman(), 'dugme cekti') : dugme(iki('Başla', 'Start'), () => basla(p), dinlen || oldu ? 'dugme bos' : 'dugme cekti'), !S.acik && baska),
+      son);
+  }
+
+  // ---- hareket ekleme ----
+  /** Arama kutusu boşken gösterilenler */
+  const COK = ['squat', 'bench', 'kurek', 'omuzpres', 'onsirt', 'bacakpres', 'sinav', 'plank'];
+  /** p: hangi antrenmana, yoksa yenisi açılır. sonra(hareket, antrenman) */
+  function hareketEkle(p, { don, sonra }) {
+    const plan = Kayit.planlar(S).find((x) => x.id === p);
+    const var_ = new Set([...(plan ? plan.h : []), ...(S.acik && S.acik.p === p ? S.acik.h.map((x) => x.k) : [])]);
+    const sonuc = el('div', { class: 'sonuclar' });
+    const elle = el('div', {});
+    const kutu = el('input', { type: 'search', class: 'araKutu', placeholder: iki('Hareketin adı', 'Exercise name'), 'aria-label': iki('Hareket ara', 'Search for an exercise'), autocomplete: 'off', enterkeyhint: 'search', maxlength: '40' });
+    const ekle = (k) => {
+      let kim = p;
+      if (!plan) {
+        kim = kimlik();
+        koy('plan', kim, { h: k, s: Math.max(0, ...Kayit.planlar(S).map((x) => x.s || 0)) + 1 });
+      } else if (!plan.h.includes(k)) degistir('plan', kim, { h: [...plan.h, k].join(' ') });
+      sonra(k, kim);
+    };
+    const satir = (h) => {
+      const oldu = var_.has(h.id);
+      return el('button', { type: 'button', class: 'serit', disabled: oldu, on: () => ekle(h.id) }, Dock.im(TUR_IM[h.tur]), el('span', {}, el('b', {}, h.ad), el('span', {}, oldu ? iki('Bu antrenmanda var', 'Already in this workout') : TUR[h.tur])), el('span', { html: ikon(oldu ? 'tik' : 'arti', 22) }));
+    };
+    const turSor = (ad) => {
+      const kapat = sayfa(ad, el('h2', {}, ad), el('p', { class: 'sola' }, iki('Bu harekette ne yazacaksın?', 'What will you write down for this exercise?')), el('div', { class: 'yigin' }, Object.entries(TUR).map(([t, y]) => dugme(y, () => {
+        const k = kimlik();
+        koy('hareket', k, { ad, tur: t });
+        kapat();
+        ekle(k);
+      }, 'dugme bos'))));
+    };
+    const ciz = () => {
+      const q = kutu.value.trim().replace(/\s+/g, ' ');
+      // Kendi eklediği hareketler de bulunur
+      const kendi = Object.entries(S.hareket).filter(([id, h]) => h.ad && !h.sil && !Hareketler.hazir(id)).map(([id]) => Kayit.hareket(S, id));
+      const s = Hareketler.sade(q);
+      const l = q ? [...kendi.filter((h) => ` ${Hareketler.sade(h.ad)}`.includes(` ${s}`)), ...Hareketler.ara(q)].slice(0, 20) : [...kendi, ...COK.map(Hareketler.hazir)];
+      sonuc.replaceChildren(...l.map(satir));
+      const tam = l.some((h) => Hareketler.sade(h.ad) === s);
+      elle.replaceChildren(...(q.length > 1 && !tam ? [el('h2', {}, iki('Listede yoksa', 'Not in the list?')), el('button', { type: 'button', class: 'serit', on: () => turSor(Dock.basHarf(q)) }, Dock.im('duzenle'), el('span', {}, el('b', {}, iki(`“${q}” adıyla ekle`, `Add as “${q}”`)), el('span', {}, iki('Ağırlık, tekrar ya da süre', 'Weight, reps or time'))), el('span', { html: ikon('arti', 22) }))] : []));
+    };
+    kutu.addEventListener('input', ciz);
+    ciz();
+    iceri(ust(iki('Hareket ekle', 'Add an exercise'), null, don), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: Dock.simge('ara', 30) }), kutu), sonuc, elle));
+  }
+
+  // ---- antrenman ----
+  /** yeni: az önce eklenen hareket, kutusu açık gelir ki ağırlığı yazılsın */
+  function basla(p, yeniHareket = null) {
+    const plan = Kayit.planlar(S).find((x) => x.id === p);
+    if (!S.acik) S.acik = { p, g: bugun(), b: Date.now(), son: 0, h: plan.h.map((k) => ({ k, s: Kayit.hazirla(S, k) })) };
+    yaz(true);
+    antrenman('ileri', yeniHareket);
+  }
+  let ses = null;
+  /** Ses yalnızca dokununca açılabilir, ilk sette hazırlanır */
+  const sesAc = () => {
+    if (!ayar().ses) return;
+    try {
+      ses = ses || new (window.AudioContext || window.webkitAudioContext)();
+      if (ses.state !== 'running') ses.resume();
+    } catch (e) { /* ses yoksa çubuk yine dolar */ }
+  };
+  const can = () => {
+    if (!ses || !ayar().ses) return;
+    for (const [ne, hz] of [[0, 880], [0.28, 1174.7]]) {
+      const [o, k, t] = [ses.createOscillator(), ses.createGain(), ses.currentTime + ne];
+      o.type = 'sine';
+      o.frequency.value = hz;
+      k.gain.setValueAtTime(0.0001, t);
+      k.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
+      k.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      o.connect(k).connect(ses.destination);
+      o.start(t);
+      o.stop(t + 1);
+    }
+  };
+  /** Antrenman ekranı açıkken telefon kararmaz (ayarlardan kapanır) */
+  let uyanik = null;
+  const uyanikKal = async () => {
+    if (!ayar().ekran || !navigator.wakeLock || document.hidden || !ekran.querySelector('[data-antrenman]')) return;
+    try {
+      uyanik = await navigator.wakeLock.request('screen');
+      if (!ekran.querySelector('[data-antrenman]')) uyu();
+    } catch (e) { /* pil azsa telefon izin vermez */ }
+  };
+  const uyu = () => { if (uyanik) uyanik.release().catch(() => {}); uyanik = null; };
+
+  function antrenman(yon = 'ileri', acilan = null) {
+    const A = S.acik;
+    if (!A) return ana('geri');
+    /** Açık kutu: kaçıncı hareket, kaçıncı set */
+    let ac = acilan ? { i: A.h.findIndex((x) => x.k === acilan), j: 0 } : null;
+    const sonraki = (h) => h.s.findIndex((x) => !x.y);
+    const sayi = el('span', {});
+    const liste = el('div', { class: 'hkler' });
+    const cubuk = el('div', { class: 'cubuk' });
+    const sakla = () => yaz(true);
+    const geri = () => antrenman('geri');
+
+    const kgYazi = (h, t, j) => (t.tur === 'a' ? (h.s[j].kg > 0 ? Kayit.agirlik(S, h.s[j].kg) : iki('Ağırlık yaz', 'Add weight')) : t.tur === 's' ? iki('saniye', 'seconds') : iki('tekrar', 'reps'));
+    const yapti = (i, j, n = null) => {
+      const h = A.h[i];
+      h.s[j].y = 1;
+      if (n !== null) h.s[j].n = n;
+      A.son = Date.now();
+      const { n: hepsi, y } = Kayit.acikSay(A);
+      const sn = Kayit.hareket(S, h.k).dinlen;
+      A.din = y < hepsi && sn > 0 ? { b: Date.now(), sn } : null;
+      if (ac && ac.i === i) { const k = sonraki(h); ac = k < 0 ? null : { i, j: k }; }
+      sakla();
+      kutuCiz(i, j);
+      cubukCiz();
+    };
+    const dokun = (i, j) => {
+      sesAc();
+      const h = A.h[i];
+      const t = Kayit.hareket(S, h.k);
+      // Yapılmış sete dokununca sayısı düzeltilir ya da geri alınır
+      if (h.s[j].y) {
+        const eski = ac;
+        ac = ac && ac.i === i && ac.j === j ? null : { i, j };
+        if (eski && eski.i !== i) kutuCiz(eski.i);
+        return kutuCiz(i);
+      }
+      if (t.tur !== 's') return yapti(i, j);
+      const once = A.say;
+      A.say = { i, j, b: Date.now() };
+      A.din = null;
+      sakla();
+      if (once) kutuCiz(once.i);
+      kutuCiz(i);
+      cubukCiz();
+    };
+    const sayBitir = (n) => {
+      const { i, j } = A.say;
+      A.say = null;
+      yapti(i, j, Math.max(1, n));
+    };
+    /** yeniSet: karalaması o an çizilen set */
+    const setler = (i, yeniSet) => {
+      const h = A.h[i];
+      const t = Kayit.hareket(S, h.k);
+      const sira = sonraki(h);
+      // Kalın çizgi yalnızca başlanan hareketin sıradaki setindedir; hiç başlanmadıysa ilk hareketin
+      const simdi = A.say ? A.say.i : ac ? ac.i : A.h.findIndex((x) => x.s.some((y) => y.y) && x.s.some((y) => !y.y));
+      const benim = simdi < 0 ? A.h.findIndex((x) => x.s.some((y) => !y.y)) === i : simdi === i;
+      return el('div', { class: 'setler' }, h.s.map((x, j) => el('button', { type: 'button', class: `set${x.y ? ' oldu' : benim && j === sira ? ' simdi' : ''}${ac && ac.i === i && ac.j === j && x.y ? ' secili' : ''}`, 'data-set': `${i}-${j}`, 'aria-label': iki(`${t.ad}, ${j + 1}. set, ${Kayit.olcu(t.tur, x.n)}${x.y ? ', yapıldı, düzelt' : t.tur === 's' ? ', süreyi başlat' : ', yaptım'}`, `${t.ad}, set ${j + 1}, ${Kayit.olcu(t.tur, x.n)}${x.y ? ', done, edit' : t.tur === 's' ? ', start the timer' : ', I did it'}`), on: () => dokun(i, j) }, !!x.y && el('i', { html: KARALAMA.replace('KLAS', j === yeniSet ? 'ciz' : '') }), el('span', {}, String(x.n)))));
+    };
+    const kutu = (i, yeniSet = -1) => {
+      const h = A.h[i];
+      const t = Kayit.hareket(S, h.k);
+      const acik = ac && ac.i === i ? ac.j : -1;
+      const sira = sonraki(h);
+      const j = acik >= 0 ? acik : sira < 0 ? h.s.length - 1 : sira;
+      const gecen = Kayit.gecmis(S, h.k).pop();
+      const g = gecen && gecen.s[j];
+      const kg = el('button', { type: 'button', class: 'kg', 'data-kg': String(i), 'aria-expanded': String(acik >= 0), 'aria-label': iki(`${t.ad}, ${kgYazi(h, t, j)}, değiştir`, `${t.ad}, ${kgYazi(h, t, j)}, change`), on: () => {
+        const eski = ac;
+        ac = acik >= 0 ? null : { i, j };
+        if (eski && eski.i !== i) kutuCiz(eski.i);
+        kutuCiz(i);
+      } }, kgYazi(h, t, j));
+      const sonKg = gecen ? gecen.s[0].kg : 0;
+      const tuttu = h.s.every((x) => !x.y && x.kg === sonKg) && Kayit.tutturdu(S, h.k);
+      const e = el('section', { class: acik >= 0 || (A.say && A.say.i === i) ? 'hk acik' : 'hk', 'aria-label': t.ad }, el('div', { class: 'hkUst' }, el('b', {}, t.ad), kg));
+      let s = setler(i, yeniSet);
+      e.append(s);
+      if (tuttu) e.append(el('p', { class: 'ip' }, iki('Hedefini iki kez üst üste tutturdun.', 'You hit your goal twice in a row.')));
+      if (acik < 0) return e;
+      const tazele = () => {
+        sakla();
+        const y = setler(i);
+        s.replaceWith(y);
+        s = y;
+        kg.textContent = kgYazi(h, t, j);
+      };
+      const b = agirlikBirimi();
+      e.append(...el('div', {},
+        el('p', { class: 'ayr' }, `${iki(`${j + 1}. set`, `Set ${j + 1}`)}${g ? iki(`, geçen sefer ${g.kg > 0 ? `${Kayit.agirlik(S, g.kg)}, ` : ''}${Kayit.olcu(t.tur, g.n)}`, `, last time ${g.kg > 0 ? `${Kayit.agirlik(S, g.kg)}, ` : ''}${Kayit.olcu(t.tur, g.n)}`) : ''}`),
+        t.not && el('p', { class: 'nt' }, el('span', { html: Dock.simge('duzenle', 24) }), t.not),
+        t.tur === 'a' && adimla({ ad: iki('Ağırlık', 'Weight'), birim: b, adim: Kayit.goster(t.artis, b), az: 0, cok: b === 'lb' ? 1500 : 700, ondalik: true }, Kayit.goster(h.s[j].kg, b), (v) => {
+          // Değişen ağırlık kalan setlere de geçer, yapılmış set yalnızca kendisi düzelir
+          for (let x = j; x < (h.s[j].y ? j + 1 : h.s.length); x++) if (x === j || !h.s[x].y) h.s[x].kg = Kayit.kiloYap(v, b);
+          tazele();
+        }),
+        adimla({ ad: t.tur === 's' ? iki('Süre', 'Time') : iki('Tekrar', 'Reps'), birim: t.tur === 's' ? iki('saniye', 'sec') : iki('tekrar', 'reps'), adim: t.tur === 's' ? 5 : 1, cok: t.tur === 's' ? 3600 : 500 }, h.s[j].n, (v) => { h.s[j].n = v; tazele(); }),
+        !!h.s[j].y && dugme(iki('Bu seti geri al', 'Undo this set'), () => { h.s[j].y = 0; A.din = null; ac = null; sakla(); kutuCiz(i); cubukCiz(); }, 'yazi ortaYazi'),
+        el('button', { type: 'button', class: 'gc', on: () => hareketGecmisi(h.k, { don: geri, p: A.p }) }, iki('Geçmişi ve ayarı', 'History and settings'), el('span', { html: ikon('ileri', 22) }))).childNodes);
+      return e;
+    };
+    function kutuCiz(i, yeniSet = -1) {
+      const odak = document.activeElement && liste.contains(document.activeElement) ? document.activeElement.dataset : null;
+      // Kalın çizgi başka kutuya geçebilir, öteki kutuların yalnızca yuvarlakları tazelenir
+      A.h.forEach((_, x) => { if (x === i) liste.children[x].replaceWith(kutu(x, yeniSet)); else liste.children[x].querySelector('.setler').replaceWith(setler(x)); });
+      const yer = odak && (odak.set ? `[data-set="${odak.set}"]` : odak.kg ? `[data-kg="${odak.kg}"]` : null);
+      const e = yer && liste.querySelector(yer);
+      if (e) e.focus({ preventScroll: true });
+      const t = Kayit.acikSay(A);
+      sayi.textContent = iki(`${t.y} / ${t.n} set`, `${t.y} / ${t.n} sets`);
+    }
+
+    // Alttaki çubuk: dinlenme ya da süren hareket
+    let cizim = null;
+    const isle = () => {
+      if (!S.acik || !cizim) return;
+      const sn = (Date.now() - cizim.b) / 1000;
+      const oran = Math.min(1, Math.max(0, sn / cizim.sn));
+      cizim.dolu.style.width = `${(oran * 100).toFixed(1)}%`;
+      if (cizim.tur === 'say') {
+        cizim.yazi.textContent = Kayit.saat(Math.min(sn, cizim.sn));
+        if (sn >= cizim.sn) { can(); sayBitir(cizim.sn); }
+        return;
+      }
+      cizim.yazi.textContent = Kayit.saat(Math.max(0, Math.ceil(cizim.sn - sn)));
+      if (sn < cizim.sn) return;
+      // Arkada kalıp çoktan bittiyse çalmaz
+      if (sn < cizim.sn + 3) can();
+      A.din = null;
+      sakla();
+      cubukCiz(iki('Dinlenme bitti.', 'Rest is over.'));
+    };
+    function cubukCiz(soz = '') {
+      const t = Kayit.acikSay(A);
+      const satir = (ad, kalip) => {
+        const dolu = el('i', {});
+        const yazi = el('span', { class: 'sn' });
+        cizim = { ...kalip, dolu, yazi };
+        return el('div', { class: 'din' }, el('span', { class: 'dinAd' }, ad), el('span', { class: 'dinYol', 'aria-hidden': 'true' }, dolu), yazi);
+      };
+      cizim = null;
+      const bitirD = (sinif) => dugme(iki('Antrenmanı bitir', 'End workout'), bitirSor, sinif, { disabled: !t.y });
+      if (A.say) {
+        const h = A.h[A.say.i];
+        cubuk.replaceChildren(satir(Kayit.hareket(S, h.k).ad, { tur: 'say', b: A.say.b, sn: h.s[A.say.j].n }), el('div', { class: 'iki' }, dugme(iki('Baştan başla', 'Start over'), () => { A.say.b = Date.now(); sakla(); cubukCiz(); }, 'dugme bos'), dugme(iki('Bitir', 'Done'), () => sayBitir(Math.round((Date.now() - A.say.b) / 1000)))));
+      } else cubuk.replaceChildren(...[A.din ? satir(iki('Dinlen', 'Rest'), { tur: 'din', ...A.din }) : soz && el('p', { class: 'dinBitti', role: 'status' }, soz), bitirD(t.y === t.n ? 'dugme' : 'dugme bos')].filter(Boolean));
+      isle();
+    }
+    const bitirSor = () => {
+      const t = Kayit.acikSay(A);
+      if (t.y === t.n) return bitti();
+      const kapat = sayfa(iki('Antrenmanı bitir', 'End workout'), el('h2', {}, iki('Antrenman bitsin mi?', 'End the workout?')), el('p', { class: 'sola' }, iki(`${t.n - t.y} set yapılmadı, yapılmamış kalacak.`, `${cogul(t.n - t.y, 'set')} not done yet, they’ll stay that way.`)), el('div', { class: 'yigin' }, dugme(iki('Bitir', 'End it'), () => { kapat(); bitti(); }), dugme(iki('Antrenmana dön', 'Back to the workout'), () => kapat(), 'dugme bos')));
+    };
+    const bitti = () => {
+      const id = kimlik();
+      koy('seans', id, Kayit.bitir(A, Date.now()));
+      S.acik = null;
+      if (S.tek.secili) koy('tek', 'secili', { id: '' });
+      gunGonder(A.g);
+      yaz();
+      bitis(id);
+    };
+    const cik = () => {
+      if (!Kayit.acikSay(A).y) { S.acik = null; yaz(true); return eve(); }
+      const kapat = sayfa(iki('Antrenmandan çık', 'Leave the workout'), el('h2', {}, iki('Sonra devam edecek misin?', 'Will you continue later?')), el('p', { class: 'sola' }, iki('Yaptığın setler burada durur, ana ekrandan geri dönersin.', 'The sets you did stay here. You can come back from the home screen.')), el('div', { class: 'yigin' }, dugme(iki('Sonra devam edeceğim', 'I’ll continue later'), () => { kapat(); eve(); }), dugme(iki('Antrenmanı sil', 'Delete the workout'), () => { S.acik = null; yaz(true); kapat(); eve(); }, 'yazi tehlike ortaYazi')));
+    };
+    const bas = ust(Kayit.planAdi(S, A.p), sayi, cik, iki('Kapat', 'Close'));
+    bas.dataset.antrenman = '1';
+    A.h.forEach((_, i) => liste.append(kutu(i)));
+    const govde = [bas, liste, dugme(iki('Hareket ekle', 'Add an exercise'), () => hareketEkle(A.p, { don: geri, sonra: (k) => {
+      if (!A.h.some((x) => x.k === k)) A.h.push({ k, s: Kayit.hazirla(S, k) });
+      sakla();
+      antrenman('geri', k);
+    } }), 'yazi ortaYazi'), cubuk];
+    if (yon === 'geri') goster('geri', ...govde);
+    else iceri(...govde);
+    ekran.classList.add('an');
+    const t = Kayit.acikSay(A);
+    sayi.textContent = iki(`${t.y} / ${t.n} set`, `${t.y} / ${t.n} sets`);
+    cubukCiz();
+    const saat = setInterval(isle, 250);
+    uyanikKal();
+    birakirken = () => { clearInterval(saat); cizim = null; ekran.classList.remove('an'); setTimeout(() => { if (!ekran.querySelector('[data-antrenman]')) uyu(); }, 0); };
+    if (ac) { const e = liste.children[ac.i]; if (e) e.scrollIntoView({ block: 'center' }); }
+  }
+
+  // ---- bitiş ----
+  /** Günebakan'a işaretin gidip gitmediğini söyleyen kutu */
+  const isaretKutusu = (g) => {
+    if (!zincir()) return bagSor() && dugme(iki('Zincirine de işlensin', 'Mark my chain too'), () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
+    // İş günü zincirine hafta sonu, tatil ve izin günü yazılmaz; kayıt burada durur
+    if (!Kayit.islenir(S, g)) return el('p', { class: 'sola', role: 'status', style: 'margin-top:14px' }, iki(`${g === bugun() ? 'Bugün' : 'O gün'} iş günü değil, “${zincir().ad}” zinciri değişmedi.`, `${g === bugun() ? 'Today' : 'That day'} isn’t a workday, so the “${zincir().ad}” chain didn’t change.`));
+    const yazi = el('span', {}, iki('İşaretleniyor', 'Marking'));
+    clearTimeout(bekleyenEsitleme);
+    Promise.resolve(esitliyor).then(() => esitle()).then((oldu) => { yazi.textContent = oldu && !(g in S.bekleyen) ? iki('Günebakan’da işaretlendi', 'Marked in Günebakan') : iki('İnternet gelince Günebakan’da işaretlenecek', 'Will be marked in Günebakan once you’re online'); });
+    const gunes = g === bugun() && Dock.gunesKoy(zincir().id, g);
+    return el('div', { class: 'gunebakan', role: 'status' }, gunes ? el('i', { html: gunes.svg }) : el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, iki('Yaptım', 'I did it')), yazi, gunes && el('span', { class: 'kalan' }, gunes.yazi)));
+  };
+  /** Halka kapanınca arada bir kendi eski sözü (ortak/soz.js). Yoksa null */
+  const eskiSoz = (g) => {
+    const s = zincir() && Dock.eskiSoz({ zincir: zincir().id, hafta: Kayit.pazartesi(g), liste: Dock.sozListesi(zincirler || [], { ...yanlar }, zincir().id) });
+    return s && el('div', { class: 'eskiSoz' }, el('span', {}, Dock.sozYeri(s)), el('b', {}, `“${s.m}”`));
+  };
+  /** Bir antrenman ya da başka spor kaydedilince: haftanın halkası, artanlar ve Günebakan'daki işaret */
+  function bitis(id) {
+    const x = Kayit.seanslar(S).find((y) => y.id === id);
+    const h = Kayit.halka(S, bugun());
+    const ilkMi = Kayit.seanslar(S).filter((y) => y.g === x.g).length === 1 && Kayit.pazartesi(x.g) === Kayit.pazartesi(bugun()) && Kayit.islenir(S, x.g);
+    const kapandi = ilkMi && h.sayilan === h.hedef;
+    const ozet = [dkMetni(x.dk), !x.spor && setMetni(Kayit.setSayisi(x))].filter(Boolean).join(', ');
+    const artan = x.spor ? [] : Kayit.artanlar(S, id);
+    const yaz1 = (a, v) => (a.tur === 'kg' ? Kayit.agirlik(S, v) : Kayit.olcu(Kayit.hareket(S, a.k).tur, v));
+    const notD = dugme('', () => notSayfasi(iki('Antrenman notu', 'Workout note'), iki('Bir dahaki sefere ana ekranda karşına çıkar.', 'You’ll see it on the home screen next time.'), S.seans[id].not || '', (m) => { degistir('seans', id, { not: m }); notYaz(); }), 'yazi');
+    const notYaz = () => { notD.textContent = S.seans[id].not ? iki('Notu düzelt', 'Edit the note') : iki('Not ekle', 'Add a note'); };
+    notYaz();
+    iceri(el('div', { class: 'bitti' },
+      halkaCiz({ yeni: ilkMi && h.sayilan <= h.hedef ? h.sayilan - 1 : -1, sinif: 'genis' }),
+      el('h1', {}, kapandi ? iki('Halkan kapandı.', 'Your ring is closed.') : x.spor ? Kayit.sporAdi(x) : iki('Antrenman bitti.', 'Workout done.')),
+      el('p', { class: 'bittiOzet' }, `${kapandi && x.spor ? `${Kayit.sporAdi(x)}, ` : ''}${ozet}.`),
+      artan.length > 0 && el('div', { class: 'artan' }, artan.map((a) => el('div', {}, el('span', {}, Kayit.hareket(S, a.k).ad), el('span', {}, yaz1(a, a.a), el('span', { class: 'ok', html: ikon('ileri', 16) }), el('b', {}, yaz1(a, a.b)))))),
+      kapandi && eskiSoz(x.g),
+      isaretKutusu(x.g)),
+      el('div', { class: 'alt' }, dugme(iki('Tamam', 'OK'), eve), !x.spor && notD));
+    ekran.classList.add('renkli');
+  }
+  const notSayfasi = (baslik, aciklama, deger, kaydet) => {
+    const m = metinAlani(deger, '', { id: 'not', rows: '3', maxlength: '160', 'aria-label': baslik });
+    const kapat = sayfa(baslik, el('h2', {}, baslik), el('p', { class: 'sola' }, aciklama), m, el('div', { class: 'yigin' }, dugme(iki('Kaydet', 'Save'), () => { kapat(); kaydet(m.value.trim().replace(/\s+/g, ' ')); })));
+    m.focus();
+  };
+
+  // ---- başka spor ----
+  function baskaSpor() {
+    const son = Kayit.seanslar(S).filter((x) => x.spor);
+    const gecen = son[son.length - 1];
+    const o = { spor: gecen ? gecen.spor : 'hali', dk: gecen ? gecen.dk : 60, g: bugun(), ad: gecen && gecen.ad ? gecen.ad : '' };
+    const ad = el('input', { type: 'text', class: 'alan tekSatir', maxlength: '30', placeholder: iki('Örneğin: pilates', 'For example: pilates'), 'aria-label': iki('Sporun adı', 'Name of the sport'), autocomplete: 'off', value: o.ad });
+    const d = dugme(iki('Yaptım', 'I did it'), () => {
+      const id = kimlik();
+      koy('seans', id, { g: o.g, dk: o.dk, spor: o.spor, ...(o.spor === 'baska' ? { ad: Dock.basHarf(o.ad) } : null) });
+      gunGonder(o.g);
+      yaz();
+      kapat();
+      bitis(id);
+    }, 'dugme cekti');
+    const bak = () => { ad.hidden = o.spor !== 'baska'; d.disabled = o.spor === 'baska' && !o.ad; };
+    ad.addEventListener('input', () => { o.ad = ad.value.trim().replace(/\s+/g, ' '); bak(); });
+    bak();
+    const kapat = sayfa(iki('Ne yaptın?', 'What did you do?'), el('h2', {}, iki('Ne yaptın?', 'What did you do?')),
+      secenek(iki('Spor', 'Sport'), o.spor, [...Kayit.SPORLAR.map((x) => [x, Kayit.sporAdi({ spor: x })]), ['baska', iki('Başka', 'Other')]], (x) => { o.spor = x; bak(); if (x === 'baska') ad.focus(); }), ad,
+      // Gece yarısından sonra dünkü maç da yazılabilir
+      Dock.geceMi() && secenek(iki('Ne zaman', 'When'), o.g, [[bugun(), iki('Bugün', 'Today')], [Kayit.ekle(bugun(), -1), iki('Dün', 'Yesterday')]], (g) => { o.g = g; }),
+      el('div', { class: 'ayr' }, adimla({ ad: iki('Süre', 'Time'), birim: iki('dakika', 'min'), adim: 5, cok: 600 }, o.dk, (v) => { o.dk = v; })),
+      el('div', { class: 'yigin' }, d, dugme(iki('Vazgeç', 'Cancel'), () => kapat(), 'yazi ortaYazi')));
+  }
+  const secenek = (ad, secili, l, degisti) => {
+    const kutu = el('div', { class: 'cipler', role: 'radiogroup', 'aria-label': ad });
+    for (const [k, y] of l) kutu.append(dugme(y, (e) => { [...kutu.children].forEach((x) => x.setAttribute('aria-checked', String(x === e.currentTarget))); degisti(k); }, 'cip', { role: 'radio', 'aria-checked': String(k === secili) }));
+    return kutu;
+  };
+
+  // ---- gelişim ----
+  const yilBasi = () => `${bugun().slice(0, 4)}-01-01`;
+  /** "Ocaktan bugüne 38 gün yaptın." */
+  const toplamYazi = () => {
+    const l = Kayit.isaretliGunler(S);
+    const bu = l.filter((g) => g >= yilBasi());
+    if (!l.length) return iki('Yaptıkça burada birikir.', 'It builds up here as you work out.');
+    const ay = bu.length ? Number(bu[0].slice(5, 7)) - 1 : -1;
+    if (ay < 0) return iki(`Toplam ${l.length} gün yaptın.`, `${cogul(l.length, 'day')} in total.`);
+    if (ay === Number(bugun().slice(5, 7)) - 1) return iki(`Bu ay ${bu.length} gün yaptın.`, `${cogul(bu.length, 'day')} this month.`);
+    return iki(`${Dock.aylar()[ay]}${['tan', 'tan', 'tan', 'dan', 'tan', 'dan', 'dan', 'tan', 'den', 'den', 'dan', 'tan'][ay]} bugüne ${bu.length} gün yaptın.`, `${cogul(bu.length, 'day')} since ${Dock.aylar()[ay]}.`);
+  };
+  function gelisim(yon = 'ileri') {
+    const l = Kayit.yapilanHareketler(S);
+    const spor = Kayit.sporlar(S);
+    const govde = [docklu(ust(iki('Gelişim', 'Progress'))), el('div', { class: 'orta' }, el('p', { class: 'sola altYazi' }, toplamYazi()),
+      l.map((k) => {
+        const g = Kayit.gidis(S, k);
+        return el('button', { type: 'button', class: 'serit', on: () => hareketGecmisi(k, { don: () => gelisim('geri') }) }, el('span', {}, el('b', {}, Kayit.hareket(S, k).ad), el('span', {}, Kayit.gidisYazi(S, k))), g.l.length > 1 && el('span', { html: cizgi(g.l, 84, 36) }));
+      }),
+      spor.map((x) => el('button', { type: 'button', class: 'serit', on: () => sporGecmisi(x.ad) }, el('span', {}, el('b', {}, x.ad), el('span', {}, iki(`En son ${tamGun(x.l[x.l.length - 1].g)}`, `Last on ${tamGun(x.l[x.l.length - 1].g)}`))), el('b', { class: 'kez' }, iki(`${x.l.length} kez`, cogul(x.l.length, 'time'))))))];
+    if (yon === 'ileri') iceri(...govde);
+    else goster(yon, ...govde);
+  }
+  /** Kayıtlı günlerin tablosu. satir: [gün, orta, sağ, dokununca] */
+  const gunTablosu = (l, acikMi = false) => {
+    const kutu = el('div', { class: 'tablo' });
+    const ciz = (hepsi) => kutu.replaceChildren(...(hepsi ? l : l.slice(0, 5)).map(([g, a, b, on]) => el('button', { type: 'button', on }, el('span', {}, tarih(g)), a && el('b', {}, a), el('span', { class: 'sola' }, b), el('span', { html: ikon('ileri', 20) }))));
+    ciz(acikMi);
+    const daha = !acikMi && l.length > 5 && dugme(iki('Daha eskiler', 'Older ones'), () => { ciz(true); daha.remove(); }, 'yazi ortaYazi');
+    return [kutu, daha];
+  };
+  /** ctx: don (geri tuşu), p (hangi antrenmandan gelindi) */
+  function hareketGecmisi(k, ctx, yon = 'ileri') {
+    const h = Kayit.hareket(S, k);
+    const l = Kayit.gecmis(S, k).reverse();
+    const g = Kayit.gidis(S, k).l;
+    const yine = () => hareketGecmisi(k, ctx, null);
+    const ayarD = el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Hareketin ayarı', 'Exercise settings'), on: () => hareketAyari(k, { don: () => hareketGecmisi(k, ctx, 'geri'), p: ctx.p, cikinca: ctx.don }), html: Dock.simge('ayar', 32) });
+    const govde = [docklu(ust(h.ad, ayarD, ctx.don)), el('div', { class: 'orta' },
+      l.length > 0 ? el('div', { class: 'gidis' }, el('div', {}, el('b', {}, Kayit.gidisYazi(S, k)), el('span', { class: 'sola' }, iki(`${l.length} antrenman`, cogul(l.length, 'workout')))), g.length > 1 && el('div', { html: cizgi(g, 300, 110, true) })) : el('p', { class: 'sola altYazi' }, iki('Yaptıkça gelişimin burada çizilir.', 'Your progress is drawn here as you do it.')),
+      serit(iki('Notun', 'Your note'), h.not || iki('Alet ayarı, tutuş gibi bir şey yaz', 'Write a machine setting or a grip'), () => notSayfasi(h.ad, iki('Antrenmanda bu hareketin kutusunda görünür.', 'You’ll see it in this exercise’s box while working out.'), h.not, (m) => { degistir('hareket', k, { not: m }); yine(); }), 'serit', 'duzenle'),
+      l.length > 0 && el('h2', {}, iki('Yaptıkların', 'What you did')),
+      l.length > 0 && gunTablosu(l.map((x) => { const y = Kayit.seansYazi(S, k, x.s); return [x.g, y.kg, h.tur === 's' ? iki(`${y.n} saniye`, `${y.n} sec`) : h.tur === 't' || !y.kg ? iki(`${y.n} tekrar`, `${y.n} reps`) : y.n, () => setDuzelt(x.id, k, yine)]; })))];
+    if (yon === 'ileri') iceri(...govde);
+    else goster(yon, ...govde);
+  }
+  /** Eski bir günün setleri: yanlış yazılan düzeltilir ya da silinir */
+  function setDuzelt(id, k, sonra) {
+    const x = S.seans[id];
+    const hepsi = Kayit.yapilan(x.h);
+    const l = hepsi.filter((h) => h.k === k).flatMap((h) => h.s);
+    const t = Kayit.hareket(S, k);
+    const b = agirlikBirimi();
+    let j = l.length - 1;
+    const yer = el('div', { class: 'ayr' });
+    const ciz = () => yer.replaceChildren(...[
+      t.tur === 'a' && adimla({ ad: iki('Ağırlık', 'Weight'), birim: b, adim: Kayit.goster(t.artis, b), az: 0, cok: b === 'lb' ? 1500 : 700, ondalik: true }, Kayit.goster(l[j].kg, b), (v) => { l[j].kg = Kayit.kiloYap(v, b); }),
+      adimla({ ad: t.tur === 's' ? iki('Süre', 'Time') : iki('Tekrar', 'Reps'), birim: t.tur === 's' ? iki('saniye', 'sec') : iki('tekrar', 'reps'), adim: t.tur === 's' ? 5 : 1, cok: t.tur === 's' ? 3600 : 500 }, l[j].n, (v) => { l[j].n = v; }),
+    ].filter(Boolean));
+    const kaydet = () => {
+      let once = false;
+      const kalan = hepsi.flatMap((h) => { if (h.k !== k) return [h]; if (once || !l.length) return []; once = true; return [{ k, s: l }]; });
+      degistir('seans', id, kalan.length ? { h: Kayit.yapilanYaz(kalan) } : { sil: true });
+      if (!kalan.length) { gunGonder(x.g); yaz(); }
+      kapat();
+      sonra();
+    };
+    ciz();
+    const kapat = sayfa(tamGun(x.g), el('h2', {}, tamGun(x.g)), el('p', { class: 'sola' }, iki('Yanlış yazılan sete dokun, düzelt.', 'Tap the set that’s wrong and correct it.')),
+      secenek(iki('Set', 'Set'), j, l.map((_, i) => [i, iki(`${i + 1}. set`, `Set ${i + 1}`)]), (i) => { j = i; ciz(); }), yer,
+      el('div', { class: 'yigin' }, dugme(iki('Kaydet', 'Save'), kaydet), dugme(iki('Bu seti sil', 'Delete this set'), () => { l.splice(j, 1); kaydet(); }, 'yazi tehlike ortaYazi')));
+  }
+  function sporGecmisi(ad, yon = 'ileri') {
+    const x = Kayit.sporlar(S).find((y) => y.ad === ad);
+    if (!x) return gelisim('geri');
+    const govde = [docklu(ust(ad, null, () => gelisim('geri'))), el('div', { class: 'orta' }, el('p', { class: 'sola altYazi' }, iki(`${x.l.length} kez, toplam ${Kayit.sureYazi(x.l.reduce((t, y) => t + y.dk, 0))}`, `${cogul(x.l.length, 'time')}, ${Kayit.sureYazi(x.l.reduce((t, y) => t + y.dk, 0))} in total`)), gunTablosu(x.l.slice().reverse().map((y) => [y.g, '', dkMetni(y.dk), () => seansSayfasi(y.id, () => sporGecmisi(ad, 'geri'))])))];
+    if (yon === 'ileri') iceri(...govde);
+    else goster(yon, ...govde);
+  }
+  /** Yapılmış bir antrenman ya da spor: ne yapıldığı, süresi, notu */
+  function seansSayfasi(id, don = eve, yon = 'ileri') {
+    const x = Kayit.seanslar(S).find((y) => y.id === id);
+    if (!x) return don();
+    const yine = () => seansSayfasi(id, don, null);
+    const sure = () => {
+      let dk = x.dk;
+      const kapat = sayfa(iki('Süre', 'Time'), el('h2', {}, iki('Süre', 'Time')), adimla({ ad: iki('Süre', 'Time'), birim: iki('dakika', 'min'), adim: 5, cok: 600 }, dk, (v) => { dk = v; }), el('div', { class: 'yigin' }, dugme(iki('Kaydet', 'Save'), () => { degistir('seans', id, { dk }); kapat(); yine(); })));
+    };
+    const ad = x.spor ? Kayit.sporAdi(x) : Kayit.planAdi(S, x.p);
+    const sil = () => {
+      const kapat = sayfa(iki('Kaydı sil', 'Delete the entry'), el('h2', {}, iki('Bu kayıt silinsin mi?', 'Delete this entry?')), el('p', { class: 'sola' }, zincir() && Kayit.seanslar(S).filter((y) => y.g === x.g).length === 1 ? iki('Zincirindeki işareti de kalkar.', 'Its mark in your chain is removed too.') : iki('Gelişiminden de çıkar.', 'It’s removed from your progress too.')), el('div', { class: 'yigin' }, dugme(iki('Sil', 'Delete'), () => { degistir('seans', id, { sil: true }); gunGonder(x.g); yaz(); kapat(); don(); }), dugme(iki('Vazgeç', 'Cancel'), () => kapat(), 'dugme bos')));
+    };
+    const govde = [docklu(ust(tamGun(x.g), null, don)), el('div', { class: 'orta' }, el('p', { class: 'sola altYazi' }, x.spor ? ad : `${ad}, ${setMetni(Kayit.setSayisi(x))}`),
+      x.h.length > 0 && el('div', { class: 'tablo gun' }, x.h.map((h) => { const y = Kayit.seansYazi(S, h.k, h.s); const t = Kayit.hareket(S, h.k); return el('button', { type: 'button', on: () => setDuzelt(id, h.k, yine) }, el('span', {}, el('b', {}, t.ad), el('span', { class: 'sola' }, y.kg ? `${y.kg}: ${y.n}` : t.tur === 's' ? iki(`${y.n} saniye`, `${y.n} sec`) : iki(`${y.n} tekrar`, `${y.n} reps`))), el('span', { html: ikon('ileri', 20) })); })),
+      serit(iki('Süre', 'Time'), dkMetni(x.dk), sure, 'serit', 'saat'),
+      !x.spor && serit(iki('Antrenman notu', 'Workout note'), x.not || iki('Bir şey yaz', 'Write something'), () => notSayfasi(iki('Antrenman notu', 'Workout note'), iki('Bir dahaki sefere ana ekranda karşına çıkar.', 'You’ll see it on the home screen next time.'), x.not || '', (m) => { degistir('seans', id, { not: m }); yine(); }), 'serit', 'duzenle'),
+      dugme(iki('Bu kaydı sil', 'Delete this entry'), sil, 'yazi tehlike ortaYazi'))];
+    if (yon === 'ileri') iceri(...govde);
+    else goster(yon, ...govde);
+  }
+
+  // ---- düzenleme ----
+  const sureOku = (t) => { const [a, b] = t.split(':'); return b === undefined ? Number(a) : Number(a) * 60 + Number(b); };
+  /** ctx: don, p (hangi antrenmandan), cikinca (antrenmandan çıkarınca nereye) */
+  function hareketAyari(k, ctx) {
+    const h = Kayit.hareket(S, k);
+    const b = agirlikBirimi();
+    /** Süren antrenmanda set sayısı hemen değişir, yapılmış set silinmez */
+    const suren = S.acik && S.acik.h.find((x) => x.k === k);
+    const set = (v) => {
+      degistir('hareket', k, { set: v });
+      if (!suren) return;
+      while (suren.s.length < v) suren.s.push({ ...(suren.s[suren.s.length - 1] || { kg: 0, n: h.hedef }), y: 0 });
+      while (suren.s.length > v && !suren.s[suren.s.length - 1].y) suren.s.pop();
+      yaz(true);
+    };
+    const satir = (ad, d, deger, on) => el('div', { class: 'ayarAdim' }, el('b', {}, ad), adimla({ ad, sinif: 'sy dar', ...d }, deger, on));
+    const not = metinAlani(h.not, iki('Örneğin: raf 12. delik', 'For example: rack hole 12'), { id: 'not', rows: '2', maxlength: '160' });
+    not.addEventListener('input', () => degistir('hareket', k, { not: not.value.trim().replace(/\s+/g, ' ') }));
+    const icinde = Kayit.planlar(S).filter((p) => p.h.includes(k) && (!ctx.p || p.id === ctx.p));
+    iceri(docklu(ust(h.ad, null, ctx.don)), el('div', { class: 'orta' }, el('p', { class: 'sola altYazi' }, iki('Yalnızca bu hareket için geçerlidir.', 'These apply only to this exercise.')),
+      el('div', { class: 'ayarAdimlar' },
+        satir(iki('Set', 'Sets'), { cok: 10 }, h.set, set),
+        h.tur === 's' ? satir(iki('Hedef süre', 'Goal time'), { adim: 5, az: 5, cok: 3600, yaz: Kayit.saat, oku: sureOku }, h.hedef, (v) => degistir('hareket', k, { hedef: v })) : satir(iki('Hedef tekrar', 'Goal reps'), { cok: 100 }, h.hedef, (v) => degistir('hareket', k, { hedef: v })),
+        satir(iki('Dinlenme', 'Rest'), { adim: 15, az: 0, cok: 600, yaz: Kayit.saat, oku: sureOku }, h.dinlen, (v) => degistir('hareket', k, { dinlen: v })),
+        h.tur === 'a' && satir(iki('Artış', 'Step'), { adim: b === 'lb' ? 2.5 : 0.5, az: 0.5, cok: 50, ondalik: true, birim: b }, Kayit.goster(h.artis, b), (v) => degistir('hareket', k, { artis: Kayit.kiloYap(v, b) }))),
+      el('label', { class: 'etiket', for: 'not' }, iki('Not', 'Note')), not,
+      icinde.length > 0 && dugme(iki('Antrenmandan çıkar', 'Remove from the workout'), () => {
+        const once = icinde.map((p) => [p.id, p.h.join(' ')]);
+        for (const p of icinde) degistir('plan', p.id, { h: p.h.filter((x) => x !== k).join(' ') });
+        // Süren antrenmanda yapılmış setleri kalır
+        if (suren) { suren.s = suren.s.filter((x) => x.y); if (!suren.s.length) S.acik.h = S.acik.h.filter((x) => x !== suren); S.acik.say = null; yaz(true); }
+        const geriye = geriAl(iki(`${h.ad} çıkarıldı`, `${h.ad} removed`), () => { for (const [id, x] of once) degistir('plan', id, { h: x }); duzenle(icinde[0].id, null, null); });
+        if (suren) return (S.acik.h.length ? ctx.cikinca : eveBos)();
+        duzenle(icinde[0].id, geriye, 'geri');
+      }, 'yazi tehlike ortaYazi')));
+  }
+  /** Süren antrenmanda hareket kalmadıysa o da kapanır */
+  const eveBos = () => { S.acik = null; yaz(true); eve(); };
+
+  function duzenle(p, silinen = null, yon = 'ileri') {
+    const planlar = Kayit.planlar(S);
+    const plan = planlar.find((x) => x.id === p);
+    if (!plan) return eve();
+    const sec = (id) => { koy('tek', 'secili', { id }); duzenle(id, null, null); };
+    const yeniPlan = () => {
+      const id = kimlik();
+      koy('plan', id, { h: '', s: Math.max(...planlar.map((x) => x.s || 0)) + 1 });
+      sec(id);
+    };
+    const liste = el('div', { class: 'tablo sirali' });
+    const kaydet = () => degistir('plan', p, { h: [...liste.children].map((e) => e.dataset.k).join(' ') });
+    for (const k of plan.h) {
+      const h = Kayit.hareket(S, k);
+      const tut = el('button', { type: 'button', class: 'tutamac', 'aria-label': iki(`${h.ad}: sırasını değiştir, yukarı ve aşağı okla`, `${h.ad}: reorder with the up and down arrows`), html: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg>' });
+      const satir = el('div', { 'data-k': k }, el('button', { type: 'button', on: () => hareketAyari(k, { don: () => duzenle(p, null, 'geri'), p }) }, el('b', {}, h.ad), el('span', { class: 'sola' }, `${setMetni(h.set)}, ${Kayit.olcu(h.tur, h.hedef)}`)), tut);
+      // Tutulan satır yerinden oynamaz, komşusu öbür yanına geçer: parmak satırı bırakmaz
+      let y0 = null;
+      tut.addEventListener('pointerdown', (e) => { y0 = e.clientY; tut.setPointerCapture(e.pointerId); satir.classList.add('tutulan'); });
+      tut.addEventListener('pointermove', (e) => {
+        if (y0 === null) return;
+        const [once, sonra] = [satir.previousElementSibling, satir.nextElementSibling];
+        const d = e.clientY - y0;
+        if (once && d < -once.offsetHeight / 2) { y0 -= once.offsetHeight; satir.after(once); } else if (sonra && d > sonra.offsetHeight / 2) { y0 += sonra.offsetHeight; satir.before(sonra); }
+        satir.style.transform = `translateY(${e.clientY - y0}px)`;
+      });
+      const birak = () => { if (y0 === null) return; y0 = null; satir.style.transform = ''; satir.classList.remove('tutulan'); kaydet(); };
+      tut.addEventListener('pointerup', birak);
+      tut.addEventListener('pointercancel', birak);
+      tut.addEventListener('keydown', (e) => {
+        const [once, sonra] = [satir.previousElementSibling, satir.nextElementSibling];
+        if (e.key === 'ArrowUp' && once) satir.after(once);
+        else if (e.key === 'ArrowDown' && sonra) satir.before(sonra);
+        else return;
+        e.preventDefault();
+        kaydet();
+      });
+      liste.append(satir);
+    }
+    const adi = Kayit.planAdi(S, p);
+    const adD = el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Adını değiştir', 'Rename'), html: Dock.simge('duzenle', 30), on: () => {
+      const a = el('input', { type: 'text', class: 'alan tekSatir', maxlength: '30', placeholder: iki(`${plan.no}. antrenman`, `Workout ${plan.no}`), 'aria-label': iki('Antrenmanın adı', 'Workout name'), autocomplete: 'off', value: plan.ad || '' });
+      const kapat = sayfa(iki('Antrenmanın adı', 'Workout name'), el('h2', {}, iki('Antrenmanın adı', 'Workout name')), a, el('div', { class: 'yigin' }, dugme(iki('Kaydet', 'Save'), () => { degistir('plan', p, { ad: a.value.trim().replace(/\s+/g, ' ') }); kapat(); duzenle(p, null, null); })));
+      a.focus();
+    } });
+    const sil = () => {
+      const kapat = sayfa(iki('Antrenmanı sil', 'Delete the workout'), el('h2', {}, iki(`“${adi}” silinsin mi?`, `Delete “${adi}”?`)), el('p', { class: 'sola' }, iki('Yaptığın günler ve gelişimin kalır.', 'The days you did and your progress stay.')), el('div', { class: 'yigin' }, dugme(iki('Sil', 'Delete'), () => { degistir('plan', p, { sil: true }); kapat(); const k = Kayit.siradaki(S); if (k) duzenle(k, null, null); else eve(); }), dugme(iki('Vazgeç', 'Cancel'), () => kapat(), 'dugme bos')));
+    };
+    const cipler = secenek(iki('Antrenmanlar', 'Workouts'), p, planlar.map((x) => [x.id, x.ad || iki(`${x.no}.`, String(x.no))]), sec);
+    cipler.append(dugme(iki('Yeni antrenman', 'New workout'), yeniPlan, 'cip'));
+    const govde = [docklu(ust(adi, adD)), el('div', { class: 'orta' }, cipler, planlar.length > 1 && el('p', { class: 'sola', style: 'margin-top:10px' }, iki('Seçtiğin antrenman ana ekranda sırada olur.', 'The one you pick is next on the home screen.')), silinen,
+      plan.h.length > 0 ? liste : el('p', { class: 'ortali' }, iki('Bu antrenmanda hareket yok.', 'No exercises in this workout yet.')),
+      el('div', { class: 'yigin', style: 'margin-top:14px' }, dugme(iki('Hareket ekle', 'Add an exercise'), () => hareketEkle(p, { don: () => duzenle(p, null, 'geri'), sonra: () => duzenle(p, null, 'geri') }), 'dugme bos')),
+      dugme(iki('Bu antrenmanı sil', 'Delete this workout'), sil, 'yazi tehlike ortaYazi'))];
+    if (yon === 'ileri') iceri(...govde);
+    else goster(yon, ...govde);
+  }
+
+  // ---- ayarlar ----
+  function zincirSec(sonra) {
+    if (!S.uid && !kaynak()) {
+      const hata = el('p', { class: 'hata', role: 'status' });
+      const g = dugme(iki('Google ile giriş yap', 'Sign in with Google'), () => { g.disabled = true; girisYap((oldu) => { g.disabled = false; if (oldu) { kapat0(); zincirSec(sonra); } else hata.textContent = hesapHata; }); });
+      const kapat0 = sayfa('Günebakan', el('h2', {}, iki('Önce giriş yap', 'Sign in first')), el('p', { class: 'sola' }, iki('Zincirlerinin burada görünmesi için Günebakan’da kullandığın Google hesabıyla gir.', 'To see your chains here, sign in with the Google account you use in Günebakan.')), el('div', { class: 'yigin' }, g), hata);
+      return;
+    }
+    const kutu = el('div', { class: 'yigin' }, el('p', { class: 'sola' }, iki('Zincirlerin getiriliyor', 'Getting your chains')));
+    const kapat = sayfa('Günebakan', el('h2', {}, iki('Hangi zincir işaretlensin?', 'Which chain should be marked?')), kutu);
+    const doldur = () => {
+      const l = (zincirler || []).filter((c) => !c.archived && !c.quit);
+      const bagla = (z) => {
+        koy('tek', 'zincir', z || { id: '', ad: '' });
+        S.bekleyen = z ? Object.fromEntries(Kayit.isaretliGunler(S).map((g) => [g, 1])) : {};
+        S.bilinen = null;
+        yaz();
+        kapat();
+        Promise.resolve(esitliyor).then(() => esitle()).then(sonra);
+      };
+      kutu.replaceChildren(...[
+        ...l.map((c) => {
+          const sec = zincir() && zincir().id === c.id;
+          return el('button', { type: 'button', class: sec ? 'sira sec' : 'sira', 'aria-pressed': String(!!sec), on: () => bagla({ id: c.id, ad: c.name }) }, el('span', {}, c.name), sec && el('span', { html: ikon('tik', 22) }));
+        }),
+        l.length > 0 && el('p', { class: 'sola' }, iki('Spor yaptığın günler o zincirde “Yaptım” olarak işaretlenir.', 'The days you work out are marked as “I did it” in that chain.')),
+        !zincirler && el('p', { class: 'sola' }, hesapHata || iki('Zincirler getirilemedi. İnternetini kontrol et.', 'Couldn’t get your chains. Check your internet.')),
+        zincirler && !l.some((c) => c.id.startsWith('yan-spor')) && dugme(iki('Yeni Spor zinciri aç', 'Start a new Workout chain'), async () => {
+          const B = kaynak();
+          try {
+            const yeni = { ...B.yeniZincir({ uygulama: 'spor', ad: iki('Spor', 'Workout'), birakma: false, hafta: 3, saat: '19:00', bas: Kayit.isaretliGunler(S)[0] || bugun() }), id: Dock.yeniKimlik('spor', zincirler) };
+            await B.zincirAc(S.uid, yeni);
+            bagla({ id: yeni.id, ad: yeni.name });
+          } catch (e) { kutu.append(el('p', { class: 'hata' }, neden(e || {}))); }
+        }, 'dugme bos'),
+        zincir() ? dugme(iki('Bağlantıyı kaldır', 'Remove the link'), () => bagla(null), 'dugme bos') : bagSor() && dugme(iki('Zincire işlenmesin', 'Don’t mark a chain'), () => bagla(null), 'yazi', { style: 'align-self:center' }),
+      ].filter(Boolean));
+    };
+    const bekle = (n) => (kaynak() || n <= 0 ? Promise.resolve() : new Promise((ok) => setTimeout(ok, 150)).then(() => bekle(n - 1)));
+    bekle(20).then(() => Promise.resolve(esitliyor)).then(() => esitle()).then(doldur);
+  }
+  /** Resim, ad soyad ve e-posta. Resim açılmazsa yerine güneş gelir */
+  function kisiKarti() {
+    const B = window.SporBulut;
+    if (!hesap || !B) return el('p', {}, iki('Giriş yapıldı', 'Signed in'));
+    const { ad, resim } = B.kimlik(profil, hesap);
+    const yuz = el('span', { class: 'yuz', 'aria-hidden': 'true' });
+    if (resim.startsWith('https://')) {
+      const img = el('img', { src: resim.replace(/=s\d+-c$/, '=s192-c'), alt: '', referrerpolicy: 'no-referrer' });
+      img.addEventListener('error', () => { yuz.innerHTML = B.cizimi(B.VARSAYILAN); });
+      yuz.append(img);
+    } else yuz.innerHTML = B.cizimi(resim);
+    return el('div', { class: 'kisi' }, yuz, el('span', {}, el('b', {}, ad), el('span', { class: 'sola' }, hesap.eposta)));
+  }
+
+  function ayarlar() {
+    const ciz = (yon) => {
+      const hata = el('p', { class: 'hata', role: 'status' }, hesapHata);
+      const giris = dugme(iki('Google ile giriş yap', 'Sign in with Google'), () => {
+        giris.disabled = true;
+        girisYap((oldu) => {
+          giris.disabled = false;
+          if (oldu) Promise.resolve(esitliyor).then(() => ekran.querySelector('[data-ayar]') && ciz(null));
+          else hata.textContent = hesapHata;
+        });
+      });
+      const govde = [
+        docklu(Dock.ayarBasi(eve)),
+        el('div', { class: 'orta', 'data-ayar': '1' },
+          Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
+            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, iki('Antrenmanların hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.', 'Your workouts are kept in your account and open on every device. You can change your name and picture in Günebakan.')), dugme(iki('Çıkış yap', 'Sign out'), cikis, 'kucuk')]
+            : [el('b', {}, S.uid ? iki('Oturumun kapandı', 'You’ve been signed out') : iki('Kaydın yalnızca bu cihazda', 'Your data is only on this device')), el('p', {}, S.uid ? iki('Girince buradaki kaydın hesabına gider.', 'When you sign in, the data here goes to your account.') : iki(`${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`, `${Dock.kayip()} If you sign in with the account you use in Günebakan, it’s kept there too.`)), giris], hata),
+          Dock.ayarSatiri({ ad: 'zincir', baslik: iki('Günebakan zinciri', 'Günebakan chain'), not: zincir() ? zincir().ad : iki('Bağlı değil, dokunup seç', 'Not linked, tap to choose'), kisa: true, on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
+          Dock.ayarSatiri({ ad: 'saat', baslik: iki('Dinlenme süresi', 'Rest time'), not: iki(`Setler arasında ${sureMetni(ayar().dinlen)}`, `${sureMetni(ayar().dinlen)} between sets`), on: () => {
+            let v = ayar().dinlen;
+            const kapat = sayfa(iki('Dinlenme süresi', 'Rest time'), el('h2', {}, iki('Dinlenme süresi', 'Rest time')), el('p', { class: 'sola' }, iki('Bir hareketin dinlenmesini kendi ayarından değiştirdiysen orada o geçerlidir.', 'If you’ve set a different rest for an exercise in its own settings, that one is used there.')), adimla({ ad: iki('Dinlenme süresi', 'Rest time'), birim: iki('dakika', 'min'), adim: 15, az: 15, cok: 600, yaz: Kayit.saat, oku: sureOku }, v, (x) => { v = x; }), el('div', { class: 'yigin' }, dugme(iki('Kaydet', 'Save'), () => { degistir('tek', 'ayar', { dinlen: v }); kapat(); ciz(null); })));
+          } }),
+          Dock.ayarSatiri({ ad: 'ses', baslik: iki('Dinlenme bitince ses', 'Sound when rest ends'), not: iki('Kısa bir çan sesi', 'A short bell'), acik: !!ayar().ses, on: () => { degistir('tek', 'ayar', { ses: ayar().ses ? 0 : 1 }); ciz(null); if (ayar().ses) { sesAc(); can(); } } }),
+          !!navigator.wakeLock && Dock.ayarSatiri({ ad: 'ekran', baslik: iki('Ekran açık kalsın', 'Keep the screen on'), not: iki('Yalnızca antrenmanda', 'Only during a workout'), acik: !!ayar().ekran, on: () => { degistir('tek', 'ayar', { ekran: ayar().ekran ? 0 : 1 }); ciz(null); } }),
+          Dock.ayarSatiri({ ad: 'halter', baslik: iki('Ağırlık birimi', 'Weight unit'), not: agirlikBirimi() === 'lb' ? iki('Libre', 'Pounds') : iki('Kilogram', 'Kilograms'), on: () => {
+            const kapat = sayfa(iki('Ağırlık birimi', 'Weight unit'), el('h2', {}, iki('Ağırlık birimi', 'Weight unit')), el('p', { class: 'sola' }, iki('Eski kayıtların da bu birime çevrilir.', 'Your earlier entries are shown in this unit too.')), el('div', { class: 'yigin' }, [['kg', iki('Kilogram', 'Kilograms'), agirlikBirimi() !== 'lb'], ['lb', iki('Libre', 'Pounds'), agirlikBirimi() === 'lb']].map(([b, y, sec]) => el('button', { type: 'button', class: sec ? 'sira sec' : 'sira', 'aria-pressed': String(sec), on: () => { degistir('tek', 'ayar', { birim: b }); kapat(); ciz(null); } }, el('span', {}, y), sec && el('span', { html: ikon('tik', 22) })))));
+          } }),
+          Dock.ayarSatiri({ ad: 'yedek', baslik: iki('Kaydın', 'Your data'), not: iki('Yedeğini al ya da geri yükle', 'Back up or restore'), href: '../backup' }),
+          Dock.ayarSatiri({ ad: 'kilit', baslik: iki('Gizlilik', 'Privacy'), not: iki('Hangi bilgi nerede durur', 'Which data is kept where'), href: '../gizlilik/' }),
+        ),
+      ];
+      if (yon) iceri(...govde);
+      else goster(null, ...govde);
+    };
+    const cikis = () => {
+      const not = el('p', { class: 'hata', role: 'status' });
+      const evet = dugme(iki('Çıkış yap', 'Sign out'), async () => {
+        evet.disabled = true;
+        // Gönderilmemiş kayıt kaybolmasın: önce hesaba yazılır
+        await Promise.resolve(esitliyor);
+        if (!(await esitle())) {
+          evet.disabled = false;
+          not.textContent = iki('Son kaydın hesabına gönderilemedi. İnternete bağlanıp yeniden dene.', 'Couldn’t send your latest data to your account. Go online and try again.');
+          return;
+        }
+        try {
+          await window.SporBulut.cikis();
+        } catch (e) { /* oturum zaten kapalı olabilir */ }
+        clearTimeout(bekleyenEsitleme);
+        hesap = null;
+        profil = null;
+        zincirler = null;
+        yanlar = {};
+        S = Kayit.bos();
+        yaz(true);
+        // Giriş tek yerde yapılır: Günebakan'ın karşılamasına dönülür
+        location.replace('../');
+      });
+      const kapat = sayfa(iki('Çıkış yap', 'Sign out'), el('h2', {}, iki('Çıkış yapılsın mı?', 'Sign out?')), el('p', { class: 'sola' }, iki('Günebakan’dan ve öteki yan uygulamalardan da çıkılır. Kaydın hesabında kalır, bu cihazdan silinir.', 'This also signs you out of Günebakan and the other side apps. Your data stays in your account and is removed from this device.')), el('div', { class: 'yigin' }, evet, dugme(iki('Vazgeç', 'Cancel'), () => kapat(), 'dugme bos')), not);
+    };
+    ciz('ileri');
+  }
+
+  // ---- açılış ----
+  /** Uygulama açık kalıp gün değişirse ana ekran yenilenir */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !S) return;
+    const ev = ekran.querySelector('[data-ev]');
+    if (ev && !acikSayfa && ev.dataset.ev !== bugun()) ana(null);
+    uyanikKal();
+    esitle();
+  });
+  document.title = AD;
+  logoCizim = document.getElementById('logo').innerHTML;
+  S = oku();
+  Dock.yedekAl(KEY, S, Kayit);
+  ana(null);
+  // Antrenmanın ortasında kapanıp açıldıysa doğrudan oraya döner
+  if (S.acik && Date.now() - (S.acik.son || S.acik.b) < 2 * 36e5) antrenman();
+  esitle();
+  bulutuAc();
+  // Yeni sürüm gelince yalnızca ana ekranda ya da kayıt beklenirken, açık sayfa yokken tazelenir
+  Dock.surumIzle('/gunebakan/spor/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-bekle]'));
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/gunebakan/spor/sw.js').catch(() => {});
+})();

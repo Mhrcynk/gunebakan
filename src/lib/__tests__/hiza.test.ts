@@ -13,7 +13,7 @@ test('ekran adı ortak başlıkla yazılır; ortalanan kutlama ekranları ayrıd
   expect(found(/kind="display"/, ['closing/', 'aim-ready/', 'Oops.tsx', 'Brand.tsx'])).toEqual([]);
 });
 test('yan uygulamaların üst satırı Günebakan ile aynı ölçüdedir', () => {
-  ['gecer', 'kitap', 'ingilizce'].forEach((a) => {
+  ['gecer', 'kitap', 'ingilizce', 'spor'].forEach((a) => {
     const css = readFileSync(`public/${a}/stil.css`, 'utf8');
     ['padding: max(16px, calc(4px + env(safe-area-inset-top))) 24px', '.ust > .yuvarlak:first-child { width: 48px; height: 48px; margin-left: -7px; }', 'min-height: 48px; margin: 0 -14px 0 0;'].forEach((x) => expect([a, x, css.includes(x)]).toEqual([a, x, true]));
   });

@@ -3,9 +3,9 @@ import { BOYALI, simge, SIMGELER } from '../../../ortak/simge';
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
 
 const oku = (y: string) => readFileSync(y, 'utf8');
-const YAN = ['gecer', 'ingilizce', 'kitap'];
+const YAN = ['gecer', 'ingilizce', 'kitap', 'spor'];
 
-test('üç yan uygulamanın ayarları aynı parçalarla kurulur', () => {
+test('dört yan uygulamanın ayarları aynı parçalarla kurulur', () => {
   for (const a of YAN) {
     const kod = oku(`public/${a}/uygulama.js`);
     for (const p of ['Dock.ayarBasi(', 'Dock.ayarKarti(', 'Dock.ayarSatiri(']) expect([a, p, kod.includes(p)]).toEqual([a, p, true]);

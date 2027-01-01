@@ -1,6 +1,6 @@
 /**
  * Alttaki çubuğun dört simgesini kalem çizgisiyle çizer, ortak/cubuk.js içine yazar: node araclar/cubuk.mjs
- * Dil uygulamanın halkasıdır: Bugün logo, Birlikte iç içe iki halka, Uygulamalar üç küçük halka, Ben halkanın içinde kişi.
+ * Dil uygulamanın halkasıdır: Bugün logo, Birlikte iç içe iki halka, Uygulamalar dört küçük halka, Ben halkanın içinde kişi.
  */
 import { writeFileSync } from 'node:fs';
 import { LOGO_CIZGI, LOGO_DAIRE, LOGO_KARE } from '../ortak/logo.js';
@@ -38,6 +38,7 @@ const TURUNCU = ['#F8D3A2', '#DD8B3F'];
 const YESIL = ['#CFE3C0', '#5E9A52'];
 const MAVI = ['#BFDCE8', '#2F7F9E'];
 const BORDO = ['#F0C6CD', '#A34A5C'];
+const MOR = ['#D6CDEE', '#6A58AB'];
 const C = 'RENK';
 
 const logo = (secili) =>
@@ -51,7 +52,8 @@ const ACIK = 27;
 const SOL = yay(11.2, 16.5, R, 180 - kesis + ACIK, 540 - kesis - ACIK, 3);
 const SAG = yay(20.8, 16.5, R, 360 - kesis + ACIK, 720 - kesis - ACIK, 5);
 const birlikte = (secili) => (secili ? boya(11.2, 16.5, 6.8, TURUNCU, 1.3, 2.6) + boya(20.8, 16.5, 6.8, YESIL, 1.3, 2.6) : '') + cizgi(SOL + SAG, C, 2.8);
-const YERI = [[16, 9.3, YESIL], [8.5, 21.8, MAVI], [23.5, 21.8, BORDO]];
+// Dört uygulama, dört küçük halka: Uygulamalar'daki sırayla
+const YERI = [[9, 9.6, YESIL], [23, 9.6, MAVI], [9, 23.4, BORDO], [23, 23.4, MOR]];
 const uygulamalar = (secili) => YERI.map(([x, y, r], i) => (secili ? boya(x, y, 5, r, 1.2, 2.3) : '') + cizgi(yay(x, y, 5.5, 0, 360, 11 + i), C, 2.6)).join('');
 const ben = (secili) =>
   (secili ? '<circle cx="16" cy="16.5" r="11" fill="#F8D3A2"/>' : '') +

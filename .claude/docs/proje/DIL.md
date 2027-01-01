@@ -1,6 +1,6 @@
 # Dil: Türkçe ve İngilizce
 
-Kullanıcı kararı (31 Aralık 2026): Günebakan, Sigarayı Bırak, Kitap Oku, İngilizce Öğren, bildirimler, davet, giriş ve gizlilik sayfaları iki dildedir. Günebakan adı iki dilde aynıdır, yan uygulamaların adı çevrilir (1 Ocak 2027: Quit Smoking, Learn English, Read Books; `ortak/adlar.js`). Resmî tatiller, TL ve 171 iki dilde de Türkiye'ye göre kalır.
+Kullanıcı kararı (31 Aralık 2026): Günebakan, Sigarayı Bırak, Kitap Oku, İngilizce Öğren, Spor Yap, bildirimler, davet, giriş ve gizlilik sayfaları iki dildedir. Günebakan adı iki dilde aynıdır, yan uygulamaların adı çevrilir (1 Ocak 2027: Quit Smoking, Learn English, Read Books, Work Out; `ortak/adlar.js`). Resmî tatiller, TL ve 171 iki dilde de Türkiye'ye göre kalır.
 
 ## Yazı nasıl yazılır
 - Görünen her yazı yazıldığı yerde iki dilde durur: `iki('Bugün', 'Today')` (`ortak/dil.js`, yan uygulamalarda `Dock.iki`). Tek dilde kalan yazı `iki-dil.test.ts` içinde yakalanır ve yayını durdurur.

@@ -6,7 +6,7 @@
 const SAKIN = 3000;
 const BAKIS = 1000;
 const UZAK = 120e3;
-const HEPSI = ['/gunebakan/', '/gunebakan/gecer/', '/gunebakan/ingilizce/', '/gunebakan/kitap/'];
+const HEPSI = ['/gunebakan/', '/gunebakan/gecer/', '/gunebakan/ingilizce/', '/gunebakan/kitap/', '/gunebakan/spor/'];
 /**
  * yol: hizmet çalışanının yeri, '/gunebakan/gecer/' gibi. rahat: şu an tazelenirse bir şey kaybolmaz mı
  * @param {string} yol

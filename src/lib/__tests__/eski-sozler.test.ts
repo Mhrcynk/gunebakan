@@ -9,7 +9,7 @@ const files = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.name === '__tests__' ? [] : f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));
 
 test('kaldırılan sözler ve renkler hiçbir ekranda kalmaz', () => {
-  const all = [...files('src'), ...files('widgets'), ...files('ortak'), ...files('bildirim').filter((f) => !f.endsWith('islev.js')), ...['gecer', 'ingilizce', 'kitap', 'gizlilik', 'davet', 'giris'].flatMap((d) => files(`public/${d}`)).filter((f) => /\.(html|js|css|json|ics)$/.test(f)), 'public/index.html', 'public/manifest.json', 'public/sw.js', 'README.md', 'app.json'];
+  const all = [...files('src'), ...files('widgets'), ...files('ortak'), ...files('bildirim').filter((f) => !f.endsWith('islev.js')), ...['gecer', 'ingilizce', 'kitap', 'spor', 'gizlilik', 'davet', 'giris'].flatMap((d) => files(`public/${d}`)).filter((f) => /\.(html|js|css|json|ics)$/.test(f)), 'public/index.html', 'public/manifest.json', 'public/sw.js', 'README.md', 'app.json'];
   const left = all.flatMap((f) => GONE.filter((g) => g.test(readFileSync(f, 'utf8'))).map((g) => `${f}: ${g}`));
   expect(left).toEqual([]);
 });

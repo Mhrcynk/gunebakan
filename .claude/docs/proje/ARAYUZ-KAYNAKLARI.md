@@ -396,3 +396,15 @@ On sitenin ana sayfasına bakıldı, parçalar tek tek açılmadı.
 | kobra.systems, uiarc.dev, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
 
 Boş günün, Dönüş halkası ve Defterden gelen (aynı gün) yeni ekran açmadı: var olan satır, halka ve kapanış ekranı.
+
+## Spor Yap (1 Ocak 2027)
+
+On sitenin ana sayfasına bakıldı.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | Checkbox check, Number change, Success check | Alındı: set yapılınca karalama çizilir, sayı yerinde değişir. Kodu alınmadı |
+| affectui.com | Number Input, Dialog | Alındı: eksi, yazılabilen sayı, artı. Pencere alttan açılan sayfadır |
+| kobra.systems | Accordion, Drawer | Alındı: hareketin kutusu yerinde açılır |
+| bencho.dev | Checklist | Alınmadı: setin sayısı görünmeli, tik yetmez |
+| boardui.com, uiarc.dev, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |

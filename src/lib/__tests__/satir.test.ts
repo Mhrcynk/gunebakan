@@ -37,7 +37,7 @@ test('Uygulamalar ekranındaki üç kutunun açıklaması tek satıra sığar', 
 
 test('yan uygulamaların ayar satırları ve şeritleri tek satıra sığar, kullanıcının yazdığı ad kesilir', () => {
   const uzun: string[] = [];
-  for (const a of ['gecer', 'ingilizce', 'kitap']) {
+  for (const a of ['gecer', 'ingilizce', 'kitap', 'spor']) {
     const kod = readFileSync(`public/${a}/uygulama.js`, 'utf8');
     const satirlar = kod.split('\n').filter((s) => s.includes('Dock.ayarSatiri({'));
     expect(satirlar.length).toBeGreaterThan(2);

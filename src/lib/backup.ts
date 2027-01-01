@@ -5,7 +5,7 @@ import { type Leave, readLeave } from './workdays';
 
 /** Kayıt dosyası: zincirler ve yan uygulamaların bu cihazdaki kaydı. Hesap kimliği, arkadaşlar ve resim girmez */
 export type Backup = { uygulama: 'gunebakan'; surum: 1; tarih: ISODate; zincirler: Chain[]; /** İzin günleri. Eski dosyada yoktur */ izin?: Leave; yan: Partial<Record<SisterId, unknown>> };
-export const SISTER_KEYS: Record<SisterId, string> = { gecer: 'gecer/v1', ingilizce: 'ingilizce/v1', kitap: 'kitap/v1' };
+export const SISTER_KEYS: Record<SisterId, string> = { gecer: 'gecer/v1', ingilizce: 'ingilizce/v1', kitap: 'kitap/v1', spor: 'spor/v1' };
 
 export const makeBackup = (chains: Chain[], sisters: Partial<Record<SisterId, string | null>>, today: Day, leave: Leave = {}): Backup => {
   const yan: Backup['yan'] = {};

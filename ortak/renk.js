@@ -55,6 +55,7 @@ export const ACIK = {
   gecer: '#EDF5E6',
   ingilizce: '#E6F1F5',
   kitap: '#FBEEF0',
+  spor: '#F2EFFA',
   /** Uygulamalar ekranında her uygulamanın kendi dolu düğmesi: boyası ve taraması. Yan uygulamanın stil.css'indeki --tint ve --sea ile aynıdır */
   gecerBoya: '#CDE3BC',
   gecerTara: '#5B8F47',
@@ -62,6 +63,8 @@ export const ACIK = {
   ingilizceTara: '#2F7F9E',
   kitapBoya: '#F0C7CC',
   kitapTara: '#A24B5C',
+  sporBoya: '#D6CDEE',
+  sporTara: '#6A58AB',
 };
 /**
  * "Kömür" (kullanıcı seçti, 31 Aralık 2026, önceki "Gece" kahverengiydi). Zemin gri, kutular bir ton açık,
@@ -102,12 +105,15 @@ export const KOYU = {
   gecer: '#22302A',
   ingilizce: '#1D303B',
   kitap: '#35252D',
+  spor: '#272338',
   gecerBoya: '#BBD9A6',
   gecerTara: '#5B8F47',
   ingilizceBoya: '#A9D3E2',
   ingilizceTara: '#2F7F9E',
   kitapBoya: '#EDB9C1',
   kitapTara: '#A24B5C',
+  sporBoya: '#C9BBEA',
+  sporTara: '#6A58AB',
 };
 /** Kapalı düğme ve satırın, basılamayan okun solukluğu. Yazısı seçilir kalır */
 export const KAPALI = 0.55;

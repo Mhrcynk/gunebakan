@@ -1,11 +1,11 @@
 /** Geride eski biçimde düğme kalmasın: yan uygulamalarda dokunulan her sınıfın biçimi araclar/dugme.mjs'ten ya da aşağıdaki listeden gelir */
 const { readFileSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string };
-const APPS = ['gecer', 'kitap', 'ingilizce'];
+const APPS = ['gecer', 'kitap', 'ingilizce', 'spor'];
 const read = (f: string) => readFileSync(f, 'utf8');
 const css = read('public/ortak/dugme.css');
 const styled = new Set([...css.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
 /** Bilerek çerçevesiz ya da içerik olanlar. Yenisi eklenmeden önce Günebakan'daki eşine bakılır */
-const PLAIN = ['yuvarlak', 'yazi', 'calYazi', 'gizlilik', 'kaynak', 'ayarSatir', 'ayarGeri', 'kart', 'sirt', 'balon', 'ornek', 'kalipK', 'perde'];
+const PLAIN = ['yuvarlak', 'yazi', 'calYazi', 'gizlilik', 'kaynak', 'ayarSatir', 'ayarGeri', 'kart', 'sirt', 'balon', 'ornek', 'kalipK', 'perde', 'set', 'kg', 'gc', 'tutamac'];
 /** Durum sözcükleri: biçimi birlikte geldikleri sınıf verir */
 const STATE = ['sec', 'renk', 'yeni', 'belir', 'a', 'b', 'kapali', 'acik', 'calan', 'one', 'bos', 'dolu', 'kucuk', 'sonuc', 'yeniMi', 'basSeviye', 's', 'genis', 'buyuk'];
 

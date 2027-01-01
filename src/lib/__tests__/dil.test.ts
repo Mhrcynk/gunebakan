@@ -5,7 +5,7 @@ const files = ['src/app', 'src/components', 'src/lib'].flatMap((d) => fs.readdir
 
 test('metinlerde "gösteririm, sorarız" gibi birinci kişi yok', () => {
   const bad = /(gösteririm|göstereyim|sorarız|söyleriz|açalım|görebilmem|hatırlatırım|hatırlatırız)/i;
-  expect([...files, 'public/gecer/uygulama.js', 'public/kitap/uygulama.js', 'public/ingilizce/uygulama.js'].filter((f) => bad.test(fs.readFileSync(f, 'utf8')))).toEqual([]);
+  expect([...files, 'public/gecer/uygulama.js', 'public/kitap/uygulama.js', 'public/spor/uygulama.js', 'public/ingilizce/uygulama.js'].filter((f) => bad.test(fs.readFileSync(f, 'utf8')))).toEqual([]);
 });
 test('zinciri bitirmek ve silmek önce sorulur', () => {
   const src = fs.readFileSync('src/app/edit/[id].tsx', 'utf8');

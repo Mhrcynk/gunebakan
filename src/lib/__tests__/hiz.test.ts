@@ -127,7 +127,7 @@ describe('yeni sürüm gelince sayfa', () => {
     const doc = { hidden: false, addEventListener: (t: string, f: () => void) => (din[t] = f) };
     const soruldu: string[] = [];
     // Kitap hiç açılmamış: kaydı yoktur, üst adresin kaydı döner
-    const kayitlar = (y: string) => ({ scope: `https://a.test${y.includes('kitap') ? '/gunebakan/' : y}`, active: { postMessage: () => soruldu.push(y) } });
+    const kayitlar = (y: string) => ({ scope: `https://a.test${/kitap|spor/.test(y) ? '/gunebakan/' : y}`, active: { postMessage: () => soruldu.push(y) } });
     koy('navigator', { serviceWorker: { addEventListener: (t: string, f: () => void) => (din[t] = f), getRegistration: async (y: string) => kayitlar(y) } });
     koy('document', doc);
     koy('sessionStorage', { getItem: (k: string) => kayit.get(k) ?? null, setItem: (k: string, v: string) => kayit.set(k, v) });

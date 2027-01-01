@@ -51,7 +51,7 @@ function Profile() {
           </View>
         ))}
       </View>
-      <Txt kind="note" style={{ marginTop: 14 }}>{iki(`${hasPhoto ? 'İlki Google’daki resmin. ' : ''}Adını ve resmini yalnızca birlikte zincir yürüttüğün arkadaşların ve davet ettiğin kişi görür. Dört uygulamada da aynıdır.`, `${hasPhoto ? 'The first one is your picture on Google. ' : ''}Only friends you share a chain with and people you invite see your name and picture. They’re the same in all four apps.`)}</Txt>
+      <Txt kind="note" style={{ marginTop: 14 }}>{iki(`${hasPhoto ? 'İlki Google’daki resmin. ' : ''}Adını ve resmini yalnızca birlikte zincir yürüttüğün arkadaşların ve davet ettiğin kişi görür. Bütün uygulamalarda aynıdır.`, `${hasPhoto ? 'The first one is your picture on Google. ' : ''}Only friends you share a chain with and people you invite see your name and picture. They’re the same in all the apps.`)}</Txt>
     </Screen>
   );
 }

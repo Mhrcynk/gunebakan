@@ -27,8 +27,8 @@ const here = (s: Sister) => {
 };
 
 /**
- * Üç yan uygulama, Bugün'deki zincirler gibi kendi kutusunda: ne işe yaradığı, kendi renginde düğmesi.
- * Üç kutu hep aynı yükseklikte durur: metin uygulamaya ve haftaya göre değişmez, zincirin adı tek satırda kalır (31 Aralık 2026). Haftada yapılan iş zincirin ekranındadır.
+ * Dört yan uygulama, Bugün'deki zincirler gibi kendi kutusunda: ne işe yaradığı, kendi renginde düğmesi.
+ * Dört kutu hep aynı yükseklikte durur: metin uygulamaya ve haftaya göre değişmez, zincirin adı tek satırda kalır (31 Aralık 2026). Haftada yapılan iş zincirin ekranındadır.
  * Zincire kendiliğinden bağlanmaz: başlanmış uygulamanın altındaki anahtarla kişi açar, hangi zincir olduğunu seçer (31 Aralık 2026)
  */
 export default function Apps() {
@@ -50,7 +50,7 @@ export default function Apps() {
   return (
     <Screen>
       <TabHead title={iki('Uygulamalar', 'Apps')} />
-      <Txt style={{ marginTop: 6, marginBottom: 6 }}>{iki(`Üç alışkanlık için üç yardımcı.${Platform.OS === 'web' ? ' İstersen orada yaptığın gün zincirine de işlenir.' : ''}`, `Three helpers for three habits.${Platform.OS === 'web' ? ' If you like, a day you do there is marked in your chain too.' : ''}`)}</Txt>
+      <Txt style={{ marginTop: 6, marginBottom: 6 }}>{iki(`Dört alışkanlık için dört yardımcı.${Platform.OS === 'web' ? ' İstersen orada yaptığın gün zincirine de işlenir.' : ''}`, `Four helpers for four habits.${Platform.OS === 'web' ? ' If you like, a day you do there is marked in your chain too.' : ''}`)}</Txt>
       {SISTERS.map((s) => {
         const own = cloud.sisters[s.id];
         const chain = state.chains.find((c) => c.id === own?.zincir && !c.archived);

@@ -2,7 +2,7 @@
 const CACHE = 'gunebakan-1';
 const KOK = '/gunebakan/';
 // Yan uygulamalar aynı adresin altında durur ama kendi dosyalarıyla çalışır, buradan geçmez
-const mine = (path) => path.startsWith(KOK) && !['/gunebakan/ingilizce/', '/gunebakan/gecer/', '/gunebakan/kitap/', '/gunebakan/giris/', '/gunebakan/gizlilik/', '/gunebakan/davet/'].some((p) => path.startsWith(p));
+const mine = (path) => path.startsWith(KOK) && !['/gunebakan/ingilizce/', '/gunebakan/gecer/', '/gunebakan/kitap/', '/gunebakan/spor/', '/gunebakan/giris/', '/gunebakan/gizlilik/', '/gunebakan/davet/'].some((p) => path.startsWith(p));
 /** Yeni sürüm çıktıysa bütün dosyaları alınır, sayfa en son saklanır: yarım sürüm hiç açılmaz. Saklanandan farklıysa true */
 const tazele = async () => {
   const cache = await caches.open(CACHE);

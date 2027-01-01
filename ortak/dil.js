@@ -42,7 +42,7 @@ export const dilBul = (secim, eskiKullanici, telefon) => {
 export const iki = (tr, en) => (simdiki === 'en' ? en : tr);
 
 /** Dört uygulamanın bu cihazdaki kayıtları: biri varsa eski kullanıcıdır */
-const KAYITLAR = ['zincir/v1', 'gecer/v1', 'ingilizce/v1', 'kitap/v1', 'dock/v1', 'yan/v1'];
+const KAYITLAR = ['zincir/v1', 'gecer/v1', 'ingilizce/v1', 'kitap/v1', 'spor/v1', 'dock/v1', 'yan/v1'];
 // Tarayıcıda dosya okunur okunmaz belli olur. İlk seferinde yazılır, sonradan telefonun dili ya da kayıt değişse de dil kendiliğinden değişmez
 if (typeof document !== 'undefined' && typeof navigator !== 'undefined') {
   let secim = null;

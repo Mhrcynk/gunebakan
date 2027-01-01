@@ -1,6 +1,6 @@
 # Yan uygulamalar
 
-Günebakan ana uygulamadır, zincir yalnızca orada yaşar. Sigarayı Bırak, İngilizce Öğren ve Kitap Oku bir zincirin konuya özel ayrıntısıdır.
+Günebakan ana uygulamadır, zincir yalnızca orada yaşar. Sigarayı Bırak, İngilizce Öğren, Kitap Oku ve Spor Yap bir zincirin konuya özel ayrıntısıdır.
 
 ## Adres
 Tek adres vardır: `mhrcynk.github.io/gunebakan` (30 Aralık 2026'da `/zincir`den taşındı, kullanıcı kararı). Yan uygulamalar onun içindeki sayfalardır (`/gunebakan/gecer/` gibi):
@@ -35,7 +35,7 @@ Saklanan sayfa hemen açılır, hizmet çalışanı yenisini arkada alıp sayfay
 
 ## Alttaki çubuk (`ortak/dock.js`)
 Dört yer: Bugün, Birlikte, Uygulamalar, Ben. Dört uygulamada aynı çubuktur; yan uygulamada "Uygulamalar" seçilidir, ötekiler Günebakan'ın o ekranına götürür. Önceden altta yalnızca güneş duruyor, yan uygulamalar dokununca açılıyordu; menü gizli kaldığı için kaldırıldı (30 Aralık 2026, kullanıcı onayladı).
-- Simgeler uygulamanın halkasındandır (kullanıcı seçti, 30 Aralık 2026, "Halkalar"): Bugün logo, Birlikte iç içe iki halka, Uygulamalar üç küçük halka, Ben halkanın içinde kişi. Seçili yer boyanır, ötekiler çizgi kalır; ayrıca çizgi ya da zemin konmaz. `node araclar/cubuk.mjs` çizer ve `ortak/cubuk.js` içine yazar, elle değiştirilmez. Birlikte'nin küçük satır simgesi de aynı iki halkadır (`birlikte`, `ortak/simge.js`). Gelen çağrı varsa Birlikte'nin üstünde turuncu nokta durur, ekran okuyucu sayıyı söyler.
+- Simgeler uygulamanın halkasındandır (kullanıcı seçti, 30 Aralık 2026, "Halkalar"): Bugün logo, Birlikte iç içe iki halka, Uygulamalar dört küçük halka (her uygulama bir renk), Ben halkanın içinde kişi. Seçili yer boyanır, ötekiler çizgi kalır; ayrıca çizgi ya da zemin konmaz. `node araclar/cubuk.mjs` çizer ve `ortak/cubuk.js` içine yazar, elle değiştirilmez. Birlikte'nin küçük satır simgesi de aynı iki halkadır (`birlikte`, `ortak/simge.js`). Gelen çağrı varsa Birlikte'nin üstünde turuncu nokta durur, ekran okuyucu sayıyı söyler.
 - Hangi ekran hangi yere bağlı: `src/lib/tabs.ts` (`tabOf`). İç ekrandan seçili yere dokununca o yerin başına dönülür (`goTab`).
 - Nerede durur: dört ana yer ve bakılan bütün iç ekranlar. Günebakan'da altta düğmesi olmayan her `Screen` ile zincir ekranı; yan uygulamalarda başlığı `docklu(...)` olan ekranlar, İngilizce Öğren'in ilk seviye sorusu.
 - Nerede durmaz: bir işin ortasında. Zincir ekleme ve düzenleme, profil, davet, çağırma, kapanış ve kutlama ekranları, giriş ekranı; canım çekti, ses kaydı, ders, alıştırma, kelime testi, kitap ekleme, okuma süresi, "Nerede kaldın?", alıntı yazma.
@@ -54,7 +54,7 @@ Geri oku olan ekranların başlığı alt satırda ve büyüktür (37 px, küç�
 
 Karşılama ekranı yoktur, karar `ortak/kapi.js` içinde verilir (`Dock.kapi`, testi `kapi.test.ts`):
 
-- Girişsiz kullanan: uygulama hemen açılır. Sigarayı Bırak üç adımlı kurulumla, İngilizce Öğren seviye sorusuyla, Kitap Oku boş ana ekranla başlar.
+- Girişsiz kullanan: uygulama hemen açılır. Sigarayı Bırak üç adımlı kurulumla, İngilizce Öğren seviye sorusuyla, Kitap Oku ve Spor Yap boş ana ekranla başlar.
 - Girişli kullanan: bu cihazda kaydı yoksa önce hesaptaki kayıt beklenir (logo, uzarsa "Kaydın geliyor"). Gelmeden ilk sorular sorulmaz, cevabı eski kaydın üstüne yazılırdı.
 - Oturum kapanmışsa "Oturumun kapandı", internet yoksa "Kaydına ulaşılamadı" çıkar.
 - Günebakan bu cihazda hiç kullanılmadıysa Günebakan'a dönülür, tek giriş oradadır. Yan uygulamadan çıkış da oraya götürür.
@@ -65,3 +65,5 @@ Dizi ve film defteriydi, kullanıcı kaldırdı (29 Aralık 2026). Eski adrestek
 ## Yeni yan uygulama eklerken
 Ayrıca `ortak/dock.js` (sıra, ad, renk, simge), `clearDevice`, `public/gizlilik/`, bildirim programının yeniden derlenip yüklenmesi (`build:bildirim`).
 `src/lib/sisters.ts`, `public/sw.js` içindeki muafiyet, `public/giris/index.html` içindeki dönüş adresi. Üçünü `yan.test.ts` denetler.
+Spor Yap eklenirken dokunulan öteki yerler (1 Ocak 2027): `ortak/adlar.js`, `renk.js`, `profil.js`, `surum.js`, `dil.js`; `araclar/logolar.mjs`, `cubuk.mjs`, `simgeler.mjs`; `package.json` içindeki `build:dock`; `src/lib/backup.ts`, `push.web.ts`; `how.tsx`, `apps.tsx`; adları tek tek sayan testler (`grep -rn "'kitap'" src/lib/__tests__`).
+Hesaptaki özet birleştirilerek yazılır: silinen anahtar orada kalır, boşalan hafta boş yazıyla gönderilir.

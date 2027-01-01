@@ -18,8 +18,8 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Hareketi azalt açıksa çizim beklemeden tamamlanmış görünür.
 
 ## Sadelik kararları (30 Aralık 2026)
-- Uygulamanın rengi (turuncu, yeşil, bordo) halkada yalnızca sıradaki parçadır (1 Ocak 2027, önceden bugünün parçasıydı). Yapılan günler ve kapanan halka koyu çizgidir. Dört uygulamada aynıdır.
-- Sigarayı Bırak ve Kitap Oku'nun halkası Günebakan'ın kalemiyle çizilir (`ortak/halka.js`, `Dock.halkaSvg`). Taralı kutu parçalar kaldırıldı. Kapanan halkada sayı beyaz zeminde durur.
+- Uygulamanın rengi (turuncu, yeşil, bordo, mor) halkada yalnızca sıradaki parçadır (1 Ocak 2027, önceden bugünün parçasıydı). Yapılan günler ve kapanan halka koyu çizgidir. Beş uygulamada aynıdır.
+- Sigarayı Bırak, Kitap Oku ve Spor Yap'ın halkası Günebakan'ın kalemiyle çizilir (`ortak/halka.js`, `Dock.halkaSvg`). Taralı kutu parçalar kaldırıldı. Kapanan halkada sayı beyaz zeminde durur.
 - Seyrek kullanılan iş ana ekrana ya da birlikte ekranına konmaz: "Birlikte ayarları" gibi tek satırın arkasında, `Fold` ile açılır.
 - Nasıl çalışır: üç çizimli adım açık, gerisi kapalı. Yeni açıklama buraya kapalı satır olarak eklenir.
 - Zincirin en alt satırında yalnızca düğmeler durur, ipucu yazılmaz.

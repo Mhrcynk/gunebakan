@@ -4,8 +4,8 @@ Kullanıcı kuralı (29 Aralık 2026): her güncelleme uygulamanın her yerine u
 
 ## Biçim değişince (31 Aralık 2026)
 Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullanıcı fark etti. Artık:
-- Dört uygulamada dokunulan her parçanın listesi çıkarılır (sınıf, köşe, kenar, halka), eski kalan tek tek düzeltilir. `bicim.test.ts` geçmeden yayınlanmaz.
-- Dört uygulamanın bütün ekranlarına gözle bakılır: açık, koyu, 320 büyük yazı, bilgisayar. Davet, giriş ve gizlilik sayfaları da buna girer.
+- Beş uygulamada dokunulan her parçanın listesi çıkarılır (sınıf, köşe, kenar, halka), eski kalan tek tek düzeltilir. `bicim.test.ts` geçmeden yayınlanmaz.
+- Beş uygulamanın bütün ekranlarına gözle bakılır: açık, koyu, 320 büyük yazı, bilgisayar. Davet, giriş ve gizlilik sayfaları da buna girer.
 - `dock.js`, `dugme.css`, `stil.css`, `uygulama.js` için `?v=` artırılır, yayından sonra dördü de canlıda açılıp bakılır.
 - Bugün ekranının düzeni değişecekse önce çizimlerle seçenek sunulur, onay gelmeden değiştirilmez.
 
@@ -29,7 +29,7 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 
 ## Ara sıra çıkanlar
 - Haftanın sözü ya da halkanın parçası değişirse: Bugün, zincir ekranı, gün sayfası, dönüş kartı, hatırlatma, widget, Kitap Oku ve İngilizce Öğren birlikte (`bosgun.test.ts`, `donus.test.ts`)
-- Kapanışta çıkan eski söz: kısa ve 120 harflik söz, alıntı, dört uygulamanın kapanış ekranı (`soz.test.ts`)
+- Kapanışta çıkan eski söz: kısa ve 120 harflik söz, alıntı, beş uygulamanın kapanış ekranı (`soz.test.ts`)
 - Son düzlük: uca 4, 3, 2, 1 halka ve son hafta, uzun zincir adı, uzun uç, iz ve arkadaşla kapanan hafta
 - Dönüş ve pazar kartı (`Moment`; pazar kartının hedef soran hâli de: 2 gün, 2 ya da 3 gün, 1 ile 4 gün arası, iş günü zinciri, yanıttan sonra Bugün, zincir ekranı ve bağlı yan uygulama), bitiş (`finish`), yeni yıl (`new-year`)
 - Defter (`book`) ve ayın sayfası (`month`): kendiliğinden açılan ve Defter'den açılan hâli, bir ve dört zincirle, boş ayla, geçen yılın ayıyla, yan uygulaması olan ve olmayan zincirle
@@ -53,13 +53,17 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 - Sağlık metni değişiyorsa `GECER.md` içindeki kaynak tablosu
 - `index.html` (`?v=` sayıları), sekme simgesi
 
+## Spor Yap (`public/spor`)
+- İlk açılış, hareket ekleme (listeden ve elle), antrenman (kutu açık, set düzeltme, dinlenme, süreli hareket, yarıda çıkma), bitiş (artanlı, artansız, zincirli), başka spor, gelişim, hareketin geçmişi ve ayarı, eski günü düzeltme, antrenmanı düzenleme (tutup sıralama), ayarlar
+- Kilogram ve libre; 320 büyük yazıda uzun hareket adı; yapılmamış, yarım ve eski antrenmanla açılış
+
 ## Kitap Oku (`public/kitap`)
 - Boş ana ekran (ilk açılış), kitap arama, kitabın bilgileri, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
 - Kitap arama: uzun ad ve yazar, dili bilinmeyen kitap, sayfası bilinmeyen kitap, kaynaklardan biri kapalı, sonuç yok
 - `index.html` (`?v=` sayıları), sekme simgesi, `KITAP.md`
 
 ## Alttaki çubuk
-- Dört ana yer, iç ekranlar (`YAN-UYGULAMALAR.md` listesi) ve üç yan uygulama; 320, 390, bilgisayar ve yan tutulan telefon
+- Dört ana yer, iç ekranlar (`YAN-UYGULAMALAR.md` listesi) ve dört yan uygulama; 320, 390, bilgisayar ve yan tutulan telefon
 - İç ekrandan her yere geçiş, tarayıcının geri tuşu, adresi doğrudan açma, klavye ile geçiş
 - Yeni ekran hangi yere bağlı (`tabOf`), çubuk duracak mı karar verilir. Son satır çubuğun altında kalmıyor mu?
 - Bildirimden ve davetten gelen adresler (`?ac=`, `?isaret=`, `?birlikte=`, `?uc=`, `?cagri=`, `?kisi=`): ekran açılınca adres temizlenir, geri gelince yeniden açılmaz
@@ -74,7 +78,7 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 
 ## Halka çizimi
 - Zincirin sekizi iki yerdedir: ekranda sade (`Figure`), kâğıtta parçalı (`YearPaper`). Ayrıca karşılamada, boş geniş ekranda ve bitişte görünür
-- Sıradaki parça (`nextIn`, yan uygulamada `Dock.siradaki`): Bugün, zincir ekranı, gün sayfası, kapanış, son düzlük, zincirin ucu, Birlikte ve grup halkası, sıralama, defter, ay, gün seçici, karşılama, Nasıl çalışır, widget, üç yan uygulama. Hâlleri: başlamamış (iş günü zinciri de), hiç yapılmamış, yarım, son parça, kapanmış, günü kalmamış hafta
+- Sıradaki parça (`nextIn`, yan uygulamada `Dock.siradaki`): Bugün, zincir ekranı, gün sayfası, kapanış, son düzlük, zincirin ucu, Birlikte ve grup halkası, sıralama, defter, ay, gün seçici, karşılama, Nasıl çalışır, widget, dört yan uygulama. Hâlleri: başlamamış (iş günü zinciri de), hiç yapılmamış, yarım, son parça, kapanmış, günü kalmamış hafta
 - `src/lib/pencil.ts` değişirse `npm run build:dock` da çalışır: Sigarayı Bırak ve Kitap Oku halkası aynı dosyadan gelir (`ortak/halka.js`)
 
 ## Ayarlar ve simgeler
@@ -86,7 +90,7 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 - Tek arkadaş, kalabalık grup (4), çağrı bekleyen, eski iki kişilik kayıt ve başkasının başlattığı zincir ayrı ayrı denenir
 - Zincir biten, silinen ya da arşivlenen her yerde önce `together.end` çağrılır
 - Ortak kayda alan eklenirse: `together.ts`, `firestore.rules` (Firebase'de yeniden yayımlanır), `WhatTheySee` listesi, `public/gizlilik/`
-- Ad ve resim: dört uygulamanın hesap bölümü (`ortak/profil.js`)
+- Ad ve resim: beş uygulamanın hesap bölümü (`ortak/profil.js`)
 
 - Işın (`rayWeek`, `rayLine`, `Rays.tsx`): Birlikte ekranı, zincir kutusu (bu hafta ve geçen hafta), zincir ekranı, Nasıl çalışır, `WhatTheySee`, gizlilik. Hâlleri: gönderilmedi, gönderildi, geldi, iki kişiden geldi, geçen haftaya, kural eskiyken, dört kişiyle
 - Ortak gün (`metLine`, `denk.test.ts`): yalnızca Birlikte ekranı. Hâlleri: bir gün, iki gün, üç ve fazlası, bugün, ortak gün yok, halka kapandı, dört kişiden üçü, bırakma zinciri, 320 genişlik
@@ -96,7 +100,7 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 - Hâlleri: yazılmadı, sayılıyor, zamanı geldi, gün seçildi, bugün, günü geçti. Tek başına, yalnızca çağrı bekleyen ve dört kişiyle
 
 ## Güneşler ve kendi sözü
-- Günün güneşi: Bugün başlığı ve üç yan uygulamanın bitiş kutusu (`DaySun.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Bugün gereken iş yokken, bir, iki, yedi ve dokuz işle; boş günü olan, son boş günü biten, izinli, tatilli ve halkası kapanmış zincirle (`gunes.test.ts`, `halka-sirasi.test.ts`)
+- Günün güneşi: Bugün başlığı ve dört yan uygulamanın bitiş kutusu (`DaySun.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Bugün gereken iş yokken, bir, iki, yedi ve dokuz işle; boş günü olan, son boş günü biten, izinli, tatilli ve halkası kapanmış zincirle (`gunes.test.ts`, `halka-sirasi.test.ts`)
 - Yılın güneşi: Ben, yıl sayfası, yeni yıl, Nasıl çalışır
 - Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş ve pazar kartı, hatırlatma; Sigarayı Bırak dalgası, Kitap Oku ana ekranı, İngilizce Öğren ana ekranı
 
@@ -126,12 +130,12 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 - Simge tek anlam taşır: bayrak biten zincir, `uc` zincirin ucunda, `cikis` ayrılmak, `seviye` İngilizce seviyesi, `test` sınav, `basa` sıfırdan başlamak, `takvim` hafta ve yarın, `kitap` yalnızca Kitap Oku, `defter` cümlelerin yeri
 
 ## Gizlilik ve hesap
-- `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı Günebakan'ın karşılamasında, Sigarayı Bırak'ın ve İngilizce Öğren'in ilk sorusunda ve dört uygulamanın ayarlarında durur
+- `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı Günebakan'ın karşılamasında, Sigarayı Bırak'ın ve İngilizce Öğren'in ilk sorusunda ve beş uygulamanın ayarlarında durur
 - Hesabı silme: yeni yan uygulamanın anahtarı `clearDevice` içine eklenir
 
 ## Yan uygulamaların bağı (`YAN-UYGULAMALAR.md`)
 - Zincir ekranında halkanın haftası ve uygulamaya geçiş, "Uygulamalar", hatırlatmanın açtığı sayfa
-- Ortak pencereler (Önce giriş yap, Hangi zincir işaretlensin, Çıkış yap) üç yan uygulamada aynı metin ve düğmelerle durur: biri değişince öbürleri de
+- Ortak pencereler (Önce giriş yap, Hangi zincir işaretlensin, Çıkış yap) dört yan uygulamada aynı metin ve düğmelerle durur: biri değişince öbürleri de
 - Yan uygulamada alttaki çubuk, ilk açılış (girişsiz, girişli ve kaydı gelmemiş, internetsiz, oturumu kapanmış), "Oturumun kapandı" şeridi, zincir ayarı
 - Yeni yan uygulamada: `sisters.ts`, `public/sw.js`, `public/giris/index.html`
 

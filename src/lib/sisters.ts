@@ -4,13 +4,14 @@ import { ADLAR } from '../../ortak/adlar';
 import type { ISODate } from './calendar';
 import type { Goal } from './chains';
 
-export type SisterId = 'gecer' | 'ingilizce' | 'kitap';
-/** about: Uygulamalar'da üç kutuda alt alta durur, üçü de tek satıra sığacak kadar kısa ve aynı kalıpta. chain: bu uygulama için açılacak zincir, yan uygulamanın kendi açtığıyla aynıdır (yeniZincir) */
+export type SisterId = 'gecer' | 'ingilizce' | 'kitap' | 'spor';
+/** about: Uygulamalar'da dört kutuda alt alta durur, dördü de tek satıra sığacak kadar kısa ve aynı kalıpta. chain: bu uygulama için açılacak zincir, yan uygulamanın kendi açtığıyla aynıdır (yeniZincir) */
 export type Sister = { id: SisterId; name: string; about: string; path: string; chain: { name: string; quit?: boolean; goal: Goal; time: string } };
 export const SISTERS: Sister[] = [
   { id: 'gecer', get name() { return ADLAR.gecer; }, get about() { return iki('İstek ve kumbara', 'Cravings, savings'); }, path: 'gecer/', chain: { get name() { return iki('Sigara', 'Smoking'); }, quit: true, goal: 7, time: '21:30' } },
   { id: 'ingilizce', get name() { return ADLAR.ingilizce; }, get about() { return iki('Ders ve kelimeler', 'Lessons, words'); }, path: 'ingilizce/', chain: { get name() { return iki('İngilizce', 'English'); }, goal: 5, time: '20:00' } },
   { id: 'kitap', get name() { return ADLAR.kitap; }, get about() { return iki('Raf ve alıntılar', 'Shelf, quotes'); }, path: 'kitap/', chain: { get name() { return iki('Kitap', 'Reading'); }, goal: 5, time: '21:00' } },
+  { id: 'spor', get name() { return ADLAR.spor; }, get about() { return iki('Set ve gelişim', 'Sets, progress'); }, path: 'spor/', chain: { get name() { return iki('Spor', 'Workout'); }, goal: 3, time: '19:00' } },
 ];
 
 /**

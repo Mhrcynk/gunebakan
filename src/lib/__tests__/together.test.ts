@@ -171,7 +171,7 @@ test('ad ve resim: seçilen, yoksa Google, o da yoksa e-posta adı ve güneş', 
   expect(kimlik({ ad: '  Deniz   K. ', resim: 'cizim:dag' }, g)).toEqual({ ad: 'Deniz K.', resim: 'cizim:dag' });
   expect(kimlik(null, { eposta: 'm@ornek.com' })).toEqual({ ad: 'm', resim: VARSAYILAN });
   for (const bad of ['https://kotu.com/x', 'https://lh3.googleusercontent.com.kotu.com/x', 'cizim:yok', "https://lh3.googleusercontent.com/'x", 5]) expect(resimSec(bad)).toBe(VARSAYILAN);
-  expect(new Set(CIZIMLER.map((c) => c.id)).size).toBe(7);
+  expect(new Set(CIZIMLER.map((c) => c.id)).size).toBe(8);
 });
 
 test('bağ ve profil kaydedilir, hesaba gider ve geri gelir', () => {

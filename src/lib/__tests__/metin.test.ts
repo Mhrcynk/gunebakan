@@ -17,7 +17,7 @@ test('günün eki ayın adına uyar', () => {
   expect(['2027-04-11', '2027-03-28', '2027-09-05'].map((d) => formatDayIn(toDay(d)))).toEqual(['11 Nisan’da', '28 Mart’ta', '5 Eylül’de']);
 });
 test('kullanıcının göreceği hiçbir yazıda kurulum dili ve düz kesme işareti yok', () => {
-  const screens = [...files('src/app'), ...files('src/components'), 'src/state/store.tsx', 'public/gecer/uygulama.js', 'public/kitap/uygulama.js', 'public/ingilizce/uygulama.js'].map((f) => [f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/ .*$/gm, '')] as const);
+  const screens = [...files('src/app'), ...files('src/components'), 'src/state/store.tsx', 'public/gecer/uygulama.js', 'public/kitap/uygulama.js', 'public/spor/uygulama.js', 'public/ingilizce/uygulama.js'].map((f) => [f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/ .*$/gm, '')] as const);
   const bad = [/Firebase[’']/, /firestore\.rules/, /Authentication,/, /(Google|iPhone|Günebakan|Safari|Düzenle)'(da|de|ta|te|dan|den|ı|i|ın|in|a|e|ya|ye)\b/];
   expect(screens.flatMap(([f, s]) => bad.filter((b) => b.test(s)).map((b) => `${f}: ${b}`))).toEqual([]);
 });

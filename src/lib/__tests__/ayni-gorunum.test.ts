@@ -3,7 +3,7 @@ import { ayKay, ayKutulari, TAKVIM_STIL } from '../../../ortak/takvim';
 
 const { readFileSync, readdirSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string; readdirSync: (d: string) => string[] };
 const oku = (p: string) => readFileSync(p, 'utf8');
-const YAN = ['gecer', 'ingilizce', 'kitap'];
+const YAN = ['gecer', 'ingilizce', 'kitap', 'spor'];
 
 describe('iPhone ve Android aynı görünür', () => {
   test('telefonun kendi saat ve tarih penceresi açılmaz', () => {
@@ -34,7 +34,7 @@ describe('ay takvimi', () => {
   });
   test('seçili gün uygulamanın kendi rengindedir', () => {
     expect(TAKVIM_STIL).toContain('background: var(--dolu); color: var(--on)');
-    for (const a of ['gecer', 'kitap']) expect(oku(`public/${a}/stil.css`)).toMatch(/:root \{[^}]*--dolu:[^}]*--on:/);
+    for (const a of ['gecer', 'kitap', 'spor']) expect(oku(`public/${a}/stil.css`)).toMatch(/:root \{[^}]*--dolu:[^}]*--on:/);
   });
   test('yıl sınırını geçer', () => {
     expect([ayKay('2026-12', 1), ayKay('2027-01', -1)]).toEqual(['2027-01', '2026-12']);
