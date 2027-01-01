@@ -46,7 +46,7 @@ function Line({ row }: { row: MonthRow }) {
   );
 }
 
-/** Ayın sayfası: ayın son halkasından sonra bir kez kendiliğinden açılır, sonra Defter'den bakılır. Bir şey sormaz */
+/** Ayın sayfası: ayın son halkasından sonra bir kez kendiliğinden açılır, sonra Yıl'dan bakılır. Bir şey sormaz */
 export default function MonthScreen() {
   const { ay = '', yeni } = useLocalSearchParams<{ ay: string; yeni?: string }>();
   const { state, today, cloud, dispatch } = useStore();
@@ -55,8 +55,8 @@ export default function MonthScreen() {
   useEffect(() => {
     if (due) dispatch({ type: 'sawMonth', month: ay });
   }, [due, ay, dispatch]);
-  const back = () => (router.canGoBack() ? router.back() : router.replace(yeni ? '/' : '/book'));
-  const page = good ? monthPage(state.chains, cloud.sisters, ay) : null;
+  const back = () => (router.canGoBack() ? router.back() : router.replace(yeni ? '/' : '/sun'));
+  const page = good ? monthPage(state.chains, cloud.sisters, ay, state.cumleler) : null;
   if (!page?.rows.length)
     return (
       <Screen>

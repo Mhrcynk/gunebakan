@@ -54,7 +54,7 @@ describe('ara vermek hedefe göre ölçülür', () => {
   });
   test('haftada bir günlük zincire dönüş kartı çıkmaz, hatırlatma hafta boyunca gelir', () => {
     const c = chain({ goal: 1, days: on('01', '08') });
-    expect(nextNudge([c], SEEN, at('2027-03-16', 12), MON + DAY)).toBeNull();
+    expect(nextNudge([c], { ...SEEN, sunday: '2027-03-08' }, at('2027-03-16', 12), MON + DAY)).toBeNull();
     const plan = planReminders([c], at('2027-03-15'), MON);
     expect(plan.slice(0, 6).map((r) => r.day)).toEqual(['2027-03-15', '2027-03-16', '2027-03-17', '2027-03-18', '2027-03-19', '2027-03-20']);
     expect(plan.slice(0, 6).every((r) => r.kind !== 'comeback')).toBe(true);

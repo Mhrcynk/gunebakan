@@ -18,8 +18,8 @@ describe('ne zaman söylenir', () => {
   test('bir boş gün kalınca ve hiç kalmayınca, kutuda ve zincir ekranında aynı', () => {
     // Pazartesi ve salı yapıldı, cuma: üç gün var, ikisi gerek
     expect(both(chain(did(0, 1)), 4)).toEqual(['2 gün kaldı, 1 boş günün var', '2 gün kaldı, 1 boş günün var']);
-    expect(both(chain(did(0, 1)), 5)).toEqual(['2 gün kaldı, ikisi de gerek', '2 gün kaldı, ikisi de gerek']);
-    expect(both(chain(did(0)), 4)).toEqual(['3 gün kaldı, hepsi gerek', '3 gün kaldı, hepsi gerek']);
+    expect(both(chain(did(0, 1)), 5)).toEqual(['Bugün şart, 2 gün kaldı', 'Bugün şart, 2 gün kaldı']);
+    expect(both(chain(did(0)), 4)).toEqual(['Bugün şart, 3 gün kaldı', 'Bugün şart, 3 gün kaldı']);
     expect(both(chain(did(0, 1, 2)), 6)).toEqual(['Bugün yaparsan kapanır', 'Bugün yaparsan kapanır']);
     expect(both(chain(did(0, 1, 5)), 5)).toEqual(['Yarın yaparsan kapanır', 'Yarın yaparsan kapanır']);
     expect(both(chain(did(0, 1, 2), { quit: true }), 6)[0]).toBe('Bugün direnirsen kapanır');
@@ -32,14 +32,14 @@ describe('ne zaman söylenir', () => {
     expect(both(chain(did(0, 1, 2, 3)), 5)[0]).toBe('Halka kapandı');
     expect(both(chain(did(0, 1)), 6)[0]).toBe('2 gün oldu, bugün de sayılır');
     expect(statusText(chain(did(0, 1)), MON, day(7))).toBe('2 günde yarım kaldı');
-    expect(both(chain(did(0, 1, 2, 3, 4), { goal: 7 }), 5)[0]).toBe('5 gün oldu, 2 kaldı');
-    expect(both(chain({}, { start: '2027-04-09', days: did(4) }), 5)[0]).toBe('1 gün oldu, 2 kaldı');
+    expect(both(chain(did(0, 1, 2, 3, 4), { goal: 7 }), 5)[0]).toBe('Bugün şart, 5 gün oldu');
+    expect(both(chain({}, { start: '2027-04-09', days: did(4) }), 5)[0]).toBe('Bugün şart, 1 gün oldu');
   });
   test('iş günü zincirinde hafta sonu ve tatil boş gün sayılmaz', () => {
     const c = chain(did(0, 1), { is: { '2000-01-03': 1 }, izin: {} });
-    expect([2, 3].map((i) => both(c, i)[0])).toEqual(['2 gün kaldı, 1 boş günün var', '2 gün kaldı, ikisi de gerek']);
+    expect([2, 3].map((i) => both(c, i)[0])).toEqual(['2 gün kaldı, 1 boş günün var', 'Bugün şart, 2 gün kaldı']);
     // İzinle kısalan hafta bütün günlerini ister, boş gün zaten yoktur
-    expect(both(chain(did(0, 1), { is: { '2000-01-03': 1 }, izin: { '2027-04-08': 1 } }), 2)[0]).toBe('2 gün oldu, 2 kaldı');
+    expect(both(chain(did(0, 1), { is: { '2000-01-03': 1 }, izin: { '2027-04-08': 1 } }), 2)[0]).toBe('Bugün şart, 2 gün oldu');
   });
   test('kalan günlerin hepsi gerekince günler belirginleşir', () => {
     expect([4, 5, 6].map((i) => needsAll(chain(did(0, 1)), MON, day(i)))).toEqual([false, true, false]);
@@ -56,7 +56,7 @@ test('dar yerde kısası, iki dilde', () => {
 test('bildirim ekranla aynı sözü söyler', () => {
   const say = (c: Chain, i: number) => { const r = planReminders([c], new Date(2027, 3, 5 + i, 9), day(i))[0]; return [r.title, r.body]; };
   expect(say(chain(did(0, 1)), 4)).toEqual(['Halkana 2 gün kaldı', 'Kitap oku. 1 boş günün var.']);
-  expect(say(chain(did(0, 1)), 5)).toEqual(['Halkana 2 gün kaldı', 'Kitap oku. İki gün de gerek.']);
+  expect(say(chain(did(0, 1)), 5)).toEqual(['Halkana 2 gün kaldı', 'Kitap oku. Bugün şart.']);
   expect(say(chain(did(0, 1, 2)), 6)).toEqual(['Halkana 1 gün kaldı', 'Kitap oku. Bugün yaparsan kapanır.']);
 });
 

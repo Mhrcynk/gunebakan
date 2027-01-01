@@ -19,11 +19,11 @@ const Points = ({ items }: { items: [string, string][] }) => (
 );
 const ART = 88;
 const steps = (): { art: ReactNode; title: string; body: string }[] => [
-  { art: <Ring bare size={ART} n={1} goal={4} seed={3} next />, title: iki('Her gün bir parça', 'A piece every day'), body: iki('Yaptığın gün Yaptım’a dokun. O haftanın halkasına bir parça eklenir, sıradaki parça turuncu durur. Bugün boş geçemeyeceğin iş varsa başlığın yanında halkası çıkar, bitince güneş doğar.', 'Tap I did it on a day you do it. A piece is added to that week’s ring, and the next one waits in orange. If there’s something you can’t skip today, its ring appears beside the title, and the sun comes up when it’s done.') },
-  { art: <Ring bare size={ART} n={4} goal={4} seed={4} />, title: iki('Her hafta bir halka', 'A ring every week'), body: iki('Dört gün seçtiysen dört parçada kapanır. Kapanmazsa yarım kalır, pazartesi yenisi başlar.', 'If you chose four days, it closes in four pieces. If it doesn’t close, it stays as it is and a new one starts on Monday.') },
-  { art: <YearSun size={ART} n={10} total={52} />, title: iki('Her yıl bir güneş', 'A sun every year'), body: iki('Kapanan her halka güneşe bir ışın ekler. Boş hafta kazandığını silmez. Uzun aradan dönünce ilk halkan küçülür. Bütün zincirlerinin ortak güneşi Ben ekranında durur.', 'Every ring you close adds a ray to the sun. An empty week doesn’t erase what you earned. After a long break, your first ring is smaller. The shared sun of all your chains is in Me.') },
+  { art: <Ring bare size={ART} n={1} goal={4} seed={3} next />, title: iki('Her gün bir parça', 'A piece every day'), body: iki('Yaptığın gün Yaptım’a dokun. O haftanın halkasına bir parça eklenir, sıradaki parça turuncu durur. Günün işleri bittikçe Bugün’deki güneş yükselir.', 'Tap I did it on a day you do it. A piece is added to that week’s ring, and the next one waits in orange. As you finish the day’s work, the sun on Today rises.') },
+  { art: <Ring bare size={ART} n={4} goal={4} seed={4} />, title: iki('Her hafta bir halka', 'A ring every week'), body: iki('Dört gün seçtiysen dört parçada kapanır. Boş geçemeyeceğin gün “Bugün şart” yazar. Kapanmazsa yarım kalır, pazartesi yenisi başlar.', 'If you chose four days, it closes in four pieces. On a day you can’t skip, it says “Needed today”. If it doesn’t close, it stays as it is and a new one starts on Monday.') },
+  { art: <YearSun size={ART} n={10} total={52} />, title: iki('Her yıl bir güneş', 'A sun every year'), body: iki('Kapanan her halka güneşe bir ışın ekler. Boş hafta kazandığını silmez. Uzun aradan dönünce ilk halkan küçülür. Bütün zincirlerinin ortak güneşi Yıl’da durur, parmağınla çevirip haftalarına bakarsın.', 'Every ring you close adds a ray to the sun. An empty week doesn’t erase what you earned. After a long break, your first ring is smaller. The shared sun of all your chains is in Year. Turn it with your finger to look at your weeks.') },
 ];
-/** Üç adım açık durur, beş başlık merak edince açılır. Ötekiler (zincirin ucu, defter, yarına bir satır, gün sayısı) kendi ekranında anlatılır */
+/** Üç adım açık durur, altı başlık merak edince açılır. Ötekiler (zincirin ucu, defter, yarına bir satır, gün sayısı) kendi ekranında anlatılır */
 export default function How() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
@@ -44,6 +44,12 @@ export default function How() {
             [iki('O günün yuvarlağına dokun.', 'Tap that day’s circle.'), iki('Bir daha dokununca işaret kalkar.', 'Tap again and the mark goes away.')],
             [iki('Daha eski hafta için', 'For an older week,'), iki('Bugün ekranında yukarıdaki oka dokun.', 'tap the arrow at the top of the Today screen.')],
             [iki('Gece dörde kadar', 'Until four in the morning,'), iki('uygulama, günün dün için mi bugün için mi olduğunu sorar.', 'the app asks whether the day is for yesterday or today.')],
+          ]} />
+        </Fold>
+        <Fold title={iki('Pazar akşamı', 'Sunday evening')}>
+          <Points items={[
+            [iki('Haftan tek sayfada biter.', 'Your week ends on one page.'), iki('Ne yaptığını görür, gelecek haftanın günlerini seçer, bir cümle bırakırsın.', 'You see what you did, choose next week’s days and leave a sentence.')],
+            [iki('Üç ay tutan zincir oturur.', 'A chain you keep for three months settles.'), iki('İstersen artık her gün sorulmaz, günlerini pazar akşamı işaretlersin.', 'If you like, it’s no longer asked daily and you mark its days on Sunday evening.')],
           ]} />
         </Fold>
         <Fold title={iki('Bir şeyi bırakırken', 'When you’re quitting something')}>
@@ -70,7 +76,7 @@ export default function How() {
             [iki('İngilizce Öğren:', 'Learn English:'), iki('haftada bir konuşma öğretir.', 'teaches you one conversation a week.')],
             [iki('Kitap Oku:', 'Read Books:'), iki('basılı kitabında kaldığın yeri tutar.', 'keeps your place in your paper book.')],
             [iki('Spor Yap:', 'Work Out:'), iki('setlerini sayar, geçen sefer ne yaptığını gösterir.', 'counts your sets and shows what you did last time.')],
-            [iki('Zincirine işlensin istersen', 'If you want it to count in your chain,'), iki('Uygulamalar ekranında anahtarını aç ve zincirini seç. Orada yaptığın gün burada da işaretlenir.', 'turn on the switch on the Apps screen and choose your chain. A day you do there is marked here too.')],
+            [iki('Zincirine işlensin istersen', 'If you want it to count in your chain,'), iki('zinciri kurarken ya da Düzenle’de Nasıl tutulsun? altından seç. Bugün’deki düğmesi o uygulamayı açar, bitirince gün işaretlenir.', 'choose it under How should it be kept? when you start the chain or in Edit. Its button on Today opens that app, and the day is marked when you finish.')],
             [iki('Biten kitap ve ders', 'A finished book or lesson'), iki('zincirinde o haftanın halkasına takılır.', 'hangs on that week’s ring in your chain.')],
           ]} />
         </Fold>

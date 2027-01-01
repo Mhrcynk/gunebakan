@@ -2,15 +2,17 @@
 
 Anahtar `zincir/v1`, tek JSON. `days` içinde işaretli gün 1'dir (eski kayıttaki 2, açılışta 1 olur). Tarihler `YYYY-MM-DD`.
 
-- `chains[]`: id, name, quit (bırakma), time, why, titles (yıl → ad), goal (4 ya da 7), start, weeks (null: yıllık), days, next (yarına bir satır: yazıldığı gün → metin, tek satır), lines (haftanın cümlesi: pazartesi → metin), waves (bırakma zincirinde geçen dalgalar: gün → sayı, arkadaşa gitmez), notes (eski günlük satırlar, artık yazılmaz, defterde okunur), donus (uzun aradan sonra küçülen halka: pazartesi → parça sayısı, ilk işaretle birlikte yazılır, `ortak/donus.js`; arkadaşa ayrı alan olarak değil `gecmis` içinde o haftanın hedefi olarak gider), archived
+- `chains[]`: id, name, quit (bırakma), time, why, titles (yıl → ad), goal (4 ya da 7), start, weeks (null: yıllık), days, next (yarına bir satır: yazıldığı gün → metin, tek satır), lines (haftanın cümlesi: pazartesi → metin), waves (bırakma zincirinde geçen dalgalar: gün → sayı, arkadaşa gitmez), notes (eski günlük satırlar, artık yazılmaz, defterde okunur), donus (uzun aradan sonra küçülen halka: pazartesi → parça sayısı, ilk işaretle birlikte yazılır, `ortak/donus.js`; arkadaşa ayrı alan olarak değil `gecmis` içinde o haftanın hedefi olarak gider), oturdu (oturan zincir: kabul edildiği gün, yoksa her gün sorulur), archived
 - `seen`: hangi yılın, ayın, pazarın ve dönüşün gösterildiği. `seen.easier`: zincir -> "halkan sana uysun" sorusunun yanıtlandığı gün. Yeni hedef `past` içine gelecek pazartesi anahtarıyla yazılır (`withGoal`); o gün gelmeden Düzenle'den sayı değişirse bu anahtar geri alınır
+- `cumleler`: haftanın cümlesi, pazartesi → metin (2 Ocak 2027). Bütün zincirlerindir; zincirin kendi `lines` alanına artık yazılmaz, eskiler okunur ve Defter'de düzeltilir
+- `seen.sunday`: Haftan'ın kapatıldığı son hafta. `seen.oturdu`: zincir → "oturdu" sorusunun yanıtlandığı gün
 - `sound`, `reminders`
 
 Kayıt okunamazsa üstüne yazılmaz. Çözülemezse kopyası `zincir/v1/yedek` altına alınır.
 Dil seçimi `dil/v1` anahtarında, yalnızca cihazda durur (DIL.md).
 
 ## Google'daki kayıt
-`kullanicilar/{uid}` tek belge: `chains` (kimliğe göre), `seen`, `sound`. `reminders` cihaza özeldir, gitmez.
+`kullanicilar/{uid}` tek belge: `chains` (kimliğe göre), `cumleler`, `seen`, `sound`. `reminders` cihaza özeldir, gitmez.
 Aynı belgede göndericinin alanları da durur: `cihazlar` (abonelik, saat dilimi, dil), `gonderilen`, `anahtar`. Eşitleme bunlara dokunmaz (`ownPart`). İmza anahtarı `sistem/push` belgesindedir, uygulama okuyamaz.
 Cihaz bulutun bildiği son hâlini `zincir/v1/bulut` altında tutar. Aradaki fark gönderilir, buluttan gelen değişikliğin üstüne yeniden uygulanır. Böylece iki cihazın aynı anda yaptığı işaretler birbirini silmez.
 Çıkış yapınca cihazdaki kopya temizlenir, Google'daki kalır.

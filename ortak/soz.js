@@ -1,6 +1,6 @@
 /**
  * Defterden gelen (31 Aralık 2026): halka kapanınca arada bir kişinin kendi eski sözü çıkar. Uygulama kendi sözünü yazmaz, geleceğini de söylemez.
- * Kaynaklar: haftanın cümlesi (zincirdeki lines), Kitap Oku'da altını çizdiği yer (yan.kitap.sozler), İngilizce Öğren'de o cihazda duran ilk kaydı.
+ * Kaynaklar: haftanın cümlesi (Haftan'da yazılan cumleler, eskiden zincirdeki lines), Kitap Oku'da altını çizdiği yer (yan.kitap.sozler), İngilizce Öğren'de o cihazda duran ilk kaydı.
  * Kayıt tutulmaz: hangi haftada çıkacağı ve hangisinin çıktığı zincirden ve haftadan bulunur, böylece dört uygulamada aynıdır. Testi soz.test.ts.
  */
 import { aralik, iki } from './dil.js';
@@ -34,10 +34,11 @@ export const cikarMi = (zincir, hafta) => karma(`${zincir}/${hafta}`) % SEYREK =
  * @param {{ id?: string, quit?: boolean, lines?: Record<string, string> }[]} zincirler
  * @param {Record<string, any> | null} [yan]
  * @param {string} [kapanan] halkası kapanan zincir
+ * @param {Record<string, string>} [cumleler] Haftan'da yazılanlar
  * @returns {{ g: string, m: string, tur: 'hafta' | 'alinti' | 'ses', ad?: string }[]}
  */
-export const sozListesi = (zincirler, yan, kapanan) => [
-  ...zincirler.filter((c) => !c.quit || c.id === kapanan).flatMap((c) => Object.entries(c.lines || {}).filter(([, m]) => typeof m === 'string' && m.trim()).map(([g, m]) => ({ g, m: m.trim(), tur: /** @type {const} */ ('hafta') }))),
+export const sozListesi = (zincirler, yan, kapanan, cumleler) => [
+  ...[...zincirler, { lines: cumleler }].filter((c) => !c.quit || c.id === kapanan).flatMap((c) => Object.entries(c.lines || {}).filter(([, m]) => typeof m === 'string' && m.trim()).map(([g, m]) => ({ g, m: m.trim(), tur: /** @type {const} */ ('hafta') }))),
   ...Object.values(yan || {}).flatMap((o) => (o && Array.isArray(o.sozler) ? o.sozler : [])).filter((s) => s && typeof s.m === 'string' && s.m && typeof s.g === 'string').map((s) => ({ g: s.g, m: s.m, ad: s.ad || '', tur: /** @type {const} */ ('alinti') })),
 ];
 /**

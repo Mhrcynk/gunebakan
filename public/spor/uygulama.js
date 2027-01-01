@@ -96,7 +96,7 @@
     const evde = !!ekran.querySelector('[data-ev]');
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-bekle]') && Dock.dockVar());
-    Dock.dockKoy(dockta ? { aktif: 'uygulamalar', uygulama: 'spor' } : null);
+    Dock.dockKoy(dockta ? { aktif: 'bugun', uygulama: 'spor' } : null);
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
@@ -219,6 +219,8 @@
   let zincirler = null;
   /** Öteki yan uygulamaların özetleri (ortak/soz.js) */
   let yanlar = {};
+  /** Günebakan'da yazılan haftanın cümleleri */
+  let cumleler = {};
   let esitliyor = null;
   let hesapHata = '';
   /** Google'dan yeni dönüldü, giriş tamamlanıyor (ana ekran simgesinden giriş) */
@@ -260,6 +262,7 @@
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
       yanlar = uzak.yan || {};
+      cumleler = uzak.cumleler || {};
       const once = Kayit.agac(S);
       Object.assign(S, Kayit.birlestir(once, uzak.kayit));
       const karar = Dock.bagKarari({ uygulama: 'spor', zincirler, ozet: uzak.ozet, z: tek('zincir').z, secildi: !!S.tek.zincir });
@@ -403,8 +406,10 @@
   // ---- ana ekran ----
   const halkaCiz = (ek = {}) => {
     const h = Kayit.halka(S, bugun());
-    const alt = iki('gün yaptın', h.n === 1 ? 'day done' : 'days done');
-    return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), String(h.n), alt, { sirada: Kayit.basladi(S, bugun()) ? Dock.siradaki(h, Kayit.fark(Kayit.pazartesi(bugun()), bugun())) : -1, etiket: iki(`Bu hafta ${h.n} gün yaptın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `${cogul(h.n, 'day')} done this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`), ...ek });
+    // Ortada bütün günler durur ki pazartesi sıfıra dönmesin. Haftanın sayısını halkanın parçaları söyler
+    const t = Kayit.isaretliGunler(S).length;
+    const alt = t ? iki('gün yaptın', t === 1 ? 'day done' : 'days done') : iki('antrenmanın', 'workout');
+    return halka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), t ? String(t) : iki('İlk', 'First'), alt, { sirada: Kayit.basladi(S, bugun()) ? Dock.siradaki(h, Kayit.fark(Kayit.pazartesi(bugun()), bugun())) : -1, etiket: iki(`Toplam ${t} gün. Bu hafta ${h.n} gün yaptın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `${cogul(t, 'day')} in total. ${cogul(h.n, 'day')} done this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`), ...ek });
   };
   /** Halkanın altında yalnızca gerektiği gün duran satır (ortak/bosgun.js) */
   const bosSatir = () => {
@@ -746,7 +751,7 @@
   };
   /** Halka kapanınca arada bir kendi eski sözü (ortak/soz.js). Yoksa null */
   const eskiSoz = (g) => {
-    const s = zincir() && Dock.eskiSoz({ zincir: zincir().id, hafta: Kayit.pazartesi(g), liste: Dock.sozListesi(zincirler || [], { ...yanlar }, zincir().id) });
+    const s = zincir() && Dock.eskiSoz({ zincir: zincir().id, hafta: Kayit.pazartesi(g), liste: Dock.sozListesi(zincirler || [], { ...yanlar }, zincir().id, cumleler) });
     return s && el('div', { class: 'eskiSoz' }, el('span', {}, Dock.sozYeri(s)), el('b', {}, `“${s.m}”`));
   };
   /** Bir antrenman ya da başka spor kaydedilince: haftanın halkası, artanlar ve Günebakan'daki işaret */
@@ -768,7 +773,7 @@
       artan.length > 0 && el('div', { class: 'artan' }, artan.map((a) => el('div', {}, el('span', {}, Kayit.hareket(S, a.k).ad), el('span', {}, yaz1(a, a.a), el('span', { class: 'ok', html: ikon('ileri', 16) }), el('b', {}, yaz1(a, a.b)))))),
       kapandi && eskiSoz(x.g),
       isaretKutusu(x.g)),
-      el('div', { class: 'alt' }, dugme(iki('Tamam', 'OK'), eve), !x.spor && notD));
+      el('div', { class: 'alt' }, dugme(...Dock.bitince([iki('Tamam', 'OK'), eve], () => Promise.resolve(esitliyor).then(() => Object.keys(S.bekleyen).length && esitle()))), !x.spor && notD));
     ekran.classList.add('renkli');
   }
   const notSayfasi = (baslik, aciklama, deger, kaydet) => {
@@ -1139,7 +1144,11 @@
   Dock.yedekAl(KEY, S, Kayit);
   ana(null);
   // Antrenmanın ortasında kapanıp açıldıysa doğrudan oraya döner
-  if (S.acik && Date.now() - (S.acik.son || S.acik.b) < 2 * 36e5) antrenman();
+  // Bugün'deki "Başla" da doğrudan antrenmanı açar (?is=1). Daha hareket yoksa ana ekranda ilk hareket eklenir
+  const isle = Dock.istek('is');
+  const sirada = S.girdi && Kayit.siradaki(S);
+  if (S.acik && (isle || Date.now() - (S.acik.son || S.acik.b) < 2 * 36e5)) antrenman();
+  else if (isle && sirada && Kayit.planlar(S).find((x) => x.id === sirada).h.length) basla(sirada);
   esitle();
   bulutuAc();
   // Yeni sürüm gelince yalnızca ana ekranda ya da kayıt beklenirken, açık sayfa yokken tazelenir

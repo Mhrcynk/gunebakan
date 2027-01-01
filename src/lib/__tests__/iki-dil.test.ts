@@ -64,7 +64,7 @@ const HARF = /[çğıöşüÇĞİÖŞÜ]/;
 /** İki dilde de aynı kalan adlar */
 const AD = /Günebakan|Türkçe\b|Barış Özcan|Türkiye/g;
 /** Ekranda görünmeyen ya da yalnızca Türkçe cümlede kullanılan satırlar: günlük kaydı, hata, Türkçe ekler, yazılanı okuyan kurallar, İngilizcede hiç çıkmayan düğmeler */
-const HARIC = /console\.|quiet\('|new Error\(|const (WORD|IN|TO|NTH|OF|too|birarada|duz|turkceYazi|turkceHarf|trDugme|oku|trB) = |\[ğışİ\]|turkce\(sec\)/;
+const HARIC = /console\.|quiet\('|new Error\(|const (ADAY|WORD|IN|TO|NTH|OF|too|birarada|duz|turkceYazi|turkceHarf|trDugme|oku|trB) = |\[ğışİ\]|turkce\(sec\)/;
 
 test('dil: seçilen geçerlidir, eski kullanıcı Türkçe kalır, yeni gelende telefona bakılır', () => {
   expect(dilBul('en', true, ['tr-TR'])).toBe('en');

@@ -1,7 +1,7 @@
 /**
- * Günün güneşi yan uygulamalarda: Bugün'deki güneşin aynısı (src/components/DaySun.tsx), iş bitince çıkan kutuda durur.
- * Günebakan her açılışta bugün mutlaka yapılması gereken zincirleri (chains.ts, mustParts) dock/v1 kaydına yazar: gunes { g: gün, hepsi: [kimlikler], acik: [daha yapılmayanlar] }.
- * Yan uygulama işini bitirince kendi zincirini düşer. Bugün boş geçebilecek zincirde ve o gün Günebakan açılmadıysa güneş çizilmez.
+ * Günün güneşi yan uygulamalarda: Bugün'deki güneşin aynısı (src/components/Sky.tsx), iş bitince çıkan kutuda durur.
+ * Günebakan her açılışta bugün bir şey isteyen zincirleri (chains.ts, dayParts) dock/v1 kaydına yazar: gunes { g: gün, hepsi: [kimlikler], acik: [daha yapılmayanlar] }.
+ * Yan uygulama işini bitirince kendi zincirini düşer. Bugün izinli ya da oturmuş zincirde ve o gün Günebakan açılmadıysa güneş çizilmez.
  * Testi dock.test.ts içinde.
  */
 import { iki } from './dil.js';
@@ -14,22 +14,21 @@ export const gunesHesap = (gunes, zincir, bugun) => {
   return { n: gunes.hepsi.length - acik.length, t: gunes.hepsi.length, gunes: { ...gunes, acik } };
 };
 /** İşaretin altına yazılan söz */
-export const gunesYazi = ({ n, t }) => (n >= t ? iki('Bugünün güneşi doğdu', 'Today’s sun is up') : iki(`Bugün ${t - n} iş daha gerek`, `${t - n} more needed today`));
+export const gunesYazi = ({ n, t }) => (n >= t ? iki('Bugünün güneşi doğdu', 'Today’s sun is up') : iki(`Bugün ${t - n} iş daha var`, `${t - n} more today`));
 
-/** Yediden çok zincirde halka yine yedi parçadır (sunArcs, DaySun.tsx ile aynı) */
-const parcalar = (n, t) => {
-  const kac = Math.min(t, 7);
-  const dolu = t <= 7 ? n : n >= t ? 7 : Math.min(6, Math.floor((n / t) * 7));
-  return Array.from({ length: kac }, (_, i) => (i < dolu ? 1 : null));
-};
+/** Bugün'deki gibi ufuktan yükselen güneş (Sky.tsx): iş bittikçe yükselir, hepsi bitince bütün ışınları açılır. Çift sayısı sky.ts, pairsOf ile aynıdır */
+export const isinCifti = (pay) => (pay >= 1 ? 8 : Math.min(7, Math.round(pay * 8)));
 export const gunesSvg = ({ n, t }) => {
-  const parca = parcalar(n, t);
-  const tam = n >= t;
-  const isin = tam ? Array.from({ length: 10 }, (_, i) => {
-    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
-    const [x, y] = [Math.cos(a), Math.sin(a)];
-    return `<path d="M${(180 + x * 184).toFixed(1)} ${(180 + y * 184).toFixed(1)}L${(180 + x * 226).toFixed(1)} ${(180 + y * 226).toFixed(1)}"/>`;
-  }).join('') : '';
-  const halka = halkaSvg(parca, { sirada: parca.indexOf(null), renk: 'var(--g-sun)', acik: 'var(--g-tint)', tarama: 'var(--g-hatch)' });
-  return halka.replace('viewBox="14 14 332 332"', `viewBox="${tam ? '-54 -54 468 468' : '14 14 332 332'}"`).replace('</svg>', `<g fill="none" stroke="var(--g-ink)" stroke-width="20" stroke-linecap="round">${isin}</g></svg>`);
+  const pay = t ? n / t : 1;
+  const r = 30;
+  const y = 92 - pay * r * 0.93;
+  const isin = Array.from({ length: isinCifti(pay) * 2 }, (_, i) => {
+    const cift = Math.floor(i / 2);
+    const a = -Math.PI / 2 + (i % 2 ? 1 : -1) * (cift + 0.5) * (Math.PI / 8);
+    const nokta = (k) => `${(60 + Math.cos(a) * r * k).toFixed(1)} ${(y + Math.sin(a) * r * k).toFixed(1)}`;
+    return `<path d="M${nokta(1.34)}L${nokta(cift % 2 ? 1.55 : 1.7)}"/>`;
+  }).join('');
+  const halka = halkaSvg([1, 1, 1, 1], { renk: 'var(--g-sun)', acik: 'var(--g-tint)', tarama: 'var(--g-hatch)' });
+  const boy = (332 / 135) * r;
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="var(--g-ink)" stroke-width="4.4" stroke-linecap="round">${isin}</g>${halka.replace('<svg ', `<svg x="${60 - boy / 2}" y="${(y - boy / 2).toFixed(1)}" width="${boy.toFixed(1)}" height="${boy.toFixed(1)}" `)}<path d="M0 92C24 87 44 97 64 92S104 87 120 92V120H0Z" fill="var(--gunesZemin,var(--g-white))"/><path d="M3 92C24 87 44 97 64 92S102 87 117 92" fill="none" stroke="var(--g-ink)" stroke-width="5" stroke-linecap="round"/></svg>`;
 };

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
+import { SvgXml } from 'react-native-svg';
 
 import { Box } from '@/components/Box';
 import { Collapse, Enter, Press } from '@/components/motion';
@@ -8,27 +9,26 @@ import { Person } from '@/components/Person';
 import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { Chevron, TabHead } from '@/components/Head';
-import { WholeSun } from '@/components/YearSun';
 import { Button, Card, Txt } from '@/components/ui';
 import { canBackup, loss } from '@/lib/backupFile';
 import { canGrow, useLook } from '@/lib/look';
 import { openPrivacy } from '@/lib/openSister';
-import { mondayOf } from '@/lib/calendar';
-import { allPages, isLive, wholeSun } from '@/lib/chains';
+import { SISTERS } from '@/lib/sisters';
+import { isLive } from '@/lib/chains';
 import { deviceId, stopPush } from '@/lib/push';
 import { shareApp } from '@/lib/share';
 import { andList } from '@/lib/together';
-import { chainsIn, openYear } from '@/lib/yearPage';
 import { usePush } from '@/state/usePush';
 import { leaveNote, showsLeave } from '@/lib/workdays';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
 import { cogul, iki } from '../../../ortak/dil';
+import { logoSvg } from '../../../ortak/dock';
 
 const looks = () => ({ cihaz: iki('Cihaza uyar', 'Same as device'), acik: iki('Açık', 'Light'), koyu: iki('Koyu', 'Dark') });
 const Head = ({ children }: { children: string }) => <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>{children}</Txt>;
 
-/** Ben: adın ve resmin, birikmiş emeğin, uygulamanın ayarları. Hesaptan çıkış en altta durur */
+/** Ben: adın ve resmin, yardımcı uygulamalar, ayarlar. Yılın güneşi ve biten zincirler Yıl'dadır. Hesaptan çıkış en altta durur */
 export default function Settings() {
   const { state, today, dispatch, cloud, together } = useStore();
   const push = usePush();
@@ -41,14 +41,8 @@ export default function Settings() {
   const [sent, setSent] = useState('');
   const [erase, setErase] = useState<'' | 'ask' | 'busy'>('');
   const live = state.chains.filter((c) => isLive(c, today)).length;
-  const old = state.chains.filter((c) => c.archived).length;
   const mates = state.chains.filter((c) => c.ortak?.kod);
   const friends = together.friends ?? [];
-  const lines = state.chains.reduce((n, c) => n + allPages(c).length, 0);
-  // Dokununca açılan Yıl sayfası da bu yılı gösterir
-  const year = openYear(state.chains, today);
-  const sun = useMemo(() => (year === undefined ? [] : wholeSun(chainsIn(state.chains, year, today), year)), [state.chains, year, today]);
-  const rays = sun.filter((w) => w.n).length;
   const leave = () => {
     // Çıkılan hesabın bildirimleri bu cihaza gelmeye devam etmesin. İnternet yoksa çıkış beklemez.
     stopPush().catch(() => {});
@@ -72,24 +66,9 @@ export default function Settings() {
         </Card>
       )}
       {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
-      <Head>{iki('Emeğin', 'Your progress')}</Head>
+      <Head>{iki('Yardımcılar', 'Helpers')}</Head>
       <Box rows>
-      {year === undefined ? (
-        <Row icon="yil" title={iki('Yıl sayfası', 'Year page')} note={iki('Bütün zincirlerin tek kâğıtta', 'All your chains on one sheet')} onPress={() => router.push('/year')} />
-      ) : (
-        <Press to={0.985} accessibilityRole="button" accessibilityLabel={iki(`${year} güneşin: ${rays ? `${rays} haftada halka kapattın` : 'ilk ışınını bekliyor'}. Yıl sayfasını aç`, `Your ${year} sun: ${rays ? `you closed a ring in ${cogul(rays, 'week')}` : 'waiting for its first ray'}. Open the year page`)} onPress={() => router.push('/year')} style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 12, borderBottomWidth: 1, borderColor: color.line }}>
-          <WholeSun size={196} weeks={sun} now={mondayOf(today)} />
-          <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-            <View style={{ flex: 1, paddingRight: 14 }}>
-              <Txt style={{ fontFamily: font.heavy, fontSize: 16 }}>{iki(`${year} güneşin`, `Your ${year} sun`)}</Txt>
-              <Txt kind="note">{rays ? iki('Halka kapattıkça ışınların uzar', 'Its rays grow as you close rings') : iki('İlk halkan ilk ışını ekler', 'Your first ring adds the first ray')}</Txt>
-            </View>
-            <Chevron />
-          </View>
-        </Press>
-      )}
-      <Row icon="bayrak" title={iki('Biten zincirler', 'Ended chains')} note={old ? iki(`${old} zincir`, cogul(old, 'chain')) : iki('Henüz yok', 'None yet')} onPress={() => router.push('/archive')} />
-      <Row icon="defter" title={iki('Defterin', 'Your notebook')} note={lines ? iki(`Kapanan haftalardan ${lines} cümle`, `${cogul(lines, 'sentence')} from closed weeks`) : iki('Cümlelerin ve ayların sayfası', 'Sentences and month pages')} onPress={() => router.push('/book')} />
+      <Row pic={<View style={{ width: 42, flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}>{SISTERS.map((s) => <SvgXml key={s.id} xml={logoSvg(s.id, look.dark)} width={20} height={20} />)}</View>} title={iki('Uygulamalar', 'Apps')} note={iki('Kitap, İngilizce, spor, sigara', 'Books, English, gym, smoking')} onPress={() => router.push('/apps')} />
       </Box>
       <Head>{iki('Uygulama', 'App')}</Head>
       <Box rows>

@@ -129,11 +129,11 @@ export function Simge({ name, size = 38, tint = color.ink, hue }: { name: SimgeN
   );
 }
 /** Gezinme tuşu (geri, kapat, oklar) yalın durur. İş yapan tuş halkadır: full ekler, empty sayıyı değiştirir */
-export function IconButton({ icon, label, onPress, style, disabled, ring, size = 40 }: { icon: IconName | SimgeName; label: string; onPress: () => void; disabled?: boolean; ring?: 'full' | 'empty'; /** Halkanın boyu */ size?: number; style?: StyleProp<ViewStyle> }) {
+export function IconButton({ icon, label, onPress, style, disabled, ring, size = 40, tint }: { /** Renkli zeminde yalın tuşun rengi */ tint?: string; icon: IconName | SimgeName; label: string; onPress: () => void; disabled?: boolean; ring?: 'full' | 'empty'; /** Halkanın boyu */ size?: number; style?: StyleProp<ViewStyle> }) {
   return (
     <Press accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, size > 48 && { width: size, height: size, borderRadius: size / 2 }, disabled && { opacity: KAPALI_OK }, style]} hoverStyle={ring ? styles.over : { backgroundColor: color.press }}>
       {ring && <View pointerEvents="none" style={{ position: 'absolute', zIndex: -1 }}><Halka w={size} h={size} full={ring === 'full'} stroke={ring === 'full' ? 3 : 2.6} gap={2.4} /></View>}
-      {isMark(icon) ? <Icon name={icon} size={ring ? size / 2 : 26} tint={ring === 'full' ? color.on : color.ink} /> : <Simge name={icon} size={30} />}
+      {isMark(icon) ? <Icon name={icon} size={ring ? size / 2 : 26} tint={ring === 'full' ? color.on : tint ?? color.ink} /> : <Simge name={icon} size={30} />}
     </Press>
   );
 }

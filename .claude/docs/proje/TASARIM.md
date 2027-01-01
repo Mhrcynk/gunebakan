@@ -38,6 +38,9 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Arkadaş ekle ve arkadaşla yap: iki resim, üç numaralı adım, sonra "Seni böyle görecek". Uzun liste "Neleri görür?" satırının içindedir.
 - Yalnızca ortak zincirden tanınan kişi de başka zincire çağrılabilir.
 
+## Gök (2 Ocak 2027)
+Bugün'ün başı renklidir, öteki ekranların başı beyaz kalır. Dört renk `ortak/renk.js` içinde (`gokSabah`, `gokOgle`, `gokAksam`, `gokGece`), koyu görünümde sönük hâlleri. Gecede yazı ve geri oku `gokYazi`, güneşin çizgisi ve yıldızlar `gokIsik`. Zemin çizgisi ufuktur, kutular onun altında başlar. Ufuk üstten 160 (kısa telefonda 136), güneş enin yüzde 70'inde, yarıçapı 42 (dar telefonda 36). Telefonun üst şeridi de göğün rengini alır (`theme-color`).
+
 ## Renkler ve görünüm (31 Aralık 2026)
 - Bütün renkler `ortak/renk.js` içinde, açık ve koyu (Kömür, 31 Aralık 2026, kullanıcı seçti) hâliyle. Ekrana ve stile renk kodu yazılmaz; `gorunum.test.ts` bunu ve okunurluğu (en az 4,5) denetler.
 - Tarayıcıda renkler değişkendir (`--g-ink`). `public/ortak/gorunum.js` her sayfanın başında, ilk çizimden önce kurar. Kaynağı `ortak/gorunum.js`, derlemesi `npm run build:dock`. Değişince sayfalardaki `?v=` artırılır.

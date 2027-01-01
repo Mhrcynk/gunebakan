@@ -1,5 +1,6 @@
 import { ACIK } from '../../ortak/renk';
 import type { Way } from './paperFile';
+import { CARD } from './ringCard';
 import { PAPER } from './yearPage';
 
 const phone = () => /iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -36,14 +37,14 @@ const fontFaces = () => (faces ??= Promise.all([...document.querySelectorAll<HTM
 
 /** Baskıda net dursun: bir nokta 3 piksel, A4'te yaklaşık 216 dpi */
 const ZOOM = 3;
-const toPng = async (svg: string, name: string): Promise<File> => {
+const toPng = async (svg: string, name: string, size: { width: number; height: number } = PAPER, zoom = ZOOM): Promise<File> => {
   const css = await fontFaces();
   const full = svg.replace(/^(<svg[^>]*>)/, `$1<style>${css}</style>`);
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(full)}`;
   await img.decode();
   const c = document.createElement('canvas');
-  [c.width, c.height] = [PAPER.width * ZOOM, PAPER.height * ZOOM];
+  [c.width, c.height] = [size.width * zoom, size.height * zoom];
   const g = c.getContext('2d')!;
   const draw = () => g.drawImage(img, 0, 0, c.width, c.height);
   draw();
@@ -60,6 +61,9 @@ export const paperFiles = async (name: string): Promise<File[]> => {
   for (const [i, d] of all.entries()) out.push(await toPng(d, `${name}${all.length > 1 ? `-${i + 1}` : ''}.png`));
   return out;
 };
+
+/** Kapanan halkanın görseli, 1080'e 1350 */
+export const cardFiles = async (svg: string, name: string): Promise<File[]> => [await toPng(svg, `${name}.png`, CARD, 2)];
 
 export const sendPapers = async (files: File[]): Promise<boolean> => {
   if (!files.length) return false;

@@ -20,7 +20,8 @@ test('yan uygulamaların üst satırı Günebakan ile aynı ölçüdedir', () =>
 });
 test('Yaptım ve Yaptın her yerde aynı parçadan gelir ki işaretlenince hiçbir şey kaymasın', () => {
   expect(found(/<DoneButton/).map((f) => f.split('/').pop()).sort()).toEqual(['ChainCard.tsx', 'ChainPanel.tsx']);
-  expect(found(/didLabel\(/)).toEqual(['src/components/DoneButton.tsx']);
+  // Tek satıra inen kutuda da aynı söz yazar
+  expect(found(/didLabel\(/).sort()).toEqual(['src/components/ChainCard.tsx', 'src/components/DoneButton.tsx']);
   // Yapılmış gün düğme gibi durmaz, aynı yeri tutar
   expect(readFileSync('src/components/DoneButton.tsx', 'utf8')).not.toMatch(/Tamam|look="outline"/);
 });

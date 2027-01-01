@@ -340,7 +340,7 @@
     const evde = !!ekran.querySelector('[data-ev]');
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-bekle]') && Dock.dockVar());
-    Dock.dockKoy(dockta ? { aktif: 'uygulamalar', uygulama: 'ingilizce' } : null);
+    Dock.dockKoy(dockta ? { aktif: 'bugun', uygulama: 'ingilizce' } : null);
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
@@ -415,12 +415,14 @@
   /** Haftanın halkası: g gününün haftasında çalışılan her gün bir parça, hedef Günebakan'daki zincirinki. yeni: kendi kendine çizilen parça */
   const haftaHalkasi = (g = bugun(), yeni = false) => {
     const h = Kayit.halka(S, g);
+    // Ortada bütün günler durur ki pazartesi sıfıra dönmesin. Haftanın sayısını halkanın parçaları söyler
+    const t = Kayit.calisilan(S).length;
     const parca = Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null));
     const son = h.dolu - 1;
     const sirada = Kayit.pazartesi(g) === Kayit.pazartesi(bugun()) && Kayit.basladi(S, g) ? Dock.siradaki(h, (new Date(`${bugun()}T00:00:00Z`).getUTCDay() + 6) % 7) : -1;
-    return el('div', { class: h.hedef && h.dolu === h.hedef ? 'halka tam' : 'halka', role: 'img', 'aria-label': iki(`Bu hafta ${h.n} gün çalıştın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `You studied on ${cogul(h.n, 'day')} this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`) },
+    return el('div', { class: h.hedef && h.dolu === h.hedef ? 'halka tam' : 'halka', role: 'img', 'aria-label': iki(`Toplam ${t} gün. Bu hafta ${h.n} gün çalıştın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `${cogul(t, 'day')} in total. You studied on ${cogul(h.n, 'day')} this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`) },
       el('div', { html: Dock.halkaSvg(parca, { sirada, yeni: yeni && h.sayilan <= h.hedef ? son : -1, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }),
-      el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, String(h.n)), el('span', {}, iki('gün çalıştın', h.n === 1 ? 'day studied' : 'days studied'))));
+      el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, t ? String(t) : iki('İlk', 'First')), el('span', {}, t ? iki('gün çalıştın', t === 1 ? 'day studied' : 'days studied') : iki('dersin', 'lesson'))));
   };
   /** Halkanın altında yalnızca gerektiği gün duran satır: "2 gün kaldı, 1 boş günün var" (ortak/bosgun.js) */
   const bosSatir = () => {
@@ -475,6 +477,8 @@
   let zincirler = null;
   /** Öteki yan uygulamaların özetleri (ortak/soz.js) */
   let yanlar = {};
+  /** Günebakan'da yazılan haftanın cümleleri */
+  let cumleler = {};
   let esitliyor = null;
   let hesapHata = '';
   /** Google'dan yeni dönüldü, giriş tamamlanıyor (ana ekran simgesinden giriş) */
@@ -516,6 +520,7 @@
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
       yanlar = uzak.yan || {};
+      cumleler = uzak.cumleler || {};
       const once = Kayit.agac(S);
       Object.assign(S, Kayit.birlestir(once, uzak.kayit));
       haftayiKur();
@@ -740,7 +745,7 @@
     if (!S.ayar.zincir) return null;
     const h = hafta();
     const ilkGun = h.once && h.once.length ? [...h.once].sort().pop() : (h.adim || [])[H.gunler.length - 1];
-    const s = Dock.eskiSoz({ zincir: S.ayar.zincir.id, hafta: Kayit.pazartesi(g), liste: [...Dock.sozListesi(zincirler || [], yanlar, S.ayar.zincir.id), ...(ilkGun ? [{ g: ilkGun, m: sesAdi('ilk'), tur: 'ses' }] : [])] });
+    const s = Dock.eskiSoz({ zincir: S.ayar.zincir.id, hafta: Kayit.pazartesi(g), liste: [...Dock.sozListesi(zincirler || [], yanlar, S.ayar.zincir.id, cumleler), ...(ilkGun ? [{ g: ilkGun, m: sesAdi('ilk'), tur: 'ses' }] : [])] });
     if (!s) return null;
     if (s.tur !== 'ses') return el('div', { class: 'eskiSoz' }, el('span', {}, Dock.sozYeri(s)), el('b', {}, `“${s.m}”`));
     const yer = el('div', {}, yerine);
@@ -783,7 +788,7 @@
         haftaHalkasi(g || bugun(), ilkMi),
         el('h1', {}, kapandi ? iki('Halkan kapandı', 'Your ring is closed') : tam ? iki('Ders bitti', 'Lesson finished') : g && g !== bugun() ? iki('Dün tamam', 'Yesterday is done') : iki('Bugünlük tamam', 'Done for today')),
         (kapandi && eskiSoz(g || bugun(), siradaki)) || siradaki, kutu),
-      el('div', { class: 'alt' }, tam && calDugme(hikayeDinle, 'dugme bos', iki('Hikâyeni dinle', 'Listen to your story'), 20), dugme(iki('Ana ekran', 'Home screen'), eve)),
+      el('div', { class: 'alt' }, tam && calDugme(hikayeDinle, 'dugme bos', iki('Hikâyeni dinle', 'Listen to your story'), 20), dugme(...Dock.bitince([iki('Ana ekran', 'Home screen'), eve], () => Promise.resolve(esitliyor).then(() => Object.keys(S.bekleyen).length && esitle())))),
     );
     if (S.ayar.zincir && S.bekleyen.length) {
       Promise.resolve(esitliyor).then(() => esitle()).then(() => {
@@ -1619,6 +1624,8 @@
   Dock.yedekAl(KEY, S, Kayit);
   haftayiKur();
   ana(null);
+  // Bugün'deki "Ders" doğrudan sıradaki adımı açar (?is=1)
+  if (Dock.istek('is') && S.girdi && Kayit.seviye(S) && bitenGun() < H.gunler.length && !bugunBitti()) gunBasla();
   esitle();
   bulutuAc();
   fetch('ses/liste.json').then((c) => (c.ok ? c.json() : {})).catch(() => ({})).then((sesler) => {

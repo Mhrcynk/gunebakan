@@ -7,6 +7,7 @@ import { Calendar } from '@/components/Calendar';
 import { HalkaBack } from '@/components/Halka';
 import { Collapse, Press, Swap } from '@/components/motion';
 import { GoalPicker } from '@/components/GoalPicker';
+import { Keeper } from '@/components/Keeper';
 import { LeaveRow } from '@/components/LeaveRow';
 import { Screen } from '@/components/Screen';
 import { ReminderNote } from '@/components/ReminderNote';
@@ -17,6 +18,7 @@ import { Row } from '@/components/Row';
 import { Button, Card, Chips, Field, Txt } from '@/components/ui';
 import { Day, formatDayLong, mondayOf, toDay, toISO } from '@/lib/calendar';
 import { endOf, Goal, startLimits } from '@/lib/chains';
+import { type SisterId, sisterOf } from '@/lib/sisters';
 import { withNames } from '@/lib/together';
 import { isWork } from '@/lib/workdays';
 import { useChain, useStore } from '@/state/store';
@@ -25,7 +27,7 @@ import { iki } from '../../../ortak/dil';
 
 function Edit() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { today, dispatch, together } = useStore();
+  const { today, dispatch, together, cloud } = useStore();
   const chain = useChain(id);
   const [start, setStart] = useState<Day>(chain ? toDay(chain.start) : today);
   const [open, setOpen] = useState(false);
@@ -35,6 +37,14 @@ function Edit() {
   const [goal, setGoal] = useState<Goal>(chain?.goal ?? 4);
   const was = !!chain && isWork(chain, today);
   const [work, setWork] = useState(was);
+  /** Günü işaretleyen yardımcı uygulama */
+  const linked = chain && !chain.archived ? sisterOf(cloud.sisters, chain.id)?.sister.id ?? null : null;
+  const [chosen, setKeeper] = useState<SisterId | null>();
+  // Bağ ekrandan sonra gelebilir: dokunulmadıysa şimdiki bağ görünür
+  const keeper = chosen === undefined ? linked : chosen;
+  // Oturan zincir buradan yeniden her gün sorulur
+  const [settled] = useState(!!chain?.oturdu);
+  const [calm, setCalm] = useState(settled);
   if (!chain) return null;
   const mate = withNames(chain.ortak);
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
@@ -47,6 +57,11 @@ function Edit() {
     dispatch({ type: 'update', id: chain.id, patch: { ...d, name: d.name.trim() || chain.name, why: d.why.trim(), start: toISO(start) } });
     if (goal !== chain.goal) dispatch({ type: 'goal', id: chain.id, goal, today });
     if (work !== was) dispatch({ type: 'work', id: chain.id, on: work, today });
+    if (calm !== settled) dispatch({ type: 'settle', id: chain.id, on: calm, today });
+    if (keeper !== linked) {
+      if (linked) cloud.linkSister(linked, '');
+      if (keeper) cloud.linkSister(keeper, chain.id);
+    }
     router.back();
   };
   const finish = () => {
@@ -70,12 +85,14 @@ function Edit() {
       footer={<Button title={iki('Kaydet', 'Save')} onPress={save} />}
     >
       <PageHead title={iki('Zinciri düzenle', 'Edit the chain')} icon="close" label={iki('Vazgeç', 'Cancel')} onBack={() => router.back()} />
-      <Chips<string> value={d.quit ? 'quit' : 'do'} onChange={(v) => set({ quit: v === 'quit' })} options={[{ value: 'do', label: iki('Yapıyorum', 'I’m doing it') }, { value: 'quit', label: iki('Bırakıyorum', 'I’m quitting it') }]} />
+      <Chips<string> value={d.quit ? 'quit' : 'do'} onChange={(v) => { set({ quit: v === 'quit' }); if ((v === 'quit') !== d.quit) setKeeper((v === 'quit') === !!chain.quit ? linked : null); }} options={[{ value: 'do', label: iki('Yapıyorum', 'I’m doing it') }, { value: 'quit', label: iki('Bırakıyorum', 'I’m quitting it') }]} />
       <Field label={d.quit ? iki('Neyi bırakıyorsun?', 'What are you quitting?') : iki('Ne yapıyorsun?', 'What are you doing?')} value={d.name} onChangeText={(name) => set({ name })} maxLength={40} style={{ marginTop: 20 }} />
       <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{d.quit ? iki('Haftada kaç gün direneceksin?', 'How many days a week will you resist?') : iki('Haftada kaç gün?', 'How many days a week?')}</Txt>
       <GoalPicker work={work} value={goal} onChange={setGoal} />
+      {!chain.archived && <Keeper name={d.name} quit={d.quit} value={keeper} onChange={setKeeper} own={chain.id} />}
       {!chain.archived && (
         <Box rows style={{ marginTop: 14 }}>
+          {settled && <Row title={iki('Pazarları sorulsun', 'Ask on Sundays')} note={iki('Oturan zincir, her gün sorulmaz', 'A settled chain isn’t asked daily')} on={calm} onPress={() => setCalm(!calm)} />}
           <Row title={iki('Yalnızca iş günleri', 'Workdays only')} note={iki('Hafta sonu, tatil ve izin sayılmaz', 'Skips weekends and days off')} on={work} onPress={() => (setWork(!work), setGoal(work ? chain.goal : (Math.min(5, goal) as Goal)))} />
           <LeaveRow open={work} />
         </Box>
@@ -111,7 +128,7 @@ function Edit() {
         <Collapse open={asking === 'finish'}>
           <Card>
             <Txt kind="strong">{iki(`${chain.name} bitsin mi?`, `End ${chain.name}?`)}</Txt>
-            <Txt style={{ marginTop: 2 }}>{iki(`Bugün ekranından kalkar, günlerin silinmez. Ben’de, Biten zincirler’den yeniden sürdürebilirsin.${mate ? ` ${mate} ile birlikte yapmanız biter, o geri gelmez.` : ''}`, `It leaves the Today screen, your days aren’t deleted. You can continue it from Me, under Ended chains.${mate ? ` Doing it together with ${mate} ends, and that doesn’t come back.` : ''}`)}</Txt>
+            <Txt style={{ marginTop: 2 }}>{iki(`Bugün ekranından kalkar, günlerin silinmez. Yıl’da, Biten zincirler’den yeniden sürdürebilirsin.${mate ? ` ${mate} ile birlikte yapmanız biter, o geri gelmez.` : ''}`, `It leaves the Today screen, your days aren’t deleted. You can continue it from Year, under Ended chains.${mate ? ` Doing it together with ${mate} ends, and that doesn’t come back.` : ''}`)}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
               <Button small title={iki('Evet, bitir', 'Yes, end it')} icon="bayrak" onPress={finish} />
               <Button small title={iki('Vazgeç', 'Cancel')} look="text" onPress={() => setAsking(null)} />

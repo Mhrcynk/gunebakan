@@ -206,7 +206,7 @@ describe('hatırlatma', () => {
     const c = chain({ days, izin: leave('2027-08-02', '2027-08-27') });
     expect([isAway(c, D('2027-08-31')), isAway(c, D('2027-09-06')), isAway(c, D('2027-09-08'))]).toEqual([false, false, true]);
     expect(isAway(chain({ days }), D('2027-08-31'))).toBe(true);
-    expect(nextNudge([chain({ days: from('2027-06-01', 3), izin: leave('2027-08-02', '2027-08-06') })], { year: 2027, sunday: null, comeback: {} }, new Date(2027, 7, 3, 12), D('2027-08-03'))).toBeNull();
+    expect(nextNudge([chain({ days: from('2027-06-01', 3), izin: leave('2027-08-02', '2027-08-06') })], { year: 2027, sunday: '2027-07-26', comeback: {} }, new Date(2027, 7, 3, 12), D('2027-08-03'))).toBeNull();
   });
   test('ara verene haftanın ilk iş günü hatırlatılır, pazartesi tatilse salı', () => {
     expect(plan(chain({ days: from('2027-07-05', 2) }), '2027-08-28')).toEqual(['2027-08-31', '2027-09-06']);

@@ -1,4 +1,4 @@
-import { bosGun } from '../../ortak/bosgun';
+import { bosGun, bugunSart } from '../../ortak/bosgun';
 import { basHarf, cogul, iki } from '../../ortak/dil';
 import { araVerdi, donusle, istenen, kalanGun } from '../../ortak/donus';
 import { chainYear, DAY, Day, daysShort, formatDay, formatDayIn, ISODate, mondayOf, toDay, toISO, WEEK, weekday, weeksOfYear, yearOf } from './calendar';
@@ -46,6 +46,8 @@ export type Chain = {
   /** Bırakma zincirinde geçen istekler: gün -> "Canım çekti" dalgası sayısı (urge/[id].tsx). Kimse görmez */
   waves?: Record<ISODate, number>;
   archived: boolean;
+  /** Oturan zincir: bu günden beri her gün sorulmaz, pazar akşamı Haftan sayfasında sorulur (settleFor) */
+  oturdu?: ISODate;
   /** Kullanıcının verdiği sıra. Sıralamadan sonra açılan zincirde yoktur, sona gelir */
   sira?: number;
   /** Arkadaşla yürüyorsa ortak kaydın bağı (together.ts) */
@@ -279,15 +281,14 @@ export const wholeSun = (chains: Chain[], year: number): { week: Day; n: number 
 };
 
 /**
- * Günün güneşi: bugün mutlaka yapılması gereken zincirler. Bugün boş geçerse halkası bu hafta kapanamayacak olan sayılır:
- * boş günü kalan, başlamamış, izinli, halkası kapanmış ya da artık kapanamayacak zincir sayılmaz.
- * Gün işaretlenmemiş gibi hesaplanır ki yapılınca parça yerinde kalsın.
+ * Bugün mutlaka yapılması gereken zincirler: Bugün'de üstte durur, "Bugün şart" yazar (weekLine). Bugün boş geçerse halkası bu hafta kapanamayacak olan sayılır:
+ * boş günü kalan, başlamamış, izinli, oturmuş, halkası kapanmış ya da artık kapanamayacak zincir sayılmaz.
  */
 export const mustParts = (chains: Chain[], today: Day): { all: Chain[]; left: Chain[] } => {
   const key = toISO(today);
   const week = mondayOf(today);
   const all = chains.filter((c) => {
-    if (!isLive(c, today) || isWaiting(c, today)) return false;
+    if (!isLive(c, today) || isWaiting(c, today) || c.oturdu) return false;
     const { [key]: _done, ...days } = c.days;
     const open = c.days[key] ? { ...c, days } : c;
     const need = goalOf(open, week) - countIn(open, week);
@@ -296,13 +297,20 @@ export const mustParts = (chains: Chain[], today: Day): { all: Chain[]; left: Ch
   return { all, left: all.filter((c) => !c.days[key]) };
 };
 /**
- * Bugün bir şey isteyen zincirler, "bugün tamam" sözü buradan çıkar. Başlamamış, bugün izinli ya da tatil olan sayılmaz.
+ * Bugün bir şey isteyen zincirler: güneş bunlar bittikçe yükselir (Sky.tsx), "bugün tamam" sözü de buradan çıkar. Başlamamış, oturmuş, bugün izinli ya da tatil olan sayılmaz.
  * Halkası bu hafta kapanan zincir bugün işaretlenmese de tamamdır: haftada üç gün yapılan bir alışkanlık her gün istenmez
  */
 export const dayParts = (chains: Chain[], today: Day): { all: Chain[]; left: Chain[] } => {
   const done = (c: Chain) => !!c.days[toISO(today)];
-  const all = chains.filter((c) => isLive(c, today) && !isWaiting(c, today) && (done(c) || !offOf(c, today)));
+  const all = chains.filter((c) => isLive(c, today) && !isWaiting(c, today) && !c.oturdu && (done(c) || !offOf(c, today)));
   return { all, left: all.filter((c) => !done(c) && !isClosed(c, mondayOf(today))) };
+};
+/** Bugün'deki sıra: şart olan, bugün bekleyen, bugün bir şey istemeyen, yapılan. Her birinin içinde kişinin kendi sırası durur */
+export const dayOrder = (chains: Chain[], today: Day): Chain[] => {
+  const must = new Set(mustParts(chains, today).left.map((c) => c.id));
+  const asks = new Set(dayParts(chains, today).left.map((c) => c.id));
+  const rank = (c: Chain) => (c.days[toISO(today)] ? 3 : must.has(c.id) ? 0 : asks.has(c.id) ? 1 : 2);
+  return chains.map((c, i) => ({ c, i, r: rank(c) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.c);
 };
 
 /** Yılda bir kez: yeni zincir yılı başladıysa ve süren yıllık zincir varsa sorulur */
@@ -313,7 +321,7 @@ export type Moment =
   | { kind: 'newYear' }
   | { kind: 'finish'; id: string };
 
-export type Seen = { year: number | null; sunday: ISODate | null; comeback: Record<string, ISODate>; /** Sayfası gösterilen son ay: '2027-03' (month.ts) */ month?: string; /** Okunan ipuçları (tips.ts) */ tips?: Record<string, 1>; /** Zincir -> "halkan sana uysun" sorusunun yanıtlandığı gün */ easier?: Record<string, ISODate> };
+export type Seen = { year: number | null; sunday: ISODate | null; comeback: Record<string, ISODate>; /** Sayfası gösterilen son ay: '2027-03' (month.ts) */ month?: string; /** Okunan ipuçları (tips.ts) */ tips?: Record<string, 1>; /** Zincir -> Haftan'da "üç haftadır yarım" denen son gün */ easier?: Record<string, ISODate>; /** Zincir -> "oturdu" sorusunun yanıtlandığı gün */ oturdu?: Record<string, ISODate> };
 
 /** Uygulama açılınca tam ekran gösterilecek tek özel an: yeni yıl ya da biten zincir */
 export const nextMoment = (chains: Chain[], seen: Seen, today: Day): Moment | null => {
@@ -322,46 +330,73 @@ export const nextMoment = (chains: Chain[], seen: Seen, today: Day): Moment | nu
   return finished ? { kind: 'finish', id: finished.id } : null;
 };
 /** Ana ekranda kart olarak durur, araya tam ekran girmez */
-export type Nudge = { kind: 'comeback' | 'sunday'; id: string } | { kind: 'easier'; id: string; /** Üç haftada yapılan gün sayıları, bu hafta sonda */ did: number[]; goal: Goal };
+export type Nudge = { kind: 'comeback'; id: string } | { kind: 'week'; week: Day } | { kind: 'settle'; id: string; /** Son haftalardan kaçında kapandığı */ closed: number; of: number };
 /** Yanıtlanınca aynı zincir için bu kadar hafta sorulmaz */
 const ASK_AGAIN = 12;
 /**
- * Halkan sana uysun: üç hafta üst üste yarım kalan zincire yapabildiği kadarı önerilir. Hedefi düşürmek yalnızca yapma zincirinde sorulur:
+ * Halkan sana uysun: üç hafta üst üste yarım kalan zincire Haftan sayfasında yapabildiği kadarı önerilir. week: biten hafta. Yalnızca yapma zincirinde sorulur:
  * bırakma zincirinde az gün direnmek hedef gibi görünmesin. Hiç yapılmayan hafta aradır, tatille kısalan hafta sayılmaz.
  */
-export const easierFor = (c: Chain, seen: Seen, today: Day): { did: number[]; goal: Goal } | null => {
-  const week = mondayOf(today);
-  if (c.quit || endOf(c) <= week + WEEK || toDay(c.start) > week - 2 * WEEK) return null;
+export const easierFor = (c: Chain, seen: Seen, week: Day): { did: number[]; goal: Goal } | null => {
+  if (c.quit || c.oturdu || endOf(c) <= week + WEEK || toDay(c.start) > week - 2 * WEEK) return null;
   const asked = seen.easier?.[c.id];
-  if (asked && today - toDay(asked) < ASK_AGAIN * WEEK) return null;
+  if (asked && week + 6 * DAY - toDay(asked) < ASK_AGAIN * WEEK) return null;
   const did: number[] = [];
   for (const w of [week - 2 * WEEK, week - WEEK, week]) {
     const n = countIn(c, w);
-    if (!n || askedIn(c, w) !== c.goal || goalOf(c, w) !== c.goal || n >= c.goal) return null;
+    if (!n || askedIn(c, w) !== askedIn(c, week) || goalOf(c, w) !== askedIn(c, week) || n >= goalOf(c, w)) return null;
     did.push(n);
   }
   return { did, goal: Math.max(...did) as Goal };
 };
+/** Oturan zincir: son bu kadar haftanın */
+const SETTLE_OF = 13;
+/** en az bu kadarında halka kapandıysa alışkanlık oturmuş sayılır. Başlangıç değeridir, denenip ayarlanır */
+const SETTLE = 12;
+/**
+ * Oturdu mu: yapma zinciri üç aydır halkasını kapatıyorsa artık her gün sorulmasın mı diye sorulur.
+ * Bırakma zincirinde ve arkadaşla yürüyende sorulmaz; dinlenen hafta atlanır. Yanıtlanınca 12 hafta yeniden sorulmaz.
+ */
+export const settleFor = (c: Chain, seen: Seen, today: Day): { closed: number; of: number } | null => {
+  const week = mondayOf(today);
+  if (c.quit || c.oturdu || c.ortak?.kod || !isLive(c, today) || isWaiting(c, today) || endOf(c) <= week + 4 * WEEK) return null;
+  const asked = seen.oturdu?.[c.id];
+  if (asked && today - toDay(asked) < ASK_AGAIN * WEEK) return null;
+  let [of, closed] = [0, 0];
+  for (let w = week - WEEK; w >= firstWeek(c) && of < SETTLE_OF; w -= WEEK) {
+    if (restsIn(c, w)) continue;
+    of++;
+    if (isClosed(c, w)) closed++;
+  }
+  return of === SETTLE_OF && closed >= SETTLE ? { closed, of } : null;
+};
+/** Oturan zincir iki haftadır yarım: Haftan'da yeniden her gün sorulması önerilir */
+export const unsettles = (c: Chain, week: Day): boolean => !!c.oturdu && toDay(c.oturdu) < week && [week, week - WEEK].every((w) => !isClosed(c, w) && !restsIn(c, w));
+
+/** Haftan'da duran zincirler: o hafta yürüyen ve dinlenmeyenler */
+export const weekChains = (chains: Chain[], week: Day): Chain[] => chains.filter((c) => !c.archived && livedIn(c, week) && !restsIn(c, week));
+/** Haftan hangi haftanın: pazar 17.00'den sonra biten hafta, görülmediyse pazartesi ve salı da geçen hafta. Görüldüyse ya da o hafta zincir yoksa null */
+export const weekDue = (chains: Chain[], seen: Seen, now: Date, today: Day): Day | null => {
+  const d = weekday(today);
+  const week = d === 6 && now.getHours() >= 17 ? mondayOf(today) : d < 2 ? mondayOf(today) - WEEK : null;
+  return week === null || (seen.sunday ?? '') >= toISO(week) || !weekChains(chains, week).length ? null : week;
+};
+/** Ana ekrandaki tek kart. Önce aradan dönüş, sonra biten hafta, sonra oturan zincir */
 export const nextNudge = (chains: Chain[], seen: Seen, now: Date, today: Day): Nudge | null => {
   const live = chains.filter((c) => isLive(c, today) && !isWaiting(c, today));
   // Dönüş kartı günde en çok bir kez çıkar; aynı zincir için bir hafta sonra yeniden sorar
-  // Bugün birine dönüldüyse o gün başka zincir için kart açılmaz
+  // Bugün birine dönüldüyse o gün başka zincir için kart açılmaz. Oturan zincir pazarları sorulur, kart istemez
   const quiet = Object.values(seen.comeback).includes(toISO(today)) || live.some((c) => c.days[toISO(today)] && isComeback(c, today));
   const away = live.find((c) => {
-    if (quiet || offOf(c, today) || c.days[toISO(today)] || !isComeback(c, today)) return false;
+    if (quiet || c.oturdu || offOf(c, today) || c.days[toISO(today)] || !isComeback(c, today)) return false;
     return !seen.comeback[c.id] || today - toDay(seen.comeback[c.id]) >= WEEK;
   });
   if (away) return { kind: 'comeback', id: away.id };
-  const week = mondayOf(today);
-  if (weekday(today) === 6 && now.getHours() >= 17 && seen.sunday !== toISO(week)) {
-    // Bugünü işaretleyince kapanacak halka için henüz sorma
-    const reach = (c: Chain) => countIn(c, week) + (c.days[toISO(today)] || offOf(c, today) ? 0 : 1);
-    for (const c of live) {
-      const easier = reach(c) < goalOf(c, week) ? easierFor(c, seen, today) : null;
-      if (easier) return { kind: 'easier', id: c.id, ...easier };
-    }
-    const half = live.find((c) => reach(c) < goalOf(c, week) && firstWeek(c) < week + DAY);
-    if (half) return { kind: 'sunday', id: half.id };
+  const week = weekDue(chains, seen, now, today);
+  if (week !== null) return { kind: 'week', week };
+  for (const c of live) {
+    const ok = settleFor(c, seen, today);
+    if (ok) return { kind: 'settle', id: c.id, ...ok };
   }
   return null;
 };
@@ -437,12 +472,16 @@ export const weekLine = (c: Chain, week: Day, today: Day, /** Daha hiçbir gün 
   if (slips(c, week, today)) return c.days[toISO(today)] ? iki(`Bu hafta ${n} gün`, `${cogul(n, 'day')} this week`) : n ? iki(`${n} gün oldu, bugün de sayılır`, `${cogul(n, 'day')} done, today counts too`) : iki('Bugün de sayılır', 'Today still counts');
   // Dönüş halkası kalan günlerin hepsini ister, "boş günün yok" diye sıkıştırılmaz
   if (!n && isReturn(c, week)) return c.quit ? iki(`${left} gün diren, kapansın`, `Resist ${cogul(left, 'day')} to close it`) : iki(`${left} gün yap, kapansın`, `Do ${cogul(left, 'day')} to close it`);
+  // Oturan zincir sıkıştırmaz, pazarı bekler
+  if (c.oturdu) return n ? iki(`${n} gün oldu, pazar sorulur`, `${cogul(n, 'day')} done, asked on Sunday`) : iki('Pazar günü sorulur', 'Asked on Sunday');
   const spare = spareLine(c, week, today, short);
   if (spare) return spare;
   // Tatil ya da izinle kısalan hafta
   if (work && !n && daysIn(c, week) < 5) return left === 1 ? iki('Bu hafta tek iş günü var', 'Only 1 workday this week') : left === daysIn(c, week) ? iki(`Bu hafta ${left} iş günü var`, `${cogul(left, 'workday')} this week`) : iki(`Bu hafta ${left} iş günü yeter`, `${cogul(left, 'workday')} is enough this week`);
   // Hafta ortasında başladıysa hedef, pazara kadar kalan gündür
   if (!n && left === daysIn(c, week) && left < 7) return iki(`Pazara kadar ${left} gün`, `${cogul(left, 'day')} until Sunday`);
+  // Bütün günleri isteyen haftada da bugün boş geçerse halka kapanmaz
+  if (left > 1 && mustParts([c], today).left.length) return `${bugunSart()}, ${n ? iki(`${n} gün oldu`, `${cogul(n, 'day')} done`) : iki(`${left} gün kaldı`, `${cogul(left, 'day')} to go`)}`;
   return n ? iki(`${n} gün oldu, ${left} kaldı`, `${cogul(n, 'day')} done, ${left} to go`) : c.quit ? iki(`${left} gün kaldı`, `${cogul(left, 'day')} to go`) : iki(`${left} gün yap, kapansın`, `Do ${cogul(left, 'day')} to close it`);
 };
 

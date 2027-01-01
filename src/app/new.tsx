@@ -6,6 +6,7 @@ import { Box } from '@/components/Box';
 import { Calendar } from '@/components/Calendar';
 import { Fold } from '@/components/Fold';
 import { GoalPicker } from '@/components/GoalPicker';
+import { Keeper } from '@/components/Keeper';
 import { LeaveRow } from '@/components/LeaveRow';
 import { Collapse, Shake, Swap } from '@/components/motion';
 import { Screen } from '@/components/Screen';
@@ -17,6 +18,7 @@ import { Button, Chips, Field, IconButton, Txt } from '@/components/ui';
 import { DAY, Day, formatDay, formatDayLong, mondayOf, toISO, WEEK } from '@/lib/calendar';
 import { ALWAYS, backOn } from '@/lib/workdays';
 import { BLANK, daysIn, type Goal, durationName, MAX_WEEKS, startFor, startLimits, weeksIn, yearAt } from '@/lib/chains';
+import type { SisterId } from '@/lib/sisters';
 import { askPermission } from '@/lib/notifications';
 import { Draft } from '@/state/model';
 import { newId, useStore } from '@/state/store';
@@ -28,7 +30,7 @@ type Length = 1 | 4 | 0 | -1; // -1: süreyi seç, 0: bütün yıl
 
 /** Tek sayfa: ne, haftada kaç gün, başlat. Süre, başlangıç, saat ve neden hazır gelir; altındaki kutuda yazar, dokununca değişir. */
 export default function NewChain() {
-  const { state, today, dispatch } = useStore();
+  const { state, today, dispatch, cloud } = useStore();
   const [length, setLength] = useState<Length>(0);
   const [custom, setCustom] = useState(6);
   // Dokunulmadıysa süreye göre seçilen gün
@@ -40,6 +42,8 @@ export default function NewChain() {
   const [own, setOwn] = useState({ goal: false, time: false });
   /** Zincir başlayınca bildirimler sayfası açılsın */
   const [remind, setRemind] = useState(false);
+  /** Günü işaretleyecek yardımcı uygulama */
+  const [keeper, setKeeper] = useState<SisterId | null>(null);
   const top = useRef<ComponentRef<typeof ScrollView>>(null);
   // Zincir eklenince sayfa kapanırken başlık değişmesin
   const [first] = useState(!state.chains.length);
@@ -47,7 +51,7 @@ export default function NewChain() {
   const work = !!d.work;
   /** Dokunulmadıysa türe ve düzene göre gelen gün sayısı */
   const usual = (q: boolean, w: boolean): Goal => (w ? 5 : q ? 7 : 4);
-  const turn = (to: boolean) => set({ quit: to, ...(own.goal ? null : { goal: usual(to, work) }), ...(own.time ? null : { time: to ? '21:30' : '20:00' }) });
+  const turn = (to: boolean) => (setKeeper(null), set({ quit: to, ...(own.goal ? null : { goal: usual(to, work) }), ...(own.time ? null : { time: to ? '21:30' : '20:00' }) }));
   const turnWork = () => set({ work: !work, goal: !own.goal ? usual(quit, !work) : work ? d.goal : (Math.min(5, d.goal) as Goal) });
   const set = (patch: Partial<typeof d>) => setD((x) => ({ ...x, ...patch }));
 
@@ -74,7 +78,9 @@ export default function NewChain() {
       setMissing(missing + 1);
       return top.current?.scrollTo({ y: 0, animated: true });
     }
-    dispatch({ type: 'add', id: newId(), draft: { ...d, weeks, start }, today });
+    const id = newId();
+    dispatch({ type: 'add', id, draft: { ...d, weeks, start }, today });
+    if (keeper) cloud.linkSister(keeper, id);
     router.dismissTo('/');
     if (remind) return router.push('/notifications');
     // İzin, ne işe yarayacağı belli olduktan sonra istenir
@@ -103,6 +109,7 @@ export default function NewChain() {
       </Shake>
       <Txt kind="label" style={[styles.gap, { marginBottom: 6 }]}>{quit ? iki('Haftada kaç gün direneceksin?', 'How many days a week will you resist?') : iki('Haftada kaç gün?', 'How many days a week?')}</Txt>
       <GoalPicker work={work} value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
+      <Keeper name={d.name} quit={quit} value={keeper} onChange={setKeeper} />
       <Box rows style={{ marginTop: 18 }}>
         <Row title={iki('Yalnızca iş günleri', 'Workdays only')} note={iki('Hafta sonu, tatil ve izin sayılmaz', 'Skips weekends and days off')} on={work} onPress={turnWork} />
         <LeaveRow open={work} />

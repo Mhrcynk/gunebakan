@@ -24,15 +24,15 @@ const prune = (t: Tree): Tree => {
 };
 
 /** "Bu cihazda hatırlat" ayarı cihaza özeldir, buluta gitmez. İzinler zincirlerin içinde değil, bir kez yazılır */
-export const toTree = (s: AppState): Tree => prune({ chains: Object.fromEntries(s.chains.map(({ izin: _leave, ...c }) => [c.id, c])), izin: s.izin, seen: s.seen, sound: s.sound, notify: s.notify, profil: s.profile });
+export const toTree = (s: AppState): Tree => prune({ chains: Object.fromEntries(s.chains.map(({ izin: _leave, ...c }) => [c.id, c])), izin: s.izin, cumleler: s.cumleler, seen: s.seen, sound: s.sound, notify: s.notify, profil: s.profile });
 /** Belgede bildirim göndericisinin alanları da durur, eşitleme onlara dokunmaz */
-export const ownPart = (t: Tree): Tree => Object.fromEntries(['chains', 'izin', 'seen', 'sound', 'notify', 'profil'].filter((k) => t[k] !== undefined).map((k) => [k, t[k]]));
+export const ownPart = (t: Tree): Tree => Object.fromEntries(['chains', 'izin', 'cumleler', 'seen', 'sound', 'notify', 'profil'].filter((k) => t[k] !== undefined).map((k) => [k, t[k]]));
 
 export const fromTree = (t: Tree, local: AppState, today: Day): AppState => {
   const chains = inOrder(Object.values(isTree(t.chains) ? t.chains : {})
     // Bir cihazda silinip ötekinde işaretlenen zincirden artakalan parçalar atlanır
     .filter((c): c is Chain => isTree(c) && typeof c.name === 'string' && typeof c.start === 'string' && typeof c.id === 'string'));
-  const next = restore(JSON.stringify({ ...emptyState(today), chains, izin: t.izin, seen: t.seen, sound: t.sound ?? true, notify: t.notify, profile: t.profil }), today);
+  const next = restore(JSON.stringify({ ...emptyState(today), chains, izin: t.izin, cumleler: t.cumleler, seen: t.seen, sound: t.sound ?? true, notify: t.notify, profile: t.profil }), today);
   return { ...next, reminders: local.reminders, entered: true };
 };
 
@@ -64,5 +64,5 @@ export const apply = (a: Tree, patch: Tree | null): Tree => {
 export const rebase = (local: Tree, base: Tree | null, remote: Tree): Tree => {
   if (base) return apply(remote, diff(base, local));
   // Bu cihaz ilk kez bağlanıyor: zincirler birleşir, ayarlar buluttan gelir
-  return apply(Object.keys(remote).length ? remote : local, local.chains || local.izin ? { ...(local.chains ? { chains: local.chains } : null), ...(local.izin ? { izin: local.izin } : null) } : null);
+  return apply(Object.keys(remote).length ? remote : local, local.chains || local.izin || local.cumleler ? { ...(local.chains ? { chains: local.chains } : null), ...(local.izin ? { izin: local.izin } : null), ...(local.cumleler ? { cumleler: local.cumleler } : null) } : null);
 };

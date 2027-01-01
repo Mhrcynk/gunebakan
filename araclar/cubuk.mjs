@@ -1,6 +1,6 @@
 /**
  * Alttaki çubuğun dört simgesini kalem çizgisiyle çizer, ortak/cubuk.js içine yazar: node araclar/cubuk.mjs
- * Dil uygulamanın halkasıdır: Bugün logo, Birlikte iç içe iki halka, Uygulamalar dört küçük halka, Ben halkanın içinde kişi.
+ * Dil uygulamanın halkasıdır: Bugün logo, Yıl ışınları uzayan güneş, Birlikte iç içe iki halka, Ben halkanın içinde kişi.
  */
 import { writeFileSync } from 'node:fs';
 import { LOGO_CIZGI, LOGO_DAIRE, LOGO_KARE } from '../ortak/logo.js';
@@ -36,9 +36,6 @@ const cizgi = (d, renk, kalin) => `<path d="${d}" fill="none" stroke="${renk}" s
 const boya = (x, y, r, [acik, koyu], kalin, adim) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${acik}"/>${cizgi(tara(x, y, r - 0.6, adim), koyu, kalin)}`;
 const TURUNCU = ['#F8D3A2', '#DD8B3F'];
 const YESIL = ['#CFE3C0', '#5E9A52'];
-const MAVI = ['#BFDCE8', '#2F7F9E'];
-const BORDO = ['#F0C6CD', '#A34A5C'];
-const MOR = ['#D6CDEE', '#6A58AB'];
 const C = 'RENK';
 
 const logo = (secili) =>
@@ -52,9 +49,15 @@ const ACIK = 27;
 const SOL = yay(11.2, 16.5, R, 180 - kesis + ACIK, 540 - kesis - ACIK, 3);
 const SAG = yay(20.8, 16.5, R, 360 - kesis + ACIK, 720 - kesis - ACIK, 5);
 const birlikte = (secili) => (secili ? boya(11.2, 16.5, 6.8, TURUNCU, 1.3, 2.6) + boya(20.8, 16.5, 6.8, YESIL, 1.3, 2.6) : '') + cizgi(SOL + SAG, C, 2.8);
-// Dört uygulama, dört küçük halka: Uygulamalar'daki sırayla
-const YERI = [[9, 9.6, YESIL], [23, 9.6, MAVI], [9, 23.4, BORDO], [23, 23.4, MOR]];
-const uygulamalar = (secili) => YERI.map(([x, y, r], i) => (secili ? boya(x, y, 5, r, 1.2, 2.3) : '') + cizgi(yay(x, y, 5.5, 0, 360, 11 + i), C, 2.6)).join('');
+// Yılın güneşi: geçen haftaların ışını uzun, gelecekler kısa
+const ISIN = 14;
+const isinlar = Array.from({ length: ISIN }, (_, i) => {
+  const a = (i / ISIN) * Math.PI * 2;
+  const [x, y] = [Math.sin(a), -Math.cos(a)];
+  const son = i < 5 ? 14.7 : 12.3;
+  return `M${s(16 + x * 10.6)} ${s(16.5 + y * 10.6)}L${s(16 + x * son)} ${s(16.5 + y * son)}`;
+}).join('');
+const yil = (secili) => (secili ? boya(16, 16.5, 6.2, TURUNCU, 1.3, 2.5) : '') + cizgi(yay(16, 16.5, 6.7, 0, 360, 17), C, 2.7) + cizgi(isinlar, C, 2.3);
 const ben = (secili) =>
   (secili ? '<circle cx="16" cy="16.5" r="11" fill="#F8D3A2"/>' : '') +
   cizgi([0, 1, 2, 3].map((i) => yay(16, 16.5, 12.2, i * 90 + 12, i * 90 + 78, 21 + i)).join(''), C, 2.7) +
@@ -63,8 +66,8 @@ const ben = (secili) =>
 const kare = '0 0 32 32';
 const cikti = {
   bugun: { kare: `${LOGO_KARE.x} ${LOGO_KARE.y} ${LOGO_KARE.en} ${LOGO_KARE.boy}`, bos: logo(false), dolu: logo(true) },
+  yil: { kare, bos: yil(false), dolu: yil(true) },
   birlikte: { kare, bos: birlikte(false), dolu: birlikte(true) },
-  uygulamalar: { kare, bos: uygulamalar(false), dolu: uygulamalar(true) },
   ben: { kare, bos: ben(false), dolu: ben(true) },
 };
 writeFileSync(new URL('../ortak/cubuk.js', import.meta.url), `/** Alttaki çubuğun simgeleri. Elle değiştirilmez, araclar/cubuk.mjs yazar. RENK: çizginin rengi, bos: seçili değil, dolu: seçili */\nexport const CUBUK = ${JSON.stringify(cikti, null, 2)};\n`);

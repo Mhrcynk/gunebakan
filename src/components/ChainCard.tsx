@@ -5,23 +5,27 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { bandsOf } from '@/lib/bands';
 import { DAY, Day, dateOf, daysShort, formatDayLong, toDay, toISO } from '@/lib/calendar';
-import { Chain, closesOn, countIn, daysIn, endOf, goalOf, nextIn, isWaiting, lineFor, needsAll, slips, weekLine } from '@/lib/chains';
+import { Chain, countIn, daysIn, didLabel, didToday, endOf, goalOf, nextIn, isWaiting, lineFor, mustParts, needsAll, slips, weekLine } from '@/lib/chains';
 import { offOf, worksIn } from '@/lib/workdays';
-import { useShades } from '@/lib/look';
+import { hueOf } from '@/lib/hue';
+import { useLook, useShades } from '@/lib/look';
 import { ownWord } from '@/lib/ownWord';
 import { scribbled } from '@/lib/pencil';
+import type { Sister } from '@/lib/sisters';
 import { friendLine, type Group, groupSay, rayLine, startsLine } from '@/lib/together';
+import { restLeft } from '@/lib/touch';
 import { color, font } from '@/theme';
 import { Avatar } from './Avatar';
 import { Box } from './Box';
 import { Burst } from './Burst';
-import { DONE_WIDTH, DoneButton, useDoneWidth } from './DoneButton';
+import { DONE_WIDTH, DoneButton, useDoneWidth, workOf } from './DoneButton';
 import { EmptySeat } from './Duo';
-import { Enter, Press, Swap } from './motion';
+import { Enter, Press, Swap, Tuck } from './motion';
 import { OffBand, OffWord } from './OffBand';
 import { Rays } from './Rays';
 import { Fresh, RingShape } from './Ring';
-import { Button, IconButton, sized, Txt } from './ui';
+import { Button, Icon, IconButton, sized, Txt } from './ui';
+import { bugunSart } from '../../ortak/bosgun';
 import { cogul, iki } from '../../ortak/dil';
 
 /** Kutunun iç boşluğu */
@@ -86,9 +90,10 @@ function Spot({ name, day, today, cell, marked, inside, need, locked, seed, labe
   );
 }
 
-type Props = { chain: Chain; /** Son dokunulan zincir */ last: boolean; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Uygulamada daha hiçbir gün işaretlenmedi ve en üstteki kutu bu: altında nasıl işaretleneceği yazar */ first: boolean; group: Group | null; /** Çağrı gitti, katılan yok */ invited: boolean; onSeen: () => void; onDay: (day: Day) => void; /** Tatil ya da izin gününe dokunuldu */ onOff: (day: Day) => void; onFriend: () => void; onNote: () => void; /** Bırakma zincirinde: canı çekti */ onUrge: () => void; onOpen: () => void };
-/** Bugün ekranında bir zincir, kendi kutusunda: haftanın halkası, adı ve kalanı, yedi günü ve günlerin yanında düğmesi. Ok zincirin içini açar */
-export function ChainCard({ chain, last, week, today, width, on, fresh, first, group, invited, onSeen, onDay, onOff, onFriend, onNote, onUrge, onOpen }: Props) {
+type Props = { chain: Chain; /** Zincire bağlı yan uygulama: kutu onun renginde durur, düğme oradaki işi açar */ sister?: Sister; /** Haftan'da yazılan cümleler */ weekLines: Record<string, string>; /** Son dokunulan zincir */ last: boolean; week: Day; today: Day; width: number; /** Bilgisayarda sağda açık olan */ on: boolean; fresh: boolean; /** Uygulamada daha hiçbir gün işaretlenmedi ve en üstteki kutu bu: altında nasıl işaretleneceği yazar */ first: boolean; group: Group | null; /** Çağrı gitti, katılan yok */ invited: boolean; onSeen: () => void; onDay: (day: Day) => void; /** Tatil ya da izin gününe dokunuldu */ onOff: (day: Day) => void; onFriend: () => void; onNote: () => void; /** Bırakma zincirinde: canı çekti */ onUrge: () => void; onOpen: () => void };
+/** Bugün ekranında bir zincir, kendi kutusunda: haftanın halkası, adı ve kalanı, yedi günü ve günlerin yanında düğmesi. Ok zincirin içini açar.
+ * Bugün yapılan zincir tek satıra iner, adına dokununca günleri açılır. Oturan zincir de öyle durur */
+export function ChainCard({ chain, sister, weekLines, last, week, today, width, on, fresh, first, group, invited, onSeen, onDay, onOff, onFriend, onNote, onUrge, onOpen }: Props) {
   const shades = useShades();
   const past = today >= week + 7 * DAY;
   // Düğmenin yeri, düğmesi olmayan zincirde de boş durur ki günler bütün kutularda alt alta gelsin. Geçen haftada düğme yoktur
@@ -100,7 +105,7 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
   const done = !!chain.days[toISO(today)];
   const n = countIn(chain, week);
   const goal = goalOf(chain, week);
-  const work = worksIn(chain, week);
+  const workdays = worksIn(chain, week);
   // Bugün iş günü değil ve işaretlenmemiş: düğmenin yerinde nedeni yazar
   const off = done || past ? null : offOf(chain, today);
   // İşaretlenince addan sonraki yazı kısa süre sevinir. Halka kapanıyorsa kutlama kendi ekranındadır
@@ -125,10 +130,10 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
   // Kendine bıraktığın satır bugün yapılana kadar durur
   const own = done || past ? '' : lineFor(chain, today);
   // Halka bu hafta artık kapanamıyorsa kendi sözü geri gelir
-  const word = !own && !done && !past && !chain.archived && !isWaiting(chain, today) && !offOf(chain, today) && slips(chain, week, today) ? ownWord(chain, today) : null;
+  const word = !own && !done && !past && !chain.archived && !isWaiting(chain, today) && !offOf(chain, today) && slips(chain, week, today) ? ownWord(chain, today, weekLines) : null;
   const left = done && !past ? chain.next[toISO(today)] : '';
   // Az önce işaretlendiyse yarına satır bırakılabilir. Yalnızca son işaretlenende ve o an sorulur
-  const ask = last && !past && done && cheer.key > 0 && !cheer.on && !chain.next[toISO(today)] && !closesOn(chain, today) && endOf(chain) > today + DAY;
+  const ask = last && !past && done && cheer.key > 0 && !cheer.on && !chain.next[toISO(today)] && endOf(chain) > today + DAY;
   // Sonradan eklenen zincir bir kez parlar
   const glow = useSharedValue(fresh ? 1 : 0);
   useEffect(() => {
@@ -136,37 +141,69 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
     glow.value = withDelay(300, withTiming(0, { duration: 1400 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Bugün yapılan kutu, sevinç bitince ve parmak bir süredir ekranda değilken tek satıra iner. Arkadaştan ışın geldiyse açık durur
+  const settled = !past && !!chain.oturdu && !chain.archived && !isWaiting(chain, today);
+  const rest = (done && !past && !ray) || settled;
+  const [open, setOpen] = useState(false);
+  const [slim, setSlim] = useState(rest);
+  if (!rest && slim) setSlim(false);
+  useEffect(() => {
+    if (!rest || slim || cheer.on) return;
+    let t: ReturnType<typeof setTimeout>;
+    const tuck = () => {
+      const wait = restLeft();
+      if (wait) t = setTimeout(tuck, wait);
+      else setSlim(true);
+    };
+    t = setTimeout(tuck, 0);
+    return () => clearTimeout(t);
+  }, [rest, slim, cheer.on]);
+  const small = rest && slim && !open;
   const back = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(glow.value, [0, 1], [`${shades.sand}00`, shades.sand]) }), [shades]);
   const from = toDay(chain.start);
   // Başlamamış ya da bitmiş zincir bugünden bir şey istemez
   const asks = !past && !chain.archived && !isWaiting(chain, today) && endOf(chain) > today;
+  // Oturan zincirde düğme yoktur, pazarları sorulur. Günü yuvarlağından yine işaretlenir
+  const daily = asks && (!settled || done);
   // Tatil ve izin başlamamış zincirde de düğmenin yerinde yazar
   const says = asks || (!past && !chain.archived && isWaiting(chain, today));
-  return (
+  const work = workOf(sister);
+  const { scale } = useLook();
+  // Yaptın yazısı ada yer kalmıyorsa yazmaz, tik durur
+  const says2 = chain.name.length * 17.5 * 0.52 * scale + (26 + didLabel(chain).length * 7.9) * scale < inner - 46 - 28 - 24 - (group ? 38 + (group.mates.length - 1) * 23 : 0);
+  const must = bugunSart();
+  const card = (
     <Box style={[{ width, paddingHorizontal: PAD, paddingTop: 7, paddingBottom: 10, marginTop: 9, borderRadius: 24 }, on && { borderColor: color.ink }]}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, back]} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View accessible accessibilityRole="image" accessibilityLabel={iki(`Haftanın halkası: ${!goal ? 'bu hafta dinleniyor' : n >= goal ? 'kapandı' : `${goal} günün ${n} tanesi oldu`}`, `The week’s ring: ${!goal ? 'resting this week' : n >= goal ? 'closed' : `${n} of ${cogul(goal, 'day')} done`}`)} style={{ marginLeft: -2, marginTop: -3 }}>
           <Svg width={46} height={46} viewBox={lit ? '1 5 62 62' : '4 3 56 56'}>{lit && <Rays cx={32} cy={36} r={20} />}<RingShape bare cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} next={nextIn(chain, week, today)} seed={goal + 3} /></Svg>
         </View>
-        <View style={{ flex: 1 }}>
+        <Press to={0.99} disabled={!rest || !slim} accessibilityRole={rest && slim ? 'button' : 'text'} accessibilityState={rest && slim ? { expanded: open } : undefined} accessibilityLabel={rest && slim ? `${chain.name}, ${done ? didToday(chain) : status}. ${open ? iki('Günlerini kapat', 'Hide its days') : iki('Günlerini göster', 'Show its days')}` : undefined} onPress={() => setOpen(!open)} style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
           <Txt accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 22 }}>{chain.name}</Txt>
-          <View accessibilityLiveRegion="polite"><Swap value={status}>{(t) => <Txt kind="note" style={(t.startsWith(iki('Oldu', 'Nice')) || t === iki('Halka kapandı', 'Ring closed') || t === ray) && { fontFamily: font.heavy, color: color.ink }}>{t}</Txt>}</Swap></View>
-        </View>
+          <Tuck open={!small || !done} tall={20 * Math.min(scale, 1.2)}><View accessibilityLiveRegion="polite"><Swap value={status}>{(t) => (t.startsWith(must) ? <Txt kind="note"><Txt kind="note" style={{ fontFamily: font.heavy, color: color.own }}>{must}</Txt>{t.slice(must.length)}</Txt> : <Txt kind="note" style={(t.startsWith(iki('Oldu', 'Nice')) || t === iki('Halka kapandı', 'Ring closed') || t === ray) && { fontFamily: font.heavy, color: color.ink }}>{t}</Txt>)}</Swap></View></Tuck>
+        </Press>
+        {small && done && (
+          <Enter><Press accessibilityRole="button" hitSlop={{ top: 8, bottom: 8 }} accessibilityLabel={iki(`${chain.name}: ${didToday(chain).toLocaleLowerCase('tr')}, günün sayfasını aç`, `${chain.name}: ${didToday(chain).toLowerCase()}, open the day’s page`)} onPress={() => onDay(today)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36 }}>
+            <Icon name="check" size={18} />
+            {says2 && <Txt maxFontSizeMultiplier={1.12} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20 }}>{didLabel(chain)}</Txt>}
+          </Press></Enter>
+        )}
         {group ? <Mates chain={chain} group={group} week={week} today={today} onPress={onFriend} /> : invited && <Press hitSlop={8} accessibilityRole="button" accessibilityLabel={iki('Arkadaşın bekleniyor. Çağrıyı aç', 'Waiting for your friend. Open the invitation')} onPress={onFriend}><EmptySeat size={32} /></Press>}
         <IconButton icon="next" label={iki(`${chain.name} zincirine git`, `Go to the ${chain.name} chain`)} onPress={onOpen} style={{ width: 40, height: 44, marginLeft: -6, marginRight: -6 }} />
       </View>
+      <Tuck open={!small} tall={NAME + TALL + 3 + (under ? 48 : 0)}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 3 }}>
         <View accessibilityRole="none" style={{ flexDirection: 'row' }}>
-          {work && bandsOf(chain, week).map((b) => <OffBand key={`s${b.i}`} band={b} left={b.i * cell + 1.5} width={b.n * cell - 3} top={NAME + TALL / 2 - 13.5} height={27} />)}
+          {workdays && bandsOf(chain, week).map((b) => <OffBand key={`s${b.i}`} band={b} left={b.i * cell + 1.5} width={b.n * cell - 3} top={NAME + TALL / 2 - 13.5} height={27} />)}
           {daysShort().map((short, i) => {
             const day = week + i * DAY;
             const marked = !!chain.days[toISO(day)];
             const inside = day >= from && day < endOf(chain);
             // Zincir daha başlamadıysa da tatil ve izin kendi adıyla yazar
-            const no = work && day < endOf(chain) && !marked ? offOf(chain, day) : null;
+            const no = workdays && day < endOf(chain) && !marked ? offOf(chain, day) : null;
             // Hafta sonunun yeri boş durur ki günler öteki kutularla alt alta gelsin
-            if (no === 'hafta' || (work && !inside && !marked && i > 4)) return <View key={day} style={{ width: cell, height: NAME + TALL }} />;
+            if (no === 'hafta' || (workdays && !inside && !marked && i > 4)) return <View key={day} style={{ width: cell, height: NAME + TALL }} />;
             if (no) return (
               <Press key={day} to={0.94} disabled={chain.archived} accessibilityRole="button" accessibilityLabel={`${chain.name}, ${formatDayLong(day)}, ${no === 'izin' ? iki('izinlisin', 'day off') : iki('resmi tatil', 'public holiday')}`} onPress={() => onOff(day)} style={{ width: cell, height: NAME + TALL }}>
                 <Txt numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ textAlign: 'center', fontFamily: day === today ? font.heavy : font.regular, fontSize: cell < 32 ? 11.5 : 12, lineHeight: NAME, color: day === today ? color.ink : color.mute }}>{day === today && cell >= 42 ? iki('Bugün', 'Today') : short}</Txt>
@@ -176,12 +213,13 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
           })}
         </View>
         {says && off && !under && <OffWord kind={off} width={doneWidth} />}
-        {asks && !off && !under && <DoneButton chain={chain} done={done} onPress={() => onDay(today)} />}
+        {daily && !off && !under && <DoneButton chain={chain} done={done} work={work} onPress={() => onDay(today)} />}
       </View>
-      {asks && !off && under && <DoneButton wide chain={chain} done={done} onPress={() => onDay(today)} style={{ marginTop: 8 }} />}
+      {daily && !off && under && <DoneButton wide chain={chain} done={done} work={work} onPress={() => onDay(today)} style={{ marginTop: 8 }} />}
+      </Tuck>
       {first && asks && !off && !done && (
         <View style={{ marginTop: 9, paddingTop: 9, borderTopWidth: 1, borderColor: color.line }}>
-          <Txt style={{ fontSize: 15, lineHeight: 21 }}>{chain.quit ? iki('Bu kutu, bu haftan. Direndiğin günün sonunda Direndim’e dokun: günün yuvarlağı dolar, halkaya bir parça eklenir.', 'This box is your week. At the end of a day you resisted, tap I resisted: the day’s circle fills and the ring gets a piece.') : iki('Bu kutu, bu haftan. Yaptığın gün Yaptım’a dokun: günün yuvarlağı dolar, halkaya bir parça eklenir.', 'This box is your week. On a day you do it, tap I did it: the day’s circle fills and the ring gets a piece.')}</Txt>
+          <Txt style={{ fontSize: 15, lineHeight: 21 }}>{work ? iki(`Bu kutu, bu haftan. ${work.title}, ${work.app} uygulamasını açar; orada bitirince gün kendiliğinden işaretlenir. Günün yuvarlağına dokunup kendin de işaretleyebilirsin.`, `This box is your week. ${work.title} opens ${work.app}, and the day is marked when you finish there. You can also mark it yourself by tapping the day’s circle.`) : chain.quit ? iki('Bu kutu, bu haftan. Direndiğin günün sonunda Direndim’e dokun: günün yuvarlağı dolar, halkaya bir parça eklenir.', 'This box is your week. At the end of a day you resisted, tap I resisted: the day’s circle fills and the ring gets a piece.') : iki('Bu kutu, bu haftan. Yaptığın gün Yaptım’a dokun: günün yuvarlağı dolar, halkaya bir parça eklenir.', 'This box is your week. On a day you do it, tap I did it: the day’s circle fills and the ring gets a piece.')}</Txt>
         </View>
       )}
       {!!own && <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, color: color.own, marginTop: 6 }}>{own}</Txt>}
@@ -196,12 +234,14 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
           <Enter y={6}><Txt kind="note" numberOfLines={2}>{iki(`Yarına: ${left}`, `For tomorrow: ${left}`)}</Txt></Enter>
         </Press>
       )}
-      {(ask || (chain.quit && asks && !off)) && (
+      {(ask || (chain.quit && asks && !off && !small)) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginHorizontal: -8, marginTop: 3, marginBottom: -7 }}>
-          {chain.quit && asks && !off && <Button small look="text" title={iki('Canım çekti', 'I have a craving')} icon="dalga" accessibilityLabel={iki(`${chain.name}: canım çekti`, `${chain.name}: I have a craving`)} onPress={onUrge} />}
+          {chain.quit && asks && !off && !small && <Button small look="text" title={iki('Canım çekti', 'I have a craving')} icon="dalga" accessibilityLabel={iki(`${chain.name}: canım çekti`, `${chain.name}: I have a craving`)} onPress={onUrge} />}
           {ask && <Enter y={6}><Button small look="text" title={iki('Yarına bir satır bırak', 'Leave a line for tomorrow')} accessibilityLabel={iki(`${chain.name}: yarına bir satır bırak`, `${chain.name}: leave a line for tomorrow`)} onPress={onNote} /></Enter>}
         </View>
       )}
     </Box>
   );
+  const hue = hueOf(sister?.id);
+  return hue ? <View style={hue}>{card}</View> : card;
 }

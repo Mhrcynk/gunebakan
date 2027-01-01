@@ -1,11 +1,12 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
-import { logoSvg } from '../../../ortak/dock';
+import { logoSvg } from '../../ortak/dock';
 import { Box } from '@/components/Box';
 import { Screen } from '@/components/Screen';
-import { TabHead } from '@/components/Head';
+import { PageHead } from '@/components/Head';
 import { Collapse } from '@/components/motion';
 import { Row } from '@/components/Row';
 import { Button, Txt } from '@/components/ui';
@@ -14,7 +15,7 @@ import { openSister } from '@/lib/openSister';
 import { freshId, Sister, SisterId, SISTERS } from '@/lib/sisters';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
-import { iki } from '../../../ortak/dil';
+import { iki } from '../../ortak/dil';
 
 /** Girişsiz kullanılıyorsa kaydı yalnızca bu cihazdadır */
 const here = (s: Sister) => {
@@ -27,7 +28,7 @@ const here = (s: Sister) => {
 };
 
 /**
- * Dört yan uygulama, Bugün'deki zincirler gibi kendi kutusunda: ne işe yaradığı, kendi renginde düğmesi.
+ * Dört yan uygulama, Ben'den açılır. Zincire bağlı olanın asıl yeri Bugün'deki kutusudur, burada bağı görülür ve değişir. Bugün'deki zincirler gibi kendi kutusunda: ne işe yaradığı, kendi renginde düğmesi.
  * Dört kutu hep aynı yükseklikte durur: metin uygulamaya ve haftaya göre değişmez, zincirin adı tek satırda kalır (31 Aralık 2026). Haftada yapılan iş zincirin ekranındadır.
  * Zincire kendiliğinden bağlanmaz: başlanmış uygulamanın altındaki anahtarla kişi açar, hangi zincir olduğunu seçer (31 Aralık 2026)
  */
@@ -49,8 +50,8 @@ export default function Apps() {
   };
   return (
     <Screen>
-      <TabHead title={iki('Uygulamalar', 'Apps')} />
-      <Txt style={{ marginTop: 6, marginBottom: 6 }}>{iki(`Dört alışkanlık için dört yardımcı.${Platform.OS === 'web' ? ' İstersen orada yaptığın gün zincirine de işlenir.' : ''}`, `Four helpers for four habits.${Platform.OS === 'web' ? ' If you like, a day you do there is marked in your chain too.' : ''}`)}</Txt>
+      <PageHead title={iki('Uygulamalar', 'Apps')} onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
+      <Txt style={{ marginBottom: 6 }}>{iki(`Dört alışkanlık için dört yardımcı.${Platform.OS === 'web' ? ' İstersen orada yaptığın gün zincirine de işlenir.' : ''}`, `Four helpers for four habits.${Platform.OS === 'web' ? ' If you like, a day you do there is marked in your chain too.' : ''}`)}</Txt>
       {SISTERS.map((s) => {
         const own = cloud.sisters[s.id];
         const chain = state.chains.find((c) => c.id === own?.zincir && !c.archived);

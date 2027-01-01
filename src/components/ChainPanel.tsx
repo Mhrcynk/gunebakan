@@ -5,7 +5,7 @@ import { EdgeInsets } from 'react-native-safe-area-context';
 
 import { Box } from './Box';
 import { CROP, Figure, FIGURE, WIDE } from './Figure';
-import { DoneButton, useDoneWidth } from './DoneButton';
+import { DoneButton, useDoneWidth, workOf } from './DoneButton';
 import { Enter, Press, Swap } from './motion';
 import { Back, BAR, Corner, EDGE, topRoom } from './Head';
 import { Button, fit, IconButton, sized, Txt } from './ui';
@@ -20,7 +20,9 @@ import { aheadOf, askedIn, Chain, closedCount, durationName, endOf, goalText, is
 import { layoutFor } from '@/lib/layout';
 import { STRETCH, stretchOf } from '@/lib/lastStretch';
 import { useLook } from '@/lib/look';
+import { hueOf } from '@/lib/hue';
 import { markIn, marksOf } from '@/lib/marks';
+import { sisterOf } from '@/lib/sisters';
 import { isWork, offOf, worksIn } from '@/lib/workdays';
 import { rayLine, sharedWeeks, weeksWith } from '@/lib/together';
 import { useStore } from '@/state/store';
@@ -39,6 +41,8 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
   const mark = useMark();
   const { scale } = useLook();
   const doneWidth = useDoneWidth();
+  /** Bağlı yan uygulama: haftanın kutusu onun renginde durur, düğme oradaki işi açar */
+  const sister = chain.archived ? undefined : sisterOf(cloud.sisters, chain.id)?.sister;
   const g = together.groupOf(chain);
   const aim = aimState(chain, g, today);
   const aimAt = aim ? aimWeek(aim.aim, chain, g, today) : null;
@@ -263,6 +267,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       </View>
       <View style={{ paddingHorizontal: 24, paddingTop: 8, width: '100%', maxWidth: COLUMN, alignSelf: 'center' }}>
         {/* Dar ekranda yedi gün kutuya küçülmeden sığsın */}
+        <View style={hueOf(sister?.id)}>
         <Box style={{ paddingTop: 10, paddingBottom: 14, paddingHorizontal: width < 350 ? 7 : 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, marginBottom: 6, gap: 12 }}>
             <View style={{ flex: 1 }}>
@@ -272,7 +277,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             </View>
             {can && selected !== current && <Button small look="outline" title={iki('Bu hafta', 'This week')} accessibilityLabel={iki('Bu haftaya dön', 'Back to this week')} onPress={() => turn(null)} />}
             {(can || (!chain.archived && isWaiting(chain, today))) && selected === current && off && !done && <OffWord kind={off} />}
-            {can && selected === current && (!off || done) && <DoneButton chain={chain} done={done} onPress={() => mark(chain)} />}
+            {can && selected === current && (!off || done) && <DoneButton chain={chain} done={done} work={workOf(sister)} onPress={() => mark(chain)} />}
           </View>
           <WeekStrip
             chain={chain}
@@ -283,6 +288,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             onOff={chain.archived ? undefined : (day) => router.push({ pathname: '/off/[day]', params: { day: toISO(day) } })}
           />
         </Box>
+        </View>
         <View style={{ marginTop: 4 }}><ChainLinks chain={chain} year={year} past={year !== now} week={selected} /></View>
       </View>
     </View>

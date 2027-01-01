@@ -61,7 +61,7 @@ export function WholeRays({ cx, cy, size, weeks, now }: WholeProps) {
         const a = (i / weeks.length) * Math.PI * 2 - Math.PI / 2;
         const [x, y] = [Math.cos(a), Math.sin(a)];
         const to = from + (n ? r * (0.2 + rayLength(n)) : r * 0.1);
-        return <Line key={week} x1={cx + x * from} y1={cy + y * from} x2={cx + x * to} y2={cy + y * to} stroke={!n ? color.faint : week === now ? color.sun : color.ink} strokeWidth={size * (n ? 0.016 : 0.01)} strokeLinecap="round" />;
+        return <Line key={week} x1={cx + x * from} y1={cy + y * from} x2={cx + x * to} y2={cy + y * to} stroke={week === now ? color.sun : !n ? color.faint : color.ink} strokeWidth={size * (n || week === now ? 0.016 : 0.01)} strokeLinecap="round" />;
       })}
       <RingShape bare cx={cx} cy={cy} r={r} n={weeks.some((w) => w.n) ? 4 : 0} goal={4} seed={3} />
     </>

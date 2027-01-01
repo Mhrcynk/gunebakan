@@ -30,7 +30,7 @@ export default function BackupPage() {
   const any = state.chains.length > 0 || Object.keys(makeBackup([], readSisters(), today).yan).length > 0;
   if (!canBackup) return <Redirect href="/settings" />;
   const save = async () => {
-    const ok = await saveFile(backupName(today), JSON.stringify(makeBackup(state.chains, readSisters(), today, state.izin), null, 1));
+    const ok = await saveFile(backupName(today), JSON.stringify(makeBackup(state.chains, readSisters(), today, state.izin, state.cumleler), null, 1));
     setSaved(ok ? { ok: true, text: iki('Dosya hazır. Telefonun ya da bilgisayarın değişirse buradan geri yüklersin.', 'The file is ready. If you change your phone or computer, you can restore it here.') } : null);
   };
   const load = async () => {
@@ -42,7 +42,7 @@ export default function BackupPage() {
     const chains = restore(JSON.stringify({ version: 1, chains: b.zincirler }), today).chains;
     const after = mergeChains(state.chains, chains);
     const { chains: c, days: d } = gained(state.chains, after);
-    dispatch({ type: 'restore', chains, izin: b.izin });
+    dispatch({ type: 'restore', chains, izin: b.izin, cumleler: b.cumleler });
     const sisters = leaveSisters(b.yan);
     const got = [c ? iki(`${c} zincir`, cogul(c, 'chain')) : '', d ? iki(`${d} gün`, cogul(d, 'day')) : ''].filter(Boolean).join(iki(' ve ', ' and '));
     setLoaded({ ok: true, text: `${got ? `${got} eklendi.` : iki('Zincirlerin zaten tamdı.', 'Your chains were already complete.')}${sisters ? iki(' Yan uygulamaların kaydı, onları açınca gelir.', ' The side apps’ records arrive when you open them.') : ''}` });

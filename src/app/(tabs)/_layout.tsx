@@ -15,8 +15,8 @@ export default function TabsLayout() {
     // Arkadaki yerler gizlenir ki ekran okuyucu ve klavye oraya girmesin
     <Tabs tabBar={() => null} screenOptions={({ route }) => ({ headerShown: false, sceneStyle: { backgroundColor: color.white, display: route.name === acik ? 'flex' : 'none' } })}>
       <Tabs.Screen name="index" />
+      <Tabs.Screen name="sun" />
       <Tabs.Screen name="friends" />
-      <Tabs.Screen name="apps" />
       <Tabs.Screen name="settings" />
     </Tabs>
   );

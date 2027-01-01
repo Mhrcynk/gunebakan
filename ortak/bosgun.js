@@ -4,6 +4,9 @@
  */
 import { cogul, iki } from './dil.js';
 
+/** Bugün boş geçerse halka bu hafta kapanamaz. Bugün'deki kutuda koyu turuncu yazar */
+export const bugunSart = () => iki('Bugün şart', 'Needed today');
+
 /**
  * kaldi: halkanın kapanması için gereken gün. bos: bu hafta boş geçebilecek gün, 0 ya da 1 değilse söz yoktur.
  * bugun: bugün daha yapılmadı. yarin: yarın da istenen bir gün. birakma: bırakma zinciri. kisa: dar yer.
@@ -19,6 +22,7 @@ export const bosGun = ({ kaldi, bos, bugun = false, yarin = false, birakma = fal
     if (bugun) return iki(`Bugün ${birakma ? 'direnirsen' : 'yaparsan'} kapanır`, `${birakma ? 'Resist' : 'Do it'} today to close it`);
     return yarin ? iki(`Yarın ${birakma ? 'direnirsen' : 'yaparsan'} kapanır`, `${birakma ? 'Resist' : 'Do it'} tomorrow to close it`) : '';
   }
+  if (bugun) return kisa ? bugunSart() : `${bugunSart()}, ${gun}`;
   if (kisa) return kaldi === 2 ? iki('İki gün de gerek', 'You need both days') : iki(`${kaldi} günün hepsi gerek`, `You need all ${kaldi} days`);
   return kaldi === 2 ? iki(`${gun}, ikisi de gerek`, `${gun}, you need both`) : iki(`${gun}, hepsi gerek`, `${gun}, you need all`);
 };

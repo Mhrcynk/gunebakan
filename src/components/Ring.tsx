@@ -16,10 +16,10 @@ export function Fresh({ stroke, tint, delay = 0, duration }: { stroke: Stroke; t
   return <APath d={stroke.d} fill="none" stroke={tint ?? color[stroke.color]} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
 }
 
-type ShapeProps = { cx: number; cy: number; r: number; n: number; /** 0: hafta dinleniyor */ goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean; /** Yarıda başlayan ilk haftada yediden az */ days?: number; /** Sıradaki parça turuncu durur, yapılınca koyulaşır (nextIn) */ next?: boolean };
+type ShapeProps = { /** Kapanan halkanın çizgisi, gece göğünde açık renk */ pen?: string; cx: number; cy: number; r: number; n: number; /** 0: hafta dinleniyor */ goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean; /** Yarıda başlayan ilk haftada yediden az */ days?: number; /** Sıradaki parça turuncu durur, yapılınca koyulaşır (nextIn) */ next?: boolean };
 
 /** Bir haftanın halkası: hedef kadar parça, haftanın kalan günleri ışın, ortada pazartesinin tarihi */
-export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, bare, days = 7, next }: ShapeProps) {
+export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, bare, days = 7, next, pen = color.ink }: ShapeProps) {
   const still = useReducedMotion();
   // Gün sayısı ekrandayken arttıysa son gün çizilerek gelir
   const [seen, setSeen] = useState({ n, next });
@@ -65,7 +65,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
         ),
       )}
       {track !== '' && <Path d={track} fill="none" stroke={dim ? color.faint : color.template} strokeWidth={templateWidth ?? (r < 16 ? 1.6 : 2.6)} strokeLinecap="round" />}
-      {before.ink !== '' && <Path d={before.ink} fill="none" stroke={color.ink} strokeOpacity={r < 34 ? 0.92 : 1} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
+      {before.ink !== '' && <Path d={before.ink} fill="none" stroke={pen} strokeOpacity={r < 34 ? 0.92 : 1} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
       {was && <Path d={was.d} fill="none" stroke={color.sun} strokeWidth={was.width} strokeLinecap="round" strokeLinejoin="round" />}
       {live && <Fresh key={`d${n}`} stroke={piece(n - 1)} duration={650} />}
       {ahead && (live ? <Fresh key={`a${n}`} stroke={ahead} delay={450} duration={450} /> : <Path d={ahead.d} fill="none" stroke={color.sun} strokeWidth={ahead.width} strokeLinecap="round" strokeLinejoin="round" />)}

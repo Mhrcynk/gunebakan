@@ -48,7 +48,7 @@ export const yerel = (uygulama) => {
       const n = not();
       const kayit = json(ZINCIRLER);
       const zincirler = bag.izinle((kayit.chains || []).filter((c) => c && c.id && c.name && c.start), kayit.izin);
-      return { profil: null, kayit: null, zincirler: islenmis(zincirler, n), ozet: { zincir: n.zincir || '', haftalar: n.haftalar || {}, ...(n.aylar ? { aylar: n.aylar } : null), ...(n.izler ? { izler: n.izler } : null), ...(n.en ? { en: n.en } : null), ...(n.sozler ? { sozler: n.sozler } : null), z: n.z || 0, ...(n.istek ? { istek: n.istek } : null) }, yan: json(KUTU) };
+      return { profil: null, kayit: null, zincirler: islenmis(zincirler, n), ozet: { zincir: n.zincir || '', haftalar: n.haftalar || {}, ...(n.aylar ? { aylar: n.aylar } : null), ...(n.izler ? { izler: n.izler } : null), ...(n.en ? { en: n.en } : null), ...(n.sozler ? { sozler: n.sozler } : null), z: n.z || 0, ...(n.istek ? { istek: n.istek } : null) }, yan: json(KUTU), cumleler: kayit.cumleler || {} };
     },
     /** Yan uygulamanın kendi kaydı zaten bu cihazdadır */
     yaz: async () => {},

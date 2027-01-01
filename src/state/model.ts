@@ -1,6 +1,6 @@
 import { iki } from '../../ortak/dil';
 import { donusOku, isaretle } from '../../ortak/donus';
-import { chainYear, Day, ISODate, mondayOf, toISO, WEEK } from '@/lib/calendar';
+import { chainYear, DAY, Day, ISODate, mondayOf, toISO, WEEK } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
 import type { Aim, Done } from '@/lib/aim';
 import { mergeChains } from '@/lib/backup';
@@ -10,11 +10,12 @@ import { Chain, Goal, inOrder, Mark, Seen, startFor, warmWeek, withGoal, yearAt,
 
 /** Seçilmeyen alan Google'daki gibi kalır */
 export type Profile = { ad?: string; resim?: string };
-export type AppState = { version: 1; chains: Chain[]; /** İzinler ve "o gün çalışıyorum" denen tatiller. İş günü zincirlerine her değişiklikte işlenir (withLeave) */ izin: Leave; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Kendi seçtiği ad ve resim */ profile: Profile; /** Karşılama ekranı geçildi */ entered: boolean };
+export type AppState = { version: 1; chains: Chain[]; /** İzinler ve "o gün çalışıyorum" denen tatiller. İş günü zincirlerine her değişiklikte işlenir (withLeave) */ izin: Leave; /** Haftanın cümlesi: pazartesi -> metin. Haftan'da bir kez yazılır, zincirlerin kendi eski cümleleri `lines` içinde durur */ cumleler: Record<ISODate, string>; seen: Seen; sound: boolean; /** Bu cihazda telefon hatırlatması */ reminders: boolean; /** Açık bildirim türleri */ notify: Notify; /** Kendi seçtiği ad ve resim */ profile: Profile; /** Karşılama ekranı geçildi */ entered: boolean };
 export const emptyState = (today: Day): AppState => ({
   version: 1,
   chains: [],
   izin: {},
+  cumleler: {},
   seen: { year: chainYear(today), sunday: null, comeback: {} },
   sound: true,
   reminders: true,
@@ -46,10 +47,12 @@ export type Action =
   /** ids: ekrandaki zincirlerin yeni sırası */
   | { type: 'order'; ids: string[] }
   | { type: 'newYear'; year: number; keep: string[]; title: string }
-  | { type: 'sawSunday'; today: Day }
+  /** Haftan bitti: gelecek haftanın gün sayıları ve haftanın cümlesi. asked: "üç haftadır yarım" denen zincirler */
+  | { type: 'week'; week: Day; goals: Record<string, Goal>; text: string; asked: string[] }
+  | { type: 'weekLine'; week: ISODate; text: string }
   | { type: 'sawComeback'; id: string; today: Day }
-  /** "Halkan sana uysun" yanıtı. goal yarından geçerli olur, boşsa böyle kalır */
-  | { type: 'easier'; id: string; goal: Goal | null; today: Day }
+  /** "Oturdu" sorusunun yanıtı ya da Düzenle'deki anahtar: on ise artık pazarları sorulur */
+  | { type: 'settle'; id: string; on: boolean; today: Day }
   | { type: 'sawMonth'; month: string }
   | { type: 'sound'; on: boolean }
   | { type: 'reminders'; on: boolean }
@@ -61,7 +64,7 @@ export type Action =
   | { type: 'profile'; profile: Profile }
   | { type: 'enter' }
   | { type: 'tip'; id: string }
-  | { type: 'restore'; chains: Chain[]; izin?: Leave }
+  | { type: 'restore'; chains: Chain[]; izin?: Leave; cumleler?: Record<ISODate, string> }
   /** Girişsiz kullanılan yan uygulamadan gelenler (ortak/yerel.js): yeni zincir, başlangıcı, işaretler (0 kaldırır), yarına bir satır */
   | { type: 'sister'; ac?: Chain; bas?: { id: string; start: ISODate }; giden?: Record<string, Record<ISODate, 0 | 1>>; satir?: { id: string; gun: ISODate; metin: string } }
   | { type: 'merge'; marks: { id: string; day: ISODate }[] };
@@ -149,16 +152,22 @@ const step = (s: AppState, a: Action): AppState => {
           return a.title.trim() ? { ...c, titles: { ...c.titles, [String(a.year)]: a.title.trim() } } : c;
         }),
       };
-    case 'sawSunday':
-      return { ...s, seen: { ...s.seen, sunday: toISO(mondayOf(a.today)) } };
+    case 'weekLine':
+      return { ...s, cumleler: a.text.trim() ? { ...s.cumleler, [a.week]: a.text.trim() } : without(s.cumleler, a.week) };
+    case 'week': {
+      const done = step(s, { type: 'weekLine', week: toISO(a.week), text: a.text });
+      const easier = Object.fromEntries(a.asked.map((id) => [id, toISO(a.week + 6 * DAY)]));
+      const seen = { ...done.seen, sunday: toISO(a.week), ...(a.asked.length ? { easier: { ...done.seen.easier, ...easier } } : null) };
+      // Yeni gün sayısı biten haftaya değil, ondan sonrakine işler
+      return { ...done, seen, chains: done.chains.map((c) => (a.goals[c.id] ? withGoal(c, a.goals[c.id], a.week + WEEK) : c)) };
+    }
     case 'sawMonth':
       return { ...s, seen: { ...s.seen, month: a.month } };
     case 'sawComeback':
       return { ...s, seen: { ...s.seen, comeback: { ...s.seen.comeback, [a.id]: toISO(a.today) } } };
-    case 'easier': {
-      // Pazarın öteki kartı da o gün çıkmaz
-      const seen = { ...s.seen, sunday: toISO(mondayOf(a.today)), easier: { ...s.seen.easier, [a.id]: toISO(a.today) } };
-      return edit({ ...s, seen }, a.id, (c) => (a.goal ? withGoal(c, a.goal, mondayOf(a.today) + WEEK) : c));
+    case 'settle': {
+      const seen = { ...s.seen, oturdu: { ...s.seen.oturdu, [a.id]: toISO(a.today) } };
+      return edit({ ...s, seen }, a.id, ({ oturdu: _old, ...c }) => (a.on ? { ...c, oturdu: toISO(a.today) } : c));
     }
     case 'sound':
       return { ...s, sound: a.on };
@@ -167,7 +176,12 @@ const step = (s: AppState, a: Action): AppState => {
     case 'notify':
       return { ...s, notify: { ...s.notify, [a.kind]: a.on } };
     case 'together':
-      return edit(s, a.id, ({ ortak: _old, ...c }) => (a.tie ? { ...c, ortak: a.tie } : c));
+      // Birlikte yürüyen zincir her gün sorulur, arkadaş bekler
+      return edit(s, a.id, ({ ortak: _old, ...c }) => {
+        if (!a.tie) return c;
+        const { oturdu: _settled, ...open } = c;
+        return { ...open, ortak: a.tie };
+      });
     case 'aim':
       return edit(s, a.id, ({ uc: _old, ...c }) => (a.aim ? { ...c, uc: a.aim } : c));
     case 'did':
@@ -181,7 +195,7 @@ const step = (s: AppState, a: Action): AppState => {
     case 'enter':
       return { ...s, entered: true };
     case 'restore':
-      return { ...s, chains: inOrder(mergeChains(s.chains, a.chains)), izin: { ...readLeave(a.izin), ...s.izin }, entered: true };
+      return { ...s, chains: inOrder(mergeChains(s.chains, a.chains)), izin: { ...readLeave(a.izin), ...s.izin }, cumleler: { ...readLines(a.cumleler), ...s.cumleler }, entered: true };
     case 'sister': {
       let next = s;
       if (a.ac && !s.chains.some((c) => c.id === a.ac!.id)) next = { ...next, chains: [...next.chains, a.ac] };
@@ -200,6 +214,8 @@ const step = (s: AppState, a: Action): AppState => {
 };
 
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+/** Haftanın cümleleri. Bozuk olan atlanır */
+export const readLines = (v: unknown): Record<ISODate, string> => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k, t]) => isDay(k) && typeof t === 'string' && !!t));
 /** Eksik ya da bozuk alanı tamamlar ki tek bozuk zincir uygulamayı açılmaz hâle getirmesin. Sağlam zincir olduğu gibi döner */
 const whole = (c: Chain, today: Day): Chain => {
   const days = c.days && typeof c.days === 'object' ? c.days : {};
@@ -236,6 +252,7 @@ const tidy = (c: Chain): Chain => {
   const waves = Object.fromEntries(Object.entries(rest.waves && typeof rest.waves === 'object' ? rest.waves : {}).filter(([k, v]) => isDay(k) && Number.isInteger(v) && v > 0));
   if (Object.keys(waves).length) rest.waves = waves;
   else delete rest.waves;
+  if (!isDay(rest.oturdu)) delete rest.oturdu;
   const donus = donusOku(rest.donus, c.days ?? {});
   if (Object.keys(donus).length) rest.donus = donus;
   else delete rest.donus;
@@ -252,7 +269,7 @@ export const restore = (raw: string | null, today: Day): AppState => {
     const chains = p.chains.filter((c) => typeof c?.id === 'string' && !!c.id).map((c) => whole(c, today)).map(tidy);
     // Zincir yokken yıl değiştiyse soru sorma
     const year = chains.some((c) => !c.weeks && !c.archived) ? (p.seen?.year ?? base.seen.year) : base.seen.year;
-    return withLeave({ ...base, ...p, izin: readLeave(p.izin), notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly, friends: p.notify?.friends ?? base.notify.friends }, seen: { ...base.seen, ...p.seen, year }, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains });
+    return withLeave({ ...base, ...p, izin: readLeave(p.izin), cumleler: readLines(p.cumleler), notify: { daily: p.notify?.daily ?? base.notify.daily, weekly: p.notify?.weekly ?? base.notify.weekly, friends: p.notify?.friends ?? base.notify.friends }, seen: { ...base.seen, ...p.seen, year }, profile: { ...(typeof p.profile?.ad === 'string' && { ad: p.profile.ad }), ...(typeof p.profile?.resim === 'string' && { resim: p.profile.resim }) }, chains });
   } catch {
     return base;
   }

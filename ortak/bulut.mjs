@@ -4,6 +4,7 @@
  *
  * Belge: kullanicilar/{uid}
  *   chains        Günebakan'ın zincirleri
+ *   cumleler      haftanın cümleleri, yalnızca okunur (ortak/soz.js)
  *   izin          izin günleri, iş günü zincirlerinin hepsine işlenir (ortak/isgunu.js), yalnızca okunur
  *   <uygulama>    yan uygulamanın kendi kaydı
  *   profil        seçilen ad ve resim, yalnızca okunur (ortak/profil.js)
@@ -71,7 +72,7 @@ export const kur = (uygulama, eskiAd) => {
       const d = s.exists() ? s.data() : {};
       const zincirler = bag.izinle(Object.values(d.chains || {}).filter((c) => c && c.id && c.name && c.start), d.izin);
       Dock.dockSakla({ hesap: true });
-      return { profil: d.profil || null, kayit: d[uygulama] || null, zincirler, ozet: (d.yan || {})[uygulama] || null, yan: d.yan || {} };
+      return { profil: d.profil || null, kayit: d[uygulama] || null, zincirler, ozet: (d.yan || {})[uygulama] || null, yan: d.yan || {}, cumleler: d.cumleler || {} };
     },
     yaz: (uid, agac) => yaz(uid, { [uygulama]: agac }),
     /** gunler: gün -> 1 işaretle, 0 işareti kaldır. donus: dönüş halkasının değişikliği (donusFarki) */

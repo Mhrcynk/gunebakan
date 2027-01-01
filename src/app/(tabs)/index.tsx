@@ -9,7 +9,7 @@ import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
 import { ChainCard } from '@/components/ChainCard';
-import { DAY_SUN, DaySun } from '@/components/DaySun';
+import { Sky, skyInk, skySoft } from '@/components/Sky';
 import { News } from '@/components/News';
 import { MomentCard } from '@/components/Moment';
 import { HomeTipCard, useHomeTip } from '@/components/Tips';
@@ -17,12 +17,14 @@ import { EDGE, TabHead, topRoom } from '@/components/Head';
 import { Button, IconButton, Txt } from '@/components/ui';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
-import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
-import { BLANK, Chain, dayParts, goalOf, isLive, mustParts, nextMoment, nextNudge, shownIn } from '@/lib/chains';
-import { useLook } from '@/lib/look';
+import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
+import { BLANK, Chain, dayOrder, dayParts, goalOf, isLive, isWaiting, nextMoment, nextNudge, shownIn } from '@/lib/chains';
 import { dueMonth } from '@/lib/month';
 import { isSeen } from '@/lib/tips';
 import { openUrge } from '@/lib/urge';
+import { sisterOf } from '@/lib/sisters';
+import { useSkyHour } from '@/lib/sky';
+import { touched } from '@/lib/touch';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
 import { toCelebrate } from '@/lib/together';
@@ -47,7 +49,6 @@ function Today() {
   const { state, today, dispatch, markDay, saveFailed, cloud, together } = useStore();
   const insets = useSafeAreaInsets();
   const { width, height, split, full } = useStage();
-  const { scale } = useLook();
   const mark = useMark(true);
   const scroll = useRef<ScrollViewInstance>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -65,14 +66,20 @@ function Today() {
   const ago = back?.day === today ? back.weeks : 0;
   const past = ago > 0;
   const shownWeek = week - ago * WEEK;
-  const rows = past ? state.chains.filter((c) => shownIn(c, shownWeek)) : live;
+  // Şart olan üstte, yapılan altta. Sıra ekrana her gelişte kurulur, işaretlerken kutular yer değiştirmez
+  const [visit, setVisit] = useState(0);
+  useFocusEffect(useCallback(() => setVisit((n) => n + 1), []));
+  const order = useRef({ key: '', ids: [] as string[] });
+  const orderKey = `${today}|${visit}|${live.map((c) => c.id).join()}`;
+  if (order.current.key !== orderKey) order.current = { key: orderKey, ids: dayOrder(live, today).map((c) => c.id) };
+  const rows = past ? state.chains.filter((c) => shownIn(c, shownWeek)) : order.current.ids.map((id) => live.find((c) => c.id === id)!);
   const older = state.chains.some((c) => mondayOf(toDay(c.start)) < shownWeek);
   const go = (weeks: number) => setBack(weeks ? { day: today, weeks } : null);
   const { all: due, left } = dayParts(state.chains, today);
   const all = due.length > 0 && !left.length;
-  // Başlığın yanındaki halka: bugün mutlaka yapılması gereken iş kadar parça, öyle bir iş yoksa halka da yok
-  const must = mustParts(state.chains, today);
-  const sun = !past && must.all.length > 0;
+  // Gök yalnızca süren zinciri olanın bugününde durur: güneş bugünün işleri bittikçe yükselir
+  const hour = useSkyHour();
+  const sky = !past && live.length > 0;
   /** Geçmiş gün olduğu yerde işaretlenir ya da işareti kalkar */
   const togglePast = (c: Chain, d: Day) => {
     if (c.days[toISO(d)]) return dispatch({ type: 'mark', id: c.id, day: toISO(d), mark: null });
@@ -98,12 +105,13 @@ function Today() {
   const enter = (c: Chain) => (split ? setOpen(c.id) : router.push({ pathname: '/chain/[id]', params: { id: c.id } }));
 
   // Arkadaş haberinden gelinmişse ilgili ekran açılır
-  const link = useLocalSearchParams<{ kisi?: string; cagri?: string; birlikte?: string; uc?: string }>();
+  const link = useLocalSearchParams<{ /** Pazar özetinden */ hafta?: string; kisi?: string; cagri?: string; birlikte?: string; uc?: string }>();
   useEffect(() => {
-    const { kisi, cagri, birlikte, uc } = link;
-    if (!kisi && !cagri && !birlikte && !uc) return;
+    const { kisi, cagri, birlikte, uc, hafta } = link;
+    if (!kisi && !cagri && !birlikte && !uc && !hafta) return;
     router.replace('/');
-    if (kisi) router.push({ pathname: '/friend/[uid]', params: { uid: kisi } });
+    if (hafta) router.push('/week');
+    else if (kisi) router.push({ pathname: '/friend/[uid]', params: { uid: kisi } });
     else if (cagri) router.push({ pathname: '/join', params: { cagri } });
     else if (birlikte) router.push({ pathname: '/together/[id]', params: { id: birlikte } });
     else if (uc) router.push({ pathname: '/aim/[id]', params: { id: uc } });
@@ -163,13 +171,13 @@ function Today() {
   // Eski haftada bitmiş zincire de girilir
   const shown = (past ? rows : live).find((c) => c.id === open) ?? live[0];
   const title = ago === 1 ? iki('Geçen hafta', 'Last week') : past ? iki(`${ago} hafta önce`, `${ago} weeks ago`) : iki('Bugün', 'Today');
-  // Uzun tarih dar ekranda alt satıra inip satırları oynatmasın
-  const done = iki(`${formatDayLong(today)}, bugün tamam`, `${formatDayLong(today)}, all done`);
-  const note = past ? formatWeek(shownWeek) : !all ? formatDayLong(today) : done.length * 8.2 * scale < lane - 140 ? done : iki(`${formatDay(today)}, tamam`, `${formatDay(today)}, all done`);
+  const note = past ? formatWeek(shownWeek) : formatDayLong(today);
   const buttons = [older, past, !past && (live.length > 0 || together.calls.length > 0)].filter(Boolean).length;
+  const ready = all ? iki('Bugün tamam', 'All done today') : undefined;
+  const horizon = topRoom(insets.top) + (height < 620 ? 136 : 160);
   const head = (
-    <TabHead title={title} note={note} room={buttons * 48 + (sun ? DAY_SUN + 6 : 0)} ring={!past} mark={sun && <DaySun n={must.all.length - must.left.length} total={must.all.length} />} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
-      {older && <IconButton icon="back" label={iki('Önceki hafta', 'Previous week')} onPress={() => go(ago + 1)} />}
+    <TabHead title={title} note={note} room={buttons * 48} ring={!past} ink={sky ? skyInk(hour) : undefined} soft={sky ? skySoft(hour) : undefined} extra={ready} style={{ paddingHorizontal: EDGE, marginBottom: sky ? undefined : 10, height: sky ? horizon - topRoom(insets.top) + 20 : undefined }}>
+      {older && <IconButton icon="back" label={iki('Önceki hafta', 'Previous week')} tint={sky ? skyInk(hour) : undefined} onPress={() => go(ago + 1)} />}
       {past && <IconButton icon="next" label={ago === 1 ? iki('Bu haftaya dön', 'Back to this week') : iki('Sonraki hafta', 'Next week')} onPress={() => go(ago - 1)} />}
       {!past && (live.length > 0 || together.calls.length > 0) && <IconButton ring="full" icon="plus" label={iki('Yeni zincir ekle', 'Add a new chain')} onPress={add} />}
     </TabHead>
@@ -182,7 +190,7 @@ function Today() {
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
           <Ring bare size={168} n={3} goal={4} next />
           <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>{state.chains.length ? iki('Yeni bir halkaya başla', 'Start a new ring') : iki('İlk halkana başla', 'Start your first ring')}</Txt>
-          <Txt style={{ textAlign: 'center', marginTop: 8 }}>{state.chains.length ? iki('Şu an süren zincirin yok. Bitirdiklerin Ben’de, Biten zincirler’de durur; oradan yeniden sürdürebilirsin.', 'You have no chain running right now. The ones you finished are in Me, under Ended chains, and you can continue them from there.') : iki('Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.', 'Pick one thing you want to do or quit. You decide how many days a week, and the ring closes when that many days are filled.')}</Txt>
+          <Txt style={{ textAlign: 'center', marginTop: 8 }}>{state.chains.length ? iki('Şu an süren zincirin yok. Bitirdiklerin Yıl’da, Biten zincirler’de durur; oradan yeniden sürdürebilirsin.', 'You have no chain running right now. The ones you finished are in Year, under Ended chains, and you can continue them from there.') : iki('Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.', 'Pick one thing you want to do or quit. You decide how many days a week, and the ring closes when that many days are filled.')}</Txt>
           <Button title={iki('Yeni zincir ekle', 'Add a new chain')} icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />
           <Button title={iki('Nasıl çalışır?', 'How it works')} look="text" onPress={() => router.push('/how')} style={{ marginTop: 6 }} />
         </View>
@@ -195,6 +203,8 @@ function Today() {
               <ChainCard
                 key={`${c.id}-${shownWeek}`}
                 chain={c}
+                sister={past ? undefined : sisterOf(cloud.sisters, c.id)?.sister}
+                weekLines={state.cumleler}
                 last={open === c.id}
                 week={shownWeek}
                 today={today}
@@ -230,7 +240,8 @@ function Today() {
   const room = { paddingTop: topRoom(insets.top), paddingBottom: dockRoom(insets.bottom) + 12 };
   const list = (
     <View style={{ flex: 1, backgroundColor: color.white, paddingLeft: insets.left, paddingRight: insets.right }}>
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={room}>
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={room} onTouchStart={touched} onTouchEnd={touched} onScrollBeginDrag={touched}>
+        {sky && <Sky width={width - insets.left - insets.right} horizon={horizon} hour={hour} done={due.length - left.length} total={due.length} rest={live.some((c) => !isWaiting(c, today))} />}
         <View style={{ width: '100%', maxWidth: lane, alignSelf: 'center' }}>{head}{body}</View>
       </ScrollView>
       <Dock width={width} bottom={insets.bottom} middle={split ? COLUMN / 2 : undefined} onAgain={() => { setBack(null); scroll.current?.scrollTo({ y: 0, animated: true }); }} />

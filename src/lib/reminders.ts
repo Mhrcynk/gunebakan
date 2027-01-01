@@ -50,8 +50,9 @@ export const planReminders = (chains: Chain[], now: Date, today: Day, notify: No
   for (let i = 0; i < HORIZON; i++) {
     const day = today + i * DAY;
     const week = mondayOf(day);
+    // Oturan zincir her gün hatırlatılmaz, pazar özetinde sorulur
     const open = running(chains, day)
-      .filter((c) => !c.days[toISO(day)] && !offOf(c, day))
+      .filter((c) => !c.oturdu && !c.days[toISO(day)] && !offOf(c, day))
       .map((c) => withReturn(c, day))
       .map((c) => ({ c, need: goalOf(c, week) - countIn(c, week), at: atLocalTime(day, c.time), away: isAway(c, day, Math.min(today, toDay(c.start))), own: lineFor(c, day) }))
       // Ara verene ısrar etme: yalnızca haftanın ilk günü hatırlat

@@ -31,7 +31,7 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 /** Bırakma zincirinde canı çektiği an: dalga geçene kadar ekranda durur. Sigara zinciri Sigarayı Bırak'a bağlıysa orası açılır (openUrge) */
 function Urge() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { today, dispatch } = useStore();
+  const { state, today, dispatch } = useStore();
   const chain = useChain(id)!;
   const [wave, setWave] = useState(() => startWave(id));
   const [now, setNow] = useState(() => Date.now());
@@ -69,7 +69,7 @@ function Urge() {
   const p = (now - wave.turn) / 1000 / DALGA;
   const step = p < 0.4 ? 0 : p < 1 ? 1 : 2;
   const [title, body] = wave.n > 1 && step === 0 ? again() : say()[step];
-  const word = ownWord(chain, today);
+  const word = ownWord(chain, today, state.cumleler);
   const h = dalgaBoyu(wave.n);
   const x = dalgaNokta(p);
   const line = dalgaEgrisi(0, DALGA_EN, h);

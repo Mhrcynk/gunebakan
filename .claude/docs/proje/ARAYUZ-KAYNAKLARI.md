@@ -408,3 +408,17 @@ On sitenin ana sayfasına bakıldı.
 | kobra.systems | Accordion, Drawer | Alındı: hareketin kutusu yerinde açılır |
 | bencho.dev | Checklist | Alınmadı: setin sayısı görünmeli, tik yetmez |
 | boardui.com, uiarc.dev, horizonx.so, evilcharts.com, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
+
+## Gün ışığı, Yıl, Haftan, Nasıl tutulsun? (2 Ocak 2027)
+
+Dört ekran önce çizildi, kullanıcı "Gün ışığı"nı ve öteki önerilerin hepsini onayladı. On sitenin ana sayfasına bakıldı, parçalar tek tek açılmadı.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| beui.dev | Volvelle, Wheel Picker | Alındı: sabit işaretin altında dönen çember, Yıl'ın güneşi. Bırakınca en yakın haftaya oturur |
+| bencho.dev | Range dial, Picker wheel, Week planner | Aynı fikir. Haftalık çizelge alınmadı, halkalar aynı şeyi söylüyor |
+| transitions.dev | Card resize, Accordion | Alındı: biten kutunun tek satıra inişi (`Tuck`). Kodu alınmadı |
+| uiarc.dev, kobra.systems | Radio cards, Radio Group | Alındı: "Nasıl tutulsun?" seçimleri açıklamalı satırdır, seçili olan kendi renginde boyanır |
+| affectui.com | Stepper Form, Progress Tracker | Alınmadı: Haftan adımlara bölünmez, tek sayfadır |
+| boardui.com | Stat tiles, Activity rings | Alınmadı: gösterge kutusu ve iç içe halka sadeliği bozar |
+| evilcharts.com, horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |

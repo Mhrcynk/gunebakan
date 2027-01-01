@@ -22,6 +22,7 @@ describe.each([['açık', ACIK], ['koyu', KOYU]] as const)('%s görünümde yaz�
     for (const a of ['gecer', 'ingilizce', 'kitap', 'spor'] as const) expect([a, contrast(r.on, r[`${a}Boya`]) >= 4.5]).toEqual([a, true]);
   });
   test('boyalı simgenin çizgisi seçilir', () => expect(contrast(r.ink, r.simgeBoya)).toBeGreaterThanOrEqual(4.5));
+  test('göğün üstündeki yazı okunur', () => { for (const g of ['gokSabah', 'gokOgle', 'gokAksam'] as const) expect([g, contrast(r.soft, r[g]) >= 4.5, contrast(r.ink, r[g]) >= 4.5]).toEqual([g, true, true]); expect(contrast(r.gokYazi, r.gokGece)).toBeGreaterThanOrEqual(4.5); });
 });
 test('koyuda yazı olmayan parçalar da seçilir', () => {
   const k = KOYU;

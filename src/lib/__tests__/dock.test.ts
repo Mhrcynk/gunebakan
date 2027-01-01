@@ -17,7 +17,7 @@ test('çubuk ile yan uygulama listesi aynı uygulamaları tanır', () => {
   for (const s of SISTERS) expect((ADLAR as Record<string, string>)[s.id]).toBe(s.name);
 });
 test('dört yer vardır, her birinin ekranı durur', () => {
-  expect(YERLER.map((y) => y.ad)).toEqual(['Bugün', 'Birlikte', 'Uygulamalar', 'Ben']);
+  expect(YERLER.map((y) => y.ad)).toEqual(['Bugün', 'Yıl', 'Birlikte', 'Ben']);
   for (const y of YERLER) expect(fs.existsSync(`src/app/(tabs)/${y.yol || 'index'}.tsx`)).toBe(true);
 });
 test('her yerin boş ve boyalı simgesi vardır, seçili olan koyudur', () => {
@@ -38,15 +38,16 @@ test('bildirimden gelen adres ekran açılınca temizlenir', () => {
   expect(readFileSync('src/app/(tabs)/index.tsx', 'utf8')).not.toContain('setParams');
 });
 test('iç ekran hangi yerin içindeyse o seçilidir', () => {
-  expect(TABS.map((t) => tabOf(t.path))).toEqual(['bugun', 'birlikte', 'uygulamalar', 'ben']);
+  expect(TABS.map((t) => tabOf(t.path))).toEqual(['bugun', 'yil', 'birlikte', 'ben']);
   expect(['/chain/a', '/aim/a', '/day/a', '/new'].map(tabOf)).toEqual(['bugun', 'bugun', 'bugun', 'bugun']);
   expect(['/together/a', '/friend/b', '/invite', '/call/a', '/group/a'].map(tabOf)).toEqual(Array(5).fill('birlikte'));
-  expect(['/profile', '/book', '/month/2027-03', '/how', '/archive', '/notifications', '/backup'].map(tabOf)).toEqual(Array(7).fill('ben'));
+  expect(['/profile', '/how', '/notifications', '/backup', '/apps'].map(tabOf)).toEqual(Array(5).fill('ben'));
+  expect(['/book', '/month/2027-03', '/archive', '/year'].map(tabOf)).toEqual(Array(4).fill('yil'));
   expect([isRoot('/'), isRoot('/friends'), isRoot('/chain/a')]).toEqual([true, true, false]);
 });
 test('bekleyen çağrı ekran okuyucuya da söylenir', () => {
-  expect(yerAdi(YERLER[1], 2)).toBe('Birlikte, 2 çağrı bekliyor');
-  expect(yerAdi(YERLER[1], 0)).toBe('Birlikte');
+  expect(yerAdi(YERLER[2], 2)).toBe('Birlikte, 2 çağrı bekliyor');
+  expect(yerAdi(YERLER[2], 0)).toBe('Birlikte');
   expect(yerAdi(YERLER[0], 2)).toBe('Bugün');
 });
 test('dokunma alanı en dar ekranda da 44 pikselden küçük değildir', () => {

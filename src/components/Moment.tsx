@@ -1,7 +1,8 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { DAY, mondayOf } from '@/lib/calendar';
-import { type Chain, countIn, endOf, freeDays, type Goal, goalOf, isReturn, type Nudge } from '@/lib/chains';
+import { type Day, mondayOf, toISO } from '@/lib/calendar';
+import { type Chain, countIn, freeDays, goalOf, isClosed, isReturn, type Nudge, weekChains } from '@/lib/chains';
 import { ownWord } from '@/lib/ownWord';
 import { worksIn } from '@/lib/workdays';
 import { useStore } from '@/state/store';
@@ -10,51 +11,66 @@ import { Enter } from './motion';
 import { Button, Card, Txt } from './ui';
 import { cogul, iki } from '../../ortak/dil';
 
-/** "3 gün", "2 ya da 3 gün", "1 ile 4 gün arası" */
-export const didText = (did: number[]) => {
-  const [low, high] = [Math.min(...did), Math.max(...did)];
-  return low === high ? iki(`${low} gün`, cogul(low, 'day')) : high - low === 1 ? iki(`${low} ya da ${high} gün`, `${low} or ${high} days`) : iki(`${low} ile ${high} gün arası`, `${low} to ${high} days`);
-};
-/** Üç hafta yarım kalan zincirde: halka yapabildiği kadar günde kapansın mı? */
-function Easier({ nudge, chain }: { nudge: Extract<Nudge, { kind: 'easier' }>; chain: Chain }) {
-  const { today, dispatch } = useStore();
-  const answer = (goal: Goal | null) => dispatch({ type: 'easier', id: chain.id, goal, today });
+/** Hafta bitti: özet, gelecek haftanın günleri ve haftanın cümlesi tek sayfadadır (week.tsx) */
+function WeekCard({ week }: { week: Day }) {
+  const { state, today, dispatch } = useStore();
+  const list = weekChains(state.chains, week);
+  const closed = list.filter((c) => isClosed(c, week)).length;
+  const days = list.reduce((n, c) => n + countIn(c, week), 0);
+  const last = week !== mondayOf(today);
   return (
     <Enter y={10} style={{ paddingHorizontal: 24 }}>
       <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
         <View accessibilityLiveRegion="polite">
-          <Txt kind="strong">{chain.name}</Txt>
-          <Txt style={{ marginTop: 2 }}>{iki(`Üç haftadır ${chain.goal}${worksIn(chain, mondayOf(today)) ? ' iş günü' : ' gün'} yerine ${didText(nudge.did)} yapıyorsun. Halkan yarından başlayarak ${nudge.goal} günde kapansın mı?`, `For three weeks you’ve done ${didText(nudge.did)} instead of ${chain.goal}. Should your ring close at ${cogul(nudge.goal, 'day')} from tomorrow?`)}</Txt>
+          <Txt kind="strong">{last ? iki('Geçen haftan bitti', 'Last week is over') : iki('Haftan bitiyor', 'Your week is ending')}</Txt>
+          <Txt style={{ marginTop: 2 }}>{closed ? iki(`${closed} halkan kapandı.`, `${cogul(closed, 'ring')} closed.`) : iki(`${days ? `${days} gün yaptın` : 'Boş kaldı, öyle kalsın'}.`, `${days ? `${cogul(days, 'day')} done` : 'It stayed empty, and that’s fine'}.`)} {last ? iki('Bu haftanın günlerini seç, bir cümle bırak.', 'Choose this week’s days and leave a sentence.') : iki('Gelecek haftanın günlerini seç, bir cümle bırak.', 'Choose next week’s days and leave a sentence.')}</Txt>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-          <Button small title={iki(`${nudge.goal} gün olsun`, `Make it ${cogul(nudge.goal, 'day')}`)} accessibilityLabel={iki(`${chain.name}: halkam haftada ${nudge.goal} günde kapansın`, `${chain.name}: close my ring at ${cogul(nudge.goal, 'day')} a week`)} onPress={() => answer(nudge.goal)} />
-          <Button small look="text" title={iki('Böyle kalsın', 'Keep it as is')} accessibilityLabel={iki(`${chain.name}: haftada ${chain.goal} gün kalsın`, `${chain.name}: keep it at ${cogul(chain.goal, 'day')} a week`)} onPress={() => answer(null)} />
+          <Button small title={iki('Haftana bak', 'See your week')} onPress={() => router.push('/week')} />
+          <Button small look="text" title={iki('Bu kez geç', 'Skip this time')} accessibilityLabel={iki('Haftanın özetini bu kez geç', 'Skip the week summary this time')} onPress={() => dispatch({ type: 'week', week, goals: {}, text: state.cumleler[toISO(week)] ?? '', asked: [] })} />
+        </View>
+      </Card>
+    </Enter>
+  );
+}
+/** Üç aydır halkasını kapatan zincir: artık her gün sorulmasın mı? */
+function SettleCard({ chain, closed, of }: { chain: Chain; closed: number; of: number }) {
+  const { today, dispatch } = useStore();
+  const answer = (on: boolean) => dispatch({ type: 'settle', id: chain.id, on, today });
+  return (
+    <Enter y={10} style={{ paddingHorizontal: 24 }}>
+      <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
+        <View accessibilityLiveRegion="polite">
+          <Txt kind="strong">{iki(`${chain.name} oturdu`, `${chain.name} has settled`)}</Txt>
+          <Txt style={{ marginTop: 2 }}>{iki(`Son ${of} haftanın ${closed} tanesinde halkanı kapattın. Artık her gün sormayayım, pazarları bakalım mı?`, `You closed your ring in ${closed} of the last ${of} weeks. Shall I stop asking every day and check on Sundays instead?`)}</Txt>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+          <Button small title={iki('Olur, pazarları sor', 'Yes, ask on Sundays')} accessibilityLabel={iki(`${chain.name}: pazarları sor`, `${chain.name}: ask on Sundays`)} onPress={() => answer(true)} />
+          <Button small look="text" title={iki('Böyle kalsın', 'Keep it as is')} accessibilityLabel={iki(`${chain.name}: her gün sorulsun`, `${chain.name}: keep asking every day`)} onPress={() => answer(false)} />
         </View>
       </Card>
     </Enter>
   );
 }
 
-/** Uzun aradan sonra ya da yarım kalan haftanın pazarında ana ekranda duran kart. Gün işaretlenince ya da "Tamam" deyince gider */
+/** Ana ekrandaki tek kart: uzun aradan dönüş, biten hafta ya da oturan zincir */
 export function MomentCard({ nudge }: { nudge: Nudge | null }) {
   const { state, today, dispatch } = useStore();
-  const chain = nudge && state.chains.find((c) => c.id === nudge.id);
+  const chain = nudge && nudge.kind !== 'week' ? state.chains.find((c) => c.id === nudge.id) : null;
+  if (nudge?.kind === 'week') return <WeekCard week={nudge.week} />;
   if (!nudge || !chain) return null;
-  if (nudge.kind === 'easier') return <Easier nudge={nudge} chain={chain} />;
+  if (nudge.kind === 'settle') return <SettleCard chain={chain} closed={nudge.closed} of={nudge.of} />;
   const week = mondayOf(today);
   const n = countIn(chain, week);
   const need = goalOf(chain, week) - n;
   const left = freeDays(chain, week, today);
-  const away = nudge.kind === 'comeback';
-  const body = away
-    ? iki(`Şimdiye kadar ${Object.keys(chain.days).length} gün ${chain.quit ? 'direndin' : 'yaptın'}, hepsi duruyor. ${isReturn(chain, week) ? `Bu haftanın halkası kalan günlere göre küçüldü: ${need} gün ${chain.quit ? 'diren' : 'yap'}, kapansın.` : left > need ? `Bu halka hâlâ kapanabilir, ${need} gün yeter.` : left === need ? `Bu halka hâlâ kapanabilir, ${worksIn(chain, week) ? 'bu hafta' : 'pazara kadar'} tam ${left} gün var.` : 'Bu halka yarım kalabilir, olsun. Zincir dönünce sürer.'}`, `You’ve ${chain.quit ? 'resisted' : 'done'} ${cogul(Object.keys(chain.days).length, 'day')} so far, and they all stay. ${isReturn(chain, week) ? `This week’s ring shrank to the days left: ${chain.quit ? 'resist' : 'do'} ${cogul(need, 'day')} to close it.` : left > need ? `This ring can still close, ${cogul(need, 'day')} will do.` : left === need ? `This ring can still close, there are exactly ${cogul(left, 'day')} left ${worksIn(chain, week) ? 'this week' : 'until Sunday'}.` : 'This ring may stay open, and that’s fine. The chain goes on when you’re back.'}`)
-    : `${n ? iki(`Bu hafta ${n} gün ${chain.quit ? 'direndin' : 'yaptın'}.`, `${cogul(n, 'day')} ${chain.quit ? 'resisted' : 'done'} this week.`) : iki('Bu hafta boş kaldı, öyle kalsın.', 'This week stayed empty, and that’s fine.')}${endOf(chain) > today + DAY ? iki(' Yarın yeni halka başlıyor.', ' A new ring starts tomorrow.') : ''}`;
-  const word = ownWord(chain, today);
+  const body = iki(`Şimdiye kadar ${Object.keys(chain.days).length} gün ${chain.quit ? 'direndin' : 'yaptın'}, hepsi duruyor. ${isReturn(chain, week) ? `Bu haftanın halkası kalan günlere göre küçüldü: ${need} gün ${chain.quit ? 'diren' : 'yap'}, kapansın.` : left > need ? `Bu halka hâlâ kapanabilir, ${need} gün yeter.` : left === need ? `Bu halka hâlâ kapanabilir, ${worksIn(chain, week) ? 'bu hafta' : 'pazara kadar'} tam ${left} gün var.` : 'Bu halka yarım kalabilir, olsun. Zincir dönünce sürer.'}`, `You’ve ${chain.quit ? 'resisted' : 'done'} ${cogul(Object.keys(chain.days).length, 'day')} so far, and they all stay. ${isReturn(chain, week) ? `This week’s ring shrank to the days left: ${chain.quit ? 'resist' : 'do'} ${cogul(need, 'day')} to close it.` : left > need ? `This ring can still close, ${cogul(need, 'day')} will do.` : left === need ? `This ring can still close, there are exactly ${cogul(left, 'day')} left ${worksIn(chain, week) ? 'this week' : 'until Sunday'}.` : 'This ring may stay open, and that’s fine. The chain goes on when you’re back.'}`);
+  const word = ownWord(chain, today, state.cumleler);
   return (
     <Enter y={10} style={{ paddingHorizontal: 24 }}>
       <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 }}>
         <View accessibilityLiveRegion="polite">
-          <Txt kind="strong">{away ? iki(`${chain.name} seni bekliyor`, `${chain.name} is waiting for you`) : chain.name}</Txt>
+          <Txt kind="strong">{iki(`${chain.name} seni bekliyor`, `${chain.name} is waiting for you`)}</Txt>
           <Txt style={{ marginTop: 2 }}>{body}</Txt>
           {!!word && (
             <>
@@ -63,7 +79,7 @@ export function MomentCard({ nudge }: { nudge: Nudge | null }) {
             </>
           )}
         </View>
-        <Button small look="text" title={iki('Tamam', 'OK')} accessibilityLabel={iki(`${chain.name} kartını kapat`, `Close the ${chain.name} card`)} onPress={() => dispatch(away ? { type: 'sawComeback', id: chain.id, today } : { type: 'sawSunday', today })} style={{ alignSelf: 'flex-start', marginLeft: -8, marginTop: 4 }} />
+        <Button small look="text" title={iki('Tamam', 'OK')} accessibilityLabel={iki(`${chain.name} kartını kapat`, `Close the ${chain.name} card`)} onPress={() => dispatch({ type: 'sawComeback', id: chain.id, today })} style={{ alignSelf: 'flex-start', marginLeft: -8, marginTop: 4 }} />
       </Card>
     </Enter>
   );

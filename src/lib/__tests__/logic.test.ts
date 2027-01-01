@@ -108,10 +108,6 @@ describe('özel anlar', () => {
     expect(nextNudge([a], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-20'), toDay('2027-03-20'))).toBeNull();
     expect(nextNudge([a], { ...NONE, comeback: { a: '2027-03-18' } }, at('2027-03-25'), toDay('2027-03-25'))).toEqual({ kind: 'comeback', id: 'a' });
   });
-  test('bugün kapanabilecek halka pazar akşamı sorulmaz', () => {
-    const c = chain({ days: mark('2027-03-18', '2027-03-19', '2027-03-20') });
-    expect(nextNudge([c], NONE, at('2027-03-21', 18), toDay('2027-03-21'))).toBeNull();
-  });
   test('yeni yıl yalnızca yeni halka başlayınca sorulur', () => {
     const c = chain({ days: mark('2028-01-01') });
     expect(nextMoment([c], NONE, toDay('2028-01-02'))).toBeNull();
@@ -127,10 +123,10 @@ describe('özel anlar', () => {
       expect(isLive(c, today)).toBe(true);
     }
   });
-  test('pazar akşamı yarım kalan zinciri sorar, sabah sormaz', () => {
+  test('pazar akşamı biten haftayı gösterir, sabah göstermez, bir kez', () => {
     const c = chain({ days: mark('2027-03-19', '2027-03-20') });
     const sun = toDay('2027-03-21');
-    expect(nextNudge([c], NONE, at('2027-03-21', 18), sun)).toEqual({ kind: 'sunday', id: 'a' });
+    expect(nextNudge([c], NONE, at('2027-03-21', 18), sun)).toEqual({ kind: 'week', week: toDay('2027-03-15') });
     expect(nextNudge([c], NONE, at('2027-03-21', 10), sun)).toBeNull();
     expect(nextNudge([c], { ...NONE, sunday: '2027-03-15' }, at('2027-03-21', 18), sun)).toBeNull();
   });

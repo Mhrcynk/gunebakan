@@ -100,9 +100,17 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 - Hâlleri: yazılmadı, sayılıyor, zamanı geldi, gün seçildi, bugün, günü geçti. Tek başına, yalnızca çağrı bekleyen ve dört kişiyle
 
 ## Güneşler ve kendi sözü
-- Günün güneşi: Bugün başlığı ve dört yan uygulamanın bitiş kutusu (`DaySun.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Bugün gereken iş yokken, bir, iki, yedi ve dokuz işle; boş günü olan, son boş günü biten, izinli, tatilli ve halkası kapanmış zincirle (`gunes.test.ts`, `halka-sirasi.test.ts`)
-- Yılın güneşi: Ben, yıl sayfası, yeni yıl, Nasıl çalışır
-- Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş ve pazar kartı, hatırlatma; Sigarayı Bırak dalgası, Kitap Oku ana ekranı, İngilizce Öğren ana ekranı
+- Günün güneşi: Bugün'ün göğü ve dört yan uygulamanın bitiş kutusu (`Sky.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Dört saatte, açık ve koyu; iş yokken, bir, iki ve dokuz işle; izinli, tatilli, oturmuş ve halkası kapanmış zincirle (`gunes.test.ts`, `haftan.test.ts`)
+- Yılın güneşi: Yıl, yıl sayfası, yeni yıl, kapanış, paylaşılan görsel, Nasıl çalışır
+- Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş kartı, dalga, hatırlatma; Sigarayı Bırak dalgası, Kitap Oku ana ekranı, İngilizce Öğren ana ekranı
+
+## Haftan ve oturan zincir (`week.tsx`)
+- Nerede görünür: Bugün kartı, pazar bildirimi, Yıl, Defter, ayın sayfası, kapanıştaki eski söz, yedek, Nasıl çalışır
+- Hâlleri: pazar akşamı, pazartesi ve salı; boş hafta, üç haftadır yarım, iş günü zinciri, biten zincir, oturan zincir, oturup iki hafta yarım kalan; 320 ve büyük yazı
+
+## Bağlı zincirin kutusu
+- Nerede görünür: Bugün, zincir ekranı, Yeni zincir ve Düzenle (`Keeper`), Uygulamalar, hatırlatma
+- Hâlleri: üç uygulama ve sigara, bağ yeni seçildi ve uygulama daha açılmadı, iş bugün bitti, girişli ve girişsiz
 
 ## Zincirde iz (`marks.ts`)
 - Nerede görünür: zincir ekranı (dik, yatık, süreli zincirin çemberi), haftanın kutusu, bitiş, yıl sayfası, Defter, Nasıl çalışır

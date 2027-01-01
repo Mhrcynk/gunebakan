@@ -9,10 +9,9 @@ import { Screen } from '@/components/Screen';
 import { YearTurner } from '@/components/YearTurner';
 import { PageHead } from '@/components/Head';
 import { Button, Field, Txt } from '@/components/ui';
-import { chainYear, formatWeek, toISO } from '@/lib/calendar';
+import { chainYear, type Day, formatWeek, toDay, toISO } from '@/lib/calendar';
 import { Chain, countIn, daysIn, goalOf, nextIn, Page, allPages, pageYear } from '@/lib/chains';
 import { markIn, marksOf } from '@/lib/marks';
-import { monthName, monthsOf } from '@/lib/month';
 import { LINE_MAX } from '@/lib/words';
 import { useStore } from '@/state/store';
 import { iki } from '../../ortak/dil';
@@ -56,7 +55,32 @@ function Week({ chain, page, mark }: { chain: Chain; page: Page; /** O hafta bit
   );
 }
 
-/** Yılın defteri: kapanan halkaların cümleleri. Zincir verilmezse o yılın bütün zincirleri. */
+/** Haftan'da yazılan cümle: bütün zincirlerin haftasıdır. Dokununca düzeltilir, boş bırakılırsa silinir */
+function WeekLine({ week, line }: { week: Day; line: string }) {
+  const { dispatch } = useStore();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(line);
+  const date = formatWeek(week);
+  const save = () => (dispatch({ type: 'weekLine', week: toISO(week), text }), setOpen(false));
+  if (open)
+    return (
+      <View style={{ paddingVertical: 14 }}>
+        <Field label={date} value={text} onChangeText={setText} maxLength={LINE_MAX} autoFocus onSubmitEditing={save} />
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 6, marginTop: 10 }}>
+          <Button small look="text" title={iki('Vazgeç', 'Cancel')} onPress={() => (setText(line), setOpen(false))} />
+          <Button small title={text.trim() ? iki('Kaydet', 'Save') : iki('Sil', 'Delete')} onPress={save} />
+        </View>
+      </View>
+    );
+  return (
+    <Press accessibilityRole="button" accessibilityLabel={`${date}: ${line}${iki('. Düzeltmek için dokun', '. Tap to edit')}`} onPress={() => (setText(line), setOpen(true))} style={{ minHeight: 56, paddingVertical: 9 }}>
+      <Txt kind="label">{date}</Txt>
+      <Txt>{line}</Txt>
+    </Press>
+  );
+}
+
+/** Yılın defteri: haftaların cümleleri. Zincir verilirse yalnızca onun eskiden yazılanları. */
 export default function Book() {
   const { id, year: asked } = useLocalSearchParams<{ id?: string; year?: string }>();
   const { state, today, cloud } = useStore();
@@ -64,28 +88,26 @@ export default function Book() {
   // Tek zincirin süreli defteri bölünmez; ötekiler cümlenin yılına göre ayrılır
   const all = state.chains.filter((c) => !id || c.id === id).map((c) => ({ c, pages: allPages(c) }));
   const split = !only?.weeks;
-  // Ay sayfaları bütün zincirlerindir, tek zincirin defterinde durmaz
-  const lived = id ? [] : monthsOf(state.chains, today);
-  const years = [...new Set([...all.flatMap(({ c, pages }) => pages.map((p) => pageYear(c, p.week))), ...lived.map((m) => Number(m.slice(0, 4)))])].sort((a, b) => a - b);
+  // Haftanın cümlesi bütün zincirlerindir, tek zincirin defterinde durmaz
+  const week = id ? [] : Object.entries(state.cumleler).map(([k, line]) => ({ week: toDay(k), line })).sort((a, b) => b.week - a.week);
+  const years = [...new Set([...all.flatMap(({ c, pages }) => pages.map((p) => pageYear(c, p.week))), ...week.map((w) => chainYear(w.week))])].sort((a, b) => a - b);
   const [picked, setPicked] = useState<number | null>(null);
   // Kayıt ekrandan sonra gelebilir: elle seçilmediyse yıl her çizimde yeniden bulunur
   const year = [picked, Number(asked)].find((y) => !!y && years.includes(y)) ?? years[years.length - 1] ?? chainYear(today);
   const at = years.indexOf(year);
-  const months = lived.filter((m) => Number(m.slice(0, 4)) === year);
+  const weekly = week.filter((w) => chainYear(w.week) === year);
   const books = all.map(({ c, pages }) => ({ c, pages: split ? pages.filter((p) => pageYear(c, p.week) === year) : pages })).filter((x) => x.pages.length);
   return (
     <Screen>
-      <PageHead title={split && years.length === 1 ? iki(`${year} defteri`, `${year} notebook`) : iki('Defter', 'Notebook')} note={only?.name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <PageHead title={split && years.length === 1 ? iki(`${year} defteri`, `${year} notebook`) : iki('Defter', 'Notebook')} note={only?.name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/sun'))} />
       {split && years.length > 1 && <YearTurner years={years} at={at} onTurn={setPicked} />}
-      {months.length > 0 && (
+      {weekly.length > 0 && (
         <View style={{ marginBottom: 6 }}>
-          <Txt kind="label" accessibilityRole="header">{iki('Ayların', 'Your months')}</Txt>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-            {months.map((m) => <Button key={m} small look="outline" title={monthName(m)} accessibilityLabel={iki(`${monthName(m)} ${year} sayfası`, `${monthName(m)} ${year} page`)} onPress={() => router.push({ pathname: '/month/[ay]', params: { ay: m } })} />)}
-          </View>
+          <Txt kind="title">{iki('Haftaların', 'Your weeks')}</Txt>
+          {weekly.map((w) => <WeekLine key={w.week} {...w} />)}
         </View>
       )}
-      {!books.length && <Empty title={iki('Henüz cümle yok', 'No sentences yet')} body={iki('Halkan kapanınca o haftadan aklında kalanı yazarsın, burada birikir.', 'When your ring closes, you write what stayed with you that week, and it collects here.')} />}
+      {!books.length && !weekly.length && <Empty title={iki('Henüz cümle yok', 'No sentences yet')} body={iki('Pazar akşamı haftanı kapatırken aklında kalanı yazarsın, burada birikir.', 'On Sunday evening you close your week with a sentence, and it collects here.')} />}
       {books.map(({ c, pages }) => (
         <View key={c.id}>
           {!only && <Txt kind="title" style={{ marginTop: 18 }}>{c.name}</Txt>}

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 
 import { dockHazirla, dockKoy, dockSakla } from '../../ortak/dock';
 import { toISO } from '@/lib/calendar';
-import { mustParts } from '@/lib/chains';
+import { dayParts } from '@/lib/chains';
 import { goTab, TabId, tabOf } from '@/lib/tabs';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
@@ -22,7 +22,7 @@ export function Dock({ width, ground = color.white, middle, tab: own, onAgain }:
   const calls = together.calls.length;
   const waiting = cloud.status === 'loading' || cloud.fetching;
   const inside = state.entered || state.chains.length > 0 || cloud.status === 'in';
-  const { all, left } = mustParts(state.chains, today);
+  const { all, left } = dayParts(state.chains, today);
   const ids = JSON.stringify({ hepsi: all.map((c) => c.id), acik: left.map((c) => c.id) });
   // Yan uygulamalar buradan Günebakan’ın kullanıldığını, girişi, bekleyen çağrıyı ve günün güneşini öğrenir
   useEffect(() => {

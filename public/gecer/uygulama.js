@@ -239,7 +239,7 @@
     const evde = !!ekran.querySelector('[data-ev]');
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-bekle]') && Dock.dockVar());
-    Dock.dockKoy(dockta ? { aktif: 'uygulamalar', uygulama: 'gecer' } : null);
+    Dock.dockKoy(dockta ? { aktif: 'bugun', uygulama: 'gecer' } : null);
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
@@ -370,6 +370,8 @@
   let zincirler = null;
   /** Öteki yan uygulamaların özetleri (ortak/soz.js) */
   let yanlar = {};
+  /** Günebakan'da yazılan haftanın cümleleri */
+  let cumleler = {};
   let esitliyor = null;
   let hesapHata = '';
   /** Google'dan yeni dönüldü, giriş tamamlanıyor (ana ekran simgesinden giriş) */
@@ -411,6 +413,7 @@
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
       yanlar = uzak.yan || {};
+      cumleler = uzak.cumleler || {};
       const once = Kayit.agac(S);
       Object.assign(S, Kayit.birlestir(once, uzak.kayit));
       const birak = S.tek.birak && S.tek.birak.g;
@@ -578,7 +581,7 @@
     koy('tek', 'birak', { g });
   };
   function kurulum(adim = 1, k = { g: null, zaten: false, adet: 20, tl: 130, paket: 20 }, yon = 'ileri') {
-    const geri = () => (adim > 1 ? kurulum(adim - 1, k, 'geri') : location.assign('../apps'));
+    const geri = () => (adim > 1 ? kurulum(adim - 1, k, 'geri') : location.assign('../'));
     const bas = (t) => ust(t, `${adim} / 3`, geri);
     if (adim === 1) {
       const ileri = dugme(iki('Devam', 'Continue'), () => kurulum(2, k));
@@ -671,8 +674,8 @@
     const eksik = Kayit.unutulan(S, b);
     const bos = Kayit.bosGunler(S, b);
     const gunSatiri = d === null
-      ? dugme(iki('Bugün içmedim', 'I didn’t smoke today'), () => (Dock.geceMi() && eksik && Kayit.fark(eksik, b) === 1 ? geceSor(b) : icmedim(b)), 'dugme bos')
-      : el('button', { type: 'button', class: 'durum', on: () => gunSayfasi(b) }, el('span', { class: d ? 'kutucuk dolu' : 'kutucuk acik', html: d ? ikon('tik', 20) : '' }), el('div', {}, el('b', {}, d ? iki('Bugün içmedin', 'You didn’t smoke today') : iki('Bugün içtin', 'You smoked today')), el('span', {}, d ? iki('Yarın yine buradayız', 'We’ll be here again tomorrow') : iki('Yarın yeni bir parça', 'Tomorrow is a new piece'))), el('span', {}, iki('Değiştir', 'Change')));
+      ? dugme(iki('Direndim', 'I resisted'), () => (Dock.geceMi() && eksik && Kayit.fark(eksik, b) === 1 ? geceSor(b) : icmedim(b)), 'dugme bos')
+      : el('button', { type: 'button', class: 'durum', on: () => gunSayfasi(b) }, el('span', { class: d ? 'kutucuk dolu' : 'kutucuk acik', html: d ? ikon('tik', 20) : '' }), el('div', {}, el('b', {}, d ? iki('Bugün direndin', 'You resisted today') : iki('Bugün içtin', 'You smoked today')), el('span', {}, d ? iki('Yarın yine buradayız', 'We’ll be here again tomorrow') : iki('Yarın yeni bir parça', 'Tomorrow is a new piece'))), el('span', {}, iki('Değiştir', 'Change')));
     const sira = bedenSirada();
     goster(yon, bas,
       halka(Kayit.halka(S, b), iki(`${n}.`, kacinci(n)), iki('gün', 'day'), { sirada: Kayit.siradaki(S, b), etiket: iki(`Bırakalı ${n}. gün`, `Day ${n} since you quit`) }),
@@ -680,7 +683,7 @@
       uyari,
       kapali,
       Kayit.geriDondu(S, b) && serit(iki('Yeni bir gün seçelim mi?', 'Shall we pick a new day?'), iki('Yeniden başlamak normal', 'Starting again is normal'), () => gunDegistir(), 'serit renk', 'takvim'),
-      bos.length > 2 ? serit(iki(`${bos.length} gün işaretlenmedi`, `${bos.length} days aren’t marked`), iki('Hepsini tek seferde işaretle', 'Mark them all at once'), () => topluIsaret(bos), 'serit renk', 'takvim') : eksik && serit(iki(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : haftaGunu(eksik)} işaretlenmedi`, `${Kayit.fark(eksik, b) === 1 ? 'Yesterday' : haftaGunu(eksik)} isn’t marked`), iki('İçtin mi, içmedin mi?', 'Did you smoke or not?'), () => gunSayfasi(eksik), 'serit renk', 'takvim'),
+      bos.length > 2 ? serit(iki(`${bos.length} gün işaretlenmedi`, `${bos.length} days aren’t marked`), iki('Hepsini tek seferde işaretle', 'Mark them all at once'), () => topluIsaret(bos), 'serit renk', 'takvim') : eksik && serit(iki(`${Kayit.fark(eksik, b) === 1 ? 'Dün' : haftaGunu(eksik)} işaretlenmedi`, `${Kayit.fark(eksik, b) === 1 ? 'Yesterday' : haftaGunu(eksik)} isn’t marked`), iki('Direndin mi, içtin mi?', 'Did you resist or smoke?'), () => gunSayfasi(eksik), 'serit renk', 'takvim'),
       // Harita beş kayıttan önce bir şey söyleyemez, o zamana kadar yer kaplamaz
       Object.keys(S.istek).length >= 5
         ? el('div', { class: 'kareler' }, kare(iki('Bedenim', 'My body'), sira < 0 ? iki('Hepsi geçti', 'All done') : iki(`Sırada ${BEDEN_KISA[sira]}`, `Next: ${BEDEN_KISA[sira]}`), bedenim, 'nabiz'), kare(iki('Zor anların', 'Hard moments'), haritaYazi(), zorAnlar, 'dalga'))
@@ -692,7 +695,7 @@
   // ---- günün işareti ----
   /** Halka kapanınca arada bir kendi eski sözü (ortak/soz.js). Yoksa null */
   const eskiSoz = (g) => {
-    const s = zincir() && Dock.eskiSoz({ zincir: zincir().id, hafta: Kayit.pazartesi(g), liste: Dock.sozListesi(zincirler || [], yanlar, zincir().id) });
+    const s = zincir() && Dock.eskiSoz({ zincir: zincir().id, hafta: Kayit.pazartesi(g), liste: Dock.sozListesi(zincirler || [], yanlar, zincir().id, cumleler) });
     return s && el('div', { class: 'eskiSoz' }, el('span', {}, Dock.sozYeri(s)), el('b', {}, `“${s.m}”`));
   };
   function icmedim(g) {
@@ -708,8 +711,8 @@
       ? el('div', { class: 'gunebakan', role: 'status' }, gunes ? el('i', { html: gunes.svg }) : el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, iki('Direndim', 'I resisted')), yazi, gunes && el('span', { class: 'kalan' }, gunes.yazi)))
       : bagSor() && dugme(iki('Zincirine de işlensin', 'Mark my chain too'), () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
     iceri(el('div', { class: 'bitti' },
-      halka(parca, String(toplam), iki('gün içmedin', toplam === 1 ? 'smoke-free day' : 'smoke-free days'), { sirada: Kayit.siradaki(S, g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
-      el('h1', {}, parca.every((d) => d === 1) ? iki('Halkan kapandı.', 'Your ring is closed.') : toplam > 1 ? iki('Bugün de içmedin.', 'Smoke-free today too.') : iki('Bugün içmedin.', 'Smoke-free today.')),
+      halka(parca, String(toplam), iki('gün direndin', toplam === 1 ? 'day resisted' : 'days resisted'), { sirada: Kayit.siradaki(S, g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
+      el('h1', {}, parca.every((d) => d === 1) ? iki('Halkan kapandı.', 'Your ring is closed.') : toplam > 1 ? iki('Bugün de direndin.', 'You resisted today too.') : iki('Bugün direndin.', 'You resisted today.')),
       (ilk && parca.every((d) => d === 1) && eskiSoz(g)) || el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, iki(`Kumbarana ${tl(Kayit.gunluk(S, g))} girdi.`, `${tl(Kayit.gunluk(S, g))} went into your savings.`)),
       bagla),
       el('div', { class: 'alt' }, dugme(iki('Tamam', 'OK'), eve)));
@@ -722,7 +725,7 @@
   /** Gece yarısı geçti ve dün boş: "bugün" dünü de anlatabilir */
   function geceSor(b) {
     const dun = Kayit.ekle(b, -1);
-    const kapat = sayfa(iki('Hangi gün için?', 'Which day?'), el('h2', {}, iki('Hangi gün için?', 'Which day?')), el('p', {}, iki('Gece yarısı geçti, içmediğin gün hangisi?', 'It’s past midnight. Which day were you smoke-free?')), el('div', { class: 'yigin' },
+    const kapat = sayfa(iki('Hangi gün için?', 'Which day?'), el('h2', {}, iki('Hangi gün için?', 'Which day?')), el('p', {}, iki('Gece yarısı geçti, direndiğin gün hangisi?', 'It’s past midnight. Which day did you resist?')), el('div', { class: 'yigin' },
       dugme(iki(`Dün, ${tamGun(dun)}`, `Yesterday, ${tamGun(dun)}`), () => { kapat(); icmedim(dun); }),
       dugme(iki(`Bugün, ${tamGun(b)}`, `Today, ${tamGun(b)}`), () => { kapat(); icmedim(b); }, 'dugme bos')));
   }
@@ -731,14 +734,14 @@
     const ad = g === bugun() ? iki('Bugün', 'Today') : Kayit.fark(g, bugun()) === 1 ? iki('Dün', 'Yesterday') : tamGun(g);
     const d = Kayit.gunDurumu(S, g);
     const kapat = sayfa(ad, el('h2', {}, iki(`${ad} içtin mi?`, `Did you smoke ${g === bugun() ? 'today' : Kayit.fark(g, bugun()) === 1 ? 'yesterday' : `on ${ad}`}?`)), el('div', { class: 'yigin' },
-      d !== 1 && dugme(iki('İçmedim', 'I didn’t smoke'), () => { kapat(); icmedim(g); }),
+      d !== 1 && dugme(iki('Direndim', 'I resisted'), () => { kapat(); icmedim(g); }),
       d !== 0 && dugme(iki('İçtim', 'I smoked'), () => { kapat(); ictim(g); }, 'dugme bos'),
       d !== null && dugme(iki('İşareti kaldır', 'Remove the mark'), () => { gunYaz(g, null); kapat(); ana(null); }, 'dugme bos')));
   }
   /** Uygulama birkaç gün açılmadıysa: içilen günlere dokunulur, kalanlar içilmemiş sayılır */
   function topluIsaret(gunler) {
     const icti = new Set();
-    const kaydet = dugme(iki('Hiç içmedim', 'I didn’t smoke at all'), () => {
+    const kaydet = dugme(iki('Hepsinde direndim', 'I resisted on all of them'), () => {
       gunler.forEach((g) => gunYaz(g, icti.has(g) ? 0 : 1));
       kapat();
       ana(null);
@@ -748,7 +751,7 @@
         if (icti.has(g)) icti.delete(g);
         else icti.add(g);
         d.setAttribute('aria-pressed', String(icti.has(g)));
-        kaydet.textContent = icti.size ? (icti.size === gunler.length ? iki('Hepsinde içtim', 'I smoked on all of them') : iki(`${icti.size} gün içtim, kaydet`, `I smoked on ${cogul(icti.size, 'day')}, save`)) : iki('Hiç içmedim', 'I didn’t smoke at all');
+        kaydet.textContent = icti.size ? (icti.size === gunler.length ? iki('Hepsinde içtim', 'I smoked on all of them') : iki(`${icti.size} gün içtim, kaydet`, `I smoked on ${cogul(icti.size, 'day')}, save`)) : iki('Hepsinde direndim', 'I resisted on all of them');
       } }, iki(`${tarih(g)} ${Dock.kisaGunler()[haftaSirasi(g)]}`, `${Dock.kisaGunler()[haftaSirasi(g)]}, ${tarih(g)}`));
       return d;
     }));
@@ -772,7 +775,7 @@
     });
     const temiz = Kayit.temiz(S).filter((x) => x !== g).length;
     const kapat = sayfa(iki('Sigara içtim', 'I smoked'), el('h2', {}, iki('Bir sigara, sıfırdan başlamak değil.', 'One cigarette doesn’t mean starting over.')),
-      el('p', {}, temiz ? iki(`İçmediğin ${temiz} gün yerinde, kumbaran da. ${dunku ? 'O günün' : 'Bugünün'} parçası boş kalır.`, `You keep your ${cogul(temiz, 'smoke-free day')} and your savings. ${dunku ? 'That day’s' : 'Today’s'} piece stays empty.`) : iki('Bırakmayı deneyen çok kişi bunu yaşar. Yarın yeni bir parça.', 'Many people who try to quit go through this. Tomorrow is a new piece.')),
+      el('p', {}, temiz ? iki(`Direndiğin ${temiz} gün yerinde, kumbaran da. ${dunku ? 'O günün' : 'Bugünün'} parçası boş kalır.`, `You keep the ${cogul(temiz, 'day')} you resisted and your savings. ${dunku ? 'That day’s' : 'Today’s'} piece stays empty.`) : iki('Bırakmayı deneyen çok kişi bunu yaşar. Yarın yeni bir parça.', 'Many people who try to quit go through this. Tomorrow is a new piece.')),
       el('b', { class: 'etiket' }, iki('Ne oldu?', 'What happened?')),
       cipler(null, (k, v) => { t = v ? k : null; plan.value = (t && S.zor[t] && S.zor[t].plan) || plan.value; }),
       etiket, plan,
@@ -936,7 +939,7 @@
         el('div', {}, el('span', {}, iki('Paket fiyatı', 'Pack price')), el('b', {}, tl(x.tl))),
         el('div', {}, el('span', {}, iki('İçilmeyen sigara', 'Cigarettes not smoked')), el('b', {}, sayi(Math.round(Kayit.icilmeyen(S))))),
         Object.entries(S.harcama).filter(([, y]) => y.tl > 0).sort((p, q) => (p[0] < q[0] ? -1 : 1)).map(([, y]) => el('div', {}, el('span', { class: 'kisaAd' }, `${tarih(y.g)}, ${y.ad}`), el('b', {}, `−${tl(y.tl)}`)))),
-      el('p', { class: 'sola', style: 'margin-top:12px' }, iki('Yalnızca “içmedim” dediğin günler sayılır.', 'Only the days you marked as smoke-free count.'))),
+      el('p', { class: 'sola', style: 'margin-top:12px' }, iki('Yalnızca “Direndim” dediğin günler sayılır.', 'Only the days you marked as “I resisted” count.'))),
       el('div', { class: 'alt' },
         tam ? dugme(iki('Aldım', 'I got it'), () => { koy('harcama', kimlik(), { ad: h.ad, tl: h.tl, g: bugun() }); koy('tek', 'hedef', { ad: '', tl: 0 }); kumbara(null); }) : dugme(h ? iki('Hedefi değiştir', 'Change the goal') : iki('Hedef koy', 'Set a goal'), hedefSec, h ? 'dugme bos' : 'dugme'),
         dugme(iki('Fiyatı güncelle', 'Update the price'), () => sigaraSayfasi(() => kumbara(null)), 'dugme bos')),
@@ -1120,7 +1123,7 @@
   function gunDegistir(sonra = () => ana(null)) {
     let k = { g: null, zaten: false };
     const kaydetD = dugme(iki('Kaydet', 'Save'), () => { birakGunuYaz(k.g, k.zaten); kapat(); sonra(); });
-    const kapat = sayfa(iki('Bırakma günü', 'Quit day'), el('h2', {}, iki('Bırakma günün', 'Your quit day')), el('p', { class: 'sola' }, iki('İçmediğin günler ve kumbaran silinmez.', 'Your smoke-free days and savings aren’t deleted.')), gunSecici(S.tek.birak.g, (g, zaten) => { k = { g, zaten }; kaydetD.disabled = !g; }), el('div', { class: 'yigin' }, kaydetD));
+    const kapat = sayfa(iki('Bırakma günü', 'Quit day'), el('h2', {}, iki('Bırakma günün', 'Your quit day')), el('p', { class: 'sola' }, iki('Direndiğin günler ve kumbaran silinmez.', 'The days you resisted and your savings aren’t deleted.')), gunSecici(S.tek.birak.g, (g, zaten) => { k = { g, zaten }; kaydetD.disabled = !g; }), el('div', { class: 'yigin' }, kaydetD));
   }
   function zincirSec(sonra) {
     if (!S.uid && !kaynak()) {
@@ -1146,7 +1149,7 @@
           const sec = zincir() && zincir().id === c.id;
           return el('button', { type: 'button', class: sec ? 'sira sec' : 'sira', 'aria-pressed': String(!!sec), on: () => bagla({ id: c.id, ad: c.name }) }, el('span', {}, c.name), sec && el('span', { html: ikon('tik', 22) }));
         }),
-        l.length > 0 && el('p', { class: 'sola' }, iki('İçmediğin günler o zincirde “Direndim” olarak işaretlenir.', 'Your smoke-free days are marked as “I resisted” in that chain.')),
+        l.length > 0 && el('p', { class: 'sola' }, iki('Direndiğin günler o zincirde de işaretlenir.', 'The days you resist are marked in that chain too.')),
         !l.length && el('p', { class: 'sola' }, zincirler ? iki('Günebakan’da bırakma zincirin yok.', 'You don’t have a quitting chain in Günebakan.') : hesapHata || iki('Zincirler getirilemedi. İnternetini kontrol et.', 'Couldn’t get your chains. Check your internet.')),
         zincirler && !l.some((c) => c.id.startsWith('yan-gecer')) && dugme(iki('Yeni Sigara zinciri aç', 'Start a new Smoking chain'), async () => {
           const B = kaynak();
@@ -1255,8 +1258,7 @@
   ana(null);
   // Dalganın ortasında kapanıp açıldıysa doğrudan oraya döner
   // Günebakan'daki "Canım çekti" de doğrudan dalgayı açar (?dalga=1). Adres temizlenir ki yenileyince yeniden açılmasın
-  const istendi = new URLSearchParams(location.search).has('dalga');
-  if (istendi) history.replaceState(history.state, '', location.pathname);
+  const istendi = Dock.istek('dalga');
   if (S.tek.birak && ((istendi && S.tek.birak.g <= bugun()) || (S.dalga && Date.now() - S.dalga.t < Dock.DALGA_BEKLER))) dalgaAc(false);
   esitle();
   bulutuAc();

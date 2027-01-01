@@ -65,6 +65,13 @@ export const ACIK = {
   kitapTara: '#A24B5C',
   sporBoya: '#D6CDEE',
   sporTara: '#6A58AB',
+  /** Bugün'ün göğü saate göre (src/components/Sky.tsx). gokYazi, gokIsik: gecede yazı, yıldız ve güneşin çizgisi */
+  gokSabah: '#FCE9D4',
+  gokOgle: '#FDF1CF',
+  gokAksam: '#F9D2B4',
+  gokGece: '#2D3150',
+  gokYazi: '#FFF6EA',
+  gokIsik: '#F8D3A2',
 };
 /**
  * "Kömür" (kullanıcı seçti, 31 Aralık 2026, önceki "Gece" kahverengiydi). Zemin gri, kutular bir ton açık,
@@ -114,6 +121,12 @@ export const KOYU = {
   kitapTara: '#A24B5C',
   sporBoya: '#C9BBEA',
   sporTara: '#6A58AB',
+  gokSabah: '#4A3B33',
+  gokOgle: '#464029',
+  gokAksam: '#573A30',
+  gokGece: '#232743',
+  gokYazi: '#FFF6EA',
+  gokIsik: '#F3BC7C',
 };
 /** Kapalı düğme ve satırın, basılamayan okun solukluğu. Yazısı seçilir kalır */
 export const KAPALI = 0.55;

@@ -3,7 +3,7 @@ import { type AppState, emptyState, reduce, restore } from '@/state/model';
 import { aimState, aimWeek, firstCounted } from '../aim';
 import { makeBackup, mergeChains, readBackup } from '../backup';
 import { DAY, Day, mondayOf, toDay, toISO, WEEK, weekday } from '../calendar';
-import { aheadOf, allPages, Chain, closedCount, countIn, endOf, freeDays, Goal, goalOf, isClosed, isFinished, isLive, isWaiting, livedIn, MAX_WEEKS, firstWeek, nextMoment, nextNudge, pageYear, raysOf, ringsOf, slips, startFor, startLimits, statusText, totalOf, weekLine, weeksIn, withReturn, yearAt, yearsOf } from '../chains';
+import { aheadOf, allPages, Chain, closedCount, countIn, dayOrder, dayParts, endOf, freeDays, Goal, goalOf, isClosed, isFinished, isLive, isWaiting, livedIn, MAX_WEEKS, firstWeek, mustParts, nextMoment, nextNudge, pageYear, raysOf, ringsOf, slips, startFor, startLimits, statusText, totalOf, weekChains, weekLine, weeksIn, withReturn, yearAt, yearsOf } from '../chains';
 import { diff, fromTree, toTree } from '../cloudDoc';
 import { planAll } from '../reminders';
 import { widgetTimeline } from '../widgetData';
@@ -93,7 +93,13 @@ const check = (saved: AppState, today: Day, say: (why: string, c?: Chain, more?:
   const m = nextMoment(s.chains, s.seen, today);
   if (m?.kind === 'finish' && !isFinished(s.chains.find((c) => c.id === m.id)!, today)) say('bitmeyene bitti denir');
   const g = nextNudge(s.chains, s.seen, now, today);
-  if (g && !isLive(s.chains.find((c) => c.id === g.id)!, today)) say('bitene kart çıkar');
+  if (g && g.kind !== 'week' && !isLive(s.chains.find((c) => c.id === g.id)!, today)) say('bitene kart çıkar');
+  if (g?.kind === 'week' && (!weekChains(s.chains, g.week).length || g.week > week)) say('boş haftaya özet çıkar', undefined, toISO(g.week));
+  // Bugün'deki sıra hiçbir zinciri kaybetmez ve ikilemez
+  const on = s.chains.filter((c) => isLive(c, today));
+  if (dayOrder(on, today).map((c) => c.id).sort().join() !== on.map((c) => c.id).sort().join()) say('Bugün’deki sıra zincir kaybetti');
+  const must = mustParts(s.chains, today).left;
+  if (must.some((c) => !dayParts(s.chains, today).left.includes(c))) say('şart olan iş günün işlerinde yok');
   // Yıl sayfası: işareti olan her zincir bir yılında görünür
   const py = paperYears(s.chains, today);
   for (const c of s.chains) if ((!c.archived || yearsOf(c, today).some((y) => closedCount(c, y))) && !py.some((y) => chainsIn(s.chains, y, today).includes(c))) say('zincir yıl sayfasında yok', c);

@@ -1,6 +1,6 @@
 /**
- * Alttaki çubuk: dört uygulamanın hepsinde aynı dört yer durur. Bugün, Birlikte, Uygulamalar, Ben (30 Aralık 2026, güneşli kapsülün yerine).
- * Yan uygulamadayken Uygulamalar seçilidir, öteki yerler Günebakan'a götürür. Sayfada tek çubuk vardır, ekran değişince yerinde kalır (dockKoy).
+ * Alttaki çubuk: beş uygulamanın hepsinde aynı dört yer durur. Bugün, Yıl, Birlikte, Ben (1 Ocak 2027, kullanıcı onayladı; Uygulamalar'ın yerine Yıl geldi).
+ * Yan uygulamadayken Bugün seçilidir: orada yapılan, bugünün işidir. Hepsi Günebakan'a götürür. Sayfada tek çubuk vardır, ekran değişince yerinde kalır (dockKoy).
  * Yan uygulamalar bunun kopyasını okur: değişince "npm run build:dock". Testi dock.test.ts içinde.
  */
 import { CUBUK } from './cubuk.js';
@@ -32,8 +32,8 @@ export const SIRA = ['gecer', 'ingilizce', 'kitap', 'spor'];
 /** Çubuktaki yerler. yol: /gunebakan/ altındaki adresi. Adı dile göre her okunuşta bulunur: telefon uygulamasında dil sonradan belli olur */
 export const YERLER = [
   { id: 'bugun', get ad() { return iki('Bugün', 'Today'); }, yol: '' },
+  { id: 'yil', get ad() { return iki('Yıl', 'Year'); }, yol: 'sun' },
   { id: 'birlikte', get ad() { return iki('Birlikte', 'Together'); }, yol: 'friends' },
-  { id: 'uygulamalar', get ad() { return iki('Uygulamalar', 'Apps'); }, yol: 'apps' },
   { id: 'ben', get ad() { return iki('Ben', 'Me'); }, yol: 'settings' },
 ];
 /** Yerin söylenişi: bekleyen çağrı varsa Birlikte'de belli olur */
@@ -85,6 +85,25 @@ export const gunesKoy = (zincir, bugun) => {
 };
 /** Bugünün işareti geri alındı: sayı artık doğru değildir, Günebakan açılınca yeniden yazar */
 export const gunesSil = () => oku().gunes && dockSakla({ gunes: null });
+/** Bugün'deki düğmeyle gelindi: iş bitince yine Bugün'e dönülür, güneşin yükselişi orada görülür */
+let isten = false;
+/** Günebakan'dan bir işle gelindiyse true: ?dalga=1, ?is=1. Adres temizlenir ki yenileyince yeniden açılmasın */
+export const istek = (ad) => {
+  const var_ = new URLSearchParams(location.search).has(ad);
+  if (var_) history.replaceState(history.state, '', location.pathname);
+  if (var_ && ad === 'is') isten = true;
+  return var_;
+};
+/**
+ * Bitiş ekranının düğmesi: [yazı, iş]. Kendiliğinden gelinmediyse uygulamanın ana ekranına döner.
+ * bekle: işaretin Günebakan'a yazılması. Yavaş internette en çok üç saniye beklenir, yazılmayan işaret cihazda durur
+ * @param {[string, () => void]} normal
+ * @param {() => Promise<unknown>} bekle
+ * @returns {[string, () => void]}
+ */
+export const bitince = (normal, bekle) => (isten ? [iki('Bugün’e dön', 'Back to Today'), () => {
+  Promise.race([Promise.resolve().then(bekle).catch(() => {}), new Promise((r) => setTimeout(r, 3000))]).then(() => location.assign('../'));
+}] : normal);
 let hazirlandi = false;
 /** Öteki uygulamalar boş anda cihaza alınır, ilk geçişte de internet beklenmez. Veri tasarrufu açıksa yapılmaz */
 export const dockHazirla = (aktif) => {
@@ -159,8 +178,8 @@ const sec = (id) => {
 const yenile = () => {
   const { n, o } = duran;
   const cagri = o.cagri === undefined ? oku().cagri : o.cagri;
-  const [, birlikte] = n.children;
-  birlikte.setAttribute('aria-label', yerAdi(YERLER[1], cagri));
+  const birlikte = n.querySelector('[data-id=birlikte]');
+  birlikte.setAttribute('aria-label', yerAdi(YERLER.find((y) => y.id === 'birlikte'), cagri));
   const nokta = birlikte.querySelector('b');
   if (cagri && !nokta) birlikte.querySelector('i').append(document.createElement('b'));
   if (!cagri && nokta) nokta.remove();

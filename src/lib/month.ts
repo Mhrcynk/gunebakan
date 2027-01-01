@@ -28,7 +28,7 @@ export const toNext = (m: Month) => iki(`${TO[at(step(m, 1))]} geç`, `Go to ${m
 
 export type MonthRow = { chain: Chain; weeks: Day[]; days: number; /** O ay ne yapıldı */ note: string; sister: SisterId | null };
 export type MonthPage = { rows: MonthRow[]; rings: number; closed: number; days: number; /** O ay yazılan son cümle */ line: string };
-export const monthPage = (chains: Chain[], sisters: SisterNotes, m: Month): MonthPage => {
+export const monthPage = (chains: Chain[], sisters: SisterNotes, m: Month, /** Haftan'da yazılan cümleler */ lines: Record<string, string> = {}): MonthPage => {
   const all = weeksOfMonth(m);
   const rows = chains.flatMap((chain): MonthRow[] => {
     const weeks = all.filter((w) => w >= firstWeek(chain) && w < endOf(chain) && !restsIn(chain, w));
@@ -41,7 +41,7 @@ export const monthPage = (chains: Chain[], sisters: SisterNotes, m: Month): Mont
     const said = [days && iki(`${days} gün${chain.quit ? ' direndin' : ''}`, `${cogul(days, 'day')}${chain.quit ? ' resisted' : ''}`), waves && iki(`${waves} dalga geçti`, `${cogul(waves, 'wave')} passed`)].filter(Boolean).join(', ');
     return [{ chain, weeks, days, note: work || said || iki('İşaret yok', 'No marks'), sister: work ? link!.sister.id : null }];
   });
-  const pages = chains.flatMap(allPages).filter((p) => p.line && all.includes(p.week)).sort((a, b) => a.week - b.week);
+  const pages = [...chains.flatMap(allPages), ...Object.entries(lines).map(([k, line]) => ({ week: toDay(k), line }))].filter((p) => p.line && all.includes(p.week)).sort((a, b) => a.week - b.week);
   return {
     rows,
     rings: rows.reduce((t, r) => t + r.weeks.length, 0),

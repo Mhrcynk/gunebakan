@@ -117,6 +117,26 @@ export function Collapse({ open, children }: { open: boolean; children: ReactNod
   );
 }
 
+/** Boyu bilinen bölüm: kapanınca altındakiler yumuşakça yukarı kayar. Collapse'tan farkı ilk çizimde ölçü beklememesidir */
+export function Tuck({ open, tall, children }: { open: boolean; /** Ölçülene kadar geçerli boy */ tall: number; children: ReactNode }) {
+  const p = useSharedValue(open ? 1 : 0);
+  const h = useSharedValue(tall);
+  const [alive, setAlive] = useState(open);
+  if (open && !alive) setAlive(true);
+  useEffect(() => {
+    p.value = withTiming(open ? 1 : 0, open ? TIME.open : TIME.close, (ok) => {
+      if (ok && !open) runOnJS(setAlive)(false);
+    });
+  }, [open, p]);
+  const box = useAnimatedStyle(() => (p.value === 1 ? { height: 'auto' as const, opacity: 1, overflow: 'visible' as const } : { height: h.value * p.value, opacity: p.value, overflow: 'hidden' as const }));
+  if (!alive) return null;
+  return (
+    <Animated.View pointerEvents={open ? 'auto' : 'none'} style={box}>
+      <View onLayout={(e) => { const t = e.nativeEvent.layout.height; if (t > 0) h.value = t; }}>{children}</View>
+    </Animated.View>
+  );
+}
+
 /** times her arttığında içeriği iki yana sallar */
 export function Shake({ times, children }: { times: number; children: ReactNode }) {
   const x = useSharedValue(0);

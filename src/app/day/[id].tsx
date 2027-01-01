@@ -11,9 +11,9 @@ import { Play, SketchRing } from '@/components/SketchRing';
 import { Button, Field, Txt } from '@/components/ui';
 import { OwnLine } from '@/components/OwnLine';
 import { DAY, formatDayLong, mondayOf, toISO } from '@/lib/calendar';
-import { closesOn, countIn, didToday, doneLabel, doneToday, daysIn, endOf, goalOf, nextIn, lineFor, slips, spareLine, totalOf, totalText, yearAt } from '@/lib/chains';
+import { countIn, didToday, doneLabel, doneToday, daysIn, endOf, goalOf, nextIn, lineFor, slips, spareLine, totalOf, totalText, yearAt } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
-import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';
+import { ASK, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
 import { friendLine, groupSay, seatsOf, startsLine } from '@/lib/together';
 import { useStage } from '@/lib/stage';
@@ -37,7 +37,6 @@ function DaySheet() {
   const [play, setPlay] = useState<Play | null>(first ? { key: 1, index: Number(first), closes: false } : null);
   const iso = toISO(today);
   const [next, setNext] = useState(chain?.next[iso] ?? '');
-  const [line, setLine] = useState(chain?.lines[toISO(mondayOf(today))] ?? '');
 
   useEffect(() => {
     if (play) playDrawing(play.index, play.closes, state.sound, chain ? arcsOf(goalOf(chain, mondayOf(today))) : 4);
@@ -89,11 +88,9 @@ function DaySheet() {
     setPlay({ key: ++key.current, index: r.index, closes: false });
   };
   const newNext = next.trim() !== (chain.next[iso] ?? '');
-  const newLine = line.trim() !== (chain.lines[toISO(week)] ?? '');
   const save = () => {
     if (asking) return;
     if (newNext) dispatch({ type: 'next', id: chain.id, day: iso, text: next });
-    if (newLine) dispatch({ type: 'line', id: chain.id, week: toISO(week), text: line });
   };
   const leave = () => (save(), router.back());
 
@@ -130,8 +127,6 @@ function DaySheet() {
               <Button title={iki(`Dün, ${formatDayLong(now - DAY)}`, `Yesterday, ${formatDayLong(now - DAY)}`)} onPress={() => pick(true)} />
               <Button title={iki(`Bugün, ${formatDayLong(now)}`, `Today, ${formatDayLong(now)}`)} look="outline" onPress={() => pick(false)} />
             </View>
-          ) : closesOn(chain, today) ? (
-            <Field key="line" label={ASK.line().label} value={line} onChangeText={setLine} maxLength={LINE_MAX} placeholder={ASK.line().hint} style={{ marginTop: 18 }} />
           ) : marked && !late && endOf(chain) > today + DAY ? (
             <Field key="next" label={ASK.next(chain).label} value={next} onChangeText={setNext} maxLength={NEXT_MAX} placeholder={ASK.next(chain).hint} style={{ marginTop: 18 }} />
           ) : (
@@ -139,7 +134,7 @@ function DaySheet() {
           )}
           {asking ? null : marked ? (
             <>
-              <Button title={!seen ? iki('Tamam', 'OK') : newNext || newLine ? iki('Kaydet', 'Save') : iki('Kapat', 'Close')} look={seen && !newNext && !newLine ? 'outline' : 'solid'} onPress={close} style={{ marginTop: 20 }} />
+              <Button title={!seen ? iki('Tamam', 'OK') : newNext ? iki('Kaydet', 'Save') : iki('Kapat', 'Close')} look={seen && !newNext ? 'outline' : 'solid'} onPress={close} style={{ marginTop: 20 }} />
               <View style={{ flexDirection: 'row', justifyContent: zincir ? 'center' : 'space-between', marginTop: 4, marginHorizontal: -10 }}>
                 <Button title={late ? iki('Geri al', 'Undo') : iki('Bugünü geri al', 'Undo today')} icon="undo" look="text" onPress={() => toggle(true)} style={{ paddingHorizontal: 10 }} />
                 {!zincir && !split && <Button title={iki('Zincire git ›', 'Go to the chain ›')} accessibilityLabel={iki(`${chain.name} zincirine git`, `Go to the chain ${chain.name}`)} look="text" onPress={() => { save(); router.replace({ pathname: '/chain/[id]', params: { id: chain.id } }); }} style={{ paddingHorizontal: 10 }} />}

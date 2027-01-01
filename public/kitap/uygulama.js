@@ -99,7 +99,7 @@
     const evde = !!ekran.querySelector('[data-ev]');
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-bekle]') && Dock.dockVar());
-    Dock.dockKoy(dockta ? { aktif: 'uygulamalar', uygulama: 'kitap' } : null);
+    Dock.dockKoy(dockta ? { aktif: 'bugun', uygulama: 'kitap' } : null);
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
     window.scrollTo(0, 0);
@@ -217,6 +217,8 @@
   let zincirler = null;
   /** Öteki yan uygulamaların özetleri (ortak/soz.js) */
   let yanlar = {};
+  /** Günebakan'da yazılan haftanın cümleleri */
+  let cumleler = {};
   let esitliyor = null;
   let hesapHata = '';
   /** Google'dan yeni dönüldü, giriş tamamlanıyor (ana ekran simgesinden giriş) */
@@ -258,6 +260,7 @@
       if (S.uid !== uid) return false;
       zincirler = uzak.zincirler;
       yanlar = uzak.yan || {};
+      cumleler = uzak.cumleler || {};
       const once = Kayit.agac(S);
       Object.assign(S, Kayit.birlestir(once, uzak.kayit));
       const karar = Dock.bagKarari({ uygulama: 'kitap', zincirler, ozet: uzak.ozet, z: tek('zincir').z, secildi: !!S.tek.zincir });
@@ -484,7 +487,7 @@
     const cumle = donen && serit(iki('Kitaptan bir cümle', 'A line from your book'), donen.kitap, () => donenSayfasi(donen), 'serit renk kisa', 'kitap');
     if (!id) {
       const bekleyen = Kayit.kitaplar(S, 'sirada').slice(0, 3);
-      return goster(yon, bas, halkaCiz(String(Kayit.halka(S, b).n), iki('gün okudun', Kayit.halka(S, b).n === 1 ? 'day read' : 'days read')), bosSatir(),
+      return goster(yon, bas, ((t) => halkaCiz(t ? String(t) : iki('İlk', 'First'), t ? iki('gün okudun', t === 1 ? 'day read' : 'days read') : iki('kitabın', 'book')))(Kayit.isaretliGunler(S).length), bosSatir(),
         el('div', { class: 'ortali', style: 'margin-top:22px' }, el('b', { style: 'font-size:calc(22px * var(--g-y2, 1))' }, Kayit.kitaplar(S).length ? iki('Sırada ne var?', 'What’s next?') : iki('Hangi kitabı okuyorsun?', 'Which book are you reading?')), el('p', { style: 'margin-top:6px' }, bekleyen.length ? iki('Sıradakilerden birini aç ya da yenisini ekle.', 'Open one from your Next shelf or add a new one.') : iki('Kitabı ekle, kaldığın sayfayı burada tut.', 'Add the book and keep your page here.'))),
         bekleyen.map((x) => serit(x.ad, [iki(`${x.sayfa} sayfa`, cogul(x.sayfa, 'page')), x.yazar].filter(Boolean).join(', '), () => kitapSayfasi(x.id), 'serit kisa', 'kitap')),
         el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme(iki('Kitap ekle', 'Add a book'), () => kitapAra())), uyari, kapali, cumle);
@@ -761,7 +764,7 @@
   };
   /** Halka kapanınca arada bir kendi eski sözü (ortak/soz.js). Yoksa null */
   const eskiSoz = (g) => {
-    const s = zincir() && Dock.eskiSoz({ zincir: zincir().id, hafta: Kayit.pazartesi(g), liste: Dock.sozListesi(zincirler || [], { ...yanlar, kitap: { sozler: Kayit.sozler(S) } }, zincir().id) });
+    const s = zincir() && Dock.eskiSoz({ zincir: zincir().id, hafta: Kayit.pazartesi(g), liste: Dock.sozListesi(zincirler || [], { ...yanlar, kitap: { sozler: Kayit.sozler(S) } }, zincir().id, cumleler) });
     return s && el('div', { class: 'eskiSoz' }, el('span', {}, Dock.sozYeri(s)), el('b', {}, `“${s.m}”`));
   };
   function parca(id, g, n, dk) {
@@ -773,7 +776,7 @@
       el('h1', {}, kapandi ? iki('Halkan kapandı.', 'Your ring is closed.') : n > 0 || dk > 0 ? iki(`${Kayit.yer(S, id)}. sayfadasın.`, `You’re on page ${Kayit.yer(S, id)}.`) : iki('Kaldığın yer düzeldi.', 'Your page is corrected.')),
       (kapandi && eskiSoz(g)) || el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, `${kapandi ? iki(`${Kayit.yer(S, id)}. sayfadasın, `, `You’re on page ${Kayit.yer(S, id)},\u00a0`) : ''}${kalanYazi(id)}.`),
       isaretKutusu(g)),
-      el('div', { class: 'alt' }, dugme(iki('Tamam', 'OK'), eve), dugme(iki('Alıntı ekle', 'Add a quote'), () => alintiEkle(id), 'yazi')));
+      el('div', { class: 'alt' }, dugme(...Dock.bitince([iki('Tamam', 'OK'), eve], () => Promise.resolve(esitliyor).then(() => Object.keys(S.bekleyen).length && esitle()))), dugme(iki('Alıntı ekle', 'Add a quote'), () => alintiEkle(id), 'yazi')));
     ekran.classList.add('renkli');
   }
 
@@ -1050,7 +1053,10 @@
   Dock.yedekAl(KEY, S, Kayit);
   ana(null);
   // Süre işlerken kapanıp açıldıysa doğrudan oraya döner
+  // Bugün'deki "Okudum" da doğrudan "Nerede kaldın?" sorusunu açar (?is=1)
+  const isle = Dock.istek('is');
   if (S.sure && S.kitap[S.sure.k] && !S.kitap[S.sure.k].sil) okurken(S.sure.k);
+  else if (isle && S.girdi && Kayit.secili(S)) nerede(Kayit.secili(S));
   esitle();
   bulutuAc();
   // Yeni sürüm gelince yalnızca ana ekranda ya da kayıt beklenirken, açık sayfa yokken tazelenir
