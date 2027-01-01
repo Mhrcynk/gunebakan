@@ -3,10 +3,10 @@
  * arkadaslik/{kod}: iki kişinin arkadaşlığı, zincirden bağımsız durur.
  * birlikte/{kod}: en çok dört kişinin yan yana yürüttüğü zincir. Herkes kendi zincirini tutar ve yalnızca kendi tarafını yazar.
  */
-import { cogul, iki, kucult, vele } from '../../ortak/dil';
+import { basHarf, cogul, iki, kucult, vele } from '../../ortak/dil';
 import { kimlik } from '../../ortak/profil';
 import { type Aim, type Done, readAim, readDone } from './aim';
-import { DAY, Day, formatDay, ISODate, mondayOf, months, toDay, toISO, WEEK } from './calendar';
+import { DAY, Day, daysLong, formatDay, ISODate, mondayOf, months, toDay, toISO, WEEK, weekday } from './calendar';
 import { askedIn, BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, restsIn, slips, startsOn } from './chains';
 import { roomOf, worksIn } from './workdays';
 
@@ -237,6 +237,26 @@ export const friendLine = (c: Chain, week: Day, day: Day, past = false): string 
   if (slips(c, week, day)) return on ? did : n ? iki(`${n} gün oldu`, `${cogul(n, 'day')} done`) : usual;
   if (on) return iki(`${did}, ${left}\u00A0günü\u00A0kaldı`, `${did}, ${left}\u00A0to\u00A0go`);
   return n ? iki(`${n} gün oldu, ${left}\u00A0kaldı`, `${cogul(n, 'day')} done, ${left}\u00A0to\u00A0go`) : usual;
+};
+/**
+ * Aynı güne denk geldik (31 Aralık 2026): halka daha kapanmadan bu haftanın ortak günü. Hedefi farklı olanlar da burada buluşur.
+ * Yalnızca benim de yaptığım gün sayılır, kimin yapmadığı ve kimin adı olduğu yazmaz. Ortak gün yoksa ya da halka kapandıysa boştur
+ */
+export const metLine = (parts: Part[], week: Day, day: Day, short = false): string => {
+  if (parts.length < 2 || parts[0].uid || parts.every((p) => p.q >= 1)) return '';
+  const days = Array.from({ length: 7 }, (_, i) => week + i * DAY).filter((d) => d <= day && parts[0].chain.days[toISO(d)]);
+  const n = (d: Day) => parts.filter((p) => p.chain.days[toISO(d)]).length;
+  const most = Math.max(0, ...days.map(n));
+  if (most < 2) return '';
+  const met = days.filter((d) => n(d) === most);
+  const all = most === parts.length;
+  const quit = parts.every((p) => p.chain.quit);
+  const did = iki(!all ? `${most} kişi denk geldiniz` : `${most === 2 ? 'ikiniz de' : 'hepiniz'} ${quit ? 'direndiniz' : 'yaptınız'}`, `${!all ? `${most} of you` : most === 2 ? 'You both' : 'You all'} ${quit ? 'resisted' : 'did it'}`);
+  // Üç günden sonra adlar uzar, sayısı yazar. Bir kısmınız denk geldiyse son günler
+  if (all && met.length > (short ? 1 : 2)) return iki(`${met.length} gün ${did}`, `${did} on ${cogul(met.length, 'day')}`);
+  const named = met.slice(short ? -1 : -2);
+  const names = vele(named.map((d, i) => (d === day ? iki('bugün', 'today') : iki(kucult(daysLong()[weekday(d)]), daysLong()[weekday(d)]))));
+  return iki(`${basHarf(names)} ${did}`, `${did} ${named[0] === day ? '' : 'on '}${names}`);
 };
 /** Işın: arkadaşın kapattığı haftaya bir dokunuşluk karşılık. Kapatmayana gitmez, bildirimi ve sayısı yoktur */
 export const closedIn = (c: Chain, week: Day) => week >= firstWeek(c) && !restsIn(c, week) && countIn(c, week) >= goalOf(c, week);

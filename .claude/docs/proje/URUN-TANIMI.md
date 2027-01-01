@@ -57,6 +57,7 @@ Kullanıcı istedi: iş hayatına uyan zincir, hafta sonu yok, resmi tatil yok, 
 - İki haftadır hiç işareti olmayan ve bu hafta başlamayan "ara verdi" görünür, halka onsuz kapanır; işaretleyince payı geri gelir (30 Aralık 2026)
 - Puan, sıralama, dürtme ve ek bildirim yok. Kapatmayan değil, kapatan sayılır
 - Işın gönder (31 Aralık 2026, kullanıcı çizimini gördü): arkadaş haftanın halkasını kapatınca Birlikte ekranında onun satırında tek düğme çıkar, dokununca biter. Onun Bugün kutusunda halkasını turuncu ışınlar sarar, "Deniz sana ışın gönderdi" yazar; zincir ekranında haftanın kutusunda da yazar. Kapatmayana hiçbir şey çıkmaz, bildirimi ve sayısı yoktur. Halkası pazar gecesi kapanan için düğme pazartesi ve salı da durur, gelen ışın çarşambaya kadar bu haftanın kutusunda "geçen haftana" diye yazar (`rayWeek`, `rayLine`)
+- Aynı güne denk geldik (31 Aralık 2026, kullanıcı seçti, `metLine`): Birlikte ekranında halkanın altında tek satır, "Salı ve perşembe ikiniz de yaptınız". Hedefi farklı olanlar halka kapanmadan da buluşur. Kalabalıkta en çok kişinin denk geldiği gün yazar: "Çarşamba 3 kişi denk geldiniz". Yalnızca kendisinin de yaptığı günler sayılır, kimin yapmadığı ve ad yazmaz. Ortak gün yoksa satır yoktur, halkanız kapanınca yerini "Halkanız kapandı" alır. Bildirimi ve yeni kaydı yok.
 - Ekranlar: Birlikte (arkadaşların ve ortak zincirleriniz), arkadaşının sayfası, bağlantı, "Kitap, kiminle?" (tek ekranda seç ve çağır), "Kitap, birlikte" (bu hafta, kişiler, zincirin ucunda, geçen haftalarınız, birlikte ayarları), halkanız kapandı
 
 ## Zincirin ucunda

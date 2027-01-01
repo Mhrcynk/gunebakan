@@ -2,7 +2,7 @@
 import { type Aim, aimState, aimWeek, firstCounted } from '../aim';
 import { DAY, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '../calendar';
 import { BLANK, Chain, Goal, withGoal } from '../chains';
-import { firstShared, friendLine, groupIn, type GroupDoc, groupLine, mySide, partsOf, sharedWeeks, sideOf, startsLine, toCelebrate, weeksOf, weeksWith } from '../together';
+import { firstShared, friendLine, groupIn, type GroupDoc, groupLine, metLine, mySide, partsOf, sharedWeeks, sideOf, startsLine, toCelebrate, weeksOf, weeksWith } from '../together';
 
 const rng = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -84,7 +84,7 @@ const live = (seed: number, found: Map<string, { n: number; text: string }>) => 
       same('başlama cümlesi farklı', ({ c, g }) => startsLine(c, g, week));
       const { c, g } = view[doc.kisiler[0]];
       const parts = partsOf(c, card(doc.kisiler[0]), g, week, today);
-      const lines = [groupLine(parts, today), groupLine(parts, null), startsLine(c, g, week), ...g.mates.map((m) => friendLine(m.chain, week, today))];
+      const lines = [groupLine(parts, today), groupLine(parts, null), metLine(parts, week, today), metLine(parts, week, today, true), startsLine(c, g, week), ...g.mates.map((m) => friendLine(m.chain, week, today))];
       if (lines.some((l) => /undefined|NaN|-\d/.test(l))) say('bozuk cümle', lines);
       const s = aimState(c, g, today);
       if (s?.kind === 'going') {

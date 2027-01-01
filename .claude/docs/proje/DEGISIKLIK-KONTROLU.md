@@ -88,6 +88,7 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 - Ad ve resim: dört uygulamanın hesap bölümü (`ortak/profil.js`)
 
 - Işın (`rayWeek`, `rayLine`, `Rays.tsx`): Birlikte ekranı, zincir kutusu (bu hafta ve geçen hafta), zincir ekranı, Nasıl çalışır, `WhatTheySee`, gizlilik. Hâlleri: gönderilmedi, gönderildi, geldi, iki kişiden geldi, geçen haftaya, kural eskiyken, dört kişiyle
+- Ortak gün (`metLine`, `denk.test.ts`): yalnızca Birlikte ekranı. Hâlleri: bir gün, iki gün, üç ve fazlası, bugün, ortak gün yok, halka kapandı, dört kişiden üçü, bırakma zinciri, 320 genişlik
 
 ## Zincirin ucunda (`aim.ts`)
 - Nerede görünür: zincir ekranı (alt göz, yatık şekil, süreli zincirin ortası, ışınlı halka, alttaki satır), birlikte, `aim`, `aim-write`, `aim-day`, `aim-ready`, bitiş, biten zincirler, gün seçildi haberi (`News`), karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, bildirimler

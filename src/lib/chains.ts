@@ -371,7 +371,7 @@ export const statusText = (c: Chain, week: Day, today: Day, /** Dar yer */ short
   if (c.archived && !livedIn(c, week)) return iki('Zincir bitmişti', 'The chain had ended');
   if (n >= goal) return n === 7 && goal < 7 ? iki('Haftanın her günü tamam', 'Every day of the week done') : n > goal ? iki(`Halka kapandı, ${n - goal} gün fazladan`, `Ring closed, ${cogul(n - goal, 'extra day')}`) : iki('Halka kapandı', 'Ring closed');
   if (c.archived) return n ? iki(`${n} gün`, cogul(n, 'day')) : iki('Boş kaldı', 'Left empty');
-  if (week === current && slips(c, week, today)) return n ? iki(`${n} gün oldu, yarım kalacak`, `${cogul(n, 'day')} done, won’t close`) : iki('Bu halka yarım kalacak', 'This ring won’t close');
+  if (week === current && slips(c, week, today)) return n && !short ? iki(`${n} gün oldu, yarım kalacak`, `${cogul(n, 'day')} done, won’t close`) : iki('Bu halka yarım kalacak', 'This ring won’t close');
   const spare = spareLine(c, week, today, short);
   if (spare) return spare;
   if (week === current && !n && isReturn(c, week)) return weekLine(c, week, today);

@@ -14,12 +14,12 @@ import { Row } from '@/components/Row';
 import { Screen } from '@/components/Screen';
 import { SignInFirst } from '@/components/SignInFirst';
 import { Back, Chevron, PageHead, Title } from '@/components/Head';
-import { Button, Txt } from '@/components/ui';
+import { Button, sized, Txt } from '@/components/ui';
 import { aimState } from '@/lib/aim';
 import { formatDay, formatWeek, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, restsIn, statusText } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
-import { closedIn, firstShared, friendLine, Group, type Mate, partsOf, rayLine, raySent, rayWeek, seatsOf, startsLine } from '@/lib/together';
+import { closedIn, firstShared, friendLine, Group, type Mate, metLine, partsOf, rayLine, raySent, rayWeek, seatsOf, startsLine } from '@/lib/together';
 import { useChain, useStore } from '@/state/store';
 import { whyNot } from '@/state/together';
 import { color, font } from '@/theme';
@@ -27,6 +27,8 @@ import { basHarf, iki, kucult } from '../../../ortak/dil';
 
 /** Yalnızca ilk harf küçülür, ay adı büyük kalır */
 const small1 = (t: string) => kucult(t[0]) + t.slice(1);
+/** Kendi satırım: "Sen, 2 gün oldu". İngilizcede cümle zaten "You" ile başlıyorsa yinelenmez */
+const mineLine = (t: string) => iki(`Sen, ${small1(t)}`, t.startsWith('You') ? t : `You, ${small1(t)}`);
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Zincirin birlikte ekranı: grubun bu haftaki halkası ve herkes */
@@ -67,6 +69,10 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
   const [big, small] = alone ? [iki('Çağrın', 'Invitation'), iki('yolda', 'on its way')] : soon ? [formatDay(first), iki('haftası başlıyor', 'is your first week')] : rest ? [iki('Bu hafta', 'This week'), iki('izinlisin', 'you’re off')] : parts.length < 2 ? [iki('Şimdilik', 'For now'), iki('tek başına', 'on your own')] : closed === parts.length ? [iki('Hepiniz', 'All of you'), iki('kapattınız', 'closed it')] : closed ? [iki(`${closed} kişi`, `${closed} of you`), iki('kapattı', 'closed it')] : [iki('Bu hafta', 'This week'), iki('sürüyor', 'is under way')];
   const [error, setError] = useState('');
   const ray = rayLine(chain, g, week, today);
+  // Satırda resim ve halka dışında kalan yer: sığmayan söz ikinci satıra inmez, kısası yazar
+  const noteRoom = Math.min(width, 430) - 186;
+  // Halkanın altında, "Halkanız kapandı" yazana kadar onun yerinde
+  const met = sized((short) => metLine(parts, week, today, short), Math.min(width, 430) - 40);
   const send = (m: Mate, w: number) => {
     setError('');
     together.sendRay(chain, m, w).catch((e) => setError(whyNot(e)));
@@ -88,15 +94,16 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
         <GroupRing r={r} face={face} slices={slices} label={alone ? iki('Halkanda çağırdığın arkadaşların yeri hazır', 'The seats of the friends you invited are ready in your ring') : soon ? iki(`${slices.length} kişilik halka, ${startsLine(chain, g, week)}`, `A ring for ${slices.length} people, ${startsLine(chain, g, week)}`) : iki(`${parts.length} kişilik halka, ${closed} kişi kapattı`, `A ring for ${parts.length} people, ${closed} closed it`)}>
           {rest || closed < parts.length || parts.length < 2 ? (
             <View style={{ alignItems: 'center' }}>
-              <Txt style={{ fontFamily: font.heavy, fontSize: 22, lineHeight: 28 }}>{big}</Txt>
+              <Txt style={{ fontFamily: font.heavy, fontSize: full ? 18 : 22, lineHeight: full ? 23 : 28 }}>{big}</Txt>
               <Txt kind="note">{small}</Txt>
             </View>
           ) : null}
         </GroupRing>
       </View>
       {!rest && closed === parts.length && parts.length > 1 && <Txt kind="strong" style={{ textAlign: 'center' }}>{iki('Halkanız kapandı', 'Your shared ring closed')}</Txt>}
+      {!!met && <Txt kind="note" numberOfLines={1} style={{ textAlign: 'center' }}>{met}</Txt>}
       <Box rows>
-      <PersonRow tight={full} pic={together.me.resim} name={together.me.ad} note={ray || iki(`Sen, ${small1(statusText(chain, week, today))}`, `You, ${small1(statusText(chain, week, today))}`)} right={<FaceRing chain={chain} week={week} today={today} size={full ? 48 : 52} rays={!!ray && closedIn(chain, week)} />} />
+      <PersonRow tight={full} pic={together.me.resim} name={together.me.ad} note={ray || sized((short) => mineLine(statusText(chain, week, today, short)), noteRoom)} right={<FaceRing chain={chain} week={week} today={today} size={full ? 48 : 52} rays={!!ray && closedIn(chain, week)} />} />
       {g.mates.map((m) => {
         // Halkasını kapatana bir dokunuşla ışın gider, düğmenin yerine halkası geri gelir
         const w = rayWeek(m, g, today);
