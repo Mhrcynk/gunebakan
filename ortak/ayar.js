@@ -24,13 +24,18 @@ const STIL = `
 .ayarSatir > .ik { flex: none; margin-right: -7px; }
 .anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: var(--g-kutu); position: relative; transition: background-color .2s; }
 .anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
-.vaatler { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
-.vaatler li { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 23px; }
-[data-karsila] .buyukLogo { width: min(44vw, 176px, 24dvh); }
-@media (max-height: 620px) { .vaatler { gap: 6px; margin-top: 10px; } .vaatler li { font-size: 15.5px; line-height: 20px; } .vaatler .im { width: 36px; height: 36px; } .vaatler .im svg { width: 32px; height: 32px; } [data-karsila] .buyukLogo { width: 92px; } }
+/* Hesaptaki kayıt beklenirken (kapi.js) */
+.bekleLogo { width: 92px; height: 92px; }
+.bekleLogo svg { display: block; width: 100%; height: 100%; }
+.bekleLogo [stroke="#2A2418"] { stroke: var(--ink); }
+.bekleYazi { margin-top: 14px; color: var(--g-mute); opacity: 0; animation: bekleYazi .3s .9s forwards; }
+@keyframes bekleYazi { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bekleYazi { opacity: 1; } }
+[data-bekle] .sola { margin-top: 10px; max-width: 320px; }
 [aria-checked=true] > .anahtar2 u { transform: translateX(24px); background: var(--g-topuz); }
 `;
-const stilKoy = () => {
+/** Ortak biçim sayfaya bir kez konur */
+export const stilKoy = () => {
   if (document.getElementById('ayar-stil')) return;
   const s = document.createElement('style');
   s.id = 'ayar-stil';
@@ -90,19 +95,6 @@ export const ayarBasi = (geri, yazi = iki('Ayarlar', 'Settings')) => {
   const h = dugum('h1', 'ayarBas');
   h.textContent = yazi;
   return [g, h];
-};
-/** Karşılamada uygulamanın yaptığı üç iş: [simge, cümle] */
-export const vaatler = (l) => {
-  stilKoy();
-  const u = dugum('ul', 'vaatler');
-  for (const [ad, yazi] of l) {
-    const li = document.createElement('li');
-    const s = document.createElement('span');
-    s.textContent = yazi;
-    li.append(im(ad), s);
-    u.append(li);
-  }
-  return u;
 };
 /** Üstteki renkli hesap kartı */
 export const ayarKarti = (...cocuk) => {

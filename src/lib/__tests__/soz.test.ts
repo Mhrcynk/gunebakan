@@ -33,7 +33,7 @@ describe('defterden gelen', () => {
     expect(eskiSoz({ zincir: 'a', hafta: hafta(i), liste: [...liste].reverse() })).toEqual(once);
     expect(eskiSoz({ zincir: 'a', hafta: hafta(i), liste: [...liste, { g: hafta(i), m: 'yeni', tur: 'hafta' }] })).toEqual(once);
   });
-  test('zincirlerin cümleleri ve Sayfa Arası alıntıları toplanır, bozuk kayıt atlanır', () => {
+  test('zincirlerin cümleleri ve Kitap Oku alıntıları toplanır, bozuk kayıt atlanır', () => {
     const l = sozListesi([{ lines: { '2027-01-04': ' iyi geçti ', '2027-01-11': '  ' } }, {}], { kitap: { sozler: [{ g: '2027-02-01', m: 'bir cümle', ad: 'Kürk Mantolu Madonna' }, { m: 3 }, null] }, gecer: undefined, ingilizce: { sozler: 5 } });
     expect(l).toEqual([{ g: '2027-01-04', m: 'iyi geçti', tur: 'hafta' }, { g: '2027-02-01', m: 'bir cümle', ad: 'Kürk Mantolu Madonna', tur: 'alinti' }]);
     expect(dilIle('tr', () => l.map(sozYeri))).toEqual(['4 – 10 Ocak haftasında yazmıştın', 'Altını çizmiştin: Kürk Mantolu Madonna']);

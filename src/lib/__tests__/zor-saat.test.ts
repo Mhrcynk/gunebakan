@@ -1,4 +1,4 @@
-/** Hatırlatma her gün aynı şeyi söylemez; Geçer zor saatten önce haber verir (hardHour.ts, reminders.ts) */
+/** Hatırlatma her gün aynı şeyi söylemez; Sigarayı Bırak zor saatten önce haber verir (hardHour.ts, reminders.ts) */
 import { hardHour } from '../hardHour';
 import { atLocalTime, DAY, toDay, toISO } from '../calendar';
 import { BLANK, Chain } from '../chains';

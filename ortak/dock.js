@@ -10,7 +10,11 @@ import { LOGOLAR } from './logolar.js';
 import { cizgiRengi } from './renk.js';
 import { TAKVIM_STIL } from './takvim.js';
 
-export { ayarBasi, ayarKarti, ayarSatiri, im, vaatler } from './ayar.js';
+import { kapiKarari } from './kapi.js';
+
+export { ADLAR } from './adlar.js';
+export { ayarBasi, ayarKarti, ayarSatiri, im } from './ayar.js';
+export { bekleEkrani, kapaliEkrani, kaydiBekle } from './kapi.js';
 export { simge } from './simge.js';
 export { takvim } from './takvim.js';
 export { aralik, aylar, basHarf, buyut, cogul, dil, dilIle, dilSec, gunYaz, gundeYaz, gunler, iki, kacinci, kisaAralik, kisaGun, kisaGunler, kucult, sayi, uzunGun, vele } from './dil.js';
@@ -25,7 +29,6 @@ export { bagKarari, kendiZinciri, ozetGuncel, yeniKimlik, yerel } from './yerel.
 
 /** Yan uygulamaların sırası */
 export const SIRA = ['gecer', 'ingilizce', 'kitap'];
-export const ADLAR = { gunebakan: 'Günebakan', gecer: 'Geçer', ingilizce: 'Dile Gel', kitap: 'Sayfa Arası' };
 /** Çubuktaki yerler. yol: /gunebakan/ altındaki adresi. Adı dile göre her okunuşta bulunur: telefon uygulamasında dil sonradan belli olur */
 export const YERLER = [
   { id: 'bugun', get ad() { return iki('Bugün', 'Today'); }, yol: '' },
@@ -92,10 +95,10 @@ export const dockHazirla = (aktif) => {
     for (const id of ['gunebakan', ...SIRA]) if (id !== aktif) sw.register(id === 'gunebakan' ? '/gunebakan/sw.js' : `/gunebakan/${id}/sw.js`).catch(() => {});
   }, 4000);
 };
-/** Günebakan bu cihazda kullanılıyor mu: yan uygulama girişi yeniden sormaz, karşılamasında da çubuk durur */
+/** Günebakan bu cihazda kullanılıyor mu: yan uygulama kaydı beklerken de çubuk durur */
 export const dockVar = () => !!oku().veri;
-/** Google ile girilmiş mi: yan uygulama ilk açılışta hesaptaki kaydı bekler */
-export const hesapVar = () => !!oku().hesap;
+/** Yan uygulamanın ilk açılışı (kapi.js) */
+export const kapi = (o) => kapiKarari({ veri: !!oku().veri, hesapli: !!oku().hesap, ...o });
 /** Hareketin kuralı: yalnızca yer, boy ve saydamlık değişir, sayfa yeniden dizilmez */
 const STIL = `
 :root { --dkAlt: max(${OLCU.alt}px, env(safe-area-inset-bottom)); }

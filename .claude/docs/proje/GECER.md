@@ -1,6 +1,6 @@
-# Geçer (yan uygulama)
+# Sigarayı Bırak (yan uygulama)
 
-Sigara bırakma uygulaması. Günebakan'dan ayrı, aynı adresin altında duran bir sayfa: `public/gecer/`, yayında `/gunebakan/gecer/`. Çatı kullanmaz. Adı, logoyu (halkanın içinde küçülen dalga) ve 12 ekranın tasarımını kullanıcı onayladı (29 Aralık 2026). Yalnızca sigara; sarma, ısıtılan tütün ve e-sigara yok.
+Sigara bırakma uygulaması. Günebakan'dan ayrı, aynı adresin altında duran bir sayfa: `public/gecer/`, yayında `/gunebakan/gecer/`. Çatı kullanmaz. Adı 1 Ocak 2027'de Geçer'den değişti (İngilizcede Quit Smoking). Logoyu (halkanın içinde küçülen dalga) ve 12 ekranın tasarımını kullanıcı onayladı (29 Aralık 2026). Yalnızca sigara; sarma, ısıtılan tütün ve e-sigara yok.
 
 ## Mantık
 - **Tek bırakma günü, öncesinde hazırlık.** Azaltma programı yok. Hazırlık beş iş: nedenler, zor anlar ve plan, kendi sesi, destek, evdeki sigarayı atmak.

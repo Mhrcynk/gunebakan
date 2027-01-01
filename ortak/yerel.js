@@ -6,7 +6,7 @@
  * yan/v1: { <uygulama>: { zincir, haftalar, aylar, izler, z, istek, ac, bas, giden, satir } }
  *   zincir, haftalar, z   bağlı zincir, hafta hafta yapılan iş, bağın seçildiği an (hesapta yan.<uygulama>)
  *   en                    haftalar, aylar ve izler'in İngilizcesi, aynı anahtarlarla
- *   sozler                Sayfa Arası'nın alıntıları, halka kapanınca arada bir geri gelir (soz.js)
+ *   sozler                Kitap Oku'nun alıntıları, halka kapanınca arada bir geri gelir (soz.js)
  *   istek                 Uygulamalar'daki anahtar: { zincir, z }. Yan uygulama açılınca uygular
  *   ac, bas, giden, satir Günebakan'ın alacağı işler: yeni zincir, başlangıç günü, işaretler, yarına bir satır
  * Hesapla girilince aynı işi ortak/bulut.mjs yapar, işlevlerin adı aynıdır. Testi yerel.test.ts içinde.

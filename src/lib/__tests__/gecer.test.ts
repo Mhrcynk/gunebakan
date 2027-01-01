@@ -1,4 +1,4 @@
-/** Geçer: para, gün, harita hesapları ve iki cihazın kaydını birleştirme. */
+/** Sigarayı Bırak: para, gün, harita hesapları ve iki cihazın kaydını birleştirme. */
 const { readFileSync, existsSync } = jest.requireActual('fs') as { readFileSync: (f: string, e: 'utf8') => string; existsSync: (f: string) => boolean };
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const K = require('../../../public/gecer/kayit.js');

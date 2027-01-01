@@ -1,4 +1,4 @@
-/** "Canım çekti": Günebakan'daki bırakma zincirleri ve Geçer aynı dalgayı kullanır (ortak/dalga.js) */
+/** "Canım çekti": Günebakan'daki bırakma zincirleri ve Sigarayı Bırak aynı dalgayı kullanır (ortak/dalga.js) */
 import { dalgaBoyu, dalgaDizisi, dalgaHaftalari, dalgaNokta, dalgaSozu, seyreldi } from '../../../ortak/dalga';
 import { emptyState, reduce, restore } from '@/state/model';
 import { mergeChains } from '../backup';
@@ -49,7 +49,7 @@ test('geçen dalga güne yazılır, bozuk kayıt atılır, iki kayıt birleşinc
   const [m] = mergeChains([chain({ waves: { '2027-04-03': 2 } })], [chain({ waves: { '2027-04-03': 3, '2027-03-01': 4 } })]);
   expect(m.waves).toEqual({ '2027-04-03': 3, '2027-03-01': 4 });
 });
-test('Geçer: gece yarısından sonraki istek önceki günündür', () => {
+test('Sigarayı Bırak: gece yarısından sonraki istek önceki günündür', () => {
   const s = { ...GECER.bos(), istek: { a: { g: '2027-04-05', s: 2, son: 'gecti', z: 1 }, b: { g: '2027-04-05', s: 19, son: 'gecti', z: 1 } } };
   expect(GECER.istekGunleri(s)).toEqual({ '2027-04-04': 1, '2027-04-05': 1 });
 });

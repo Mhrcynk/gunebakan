@@ -4,7 +4,7 @@
 /* Koyu görünüm. Ortak renkler ortak/renk.js içinde, buradakiler uygulamanın kendi renkleri.
    --dolu ve --dsea: dolu düğme, onay ve biten adım (üstündeki yazı --on). --tint: üstünde uzun yazı duran yüzey. --simge: simgenin taraması */
 :root[data-gorunum=koyu] { --sea: #7FB568; --deep: #A6D391; --tint: #3A5C2E; --tarama: #446F37; --simge: #5F8F4C; --dolu: #BBD9A6; --dsea: #5B8F47; --sand: var(--g-sand); }
-.logo [stroke="#2A2418"], .buyukLogo [stroke="#2A2418"] { stroke: var(--ink); }
+.logo [stroke="#2A2418"] { stroke: var(--ink); }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html { background: var(--g-white); color: var(--ink); font: 600 calc(16px * var(--g-y1, 1))/1.45 Nunito, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 body { min-height: 100dvh; overflow-x: hidden; text-wrap: pretty; }
@@ -29,9 +29,14 @@ button:active:not(:disabled) { transform: scale(.97); }
 /* Üst satır dört uygulamada aynı yerde ve 48 boyundadır, simgeler kenar çizgisinde başlar ve biter */
 .bas { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 0 -14px 0 0; }
 .marka { display: flex; align-items: center; gap: .32em; line-height: 1.15; letter-spacing: -.01em; }
+h1.marka { font-size: 21px; white-space: nowrap; }
+.marka .logo { width: 1.5em; height: 1.5em; }
+/* Ad uzun, yandaki düğmelerle tek satırda kalır. Üç yan uygulamada aynı boy */
+@media (max-width: 429px) { h1.marka { font-size: 20px; } }
+@media (max-width: 389px) { h1.marka { font-size: 18px; } }
+@media (max-width: 350px) { h1.marka { font-size: 16px; } }
 .logo { flex: none; display: block; }
-.logo svg, .buyukLogo svg { width: 100%; height: 100%; display: block; }
-.buyukLogo { width: min(58vw, 236px, 34dvh); aspect-ratio: 1; animation: belir .6s var(--ease) both; }
+.logo svg { width: 100%; height: 100%; display: block; }
 #ekran.renkli { background: var(--pale); }
 body:has(#ekran.renkli) { background: var(--pale); }
 .renkli .dugme.bos { background: var(--g-kutu); }
@@ -100,7 +105,7 @@ h2 { font-size: calc(17.5px * var(--g-y1, 1)); margin: 24px 0 2px; }
 @keyframes bel { from { opacity: 0; } }
 .tamamlandi div span { color: var(--mute); }
 
-/* Geçer'e özgü */
+/* Sigarayı Bırak'a özgü */
 p.ana { font-size: calc(17px * var(--g-y1, 1)); margin-top: 10px; }
 .buyukBaslik { font-size: calc(26px * var(--g-y2, 1)); line-height: 1.25; margin-top: 16px; }
 .halka { width: min(60vw, 224px); }
@@ -218,6 +223,9 @@ a.gizlilik { align-self: center; display: flex; align-items: center; justify-con
 /* Simgenin görünen çizgisi kenar çizgisinde biter */
 .basSag .yuvarlak:last-child { margin-right: 6px; }
 .basKonu { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px 0 10px; font-weight: 900; font-size: calc(15px * var(--g-y1, 1)); white-space: nowrap; }
+/* Dar telefonda ve büyük yazıda kumbaranın simgesi kalkar, tutarı durur */
+@media (max-width: 399px) { .basKonu { padding: 0 13px; } .basKonu svg { display: none; } }
+@media (max-width: 429px) { :root[data-yazi=buyuk] .basKonu { padding: 0 13px; } :root[data-yazi=buyuk] .basKonu svg { display: none; } }
 /* Kapanan halkanın içi boyalıdır, sayı okunsun diye altına zemin gelir */
 .halka.tam div.sayi { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--g-white) 92%, transparent); border-radius: 18px; padding: 8px 16px 9px; white-space: nowrap; }
 /* Bedenim ve Zor anların yan yana */

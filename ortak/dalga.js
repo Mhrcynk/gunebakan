@@ -1,5 +1,5 @@
 /**
- * "Canım çekti" dalgası: Geçer'in ve Günebakan'daki bırakma zincirlerinin ortak hesabı ve çizgisi.
+ * "Canım çekti" dalgası: Sigarayı Bırak'ın ve Günebakan'daki bırakma zincirlerinin ortak hesabı ve çizgisi.
  * Bir dalga bir istektir. Haftalar yan yana gelince her hafta bir tepe olur, boyu o hafta gelen istek kadar.
  * Testi dalga.test.ts içinde.
  */

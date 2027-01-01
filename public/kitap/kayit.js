@@ -1,4 +1,4 @@
-/* Sayfa Arası: kayıt biçimi, hesaplar ve iki cihazın kaydını birleştirme. Ekran bilmez, testleri kitap.test.ts içinde. */
+/* Kitap Oku: kayıt biçimi, hesaplar ve iki cihazın kaydını birleştirme. Ekran bilmez, testleri kitap.test.ts içinde. */
 (function (kok) {
   'use strict';
   // Sayfada Dock'tan, testlerde dosyadan gelir

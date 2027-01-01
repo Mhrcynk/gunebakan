@@ -8,7 +8,7 @@ import { Txt } from './ui';
 import { cogul, iki } from '../../ortak/dil';
 
 const TALL = 120;
-/** Haftaların dalgaları yan yana: boyu o hafta gelen istek. Geçer'de aynısı (haftaDalgasi) */
+/** Haftaların dalgaları yan yana: boyu o hafta gelen istek. Sigarayı Bırak'ta aynısı (haftaDalgasi) */
 export function WeekWaves({ width, weeks }: { width: number; weeks: { hafta: string; n: number }[] }) {
   const w = dalgaDizisi(weeks.map((x) => x.n), width, TALL);
   const last = weeks.length - 1;

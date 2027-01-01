@@ -10,14 +10,14 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 - Bugün ekranının düzeni değişecekse önce çizimlerle seçenek sunulur, onay gelmeden değiştirilmez.
 
 ## Dolu ve uzun veriyle bakma (31 Aralık 2026)
-Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı; kullanıcı "bu tarz arayüz kusurları olmasın" dedi. Boş ve kısa örnekle bakınca görünmüyordu. Her değişiklikten sonra:
+Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek satırdı; kullanıcı "bu tarz arayüz kusurları olmasın" dedi. Boş ve kısa örnekle bakınca görünmüyordu. Her değişiklikten sonra:
 - Ekran dolu ve uzun veriyle açılır: "Her sabah işe başlamadan on dakika yürü" uzunluğunda zincir adı, uzun ad soyad, uzun kitap adı ve yazar, dört haneli sayı, biten kitap ve ders, bağlı ve bağlı olmayan yan uygulama, dört arkadaş.
 - Yan yana ya da alt alta duran aynı türden öğelere (kutu, satır, düğme, etiket) birlikte bakılır: satır sayısı, yükseklik, hiza, boşluk ve noktalama aynı mı? 320, 375, 393 ve 440 genişlik, açık ve koyu.
 - Sabit açıklama 375 genişlikte tek satıra sığacak kadar kısa yazılır (`satir.test.ts`). Kullanıcının yazdığı ad listede tek satırdır, sığmazsa üç noktayla biter (`oneLine`, yan uygulamada `kisa`), bütünü kendi ekranında okunur.
 - Yan uygulamaya yeni sınıf adı eklenirken üç `stil.css` içinde aynı ad var mı diye aranır.
 
 ## İlk görülenler
-- Karşılama (`Welcome`, `Slides`): iki sayfa, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda slogan ve üç satır (`Dock.vaatler`)
+- Karşılama (`Welcome`, `Slides`): iki sayfa, noktalar, çizilen halka; 320, 390 ve bilgisayar genişliği. Yan uygulamalarda karşılama yoktur
 - İlk zincir sayfası (`new.tsx`, kendiliğinden bir kez açılır), boş ana ekran (`(tabs)/index.tsx`, "İlk halkana başla"), ilk günün açıklaması (`ChainCard`)
 - Nasıl çalışır (`how.tsx`)
 - Yeni zincir ve Düzenle (`new.tsx`, `edit`), gün seçici (`GoalPicker`)
@@ -28,7 +28,7 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 - Zincir ekranı (`ChainPanel`, `Figure`, `WeekStrip`) ve altındaki satırlar (`ChainLinks`)
 
 ## Ara sıra çıkanlar
-- Haftanın sözü ya da halkanın parçası değişirse: Bugün, zincir ekranı, gün sayfası, dönüş kartı, hatırlatma, widget, Sayfa Arası ve Dile Gel birlikte (`bosgun.test.ts`, `donus.test.ts`)
+- Haftanın sözü ya da halkanın parçası değişirse: Bugün, zincir ekranı, gün sayfası, dönüş kartı, hatırlatma, widget, Kitap Oku ve İngilizce Öğren birlikte (`bosgun.test.ts`, `donus.test.ts`)
 - Kapanışta çıkan eski söz: kısa ve 120 harflik söz, alıntı, dört uygulamanın kapanış ekranı (`soz.test.ts`)
 - Son düzlük: uca 4, 3, 2, 1 halka ve son hafta, uzun zincir adı, uzun uç, iz ve arkadaşla kapanan hafta
 - Dönüş ve pazar kartı (`Moment`; pazar kartının hedef soran hâli de: 2 gün, 2 ya da 3 gün, 1 ile 4 gün arası, iş günü zinciri, yanıttan sonra Bugün, zincir ekranı ve bağlı yan uygulama), bitiş (`finish`), yeni yıl (`new-year`)
@@ -36,25 +36,25 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 - Ben (`(tabs)/settings`), Bildirimler, Biten zincirler
 
 ## Uygulamanın dışı
-- Bildirim metinleri ve düğmeleri: `reminders.ts`, `hardHour.ts` (Geçer'in zor saati), `friendNews.ts` (uygulamadaki kartı `News.tsx`), `dispatch.ts`, `notifications.ts`, `public/sw.js`
+- Bildirim metinleri ve düğmeleri: `reminders.ts`, `hardHour.ts` (Sigarayı Bırak'ın zor saati), `friendNews.ts` (uygulamadaki kartı `News.tsx`), `dispatch.ts`, `notifications.ts`, `public/sw.js`
 - iPhone widget'ı: `widgets/ZincirWidget.tsx`, `widgetData.ts`
 - Ad ve logo: `Brand.tsx`, `app.json`
 - Simge, açılış resmi, `manifest.json`, `index.html`
 - `README.md`, `CLAUDE.md`, `.claude/docs`
 
-## Dile Gel (`public/ingilizce`)
-- Karşılama, "Nereden başlayalım", seviye testi, sonuç, Seviyen, ana ekran, yeni kelimeler, üç alıştırma, beş konuşma adımı
+## İngilizce Öğren (`public/ingilizce`)
+- İlk açılışta "Nereden başlayalım", seviye testi, sonuç, Seviyen, ana ekran, yeni kelimeler, üç alıştırma, beş konuşma adımı
 - Altı seviyenin her biri ayrı denenir (cümle uzunluğu ve soru dili değişir). Eski kayıtla, yeni hesapla, mikrofonsuz ve internetsiz de açılır
 - Gün ve hafta sonu, solan kelimeler, Kelimelerim, kelime sayfası, kelime testi, ayarlar
 - `index.html` (`?v=` sayıları), sekme simgesi, `INGILIZCE.md`
 
-## Geçer (`public/gecer`)
-- Karşılama, üç adımlı kurulum, hazırlık haftası, ana ekran, dalga (`?dalga=1` ile de), Geçti, Sigara içtim, Kumbara, Bedenim, Zor anların, Destek al, ayarlar
+## Sigarayı Bırak (`public/gecer`)
+- İlk açılışta üç adımlı kurulum, hazırlık haftası, ana ekran, dalga (`?dalga=1` ile de), Geçti, Sigara içtim, Kumbara, Bedenim, Zor anların, Destek al, ayarlar
 - Sağlık metni değişiyorsa `GECER.md` içindeki kaynak tablosu
 - `index.html` (`?v=` sayıları), sekme simgesi
 
-## Sayfa Arası (`public/kitap`)
-- Karşılama, kitap arama, kitabın bilgileri, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
+## Kitap Oku (`public/kitap`)
+- Boş ana ekran (ilk açılış), kitap arama, kitabın bilgileri, ana ekran, okurken, nerede kaldın, bugünün parçası, kitap, bitiş günü, alıntı, kitap bitti, raf, ayarlar
 - Kitap arama: uzun ad ve yazar, dili bilinmeyen kitap, sayfası bilinmeyen kitap, kaynaklardan biri kapalı, sonuç yok
 - `index.html` (`?v=` sayıları), sekme simgesi, `KITAP.md`
 
@@ -75,7 +75,7 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 ## Halka çizimi
 - Zincirin sekizi iki yerdedir: ekranda sade (`Figure`), kâğıtta parçalı (`YearPaper`). Ayrıca karşılamada, boş geniş ekranda ve bitişte görünür
 - Sıradaki parça (`nextIn`, yan uygulamada `Dock.siradaki`): Bugün, zincir ekranı, gün sayfası, kapanış, son düzlük, zincirin ucu, Birlikte ve grup halkası, sıralama, defter, ay, gün seçici, karşılama, Nasıl çalışır, widget, üç yan uygulama. Hâlleri: başlamamış (iş günü zinciri de), hiç yapılmamış, yarım, son parça, kapanmış, günü kalmamış hafta
-- `src/lib/pencil.ts` değişirse `npm run build:dock` da çalışır: Geçer ve Sayfa Arası halkası aynı dosyadan gelir (`ortak/halka.js`)
+- `src/lib/pencil.ts` değişirse `npm run build:dock` da çalışır: Sigarayı Bırak ve Kitap Oku halkası aynı dosyadan gelir (`ortak/halka.js`)
 
 ## Ayarlar ve simgeler
 - Ayar satırı, başlık ya da kart değişince Günebakan'daki `Row` ile `ortak/ayar.js` birlikte değişir, dört ayar ekranına bakılır
@@ -98,15 +98,15 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 ## Güneşler ve kendi sözü
 - Günün güneşi: Bugün başlığı ve üç yan uygulamanın bitiş kutusu (`DaySun.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Bugün gereken iş yokken, bir, iki, yedi ve dokuz işle; boş günü olan, son boş günü biten, izinli, tatilli ve halkası kapanmış zincirle (`gunes.test.ts`, `halka-sirasi.test.ts`)
 - Yılın güneşi: Ben, yıl sayfası, yeni yıl, Nasıl çalışır
-- Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş ve pazar kartı, hatırlatma; Geçer dalgası, Sayfa Arası ana ekranı, Dile Gel ana ekranı
+- Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş ve pazar kartı, hatırlatma; Sigarayı Bırak dalgası, Kitap Oku ana ekranı, İngilizce Öğren ana ekranı
 
 ## Zincirde iz (`marks.ts`)
 - Nerede görünür: zincir ekranı (dik, yatık, süreli zincirin çemberi), haftanın kutusu, bitiş, yıl sayfası, Defter, Nasıl çalışır
 - Hâlleri: ilk hafta (ortadaki halka), seçili halka, arkadaşın küçük halkası ve zincirin ucu aynı haftada, uzun kitap adı, iki kitap, cümlesi olan hafta, bu hafta
 
 ## Dalgalar (`ortak/dalga.js`)
-- Nerede görünür: zincir kutusu ve zincir ekranındaki "Canım çekti", `urge`, Geçer dalgası, Geçer "Geçti" ve "Zor anların", Nasıl çalışır, gizlilik sayfası
-- Hâlleri: ilk dalga, tek hafta, azalan, artan, boş hafta; kendi sözü olan ve olmayan; Geçer'e bağlı olan ve olmayan zincir; işaretlenmiş, izinli ve bitmiş gün
+- Nerede görünür: zincir kutusu ve zincir ekranındaki "Canım çekti", `urge`, Sigarayı Bırak dalgası, Sigarayı Bırak "Geçti" ve "Zor anların", Nasıl çalışır, gizlilik sayfası
+- Hâlleri: ilk dalga, tek hafta, azalan, artan, boş hafta; kendi sözü olan ve olmayan; Sigarayı Bırak'a bağlı olan ve olmayan zincir; işaretlenmiş, izinli ve bitmiş gün
 
 ## İpuçları ve yıl geçişi
 - Yeni ipucu `tips.ts` sırasına girer, aynı anda iki ipucu çıkmaz. Girişli, girişsiz, iPhone'da Safari ve ana ekran simgesinde denenir
@@ -123,16 +123,16 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 - Boş liste `Empty` (Gone.tsx) ile çizilir: boş halka, ne olduğu, ne zaman dolacağı
 - Geri dönüşü zor her düğme (bitir, sil, bırak, çıkar, çıkış) önce sorar, "Vazgeç" yanında durur
 - Metin "ben" ya da "biz" diye konuşmaz (gösteririm, sorarız), ne olacağını söyler
-- Simge tek anlam taşır: bayrak biten zincir, `uc` zincirin ucunda, `cikis` ayrılmak, `seviye` İngilizce seviyesi, `test` sınav, `basa` sıfırdan başlamak, `takvim` hafta ve yarın, `kitap` yalnızca Sayfa Arası, `defter` cümlelerin yeri
+- Simge tek anlam taşır: bayrak biten zincir, `uc` zincirin ucunda, `cikis` ayrılmak, `seviye` İngilizce seviyesi, `test` sınav, `basa` sıfırdan başlamak, `takvim` hafta ve yarın, `kitap` yalnızca Kitap Oku, `defter` cümlelerin yeri
 
 ## Gizlilik ve hesap
-- `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı dört karşılama ekranında ve ayarlarda durur
+- `public/gizlilik/`: yeni saklanan alan ya da hizmet buraya da yazılır. Bağlantısı Günebakan'ın karşılamasında, Sigarayı Bırak'ın ve İngilizce Öğren'in ilk sorusunda ve dört uygulamanın ayarlarında durur
 - Hesabı silme: yeni yan uygulamanın anahtarı `clearDevice` içine eklenir
 
 ## Yan uygulamaların bağı (`YAN-UYGULAMALAR.md`)
 - Zincir ekranında halkanın haftası ve uygulamaya geçiş, "Uygulamalar", hatırlatmanın açtığı sayfa
 - Ortak pencereler (Önce giriş yap, Hangi zincir işaretlensin, Çıkış yap) üç yan uygulamada aynı metin ve düğmelerle durur: biri değişince öbürleri de
-- Yan uygulamada alttaki çubuk, girişte tek "Başla", "Oturumun kapandı" şeridi, zincir ayarı
+- Yan uygulamada alttaki çubuk, ilk açılış (girişsiz, girişli ve kaydı gelmemiş, internetsiz, oturumu kapanmış), "Oturumun kapandı" şeridi, zincir ayarı
 - Yeni yan uygulamada: `sisters.ts`, `public/sw.js`, `public/giris/index.html`
 
 ## Sorular

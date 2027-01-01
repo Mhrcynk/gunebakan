@@ -58,7 +58,7 @@ export default function BackupPage() {
       <Button title={iki('Dosya seç', 'Choose a file')} look="outline" onPress={load} style={{ marginTop: 14 }} />
       <Result note={loaded} />
       <View style={{ flex: 1 }} />
-      <Txt kind="note" style={{ marginTop: 26 }}>{iki('Dile Gel ve Geçer’deki ses kayıtların dosyaya girmez. Arkadaşların da girmez, onlar hesabında durur.', 'Your voice recordings in Dile Gel and Geçer don’t go into the file. Neither do your friends, they stay in your account.')}</Txt>
+      <Txt kind="note" style={{ marginTop: 26 }}>{iki('İngilizce Öğren ve Sigarayı Bırak’taki ses kayıtların dosyaya girmez. Arkadaşların da girmez, onlar hesabında durur.', 'Your voice recordings in Learn English and Quit Smoking don’t go into the file. Neither do your friends, they stay in your account.')}</Txt>
     </Screen>
   );
 }

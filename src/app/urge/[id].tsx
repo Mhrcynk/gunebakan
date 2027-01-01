@@ -28,7 +28,7 @@ const HATCH = Array.from({ length: Math.ceil((DALGA_EN + DALGA_BOY) / 20) }, (_,
 
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-/** Bırakma zincirinde canı çektiği an: dalga geçene kadar ekranda durur. Sigara zinciri Geçer'e bağlıysa orası açılır (openUrge) */
+/** Bırakma zincirinde canı çektiği an: dalga geçene kadar ekranda durur. Sigara zinciri Sigarayı Bırak'a bağlıysa orası açılır (openUrge) */
 function Urge() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { today, dispatch } = useStore();

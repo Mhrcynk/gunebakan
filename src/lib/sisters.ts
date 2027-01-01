@@ -1,5 +1,6 @@
 /** Yan uygulamalar: aynı adresin altında duran, bir zincirin ayrıntısını tutan küçük uygulamalar */
 import { iki } from '../../ortak/dil';
+import { ADLAR } from '../../ortak/adlar';
 import type { ISODate } from './calendar';
 import type { Goal } from './chains';
 
@@ -7,16 +8,16 @@ export type SisterId = 'gecer' | 'ingilizce' | 'kitap';
 /** about: Uygulamalar'da üç kutuda alt alta durur, üçü de tek satıra sığacak kadar kısa ve aynı kalıpta. chain: bu uygulama için açılacak zincir, yan uygulamanın kendi açtığıyla aynıdır (yeniZincir) */
 export type Sister = { id: SisterId; name: string; about: string; path: string; chain: { name: string; quit?: boolean; goal: Goal; time: string } };
 export const SISTERS: Sister[] = [
-  { id: 'gecer', name: 'Geçer', get about() { return iki('Sigara bırakma', 'Quit smoking'); }, path: 'gecer/', chain: { get name() { return iki('Sigara', 'Smoking'); }, quit: true, goal: 7, time: '21:30' } },
-  { id: 'ingilizce', name: 'Dile Gel', get about() { return iki('İngilizce dersi', 'English lessons'); }, path: 'ingilizce/', chain: { get name() { return iki('İngilizce', 'English'); }, goal: 5, time: '20:00' } },
-  { id: 'kitap', name: 'Sayfa Arası', get about() { return iki('Kitap takibi', 'Book tracking'); }, path: 'kitap/', chain: { get name() { return iki('Kitap', 'Reading'); }, goal: 5, time: '21:00' } },
+  { id: 'gecer', get name() { return ADLAR.gecer; }, get about() { return iki('İstek ve kumbara', 'Cravings, savings'); }, path: 'gecer/', chain: { get name() { return iki('Sigara', 'Smoking'); }, quit: true, goal: 7, time: '21:30' } },
+  { id: 'ingilizce', get name() { return ADLAR.ingilizce; }, get about() { return iki('Ders ve kelimeler', 'Lessons, words'); }, path: 'ingilizce/', chain: { get name() { return iki('İngilizce', 'English'); }, goal: 5, time: '20:00' } },
+  { id: 'kitap', get name() { return ADLAR.kitap; }, get about() { return iki('Raf ve alıntılar', 'Shelf, quotes'); }, path: 'kitap/', chain: { get name() { return iki('Kitap', 'Reading'); }, goal: 5, time: '21:00' } },
 ];
 
 /**
  * Belgenin "yan" alanı, girişsizde yan/v1 kutusu. Yan uygulama yazar (ortak/bulut.mjs, ortak/yerel.js), Günebakan yalnızca istek yazar.
  * z: bağın yan uygulamada seçildiği an. istek: Uygulamalar'daki anahtarla yapılan seçim
  */
-export type SisterNote = { zincir?: string; haftalar?: Record<ISODate, string>; /** Ay -> o ay yapılan iş: '2027-03' (month.ts) */ aylar?: Record<string, string>; /** Pazartesi -> o hafta biten kitap ya da ders (marks.ts) */ izler?: Record<ISODate, string>; /** Aynı özetlerin İngilizcesi. Eski kayıtta yoktur, o zaman Türkçesi görünür */ en?: { haftalar?: Record<ISODate, string>; aylar?: Record<string, string>; izler?: Record<ISODate, string> }; /** Sayfa Arası'nın alıntıları (ortak/soz.js): gün, cümle, kitabın adı */ sozler?: { g: ISODate; m: string; ad: string }[]; z?: number; istek?: { zincir: string; z: number } };
+export type SisterNote = { zincir?: string; haftalar?: Record<ISODate, string>; /** Ay -> o ay yapılan iş: '2027-03' (month.ts) */ aylar?: Record<string, string>; /** Pazartesi -> o hafta biten kitap ya da ders (marks.ts) */ izler?: Record<ISODate, string>; /** Aynı özetlerin İngilizcesi. Eski kayıtta yoktur, o zaman Türkçesi görünür */ en?: { haftalar?: Record<ISODate, string>; aylar?: Record<string, string>; izler?: Record<ISODate, string> }; /** Kitap Oku'nun alıntıları (ortak/soz.js): gün, cümle, kitabın adı */ sozler?: { g: ISODate; m: string; ad: string }[]; z?: number; istek?: { zincir: string; z: number } };
 export type SisterNotes = Partial<Record<SisterId, SisterNote>>;
 
 /** Yan uygulama için açılan zincirin kimliği. Eskisi biten zincirlerde duruyorsa üstüne yazılmaz (ortak/yerel.js, yeniKimlik) */

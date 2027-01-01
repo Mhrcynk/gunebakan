@@ -42,7 +42,7 @@ export default function LookPage() {
       ) : (
         Platform.OS === 'ios' && <Txt kind="note" style={{ marginTop: 26 }}>{iki('Yazı boyu, telefonunun yazı ayarına uyar.', 'Text size follows your phone’s text setting.')}</Txt>
       )}
-      <Txt kind="note" style={{ marginTop: 14 }}>{iki(`Bu seçimler yalnızca bu cihazda geçerlidir${canGrow ? '. Geçer, Dile Gel ve Sayfa Arası da buna uyar' : ''}.`, `These choices apply only to this device${canGrow ? '. Geçer, Dile Gel and Sayfa Arası follow them too' : ''}.`)}</Txt>
+      <Txt kind="note" style={{ marginTop: 14 }}>{iki(`Bu seçimler yalnızca bu cihazda geçerlidir${canGrow ? '. Sigarayı Bırak, İngilizce Öğren ve Kitap Oku da buna uyar' : ''}.`, `These choices apply only to this device${canGrow ? '. Quit Smoking, Learn English and Read Books follow them too' : ''}.`)}</Txt>
     </Screen>
   );
 }

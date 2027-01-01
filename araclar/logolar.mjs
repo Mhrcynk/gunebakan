@@ -1,4 +1,4 @@
-/** Yan uygulamaların logosunu ve Dile Gel'in içeriğini, sayfa beklemeden çizilsin diye program dosyasına yazar; davet sayfasının İngilizce önizlemelisini de (npm run build:dock çalıştırır) */
+/** Yan uygulamaların logosunu ve İngilizce Öğren'in içeriğini, sayfa beklemeden çizilsin diye program dosyasına yazar; davet sayfasının İngilizce önizlemelisini de (npm run build:dock çalıştırır) */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const oku = (f) => readFileSync(f, 'utf8').trim();
 const satir = ['gecer', 'ingilizce', 'kitap'].map((id) => `  ${id}: '${oku(`public/${id}/logo.svg`)}',`).join('\n');

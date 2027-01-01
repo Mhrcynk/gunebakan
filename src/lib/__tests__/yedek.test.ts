@@ -42,7 +42,7 @@ test('dosyadaki bozuk zincir uygulamayı bozmaz', () => {
 
 describe('yan uygulamalar yedeği kendileri birleştirir', () => {
   const store = (o: Record<string, string>) => ({ o, getItem: (k: string) => o[k] ?? null, setItem: (k: string, v: string) => void (o[k] = v), removeItem: (k: string) => void delete o[k] }) as unknown as Storage & { o: Record<string, string> };
-  test('Geçer: şimdiki gün korunur, eksik gün gelir, bırakılan kayıt kalkar', () => {
+  test('Sigarayı Bırak: şimdiki gün korunur, eksik gün gelir, bırakılan kayıt kalkar', () => {
     const S = { ...GECER.bos(), girdi: true, uid: 'ben', gun: { '2027-03-02': { d: 0, z: 9 } } };
     const d = store({ 'gecer/v1/yedek': JSON.stringify({ ...GECER.bos(), girdi: true, gun: { '2027-03-01': { d: 1, z: 1 }, '2027-03-02': { d: 1, z: 1 } } }) });
     expect(yedekAl('gecer/v1', S, GECER, d)).toBe(true);
@@ -50,7 +50,7 @@ describe('yan uygulamalar yedeği kendileri birleştirir', () => {
     expect([S.gun['2027-03-01'].d, S.gun['2027-03-02'].d]).toEqual([1, 0]);
     expect(Object.keys(d.o)).toEqual(['gecer/v1']);
   });
-  test('Sayfa Arası ve Dile Gel boş cihazda bütünüyle geri gelir', () => {
+  test('Kitap Oku ve İngilizce Öğren boş cihazda bütünüyle geri gelir', () => {
     const kitap = { ...KITAP.bos(), girdi: true, kitap: { k1: { ad: 'Roman', sayfa: 200, durum: 'okuyorum', z: 5 } } };
     const S = KITAP.bos();
     yedekAl('kitap/v1', S, KITAP, store({ 'kitap/v1/yedek': JSON.stringify(kitap) }));

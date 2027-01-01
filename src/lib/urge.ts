@@ -17,9 +17,9 @@ export const endWave = () => { live = null; };
 
 /** Bütün geçen dalgalar */
 export const waveCount = (c: Chain) => Object.values(c.waves ?? {}).reduce((t, n) => t + n, 0);
-export const urgeNote = (c: Chain, gecer: boolean) => (gecer ? iki('Geçer’in dalgasını açar', 'Opens the wave in Geçer') : waveCount(c) ? iki(`Şimdiye kadar ${waveCount(c)} dalga geçti`, `${cogul(waveCount(c), 'wave')} passed so far`) : iki('O an buraya dokun, dalgayı izle', 'Tap here and watch the wave'));
+export const urgeNote = (c: Chain, gecer: boolean) => (gecer ? iki('Sigarayı Bırak’ın dalgasını açar', 'Opens the wave in Quit Smoking') : waveCount(c) ? iki(`Şimdiye kadar ${waveCount(c)} dalga geçti`, `${cogul(waveCount(c), 'wave')} passed so far`) : iki('O an buraya dokun, dalgayı izle', 'Tap here and watch the wave'));
 
-/** Zincir Geçer'e bağlıysa onun dalgası açılır, istek orada sayılır */
+/** Zincir Sigarayı Bırak'a bağlıysa onun dalgası açılır, istek orada sayılır */
 export const openUrge = (id: string, sisters: SisterNotes) => {
   const link = sisterOf(sisters, id);
   if (link?.sister.id === 'gecer') openWave(link.sister);

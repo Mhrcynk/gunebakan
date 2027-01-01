@@ -1,6 +1,6 @@
 # Arayüz kaynakları
 
-Kullanıcı kuralı (29 Aralık 2026): yeni bir ekran yapılırken ya da bir ekran baştan düzenlenirken bu on site kontrol edilir. Günebakan, Dile Gel ve Geçer için geçerlidir.
+Kullanıcı kuralı (29 Aralık 2026): yeni bir ekran yapılırken ya da bir ekran baştan düzenlenirken bu on site kontrol edilir. Günebakan, İngilizce Öğren ve Sigarayı Bırak için geçerlidir.
 
 | Site | Ne için bakılır |
 | --- | --- |
@@ -28,7 +28,7 @@ Yeni ekranlar yapılırken bakılan siteler yalnızca uygulama düzeyinde not ed
 
 | Site | Bakılan | Sonuç |
 |---|---|---|
-| bencho.dev | Inline confirm: sil, sonra geri al | Alındı: Sayfa Arası (okuma kaydı, alıntı), Geçer (neden, ses kaydı) |
+| bencho.dev | Inline confirm: sil, sonra geri al | Alındı: Kitap Oku (okuma kaydı, alıntı), Sigarayı Bırak (neden, ses kaydı) |
 | transitions.dev | Toast open/close: 350 ms, 16 px, 0,97 | Alındı: "Geri al" satırının gelişi |
 | boardui.com | Ayarlar, bildirim sayfası | Satır düzeni zaten aynı. Biten zincirler de aynı satıra (`Row`) geçti |
 | affectui.com | Ayarlar, bildirim ekranı (saat aynı sayfada) | Alınmadı: saat her zincirin kendi içinde |
@@ -39,7 +39,7 @@ Yeni ekranlar yapılırken bakılan siteler yalnızca uygulama düzeyinde not ed
 | libraries.dev | Voice | Alınmadı: ışıma çizim diline uymuyor |
 | horizonx.so | | Açılmadı (522) |
 
-Yan uygulamalar: Dile Gel 48, Geçer 47, Sayfa Arası 27 görüntüyle iki boyda ölçüldü ve gözle bakıldı. Çıkan fark: Dile Gel'in "Önce giriş yap" penceresinde giriş düğmesi yoktu, eklendi.
+Yan uygulamalar: İngilizce Öğren 48, Sigarayı Bırak 47, Kitap Oku 27 görüntüyle iki boyda ölçüldü ve gözle bakıldı. Çıkan fark: İngilizce Öğren'in "Önce giriş yap" penceresinde giriş düğmesi yoktu, eklendi.
 
 Ölçülenler: yazı ile zemin farkı en az 4,5, dokunma yeri 44 px, yatay taşma, kesilen yazı, ekran başlığı. Bilinen istisna: yılın 52 halkası küçük telefonda 18 px'e iner. Aynı güne alttaki hafta şeridinden de ulaşılır. 320 genişlikte yedi günlük şerit 39-42 px'tir.
 
@@ -131,14 +131,14 @@ Ekranlar: Arkadaşla yap, davet bekliyor, süresi doldu, davetli, davet kapalı,
 
 Ekranlar: arkadaşların, arkadaşının sayfası, bağlantı, kimlerle, çağrı, hangi zincirinle, birlikte, birlikte zinciriniz, halkanız kapandı. 320, 390 ve 1280 genişlikte dört hesapla baştan sona denendi; altı kişilik halka ve bir önceki sürümün kayıtlarıyla da bakıldı.
 
-## Sadeleştirme: Birlikte ayarları, Nasıl çalışır, Geçer ana ekranı (30 Aralık 2026)
+## Sadeleştirme: Birlikte ayarları, Nasıl çalışır, Sigarayı Bırak ana ekranı (30 Aralık 2026)
 
 | Site | Bakılan | Sonuç |
 |---|---|---|
 | transitions.dev | Accordion | Alındı: satır açılırken yükseklik büyür, ok döner (`Fold`) |
 | bencho.dev | FAQ accordion | Alındı: Nasıl çalışır'da seyrek sorular kapalı durur |
 | kobra.systems | Accordion, Collapsible, Item | Alındı: simge, ad, açıklama ve ok aynı satırda |
-| affectui.com | Settings ekranları, Tips Panel | Alındı: Geçer'de iki kısa kart yan yana |
+| affectui.com | Settings ekranları, Tips Panel | Alındı: Sigarayı Bırak'ta iki kısa kart yan yana |
 | boardui.com | Settings şablonu | Bakıldı, bölüm bölüm ayar burada fazla |
 | uiarc.dev, beui.dev, libraries.dev, horizonx.so, evilcharts.com | Bakıldı | Uygun parça yok |
 
@@ -165,7 +165,7 @@ Aynı gün arkadaş ekranları da bu kaynaklarla elden geçti: boş yer (affectu
 | bencho.dev, uiarc.dev, beui.dev | Toast stack | Alınmadı, haberler ana ekranda kart olarak duruyor |
 | horizonx.so, evilcharts.com, libraries.dev | Bakıldı | Uygun parça yok |
 
-## Dile Gel seviyeleri ve yeni hafta (30 Aralık 2026)
+## İngilizce Öğren seviyeleri ve yeni hafta (30 Aralık 2026)
 
 | Site | Bakılan | Sonuç |
 |---|---|---|
@@ -336,7 +336,7 @@ Kutular için dört, koyu görünüm için üç seçenek çizildi. Kullanıcı "
 | transitions.dev | Card resize, List row | Açılan satır için düşünüldü (4 numara), seçilmedi |
 | kobra.systems, boardui.com, uiarc.dev, horizonx.so, evilcharts.com, bencho.dev, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
 
-## İlk açılış, zincir anahtarı ve Dile Gel'in haftası (31 Aralık 2026)
+## İlk açılış, zincir anahtarı ve İngilizce Öğren'in haftası (31 Aralık 2026)
 
 Yeni kullanıcı gözüyle inceleme yapıldı, altı öneri çizildi. Kullanıcı altısını da seçti.
 
@@ -359,7 +359,7 @@ Yeni ekran açılmadı, var olan ekranlara çizim ve tek satır eklendi. Siteler
 | affectui.com | Away Summary, Progress Tracker | Alındı: ara verene önce durumu söyleyen tek kart. Kontrol listesi alınmadı |
 | transitions.dev | Success check, Confetti burst, Progress bar | Alındı: iş bitince bir kez ve kısa hareket. Konfeti alınmadı, kutlama kendi ışınlarımız |
 | boardui.com, uiarc.dev | Activity rings, Now playing | Fikir aynı: birden çok iş tek çizimde. Üst üste halka alınmadı, küçükte okunmuyor |
-| bencho.dev | Progress tracker, Simple player | Alınmadı, Dile Gel'in kendi çalma düğmesi yeterli |
+| bencho.dev | Progress tracker, Simple player | Alınmadı, İngilizce Öğren'in kendi çalma düğmesi yeterli |
 | evilcharts.com | Radial chart | Alınmadı, küçükte okunmuyor |
 | kobra.systems, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
 

@@ -1,6 +1,6 @@
 # Dil: Türkçe ve İngilizce
 
-Kullanıcı kararı (31 Aralık 2026): Günebakan, Geçer, Sayfa Arası, Dile Gel, bildirimler, davet, giriş ve gizlilik sayfaları iki dildedir. Uygulama adları, resmî tatiller, TL ve 171 iki dilde de Türkiye'ye göre kalır.
+Kullanıcı kararı (31 Aralık 2026): Günebakan, Sigarayı Bırak, Kitap Oku, İngilizce Öğren, bildirimler, davet, giriş ve gizlilik sayfaları iki dildedir. Günebakan adı iki dilde aynıdır, yan uygulamaların adı çevrilir (1 Ocak 2027: Quit Smoking, Learn English, Read Books; `ortak/adlar.js`). Resmî tatiller, TL ve 171 iki dilde de Türkiye'ye göre kalır.
 
 ## Yazı nasıl yazılır
 - Görünen her yazı yazıldığı yerde iki dilde durur: `iki('Bugün', 'Today')` (`ortak/dil.js`, yan uygulamalarda `Dock.iki`). Tek dilde kalan yazı `iki-dil.test.ts` içinde yakalanır ve yayını durdurur.
@@ -17,12 +17,12 @@ Kullanıcı kararı (31 Aralık 2026): Günebakan, Geçer, Sayfa Arası, Dile Ge
 
 ## Bildirim
 - Dil `cihazlar.<kod>.dil` alanındadır, uygulama açılınca yazılır. Gönderici her bildirimi iki dilde kurar, her cihaz kendi dilinde alır; anahtar aynı olduğu için bir kişiye iki kez gitmez. Alan yoksa Türkçe.
-- Geçer'in takvim dosyaları: `public/gecer/hatirlat/en/`.
+- Sigarayı Bırak'ın takvim dosyaları: `public/gecer/hatirlat/en/`.
 
 ## Yan uygulamalardan gelen özet
 - `yan.<uygulama>` içindeki `haftalar`, `aylar`, `izler` Türkçedir, İngilizceleri yanındaki `en` içinde aynı adlarla durur. İkisini de yan uygulama birlikte yazar, Günebakan `noteOf` ile okur (`sisters.ts`). İngilizcesi daha yazılmamışsa Türkçesi görünür.
 
-## Dile Gel
+## İngilizce Öğren
 - `icerik-en.json`, `icerik.json` üstüne serilir (`Kayit.dildeki`): kelimenin Türkçesi yerine kısa İngilizce açıklaması, cümlenin Türkçesi yerine ne söyleneceği. Açıklamada kelimenin kendisi geçmez, iki kelimenin açıklaması aynı olmaz (test). Boşluk sorusunda açıklama ipucu olarak durur.
 - Yeni hafta eklenince iki dosyaya da yazılır, sonra `veri.js` üretilir.
 

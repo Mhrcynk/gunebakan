@@ -66,9 +66,9 @@ export default function How() {
         </Fold>
         <Fold title={iki('Yan uygulamalar', 'Side apps')}>
           <Points items={[
-            [iki('Geçer', 'Geçer'), iki('sigarayı bırakırken yanında durur.', 'stays by you while you quit smoking.')],
-            [iki('Dile Gel', 'Dile Gel'), iki('İngilizce konuşturur.', 'gets you speaking English.')],
-            [iki('Sayfa Arası', 'Sayfa Arası'), iki('basılı kitabında kaldığın yeri tutar.', 'keeps your place in your paper book.')],
+            [iki('Sigarayı Bırak:', 'Quit Smoking:'), iki('canın çekince yanında durur, biriken parayı sayar.', 'stays by you through a craving and counts what you save.')],
+            [iki('İngilizce Öğren:', 'Learn English:'), iki('haftada bir konuşma öğretir.', 'teaches you one conversation a week.')],
+            [iki('Kitap Oku:', 'Read Books:'), iki('basılı kitabında kaldığın yeri tutar.', 'keeps your place in your paper book.')],
             [iki('Zincirine işlensin istersen', 'If you want it to count in your chain,'), iki('Uygulamalar ekranında anahtarını aç ve zincirini seç. Orada yaptığın gün burada da işaretlenir.', 'turn on the switch on the Apps screen and choose your chain. A day you do there is marked here too.')],
             [iki('Biten kitap ve ders', 'A finished book or lesson'), iki('zincirinde o haftanın halkasına takılır.', 'hangs on that week’s ring in your chain.')],
           ]} />

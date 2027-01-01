@@ -9,6 +9,6 @@ const open = (path: string) => {
   else Linking.openURL(BASE + path).catch(() => {});
 };
 export const openSister = (s: Sister) => open(s.path);
-/** Geçer'in dalgası, ana ekranına uğramadan */
+/** Sigarayı Bırak'ın dalgası, ana ekranına uğramadan */
 export const openWave = (s: Sister) => open(`${s.path}?dalga=1`);
 export const openPrivacy = () => open('gizlilik/');

@@ -1,8 +1,8 @@
-/* Geçer: sigarayı bırakırken yanında. Kayıt cihazda durur, giriş yapılırsa Google hesabına da yazılır. */
+/* Sigarayı Bırak: sigarayı bırakırken yanında. Kayıt cihazda durur, giriş yapılırsa Google hesabına da yazılır. */
 (() => {
   'use strict';
   const { cogul, iki, kacinci, sayi } = Dock;
-  const AD = 'Geçer';
+  const AD = Dock.ADLAR.gecer;
   const KEY = 'gecer/v1';
   /** Bir dalganın ekrandaki süresi. Çoğu istek birkaç dakikada diner (smokefree.gov) */
   const DALGA = Dock.DALGA;
@@ -235,10 +235,10 @@
     birakirken = null;
     ekran.classList.remove('ileri', 'geri', 'renkli');
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
-    // Alttaki çubuk ana ekranda, karşılamada ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
+    // Alttaki çubuk ana ekranda, kayıt beklenirken ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
     const evde = !!ekran.querySelector('[data-ev]');
     const icte = !!ekran.querySelector('[data-dock]');
-    const dockta = evde || icte || (!!ekran.querySelector('[data-karsila]') && Dock.dockVar());
+    const dockta = evde || icte || (!!ekran.querySelector('[data-bekle]') && Dock.dockVar());
     Dock.dockKoy(dockta ? { aktif: 'uygulamalar', uygulama: 'gecer' } : null);
     ekran.classList.toggle('dockta', dockta);
     if (!yon) return;
@@ -308,8 +308,8 @@
   };
 
   // ---- ortak parçalar ----
-  const logo = (z) => el('span', { class: 'logo', style: `width:${z}px;height:${z}px`, html: logoCizim, 'aria-hidden': 'true' });
-  const marka = (z) => el('h1', { class: 'marka', style: `font-size:${z}px` }, logo(Math.round(z * 1.45)), AD);
+  const logo = () => el('span', { class: 'logo', html: logoCizim, 'aria-hidden': 'true' });
+  const marka = () => el('h1', { class: 'marka' }, logo(), AD);
   /** İç ekranın başlığı docklu olursa altında dock durur */
   const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Geri', 'Back'), on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
@@ -387,20 +387,12 @@
     if (!navigator.onLine) return NEDEN.unavailable;
     return NEDEN[kod.replace('firestore/', '')] || iki(`Google’a bağlanılamadı. Kaydın bu cihazda duruyor.${kod ? ` (${kod})` : ''}`, `Couldn’t connect to Google. Your data stays on this device.${kod ? ` (${kod})` : ''}`);
   };
-  const donusBitti = async (e) => {
+  /** Ayarlardaki Google girişinden dönüldü. Kaydı ilkAcilis ile hesabaBaglan getirir */
+  const donusBitti = (e) => {
     donuyor = false;
-    if (e) hesapHata = neden(e);
-    else {
-      // Hesap bilgisi dinleyiciden bir an sonra gelir, hesaptaki kayıt inince ekran açılır
-      for (let i = 0; i < 20 && !hesap; i++) await new Promise((ok) => setTimeout(ok, 100));
-      await Promise.resolve(esitliyor);
-    }
-    if (!ekran.querySelector('[data-karsila]')) {
-      if (e && hesapHata) sayfa(iki('Giriş', 'Sign in'), el('h2', {}, iki('Giriş yapılamadı', 'Couldn’t sign you in')), el('p', {}, hesapHata));
-      return;
-    }
-    if (e) return karsila(null);
-    ana('ileri');
+    if (!e) return;
+    hesapHata = neden(e);
+    if (hesapHata) sayfa(iki('Giriş', 'Sign in'), el('h2', {}, iki('Giriş yapılamadı', 'Couldn’t sign you in')), el('p', {}, hesapHata));
   };
   const evdeMi = () => !!ekran.querySelector('[data-ev]') && !acikSayfa;
   /** Zincirlerin durduğu yer: hesap ya da girişsizse bu cihazdaki Günebakan. İkisi de yoksa null */
@@ -496,11 +488,10 @@
         sesSil();
       }
       S.uid = h.uid;
-      S.girdi = true;
       yaz(true);
+      if (evdeMi()) ana(null);
     }
-    // Günebakan'da açık olan oturum burada da açıktır: karşılama beklemeden geçilir
-    esitle().then(() => ekran.querySelector('[data-karsila]') && ana('ileri'));
+    esitle();
   };
   const bulutuAc = () => {
     window.addEventListener('bulut-hazir', () => {
@@ -517,43 +508,26 @@
   };
   window.addEventListener('online', () => S && esitle());
 
-  // ---- karşılama ----
-  function karsila(yon = 'ileri') {
-    const hata = el('p', { class: 'hata', role: 'status' }, hesapHata);
-    const g = dugme(donuyor ? iki('Giriş yapılıyor', 'Signing in') : iki('Google ile giriş yap', 'Sign in with Google'), async () => {
-      g.disabled = true;
-      await girisYap(async (oldu) => {
-        // Hesapta kayıt varsa kurulum sorulmadan ana ekran açılsın
-        if (oldu) await Promise.resolve(esitliyor);
-        g.disabled = false;
-        if (oldu) {
-          S.girdi = true;
-          yaz(true);
-          ana('ileri');
-        } else hata.textContent = hesapHata;
-      });
-    });
-    g.disabled = donuyor;
-    // Günebakan'da nasıl gireceğini zaten seçti, burada yeniden sorulmaz. Girişliyse önce hesabındaki kayda bakılır
-    const icerden = Dock.dockVar() && !donuyor;
-    const basla = dugme(iki('Başla', 'Start'), async () => {
-      if (Dock.hesapVar()) {
-        basla.disabled = true;
-        basla.textContent = iki('Kaydına bakılıyor', 'Checking your data');
-        for (let i = 0; i < 30 && !hesap; i++) await new Promise((ok) => setTimeout(ok, 100));
-        await Promise.resolve(esitliyor);
-        if (!ekran.querySelector('[data-karsila]')) return;
-      }
+  // ---- ilk açılış ----
+  /**
+   * Ayrı bir giriş ekranı yoktur (1 Ocak 2027, kullanıcı kararı): oturum Günebakan'ınkidir, uygulama doğrudan açılır.
+   * Kayıt hesapta olabilecekse önce o beklenir, yoksa ilk soruların cevabı hesaptaki kaydın üstüne yazılır (ortak/kapi.js)
+   */
+  function ilkAcilis(yon) {
+    const gir = () => {
       S.girdi = true;
       yaz(true);
-      ana('ileri');
+      ana(yon);
+    };
+    const k = Dock.kapi({ donuyor, hesap });
+    if (k === 'gir') return gir();
+    if (k === 'disari') return location.replace('../');
+    goster(yon, ...Dock.bekleEkrani(logoCizim));
+    Dock.kaydiBekle({ belli: () => oturumBelli && !donuyor, hesap: () => hesap, esitle: () => esitliyor || esitle() }).then((sonuc) => {
+      if (!ekran.querySelector('[data-bekle]')) return;
+      if (sonuc === 'gir') gir();
+      else goster(null, ...Dock.kapaliEkrani(sonuc));
     });
-    goster(yon,
-      el('div', { class: 'bitti', 'data-karsila': '1' }, el('div', { class: 'buyukLogo', html: logoCizim, 'aria-hidden': 'true' }), el('h1', { style: 'font-size:calc(44px * var(--g-y2, 1));line-height:1.1' }, AD), el('p', { style: 'font-size:calc(19px * var(--g-y1, 1));margin-top:8px' }, iki('Canın çeker, büyür, sonra geçer.', 'A craving comes, grows, then passes.')), Dock.vaatler([['dalga', iki('İstek gelince dalgayı izle, geçsin.', 'When a craving comes, watch the wave pass.')], ['kumbara', iki('İçmediğin gün kumbaran dolsun.', 'Save money every smoke-free day.')], ['nabiz', iki('Bedeninin toparlanışını gör.', 'See your body recover.')]])),
-      el('div', { class: 'yigin' }, icerden ? basla : [g, dugme(iki('Girişsiz dene', 'Try without signing in'), () => { S.girdi = true; yaz(true); ana('ileri'); }, 'dugme bos')]),
-      hata,
-      !icerden && el('p', { class: 'sessiz', style: 'margin-top:8px' }, iki('Giriş yaparsan kaydın hesabında durur.', 'If you sign in, your data is kept in your account.')), el('a', { class: 'gizlilik', href: '../gizlilik/' }, iki('Gizlilik', 'Privacy')));
-    ekran.classList.add('renkli');
   }
 
   // ---- kurulum ----
@@ -568,7 +542,7 @@
     const p1 = pazartesi(b, 4);
     const p2 = Kayit.ekle(p1, 7);
     const kutu = el('div', { class: 'yigin', role: 'radiogroup', 'aria-label': iki('Bırakma günü', 'Quit day'), style: 'margin-top:18px' });
-    const kalan = (g) => { const n = Kayit.fark(b, g); return n <= 0 ? '' : iki(`${n} gün hazırlık`, `${cogul(n, 'day')} to prepare`); };
+    const kalan = (g) => { const n = Kayit.fark(b, g); return n <= 0 ? '' : iki(`${n} gün var`, `in ${cogul(n, 'day')}`); };
     const takvim = Dock.takvim(iki('Tarih seç', 'Pick a date'), b);
     const satirlar = [];
     const sec = (d, g, kip) => {
@@ -604,12 +578,12 @@
     koy('tek', 'birak', { g });
   };
   function kurulum(adim = 1, k = { g: null, zaten: false, adet: 20, tl: 130, paket: 20 }, yon = 'ileri') {
-    const geri = () => (adim > 1 ? kurulum(adim - 1, k, 'geri') : (S.uid ? null : (S.girdi = false, yaz(true), karsila())));
-    const bas = (t) => (adim === 1 && S.uid ? el('div', { class: 'ust', style: 'margin-left:0;min-height:44px' }, el('h1', {}, t), el('span', {}, `${adim} / 3`)) : ust(t, `${adim} / 3`, geri));
+    const geri = () => (adim > 1 ? kurulum(adim - 1, k, 'geri') : location.assign('../apps'));
+    const bas = (t) => ust(t, `${adim} / 3`, geri);
     if (adim === 1) {
       const ileri = dugme(iki('Devam', 'Continue'), () => kurulum(2, k));
       const secici = gunSecici(k.g, (g, zaten) => { k.g = g; k.zaten = zaten; ileri.disabled = !g; });
-      goster(yon, bas(iki('Bırakma günün', 'Your quit day')), el('div', { class: 'orta' }, el('h2', { class: 'buyukBaslik' }, iki('Hangi gün bırakıyorsun?', 'Which day are you quitting?')), el('p', { class: 'sola', style: 'margin-top:6px' }, iki('Birkaç gün hazırlık iyi gelir: nedenlerini yazar, zor anların için plan yaparsın.', 'A few days to prepare helps: you write your reasons and plan for your hard moments.')), secici), el('div', { class: 'alt' }, ileri));
+      goster(yon, bas(iki('Bırakma günün', 'Your quit day')), el('div', { class: 'orta' }, el('h2', { class: 'buyukBaslik' }, iki('Hangi gün bırakıyorsun?', 'Which day are you quitting?')), el('p', { class: 'sola', style: 'margin-top:6px' }, iki('Birkaç gün hazırlık iyi gelir: nedenlerini yazar, zor anların için plan yaparsın.', 'A few days to prepare helps: you write your reasons and plan for your hard moments.')), secici), el('div', { class: 'alt' }, ileri, el('a', { class: 'gizlilik', href: '../gizlilik/' }, iki('Gizlilik', 'Privacy'))));
     } else if (adim === 2) {
       goster(yon, bas(iki('Sigara ve harcama', 'Smoking costs')), el('div', { class: 'orta', style: 'padding-top:6px' },
         sayac(k.zaten ? iki('Günde kaç tane içiyordun?', 'How many did you smoke a day?') : iki('Günde kaç tane içiyorsun?', 'How many do you smoke a day?'), iki('adet', 'cigarettes'), k.adet, { cok: 100 }, (v) => { k.adet = v; }),
@@ -675,11 +649,11 @@
     sus();
     kaydiBirak();
     if (acikSayfa) acikSayfa();
-    if (!S.girdi) return karsila();
+    if (!S.girdi) return ilkAcilis(yon);
     if (!S.tek.birak || !Object.keys(S.sigara).length) return kurulum(1, undefined, yon || 'ileri');
     const b = bugun();
     const n = Kayit.kacinci(S, b);
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(25), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': iki(`Kumbara: ${kumbaraYazi()}`, `Savings: ${kumbaraYazi()}`), on: () => kumbara(), html: `${Dock.simge('kumbara', 30)}<span>${tl(Math.max(0, Kayit.biriken(S)))}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 32) })));
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': iki(`Kumbara: ${kumbaraYazi()}`, `Savings: ${kumbaraYazi()}`), on: () => kumbara(), html: `${Dock.simge('kumbara', 30)}<span>${tl(Math.max(0, Kayit.biriken(S)))}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 32) })));
     const kapali = S.uid && oturumBelli && !hesap && serit(iki('Oturumun kapandı', 'You’ve been signed out'), iki('Kaydın yalnızca bu cihazda', 'Kept only on this device'), ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, iki('Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.', 'This browser doesn’t allow saving data. If you’re in a private tab, open it in a normal one.'));
     if (n < 0) {
@@ -1258,8 +1232,8 @@
         S = Kayit.bos();
         await sesSil();
         yaz(true);
-        kapat();
-        eve();
+        // Giriş tek yerde yapılır: Günebakan'ın karşılamasına dönülür
+        location.replace('../');
       });
       const kapat = sayfa(iki('Çıkış yap', 'Sign out'), el('h2', {}, iki('Çıkış yapılsın mı?', 'Sign out?')), el('p', { class: 'sola' }, iki(`Günebakan’dan ve öteki yan uygulamalardan da çıkılır. Kaydın hesabında kalır, bu cihazdan silinir.${S.ses ? ' Kendi sesin yalnızca burada durduğu için kalıcı olarak silinir.' : ''}`, `This also signs you out of Günebakan and the other side apps. Your data stays in your account and is removed from this device.${S.ses ? ' Your own voice is only kept here, so it’s deleted for good.' : ''}`)), el('div', { class: 'yigin' }, evet, dugme(iki('Vazgeç', 'Cancel'), () => kapat(), 'dugme bos')), not);
     };
@@ -1274,6 +1248,7 @@
     if (ev && !acikSayfa && ev.dataset.ev !== bugun()) ana(null);
     esitle();
   });
+  document.title = AD;
   logoCizim = document.getElementById('logo').innerHTML;
   S = oku();
   Dock.yedekAl(KEY, S, Kayit);
@@ -1285,7 +1260,7 @@
   if (S.tek.birak && ((istendi && S.tek.birak.g <= bugun()) || (S.dalga && Date.now() - S.dalga.t < Dock.DALGA_BEKLER))) dalgaAc(false);
   esitle();
   bulutuAc();
-  // Yeni sürüm gelince yalnızca ana ekranda ya da karşılamada, açık sayfa yokken tazelenir
-  Dock.surumIzle('/gunebakan/gecer/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-karsila]'));
+  // Yeni sürüm gelince yalnızca ana ekranda ya da kayıt beklenirken, açık sayfa yokken tazelenir
+  Dock.surumIzle('/gunebakan/gecer/', () => !!S && !document.querySelector('.perde') && !!ekran.querySelector('[data-ev], [data-bekle]'));
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/gunebakan/gecer/sw.js').catch(() => {});
 })();

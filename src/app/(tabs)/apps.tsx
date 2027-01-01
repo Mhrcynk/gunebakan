@@ -35,7 +35,7 @@ export default function Apps() {
   const { state, today, cloud, dispatch } = useStore();
   const { dark, scale } = useLook();
   // Dar ekranda ya da büyük yazıda düğme adın yanına sığmaz, altına iner
-  const slim = useWindowDimensions().width < 350 || scale > 1.1;
+  const slim = useWindowDimensions().width < 370 || scale > 1.1;
   /** Hangi uygulama için zincir seçiliyor */
   const [asking, setAsking] = useState<SisterId | null>(null);
   const pick = (s: Sister, id: string) => {
@@ -62,9 +62,9 @@ export default function Apps() {
         return (
           <Box rows key={s.id} style={{ marginTop: 12 }}>
             <View style={{ flexDirection: 'row', flexWrap: slim ? 'wrap' : 'nowrap', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
-              <SvgXml xml={logoSvg(s.id, dark)} width={50} height={50} />
+              <SvgXml xml={logoSvg(s.id, dark)} width={44} height={44} />
               <View style={{ flex: 1, minWidth: slim ? 120 : 0 }}>
-                <Txt kind="strong" accessibilityRole="header" aria-level={2} style={{ fontSize: 18 }}>{s.name}</Txt>
+                <Txt kind="strong" accessibilityRole="header" aria-level={2} style={{ fontSize: 17 }}>{s.name}</Txt>
                 <Txt kind="note">{s.about}</Txt>
               </View>
               <Button small accessibilityRole="link" title={begun ? iki('Devam et', 'Continue') : iki('Başla', 'Start')} accessibilityLabel={`${s.name}: ${begun ? iki('devam et', 'continue') : iki('başla', 'start')}`} hue={{ boya: color[`${s.id}Boya`], tara: color[`${s.id}Tara`] }} onPress={() => openSister(s)} style={slim && { flexGrow: 1 }} />

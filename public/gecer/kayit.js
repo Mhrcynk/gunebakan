@@ -1,4 +1,4 @@
-/* Geçer: kayıt biçimi, hesaplar ve iki cihazın kaydını birleştirme. Ekran bilmez, testleri gecer.test.ts içinde. */
+/* Sigarayı Bırak: kayıt biçimi, hesaplar ve iki cihazın kaydını birleştirme. Ekran bilmez, testleri gecer.test.ts içinde. */
 (function (kok) {
   'use strict';
   // Sayfada Dock'tan, testlerde ve bildirim göndericisinde dosyadan gelir

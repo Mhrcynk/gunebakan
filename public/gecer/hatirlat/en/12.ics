@@ -10,7 +10,7 @@ DTSTART:20261230T114500
 DTEND:20261230T115000
 RRULE:FREQ=DAILY
 SUMMARY:Your hard hour is coming
-DESCRIPTION:Remember your plan. If a craving comes, open Geçer.
+DESCRIPTION:Remember your plan. If a craving comes, open Quit Smoking.
 URL:https://mhrcynk.github.io/gunebakan/gecer/
 TRANSP:TRANSPARENT
 BEGIN:VALARM

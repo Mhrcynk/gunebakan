@@ -73,11 +73,11 @@ test('yan uygulamanın logosu her yerde kendi logosudur', () => {
     expect(readFileSync(`public/${id}/stil.css`, 'utf8')).toMatch(/\.marka \{[^}]*letter-spacing: -\.01em/);
   }
 });
-test('yan uygulama girişi yeniden sormaz: Günebakan kullanılıyorsa tek düğme', () => {
+test('yan uygulamanın ayrı giriş ekranı yoktur', () => {
   for (const id of SIRA) {
     const s = readFileSync(`public/${id}/uygulama.js`, 'utf8');
-    expect(s).toContain('const icerden = Dock.dockVar() && !donuyor;');
-    expect(s).toContain("icerden ? basla : [g, dugme(iki('Girişsiz dene', 'Try without signing in')");
+    expect(s).toContain('Dock.kapi({ donuyor, hesap })');
+    expect(s).not.toMatch(/Girişsiz dene|Try without signing in|vaatler|const karsila\b/);
     expect(readFileSync(`public/${id}/index.html`, 'utf8')).toContain('"veri":\\{');
   }
 });
@@ -89,7 +89,7 @@ test('çubuğun hareketi yalnızca yer, boy ve saydamlıkla yapılır', () => {
   // Açılıştaki yer tutucu çubukla aynı boydadır
   expect(readFileSync('public/index.html', 'utf8')).toContain(`calc(${OLCU.boy}px + var(--dkAlt, max(${OLCU.alt}px,`);
 });
-test("Dile Gel'in sayfayla gelen içeriği günceldir", () => {
+test("İngilizce Öğren'in sayfayla gelen içeriği günceldir", () => {
   const w: { DileGelVeri?: { icerik: unknown; en: unknown } } = {};
   new Function('window', readFileSync('public/ingilizce/veri.js', 'utf8'))(w);
   expect(w.DileGelVeri!.icerik).toEqual(JSON.parse(readFileSync('public/ingilizce/icerik.json', 'utf8')));

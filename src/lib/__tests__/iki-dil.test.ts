@@ -62,7 +62,7 @@ const ayir = (ham: string): { ciftler: [string, string][]; kalan: string } => {
 const yorumsuz = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/([;,{})\s])\/\/ .*$/gm, '$1');
 const HARF = /[çğıöşüÇĞİÖŞÜ]/;
 /** İki dilde de aynı kalan adlar */
-const AD = /Günebakan|Geçer|Sayfa Arası|Dile Gel|Türkçe\b|Barış Özcan|Türkiye/g;
+const AD = /Günebakan|Türkçe\b|Barış Özcan|Türkiye/g;
 /** Ekranda görünmeyen ya da yalnızca Türkçe cümlede kullanılan satırlar: günlük kaydı, hata, Türkçe ekler, yazılanı okuyan kurallar, İngilizcede hiç çıkmayan düğmeler */
 const HARIC = /console\.|quiet\('|new Error\(|const (WORD|IN|TO|NTH|OF|too|birarada|duz|turkceYazi|turkceHarf|trDugme|oku|trB) = |\[ğışİ\]|turkce\(sec\)/;
 

@@ -1,4 +1,4 @@
-/* Sayfa Arası: kitap araması. İki açık kaynağa birden sorar, cevapları tek listede birleştirir. Ekran bilmez, testi kitap-arama.test.ts.
+/* Kitap Oku: kitap araması. İki açık kaynağa birden sorar, cevapları tek listede birleştirir. Ekran bilmez, testi kitap-arama.test.ts.
    Open Library baskıları (sayfa sayısı, dil), Inventaire bilinen kitapların Türkçe adını ve yazarını verir. */
 (function (kok) {
   'use strict';

@@ -49,7 +49,7 @@ export default function Notifications() {
           <Row key={k.kind} icon={k.icon} title={k.title} note={k.note} on={state.notify[k.kind]} onPress={() => dispatch({ type: 'notify', kind: k.kind, on: !state.notify[k.kind] })} />
         ))}
       </Box>
-      <Txt kind="note" style={{ marginTop: 14 }}>{iki(`Her zincir kendi saatinde hatırlatır, aynı saattekiler tek bildirimde gelir. Saati zincirin içinde, Düzenle’den değiştirirsin.${web ? ' Arkadaş haberleri gece 23.00 ile 08.00 arasında bekletilir.' : ''}${web && cloud.sisters.gecer ? ' Sigarada zor saatinden önce haber istersen Geçer’de, Zor anların’dan aç.' : ''}`, `Every chain reminds you at its own time, and those at the same time come in one notification. You change the time in the chain, under Edit.${web ? ' News from friends is held between 23:00 and 08:00.' : ''}${web && cloud.sisters.gecer ? ' If you want a warning before your hard hour with smoking, turn it on in Geçer, under Your hard moments.' : ''}`)}</Txt>
+      <Txt kind="note" style={{ marginTop: 14 }}>{iki(`Her zincir kendi saatinde hatırlatır, aynı saattekiler tek bildirimde gelir. Saati zincirin içinde, Düzenle’den değiştirirsin.${web ? ' Arkadaş haberleri gece 23.00 ile 08.00 arasında bekletilir.' : ''}${web && cloud.sisters.gecer ? ' Sigarada zor saatinden önce haber istersen Sigarayı Bırak’ta, Zor anların’dan aç.' : ''}`, `Every chain reminds you at its own time, and those at the same time come in one notification. You change the time in the chain, under Edit.${web ? ' News from friends is held between 23:00 and 08:00.' : ''}${web && cloud.sisters.gecer ? ' If you want a warning before your hard hour with smoking, turn it on in Quit Smoking, under Your hard moments.' : ''}`)}</Txt>
     </Screen>
   );
 }

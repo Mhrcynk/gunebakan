@@ -9,9 +9,3 @@ test('Günebakan karşılamada iki sayfada anlatılır', () => {
   // Davetle ilk kez gelen de aynı tanıtımı görür
   for (const y of ['src/components/Welcome.tsx', 'src/app/join.tsx']) expect(oku(y)).toContain('<Slides');
 });
-test('yan uygulamaların karşılamasında üç iş yazar', () => {
-  for (const a of ['gecer', 'ingilizce', 'kitap']) {
-    const satirlar = /Dock\.vaatler\(\[(.*?)\]\)/.exec(oku(`public/${a}/uygulama.js`))?.[1].match(/\['/g);
-    expect([a, satirlar?.length]).toEqual([a, 3]);
-  }
-});

@@ -1,6 +1,6 @@
 /**
  * Defterden gelen (31 Aralık 2026): halka kapanınca arada bir kişinin kendi eski sözü çıkar. Uygulama kendi sözünü yazmaz, geleceğini de söylemez.
- * Kaynaklar: haftanın cümlesi (zincirdeki lines), Sayfa Arası'nda altını çizdiği yer (yan.kitap.sozler), Dile Gel'de o cihazda duran ilk kaydı.
+ * Kaynaklar: haftanın cümlesi (zincirdeki lines), Kitap Oku'da altını çizdiği yer (yan.kitap.sozler), İngilizce Öğren'de o cihazda duran ilk kaydı.
  * Kayıt tutulmaz: hangi haftada çıkacağı ve hangisinin çıktığı zincirden ve haftadan bulunur, böylece dört uygulamada aynıdır. Testi soz.test.ts.
  */
 import { aralik, iki } from './dil.js';

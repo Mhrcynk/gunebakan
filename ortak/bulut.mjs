@@ -7,7 +7,7 @@
  *   izin          izin günleri, iş günü zincirlerinin hepsine işlenir (ortak/isgunu.js), yalnızca okunur
  *   <uygulama>    yan uygulamanın kendi kaydı
  *   profil        seçilen ad ve resim, yalnızca okunur (ortak/profil.js)
- *   yan.<uygulama>  Günebakan'da gösterilen özet: { zincir, haftalar: { pazartesi: 'o hafta ne yapıldı' }, en: { haftalar } İngilizcesi, sozler: Sayfa Arası'nın alıntıları (soz.js) }
+ *   yan.<uygulama>  Günebakan'da gösterilen özet: { zincir, haftalar: { pazartesi: 'o hafta ne yapıldı' }, en: { haftalar } İngilizcesi, sozler: Kitap Oku'nun alıntıları (soz.js) }
  */
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signOut, updateCurrentUser } from 'firebase/auth';

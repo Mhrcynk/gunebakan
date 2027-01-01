@@ -1,6 +1,6 @@
-# Dile Gel (yan uygulama)
+# İngilizce Öğren (yan uygulama)
 
-İngilizce öğrenme uygulaması. Günebakan'dan ayrı, aynı adresin altında duran bir sayfa: `public/ingilizce/`, yayında `/gunebakan/ingilizce/`. Çatı kullanmaz. Adı ve logoyu kullanıcı seçti (29 Aralık 2026): Dile Gel, konuşma balonu olan halka (`logo.svg`; simgeler ondan üretilir). "Çat Pat" ve "Dilbaz" adıyla İngilizce uygulamaları var, kullanılmaz.
+İngilizce öğrenme uygulaması. Günebakan'dan ayrı, aynı adresin altında duran bir sayfa: `public/ingilizce/`, yayında `/gunebakan/ingilizce/`. Çatı kullanmaz. Adı 1 Ocak 2027'de Dile Gel'den değişti (İngilizcede Learn English). Logoyu kullanıcı seçti (29 Aralık 2026): konuşma balonu olan halka (`logo.svg`; simgeler ondan üretilir).
 
 - **Seviyeler:** A1, A2, B1, B2, C1, C2 (`icerik.json` içinde `seviyeler`). Kullanıcı 30 Aralık 2026'da onayladı. Her seviyenin kendi haftaları ve halkası vardır; seviye değişince kelimeler ve bitmiş adımlar durur. Seçim `ayar.seviye` alanındadır.
 - **Seviye testi:** `test`, her seviyede 3 kelime, 3 boşluklu cümle, 2 dinleme (48 soru). `Kayit.siradaki` her cevaptan sonra kişinin yerini yeniden tahmin eder ve o seviyeden sorar: A2'den başlar, bir cevapla en çok bir seviye ilerler, 12 ile 24 soru arasında biter. "Bilmiyorum" tahminden sayılmaz. `seviyeBul` emin olunmayan yerde alttaki seviyeyi verir. Sonuç `sinav[tarih]` olarak hesaba yazılır. Son sözü kullanıcı söyler. Konuşma ölçülmez, sınav belgesi yerine geçmez, ekranda da böyle yazar.

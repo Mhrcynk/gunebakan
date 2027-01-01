@@ -47,7 +47,7 @@ test('gönderimden sonra bilinen günler zincirle aynıdır, ikinci eşitleme bi
   expect(gelenler({ zincir: { days: bilinen }, bilinen, bekleyen: {}, kendi: (g: string) => (bilinen[g] ? 1 : g === '2027-01-05' ? 0 : null), bas: '2027-01-04', bugun: '2027-01-08' })).toEqual({});
 });
 
-test('Geçer’in halkası Günebakan’ın haftasıyla aynıdır', () => {
+test('Sigarayı Bırak’ın halkası Günebakan’ın haftasıyla aynıdır', () => {
   const s = { ...G.bos(), tek: { birak: { g: '2027-01-07' } }, gun: { '2027-01-07': { d: 1 }, '2027-01-11': { d: 1 } } };
   // Perşembe bırakan, ilk hafta dört parça görür
   expect(G.halka(s, '2027-01-08')).toEqual([1, null, null, null]);

@@ -1,4 +1,4 @@
-/** Sayfa Arası: hesaplar ve birleştirme */
+/** Kitap Oku: hesaplar ve birleştirme */
 import { haftaHedefi } from '../../../ortak/bag';
 import { toDay } from '../calendar';
 import { Chain, goalOf } from '../chains';

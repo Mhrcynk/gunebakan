@@ -14,7 +14,7 @@ describe.each([['açık', ACIK], ['koyu', KOYU]] as const)('%s görünümde yaz�
     ['yazı, zeminde', r.ink, r.white], ['yazı, kartta', r.ink, r.sand], ['yazı, kutuda', r.ink, r.kutu], ['Yaptım düğmesi', r.on, r.tint], ['dolu yerde ikinci yazı', r.onSoft, r.tint], ['dolu düğme', r.white, r.ink],
     ['soluk yazı', r.mute, r.white], ['soluk yazı, kartta', r.mute, r.sand], ['soluk yazı, kutuda', r.mute, r.kutu], ['kendi satırın', r.own, r.white], ['kendi satırın, kartta', r.own, r.sand], ['kendi satırın, kutuda', r.own, r.kutu],
     ['uyarı', r.danger, r.white], ['uyarı, kutuda', r.danger, r.kutu], ['örnek yazı', r.hint, r.white], ['örnek yazı, kutuda', r.hint, r.kutu],
-    ['Geçer kartı', r.mute, r.gecer], ['Dile Gel kartı', r.mute, r.ingilizce], ['Sayfa Arası kartı', r.mute, r.kitap],
+    ['Sigarayı Bırak kartı', r.mute, r.gecer], ['İngilizce Öğren kartı', r.mute, r.ingilizce], ['Kitap Oku kartı', r.mute, r.kitap],
   ])('%s', (_n, a, b) => expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5));
   test('boyalı halkanın üstündeki sayı seçilir', () => {
     expect(contrast(r.on, r.hatch)).toBeGreaterThanOrEqual(4.5);

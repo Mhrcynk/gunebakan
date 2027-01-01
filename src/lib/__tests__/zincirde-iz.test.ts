@@ -17,11 +17,11 @@ test('iz yalnızca bağlı zincirde ve zincirin yaşadığı haftada durur', () 
   expect(markIn(marksOf(sis, chain()), mondayOf(toDay('2027-03-11')))).toBe('Çalıkuşu bitti');
   expect(markIn(marksOf(sis, chain()), toDay('2027-03-15'))).toBe('');
 });
-test('Sayfa Arası: aynı hafta biten kitaplar tek izde, bırakılan ve silinen kitap iz bırakmaz', () => {
+test('Kitap Oku: aynı hafta biten kitaplar tek izde, bırakılan ve silinen kitap iz bırakmaz', () => {
   const s = { ...KITAP.bos(), kitap: { a: kitap('Çalıkuşu', '2027-03-09'), b: kitap('Martı', '2027-03-14'), c: kitap('Silinen', '2027-03-16', { sil: true }), d: kitap('Okunan', '', { durum: 'okuyorum' }), e: kitap('Bir', '2027-03-22'), f: kitap('İki', '2027-03-23'), g: kitap('Üç', '2027-03-24') } };
   expect(KITAP.izler(s)).toEqual({ '2027-03-08': 'Çalıkuşu ve Martı bitti', '2027-03-22': '3 kitap bitti' });
 });
-test('Dile Gel: ders beşinci adımda biter, baştan alınınca ilk bitişi de durur', () => {
+test('İngilizce Öğren: ders beşinci adımda biter, baştan alınınca ilk bitişi de durur', () => {
   const adi = (k: string) => ({ '1': 'Kahve söylemek', 'B1-1': 'Bir yer tavsiye etmek' })[k] ?? '';
   const gun = ['2027-03-01', '2027-03-02', '2027-03-03', '2027-03-04', '2027-03-08'];
   expect(DILE.izler({ hafta: { 1: { n: 0, adim: gun } } }, adi, 5)).toEqual({ '2027-03-08': '“Kahve söylemek” dersi bitti' });
