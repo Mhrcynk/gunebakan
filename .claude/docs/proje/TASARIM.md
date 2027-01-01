@@ -2,12 +2,20 @@
 
 Yön: Güneş. Kapanan her halka doğan bir güneştir. Renk ve yazı ölçüleri `src/theme.ts` içinde.
 
-- Yazı: tek aile, Nunito (29 Aralık 2026'da kullanıcı seçti; fırça yazısı küçük boyda okunmuyordu). Ad, başlıklar, düğmeler, zincir adları ve sayılar 900 (`font.heavy`), cümleler 600 (`font.regular`). `fontWeight` verilmez.
+- Yazı: tek aile, Nunito (29 Aralık 2026'da kullanıcı seçti; fırça yazısı küçük boyda okunmuyordu). Ad, başlıklar, düğmeler, zincir adları ve sayılar 900 (`font.heavy`), cümleler 600 (`font.regular`), kısa vurgular 700 (`font.strong`), defterden alıntı 400 (`font.book`). `fontWeight` verilmez.
 - Logo uygulamadaki kapanmış halkanın kendisidir (29 Aralık 2026, kullanıcı seçti): dört parça, boyalı güneş, üç ışın. Ayçiçeği yaprağı kullanılmaz, uygulama ekranlarına uymuyor. Kaynak `assets/logo.svg`; uygulama içi hâli `Brand.tsx`. Adın yanında halkanın ortası yazının ortasıyla hizalanır, ışınlar yukarı taşar (`HALKA_PAYI`).
 - Logo ile uygulama aynı dildir: kalın, yuvarlak uçlu parçalar (`penWidth`, yarıçap 34 ve üstü), sıradaki parça turuncu (`next`), zemin rengi `sand`. Yeni parça turuncunun üstüne koyu çizilir. Widget da aynı kuralı izler.
 - Çizgi: kurşun kalem. Aynı halka her açılışta aynı çizilir (tohumlu rastgelelik).
 - Çizim kendi kendine olur. Kalem ve gülen yüz bilerek yok.
 - Bilgisayarda ana ekran ikiye bölünür: solda liste, sağda seçilen zincir. Öbür ekranlar ortada telefon eninde durur (`Frame`, `src/lib/stage.ts`).
+
+## Günlük görünüm · 1 Ocak 2027
+
+- Açık zeminde sıcak beyaz, kutularda beyaz kullanılır. Koyu görünüm Kömür olarak kalır.
+- Bugün ekranında manzara toplam ilerlemeyi gösterir. Güneşin yeri `dayParts` ile belirlenir. Başlığın yanındaki parçalı halka yalnızca `mustParts` içindir.
+- Öndeki kutunun eylemi tam genişlikte, zemini yazı rengindedir. Diğer kutularda açık takvim, tamamlandı bilgisi ve işaretleme düğmesi birbirinden bağımsızdır. Dar ekranda düğme alta iner.
+- Yıl çiziminde bu hafta daha belirgin, ilerideki haftaların çizgisi incedir. Basılı yıl sayfasının yerleşimi aynıdır.
+- Birlikte ekranında en yakın ortak hedef ve halkalar görünür. Uygulamalar kendi renklerinde, varsa özetleriyle gösterilir. Ben sekmesindeki dişli Ayarlar sayfasını açar.
 
 ## Hareket
 Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazılmaz. Yaylar beUI Native'den, süreler transitions.dev'den uyarlandı.
@@ -82,8 +90,8 @@ Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnı
 
 ## Kutular (31 Aralık 2026)
 
-- İnce kenarlı beyaz kutu (`Box`, köşe 26, kenar 2 `line`): dokunulan ya da birbirine ait olan şey. Her zincir bir kutu, birbirine ait satırlar tek kutu (`Box rows`), son satırın çizgisi görünmez. `Row` ve `PersonRow` hep kutunun içindedir.
-- Kum rengi ya da uygulamanın soluk rengi: yalnızca okunan ya da karar isteyen kart (`Card`, haber, çağrı, giriş kartı).
+- İnce kenarlı beyaz kutu (`Box`, köşe 22, kenar 1 `line`): dokunulan ya da birbirine ait olan şey. Her zincir bir kutu, birbirine ait satırlar tek kutu (`Box rows`), son satırın çizgisi görünmez. `Row` ve `PersonRow` hep kutunun içindedir.
+- Kum rengi ya da uygulamanın soluk rengi: öne çıkan zincir, yan uygulama veya karar isteyen kart (`Card`, haber, çağrı, giriş kartı).
 - Aynı türden komşular aynı boydadır (31 Aralık 2026, kullanıcı kuralı): açıklama tek satır ve kısa, haftanın sayısı gibi değişen bilgi öğenin kendi ekranında durur. Kullanıcının yazdığı ad listede tek satırda kesilir.
 - Satırın başındaki simge boyalıdır, çevresinde halka yoktur (`Simge`, yan uygulamada `Dock.im`).
 - Uygulamalar ekranında her yan uygulama Bugün'deki zincirler gibi kendi kutusundadır: logo, ne işe yaradığı (iki sözcük, hiç değişmez), kendi renginde dolu düğmesi ("Devam et" ya da "Başla") ve zincir anahtarı (31 Aralık 2026, kullanıcı seçti, "Bugün gibi kutular"). Düğmenin rengi `renk.js` içindeki `gecerBoya`, `gecerTara` ve eşleridir, yan uygulamanın `--dolu` ve `--dsea` değerleriyle aynı kalır.

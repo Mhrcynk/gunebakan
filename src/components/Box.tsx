@@ -5,7 +5,7 @@ import { color } from '@/theme';
 
 /** İnce kenarlı kutu: bir zincir ya da birbirine ait satırlar tek kutudadır. rows: içinde alt alta satır var, sonuncunun çizgisi görünmez */
 export const Box = ({ children, rows, style }: { children: ReactNode; rows?: boolean; style?: StyleProp<ViewStyle> }) => (rows && !Children.toArray(children).length ? null : (
-  <View style={[{ borderWidth: 2, borderColor: color.line, borderRadius: 26, backgroundColor: color.kutu, overflow: 'hidden' }, rows && { paddingLeft: 14, paddingRight: 16, marginTop: 8 }, style]}>
+  <View style={[{ borderWidth: 1, borderColor: color.line, borderRadius: 22, backgroundColor: color.kutu, overflow: 'hidden' }, rows && { paddingLeft: 14, paddingRight: 16, marginTop: 8 }, style]}>
     {rows ? <View style={{ marginBottom: -1 }}>{children}</View> : children}
   </View>
 ));

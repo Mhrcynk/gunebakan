@@ -121,7 +121,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       ) : tip ? (
         <Press to={0.97} accessibilityRole="button" accessibilityLabel={iki(`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`, `At the end of the chain: ${tip.aim.ad}, ${aimLine(tip)}`)} onPress={toTip} style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 145 * scale }}>
           <Txt kind="title" numberOfLines={2} style={[{ textAlign: 'center' }, fit(tip.aim.ad, 220 * scale, 29, 2)]}>{tip.aim.ad}</Txt>
-          <Txt kind="note" style={{ textAlign: 'center' }}>{aimLine(tip)}</Txt>
+          <Txt kind="note" style={{ textAlign: 'center' }}>{tip.kind === 'going' ? `${tip.done}/${tip.aim.n} · ` : ''}{aimLine(tip)}</Txt>
         </Press>
       ) : (
       <View pointerEvents="none" style={{ position: 'absolute', left: 529 * scale, width: 220 * scale, top: 150 * scale }}>
@@ -201,7 +201,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         ) : tip ? (
           <Press to={0.97} accessibilityRole="button" accessibilityLabel={iki(`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`, `At the end of the chain: ${tip.aim.ad}, ${aimLine(tip)}`)} onPress={toTip} style={[at(453), { minHeight: 64 }]}>
             <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 178 * scale, 23.5 * f)]}>{tip.aim.ad}</Txt>
-            <Txt kind="note" style={{ textAlign: 'center', fontSize: 14 * f, lineHeight: 20 * f }}>{aimLine(tip)}</Txt>
+            <Txt kind="note" style={{ textAlign: 'center', fontSize: 14 * f, lineHeight: 20 * f }}>{tip.kind === 'going' ? `${tip.done}/${tip.aim.n} · ` : ''}{aimLine(tip)}</Txt>
           </Press>
         ) : words(452, low.big, low.small)}
       </View>
@@ -216,7 +216,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
         {kind === 'circle' && tip && (
           <Press to={0.97} accessibilityRole="button" accessibilityLabel={iki(`Zincirin ucunda: ${tip.aim.ad}, ${aimLine(tip)}`, `At the end of the chain: ${tip.aim.ad}, ${aimLine(tip)}`)} onPress={toTip} style={{ position: 'absolute', left: 138 * scale, width: 114 * scale, top: (290 - CROP.top) * scale, minHeight: 92 * scale, justifyContent: 'center' }}>
             <Txt kind="title" numberOfLines={3} style={[{ textAlign: 'center' }, tipFit(tip.aim.ad, 114 * scale, 21)]}>{tip.aim.ad}</Txt>
-            <Txt kind="note" style={{ textAlign: 'center' }}>{aimLine(tip)}</Txt>
+            <Txt kind="note" style={{ textAlign: 'center' }}>{tip.kind === 'going' ? `${tip.done}/${tip.aim.n} · ` : ''}{aimLine(tip)}</Txt>
           </Press>
         )}
         {kind === 'circle' && !tip && (

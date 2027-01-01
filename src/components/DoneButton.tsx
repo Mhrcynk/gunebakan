@@ -2,7 +2,7 @@ import { StyleProp, useWindowDimensions, View, ViewStyle } from 'react-native';
 
 import { Chain, didLabel, didToday, doneLabel, doneToday } from '@/lib/chains';
 import { useLook } from '@/lib/look';
-import { font } from '@/theme';
+import { color, font } from '@/theme';
 import { Press } from './motion';
 import { Button, Icon, Txt } from './ui';
 import { iki, kucult } from '../../ortak/dil';
@@ -19,10 +19,16 @@ export const useDoneWidth = () => {
  * Bugünü işaretleyen düğme. Bugün ekranında ve zincirin içinde aynıdır. wide: dar telefonda kendi satırında.
  * Yapılınca düğme gibi durmaz, tik ve "Yaptın" yazar. Dokununca günün sayfası açılır: yarına satır ve geri alma oradadır
  */
-export const DoneButton = ({ chain, done, onPress, wide, style }: { chain: Chain; done: boolean; onPress: () => void; wide?: boolean; style?: StyleProp<ViewStyle> }) => {
+export const DoneButton = ({ chain, done, onPress, wide, featured, style }: { chain: Chain; done: boolean; onPress: () => void; wide?: boolean; featured?: boolean; style?: StyleProp<ViewStyle> }) => {
   const width = useDoneWidth();
   const place = [{ minHeight: TALL, paddingHorizontal: 4 }, !wide && { width }, style];
   const say = (today: string) => `${chain.name}: ${kucult(today)}`;
+  if (featured && !done) return (
+    <Press accessibilityRole="button" accessibilityLabel={say(doneToday(chain))} onPress={onPress} style={[...place, { flexDirection: 'row', gap: 8, borderRadius: 16, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' }]}>
+      <Icon name="check" size={20} tint={color.white} />
+      <Txt style={{ color: color.white, fontFamily: font.heavy }}>{doneLabel(chain)}</Txt>
+    </Press>
+  );
   if (!done) return <Button small title={doneLabel(chain)} accessibilityLabel={say(doneToday(chain))} onPress={onPress} style={place} />;
   return (
     <Press accessibilityRole="button" accessibilityLabel={iki(`${say(didToday(chain))}, günün sayfasını aç`, `${say(didToday(chain))}, open the day’s page`)} hitSlop={4} onPress={onPress} style={[...place, { paddingHorizontal: 0, alignItems: 'center', justifyContent: 'center' }]}>

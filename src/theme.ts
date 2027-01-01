@@ -10,6 +10,8 @@ export const color = Object.fromEntries(
 
 /** Tek yazı ailesi: düz, okunaklı, uçları logodaki parçalar gibi yuvarlak */
 export const font = {
+  book: 'Nunito_400Regular',
+  strong: 'Nunito_700Bold',
   /** Ad, başlıklar, düğmeler, zincir adları ve sayılar: logonun kalınlığında */
   heavy: 'Nunito_900Black',
   /** Okunacak cümleler */

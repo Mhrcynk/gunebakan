@@ -40,6 +40,7 @@ export type CloudState = {
   devices: string[];
   /** Yan uygulamaların bağlı zincirleri ve haftaları */
   sisters: SisterNotes;
+  savings?: number;
   /** Yan uygulamayı zincire bağlar, boş kimlik bağı kaldırır. Hesapta da girişsizde de çalışır */
   linkSister: (id: SisterId, chain: string) => void;
   saveDevice: (device: string, sub: string | null) => Promise<void>;
@@ -191,6 +192,7 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
       fetching: status === 'in' && !synced.base && !error,
       pushKey: extra.key,
       devices: extra.devices,
+      savings: uid && extra.savings?.uid === uid ? extra.savings.total : undefined,
       sisters: settled(uid ? { ...box, ...extra.sisters } : box),
       linkSister: (id, chain) => {
         const ask = { zincir: chain, z: Date.now() };

@@ -9,6 +9,9 @@ import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
 import { ChainCard } from '@/components/ChainCard';
+import { Brand } from '@/components/Brand';
+import { Daybreak } from '@/components/Daybreak';
+import { daily } from '@/lib/daily';
 import { DAY_SUN, DaySun } from '@/components/DaySun';
 import { News } from '@/components/News';
 import { MomentCard } from '@/components/Moment';
@@ -17,9 +20,8 @@ import { EDGE, TabHead, topRoom } from '@/components/Head';
 import { Button, IconButton, Txt } from '@/components/ui';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
-import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
-import { BLANK, Chain, dayParts, goalOf, isLive, mustParts, nextMoment, nextNudge, shownIn } from '@/lib/chains';
-import { useLook } from '@/lib/look';
+import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
+import { BLANK, Chain, goalOf, nextMoment, nextNudge, shownIn } from '@/lib/chains';
 import { dueMonth } from '@/lib/month';
 import { isSeen } from '@/lib/tips';
 import { openUrge } from '@/lib/urge';
@@ -47,7 +49,6 @@ function Today() {
   const { state, today, dispatch, markDay, saveFailed, cloud, together } = useStore();
   const insets = useSafeAreaInsets();
   const { width, height, split, full } = useStage();
-  const { scale } = useLook();
   const mark = useMark(true);
   const scroll = useRef<ScrollViewInstance>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -56,7 +57,7 @@ function Today() {
   // Hesaptan hep birlikte gelen zincirler yeni eklenmiş sayılmaz
   if (!known.current.size && state.chains.length > 1) state.chains.forEach((c) => known.current.add(c.id));
   const week = mondayOf(today);
-  const live = state.chains.filter((c) => isLive(c, today));
+  const { rows: live, lead, must, progress, complete: all } = daily(state.chains, today);
   // Yan tutulan telefonda yedi gün ekrana yayılmaz, ortada durur
   const lane = Math.min(width - insets.left - insets.right, 560);
 
@@ -68,10 +69,6 @@ function Today() {
   const rows = past ? state.chains.filter((c) => shownIn(c, shownWeek)) : live;
   const older = state.chains.some((c) => mondayOf(toDay(c.start)) < shownWeek);
   const go = (weeks: number) => setBack(weeks ? { day: today, weeks } : null);
-  const { all: due, left } = dayParts(state.chains, today);
-  const all = due.length > 0 && !left.length;
-  // Başlığın yanındaki halka: bugün mutlaka yapılması gereken iş kadar parça, öyle bir iş yoksa halka da yok
-  const must = mustParts(state.chains, today);
   const sun = !past && must.all.length > 0;
   /** Geçmiş gün olduğu yerde işaretlenir ya da işareti kalkar */
   const togglePast = (c: Chain, d: Day) => {
@@ -163,21 +160,34 @@ function Today() {
   // Eski haftada bitmiş zincire de girilir
   const shown = (past ? rows : live).find((c) => c.id === open) ?? live[0];
   const title = ago === 1 ? iki('Geçen hafta', 'Last week') : past ? iki(`${ago} hafta önce`, `${ago} weeks ago`) : iki('Bugün', 'Today');
-  // Uzun tarih dar ekranda alt satıra inip satırları oynatmasın
-  const done = iki(`${formatDayLong(today)}, bugün tamam`, `${formatDayLong(today)}, all done`);
-  const note = past ? formatWeek(shownWeek) : !all ? formatDayLong(today) : done.length * 8.2 * scale < lane - 140 ? done : iki(`${formatDay(today)}, tamam`, `${formatDay(today)}, all done`);
-  const buttons = [older, past, !past && (live.length > 0 || together.calls.length > 0)].filter(Boolean).length;
-  const head = (
-    <TabHead title={title} note={note} room={buttons * 48 + (sun ? DAY_SUN + 6 : 0)} ring={!past} mark={sun && <DaySun n={must.all.length - must.left.length} total={must.all.length} />} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
+  // Güneşin yanına sığan tarih
+  const note = past ? formatWeek(shownWeek) : all ? iki('Bugün tamam', 'All done today') : formatDayLong(today);
+  const buttons = older ? 2 : 1;
+  const head = past ? (
+    <TabHead title={title} note={note} room={buttons * 48} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
       {older && <IconButton icon="back" label={iki('Önceki hafta', 'Previous week')} onPress={() => go(ago + 1)} />}
-      {past && <IconButton icon="next" label={ago === 1 ? iki('Bu haftaya dön', 'Back to this week') : iki('Sonraki hafta', 'Next week')} onPress={() => go(ago - 1)} />}
-      {!past && (live.length > 0 || together.calls.length > 0) && <IconButton ring="full" icon="plus" label={iki('Yeni zincir ekle', 'Add a new chain')} onPress={add} />}
+      <IconButton icon="next" label={ago === 1 ? iki('Bu haftaya dön', 'Back to this week') : iki('Sonraki hafta', 'Next week')} onPress={() => go(ago - 1)} />
     </TabHead>
+  ) : (
+    <View style={{ marginHorizontal: EDGE, marginBottom: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
+        <Brand size={17} />
+        <View style={{ flexDirection: 'row', marginRight: -4 }}>
+          {older && <IconButton icon="back" label={iki('Önceki hafta', 'Previous week')} onPress={() => go(1)} />}
+          {(live.length > 0 || together.calls.length > 0) && <IconButton ring="full" icon="plus" label={iki('Yeni zincir ekle', 'Add a new chain')} onPress={add} />}
+        </View>
+      </View>
+      <View style={{ minHeight: 116, paddingBottom: 36 }}>
+        <Daybreak progress={progress} width={lane - EDGE * 2} />
+        <TabHead title={title} room={sun ? DAY_SUN + 6 : 0} mark={sun && <DaySun n={must.all.length - must.left.length} total={must.all.length} />} />
+        <Txt accessibilityLiveRegion="polite" style={{ color: color.mute, width: '57%' }}>{note}</Txt>
+      </View>
+    </View>
   );
   const body = (
     <>
       {!past && <News />}
-      {!past && (nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />)}
+      {!past && nudge && <MomentCard nudge={nudge} />}
       {!past && live.length === 0 && !cloud.fetching && !together.calls.length && (
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
           <Ring bare size={168} n={3} goal={4} next />
@@ -195,6 +205,8 @@ function Today() {
               <ChainCard
                 key={`${c.id}-${shownWeek}`}
                 chain={c}
+                featured={!past && c === lead}
+                urgent={!past && must.left.includes(c)}
                 last={open === c.id}
                 week={shownWeek}
                 today={today}
@@ -222,6 +234,7 @@ function Today() {
             ))}
         </View>
       )}
+      {!past && !nudge && <HomeTipCard tip={tip} onClose={close} />}
       {(saveFailed || !!cloud.error) && (
         <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginHorizontal: EDGE }}>{saveFailed ? iki('Son değişiklik kaydedilemedi. Cihazda boş yer olduğundan emin ol.', 'The last change couldn’t be saved. Make sure there’s free space on your device.') : cloud.error}</Txt>
       )}

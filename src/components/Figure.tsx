@@ -25,8 +25,8 @@ export const Later = memo(function Later({ cx, cy, r, date }: { cx: number; cy: 
   const size = r < 20 ? r * 0.95 : r * 0.8;
   return (
     <G>
-      <Circle cx={cx} cy={cy} r={r} fill={color.white} stroke={color.faint} strokeWidth={r < 20 ? 1.5 : 2} />
-      <SvgText x={cx} y={cy + size * 0.353} textAnchor="middle" fontFamily={font.heavy} fontSize={size} fill={color.mute}>{date}</SvgText>
+      <Circle cx={cx} cy={cy} r={r} fill={color.white} stroke={color.faint} strokeWidth={r < 20 ? 1 : 1.4} />
+      <SvgText x={cx} y={cy + size * 0.353} textAnchor="middle" fontFamily={font.regular} fontSize={size} fill={color.mute}>{date}</SvgText>
     </G>
   );
 });
@@ -89,6 +89,7 @@ export function FigureArt({ chain, weeks, today, wide = false, selected, shared,
         if (!paper && l.kind !== 'one' && i !== sel && !lived(w)) return <Later key={w} cx={x} cy={y} r={R - 1.6 * k} date={dateOf(w)} />;
         return (
           <G key={w}>
+            {!paper && !on && w === current && weeks.length > 1 && <Circle cx={x} cy={y} r={R * 1.17} fill={color.sand} stroke={color.sun} strokeWidth={1.5} />}
             {on && <Circle cx={x} cy={y} r={big + PICKED_HALO} fill={color.white} />}
             {on && <Circle cx={x} cy={y} r={big + PICKED_HALO - 2} fill={color.tint} />}
             <RingShape

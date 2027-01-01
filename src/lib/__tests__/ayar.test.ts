@@ -34,8 +34,10 @@ test('anlamı olan simge boyalıdır, yalın kalan yalnızca işaretlerdir', () 
     expect([a, kendi.filter((ad) => ad in BOYALI && ad !== 'mik')]).toEqual([a, []]);
   }
 });
-test('Ben ekranındaki her satırın simgesi var', () => {
-  const satir = oku('src/app/(tabs)/settings.tsx').match(/<Row [^>]*?title/g) ?? [];
+test('Ben ekranından ayarlara ulaşılır ve iki ekrandaki her satırın simgesi vardır', () => {
+  expect(oku('src/app/(tabs)/settings.tsx')).toContain("router.push('/preferences')");
+  expect(oku('src/app/preferences.tsx')).toContain('icon="zil"');
+  const satir = (oku('src/app/(tabs)/settings.tsx') + oku('src/app/preferences.tsx')).match(/<Row [^>]*?title/g) ?? [];
   expect(satir.length).toBeGreaterThan(5);
   expect(satir.filter((s) => !s.includes('icon='))).toEqual([]);
 });
@@ -44,6 +46,6 @@ test('geri oku olan her ekranın başlığı büyüktür', () => {
 });
 test('arkadaş ekleme ve paylaşma yalnızca Günebakan’da durur', () => {
   expect(oku('src/app/(tabs)/friends.tsx')).toContain('Arkadaş ekle');
-  expect(oku('src/app/(tabs)/settings.tsx')).toContain("title={iki('Uygulamayı paylaş'");
+  expect(oku('src/app/preferences.tsx')).toContain("title={iki('Uygulamayı paylaş'");
   for (const a of YAN) expect(oku(`public/${a}/uygulama.js`)).not.toMatch(/baslik: '(Arkadaş ekle|Uygulamayı paylaş)'/);
 });

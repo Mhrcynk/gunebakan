@@ -37,7 +37,7 @@ function TipCard({ icon, title, body, children }: { icon: SimgeName; title: stri
   );
 }
 
-/** Güneşlerin üstünde duran tek kart: ana ekrana ekleme, giriş ya da zincirin ucu */
+/** Zincirlerin altındaki ipucu: ana ekrana ekleme, giriş ya da zincirin ucu */
 export function HomeTipCard({ tip, onClose }: { tip: HomeTip | null; onClose: () => void }) {
   const { cloud } = useStore();
   const grow = { flexGrow: 1 };

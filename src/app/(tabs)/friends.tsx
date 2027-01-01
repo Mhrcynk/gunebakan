@@ -1,6 +1,11 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 
+import { AimRings } from '@/components/Aim';
+import { aimLine, aimState } from '@/lib/aim';
+import { useStage } from '@/lib/stage';
+import { whyNot } from '@/state/together';
 import { Box } from '@/components/Box';
 import { EmptySeat } from '@/components/Duo';
 import { Fold } from '@/components/Fold';
@@ -13,7 +18,7 @@ import { Chevron, TabHead } from '@/components/Head';
 import { Button, IconButton, Txt } from '@/components/ui';
 import { DAY, formatDay, localToday, mondayOf } from '@/lib/calendar';
 import { isLive } from '@/lib/chains';
-import { andList, friendLine, groupSay, seatsOf, startsLine } from '@/lib/together';
+import { andList, friendLine, groupSay, raySent, rayWeek, seatsOf, startsLine } from '@/lib/together';
 import { useInvite } from '@/state/useInvite';
 import { useStore } from '@/state/store';
 import { color, font } from '@/theme';
@@ -52,6 +57,17 @@ function List() {
   const week = mondayOf(today);
   const none = !!friends && !friends.length && !links.length;
   const shared = state.chains.filter((c) => isLive(c, today)).flatMap((c) => { const g = together.groupOf(c); return g ? [{ c, g }] : []; });
+  const { width } = useStage();
+  const [sending, setSending] = useState('');
+  const [failure, setFailure] = useState('');
+  const nearest = shared.flatMap(({ c, g }) => {
+    const s = g.mates.length ? aimState(c, g, today) : null;
+    return s ? [{ c, g, s }] : [];
+  }).sort((a, b) => a.s.left - b.s.left)[0];
+  const rays = shared.flatMap(({ c, g }) => g.mates.flatMap((m) => {
+    const w = rayWeek(m, g, today);
+    return w === null || raySent(m, g, w) ? [] : [{ c, m, w, key: `${c.id}-${m.uid}-${w}` }];
+  }));
   const chainNote = ({ c, g }: (typeof shared)[number]) => {
     if (!g.mates.length) return iki('Arkadaşın bekleniyor', 'Waiting for your friend');
     const soon = startsLine(c, g, week);
@@ -78,6 +94,35 @@ function List() {
       {!friends && <Txt accessibilityLiveRegion="polite" style={{ color: color.mute, marginTop: 8 }}>{iki('Arkadaşların geliyor…', 'Your friends are loading…')}</Txt>}
       {together.closed && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginVertical: 6 }}>{iki('Arkadaş listesi şu an açılamıyor. Biraz sonra yeniden dene.', 'The friends list can’t be opened right now. Try again in a while.')}</Txt>}
       <Calls />
+      {nearest && (
+        <Box style={{ marginTop: 12, backgroundColor: color.sand, borderColor: color.tint }}>
+          <Press accessibilityRole="button" onPress={() => router.push({ pathname: '/aim/[id]', params: { id: nearest.c.id } })} style={{ padding: 16 }}>
+            <Txt kind="note" style={{ color: color.own }}>{iki('Ortak hedefiniz', 'Shared goal')} · {nearest.c.name}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Txt kind="title" style={{ flex: 1 }}>{nearest.s.aim.ad}</Txt>
+              <Chevron />
+            </View>
+            <Txt style={{ fontFamily: font.strong }}>{nearest.s.done} / {nearest.s.aim.n} · {aimLine(nearest.s)}</Txt>
+            {nearest.s.kind === 'going' && <View style={{ marginTop: 10 }}><AimRings live width={Math.min(width, 430) - 88} n={nearest.s.aim.n} done={nearest.s.done} chain={nearest.c} g={nearest.g} /></View>}
+          </Press>
+        </Box>
+      )}
+      {rays.map(({ c, m, w, key }) => (
+        <View key={key} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 12 }}>
+          <View style={{ flex: 1, minWidth: 130 }}>
+            <Txt kind="strong">{m.ad}</Txt>
+            <Txt kind="note">{c.name} · {w === week ? iki('Halkasını kapattı', 'Closed their ring') : iki('Geçen haftayı kapattı', 'Closed last week')}</Txt>
+          </View>
+          <Button small title={sending === key ? iki('Gönderiliyor', 'Sending') : iki('Işın gönder', 'Send a ray')} disabled={!!sending} accessibilityLabel={iki(`${c.name} için ${m.ad} arkadaşına ışın gönder`, `Send a ray to ${m.ad} for ${c.name}`)} onPress={async () => {
+            setSending(key);
+            setFailure('');
+            try { await together.sendRay(c, m, w); }
+            catch (e) { setFailure(whyNot(e)); }
+            finally { setSending(''); }
+          }} />
+        </View>
+      ))}
+      {!!failure && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 8 }}>{failure}</Txt>}
       {shared.length > 0 && <Head>{iki('Zincirleriniz', 'Your shared chains')}</Head>}
       <Box rows>{shared.map((x) => (
         <Press key={x.c.id} to={0.985} accessibilityRole="button" accessibilityLabel={`${x.c.name}: ${chainNote(x)}`} onPress={() => router.push({ pathname: '/together/[id]', params: { id: x.c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>

@@ -44,7 +44,7 @@ export const ACIK = {
   /** Bilgisayarda sütunun iki yanı */
   side: '#EFE7D6',
   /** Zemin. Koyu düğmenin yazısı da budur */
-  white: '#FFFFFF',
+  white: '#FFFCF6',
   /** Dolu düğmenin üstüne gelince */
   hover: '#443B28',
   press: 'rgba(42,36,24,0.07)',

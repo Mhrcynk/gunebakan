@@ -396,3 +396,7 @@ On sitenin ana sayfasına bakıldı, parçalar tek tek açılmadı.
 | kobra.systems, uiarc.dev, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
 
 Boş günün, Dönüş halkası ve Defterden gelen (aynı gün) yeni ekran açmadı: var olan satır, halka ve kapanış ekranı.
+
+## 1 Ocak 2027 · Günlük görünüm
+
+On kaynak gözden geçirildi. Kobra'nın açılır bölüm örneğinden, tek satırdan haftayı açma fikri alındı. Tarihler ve işaretleme Günebakan'ın kendi bileşenlerini kullanır. Hareket, çizim, veri gösterimi ve ayar sayfası için yeni bağımlılık eklenmedi. Affect UI sayfası bu kontrolde açılamadı.

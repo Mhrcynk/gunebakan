@@ -2,6 +2,7 @@ import { dil } from '../../ortak/dil';
 import type { Cloud } from './cloud';
 import { cloudConfig } from './cloudConfig';
 import { GONE, ownPart, Tree } from './cloudDoc';
+import { savings } from './savings';
 import type { SisterNotes } from './sisters';
 import type { Bond, GroupDoc } from './together';
 
@@ -101,8 +102,8 @@ export const openCloud = async (): Promise<Cloud | null> => {
         (snap) => {
           // Çevrimdışıyken "kayıt yok" cevabı yalnızca bilinmiyor demektir
           if (snap.exists()) {
-            const all = snap.data() as Tree & { anahtar?: string; cihazlar?: Record<string, { dil?: string }>; yan?: SisterNotes };
-            onExtra({ key: all.anahtar ?? '', devices: Object.keys(all.cihazlar ?? {}), english: Object.entries(all.cihazlar ?? {}).filter(([, d]) => d.dil === 'en').map(([k]) => k), sisters: all.yan ?? {} });
+            const all = snap.data() as Tree & { anahtar?: string; cihazlar?: Record<string, { dil?: string }>; yan?: SisterNotes; gecer?: unknown };
+            onExtra({ savings: { uid, total: savings(all.gecer) }, key: all.anahtar ?? '', devices: Object.keys(all.cihazlar ?? {}), english: Object.entries(all.cihazlar ?? {}).filter(([, d]) => d.dil === 'en').map(([k]) => k), sisters: all.yan ?? {} });
             onTree(ownPart(all));
           }          else if (!snap.metadata.fromCache) onTree({});
         },

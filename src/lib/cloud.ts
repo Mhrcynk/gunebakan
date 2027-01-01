@@ -41,7 +41,7 @@ export type Groups = {
   leave: (kod: string, uid: string, starter?: string) => Promise<void>;
   remove: (kod: string) => Promise<void>;
 };
-export type Extra = { /** Bildirim göndericisinin açık anahtarı */ key: string; devices: string[]; /** Bildirimi İngilizce alan cihazlar */ english: string[]; /** Yan uygulamaların bağlı zincirleri ve haftaları */ sisters: SisterNotes };
+export type Extra = { savings?: { uid: string; total?: number }; /** Bildirim göndericisinin açık anahtarı */ key: string; devices: string[]; /** Bildirimi İngilizce alan cihazlar */ english: string[]; /** Yan uygulamaların bağlı zincirleri ve haftaları */ sisters: SisterNotes };
 export type Cloud = {
   onAccount: (handle: (a: Account | null) => void) => () => void;
   signIn: () => Promise<void>;
