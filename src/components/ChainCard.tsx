@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { bandsOf } from '@/lib/bands';
 import { DAY, Day, dateOf, daysShort, formatDayLong, toDay, toISO } from '@/lib/calendar';
 import { Chain, closesOn, countIn, daysIn, endOf, goalOf, nextIn, isWaiting, lineFor, needsAll, slips, weekLine } from '@/lib/chains';
 import { offOf, worksIn } from '@/lib/workdays';
@@ -17,7 +18,7 @@ import { Burst } from './Burst';
 import { DONE_WIDTH, DoneButton, useDoneWidth } from './DoneButton';
 import { EmptySeat } from './Duo';
 import { Enter, Press, Swap } from './motion';
-import { bandsOf, OffBand, OffWord } from './OffBand';
+import { OffBand, OffWord } from './OffBand';
 import { Rays } from './Rays';
 import { Fresh, RingShape } from './Ring';
 import { Button, IconButton, sized, Txt } from './ui';
@@ -139,6 +140,8 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
   const from = toDay(chain.start);
   // Başlamamış ya da bitmiş zincir bugünden bir şey istemez
   const asks = !past && !chain.archived && !isWaiting(chain, today) && endOf(chain) > today;
+  // Tatil ve izin başlamamış zincirde de düğmenin yerinde yazar
+  const says = asks || (!past && !chain.archived && isWaiting(chain, today));
   return (
     <Box style={[{ width, paddingHorizontal: PAD, paddingTop: 7, paddingBottom: 10, marginTop: 9, borderRadius: 24 }, on && { borderColor: color.ink }]}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, back]} />
@@ -160,7 +163,8 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
             const day = week + i * DAY;
             const marked = !!chain.days[toISO(day)];
             const inside = day >= from && day < endOf(chain);
-            const no = work && inside && !marked ? offOf(chain, day) : null;
+            // Zincir daha başlamadıysa da tatil ve izin kendi adıyla yazar
+            const no = work && day < endOf(chain) && !marked ? offOf(chain, day) : null;
             // Hafta sonunun yeri boş durur ki günler öteki kutularla alt alta gelsin
             if (no === 'hafta' || (work && !inside && !marked && i > 4)) return <View key={day} style={{ width: cell, height: NAME + TALL }} />;
             if (no) return (
@@ -171,7 +175,7 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
             return <Spot key={day} name={day === today && cell >= 42 ? iki('Bugün', 'Today') : short} day={day} today={today} cell={cell} marked={marked} inside={inside || marked} need={all && day > today && !marked} locked={chain.archived} seed={i + chain.id.charCodeAt(chain.id.length - 1)} label={`${chain.name}, ${formatDayLong(day)}${day === today ? iki(', bugün', ', today') : !inside ? iki(', zincirde değil', ', not in the chain') : day > today ? iki(', henüz gelmedi', ', not here yet') : ''}`} onPress={() => onDay(day)} />;
           })}
         </View>
-        {asks && off && !under && <OffWord kind={off} width={doneWidth} />}
+        {says && off && !under && <OffWord kind={off} width={doneWidth} />}
         {asks && !off && !under && <DoneButton chain={chain} done={done} onPress={() => onDay(today)} />}
       </View>
       {asks && !off && under && <DoneButton wide chain={chain} done={done} onPress={() => onDay(today)} style={{ marginTop: 8 }} />}

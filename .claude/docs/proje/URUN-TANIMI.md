@@ -19,7 +19,8 @@ Kullanıcı istedi: iş hayatına uyan zincir, hafta sonu yok, resmi tatil yok, 
 - Resmi tatiller `ortak/isgunu.js` içinde, 2035 sonuna kadar (bayramlar Diyanet'in dini günler listesinden tek tek okundu). 2036'dan önce listeye eklenir. Arife ve 28 Ekim yarım gündür, iş günü sayılır.
 - İzin bir kez girilir, bütün iş günü zincirlerine işlenir: Ben, İzin günlerin (`leave.tsx`, `leave-add.tsx`). Zincir ekranında da satırı vardır. Yeni zincir ve Düzenle'de anahtar açılınca hemen altında durur (`LeaveRow`): izin yoksa "İzin ekle" doğrudan eklemeyi, varsa "İzin günlerin" listeyi açar; yazılanlar kaybolmaz. İzin zincirden ayrı kaydedilir: zincirden vazgeçilse de kalır, Ben'deki satır da o yüzden izin varken durur (kullanıcı izin girişini bulamadı, 31 Aralık 2026). Hafta sonu ve tatil izinden sayılmaz.
 - Bütün haftası izin ya da tatil olan halka dinlenir (`restsIn`): ne boş ne kapanmış sayılır, yılın güneşinde yeri yoktur, zincirin ucundakini bir hafta kaydırır. İzinliyken yapılan gün yine sayılır ve o halkayı kapatır.
-- Tatilde çalışan, o güne dokunup "O gün çalışıyorum" der (`off/[day].tsx`).
+- Tatil ve izin, zincir daha başlamadıysa da gününde ve düğmenin yerinde yazar (kullanıcı 1 Ocak 2027'de "bugün neden tatil yazmıyor" diye sordu; önceden yalnızca nokta vardı). Halkanın hesabı değişmez, yalnızca görünür.
+- Tatilde çalışan, o güne dokunup "O gün çalışıyorum" der (`off/[day].tsx`). O gün süren iş günü zinciri yoksa bu düğme çıkmaz.
 - Arkadaş izin tarihlerini görmez, o hafta "bu hafta izinli" yazar. İzinlinin grup halkasında o hafta payı yoktur, ötekileri bekletmez.
 - Yan uygulamada izinli ya da tatil günü yapılan iş orada durur, zincire işlenmez.
 - Hesap `src/lib/workdays.ts`, testi `isgunu.test.ts`.

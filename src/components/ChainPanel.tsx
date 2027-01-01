@@ -271,7 +271,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
               {!!iz && say !== iz && <Txt kind="note" numberOfLines={2}>{iz}</Txt>}
             </View>
             {can && selected !== current && <Button small look="outline" title={iki('Bu hafta', 'This week')} accessibilityLabel={iki('Bu haftaya dön', 'Back to this week')} onPress={() => turn(null)} />}
-            {can && selected === current && off && !done && <OffWord kind={off} />}
+            {(can || (!chain.archived && isWaiting(chain, today))) && selected === current && off && !done && <OffWord kind={off} />}
             {can && selected === current && (!off || done) && <DoneButton chain={chain} done={done} onPress={() => mark(chain)} />}
           </View>
           <WeekStrip

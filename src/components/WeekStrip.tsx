@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { bandsOf } from '@/lib/bands';
 import { DAY, Day, dateOf, daysShort, formatDayLong, toDay, toISO } from '@/lib/calendar';
 import { Chain, needsAll } from '@/lib/chains';
 import { scribble } from '@/lib/pencil';
 import { offOf } from '@/lib/workdays';
 import { color, font } from '@/theme';
 import { Press } from './motion';
-import { bandsOf, OffBand } from './OffBand';
+import { OffBand } from './OffBand';
 import { iki } from '../../ortak/dil';
 
 type Props = { chain: Chain; week: Day; today: Day; size?: number; onToggle?: (day: Day, marked: boolean) => void; /** Tatil ya da izin gününe dokunuldu */ onOff?: (day: Day) => void; /** Arkadaşın satırı: gün adları yazmaz, dokunulmaz */ plain?: boolean };
@@ -29,7 +30,7 @@ export function WeekStrip({ chain, week, today, size = 40, onToggle, onOff, plai
         const off = day > today || day < toDay(chain.start);
         const isToday = day === today;
         const need = all && day > today && !marked;
-        const no = marked || day < toDay(chain.start) ? null : offOf(chain, day);
+        const no = marked ? null : offOf(chain, day);
         if (no === 'hafta') return <View key={name} style={{ width: size, minHeight: 58 }} />;
         if (no) return (
           <Press key={name} to={0.94} disabled={!onOff} accessibilityRole={onOff ? 'button' : 'text'} accessibilityLabel={`${formatDayLong(day)}, ${no === 'izin' ? iki('izinlisin', 'day off') : iki('resmi tatil', 'public holiday')}`} onPress={() => onOff?.(day)} style={{ width: size, alignItems: 'center', minHeight: 58 }}>

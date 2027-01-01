@@ -3,6 +3,7 @@ import { haftaHedefi, izinle, istenir, zincirBilgisi } from '../../../ortak/bag'
 import { emptyState, reduce, restore, type Action, type AppState } from '../../state/model';
 import { pending, reduceSynced, type Synced } from '../../state/sync';
 import { aimState, aimWeek } from '../aim';
+import { bandsOf } from '../bands';
 import { makeBackup, readBackup } from '../backup';
 import { DAY, toDay, toISO, WEEK, weekday, weeksOfYear } from '../calendar';
 import { type Chain, closesOn, countIn, daysIn, freeDays, goalOf, goalText, isAway, isClosed, nextNudge, nightAsk, raysOf, restsIn, statusText, weekLine } from '../chains';
@@ -77,6 +78,24 @@ describe('halka', () => {
     const { is: _is, ...plain } = chain({ goal: 7, izin: leave('2027-05-10', '2027-05-28') });
     for (const w of weeksOfYear(2027)) expect([goalOf(plain, w), daysIn(plain, w), restsIn(plain, w)]).toEqual([7, 7, false]);
     expect(offOf(plain, D('2027-05-17'))).toBeNull();
+  });
+});
+
+describe('haftada yazan tatil', () => {
+  const words = (c: Chain, week: string) => bandsOf(c, D(week)).map((b) => [b.i, b.n, b.word]);
+  test('zincir daha başlamadıysa da yazar: 4 Ocak zincirinde 1 Ocak tatildir', () => {
+    expect(words(chain(), '2026-12-28')).toEqual([[4, 1, 'tatil']]);
+    expect(words(chain({ start: '2027-06-10', izin: leave('2027-06-07', '2027-06-09') }), '2027-06-07')).toEqual([[0, 3, 'yıllık izin']]);
+    // Halkanın hesabı değişmez
+    expect([goalOf(chain(), D('2026-12-28')), goalOf(chain({ start: '2027-06-10' }), D('2027-06-07'))]).toEqual([5, 2]);
+  });
+  test('süren zincirde de yazar, işaretlenen günde, bitişten sonra ve her günlü zincirde yazmaz', () => {
+    expect(words(chain(), '2027-07-12')).toEqual([[3, 1, 'tatil']]);
+    expect(words(chain(), '2027-05-17')).toEqual([[0, 3, 'bayram']]);
+    expect(words(chain({ days: on('2027-07-15') }), '2027-07-12')).toEqual([]);
+    expect(words(chain({ start: '2027-06-14', weeks: 4 }), '2027-07-12')).toEqual([]);
+    const { is: _is, ...plain } = chain();
+    expect(words(plain, '2026-12-28')).toEqual([]);
   });
 });
 
