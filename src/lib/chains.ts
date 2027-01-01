@@ -208,6 +208,10 @@ export const isReturn = (c: Chain, week: Day): boolean => !!c.donus?.[toISO(week
 /** Kalan günler yetmiyor: halka yarım kalacak. Unutulan gün işaretlenirse kendiliğinden düzelir */
 export const slips = (c: Chain, week: Day, today: Day): boolean => goalOf(c, week) - countIn(c, week) > freeDays(c, week, today);
 
+/** Halkanın sıradaki parçası turuncudur: bu haftanın halkası açık ve daha işaretlenebilecek gün var. Başlamamış, dinlenen, kapanan ve geçen halkada yoktur */
+export const nextIn = (c: Chain, week: Day, today: Day): boolean =>
+  week === mondayOf(today) && isLive(c, today) && !isWaiting(c, today) && countIn(c, week) < goalOf(c, week) && freeDays(c, week, today) > 0;
+
 /** Gece yarısından bu saate kadar "bugün" demek dünü de anlatabilir */
 export const NIGHT_ENDS = 4;
 /** İşaretlemeden önce hangi gün olduğu sorulsun mu? */
@@ -275,7 +279,24 @@ export const wholeSun = (chains: Chain[], year: number): { week: Day; n: number 
 };
 
 /**
- * Günün güneşi: bugün bir şey isteyen zincirler. Başlamamış, bugün izinli ya da tatil olan sayılmaz.
+ * Günün güneşi: bugün mutlaka yapılması gereken zincirler. Bugün boş geçerse halkası bu hafta kapanamayacak olan sayılır:
+ * boş günü kalan, başlamamış, izinli, halkası kapanmış ya da artık kapanamayacak zincir sayılmaz.
+ * Gün işaretlenmemiş gibi hesaplanır ki yapılınca parça yerinde kalsın.
+ */
+export const mustParts = (chains: Chain[], today: Day): { all: Chain[]; left: Chain[] } => {
+  const key = toISO(today);
+  const week = mondayOf(today);
+  const all = chains.filter((c) => {
+    if (!isLive(c, today) || isWaiting(c, today)) return false;
+    const { [key]: _done, ...days } = c.days;
+    const open = c.days[key] ? { ...c, days } : c;
+    const need = goalOf(open, week) - countIn(open, week);
+    return !offOf(open, today) && need > 0 && need === freeDays(open, week, today);
+  });
+  return { all, left: all.filter((c) => !c.days[key]) };
+};
+/**
+ * Bugün bir şey isteyen zincirler, "bugün tamam" sözü buradan çıkar. Başlamamış, bugün izinli ya da tatil olan sayılmaz.
  * Halkası bu hafta kapanan zincir bugün işaretlenmese de tamamdır: haftada üç gün yapılan bir alışkanlık her gün istenmez
  */
 export const dayParts = (chains: Chain[], today: Day): { all: Chain[]; left: Chain[] } => {

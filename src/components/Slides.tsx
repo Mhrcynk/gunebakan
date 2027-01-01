@@ -15,7 +15,7 @@ import { iki } from '../../ortak/dil';
 
 type Art = { w: number; h: number };
 const PLAY = { key: 1, index: 2, closes: false };
-/** Yapılan günler ve onlardan oluşan halka: haftanın yedi günü altta, üçü dolu, dördüncüsü bekler */
+/** Yapılan günler ve onlardan oluşan halka: haftanın yedi günü altta, üçü dolu, sıradaki dördüncüsü turuncu */
 function Week({ w, h }: Art) {
   // Kısa ekranda çizim küçülür, okunmayacak kadar küçülen günler çizilmez
   const days = h >= 170;
@@ -24,7 +24,7 @@ function Week({ w, h }: Art) {
   const r = sky * (days ? 0.44 : 0.4);
   return (
     <View style={{ alignItems: 'center' }}>
-      <SketchRing bare width={w} height={sky} cx={w / 2} cy={sky / 2} r={r} n={3} goal={4} hot play={PLAY} />
+      <SketchRing bare width={w} height={sky} cx={w / 2} cy={sky / 2} r={r} n={3} goal={4} next play={PLAY} />
       {days && (
         <View style={{ flexDirection: 'row', height: 58 }}>
           {daysShort().map((name, i) => {

@@ -4,7 +4,7 @@ Yön: Güneş. Kapanan her halka doğan bir güneştir. Renk ve yazı ölçüler
 
 - Yazı: tek aile, Nunito (29 Aralık 2026'da kullanıcı seçti; fırça yazısı küçük boyda okunmuyordu). Ad, başlıklar, düğmeler, zincir adları ve sayılar 900 (`font.heavy`), cümleler 600 (`font.regular`). `fontWeight` verilmez.
 - Logo uygulamadaki kapanmış halkanın kendisidir (29 Aralık 2026, kullanıcı seçti): dört parça, boyalı güneş, üç ışın. Ayçiçeği yaprağı kullanılmaz, uygulama ekranlarına uymuyor. Kaynak `assets/logo.svg`; uygulama içi hâli `Brand.tsx`. Adın yanında halkanın ortası yazının ortasıyla hizalanır, ışınlar yukarı taşar (`HALKA_PAYI`).
-- Logo ile uygulama aynı dildir: kalın, yuvarlak uçlu parçalar (`penWidth`, yarıçap 34 ve üstü), bugünün parçası turuncu (`hot`), zemin rengi `sand`. Kapanışta son parça turuncu çizilir, sonra koyulaşır. Widget da aynı kuralı izler.
+- Logo ile uygulama aynı dildir: kalın, yuvarlak uçlu parçalar (`penWidth`, yarıçap 34 ve üstü), sıradaki parça turuncu (`next`), zemin rengi `sand`. Yeni parça turuncunun üstüne koyu çizilir. Widget da aynı kuralı izler.
 - Çizgi: kurşun kalem. Aynı halka her açılışta aynı çizilir (tohumlu rastgelelik).
 - Çizim kendi kendine olur. Kalem ve gülen yüz bilerek yok.
 - Bilgisayarda ana ekran ikiye bölünür: solda liste, sağda seçilen zincir. Öbür ekranlar ortada telefon eninde durur (`Frame`, `src/lib/stage.ts`).
@@ -18,7 +18,7 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Hareketi azalt açıksa çizim beklemeden tamamlanmış görünür.
 
 ## Sadelik kararları (30 Aralık 2026)
-- Uygulamanın rengi (turuncu, yeşil, bordo) halkada yalnızca bugünün parçasıdır. Geçen günler ve kapanan halka koyu çizgidir. Dört uygulamada aynıdır.
+- Uygulamanın rengi (turuncu, yeşil, bordo) halkada yalnızca sıradaki parçadır (1 Ocak 2027, önceden bugünün parçasıydı). Yapılan günler ve kapanan halka koyu çizgidir. Dört uygulamada aynıdır.
 - Geçer ve Sayfa Arası'nın halkası Günebakan'ın kalemiyle çizilir (`ortak/halka.js`, `Dock.halkaSvg`). Taralı kutu parçalar kaldırıldı. Kapanan halkada sayı beyaz zeminde durur.
 - Seyrek kullanılan iş ana ekrana ya da birlikte ekranına konmaz: "Birlikte ayarları" gibi tek satırın arkasında, `Fold` ile açılır.
 - Nasıl çalışır: üç çizimli adım açık, gerisi kapalı. Yeni açıklama buraya kapalı satır olarak eklenir.

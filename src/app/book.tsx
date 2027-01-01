@@ -10,7 +10,7 @@ import { YearTurner } from '@/components/YearTurner';
 import { PageHead } from '@/components/Head';
 import { Button, Field, Txt } from '@/components/ui';
 import { chainYear, formatWeek, toISO } from '@/lib/calendar';
-import { Chain, countIn, daysIn, goalOf, Page, allPages, pageYear } from '@/lib/chains';
+import { Chain, countIn, daysIn, goalOf, nextIn, Page, allPages, pageYear } from '@/lib/chains';
 import { markIn, marksOf } from '@/lib/marks';
 import { monthName, monthsOf } from '@/lib/month';
 import { LINE_MAX } from '@/lib/words';
@@ -19,7 +19,7 @@ import { iki } from '../../ortak/dil';
 
 /** Bir hafta: halkası ve cümlesi. Cümleye dokununca düzeltilir. */
 function Week({ chain, page, mark }: { chain: Chain; page: Page; /** O hafta biten kitap ya da ders */ mark: string }) {
-  const { dispatch } = useStore();
+  const { dispatch, today } = useStore();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(page.line);
   const save = () => {
@@ -45,7 +45,7 @@ function Week({ chain, page, mark }: { chain: Chain; page: Page; /** O hafta bit
       onPress={() => (setText(page.line), setOpen(true))}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 88, paddingVertical: 7, marginLeft: -8 }}
     >
-      <Ring bare size={80} n={countIn(chain, page.week)} goal={goalOf(chain, page.week)} days={daysIn(chain, page.week)} seed={new Date(page.week).getUTCDate()} />
+      <Ring bare size={80} n={countIn(chain, page.week)} goal={goalOf(chain, page.week)} days={daysIn(chain, page.week)} next={nextIn(chain, page.week, today)} seed={new Date(page.week).getUTCDate()} />
       <View style={{ flex: 1 }}>
         <Txt kind="label">{date}</Txt>
         {!!page.line && <Txt>{page.line}</Txt>}

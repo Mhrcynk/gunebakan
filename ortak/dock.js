@@ -17,7 +17,7 @@ export { aralik, aylar, basHarf, buyut, cogul, dil, dilIle, dilSec, gunYaz, gund
 export { haftaSozu } from './bosgun.js';
 export { birarada } from './metin.js';
 export { DALGA, DALGA_BEKLER, DALGA_BOY, DALGA_EN, dalgaBoyu, dalgaDizisi, dalgaEgrisi, dalgaHaftalari, dalgaNokta, dalgaSozu, dalgaTepe, seyreldi } from './dalga.js';
-export { halkaSvg } from './halka.js';
+export { halkaSvg, siradaki } from './halka.js';
 export { eskiSoz, sozListesi, sozYeri } from './soz.js';
 export { surumIzle } from './surum.js';
 export { geceMi, kayip, yedekAl } from './kayit.js';

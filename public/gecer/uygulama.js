@@ -315,9 +315,9 @@
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Geri', 'Back'), on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   const kare = (baslik, yazi, on, ad) => el('button', { type: 'button', class: 'kare', on }, el('span', { html: Dock.simge(ad, 38) }), el('b', {}, baslik), el('span', {}, yazi));
-  /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, 0 noktalı, null ince çizgi. bugun: renkli parça */
-  const halka = (parca, sayi, alt, { bugun: gun = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
-    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { bugun: gun, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+  /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, 0 noktalı, null ince çizgi. sirada: sıradaki parça, renkli */
+  const halka = (parca, sayi, alt, { sirada = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
+    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { sirada, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   /** Tek seçimli ya da çok seçimli etiketler */
   const cipler = (secili, degisti, cok = false) => {
     const kutu = el('div', { class: 'cipler', role: cok ? 'group' : 'radiogroup', 'aria-label': iki('Ne çektirdi', 'What triggered it') });
@@ -508,7 +508,7 @@
       window.GecerBulut.dinle(hesabaBaglan);
       window.GecerBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=6', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=7', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });
@@ -701,7 +701,7 @@
       : el('button', { type: 'button', class: 'durum', on: () => gunSayfasi(b) }, el('span', { class: d ? 'kutucuk dolu' : 'kutucuk acik', html: d ? ikon('tik', 20) : '' }), el('div', {}, el('b', {}, d ? iki('Bugün içmedin', 'You didn’t smoke today') : iki('Bugün içtin', 'You smoked today')), el('span', {}, d ? iki('Yarın yine buradayız', 'We’ll be here again tomorrow') : iki('Yarın yeni bir parça', 'Tomorrow is a new piece'))), el('span', {}, iki('Değiştir', 'Change')));
     const sira = bedenSirada();
     goster(yon, bas,
-      halka(Kayit.halka(S, b), iki(`${n}.`, kacinci(n)), iki('gün', 'day'), { bugun: d === 1 ? Kayit.fark(Kayit.haftaBasi(S, b), b) : -1, etiket: iki(`Bırakalı ${n}. gün`, `Day ${n} since you quit`) }),
+      halka(Kayit.halka(S, b), iki(`${n}.`, kacinci(n)), iki('gün', 'day'), { sirada: Kayit.siradaki(S, b), etiket: iki(`Bırakalı ${n}. gün`, `Day ${n} since you quit`) }),
       el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme(iki('Canım çekti', 'I have a craving'), () => dalgaAc(false), 'dugme cekti'), gunSatiri),
       uyari,
       kapali,
@@ -734,7 +734,7 @@
       ? el('div', { class: 'gunebakan', role: 'status' }, gunes ? el('i', { html: gunes.svg }) : el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, iki('Direndim', 'I resisted')), yazi, gunes && el('span', { class: 'kalan' }, gunes.yazi)))
       : bagSor() && dugme(iki('Zincirine de işlensin', 'Mark my chain too'), () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
     iceri(el('div', { class: 'bitti' },
-      halka(parca, String(toplam), iki('gün içmedin', toplam === 1 ? 'smoke-free day' : 'smoke-free days'), { bugun: Kayit.fark(Kayit.haftaBasi(S, g), g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
+      halka(parca, String(toplam), iki('gün içmedin', toplam === 1 ? 'smoke-free day' : 'smoke-free days'), { sirada: Kayit.siradaki(S, g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
       el('h1', {}, parca.every((d) => d === 1) ? iki('Halkan kapandı.', 'Your ring is closed.') : toplam > 1 ? iki('Bugün de içmedin.', 'Smoke-free today too.') : iki('Bugün içmedin.', 'Smoke-free today.')),
       (ilk && parca.every((d) => d === 1) && eskiSoz(g)) || el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, iki(`Kumbarana ${tl(Kayit.gunluk(S, g))} girdi.`, `${tl(Kayit.gunluk(S, g))} went into your savings.`)),
       bagla),

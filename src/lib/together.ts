@@ -7,7 +7,7 @@ import { basHarf, cogul, iki, kucult, vele } from '../../ortak/dil';
 import { kimlik } from '../../ortak/profil';
 import { type Aim, type Done, readAim, readDone } from './aim';
 import { DAY, Day, daysLong, formatDay, ISODate, mondayOf, months, toDay, toISO, WEEK, weekday } from './calendar';
-import { askedIn, BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, restsIn, slips, startsOn } from './chains';
+import { askedIn, BLANK, Chain, countIn, firstWeek, Goal, goalOf, goalText, isLive, nextIn, restsIn, slips, startsOn } from './chains';
 import { roomOf, worksIn } from './workdays';
 
 /** 30 Aralık 2026'da altıdan dörde indi. Daha kalabalık eski grup bozulmaz, yalnızca yeni kişi çağrılamaz */
@@ -170,8 +170,8 @@ export const isResting = (c: Chain, week: Day): boolean => {
   return false;
 };
 
-/** Grup halkasında bir pay. uid boşsa benimki. q: haftasının dolan kısmı, 1 kapandı. hot: dolanın bugün eklenen kısmı, turuncu çizilir */
-export type Part = { uid: string; pic: string; ad: string; chain: Chain; q: number; hot: number };
+/** Grup halkasında bir pay. uid boşsa benimki. q: haftasının dolan kısmı, 1 kapandı. next: sıradaki parçanın payı, turuncu çizilir */
+export type Part = { uid: string; pic: string; ad: string; chain: Chain; q: number; next: number };
 /** O hafta zincirde olanların payları. İlk pay benim; ara verenin, izinli haftada benim de payım yoktur. day: bugün */
 export const partsOf = (mine: Chain, me: Card, g: Group, week: Day, day?: Day): Part[] =>
   [{ uid: '', ...me, chain: mine, since: Math.max(g.since, firstWeek(mine)) }, ...g.mates]
@@ -179,7 +179,7 @@ export const partsOf = (mine: Chain, me: Card, g: Group, week: Day, day?: Day): 
     .map((m) => {
       const goal = goalOf(m.chain, week);
       const q = Math.min(1, countIn(m.chain, week) / goal);
-      return { uid: m.uid, ad: m.ad, pic: m.resim, chain: m.chain, q, hot: q < 1 && day !== undefined && m.chain.days[toISO(day)] ? 1 / goal : 0 };
+      return { uid: m.uid, ad: m.ad, pic: m.resim, chain: m.chain, q, next: day !== undefined && nextIn(m.chain, week, day) ? 1 / goal : 0 };
     });
 /** Ekranda çizilecek paylar. Henüz iki kişi başlamadıysa halka boş kalmaz: başlamayı bekleyenlerin yeri de durur */
 export const seatsOf = (mine: Chain, me: Card, g: Group, week: Day, day?: Day): Part[] => {
@@ -187,7 +187,7 @@ export const seatsOf = (mine: Chain, me: Card, g: Group, week: Day, day?: Day): 
   if (parts.length > 1) return parts;
   return [{ uid: '', ...me, chain: mine }, ...g.mates].flatMap((m) => {
     const part = parts.find((p) => p.uid === m.uid);
-    return part ? [part] : (m.uid ? isResting(m.chain, week) : restsIn(m.chain, week)) ? [] : [{ uid: m.uid, ad: m.ad, pic: m.resim, chain: m.chain, q: 0, hot: 0 }];
+    return part ? [part] : (m.uid ? isResting(m.chain, week) : restsIn(m.chain, week)) ? [] : [{ uid: m.uid, ad: m.ad, pic: m.resim, chain: m.chain, q: 0, next: 0 }];
   });
 };
 const NOBODY: Card = { ad: '', resim: '' };

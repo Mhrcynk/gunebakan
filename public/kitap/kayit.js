@@ -127,6 +127,8 @@
     const hedef = Math.min(z.hafta || 5, (z.donus && z.donus[p]) || 7, acik || sayilan);
     return { hedef, n: yapilan.length, sayilan, dolu: Math.min(sayilan, hedef), gunler: gunler.map((g) => (yapilan.includes(g) && kapali[g] !== 1 ? 1 : g >= ilk && !kapali[g] ? 0 : null)) };
   };
+  /** Bağlı zincir başladı mı. Zincir yoksa hafta kendi başına sayılır */
+  const basladi = (s, g) => !(s.tek.zincir && s.tek.zincir.bas > g);
   /** O gün zincire işlenir mi: iş günü zincirinde tatil, izin ve hafta sonu işlenmez */
   const islenir = (s, g) => !(s.tek.zincir && s.tek.zincir.kapali && s.tek.zincir.kapali[g] === 1);
   const sureYazi = (dk) => {
@@ -226,7 +228,7 @@
       .sort((a, b) => (a.g !== b.g ? (a.g < b.g ? 1 : -1) : a.id < b.id ? 1 : -1))
       .slice(0, 40)
       .map((a) => ({ g: a.g, m: a.m, ad: s.kitap[a.k].ad }));
-  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, islenir, sureYazi, haftalar, aylar, izler, sozler, bitis, gunluk, alintilar, donen };
+  const Kayit = { bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, kitaplar, okumalar, yer, kalan, dakika, secili, gecenSatir, gunDurumu, isaretliGunler, halka, basladi, islenir, sureYazi, haftalar, aylar, izler, sozler, bitis, gunluk, alintilar, donen };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

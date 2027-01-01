@@ -19,7 +19,7 @@ const Points = ({ items }: { items: [string, string][] }) => (
 );
 const ART = 88;
 const steps = (): { art: ReactNode; title: string; body: string }[] => [
-  { art: <Ring bare size={ART} n={1} goal={4} seed={3} hot />, title: iki('Her gün bir parça', 'A piece every day'), body: iki('Yaptığın gün Yaptım’a dokun. O haftanın halkasına bir parça eklenir. Bugünkü zincirlerin hepsi tamamlanınca Bugün’ün güneşi doğar.', 'Tap I did it on a day you do it. A piece is added to that week’s ring. When all of today’s chains are done, Today’s sun comes up.') },
+  { art: <Ring bare size={ART} n={1} goal={4} seed={3} next />, title: iki('Her gün bir parça', 'A piece every day'), body: iki('Yaptığın gün Yaptım’a dokun. O haftanın halkasına bir parça eklenir, sıradaki parça turuncu durur. Bugün boş geçemeyeceğin iş varsa başlığın yanında halkası çıkar, bitince güneş doğar.', 'Tap I did it on a day you do it. A piece is added to that week’s ring, and the next one waits in orange. If there’s something you can’t skip today, its ring appears beside the title, and the sun comes up when it’s done.') },
   { art: <Ring bare size={ART} n={4} goal={4} seed={4} />, title: iki('Her hafta bir halka', 'A ring every week'), body: iki('Dört gün seçtiysen dört parçada kapanır. Kapanmazsa yarım kalır, pazartesi yenisi başlar.', 'If you chose four days, it closes in four pieces. If it doesn’t close, it stays as it is and a new one starts on Monday.') },
   { art: <YearSun size={ART} n={10} total={52} />, title: iki('Her yıl bir güneş', 'A sun every year'), body: iki('Kapanan her halka güneşe bir ışın ekler. Boş hafta kazandığını silmez. Uzun aradan dönünce ilk halkan küçülür. Bütün zincirlerinin ortak güneşi Ben ekranında durur.', 'Every ring you close adds a ray to the sun. An empty week doesn’t erase what you earned. After a long break, your first ring is smaller. The shared sun of all your chains is in Me.') },
 ];
@@ -56,11 +56,11 @@ export default function How() {
           <Points items={[
             [iki('Önce arkadaşını ekle.', 'First add your friend.'), iki('Birlikte ekranından bağlantı gönder, açınca listene gelir.', 'Send a link from the Together screen, they join your list when they open it.')],
             [iki('Sonra zincirine çağır.', 'Then invite them to your chain.'), iki('Zincirin içinden çağırırsın. Bir zincirde en çok dört kişi olur.', 'You invite them from inside the chain. A chain can have up to four people.')],
-            [iki('Herkesin hedefi kendine.', 'Everyone has their own goal.'), iki('Kimsenin boş günü ötekini bozmaz. Resminin çevresi turuncuysa arkadaşın bugün işaretledi.', 'Nobody’s empty day spoils another’s. If the circle around the picture is orange, your friend marked today.')],
+            [iki('Herkesin hedefi kendine.', 'Everyone has their own goal.'), iki('Kimsenin boş günü ötekini bozmaz. Resminin çevresinde çizgi varsa arkadaşın bugün işaretledi.', 'Nobody’s empty day spoils another’s. If there’s a line around the picture, your friend marked today.')],
             [iki('Işın gönder.', 'Send a ray.'), iki('Arkadaşın haftanın halkasını kapatınca Birlikte ekranında çıkar. Onun halkasını ışınlar sarar, bildirim gitmez.', 'It appears on the Together screen when your friend closes the week’s ring. Rays surround their ring, and no notification is sent.')],
           ]} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
-            <GroupRing r={34} slices={[{ q: 1 }, { q: 1 }, { q: 0.67, hot: 0.33 }, { q: 0 }]} />
+            <GroupRing r={34} slices={[{ q: 1 }, { q: 1 }, { q: 0.67, next: 0.33 }, { q: 0, next: 0.25 }]} />
             <View style={{ flex: 1 }}><Points items={[[iki('Ortak halkada herkesin payı var.', 'Everyone has a share in the shared ring.'), iki('Herkes kapatınca o da kapanır. İki hafta hiç işaretlemeyen ara vermiş sayılır, dönünce payı geri gelir.', 'It closes when everyone closes theirs. Someone who marks nothing for two weeks counts as taking a break, and their share comes back when they return.')]]} /></View>
           </View>
         </Fold>

@@ -113,6 +113,8 @@
     const bas = haftaBasi(s, bugun);
     return Array.from({ length: 7 - fark(pazartesi(bugun), bas) }, (_, i) => gunDurumu(s, ekle(bas, i)));
   };
+  /** Halkada sıradaki parça: bugün işaretlenmediyse bugününki, işaretlendiyse yarınınki. Hafta bittiyse -1 */
+  const siradaki = (s, bugun) => halka(s, bugun).indexOf(null, fark(haftaBasi(s, bugun), bugun));
   /** Bu haftanın sayılan ilk günü */
   const haftaBasi = (s, bugun) => (pazartesi(bugun) > s.tek.birak.g ? pazartesi(bugun) : s.tek.birak.g);
   const ingilizcesi = (n, g) => `${cogul(n, 'craving')}, ${g === n ? (n === 1 ? 'it passed' : 'all passed') : `${g} passed`}`;
@@ -214,7 +216,7 @@
     return t ? `${TETIK[t][0]}: ${plan(t)}` : iki('Canın çekerse “Canım çekti”ye dokun.', 'If a craving comes, tap “I have a craving”.');
   };
 
-  const Kayit = { DILIM, TETIK, haberSaati, haberSozu, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, aylar, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, istekGunleri, temiz };
+  const Kayit = { DILIM, TETIK, haberSaati, haberSozu, gunDurumu, bos, onar, agac, birlestir, ayni, ekle, fark, sigaraOl, aylar, gunluk, biriken, icilmeyen, varis, kacinci, pazartesi, haftaBasi, halka, siradaki, haftalar, unutulan, bosGunler, sonSigara, geriDondu, harita, istekGunleri, temiz };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

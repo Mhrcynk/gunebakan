@@ -4,7 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useShar
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { DAY, Day, dateOf, daysShort, formatDayLong, toDay, toISO } from '@/lib/calendar';
-import { Chain, closesOn, countIn, daysIn, endOf, goalOf, isWaiting, lineFor, needsAll, slips, weekLine } from '@/lib/chains';
+import { Chain, closesOn, countIn, daysIn, endOf, goalOf, nextIn, isWaiting, lineFor, needsAll, slips, weekLine } from '@/lib/chains';
 import { offOf, worksIn } from '@/lib/workdays';
 import { useShades } from '@/lib/look';
 import { ownWord } from '@/lib/ownWord';
@@ -34,14 +34,14 @@ const NARROW_BIG = 29;
 const WIDE = 46;
 const radius = (cell: number, now: boolean) => Math.min(13.8, cell * 0.39) + (now ? 1.2 : 0);
 
-/** Yanında yürüyenlerin resimleri. Bugün işaretleyenin çevresi turuncudur */
+/** Yanında yürüyenlerin resimleri. Bugün işaretleyenin çevresinde koyu çizgi vardır: turuncu yalnızca sıradaki parçadır */
 function Mates({ chain, group, week, today, onPress }: { chain: Chain; group: Group; week: Day; today: Day; onPress: () => void }) {
   const one = group.mates.length === 1 ? group.mates[0] : null;
   const line = isWaiting(chain, today) ? '' : one ? friendLine(one.chain, week, today) : startsLine(chain, group, week) || groupSay(chain, { ad: '', resim: '' }, group, week, today);
   return (
     <Press to={0.92} hitSlop={{ top: 8, bottom: 8, left: 4, right: 6 }} accessibilityRole="button" accessibilityLabel={iki(`${one ? one.ad : `${group.mates.length + 1} kişi birlikte`}${line && `: ${line}`}. Birlikte ekranını aç`, `${one ? one.ad : `${group.mates.length + 1} people together`}${line && `: ${line}`}. Open the Together screen`)} onPress={onPress} style={{ flexDirection: 'row', minHeight: 30, alignItems: 'center' }}>
       {group.mates.map((m, i) => (
-        <View key={m.uid} style={{ marginLeft: i ? -7 : 0, padding: 2, borderRadius: 16, borderWidth: 2.5, borderColor: m.chain.days[toISO(today)] ? color.sun : color.kutu, backgroundColor: color.kutu }}><Avatar pic={m.resim} size={21} /></View>
+        <View key={m.uid} style={{ marginLeft: i ? -7 : 0, padding: 2, borderRadius: 16, borderWidth: 2.5, borderColor: m.chain.days[toISO(today)] ? color.ink : color.kutu, backgroundColor: color.kutu }}><Avatar pic={m.resim} size={21} /></View>
       ))}
     </Press>
   );
@@ -144,7 +144,7 @@ export function ChainCard({ chain, last, week, today, width, on, fresh, first, g
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, back]} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View accessible accessibilityRole="image" accessibilityLabel={iki(`Haftanın halkası: ${!goal ? 'bu hafta dinleniyor' : n >= goal ? 'kapandı' : `${goal} günün ${n} tanesi oldu`}`, `The week’s ring: ${!goal ? 'resting this week' : n >= goal ? 'closed' : `${n} of ${cogul(goal, 'day')} done`}`)} style={{ marginLeft: -2, marginTop: -3 }}>
-          <Svg width={46} height={46} viewBox={lit ? '1 5 62 62' : '4 3 56 56'}>{lit && <Rays cx={32} cy={36} r={20} />}<RingShape bare cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} hot={done && !past} seed={goal + 3} /></Svg>
+          <Svg width={46} height={46} viewBox={lit ? '1 5 62 62' : '4 3 56 56'}>{lit && <Rays cx={32} cy={36} r={20} />}<RingShape bare cx={32} cy={36} r={20} n={n} goal={goal} days={daysIn(chain, week)} next={nextIn(chain, week, today)} seed={goal + 3} /></Svg>
         </View>
         <View style={{ flex: 1 }}>
           <Txt accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17.5, lineHeight: 22 }}>{chain.name}</Txt>

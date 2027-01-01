@@ -74,7 +74,7 @@ function Closing() {
       <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
       <View style={{ height: sky, backgroundColor: color.sand, overflow: 'hidden', borderBottomWidth: 3, borderColor: color.ink }}>
         <YearRays width={width} height={sky} cx={width / 2} cy={cy} r={r} n={sun.n} total={sun.total} delay={plan.end * 1000} />
-        <SketchRing bare width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} hot play={show} rise={sky - cy + r + 10} onDone={celebrate} />
+        <SketchRing bare width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} next play={show} rise={sky - cy + r + 10} onDone={celebrate} />
       </View>
       <View style={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 14, alignItems: 'center' }}>
         <Enter y={12} slow delay={at}><Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={[{ textAlign: 'center' }, fit(title, Math.min(width, COLUMN) - 48, 37)]}>

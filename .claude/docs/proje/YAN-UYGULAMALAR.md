@@ -42,7 +42,7 @@ Dört yer: Bugün, Birlikte, Uygulamalar, Ben. Dört uygulamada aynı çubuktur;
 - Çizim tek yerdedir: tarayıcıda dört uygulama da `dockKoy` ile çizer (Günebakan `src/components/Dock.web.tsx`, yan uygulamalar `public/<ad>/dock.js` kopyası: `npm run build:dock`). Telefon uygulamasındaki karşılığı `src/components/Dock.tsx`. Ölçüler `OLCU` içindedir.
 - Günebakan'da dört yer `src/app/(tabs)` altındadır. Yeni yer `_layout.tsx` içinde ayrıca yazılmazsa boş görünür.
 - Uygulamadan uygulamaya geçerken çubuk yerinde durur (`view-transition-name: cubuk`), açılış işareti de (`public/index.html`, `#acilis.donus`) çubuğun yerini boş tutar.
-- `localStorage` içindeki `dock/v1` yalnızca Günebakan'ın kullanıldığını, hesabı, bekleyen çağrı sayısını ve günün güneşini (`gunes`: gün, bugünün zincirlerinin kimlikleri, kalanlar) taşır. Yan uygulama işaretleyince kendi zincirini düşer (`gunesKoy`), geri alınınca o günün güneşi silinir (`gunesSil`). Günebakan o gün açılmadıysa güneş çizilmez, sayı uydurulmaz. Çıkışta silinir.
+- `localStorage` içindeki `dock/v1` yalnızca Günebakan'ın kullanıldığını, hesabı, bekleyen çağrı sayısını ve günün güneşini (`gunes`: gün, bugün mutlaka yapılması gereken zincirlerin kimlikleri, kalanlar) taşır. Yan uygulama işaretleyince kendi zincirini düşer (`gunesKoy`), geri alınınca o günün güneşi silinir (`gunesSil`). İşi bugün boş geçebilecek zincirde ve Günebakan o gün açılmadıysa güneş çizilmez, sayı uydurulmaz. Çıkışta silinir.
 - Günebakan zaten kullanılıyorsa yan uygulama giriş sormaz, tek "Başla" düğmesi çıkar.
 - Logolar `araclar/logolar.mjs` ile `ortak/logolar.js` içine yazılır, `dock.test.ts` karşılaştırır.
 

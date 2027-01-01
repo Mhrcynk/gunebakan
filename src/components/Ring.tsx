@@ -16,17 +16,17 @@ export function Fresh({ stroke, tint, delay = 0, duration }: { stroke: Stroke; t
   return <APath d={stroke.d} fill="none" stroke={tint ?? color[stroke.color]} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;
 }
 
-type ShapeProps = { cx: number; cy: number; r: number; n: number; /** 0: hafta dinleniyor */ goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean; /** Yarıda başlayan ilk haftada yediden az */ days?: number; /** Son parça bugünün: turuncu */ hot?: boolean };
+type ShapeProps = { cx: number; cy: number; r: number; n: number; /** 0: hafta dinleniyor */ goal: number; /** Yalnızca takvimde yazar; başka yerde parça sayısıyla karışıyor */ num?: number; dir?: number; seed: number; dim?: boolean; halo?: boolean; templateWidth?: number; /** Işınlar olmadan */ bare?: boolean; /** Yarıda başlayan ilk haftada yediden az */ days?: number; /** Sıradaki parça turuncu durur, yapılınca koyulaşır (nextIn) */ next?: boolean };
 
 /** Bir haftanın halkası: hedef kadar parça, haftanın kalan günleri ışın, ortada pazartesinin tarihi */
-export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, bare, days = 7, hot }: ShapeProps) {
+export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir = 0, seed, dim, halo, templateWidth, bare, days = 7, next }: ShapeProps) {
   const still = useReducedMotion();
   // Gün sayısı ekrandayken arttıysa son gün çizilerek gelir
-  const [seen, setSeen] = useState(n);
-  const [fresh, setFresh] = useState(false);
-  if (n !== seen) {
-    setSeen(n);
-    setFresh(n === seen + 1 && !still);
+  const [seen, setSeen] = useState({ n, next });
+  const [fresh, setFresh] = useState<'' | 'plain' | 'next'>('');
+  if (n !== seen.n || next !== seen.next) {
+    setSeen({ n, next });
+    if (n !== seen.n) setFresh(n !== seen.n + 1 || still ? '' : seen.next ? 'next' : 'plain');
   }
   // Bütün hafta izin ya da tatil: ne boş ne kapanmış, yumuşak bir leke durur
   if (goal === 0) {
@@ -39,15 +39,19 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
       </G>
     );
   }
-  const live = fresh && n > 0;
+  const live = !!fresh && n > 0;
   const under = num !== undefined;
   const art = ringArt(cx, cy, r, n, goal, dir, seed, days);
   const before = live ? ringArt(cx, cy, r, n - 1, goal, dir, seed, days) : art;
   const closes = live && n === goal;
-  const track = bare ? art.track : art.template;
-  // Halka kapanınca turuncu içeri geçer, bütün parçalar koyulaşır
-  const last = hot && n > 0 && n < goal ? { ...dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days), color: 'sun' as const, opacity: 1 } : null;
-  const ink = last && !live ? ringArt(cx, cy, r, n - 1, goal, dir, seed, days).ink : before.ink;
+  const piece = (i: number) => dayStroke(cx, cy, r, i, dir, seed, arcsOf(goal), days);
+  const orange = (i: number) => ({ ...piece(i), color: 'sun' as const, opacity: 1 });
+  // Sıradaki parçanın yerinde basılı çizgi durmaz
+  const ahead = next && n < goal ? orange(n) : null;
+  const empty = ahead ? ringArt(cx, cy, r, n + 1, goal, dir, seed, days) : art;
+  const track = bare ? empty.track : empty.template;
+  // Yeni parça, sırası gelmişken duran turuncunun üstüne çizilir
+  const was = live && fresh === 'next' && n <= goal ? orange(n - 1) : null;
   const size = r * (r < 16 ? 0.92 : 0.84);
   return (
     <G>
@@ -61,10 +65,10 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
         ),
       )}
       {track !== '' && <Path d={track} fill="none" stroke={dim ? color.faint : color.template} strokeWidth={templateWidth ?? (r < 16 ? 1.6 : 2.6)} strokeLinecap="round" />}
-      {ink !== '' && <Path d={ink} fill="none" stroke={color.ink} strokeOpacity={r < 34 ? 0.92 : 1} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
-      {last && !live && <Path d={last.d} fill="none" stroke={color[last.color]} strokeWidth={last.width} strokeLinecap="round" strokeLinejoin="round" />}
-      {live && <Fresh key={`d${n}`} stroke={last ?? dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} tint={hot && closes ? color.sun : undefined} duration={650} />}
-      {closes && hot && <Fresh key={`k${n}`} stroke={dayStroke(cx, cy, r, n - 1, dir, seed, arcsOf(goal), days)} delay={900} duration={500} />}
+      {before.ink !== '' && <Path d={before.ink} fill="none" stroke={color.ink} strokeOpacity={r < 34 ? 0.92 : 1} strokeWidth={art.pen} strokeLinecap="round" strokeLinejoin="round" />}
+      {was && <Path d={was.d} fill="none" stroke={color.sun} strokeWidth={was.width} strokeLinecap="round" strokeLinejoin="round" />}
+      {live && <Fresh key={`d${n}`} stroke={piece(n - 1)} duration={650} />}
+      {ahead && (live ? <Fresh key={`a${n}`} stroke={ahead} delay={450} duration={450} /> : <Path d={ahead.d} fill="none" stroke={color.sun} strokeWidth={ahead.width} strokeLinecap="round" strokeLinejoin="round" />)}
       {num !== undefined && (
         <SvgText x={cx} y={cy + size * 0.353} textAnchor="middle" fontFamily={font.heavy} fontSize={size} fill={n >= goal ? color.on : dim ? color.mute : color.ink}>
           {num}
@@ -75,12 +79,12 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
 });
 
 /** Tek başına duran halka */
-export function Ring({ size, n, goal, num, seed = 5, bare, days, hot }: { size: number; n: number; goal: number; num?: number; seed?: number; bare?: boolean; days?: number; hot?: boolean }) {
+export function Ring({ size, n, goal, num, seed = 5, bare, days, next }: { size: number; n: number; goal: number; num?: number; seed?: number; bare?: boolean; days?: number; next?: boolean }) {
   // Büyük halka kendi ölçüsünde çizilir ki logodaki gibi kalın olsun
   const box = size < 100 ? 80 : size;
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${box} ${box}`}>
-      <RingShape cx={box / 2} cy={box * 0.5625} r={box * 0.3375} n={n} goal={goal} num={num} seed={seed} bare={bare} days={days} hot={hot} />
+      <RingShape cx={box / 2} cy={box * 0.5625} r={box * 0.3375} n={n} goal={goal} num={num} seed={seed} bare={bare} days={days} next={next} />
     </Svg>
   );
 }

@@ -74,6 +74,7 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 
 ## Halka çizimi
 - Zincirin sekizi iki yerdedir: ekranda sade (`Figure`), kâğıtta parçalı (`YearPaper`). Ayrıca karşılamada, boş geniş ekranda ve bitişte görünür
+- Sıradaki parça (`nextIn`, yan uygulamada `Dock.siradaki`): Bugün, zincir ekranı, gün sayfası, kapanış, son düzlük, zincirin ucu, Birlikte ve grup halkası, sıralama, defter, ay, gün seçici, karşılama, Nasıl çalışır, widget, üç yan uygulama. Hâlleri: başlamamış (iş günü zinciri de), hiç yapılmamış, yarım, son parça, kapanmış, günü kalmamış hafta
 - `src/lib/pencil.ts` değişirse `npm run build:dock` da çalışır: Geçer ve Sayfa Arası halkası aynı dosyadan gelir (`ortak/halka.js`)
 
 ## Ayarlar ve simgeler
@@ -95,7 +96,7 @@ Uygulamalar'da Dile Gel'in açıklaması iki satır, ötekilerinki tek satırdı
 - Hâlleri: yazılmadı, sayılıyor, zamanı geldi, gün seçildi, bugün, günü geçti. Tek başına, yalnızca çağrı bekleyen ve dört kişiyle
 
 ## Güneşler ve kendi sözü
-- Günün güneşi: Bugün başlığı ve üç yan uygulamanın bitiş kutusu (`DaySun.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Bir, iki, yedi ve dokuz zincirle; izinli, tatilli ve halkası kapanmış zincirle
+- Günün güneşi: Bugün başlığı ve üç yan uygulamanın bitiş kutusu (`DaySun.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Bugün gereken iş yokken, bir, iki, yedi ve dokuz işle; boş günü olan, son boş günü biten, izinli, tatilli ve halkası kapanmış zincirle (`gunes.test.ts`, `halka-sirasi.test.ts`)
 - Yılın güneşi: Ben, yıl sayfası, yeni yıl, Nasıl çalışır
 - Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş ve pazar kartı, hatırlatma; Geçer dalgası, Sayfa Arası ana ekranı, Dile Gel ana ekranı
 

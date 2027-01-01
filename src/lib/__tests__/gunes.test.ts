@@ -8,7 +8,7 @@ const run = (from: string, n: number) => Object.fromEntries(Array.from({ length:
 const chain = (id: string, o: Partial<Chain> = {}): Chain => ({ ...BLANK, id, name: id, start: '2027-01-04', goal: 4, ...o });
 const left = (...c: Chain[]) => { const p = dayParts(c, T); return [p.all.length, p.left.map((x) => x.id).join('')]; };
 
-test('günün güneşi bugün işaretlenince büyür, bitmiş ve başlamamış zincir sayılmaz', () => {
+test('"bugün tamam" sözü: bugün işaretlenen düşer, bitmiş ve başlamamış zincir sayılmaz', () => {
   expect(left(chain('a'), chain('b', { days: run('2027-03-18', 1) }))).toEqual([2, 'a']);
   expect(left(chain('a', { start: '2027-03-20' }), chain('b', { archived: true }), chain('c', { weeks: 2 }))).toEqual([0, '']);
 });
@@ -35,13 +35,16 @@ test('yılın güneşinde her hafta bir kez durur, sayı o hafta kapanan halkad�
 const kayit = { g: '2027-03-18', hepsi: ['a', 'b', 'c'], acik: ['a', 'b'] };
 test('yan uygulama kendi zincirini düşer, ikinci kez düşmez', () => {
   const bir = gunesHesap(kayit, 'a', '2027-03-18')!;
-  expect([bir.n, bir.t, gunesYazi(bir)]).toEqual([2, 3, 'Bugün 1 zincirin kaldı']);
+  expect([bir.n, bir.t, gunesYazi(bir)]).toEqual([2, 3, 'Bugün 1 iş daha gerek']);
   expect(gunesHesap(bir.gunes, 'a', '2027-03-18')!.n).toBe(2);
-  expect(gunesYazi(gunesHesap(bir.gunes, 'b', '2027-03-18')!)).toBe('Bugün tamam, güneş doğdu');
+  expect(gunesYazi(gunesHesap(bir.gunes, 'b', '2027-03-18')!)).toBe('Bugünün güneşi doğdu');
 });
-test('eski gün, tek zincir, tanınmayan zincir ve bozuk kayıtta güneş yoktur', () => {
+test('bugün gereken tek iş bitince de güneş doğar', () => {
+  const bir = gunesHesap({ ...kayit, hepsi: ['a'], acik: ['a'] }, 'a', '2027-03-18')!;
+  expect([bir.n, bir.t]).toEqual([1, 1]);
+});
+test('eski gün, bugün gerekmeyen zincir ve bozuk kayıtta güneş yoktur', () => {
   expect(gunesHesap(kayit, 'a', '2027-03-19')).toBeNull();
-  expect(gunesHesap({ ...kayit, hepsi: ['a'], acik: ['a'] }, 'a', '2027-03-18')).toBeNull();
   expect(gunesHesap(kayit, 'x', '2027-03-18')).toBeNull();
   for (const b of [undefined, null, {}, { g: '2027-03-18', hepsi: 'a', acik: [] }]) expect(gunesHesap(b as never, 'a', '2027-03-18')).toBeNull();
 });

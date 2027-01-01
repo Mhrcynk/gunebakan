@@ -48,6 +48,9 @@ test('gün sayısı ve halka', () => {
   expect(K.halka(s, '2026-12-20')).toEqual(Array(7).fill(null));
   expect(K.halka(s, '2027-01-06')).toEqual([1, 0, null, null, null, null, null]);
   expect(K.halka(s, '2027-01-11')).toEqual(Array(7).fill(null));
+  // Sıradaki parça: bugün işaretlenmediyse bugününki, işaretlendiyse yarınınki, haftanın son günü de bittiyse yok
+  expect(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-10'].map((g) => K.siradaki(s, g))).toEqual([2, 2, 2, 6]);
+  expect(K.siradaki(kur({ '2027-01-10': 1 }), '2027-01-10')).toBe(-1);
 });
 test('uygulama günlerce açılmadıysa boş günler birlikte sorulur, bırakma gününden öncesi sorulmaz', () => {
   expect(K.bosGunler(kur(), '2027-01-04')).toEqual([]);

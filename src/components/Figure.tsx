@@ -2,8 +2,8 @@ import { memo, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
-import { dateOf, Day, formatWeek, mondayOf, monthOf, toISO } from '@/lib/calendar';
-import { Chain, countIn, daysIn, goalOf, livedIn } from '@/lib/chains';
+import { dateOf, Day, formatWeek, mondayOf, monthOf } from '@/lib/calendar';
+import { Chain, countIn, daysIn, goalOf, nextIn, livedIn } from '@/lib/chains';
 import { arrowOf, layoutFor, linksOf, monthLabels, PICKED, PICKED_HALO, screenMonths } from '@/lib/layout';
 import { type Mark, markIn } from '@/lib/marks';
 import { color, font } from '@/theme';
@@ -102,7 +102,7 @@ export function FigureArt({ chain, weeks, today, wide = false, selected, shared,
               seed={i + 11}
               bare={!paper && l.kind !== 'one'}
               dim={!on && !lived(w)}
-              hot={!paper && w === current && !!chain.days[toISO(today)]}
+              next={!paper && nextIn(chain, w, today)}
               halo={!paper && !calm && weeks.length > 1 && i === sel}
               templateWidth={(on ? 1.8 : 1.5) * k}
             />

@@ -11,7 +11,7 @@ import { Play, SketchRing } from '@/components/SketchRing';
 import { Button, Field, Txt } from '@/components/ui';
 import { OwnLine } from '@/components/OwnLine';
 import { DAY, formatDayLong, mondayOf, toISO } from '@/lib/calendar';
-import { closesOn, countIn, didToday, doneLabel, doneToday, daysIn, endOf, goalOf, lineFor, slips, spareLine, totalOf, totalText, yearAt } from '@/lib/chains';
+import { closesOn, countIn, didToday, doneLabel, doneToday, daysIn, endOf, goalOf, nextIn, lineFor, slips, spareLine, totalOf, totalText, yearAt } from '@/lib/chains';
 import { arcsOf } from '@/lib/pencil';
 import { ASK, LINE_MAX, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
@@ -102,7 +102,7 @@ function DaySheet() {
       onClosed={leave}
       head={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <SketchRing bare width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} days={daysIn(chain, week)} hot={!!chain.days[toISO(today)]} play={play} />
+          <SketchRing bare width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} days={daysIn(chain, week)} next={nextIn(chain, week, today)} play={play} />
           <View style={{ flex: 1 }}>
             <Swap value={title}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ fontSize: 25, lineHeight: 31 }}>{t}</Txt>}</Swap>
             <Txt numberOfLines={1} style={{ fontFamily: font.heavy, marginTop: 4 }}>{chain.name}</Txt>

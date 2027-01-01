@@ -7,7 +7,7 @@ import { Sorter } from '@/components/Sorter';
 import { PageHead } from '@/components/Head';
 import { Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
-import { countIn, daysIn, goalOf, isLive } from '@/lib/chains';
+import { countIn, daysIn, goalOf, nextIn, isLive } from '@/lib/chains';
 import { useStore } from '@/state/store';
 import { font } from '@/theme';
 import { iki } from '../../ortak/dil';
@@ -32,7 +32,7 @@ export default function Order() {
               const c = live.find((x) => x.id === id);
               return c ? (
                 <>
-                  <Ring bare size={46} n={countIn(c, week)} goal={goalOf(c, week)} days={daysIn(c, week)} />
+                  <Ring bare size={46} n={countIn(c, week)} goal={goalOf(c, week)} days={daysIn(c, week)} next={nextIn(c, week, today)} />
                   <Txt numberOfLines={1} style={{ flex: 1, fontFamily: font.heavy }}>{c.name}</Txt>
                 </>
               ) : null;

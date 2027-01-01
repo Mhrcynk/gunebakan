@@ -117,11 +117,11 @@ test('iki hafta sessiz kalan ara verir, halka onsuz kapanır, dönünce payı ge
   expect(groupLine(partsOf(mine, me, quiet({}), toDay(MON)), today)).toBe('ötekiler ara verdi');
 });
 
-test('turuncu yalnızca bugün eklenen kısımdır, kapanan payda kalmaz', () => {
+test('turuncu herkesin sıradaki parçasıdır, kapanan payda yoktur', () => {
   const p = three();
   p.k.mert.gunler = days('2027-03-09', '2027-03-10');
-  expect(partsOf(mine, me, groupIn('k', p, 'ben')!, toDay(MON), today).map((x) => x.hot)).toEqual([0, 0, 0.25]);
-  expect(partsOf(mine, me, groupIn('k', p, 'ben')!, toDay(MON)).map((x) => x.hot)).toEqual([0, 0, 0]);
+  expect(partsOf(mine, me, groupIn('k', p, 'ben')!, toDay(MON), today).map((x) => x.next)).toEqual([0, 0, 0.25]);
+  expect(partsOf(mine, me, groupIn('k', p, 'ben')!, toDay(MON)).map((x) => x.next)).toEqual([0, 0, 0]);
 });
 
 test('satırlar yapılanı söyler', () => {

@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 
 import { AimState, aimLine, doneList, doneNote, firstCounted } from '@/lib/aim';
-import { formatDayLong, mondayOf, toISO } from '@/lib/calendar';
-import { Chain, countIn, goalOf } from '@/lib/chains';
+import { formatDayLong, mondayOf } from '@/lib/calendar';
+import { Chain, countIn, goalOf, nextIn } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
 import { Group, seatsOf } from '@/lib/together';
 import { whyNot } from '@/state/together';
@@ -53,7 +53,7 @@ export function AimRings({ width, n, done = 0, chain, g, live }: RingsProps) {
       return <GroupShape cx={cx} cy={cy} r={r} seed={i + 3} slices={closed ? seats.map(() => ({ q: 1 })) : going ? seats : seats.map(() => ({ q: 0 }))} />;
     }
     const goal = going ? goalOf(chain, week) : chain.goal;
-    return <RingShape cx={cx} cy={cy} r={r} bare seed={i + 3} goal={goal} n={closed ? goal : going ? countIn(chain, week) : 0} hot={going && !!chain.days[toISO(today)]} />;
+    return <RingShape cx={cx} cy={cy} r={r} bare seed={i + 3} goal={goal} n={closed ? goal : going ? countIn(chain, week) : 0} next={going && nextIn(chain, week, today)} />;
   };
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={iki(`${n} halkadan ${done} tanesi kapandı`, `${done} of ${n} rings closed`)}>

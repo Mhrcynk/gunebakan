@@ -13,20 +13,14 @@ const ACircle = Animated.createAnimatedComponent(Circle);
 
 type Timed = { stroke: Stroke; from: number; to: number };
 
-function Drawn({ item, t, tint }: { item: Timed; t: SharedValue<number>; tint?: string }) {
+function Drawn({ item, t }: { item: Timed; t: SharedValue<number> }) {
   const { stroke, from, to } = item;
   const { length } = stroke;
   const props = useAnimatedProps(() => {
     const p = Math.min(1, Math.max(0, (t.value - from) / Math.max(0.001, to - from)));
     return { strokeDashoffset: length * (1 - p), strokeOpacity: p > 0 ? stroke.opacity : 0 };
   });
-  return <APath d={stroke.d} fill="none" stroke={tint ?? color[stroke.color]} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[length, length + 20]} animatedProps={props} />;
-}
-/** Halka kapanınca turuncu parça koyulaşır, turuncu içeri geçer */
-function Turn({ item, t }: { item: Timed; t: SharedValue<number> }) {
-  const { stroke, to } = item;
-  const props = useAnimatedProps(() => ({ strokeOpacity: Math.min(1, Math.max(0, (t.value - to - 0.35) / 0.7)) }));
-  return <APath d={stroke.d} fill="none" stroke={color[stroke.color]} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" animatedProps={props} />;
+  return <APath d={stroke.d} fill="none" stroke={color[stroke.color]} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={[length, length + 20]} animatedProps={props} />;
 }
 const Still = ({ stroke }: { stroke: Stroke }) => (
   <Path d={stroke.d} fill="none" stroke={color[stroke.color]} strokeWidth={stroke.width} strokeOpacity={stroke.opacity} strokeLinecap="round" strokeLinejoin="round" />
@@ -44,8 +38,8 @@ type Props = {
   num?: number;
   /** Yarıda başlayan ilk haftada yediden az */
   days?: number;
-  /** Son parça bugünün: turuncu */
-  hot?: boolean;
+  /** Sıradaki parça turuncu durur, yapılınca üstüne koyusu çizilir (nextIn) */
+  next?: boolean;
   /** Haftanın ışınları olmadan: kapanışta çevresinde yılın ışınları durur */
   bare?: boolean;
   /** Çizilecek yeni gün. Boşsa halka çizilmiş hâliyle durur. */
@@ -56,7 +50,7 @@ type Props = {
 };
 
 /** Canlı halka: geçen günler çizili durur, yeni gün kendi kendine çizilir */
-export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: length = 7, play, rise = 0, hot, bare, onDone }: Props) {
+export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: length = 7, play, rise = 0, next, bare, onDone }: Props) {
   const still = useReducedMotion();
   const active = play && !still && n > 0 ? play : null;
   const [doneKey, setDoneKey] = useState<number | null>(null);
@@ -67,9 +61,12 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
   const t = useSharedValue(running ? 0 : plan.total);
 
   const { days, hatch } = useMemo(
-    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5, arcs, length)).map((d, i) => (hot && n < goal && i === n - 1 ? { ...d, color: 'sun' as const, opacity: 1 } : d)), hatch: hatchStrokes(cx, cy, r, 5) }),
-    [cx, cy, r, n, arcs, length, hot, goal],
+    () => ({ days: Array.from({ length: n }, (_, i) => dayStroke(cx, cy, r, i, 0, 5, arcs, length)), hatch: hatchStrokes(cx, cy, r, 5) }),
+    [cx, cy, r, n, arcs, length],
   );
+  const orange = (i: number): Stroke => ({ ...dayStroke(cx, cy, r, i, 0, 5, arcs, length), color: 'sun', opacity: 1 });
+  const ahead = next && n < goal ? orange(n) : null;
+  const was = running && next && active.index < arcs ? orange(active.index) : null;
   const timed = useMemo<Timed[]>(() => {
     if (!active) return [];
     const out: Timed[] = [{ stroke: days[Math.min(active.index, n - 1)], from: 0, to: plan.arc }];
@@ -127,14 +124,15 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
       <Animated.View style={[{ position: 'absolute', width, height, transformOrigin: [cx, cy, 0] }, pop]}>
         <Svg width={width} height={height}>
           {goal === 0 && <Circle cx={cx} cy={cy} r={r} fill={color.sand} />}
-          <Path d={goal === 0 ? '' : templatePath(cx, cy, r, n, 0, arcs, !bare, length)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
+          <Path d={goal === 0 ? '' : templatePath(cx, cy, r, ahead ? n + 1 : n, 0, arcs, !bare, length)} fill="none" stroke={color.template} strokeWidth={r > 60 ? 3.4 : 2.4} strokeLinecap="round" />
           {full && !(running && closes) && hatch.map((h, i) => <Still key={`h${i}`} stroke={h} />)}
           {running && closes && timed.filter((x) => hatch.includes(x.stroke)).map((x, i) => <Drawn key={`a${i}`} item={x} t={t} />)}
+          {was && <Still stroke={was} />}
           {days.filter((d) => !live.includes(d)).map((d, i) => (
             <Still key={`d${i}`} stroke={d} />
           ))}
-          {running && timed.filter((x) => !hatch.includes(x.stroke)).map((x, i) => <Drawn key={`l${i}`} item={x} t={t} tint={hot && closes ? color.sun : undefined} />)}
-          {running && closes && hot && <Turn item={timed[0]} t={t} />}
+          {running && timed.filter((x) => !hatch.includes(x.stroke)).map((x, i) => <Drawn key={`l${i}`} item={x} t={t} />)}
+          {ahead && (running ? <Drawn item={{ stroke: ahead, from: arc * 0.7, to: total }} t={t} /> : <Still stroke={ahead} />)}
           {num !== undefined && (
             <SvgText x={cx} y={cy + size * 0.353} textAnchor="middle" fontFamily={font.heavy} fontSize={size} fill={full ? color.on : color.ink}>
               {num}

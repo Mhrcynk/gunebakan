@@ -11,7 +11,7 @@ import { RingShape } from '@/components/Ring';
 import { Screen } from '@/components/Screen';
 import { Button, Txt } from '@/components/ui';
 import { dateOf } from '@/lib/calendar';
-import { countIn, daysIn, goalOf, isClosed } from '@/lib/chains';
+import { countIn, daysIn, goalOf, nextIn, isClosed } from '@/lib/chains';
 import { useLook } from '@/lib/look';
 import { dueMonth, inMonth, monthPage, MonthRow, monthSum, monthTitle, toNext } from '@/lib/month';
 import { SISTERS } from '@/lib/sisters';
@@ -23,6 +23,7 @@ const STEP = 34;
 /** Bir zincirin ayı: haftalarının halkaları ve o ay yapılan iş */
 function Line({ row }: { row: MonthRow }) {
   const { dark } = useLook();
+  const { today } = useStore();
   const { chain, weeks, note, sister } = row;
   const closed = weeks.filter((w) => isClosed(chain, w)).length;
   return (
@@ -33,7 +34,7 @@ function Line({ row }: { row: MonthRow }) {
         <View style={{ marginLeft: -(STEP / 2 - 14) }}>
           {/* Hedeften fazla yapılan günün ışını halkanın üstüne taşar, yeri ayrılır */}
           <Svg width={weeks.length * STEP} height={46} style={{ marginVertical: -4 }}>
-            {weeks.map((w, i) => <RingShape key={w} bare cx={STEP / 2 + i * STEP} cy={25} r={12.5} n={countIn(chain, w)} goal={goalOf(chain, w)} days={daysIn(chain, w)} seed={dateOf(w)} />)}
+            {weeks.map((w, i) => <RingShape key={w} bare cx={STEP / 2 + i * STEP} cy={25} r={12.5} n={countIn(chain, w)} goal={goalOf(chain, w)} days={daysIn(chain, w)} next={nextIn(chain, w, today)} seed={dateOf(w)} />)}
           </Svg>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24, marginTop: 2 }}>

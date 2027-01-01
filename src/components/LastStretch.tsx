@@ -6,8 +6,8 @@ import { Press } from './motion';
 import { RingShape } from './Ring';
 import { fit, Txt } from './ui';
 import { type AimState, aimLine } from '@/lib/aim';
-import { dateOf, type Day, formatWeek, toISO } from '@/lib/calendar';
-import { type Chain, countIn, daysIn, goalOf, livedIn } from '@/lib/chains';
+import { dateOf, type Day, formatWeek } from '@/lib/calendar';
+import { type Chain, countIn, daysIn, goalOf, nextIn, livedIn } from '@/lib/chains';
 import { BEHIND, type Stop, STRETCH, wayBetween } from '@/lib/lastStretch';
 import { textScale } from '@/lib/look';
 import { type Mark, markIn } from '@/lib/marks';
@@ -54,7 +54,7 @@ export function LastStretch({ chain, stops, tip, scale: k, today, selected, week
               {s.week > current ? (
                 <Later cx={s.x} cy={s.y} r={s.r} date={dateOf(s.week)} />
               ) : (
-                <RingShape cx={s.x} cy={s.y} r={s.r} n={countIn(chain, s.week)} goal={goalOf(chain, s.week)} days={daysIn(chain, s.week)} num={dateOf(s.week)} seed={i + 4} bare hot={s.week === current && !!chain.days[toISO(today)]} />
+                <RingShape cx={s.x} cy={s.y} r={s.r} n={countIn(chain, s.week)} goal={goalOf(chain, s.week)} days={daysIn(chain, s.week)} num={dateOf(s.week)} seed={i + 4} bare next={nextIn(chain, s.week, today)} />
               )}
               {shared?.includes(s.week) && <Circle cx={s.x + s.r * 0.86} cy={s.y - s.r * 0.86} r={6.5} fill={color.white} stroke={color.sun} strokeWidth={3} />}
               {mark && <MarkShape cx={s.x - s.r * 0.86} cy={s.y - s.r * 0.86} r={8} kind={mark.kind} />}

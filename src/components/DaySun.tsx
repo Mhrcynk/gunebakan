@@ -28,8 +28,8 @@ function Ray({ i, p }: { i: number; p: SharedValue<number> }) {
   return <ALine x1={c + x * from} y1={c + y * from} stroke={color.ink} strokeWidth={2.4} strokeLinecap="round" animatedProps={props} />;
 }
 
-/** Günün güneşi: bugün bir şey isteyen her zincir bir parça, hepsi tamamlanınca güneş doğar. hot: bugün işaretlenen var */
-export function DaySun({ n, total, hot }: { n: number; total: number; hot: boolean }) {
+/** Günün güneşi: bugün mutlaka yapılması gereken her iş bir parça (mustParts), hepsi yapılınca güneş doğar. Yapılan koyu, sıradaki turuncudur */
+export function DaySun({ n, total }: { n: number; total: number }) {
   const still = useReducedMotion();
   const focused = useIsFocused();
   const full = n >= total;
@@ -50,11 +50,11 @@ export function DaySun({ n, total, hot }: { n: number; total: number; hot: boole
   const at = sunArcs(n, total);
   const c = DAY_SUN / 2;
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={full ? iki('Günün güneşi doğdu, bugün tamam', 'The day’s sun is up, today is complete') : iki(`Günün güneşi: ${total} zincirden ${n} tanesi tamam`, `The day’s sun: ${n} of ${total} chains done`)} style={{ width: DAY_SUN, height: DAY_SUN, marginVertical: (BAR - DAY_SUN) / 2 }}>
+    <View accessible accessibilityRole="image" accessibilityLabel={full ? iki('Günün güneşi doğdu, bugün gereken işler tamam', 'The day’s sun is up, everything needed today is done') : iki(`Bugün gereken ${total} işten ${n} tanesi tamam`, `${n} of ${total} needed today done`)} style={{ width: DAY_SUN, height: DAY_SUN, marginVertical: (BAR - DAY_SUN) / 2 }}>
       {born > 0 && was && <Burst key={born} cx={c} cy={c} r={DAY_SUN * 0.28} delay={900} />}
       <Svg width={DAY_SUN} height={DAY_SUN}>
         {Array.from({ length: RAYS }, (_, i) => <Ray key={i} i={i} p={p} />)}
-        <RingShape bare cx={c} cy={c} r={DAY_SUN * 0.28} n={at.n} goal={at.of} hot={hot} seed={4} />
+        <RingShape bare cx={c} cy={c} r={DAY_SUN * 0.28} n={at.n} goal={at.of} next seed={4} />
       </Svg>
     </View>
   );

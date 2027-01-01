@@ -69,6 +69,7 @@ export const kapali = (c, g) => {
 /**
  * O hafta zincirden istenebilecek gün. Yarıda başlayan ilk haftada başlangıçtan sonrası sayılır.
  * Bütün hafta kapalıysa istenen yoktur, yapılan sayılır: hiç yapılmadıysa 0, halka dinlenir.
+ * Zincir o hafta daha başlamadıysa dinlenmez: halkası her zamanki boş halkadır, iş günü zincirinde beş gün.
  * kisa: arkadaşın tarafında tarih yerine hafta hafta kalan iş günü gelir. donus: aradan dönülen haftanın kısa halkası (donus.js)
  * @param {{ start: string, days?: Record<string, number>, is?: Record<string, number>, izin?: Record<string, number>, kisa?: Record<string, number>, donus?: Record<string, number> }} c
  * @param {number} pazartesi
@@ -77,6 +78,7 @@ export const haftaGunu = (c, pazartesi) => {
   const bas = gunu(c.start);
   const enCok = (c.donus && c.donus[iso(pazartesi)]) || 7;
   if (!isHaftasi(c, pazartesi)) return Math.min(enCok, bas > pazartesi && bas < pazartesi + 7 * GUN ? 7 - sira(bas) : 7);
+  if (bas >= pazartesi + 7 * GUN) return 5;
   const verilen = c.kisa && c.kisa[iso(pazartesi)];
   let n = 0;
   let oldu = 0;

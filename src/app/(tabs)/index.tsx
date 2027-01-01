@@ -18,7 +18,7 @@ import { Button, IconButton, Txt } from '@/components/ui';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDay, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
-import { BLANK, Chain, dayParts, goalOf, isLive, nextMoment, nextNudge, shownIn } from '@/lib/chains';
+import { BLANK, Chain, dayParts, goalOf, isLive, mustParts, nextMoment, nextNudge, shownIn } from '@/lib/chains';
 import { useLook } from '@/lib/look';
 import { dueMonth } from '@/lib/month';
 import { isSeen } from '@/lib/tips';
@@ -70,8 +70,9 @@ function Today() {
   const go = (weeks: number) => setBack(weeks ? { day: today, weeks } : null);
   const { all: due, left } = dayParts(state.chains, today);
   const all = due.length > 0 && !left.length;
-  // Tek zincirde günün güneşi zincirin kendi kutusudur
-  const sun = !past && due.length > 1;
+  // Başlığın yanındaki halka: bugün mutlaka yapılması gereken iş kadar parça, öyle bir iş yoksa halka da yok
+  const must = mustParts(state.chains, today);
+  const sun = !past && must.all.length > 0;
   /** Geçmiş gün olduğu yerde işaretlenir ya da işareti kalkar */
   const togglePast = (c: Chain, d: Day) => {
     if (c.days[toISO(d)]) return dispatch({ type: 'mark', id: c.id, day: toISO(d), mark: null });
@@ -167,7 +168,7 @@ function Today() {
   const note = past ? formatWeek(shownWeek) : !all ? formatDayLong(today) : done.length * 8.2 * scale < lane - 140 ? done : iki(`${formatDay(today)}, tamam`, `${formatDay(today)}, all done`);
   const buttons = [older, past, !past && (live.length > 0 || together.calls.length > 0)].filter(Boolean).length;
   const head = (
-    <TabHead title={title} note={note} room={buttons * 48 + (sun ? DAY_SUN + 6 : 0)} ring={!past} mark={sun && <DaySun n={due.length - left.length} total={due.length} hot={due.some((c) => c.days[toISO(today)])} />} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
+    <TabHead title={title} note={note} room={buttons * 48 + (sun ? DAY_SUN + 6 : 0)} ring={!past} mark={sun && <DaySun n={must.all.length - must.left.length} total={must.all.length} />} style={{ paddingHorizontal: EDGE, marginBottom: 10 }}>
       {older && <IconButton icon="back" label={iki('Önceki hafta', 'Previous week')} onPress={() => go(ago + 1)} />}
       {past && <IconButton icon="next" label={ago === 1 ? iki('Bu haftaya dön', 'Back to this week') : iki('Sonraki hafta', 'Next week')} onPress={() => go(ago - 1)} />}
       {!past && (live.length > 0 || together.calls.length > 0) && <IconButton ring="full" icon="plus" label={iki('Yeni zincir ekle', 'Add a new chain')} onPress={add} />}
@@ -179,7 +180,7 @@ function Today() {
       {!past && (nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />)}
       {!past && live.length === 0 && !cloud.fetching && !together.calls.length && (
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
-          <Ring bare size={168} n={3} goal={4} hot />
+          <Ring bare size={168} n={3} goal={4} next />
           <Txt kind="title" style={{ textAlign: 'center', marginTop: 12 }}>{state.chains.length ? iki('Yeni bir halkaya başla', 'Start a new ring') : iki('İlk halkana başla', 'Start your first ring')}</Txt>
           <Txt style={{ textAlign: 'center', marginTop: 8 }}>{state.chains.length ? iki('Şu an süren zincirin yok. Bitirdiklerin Ben’de, Biten zincirler’de durur; oradan yeniden sürdürebilirsin.', 'You have no chain running right now. The ones you finished are in Me, under Ended chains, and you can continue them from there.') : iki('Yapmak ya da bırakmak istediğin tek bir şey seç. Haftada kaç gün olacağına sen karar ver, o kadar gün dolunca halka kapanır.', 'Pick one thing you want to do or quit. You decide how many days a week, and the ring closes when that many days are filled.')}</Txt>
           <Button title={iki('Yeni zincir ekle', 'Add a new chain')} icon="plus" onPress={add} style={{ marginTop: 20, alignSelf: 'stretch' }} />

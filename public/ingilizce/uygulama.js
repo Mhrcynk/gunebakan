@@ -417,9 +417,9 @@
     const h = Kayit.halka(S, g);
     const parca = Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null));
     const son = h.dolu - 1;
-    const renkli = Kayit.calisilan(S).includes(bugun()) && Kayit.islenir(S, bugun()) && h.sayilan <= h.hedef ? son : -1;
+    const sirada = Kayit.pazartesi(g) === Kayit.pazartesi(bugun()) && Kayit.basladi(S, g) ? Dock.siradaki(h, (new Date(`${bugun()}T00:00:00Z`).getUTCDay() + 6) % 7) : -1;
     return el('div', { class: h.hedef && h.dolu === h.hedef ? 'halka tam' : 'halka', role: 'img', 'aria-label': iki(`Bu hafta ${h.n} gün çalıştın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `You studied on ${cogul(h.n, 'day')} this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`) },
-      el('div', { html: Dock.halkaSvg(parca, { bugun: renkli, yeni: yeni && h.sayilan <= h.hedef ? son : -1, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }),
+      el('div', { html: Dock.halkaSvg(parca, { sirada, yeni: yeni && h.sayilan <= h.hedef ? son : -1, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }),
       el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, String(h.n)), el('span', {}, iki('gün çalıştın', h.n === 1 ? 'day studied' : 'days studied'))));
   };
   /** Halkanın altında yalnızca gerektiği gün duran satır: "2 gün kaldı, 1 boş günün var" (ortak/bosgun.js) */
@@ -617,7 +617,7 @@
       window.DileGelBulut.dinle(hesabaBaglan);
       window.DileGelBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=6', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=7', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });

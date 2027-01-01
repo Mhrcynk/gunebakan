@@ -16,7 +16,7 @@ import { SignInFirst } from '@/components/SignInFirst';
 import { Back, Chevron, PageHead, Title } from '@/components/Head';
 import { Button, sized, Txt } from '@/components/ui';
 import { aimState } from '@/lib/aim';
-import { formatDay, formatWeek, mondayOf, toISO } from '@/lib/calendar';
+import { formatDay, formatWeek, mondayOf } from '@/lib/calendar';
 import { Chain, restsIn, statusText } from '@/lib/chains';
 import { useStage } from '@/lib/stage';
 import { closedIn, firstShared, friendLine, Group, type Mate, metLine, partsOf, rayLine, raySent, rayWeek, seatsOf, startsLine } from '@/lib/together';
@@ -110,7 +110,7 @@ function Together({ chain, g }: { chain: Chain; g: Group }) {
         const sent = w !== null && raySent(m, g, w);
         const note = w === null || sent || w === week ? basHarf(sent ? (w === week ? iki(`${friendLine(m.chain, week, today)}, ışın gönderdin`, `${friendLine(m.chain, week, today)}, you sent a ray`) : iki('geçen haftasına ışın gönderdin', 'you sent a ray for their last week')) : friendLine(m.chain, week, today)) : iki('Geçen hafta halkasını kapattı', 'Closed their ring last week');
         return (
-          <PersonRow key={m.uid} tight={full} pic={m.resim} name={m.ad} note={note} label={`${m.ad}: ${note}`} onPress={friend(m.uid) ? () => router.push({ pathname: '/friend/[uid]', params: { uid: m.uid } }) : undefined} right={<FaceRing chain={m.chain} week={week} today={today} size={full ? 48 : 52} hot={!!m.chain.days[toISO(today)]} rays={sent && w === week} />} action={w !== null && !sent ? <Button small title={iki('Işın gönder', 'Send a ray')} accessibilityLabel={iki(`${m.ad} arkadaşına ışın gönder`, `Send a ray to ${m.ad}`)} onPress={() => send(m, w)} /> : undefined} />
+          <PersonRow key={m.uid} tight={full} pic={m.resim} name={m.ad} note={note} label={`${m.ad}: ${note}`} onPress={friend(m.uid) ? () => router.push({ pathname: '/friend/[uid]', params: { uid: m.uid } }) : undefined} right={<FaceRing chain={m.chain} week={week} today={today} size={full ? 48 : 52} rays={sent && w === week} />} action={w !== null && !sent ? <Button small title={iki('Işın gönder', 'Send a ray')} accessibilityLabel={iki(`${m.ad} arkadaşına ışın gönder`, `Send a ray to ${m.ad}`)} onPress={() => send(m, w)} /> : undefined} />
         );
       })}
       {g.called.map((uid) => {

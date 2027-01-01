@@ -108,8 +108,8 @@ const shareSpan = (r: number, k: number, parts: number, trim = 0): [number, numb
   const gap = Math.min(gapOf(r, span) + trim, span * 0.3);
   return [(k - 0.5) * span + gap, (k + 0.5) * span - gap];
 };
-/** Payın a ile b arası kalemle çizilir. Bugün eklenen kısım turuncudur */
-export const shareStroke = (cx: number, cy: number, r: number, k: number, parts: number, a: number, b: number, seed: number, hot = false): Stroke => {
+/** Payın a ile b arası kalemle çizilir. Sıradaki parça turuncudur */
+export const shareStroke = (cx: number, cy: number, r: number, k: number, parts: number, a: number, b: number, seed: number, next = false): Stroke => {
   const rnd = rng(seed * 97 + k * 13 + 6);
   const off = spread(r);
   const amp = Math.max(0.35, 1.9 * (r / 92));
@@ -122,7 +122,7 @@ export const shareStroke = (cx: number, cy: number, r: number, k: number, parts:
     const n = wave(rnd);
     return Array.from({ length: steps + 1 }, (_, i) => polar(cx, cy, r + o + amp * n(((i * 24) / parts / steps) * q), from + ((to - from) * i) / steps));
   };
-  return stroke(pass(0).concat(pass(off).reverse(), pass(-off)), penWidth(r), hot ? 'sun' : 'ink', r < 34 && !hot ? 0.92 : 1);
+  return stroke(pass(0).concat(pass(off).reverse(), pass(-off)), penWidth(r), next ? 'sun' : 'ink', r < 34 && !next ? 0.92 : 1);
 };
 export const shareTrack = (cx: number, cy: number, r: number, k: number, parts: number): string => {
   const [a, b] = shareSpan(r, k, parts, 50 / r);
