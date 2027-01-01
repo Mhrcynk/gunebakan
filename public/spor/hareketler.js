@@ -83,6 +83,42 @@
     ip: ['s', 3, 60, () => iki('İp atlama', 'Jump rope'), 'kardiyo'],
     ciftci: ['s', 3, 30, () => iki('Çiftçi yürüyüşü', 'Farmer’s walk'), 'farmer walk'],
   };
+  /** Hareketin çalıştırdığı yerler: "asıl|yardımcı". Vücut çizimi (vucut.js) bununla boyanır */
+  const KAS = {
+    squat: 'onbacak kalca|arkabacak bel', onsquat: 'onbacak kalca|bel', goblet: 'onbacak kalca', vsquat: 'onbacak kalca', deadlift: 'kalca arkabacak bel|sirt trapez onkol onbacak', romen: 'arkabacak kalca|bel',
+    bacakpres: 'onbacak kalca', bacakbukme: 'arkabacak', bacakacma: 'onbacak', hamle: 'onbacak kalca|arkabacak', vhamle: 'onbacak kalca|arkabacak', bulgar: 'onbacak kalca|arkabacak', kalcaitis: 'kalca|arkabacak', kopru: 'kalca|arkabacak', baldir: 'baldir', icbacak: 'onbacak', disbacak: 'kalca', duvar: 'onbacak|kalca',
+    bench: 'gogus|omuz arkakol', egikbench: 'gogus|omuz arkakol', dambilpres: 'gogus|omuz arkakol', egikdambil: 'gogus|omuz arkakol', goguspres: 'gogus|omuz arkakol', fly: 'gogus', kelebek: 'gogus', kablofly: 'gogus', sinav: 'gogus|omuz arkakol karin', dizsinav: 'gogus|omuz arkakol', dips: 'gogus arkakol|omuz',
+    kurek: 'sirt|trapez pazi', halterkurek: 'sirt|trapez pazi bel', dambilkurek: 'sirt|trapez pazi', onsirt: 'sirt|pazi', duzkol: 'sirt', barfiks: 'sirt|pazi onkol', terskurek: 'sirt|trapez pazi', sirtacma: 'bel|kalca arkabacak', yuzcekis: 'omuz trapez', silkme: 'trapez|onkol',
+    omuzpres: 'omuz|arkakol', dambilomuz: 'omuz|arkakol', arnold: 'omuz|arkakol', yanacis: 'omuz', onacis: 'omuz', arkaomuz: 'omuz|trapez',
+    halterkol: 'pazi|onkol', dambilkol: 'pazi|onkol', cekic: 'pazi onkol', scott: 'pazi|onkol', kablokol: 'pazi|onkol', arkakol: 'arkakol', basustu: 'arkakol', alinarka: 'arkakol', sehpadips: 'arkakol|gogus omuz',
+    plank: 'karin|yankarin bel', yanplank: 'yankarin|karin', mekik: 'karin', tammekik: 'karin', bacakkaldirma: 'karin', asilibacak: 'karin|onkol', rus: 'yankarin|karin', tekerlek: 'karin|sirt', olubocek: 'karin', kablokarin: 'karin', superman: 'bel|kalca',
+    kettlebell: 'kalca arkabacak|bel', burpee: 'onbacak gogus|omuz arkakol karin', dagci: 'karin|onbacak omuz', acilkapan: 'baldir|onbacak omuz', ip: 'baldir|onkol', ciftci: 'onkol trapez|karin',
+  };
+  /** Başka sporlarda en çok çalışan yerler. Adı yazılan sporun neresini çalıştırdığı bilinmez */
+  const SPOR_KAS = { hali: 'onbacak arkabacak kalca baldir', kosu: 'onbacak arkabacak kalca baldir', yuruyus: 'onbacak baldir', yuzme: 'sirt omuz arkakol', bisiklet: 'onbacak kalca baldir' };
+  /** Önden arkaya, yukarıdan aşağıya */
+  const KASLAR = ['omuz', 'gogus', 'pazi', 'onkol', 'karin', 'yankarin', 'onbacak', 'trapez', 'sirt', 'arkakol', 'bel', 'kalca', 'arkabacak', 'baldir'];
+  const kasAdi = (k) => {
+    switch (k) {
+      case 'omuz': return iki('Omuz', 'Shoulders');
+      case 'gogus': return iki('Göğüs', 'Chest');
+      case 'pazi': return iki('Pazı', 'Biceps');
+      case 'onkol': return iki('Ön kol', 'Forearms');
+      case 'karin': return iki('Karın', 'Abs');
+      case 'yankarin': return iki('Yan karın', 'Obliques');
+      case 'onbacak': return iki('Ön bacak', 'Quads');
+      case 'trapez': return iki('Üst sırt', 'Upper back');
+      case 'sirt': return iki('Sırt', 'Back');
+      case 'arkakol': return iki('Arka kol', 'Triceps');
+      case 'bel': return iki('Bel', 'Lower back');
+      case 'kalca': return iki('Kalça', 'Glutes');
+      case 'arkabacak': return iki('Arka bacak', 'Hamstrings');
+      default: return iki('Baldır', 'Calves');
+    }
+  };
+  const ayir = (t) => { const [a = '', b = ''] = String(t || '').split('|'); const l = (x) => x.split(' ').filter((k) => KASLAR.includes(k)); return { ana: l(a), yan: l(b) }; };
+  const kas = (id) => ayir(Object.hasOwn(KAS, id) ? KAS[id] : '');
+  const sporKas = (spor) => ayir(Object.hasOwn(SPOR_KAS, spor) ? SPOR_KAS[spor] : '').ana;
   /** Türkçe harf, büyük küçük ayrımı aranırken sayılmaz */
   const sade = (t) => String(t).toLocaleLowerCase('tr').replace(/\u0131/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const ad = (id) => (Object.hasOwn(L, id) ? L[id][3]() : null);
@@ -98,7 +134,7 @@
     };
     return Object.keys(L).map((id, i) => ({ id, i, p: s.length ? puan(id) : 1 })).filter((x) => x.p).sort((a, b) => b.p - a.p || a.i - b.i).map((x) => hazir(x.id));
   };
-  const Hareketler = { L, ad, hazir, ara, sade };
+  const Hareketler = { L, KAS, KASLAR, ad, hazir, ara, sade, ayir, kas, kasAdi, sporKas };
   if (typeof module !== 'undefined' && module.exports) module.exports = Hareketler;
   else kok.Hareketler = Hareketler;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

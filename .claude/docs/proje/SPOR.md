@@ -3,21 +3,31 @@
 Antrenman takibi. `public/spor/`, yayında `/gunebakan/spor/`. Çatı kullanmaz. İngilizcesi Work Out. Ekranları kullanıcı onayladı (1 Ocak 2027): antrenman ekranı "Tek sayfa", geri kalanı Duet'te çizilen ekranlar. "Tek düğme" (halter çizimi, "Sonraya bırak") seçilmedi.
 
 ## Mantık
-- **Kurulum ve soru yok.** İlk antrenman yapılırken kurulur: hareket eklenir, set yapılır, sonraki sefer aynısı hazır gelir.
+- **Program, zincirdeki gün sayısı kadardır** (`program`, `gunSayisi`; 2 Ocak 2027, kullanıcı kararı). Haftada 3 gün seçildiyse üç gün kurulur, zincir yoksa üçtür. Gün artınca boş gün açılır, azalınca fazlası silinmez, Programın'da "Kenarda duranlar" altında durur (`kenarda`).
+- **Programı kişi kurar.** Hazır program ve hareket önerisi yok. Kurulum zorunlu değildir: boş günün hareketleri yaparken de eklenir, sonraki sefer aynısı hazır gelir. Bir güne hareket yerine spor da konur (halı saha gibi).
 - **Geçen sefer ne yapıldıysa o yazar** (`hazirla`). Değişiklik yoksa her set tek dokunuştur. Hiç yapılmamış harekette hedef tekrar yazar, ağırlık boştur ve kutusu açık gelir.
 - **Tek sayfa:** bütün hareketler alt alta, sıra serbesttir. Yuvarlağa dokununca set yapılmış olur, yapılmış sete dokununca sayısı düzeltilir ya da geri alınır. Ağırlığa dokununca kutu yerinde açılır; değişen ağırlık kalan setlere de geçer.
 - **Dinlenme** setten sonra kendiliğinden başlar, altta dolar, bitince kısa bir çan çalar. Son setten sonra başlamaz. Süresi ayarlardan, hareketin kendi ayarından da değişir.
 - **Süreli hareket** (plank) yuvarlağa dokununca sayar, hedefte kendiliğinden biter.
 - **"Hedefini iki kez üst üste tutturdun."** (`tutturdu`): son iki seferde aynı ağırlıkla bütün setler hedefe ulaştıysa. Ağırlığı uygulama artırmaz, kişi artırır.
-- **Sıradaki antrenman** (`siradaki`) son yapılandan sonrakidir. Düzenle'de seçilen öne geçer. Dün yapıldıysa "bugün dinlenebilirsin" yazar, ana düğme boşalır: dinlenilen gün eksik sayılmaz.
-- **Başka bir spor:** halı saha, koşu, yürüyüş, yüzme, bisiklet ya da yazılan ad, süresiyle. O gün de yapılmış sayılır. Gece yarısından sonra dün de seçilir.
+- **Sıradaki gün** (`siradaki`) programda son yapılandan sonrakidir. Günler haftanın gününe bağlı değildir, kaçan gün bekler. Boş günün de sırası gelir. Ana ekranda dokunulan gün öne geçer. Dün yapıldıysa "bugün dinlenebilirsin" yazar, ana düğme boşalır: dinlenilen gün eksik sayılmaz.
+- **Başka bir spor:** halı saha, koşu, yürüyüş, yüzme, bisiklet ya da yazılan ad, süresiyle. O gün de yapılmış sayılır. Programdaki bir günün sporuysa o gün de yapılmış olur (`sporGunu`). Gece yarısından sonra dün de seçilir.
 - **Bitişte** yalnızca artan yazar (`artanlar`): önce ağırlık, ağırlık aynıysa tekrar ya da süre. Düşen söylenmez.
 - Bitirmesi unutulan antrenmanda süre son setin olduğu andır (`gecenDk`). Uygulama iki saat içinde yeniden açılırsa antrenmana döner, daha sonra ana ekranda "Antrenmana dön" durur.
 - Puan, rozet, seri, kalori ve vücut ölçüsü yok.
 
+## Vücutta gelişim
+Çizim `vucut.js` (önden, arkadan), hareketin çalıştırdığı yerler `hareketler.js` içindeki `KAS`: asıl|yardımcı. Yeni hareket eklenince oraya da yazılır, test denetler.
+- **Kas büyüklüğünü değil güç artışını gösterir.** Yazıda da öyle söylenir: "güçlendi".
+- **Baştan beri** (`gucKaslari`): boyalı çalıştı, taranmış güçlendi, sık taranmış çok güçlendi. Bugün, son üç seferin en iyisidir; hafif geçen gün çizimi soldurmaz. "Çok" sınırı dörtte bir artış (`COK_ARTIS`), ağırlık ve tekrar birlikte ölçülür. Sınırlar başlangıç değeridir, denenince ayarlanır.
+- **Bu hafta** (`haftaKaslari`): çalıştı, 6 set ve üstü çok çalıştı (`COK_SET`), yardımcı yerde set yarım sayılır. Boş yer "sırası gelmedi"dir, eksik diye söylenmez.
+- Yardımcı çalışan yer yalnızca çalışmış sayılır. Spor da çalışmış sayılır, adı elle yazılan spor boyamaz.
+- Kişinin eklediği harekette neresini çalıştırdığı bir kez sorulur, boş bırakılabilir; ayarından değişir.
+
 ## Kayıt ve hesap
 - Cihazda `spor/v1`, hesapta `kullanicilar/{uid}.spor`. Hesaplar `kayit.js`, testi `src/lib/__tests__/spor.test.ts`.
 - `seans.h` yapılan setleri tek yazıda tutar: `squat:60x8,60x8;plank:0x45`. Hesap belgesi 1 MB ile sınırlıdır ve bütün uygulamaların kaydı oradadır, set başına ayrı alan açılmaz.
+- `plan` programın günleridir: `h` hareketler, `spor` ve `sporAd` yerine konan spor, `s` sırası. Boş günler `g1`, `g2` kimliğiyle açılır. Spor seansındaki `p` programdaki günüdür.
 - Ağırlık hep kilogram saklanır. Libre yalnızca ekranda çevrilir (`goster`, `kiloYap`), yarım libreye yuvarlanır.
 - Hazır hareketler `hareketler.js` içindedir, kayda yalnızca kimliği yazılır. Kimlik değiştirilmez ve silinmez. Listede olmayan hareket adı ve türüyle `hareket` alanına yazılır.
 - Süren antrenman (`acik`) yalnızca o cihazdadır, bitince hesaba gider.

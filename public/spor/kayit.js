@@ -24,13 +24,13 @@
     v: 1,
     girdi: false,
     uid: null,
-    /** Tek kayıtlar: zincir { id, ad, hafta, bas, kapali }, ayar { dinlen, ses, ekran, birim }, secili { id }: Düzenle'de seçilen antrenman */
+    /** Tek kayıtlar: zincir { id, ad, hafta, bas, kapali }, ayar { dinlen, ses, ekran, birim }, secili { id }: öne alınan gün */
     tek: {},
-    /** Kimlik -> { ad, tur, set, hedef, dinlen, artis, not }: hazır listedekinin adı yazılmaz (hareketler.js), kimliği listedeki kimliktir */
+    /** Kimlik -> { ad, tur, set, hedef, dinlen, artis, not, kas }: hazır listedekinin adı ve çalıştırdığı yerler yazılmaz (hareketler.js), kimliği listedeki kimliktir */
     hareket: {},
-    /** Kimlik -> { ad, h, s, sil }: antrenman. h hareketlerin sırası "squat kurek", s kaçıncı olduğu, ad yalnızca değiştirildiyse */
+    /** Kimlik -> { ad, h, s, spor, sporAd, sil }: programın bir günü. h hareketlerin sırası "squat kurek", s kaçıncı olduğu, ad yalnızca değiştirildiyse, spor hareket yerine konan spor */
     plan: {},
-    /** Kimlik -> { g, dk, p, h, not, sil } salon, { g, dk, spor, ad, sil } başka spor. h yapılan setler: "squat:60x8,60x8;plank:0x45" */
+    /** Kimlik -> { g, dk, p, h, not, sil } salon, { g, dk, spor, ad, p, sil } başka spor. p programdaki günü. h yapılan setler: "squat:60x8,60x8;plank:0x45" */
     seans: {},
     /** Günebakan'da elle yapılan değişiklik: gün -> { d }. 1 kayıt olmadan işaretlendi, 0 oradan kaldırıldı */
     gun: {},
@@ -102,16 +102,33 @@
   };
   const olcu = (tur, n) => (tur === 's' ? iki(`${n} saniye`, cogul(n, 'second')) : iki(`${n} tekrar`, cogul(n, 'rep')));
 
-  // ---- antrenmanlar (plan) ----
+  // ---- programın günleri (plan) ----
   const planlar = (s) =>
     Object.entries(s.plan)
       .filter(([, p]) => !p.sil)
-      .map(([id, p]) => ({ id, ...p, h: (typeof p.h === 'string' ? p.h : '').split(' ').filter(Boolean) }))
+      .map(([id, p]) => ({ id, ...p, spor: typeof p.spor === 'string' ? p.spor : '', h: (typeof p.h === 'string' ? p.h : '').split(' ').filter(Boolean) }))
       .sort((a, b) => (a.s || 0) - (b.s || 0) || (a.id < b.id ? -1 : 1))
       .map((p, i) => ({ ...p, no: i + 1 }));
   const planAdi = (s, id) => {
     const p = planlar(s).find((x) => x.id === id);
-    return !p ? iki('Antrenman', 'Workout') : p.ad || iki(`${p.no}. antrenman`, `Workout ${p.no}`);
+    return !p ? iki('Antrenman', 'Workout') : p.ad || gunNo(p.no);
+  };
+  const gunNo = (no) => iki(`${no}. gün`, `Day ${no}`);
+  /** Programda kaç gün var: zincirde haftada kaç gün seçildiyse o kadar, zincir yoksa üç */
+  const gunSayisi = (s) => Math.min(7, Math.max(1, Math.round((s.tek.zincir || {}).hafta || HAFTA)));
+  const kurulu = (p) => p.h.length > 0 || !!p.spor;
+  /** Kaçıncı gün. Daha açılmamış günün kimliği yoktur */
+  const gun = (s, no) => planlar(s)[no - 1] || { id: null, no, h: [], spor: '', ad: '' };
+  const program = (s) => Array.from({ length: gunSayisi(s) }, (_, i) => gun(s, i + 1));
+  /** Zincirin günü azalınca dışarıda kalanlar. Silinmez, gün artınca yerine döner */
+  const kenarda = (s) => planlar(s).slice(gunSayisi(s)).filter(kurulu);
+  /** Bir gün kurulurken açılması gereken kayıtlar: öncekiler boş durur ki sırası kaymasın */
+  const acilacak = (s, no) => {
+    const l = planlar(s);
+    const son = Math.max(0, ...l.map((p) => p.s || 0));
+    const o = [];
+    for (let i = l.length, k = 1; i < no; k++) if (!Object.hasOwn(s.plan, `g${k}`)) o.push({ id: `g${k}`, s: son + ++i - l.length });
+    return o;
   };
 
   // ---- seanslar ----
@@ -130,18 +147,23 @@
       .sort((a, b) => (a.g !== b.g ? (a.g < b.g ? -1 : 1) : a.id < b.id ? -1 : 1));
   const setSayisi = (x) => x.h.reduce((t, h) => t + h.s.length, 0);
   const sonSeans = (s) => seanslar(s).pop() || null;
-  /** Sıradaki antrenman: seçilen, yoksa son yapılandan sonraki. Hareketi olmayan, başkası varken sıraya girmez */
+  /** Sıradaki gün: öne alınan, yoksa programda son yapılandan sonraki. Günler haftanın gününe bağlı değildir, kaçan gün sırada bekler. Boş günün de sırası gelir */
   const siradaki = (s) => {
-    const hepsi = planlar(s);
-    const dolu = hepsi.filter((p) => p.h.length);
-    const l = dolu.length ? dolu : hepsi;
-    if (!l.length) return null;
-    const son = seanslar(s).filter((x) => x.p && !x.spor).pop();
-    const sec = s.tek.secili && l.find((p) => p.id === s.tek.secili.id);
-    if (sec) return sec.id;
-    const i = son ? l.findIndex((p) => p.id === son.p) : -1;
-    return l[(i + 1) % l.length].id;
+    const sec = s.tek.secili && s.tek.secili.id && planlar(s).find((p) => p.id === s.tek.secili.id && kurulu(p));
+    if (sec) return sec;
+    const l = program(s);
+    const son = seanslar(s).filter((x) => x.p && l.some((p) => p.id === x.p)).pop();
+    return l[((son ? l.findIndex((p) => p.id === son.p) : -1) + 1) % l.length];
   };
+  /** Programın bu haftaki hâli: yapilan, o günün en son yapıldığı tarih ya da null */
+  const haftaProgrami = (s, bugun) => {
+    const bas = pazartesi(bugun);
+    const l = seanslar(s).filter((x) => x.p && x.g >= bas && x.g <= bugun);
+    return program(s).map((p) => ({ ...p, yapilan: p.id ? (l.filter((x) => x.p === p.id).pop() || { g: null }).g : null }));
+  };
+  const ayniSpor = (a, b) => a.spor === b.spor && (a.spor !== 'baska' || sporAdi(a) === sporAdi(b));
+  /** Elle yazılan spor programdaki bir günün sporuysa o günün kimliği: bu hafta daha yapılmadıysa o gün yapılmış sayılır */
+  const sporGunu = (s, x) => (haftaProgrami(s, x.g).find((p) => p.spor && !p.yapilan && ayniSpor({ spor: p.spor, ad: p.sporAd }, x)) || { id: null }).id;
   /** Bir hareketin yapıldığı günler, eskiden yeniye: { id, g, s } */
   const gecmis = (s, k) => seanslar(s).flatMap((x) => { const h = x.h.filter((y) => y.k === k); return h.length ? [{ id: x.id, g: x.g, s: h.flatMap((y) => y.s) }] : []; });
   /** O günün en iyisi: ağırlıklıda en ağır set ve o ağırlıktaki en çok tekrar, ötekilerde en çok tekrar ya da süre */
@@ -179,11 +201,8 @@
     const kilolu = turu(s, k) === 'a' && l.some((x) => enIyi(x.s).kg > 0);
     return { kilolu, l: l.map((x) => (kilolu ? enIyi(x.s).kg : enIyi(x.s).n)) };
   };
-  const gidisYazi = (s, k) => {
-    const { kilolu, l } = gidis(s, k);
-    if (!l.length) return '';
-    const tur = turu(s, k);
-    const [a, b] = [l[0], l[l.length - 1]];
+  /** "40 kg’dan 62,5 kg’a", değişmediyse yalnızca bugünkü */
+  const aralik = (s, tur, kilolu, a, b) => {
     const br = birim(s);
     if (kilolu) return a === b || a <= 0 ? agirlik(s, b) : iki(br === 'lb' ? `${agirlik(s, a)}’den ${agirlik(s, b)}’ye` : `${agirlik(s, a)}’dan ${agirlik(s, b)}’a`, `${agirlik(s, a)} to ${agirlik(s, b)}`);
     if (tur === 's') {
@@ -192,6 +211,92 @@
       return a === b ? yaz(b) : iki(`${yaz(a)}${dk(a) ? 'dan' : 'den'} ${yaz(b)}ya`, `${yaz(a)} to ${yaz(b)}`).replace(/saniyeya$/, 'saniyeye');
     }
     return a === b ? olcu('t', b) : iki(`${olcu('t', a)}dan ${olcu('t', b)}a`, `${olcu('t', a)} to ${olcu('t', b)}`);
+  };
+
+  // ---- vücutta gelişim ----
+  /** Hareketin çalıştırdığı yerler: { ana, yan }. Kişinin eklediği harekette kendi seçtiği yerler */
+  const kaslari = (s, k) => (Hareketler.hazir(k) ? Hareketler.kas(k) : Hareketler.ayir((s.hareket[k] || {}).kas));
+  const enCok = (d, k, v) => { d[k] = Math.max(d[k] || 0, v); };
+  /** Bir günün ya da bütün programın çalıştırdığı yerler: 2 asıl, 1 yardımcı */
+  const planKaslari = (s, l) => {
+    const d = {};
+    for (const p of l) {
+      if (p.spor) { Hareketler.sporKas(p.spor).forEach((k) => enCok(d, k, 1)); continue; }
+      for (const h of p.h) { const { ana, yan } = kaslari(s, h); ana.forEach((k) => enCok(d, k, 2)); yan.forEach((k) => enCok(d, k, 1)); }
+    }
+    return d;
+  };
+  /** Bundan çok artan hareket "çok güçlendi" sayılır: dörtte bir */
+  const COK_ARTIS = 1.25;
+  /** Haftada bu kadar set "çok çalıştı" sayılır. Yardımcı çalışan yerde set yarım sayılır */
+  const COK_SET = 6;
+  /**
+   * Hareketin ilk gününden bugüne artışı. Bugün, son üç seferin en iyisidir: hafif geçen bir gün çizimi soldurmaz.
+   * Ağırlık ve tekrar birlikte ölçülür (ağırlık x (1 + tekrar / 30)), yalnızca ağırlığı artırıp tekrarı yarıya indirmek "çok" sayılmaz.
+   */
+  const artis = (s, k) => {
+    const hepsi = gecmis(s, k).map((x) => enIyi(x.s));
+    const kilolu = turu(s, k) === 'a' && hepsi.some((x) => x.kg > 0);
+    const l = kilolu ? hepsi.filter((x) => x.kg > 0) : hepsi;
+    if (!l.length) return null;
+    const [a, b] = [l[0], enIyi(l.slice(-3))];
+    const guc = (x) => (kilolu ? x.kg * (1 + x.n / 30) : x.n);
+    const oran = guc(b) / Math.max(1, guc(a));
+    const artti = b.kg > a.kg || (b.kg === a.kg && b.n > a.n);
+    return { a, b, kilolu, oran: artti ? oran : 1, duzey: !artti ? 1 : oran >= COK_ARTIS ? 3 : 2 };
+  };
+  /** Gelişim satırı: ağırlık değiştiyse ağırlık, yoksa tekrar ya da süre. Gelişim'de, hareketin geçmişinde ve vücutta aynıdır */
+  const artisYazi = (s, k) => {
+    const x = artis(s, k);
+    if (!x) return '';
+    return x.kilolu && x.a.kg !== x.b.kg ? aralik(s, 'a', true, x.a.kg, x.b.kg) : x.a.n !== x.b.n ? aralik(s, turu(s, k), false, x.a.n, x.b.n) : aralik(s, turu(s, k), x.kilolu, x.kilolu ? x.b.kg : x.b.n, x.kilolu ? x.b.kg : x.b.n);
+  };
+  /** Baştan beri: 1 çalıştı, 2 güçlendi, 3 çok güçlendi. Yardımcı çalışan yer yalnızca çalışmış sayılır */
+  const gucKaslari = (s) => {
+    const d = {};
+    for (const k of yapilanHareketler(s)) { const { ana, yan } = kaslari(s, k); const z = artis(s, k).duzey; ana.forEach((x) => enCok(d, x, z)); yan.forEach((x) => enCok(d, x, 1)); }
+    for (const x of seanslar(s)) if (x.spor) Hareketler.sporKas(x.spor).forEach((k) => enCok(d, k, 1));
+    return d;
+  };
+  const haftaSeanslari = (s, bugun) => seanslar(s).filter((x) => pazartesi(x.g) === pazartesi(bugun));
+  /** Bu hafta: 2 çalıştı, 3 çok çalıştı, yoksa sırası gelmedi */
+  const haftaKaslari = (s, bugun) => {
+    const t = {};
+    const d = {};
+    for (const x of haftaSeanslari(s, bugun)) {
+      if (x.spor) Hareketler.sporKas(x.spor).forEach((k) => enCok(d, k, 2));
+      for (const h of x.h) { const { ana, yan } = kaslari(s, h.k); ana.forEach((k) => { t[k] = (t[k] || 0) + h.s.length; }); yan.forEach((k) => { t[k] = (t[k] || 0) + h.s.length / 2; }); }
+    }
+    for (const k of Object.keys(t)) enCok(d, k, t[k] >= COK_SET ? 3 : 2);
+    return d;
+  };
+  /** Biten antrenman: 1 yardımcı çalıştı, 2 çalıştı, 3 geçen sefere göre güçlendi */
+  const seansKaslari = (s, id) => {
+    const d = {};
+    const artan = new Set(artanlar(s, id).map((x) => x.k));
+    for (const h of yapilan((s.seans[id] || {}).h)) { const { ana, yan } = kaslari(s, h.k); ana.forEach((k) => enCok(d, k, artan.has(h.k) ? 3 : 2)); yan.forEach((k) => enCok(d, k, 1)); }
+    return d;
+  };
+  /** Dokunulan yerin satırları: [ad, yazı]. Asıl çalıştıranlar, yoksa yardımcılar, sonra sporlar. bugun verilirse yalnızca o hafta */
+  const kasSatirlari = (s, kas, bugun = null) => {
+    const l = bugun ? haftaSeanslari(s, bugun) : seanslar(s);
+    const set = new Map();
+    const spor = new Map();
+    for (const x of l) {
+      for (const h of x.h) set.set(h.k, (set.get(h.k) || 0) + h.s.length);
+      if (x.spor && Hareketler.sporKas(x.spor).includes(kas)) spor.set(sporAdi(x), (spor.get(sporAdi(x)) || 0) + 1);
+    }
+    const hepsi = [...set.keys()];
+    const bul = (ne) => hepsi.filter((k) => kaslari(s, k)[ne].includes(kas));
+    const h = bul('ana').length ? bul('ana') : bul('yan');
+    const sira = (k) => (bugun ? set.get(k) : artis(s, k).oran);
+    return [...h.sort((a, b) => sira(b) - sira(a)).map((k) => [hareket(s, k).ad, bugun ? iki(`${set.get(k)} set`, cogul(set.get(k), 'set')) : artisYazi(s, k)]), ...[...spor].map(([ad, n]) => [ad, iki(`${n} kez`, cogul(n, 'time'))])];
+  };
+  /** En önde duracak yer: en çok güçlenen ya da bu hafta en çok çalışan */
+  const onde = (s, d, bugun = null) => {
+    const l = bugun ? haftaSeanslari(s, bugun).flatMap((x) => x.h) : [];
+    const puan = (kas) => d[kas] * 1000 + (bugun ? l.filter((h) => kaslari(s, h.k).ana.includes(kas)).reduce((t, h) => t + h.s.length, 0) : Math.max(0, ...yapilanHareketler(s).filter((k) => kaslari(s, k).ana.includes(kas)).map((k) => Math.min(99, artis(s, k).oran))));
+    return Hareketler.KASLAR.filter((k) => d[k]).sort((a, b) => puan(b) - puan(a))[0] || null;
   };
   /** Gelişim ekranı: antrenmandaki sırasıyla hareketler, sonra artık yapılmayanlar */
   const yapilanHareketler = (s) => {
@@ -279,7 +384,7 @@
   /** Biten antrenmanın kaydı: yalnızca yapılan setler */
   const bitir = (a, an) => ({ g: a.g, dk: Math.min(600, gecenDk(a, an)), p: a.p, h: yapilanYaz(a.h.map((h) => ({ k: h.k, s: h.s.filter((x) => x.y) })).filter((h) => h.s.length)) });
 
-  const Kayit = { HAFTA, DINLEN, SPORLAR, bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, birim, goster, kiloYap, sayiYaz, agirlik, saat, sureYazi, hareket, olcu, planlar, planAdi, yapilan, yapilanYaz, seanslar, setSayisi, sonSeans, siradaki, gecmis, enIyi, tutturdu, hazirla, artanlar, gidis, gidisYazi, yapilanHareketler, seansYazi, sporAdi, sporlar, gunDurumu, isaretliGunler, halka, basladi, islenir, haftalar, aylar, acikSay, gecenDk, bitir };
+  const Kayit = { HAFTA, DINLEN, SPORLAR, bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, birim, goster, kiloYap, sayiYaz, agirlik, saat, sureYazi, hareket, olcu, planlar, planAdi, gunNo, gunSayisi, kurulu, gun, program, kenarda, acilacak, haftaProgrami, sporGunu, kaslari, planKaslari, artis, artisYazi, gucKaslari, haftaKaslari, seansKaslari, kasSatirlari, onde, yapilan, yapilanYaz, seanslar, setSayisi, sonSeans, siradaki, gecmis, enIyi, tutturdu, hazirla, artanlar, gidis, yapilanHareketler, seansYazi, sporAdi, sporlar, gunDurumu, isaretliGunler, halka, basladi, islenir, haftalar, aylar, acikSay, gecenDk, bitir };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

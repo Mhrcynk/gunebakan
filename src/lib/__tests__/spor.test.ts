@@ -4,6 +4,7 @@ import { dilIle } from '../../../ortak/dil';
 /* eslint-disable @typescript-eslint/no-require-imports */
 const K = require('../../../public/spor/kayit.js');
 const H = require('../../../public/spor/hareketler.js');
+const V = require('../../../public/spor/vucut.js');
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const T = '2027-04-08';
@@ -24,20 +25,78 @@ test('geçen sefer ne yapıldıysa o hazır gelir, ilk kez yapılanda hedef yaza
   expect(K.hareket(kur(), 'ozel')).toMatchObject({ ad: 'Ayakta kürek', set: 3, hedef: 10, dinlen: 120, artis: 2.5 });
   expect(K.hareket(kur({ tek: { ayar: { dinlen: 90, birim: 'lb' } } }), 'squat').dinlen).toBe(90);
 });
-test('sıradaki antrenman son yapılandan sonrakidir, Düzenle’de seçilen öne geçer', () => {
-  expect(K.siradaki(kur())).toBe('p1');
+const zincir = (hafta: number) => ({ zincir: { id: 'x', hafta, bas: '2027-01-04' } });
+const no = (x: { no: number }) => x.no;
+test('program zincirdeki gün sayısı kadardır, azalınca gün silinmez', () => {
   const s = kur();
-  s.seans = { ...s.seans, d: seans('2027-04-06', 'squat:60x8') } as never;
-  expect(K.siradaki(s)).toBe('p2');
-  expect(K.siradaki({ ...s, tek: { secili: { id: 'p1' } } })).toBe('p1');
-  // Başka bir spor sırayı değiştirmez, silinen antrenman sırada olmaz
-  s.seans = { ...s.seans, e: { g: '2027-04-07', spor: 'hali', dk: 60 } } as never;
-  expect(K.siradaki(s)).toBe('p2');
-  expect(K.siradaki({ ...s, plan: { ...s.plan, p2: { ...s.plan.p2, sil: true } } })).toBe('p1');
-  expect(K.siradaki(K.bos())).toBeNull();
-  // Daha hareket eklenmemiş antrenman sırayı tutmaz
-  expect(K.siradaki({ ...s, plan: { ...s.plan, p3: { h: '', s: 0 } }, tek: { secili: { id: 'p3' } } })).toBe('p2');
-  expect([K.planAdi(s, 'p2'), K.planAdi({ ...s, plan: { p2: { ad: 'İtiş', h: '', s: 1 } } }, 'p2')]).toEqual(['2. antrenman', 'İtiş']);
+  expect(K.program(s).map((p: { id: string | null }) => p.id)).toEqual(['p1', 'p2', null]);
+  expect([1, 4, 7, 9].map((n) => K.program({ ...s, tek: zincir(n) }).length)).toEqual([1, 4, 7, 7]);
+  const bir = { ...s, tek: zincir(1) };
+  expect([K.program(bir).map(no), K.kenarda(bir).map(no)]).toEqual([[1], [2]]);
+  expect(K.kenarda({ ...s, tek: zincir(4) })).toEqual([]);
+  // Üçüncü gün boşken dördüncü kurulursa sırası kaymaz, eski kimlik yeniden kullanılmaz
+  const ac = K.acilacak({ ...s, plan: { ...s.plan, g1: { sil: true, s: 9 } } }, 4);
+  expect(ac).toEqual([{ id: 'g2', s: 3 }, { id: 'g3', s: 4 }]);
+  expect(K.acilacak(s, 2)).toEqual([]);
+});
+test('günler sırayla gider: kaçan gün bekler, boş günün de sırası gelir, öne alınan öne geçer', () => {
+  const s = kur();
+  // Son yapılan 2. gündü, 3. gün daha boş
+  expect(K.siradaki(s)).toMatchObject({ no: 3, id: null });
+  expect(K.siradaki({ ...s, tek: zincir(2) })).toMatchObject({ no: 1, id: 'p1' });
+  expect(K.siradaki({ ...s, tek: { secili: { id: 'p1' } } }).no).toBe(1);
+  expect(K.siradaki(K.bos())).toMatchObject({ no: 1, id: null });
+  // Programda olmayan spor sırayı değiştirmez, programdaki değiştirir
+  const t = { ...s, tek: zincir(3), plan: { ...s.plan, p3: { h: '', spor: 'hali', s: 3 } } };
+  expect(K.siradaki({ ...t, seans: { ...t.seans, e: { g: '2027-04-07', spor: 'kosu', dk: 60 } } }).no).toBe(3);
+  expect(K.sporGunu(t, { g: T, spor: 'hali' })).toBe('p3');
+  expect(K.sporGunu(t, { g: T, spor: 'kosu' })).toBeNull();
+  const u = { ...t, seans: { ...t.seans, e: { g: '2027-04-07', spor: 'hali', dk: 60, p: 'p3' } } };
+  expect([K.siradaki(u).no, K.sporGunu(u, { g: T, spor: 'hali' })]).toEqual([1, null]);
+  expect(K.haftaProgrami(u, T).map((p: { yapilan: string | null }) => p.yapilan)).toEqual([null, '2027-04-05', '2027-04-07']);
+  // Programın dışında kalan günün yapılması sırayı bozmaz
+  expect(K.siradaki({ ...s, tek: zincir(1) }).no).toBe(1);
+  expect([K.planAdi(s, 'p2'), K.planAdi({ ...s, plan: { p2: { ad: 'İtiş', h: '', s: 1 } } }, 'p2')]).toEqual(['2. gün', 'İtiş']);
+});
+test('her hazır hareketin çalıştırdığı yer bellidir ve vücutta çizilir', () => {
+  expect(Object.keys(H.KAS).sort()).toEqual(Object.keys(H.L).sort());
+  const cizilen = new Set([...Object.keys(V.YUZ.on), ...Object.keys(V.YUZ.arka)]);
+  expect([...cizilen].sort()).toEqual([...H.KASLAR].sort());
+  for (const k of Object.keys(H.L)) {
+    const { ana, yan } = H.kas(k);
+    expect([k, ana.length > 0, [...ana, ...yan].length]).toEqual([k, true, H.KAS[k].split(/[ |]/).length]);
+  }
+  for (const d of ['tr', 'en'] as const) expect(new Set(dilIle(d, () => H.KASLAR.map(H.kasAdi))).size).toBe(H.KASLAR.length);
+  for (const sp of K.SPORLAR) expect(H.sporKas(sp).length).toBeGreaterThan(0);
+  expect(H.sporKas('baska')).toEqual([]);
+});
+test('vücut güç artışını gösterir: çalıştı, güçlendi, çok güçlendi', () => {
+  const s = kur({ seans: { a: seans('2027-03-01', 'squat:40x8;bench:40x8;kurek:30x10;ozel:20x8'), b: seans('2027-04-05', 'squat:60x8;bench:42.5x8;kurek:30x10;ozel:25x8') }, hareket: { ozel: { ad: 'Topla sıkma', tur: 'a', kas: 'karin' } } });
+  expect(K.gucKaslari(s)).toMatchObject({ onbacak: 3, kalca: 3, gogus: 2, sirt: 1, omuz: 1, arkabacak: 1, karin: 3 });
+  expect(K.gucKaslari(s).baldir).toBeUndefined();
+  expect([K.onde(s, K.gucKaslari(s)), K.kasSatirlari(s, 'onbacak')]).toEqual(['onbacak', [['Squat', '40 kg’dan 60 kg’a']]]);
+  // Hafif geçen bir gün çizimi soldurmaz; ağırlığı artırıp tekrarı yarıya indirmek "çok" sayılmaz
+  const hafif = { ...s, seans: { ...s.seans, c: seans('2027-04-07', 'squat:30x8') } };
+  expect(K.artis(hafif, 'squat').duzey).toBe(3);
+  expect(K.artis({ ...s, seans: { a: seans('2027-03-01', 'bench:40x12'), b: seans('2027-04-05', 'bench:52x5') } }, 'bench').duzey).toBe(2);
+  // Ağırlık aynı kalıp tekrar arttıysa tekrar yazar
+  const t = { ...s, seans: { a: seans('2027-03-01', 'bench:40x8'), b: seans('2027-04-05', 'bench:40x10') } };
+  expect([K.artis(t, 'bench').duzey, K.artisYazi(t, 'bench')]).toEqual([2, '8 tekrardan 10 tekrara']);
+});
+test('bu hafta: çalışan yerler, yardımcı yerde set yarım, spor da sayılır', () => {
+  const s = kur({ seans: { a: seans('2027-04-01', 'baldir:20x15'), b: seans('2027-04-06', 'bench:40x8,40x8,40x8;egikdambil:12x10,12x10,12x10'), c: { g: '2027-04-07', spor: 'yuzme', dk: 40 } } });
+  expect(K.haftaKaslari(s, T)).toEqual({ gogus: 3, omuz: 2, arkakol: 2, sirt: 2 });
+  expect(K.kasSatirlari(s, 'gogus', T)).toEqual([['Bench pres', '3 set'], ['Eğik sehpada dambıl pres', '3 set']]);
+  expect(K.kasSatirlari(s, 'sirt', T)).toEqual([['Yüzme', '1 kez']]);
+  expect([K.onde(s, K.haftaKaslari(s, T), T), K.onde(K.bos(), {})]).toEqual(['gogus', null]);
+  const d = { ...s, seans: { ...s.seans, d: seans(T, 'bench:42.5x8;plank:0x30') } };
+  expect(K.seansKaslari(d, 'd')).toMatchObject({ gogus: 3, omuz: 1, karin: 2 });
+});
+test('vücuda dokununca altındaki ya da en yakın yer bulunur', () => {
+  expect([V.bul('on', 120, 95), V.bul('on', 80, 95), V.bul('arka', 120, 215), V.bul('on', 100, 20), V.bul('on', 4, 400)]).toEqual(['gogus', 'gogus', 'kalca', null, null]);
+  const svg = V.ciz('on', { gogus: 3, omuz: 1 }, { sec: 'gogus', etiket: (k: string) => k });
+  expect(svg.match(/role="button"/g)).toHaveLength(Object.keys(V.YUZ.on).length);
+  expect(svg).not.toContain('NaN');
 });
 test('hedef iki kez üst üste, aynı ağırlıkla ve her sette tutunca söylenir', () => {
   const s = kur();
@@ -57,12 +116,12 @@ test('bitişte yalnızca artan yazar: önce ağırlık, ağırlık aynıysa tekr
 });
 test('gelişim satırı iki dilde doğru ekle yazılır', () => {
   const s = kur();
-  expect(['squat', 'plank', 'kurek'].map((k) => K.gidisYazi(s, k))).toEqual(['55 kg’dan 57,5 kg’a', '30 saniyeden 1 dakikaya', '45 kg']);
-  expect(dilIle('en', () => ['squat', 'plank'].map((k) => K.gidisYazi(s, k)))).toEqual(['55 kg to 57.5 kg', '30 seconds to 1 minute']);
+  expect(['squat', 'plank', 'kurek'].map((k) => K.artisYazi(s, k))).toEqual(['55 kg’dan 57,5 kg’a', '30 saniyeden 1 dakikaya', '45 kg']);
+  expect(dilIle('en', () => ['squat', 'plank'].map((k) => K.artisYazi(s, k)))).toEqual(['55 kg to 57.5 kg', '30 seconds to 1 minute']);
   const t = { ...s, seans: { a: seans('2027-04-01', 'sinav:0x8,0x6;plank:0x60'), b: seans('2027-04-02', 'sinav:0x12;plank:0x75') } };
-  expect([K.gidisYazi(t, 'sinav'), K.gidisYazi(t, 'plank')]).toEqual(['8 tekrardan 12 tekrara', '1 dakikadan 75 saniyeye']);
+  expect([K.artisYazi(t, 'sinav'), K.artisYazi(t, 'plank')]).toEqual(['8 tekrardan 12 tekrara', '1 dakikadan 75 saniyeye']);
   const lb = { ...s, tek: { ayar: { birim: 'lb' } }, seans: { a: seans('2027-04-01', `squat:${K.kiloYap(45, 'lb')}x8`), b: seans('2027-04-02', `squat:${K.kiloYap(95, 'lb')}x8`) } };
-  expect(K.gidisYazi(lb, 'squat')).toBe('45 lb’den 95 lb’ye');
+  expect(K.artisYazi(lb, 'squat')).toBe('45 lb’den 95 lb’ye');
   expect(K.yapilanHareketler(s)).toEqual(['squat', 'kurek', 'plank']);
 });
 test('libre kilograma çevrilip geri gelince aynı kalır', () => {

@@ -212,10 +212,68 @@ a.dugme, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 
 /* Bitiş */
 .bittiOzet { font-size: calc(18px * var(--g-y1, 1)); margin-top: 8px; }
-.artan { width: 100%; margin-top: 20px; }
-.artan > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 2px solid var(--g-line); font-size: calc(17px * var(--g-y1, 1)); text-align: left; }
+.artan { width: 100%; margin-top: 16px; background: var(--g-kutu); border-radius: 24px; padding: 13px 18px 6px; text-align: left; }
+.artan h2 { margin: 0; font-size: calc(16.5px * var(--g-y1, 1)); }
+.artan > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 8px 0; font-size: calc(15.5px * var(--g-y1, 1)); text-align: left; }
+.artan > div + div { border-top: 2px solid var(--g-line); }
 .artan > div > span:last-child { margin-left: auto; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .artan .ok { display: grid; color: var(--sea); }
+
+/* Vücut: önden ve arkadan (vucut.js). Genişlik bir yüzündür */
+.vucut { --en: 82px; display: flex; justify-content: center; gap: calc(var(--en) * .19); }
+.vucut > div { width: var(--en); flex: none; }
+.vucut svg { display: block; width: 100%; height: auto; overflow: visible; }
+.vucut.minik { --en: 35px; gap: 3px; flex: none; }
+.vucut.orta2 { --en: 96px; margin-top: 8px; }
+.vucut.buyuk { --en: min(142px, 38vw); margin-top: 14px; }
+.vucut.biten { --en: 96px; margin-top: 12px; }
+.vucut [data-kas][role=button], .orta2 { cursor: pointer; }
+.vucut [data-kas]:focus { outline: none; }
+.vucut [data-kas]:focus-visible { stroke: var(--sea); stroke-width: 6; }
+.geriAl + .vucut { margin-top: 16px; }
+/* Programın günleri */
+.gunler { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 20px; }
+.gunD { min-width: 0; min-height: 60px; padding: 8px 2px; border-radius: 20px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-line); text-align: center; }
+.gunD b { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: calc(16px * var(--g-y2, 1)); line-height: 1.3; white-space: nowrap; }
+.gunD b i { display: grid; }
+.gunD .tik { animation: none; }
+.gunD > span { display: block; color: var(--mute); font-size: calc(13.5px * var(--g-y2, 1)); line-height: 1.35; white-space: nowrap; }
+.gunD.oldu { background: var(--dolu); color: var(--on); }
+.gunD.oldu > span { color: var(--g-onSoft); }
+.gunD.simdi { box-shadow: inset 0 0 0 3px var(--ink); }
+.gunler.dar { gap: 5px; }
+.gunler.dar .gunD { border-radius: 16px; }
+.gunler.dar .gunD b { gap: 0; }
+.gunler.dar .gunD > span { font-size: calc(12.5px * var(--g-y2, 1)); letter-spacing: -.01em; }
+.gunler + .sirada { margin-top: 12px; }
+.gunKartlar { display: grid; gap: 10px; margin-top: 14px; }
+.gunKart { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; border-radius: 24px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-line); padding: 11px 14px; }
+.gunKart > button:first-child { flex: 1 1 148px; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; }
+.gunKart > button > span { min-width: 0; }
+.gunKart > button > span:nth-child(2) { flex: 1; overflow-wrap: anywhere; }
+.gunKart b { display: block; font-size: calc(17.5px * var(--g-y1, 1)); line-height: 1.3; }
+.gunKart .sola { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: calc(15px * var(--g-y1, 1)); line-height: 1.35; }
+.gunKart > button > span:last-child:not(:nth-child(2)) { display: grid; margin-right: -5px; flex: none; }
+.gunKart .kucuk { flex: none; }
+.gunNotu { margin-top: 16px; }
+/* Gelişim: zaman seçimi, ne anlama geldiği, dokunulan yer */
+.cipler.esit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 0; padding: 4px; border-radius: 99px; background: var(--g-sand); }
+.esit .cip { padding: 0 6px; min-height: 44px; }
+.esit .cip[aria-checked=false] { background: none; box-shadow: none; }
+.lekeler { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 10px; color: var(--mute); font-size: calc(14px * var(--g-y1, 1)); }
+.lekeler span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lekeler svg { display: block; }
+.kasKutu { border-radius: 24px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-line); padding: 13px 18px 14px; margin-top: 12px; min-height: calc(104px * var(--g-y1, 1)); }
+.kasKutu > b { display: block; font-size: calc(17.5px * var(--g-y1, 1)); margin-bottom: 3px; }
+.kasKutu > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: calc(15.5px * var(--g-y1, 1)); line-height: 1.6; }
+.kasKutu > div span:last-child { margin-left: auto; font-weight: 900; white-space: nowrap; }
+.cipler.sik { gap: 7px; justify-content: center; margin-top: 14px; }
+.sik .cip { min-height: 44px; padding: 0 14px; font-size: calc(15px * var(--g-y1, 1)); }
+/* Bitişte vücut varken halka küçülür, yalnızca parçaları görünür */
+.vucutlu { padding: 6px 0; }
+.vucutlu .halka.genis { width: 104px; margin-top: 0; }
+.vucutlu .halka div.sayi { display: none; }
+.vucutlu h1 { margin-top: 16px; }
 
 /* Gelişim ve hareketin geçmişi */
 .gidis { border-radius: 24px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-line); padding: 14px 18px 16px; }
@@ -247,8 +305,8 @@ a.dugme, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 .ayarAdim .sy button:disabled, .sy button:disabled { opacity: .4; }
 
 [hidden] { display: none !important; }
-@media (max-width: 350px) { #ekran { padding-left: 18px; padding-right: 18px; } .cip { padding: 0 14px; font-size: calc(15.5px * var(--g-y1, 1)); } .hk, .tablo, .gidis { padding-left: 14px; padding-right: 14px; } .set { width: 44px; height: 44px; } .setler { gap: 8px; } .sy input { font-size: calc(32px * var(--g-y2, 1)); } .sy.dar { width: 152px; gap: 0; } .sy.dar button { width: 44px; height: 44px; } .ayarAdim > b { font-size: calc(16px * var(--g-y1, 1)); } .tablo > button { gap: 8px; } .tablo:not(.gun) > button > span:first-child { flex-basis: 4.4em; } .tablo > button > b { flex-basis: 3.9em; } .ayarAdimlar { padding: 4px 8px 4px 14px; } .cubuk { padding-left: 18px; padding-right: 18px; } .buyukBaslik { font-size: calc(23px * var(--g-y2, 1)); } }
-@media (max-height: 700px) { .halka { width: min(46vw, 168px); margin-top: 8px; } .halka .sayi b { font-size: calc(34px * var(--g-y2, 1)); } .halka .sayi span { font-size: calc(15px * var(--g-y1, 1)); } .dugme.cekti { min-height: 64px; } }
+@media (max-width: 350px) { .gunler:not(.dar) { gap: 6px; } .gunler:not(.dar) .gunD b { font-size: calc(14px * var(--g-y2, 1)); gap: 1px; } .gunKart { padding: 11px 10px; } .gunKart > button:first-child { gap: 8px; } .gunKart .kucuk { padding: 0 11px; } .kasKutu { padding-left: 14px; padding-right: 14px; } .gunler.dar { gap: 3px; } .gunler.dar .gunD > span { font-size: 11.5px; } #ekran { padding-left: 18px; padding-right: 18px; } .cip { padding: 0 14px; font-size: calc(15.5px * var(--g-y1, 1)); } .hk, .tablo, .gidis { padding-left: 14px; padding-right: 14px; } .set { width: 44px; height: 44px; } .setler { gap: 8px; } .sy input { font-size: calc(32px * var(--g-y2, 1)); } .sy.dar { width: 152px; gap: 0; } .sy.dar button { width: 44px; height: 44px; } .ayarAdim > b { font-size: calc(16px * var(--g-y1, 1)); } .tablo > button { gap: 8px; } .tablo:not(.gun) > button > span:first-child { flex-basis: 4.4em; } .tablo > button > b { flex-basis: 3.9em; } .ayarAdimlar { padding: 4px 8px 4px 14px; } .cubuk { padding-left: 18px; padding-right: 18px; } .buyukBaslik { font-size: calc(23px * var(--g-y2, 1)); } }
+@media (max-height: 700px) { .vucut.biten { --en: 70px; } .vucutlu .halka.genis { width: 84px; } .halka { width: min(46vw, 168px); margin-top: 8px; } .halka .sayi b { font-size: calc(34px * var(--g-y2, 1)); } .halka .sayi span { font-size: calc(15px * var(--g-y1, 1)); } .dugme.cekti { min-height: 64px; } }
 @media (min-width: 700px) { html, body { background: var(--pale); } #ekran, .cubuk { padding-left: 32px; padding-right: 32px; } }
 /* Silinen şeyin yerinde duran satır. Yükselme ve yumuşatma transitions.dev, "sil, sonra geri al" kalıbı bencho.dev */
 .geriAl { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--sand); border-radius: 20px; padding: 8px 8px 8px 18px; margin-top: 14px; animation: yuksel .35s var(--ease) both; }

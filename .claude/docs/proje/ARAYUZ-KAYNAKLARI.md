@@ -422,3 +422,19 @@ Dört ekran önce çizildi, kullanıcı "Gün ışığı"nı ve öteki öneriler
 | affectui.com | Stepper Form, Progress Tracker | Alınmadı: Haftan adımlara bölünmez, tek sayfadır |
 | boardui.com | Stat tiles, Activity rings | Alınmadı: gösterge kutusu ve iç içe halka sadeliği bozar |
 | evilcharts.com, horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |
+
+## Spor Yap: Programın ve vücutta gelişim (2 Ocak 2027)
+
+Ekranlar önce çizildi, kullanıcı onayladı. On sitenin ana sayfasına bakıldı, parçalar tek tek açılmadı.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| affectui.com | Segmented Control | Alındı: Gelişim'de "Baştan beri / Bu hafta" tek parça seçimdir |
+| uiarc.dev | Radio cards | Alındı: ana ekrandaki günler seçilen karttır, sıradaki kalın çizgilidir |
+| transitions.dev | Tabs sliding | Alınmadı: seçim değişince vücut da değişiyor, ikinci hareket dikkat dağıtır |
+| bencho.dev | Week planner, Reorder list | Haftalık çizelge alınmadı, günler haftanın gününe bağlı değil. Sıra değiştirme zaten var |
+| boardui.com, bencho.dev | Heatmap | Alınmadı: renk ısısı yerine uygulamanın karalaması sıklaşır |
+| kobra.systems | Toggle Group, Region Map | Aynı fikir: bölgeye dokununca rakamı çıkar |
+| evilcharts.com, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
+
+Vücut çizimi bu sitelerde yok, uygulamanın kalın çizgisiyle çizildi.

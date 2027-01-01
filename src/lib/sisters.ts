@@ -11,7 +11,7 @@ export const SISTERS: Sister[] = [
   { id: 'gecer', get name() { return ADLAR.gecer; }, get about() { return iki('İstek ve kumbara', 'Cravings, savings'); }, path: 'gecer/', chain: { get name() { return iki('Sigara', 'Smoking'); }, quit: true, goal: 7, time: '21:30' } },
   { id: 'ingilizce', get name() { return ADLAR.ingilizce; }, get about() { return iki('Ders ve kelimeler', 'Lessons, words'); }, get work() { return iki('Ders', 'Lesson'); }, path: 'ingilizce/', chain: { get name() { return iki('İngilizce', 'English'); }, goal: 5, time: '20:00' } },
   { id: 'kitap', get name() { return ADLAR.kitap; }, get about() { return iki('Raf ve alıntılar', 'Shelf, quotes'); }, get work() { return iki('Okudum', 'I read'); }, path: 'kitap/', chain: { get name() { return iki('Kitap', 'Reading'); }, goal: 5, time: '21:00' } },
-  { id: 'spor', get name() { return ADLAR.spor; }, get about() { return iki('Set ve gelişim', 'Sets, progress'); }, get work() { return iki('Başla', 'Start'); }, path: 'spor/', chain: { get name() { return iki('Spor', 'Workout'); }, goal: 3, time: '19:00' } },
+  { id: 'spor', get name() { return ADLAR.spor; }, get about() { return iki('Program, gelişim', 'Plan, progress'); }, get work() { return iki('Başla', 'Start'); }, path: 'spor/', chain: { get name() { return iki('Spor', 'Workout'); }, goal: 3, time: '19:00' } },
 ];
 
 /**

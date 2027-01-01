@@ -75,7 +75,7 @@ export default function How() {
             [iki('Sigarayı Bırak:', 'Quit Smoking:'), iki('canın çekince yanında durur, biriken parayı sayar.', 'stays by you through a craving and counts what you save.')],
             [iki('İngilizce Öğren:', 'Learn English:'), iki('haftada bir konuşma öğretir.', 'teaches you one conversation a week.')],
             [iki('Kitap Oku:', 'Read Books:'), iki('basılı kitabında kaldığın yeri tutar.', 'keeps your place in your paper book.')],
-            [iki('Spor Yap:', 'Work Out:'), iki('setlerini sayar, geçen sefer ne yaptığını gösterir.', 'counts your sets and shows what you did last time.')],
+            [iki('Spor Yap:', 'Work Out:'), iki('haftanın programını kurarsın, güçlenen yerlerin vücutta boyanır.', 'set up your week’s program and see what’s getting stronger painted on a body.')],
             [iki('Zincirine işlensin istersen', 'If you want it to count in your chain,'), iki('zinciri kurarken ya da Düzenle’de Nasıl tutulsun? altından seç. Bugün’deki düğmesi o uygulamayı açar, bitirince gün işaretlenir.', 'choose it under How should it be kept? when you start the chain or in Edit. Its button on Today opens that app, and the day is marked when you finish.')],
             [iki('Biten kitap ve ders', 'A finished book or lesson'), iki('zincirinde o haftanın halkasına takılır.', 'hangs on that week’s ring in your chain.')],
           ]} />
