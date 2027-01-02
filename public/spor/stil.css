@@ -1,9 +1,9 @@
 @font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(../ortak/nunito-600.woff2?v=1) format('woff2'); }
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(../ortak/nunito-900.woff2?v=1) format('woff2'); }
-:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #6a58ab; --deep: #4b3c84; --tint: #d6cdee; --tarama: #6a58ab; --pale: var(--g-spor); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --dolu: var(--tint); --dsea: var(--sea); --on: var(--g-on); }
+:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #6a58ab; --deep: #4b3c84; --tint: #d6cdee; --tarama: #6a58ab; --pale: var(--g-spor); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --simgeBoya: var(--dolu); --dolu: var(--g-sporBoya); --dsea: var(--sea); --on: var(--g-on); }
 /* Koyu görünüm. Ortak renkler ortak/renk.js içinde, buradakiler uygulamanın kendi renkleri.
    --dolu ve --dsea: dolu düğme, onay ve biten adım (üstündeki yazı --on). --tint: üstünde uzun yazı duran yüzey. --simge: simgenin taraması */
-:root[data-gorunum=koyu] { --sea: #AB97D9; --deep: #CBBDF0; --tint: #4A3F78; --tarama: #6A58AB; --simge: #7B68B8; --dolu: #C9BBEA; --dsea: #6A58AB; --sand: var(--g-sand); }
+:root[data-gorunum=koyu] { --simgeBoya: var(--tint); --sea: #AB97D9; --deep: #CBBDF0; --tint: #4A3F78; --tarama: #6A58AB; --simge: #7B68B8; --dolu: #C9BBEA; --dsea: #6A58AB; --sand: var(--g-sand); }
 .logo [stroke="#2A2418"] { stroke: var(--ink); }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html { background: var(--g-white); color: var(--ink); font: 600 calc(16px * var(--g-y1, 1))/1.45 Nunito, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
@@ -166,26 +166,8 @@ a.dugme, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 
 /* Antrenman: bütün hareketler tek sayfada, altta duran çubuk */
 #ekran.an { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
-.hkler { display: grid; gap: 10px; }
-.hk { border-radius: 24px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-line); padding: 7px 18px 14px; }
-.hk.acik { box-shadow: inset 0 0 0 2.5px var(--ink); }
-.hkUst { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-.hkUst > b { padding: 5px 0; }
-.hkUst > b { font-size: calc(17px * var(--g-y1, 1)); line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
-.kg { flex: none; min-height: 44px; margin-right: -10px; padding: 0 10px; color: var(--deep); font-weight: 900; font-size: calc(17px * var(--g-y1, 1)); white-space: nowrap; }
-.setler { display: flex; flex-wrap: wrap; gap: 10px; }
-.set { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 900 calc(16px * var(--g-y1, 1))/1 Nunito, system-ui, sans-serif; color: var(--mute); box-shadow: inset 0 0 0 2px var(--g-faint); }
-.set.simdi { color: var(--ink); box-shadow: inset 0 0 0 3.2px var(--ink); }
-.set.oldu { background: var(--dolu); color: var(--on); box-shadow: inset 0 0 0 2.6px var(--ink); }
-.set.secili { box-shadow: inset 0 0 0 2.6px var(--ink), 0 0 0 2.5px var(--g-kutu), 0 0 0 5px var(--sea); }
-.set i { position: absolute; inset: 1px; }
-.set i svg { width: 100%; height: 100%; display: block; }
-.set i path { fill: none; stroke: var(--dsea); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
-.set i .ciz { animation-duration: .45s; }
-.set span { position: relative; }
 .ip { color: var(--deep); font-weight: 900; font-size: calc(15px * var(--g-y1, 1)); margin-top: 10px; }
 .ayr { border-top: 2px solid var(--g-line); margin-top: 14px; padding-top: 10px; }
-.hk .ayr { color: var(--mute); font-size: calc(15px * var(--g-y1, 1)); }
 .nt { display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: calc(15px * var(--g-y1, 1)); margin: 6px 0 0 -3px; overflow-wrap: anywhere; }
 .nt svg { display: block; }
 .nt span { flex: none; }
@@ -257,7 +239,7 @@ a.dugme, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 .gunKart .kucuk { flex: none; }
 .gunNotu { margin-top: 16px; }
 /* Gelişim: zaman seçimi, ne anlama geldiği, dokunulan yer */
-.cipler.esit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 0; padding: 4px; border-radius: 99px; background: var(--g-sand); }
+.cipler.esit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 0; padding: 4px; border-radius: 99px; background: var(--g-kutu); box-shadow: inset 0 0 0 1.5px var(--g-line); }
 .esit .cip { padding: 0 6px; min-height: 44px; }
 .esit .cip[aria-checked=false] { background: none; box-shadow: none; }
 .lekeler { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 10px; color: var(--mute); font-size: calc(14px * var(--g-y1, 1)); }
@@ -336,6 +318,67 @@ a.gizlilik { align-self: center; display: flex; align-items: center; justify-con
 /* Halkanın altındaki söz yalnızca bir boş gün kaldığında ya da hiç kalmadığında çıkar (ortak/bosgun.js) */
 .bosGun { margin: 10px 0 0; text-align: center; font-size: calc(16px * var(--g-y1, 1)); font-weight: 900; color: var(--g-ink); }
 /* Halka kapanınca arada bir çıkan eski sözü (ortak/soz.js), Günebakan'ın kapanış ekranındakiyle aynı kutu */
-.eskiSoz { width: 100%; max-width: 330px; margin-top: 14px; padding: 12px 18px 13px; border-radius: 20px; background: var(--g-sand); text-align: left; overflow-wrap: anywhere; }
+.eskiSoz { width: 100%; max-width: 330px; margin-top: 14px; padding: 12px 18px 13px; border-radius: 20px; background: var(--pale); text-align: left; overflow-wrap: anywhere; }
 .eskiSoz span { display: block; color: var(--g-mute); font-size: calc(14px * var(--g-y1, 1)); line-height: 1.4; }
 .eskiSoz b { display: block; margin-top: 2px; font-size: calc(17px * var(--g-y1, 1)); line-height: 1.4; }
+
+.kutuListe { list-style: none; padding: 2px 16px; margin-top: 8px; border-radius: 26px; background: var(--g-kutu); }
+.kutuListe li { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 0; }
+.kutuListe li + li { border-top: 1px solid var(--g-line); }
+.kutuListe i { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; background: var(--pale); color: var(--ink); }
+.kutuListe b { display: block; font-size: calc(17.5px * var(--g-y1, 1)); line-height: 1.3; }
+.kutuListe span span { color: var(--mute); font-size: calc(14.5px * var(--g-y1, 1)); }
+/* Antrenman: bakılan hareket açık, ötekiler satır */
+.hkler { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.hk { padding: 18px 16px 16px; }
+.hk h2 { margin: 0 2px 2px; font-size: calc(29px * var(--g-y2, 1)); line-height: 1.15; overflow-wrap: anywhere; }
+.hk .nt, .hk .ip { margin: 4px 2px 0; color: var(--mute); font-size: calc(15px * var(--g-y1, 1)); display: block; }
+.hk .iki { margin-top: 12px; }
+.kisaD { min-height: 50px !important; font-size: calc(16px * var(--g-y1, 1)) !important; }
+.hkS { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 66px; padding: 10px 16px; border-radius: 24px; background: var(--g-kutu); text-align: left; }
+.hkS i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; background: var(--pale); }
+.hkS.oldu i { background: var(--dolu); color: var(--on); }
+.hkS b { display: block; font-size: calc(17px * var(--g-y1, 1)); line-height: 1.3; }
+.hkS span span { color: var(--mute); font-size: calc(14.5px * var(--g-y1, 1)); }
+.setler2 { margin-top: 6px; }
+.setS { display: flex; align-items: center; gap: 8px; min-height: 76px; border-bottom: 1px solid var(--g-line); }
+.setD { flex: 1; min-width: 0; min-height: 66px; display: flex; align-items: center; gap: 8px; text-align: left; }
+.setD > i { flex: none; width: 36px; font-style: normal; font-weight: 900; font-size: calc(17px * var(--g-y1, 1)); color: var(--mute); }
+.setD > span { flex: 1; min-width: 0; }
+.setN { display: flex; gap: 14px; align-items: baseline; color: var(--mute); font-size: calc(15px * var(--g-y1, 1)); white-space: nowrap; }
+.setN > span { flex: 1; }
+.setN b { color: var(--ink); font-size: calc(30px * var(--g-y2, 1)); line-height: 1.1; letter-spacing: -.02em; }
+.setG { display: block; color: var(--mute); font-size: calc(13.5px * var(--g-y1, 1)); margin-top: 1px; }
+.setG b { color: var(--deep); }
+.setT { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: transparent; box-shadow: inset 0 0 0 2.6px var(--g-faint); }
+.setS.simdi .setT .tik { opacity: 0; }
+.setS.oldu .setT { background: var(--dolu); color: var(--on); }
+.setA { padding: 12px 0 14px; border-bottom: 1px solid var(--g-line); animation: belir .2s var(--ease); }
+.setIs { display: flex; gap: 8px; margin-top: 10px; }
+@media (max-width: 350px) { .setN b { font-size: calc(25px * var(--g-y2, 1)); } .setN { gap: 8px; font-size: 13.5px; } .setD > i { width: 24px; } .hk { padding-left: 13px; padding-right: 13px; } }
+.setIs .cip[aria-pressed=false], .setIs .cip:not([aria-pressed]) { background: var(--pale); }
+.bosGun + .gunler, .bosGun { margin-bottom: 10px; }
+.hk, .hkS { border-radius: 26px; background: var(--g-kutu); box-shadow: inset 0 0 0 1.5px var(--g-line), 0 8px 20px -12px var(--g-golge); }
+.kutuListe { box-shadow: inset 0 0 0 1.5px var(--g-line); margin-top: 10px; }
+.setT { box-shadow: inset 0 0 0 2.4px var(--g-faint); }
+.setS.simdi .setT { box-shadow: inset 0 0 0 3px var(--ink); color: var(--ink); }
+.setS.oldu .setT { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.lekeler i { width: 20px; height: 20px; border-radius: 7px; }
+.sikYazi { margin-top: 14px; text-align: center; text-wrap: balance; color: var(--mute); font-size: calc(15px * var(--g-y1, 1)); }
+.sikYazi b { display: block; color: var(--ink); font-size: calc(20px * var(--g-y2, 1)); line-height: 1.3; }
+.kasKutu > b { display: flex; justify-content: space-between; gap: 12px; }
+.kasKutu > b span { color: var(--deep); }
+.kasCip .cip { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 0 15px; }
+.kasCip .cip span { color: var(--mute); font-weight: 600; }
+.kasCip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+.kaydirC { flex-wrap: nowrap; overflow-x: auto; margin: 12px -24px 0; padding: 3px 24px 6px; scrollbar-width: none; }
+.kaydirC::-webkit-scrollbar { display: none; }
+.kaydirC .cip { flex: none; }
+/* Dinlenme ve süren hareket */
+.din { background: var(--dolu); color: var(--on); border-radius: 26px; padding: 10px 12px 12px 18px; gap: 12px; box-shadow: inset 0 0 0 2.5px var(--ink); }
+.din > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.din .dinAd { max-width: none; flex: 1 1 100%; font-size: calc(15.5px * var(--g-y1, 1)); }
+.din .sn { min-width: 0; text-align: left; font-size: calc(32px * var(--g-y2, 1)); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.din .dinYol { flex: 1 1 60px; height: 10px; align-self: center; background: rgba(255, 255, 255, .5); }
+.din .dinYol i { background: var(--on); }
+.din .gec { flex: none; min-width: 72px; min-height: 48px; border-radius: 24px; background: var(--on); color: var(--dolu); font-weight: 900; }

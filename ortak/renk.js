@@ -11,21 +11,20 @@ export const ACIK = {
   /** Kutunun ve kutudaki boş yerlerin içi: koyuda zeminden bir ton açık */
   kutu: '#FFFFFF',
   /** Açık anahtarın topuzu */
-  topuz: '#2A2418',
-  /** Dolu düğmenin çizgileri */
-  dugmeTara: '#DD8B3F',
-  /** Boyalı simgenin yeri ve taraması. Çizgisi ink olduğundan koyuda dolu düğme gibi parlamaz */
-  simgeBoya: '#F8D3A2',
-  simgeTara: '#DD8B3F',
+  topuz: '#FFFFFF',
+  /** Dolu düğmenin ve seçili seçeneğin boyası. tint'ten doygundur: tint yüzeydir, üstü taranır */
+  dolgu: '#F6B565',
+  /** Boyalı simgenin yeri. Çizgisi ink olduğundan koyuda dolu düğme gibi parlamaz */
+  simgeBoya: '#F8C583',
   sun: '#DD8B3F',
   /** Turuncunun koyusu: taramanın ikinci katı, bekleyen çağrı noktası */
   deep: '#C2712A',
   /** Arkadaşın yeşili: iki kişilik simgenin ikinci halkası */
   es: '#CFE3C0',
   esKoyu: '#5E9A52',
-  /** Üstünde sayı duran tarama */
-  hatch: '#DD8B3F',
-  hatchDeep: '#C2712A',
+  /** Boyalı günün ve dolu halkanın kalem izi: boyasından (dolgu) bir ton koyu, üstündeki sayı rahat okunur */
+  hatch: '#EBA24E',
+  hatchDeep: '#DD8B3F',
   /** Kendi yazdığın satır: turuncunun zeminde okunan hâli */
   own: '#9E5917',
   tint: '#F8D3A2',
@@ -48,6 +47,11 @@ export const ACIK = {
   /** Dolu düğmenin üstüne gelince */
   hover: '#443B28',
   press: 'rgba(42,36,24,0.07)',
+  /** Kutunun yumuşak gölgesi */
+  golge: 'rgba(122,82,24,0.38)',
+  /** Spor Yap'taki vücut: gövde ve daha çalışmamış yer */
+  vucut: '#E9E3D6',
+  vucutBos: '#D6CEBD',
   /** Alttan açılan sayfanın arkası ve kenarı */
   veil: 'rgba(42,36,24,0.45)',
   edge: 'rgba(255,255,255,0)',
@@ -56,14 +60,14 @@ export const ACIK = {
   ingilizce: '#E6F1F5',
   kitap: '#FBEEF0',
   spor: '#F2EFFA',
-  /** Uygulamalar ekranında her uygulamanın kendi dolu düğmesi: boyası ve taraması. Yan uygulamanın stil.css'indeki --tint ve --sea ile aynıdır */
-  gecerBoya: '#CDE3BC',
+  /** Uygulamalar ekranında her uygulamanın kendi dolu düğmesi: boyası ve taraması. Yan uygulamanın stil.css'indeki --dolu ve --dsea ile aynıdır */
+  gecerBoya: '#A5D386',
   gecerTara: '#5B8F47',
-  ingilizceBoya: '#BFDDE8',
+  ingilizceBoya: '#8CCAE2',
   ingilizceTara: '#2F7F9E',
-  kitapBoya: '#F0C7CC',
+  kitapBoya: '#F2A5B1',
   kitapTara: '#A24B5C',
-  sporBoya: '#D6CDEE',
+  sporBoya: '#B9A7EA',
   sporTara: '#6A58AB',
   /** Bugün'ün göğü saate göre (src/components/Sky.tsx). gokYazi, gokIsik: gecede yazı, yıldız ve güneşin çizgisi */
   gokSabah: '#FCE9D4',
@@ -82,16 +86,15 @@ export const KOYU = {
   on: '#2A2418',
   onSoft: '#4F4839',
   kutu: '#212529',
-  topuz: '#15171A',
-  dugmeTara: '#DD8B3F',
+  topuz: '#FFFFFF',
+  dolgu: '#F3B368',
   simgeBoya: '#6B4418',
-  simgeTara: '#BC7430',
   sun: '#E8994C',
   deep: '#C97A34',
   es: '#35502B',
   esKoyu: '#7FB568',
-  hatch: '#DD8B3F',
-  hatchDeep: '#C97A34',
+  hatch: '#E2A055',
+  hatchDeep: '#D08A3E',
   own: '#F2B36F',
   tint: '#F3BC7C',
   sand: '#2B3035',
@@ -107,6 +110,9 @@ export const KOYU = {
   white: '#15171A',
   hover: '#D3D8DD',
   press: 'rgba(243,241,236,0.1)',
+  golge: 'rgba(0,0,0,0.5)',
+  vucut: '#363C43',
+  vucutBos: '#4A525B',
   veil: 'rgba(0,0,0,0.62)',
   edge: '#444B53',
   gecer: '#22302A',
@@ -141,5 +147,5 @@ const ton = (ad, koyu) => (web ? `var(--g-${ad})` : (koyu ? KOYU : ACIK)[ad]);
 /** Çizim metnindeki koyu çizgi rengini görünüme uydurur. Tarayıcıda değişkenle, telefonda renk koduyla. zemin: çizginin altındaki daire de uyar */
 export const cizgiRengi = (svg, koyu = false, zemin = false) => {
   const o = svg.replace(/#2A2418/gi, ton('ink', koyu)).replace(/#6B6250/gi, ton('mute', koyu));
-  return zemin ? o.replace(/#F8D3A2/gi, ton('simgeBoya', koyu)) : o;
+  return zemin ? o.replace(/#F8D3A2|#F8C583/gi, ton('simgeBoya', koyu)) : o;
 };

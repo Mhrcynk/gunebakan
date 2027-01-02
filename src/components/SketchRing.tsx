@@ -116,7 +116,7 @@ export function SketchRing({ width, height, cx, cy, r, n, goal, num, days: lengt
       {full && (
         <View style={{ position: 'absolute' }} pointerEvents="none">
           <Svg width={width} height={height}>
-            <ACircle cx={cx} r={r} fill={color.tint} animatedProps={disk} />
+            <ACircle cx={cx} r={r} fill={color.dolgu} animatedProps={disk} />
           </Svg>
         </View>
       )}

@@ -178,7 +178,7 @@
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, null ince çizgi. sirada: sıradaki parça, renkli */
   const halka = (parca, sayi, alt, { sirada = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
-    el('div', { class: `halka ${sinif}${parca.length && parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { sirada, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+    el('div', { class: `halka ${sinif}${parca.length && parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, !sinif && [el('div', { class: 'gok', html: Dock.gokSvg() }), el('i')], el('div', { html: Dock.halkaSvg(parca, { sirada, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   let no = 0;
   const sayac = (soru, birim, deger, { adim = 1, az = 1, cok = 99 }, degisti) => {
     const id = `s-${++no}`;
@@ -395,14 +395,12 @@
   }
 
   // ---- çizimler ----
-  /** Okunan kadar taranan kitap, kaldığın yerde ayraç */
+  /** Okunan kadar boyanan kitap, kaldığın yerde ayraç */
   const kitapCizim = (oran, w = 74, h = 104) => {
     const r = Math.max(0, Math.min(1, oran));
     const y = h - 6 - (h - 12) * r;
-    let c = '';
-    for (let x = -h; x < w; x += 12) c += `M${x} ${h}L${x + h} 0`;
     const kim = `k${++no}`;
-    return el('span', { class: 'kitapCizim', 'aria-hidden': 'true', html: `<svg width="${w}" height="${h + 10}" viewBox="0 -10 ${w} ${h + 10}"><clipPath id="${kim}"><rect x="6" y="${y.toFixed(1)}" width="${w - 12}" height="${(h - 6 - y).toFixed(1)}" rx="5"/></clipPath><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="9" fill="var(--g-white)"/><g clip-path="url(#${kim})"><path d="M0 0H${w}V${h}H0Z" fill="var(--tint)"/><path d="${c}" stroke="var(--sea)" stroke-width="4"/></g><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="9" fill="none" stroke="var(--ink)" stroke-width="5"/><path d="M17 6V${h - 6}" stroke="var(--ink)" stroke-width="4"/><path d="M${w - 27} -7V${Math.max(y, 22).toFixed(1)}l6.500 -6 6.500 6V-7Z" fill="var(--g-sun)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/></svg>` });
+    return el('span', { class: 'kitapCizim', 'aria-hidden': 'true', html: `<svg width="${w}" height="${h + 10}" viewBox="0 -10 ${w} ${h + 10}"><clipPath id="${kim}"><rect x="6" y="${y.toFixed(1)}" width="${w - 12}" height="${(h - 6 - y).toFixed(1)}" rx="5"/></clipPath><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="9" fill="var(--g-white)"/><g clip-path="url(#${kim})"><path d="M0 0H${w}V${h}H0Z" fill="var(--dolu)"/></g><rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="9" fill="none" stroke="var(--ink)" stroke-width="5"/><path d="M17 6V${h - 6}" stroke="var(--ink)" stroke-width="4"/><path d="M${w - 27} -7V${Math.max(y, 22).toFixed(1)}l6.500 -6 6.500 6V-7Z" fill="var(--g-sun)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/></svg>` });
   };
   const RENK = ['var(--raf1)', 'var(--tint)', 'var(--raf2)', 'var(--raf3)'];
   const karma = (t) => [...t].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);

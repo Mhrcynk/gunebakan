@@ -137,8 +137,8 @@ export const hatchStrokes = (cx: number, cy: number, r: number, seed: number, /*
   const m = r < 16 ? 0.4 : Math.max(s, 0.5);
   const rnd = rng(seed * 31 + 7);
   return [
-    stroke(zigzag(cx, cy, r - 4 * s - 0.8, 9 * m, -42, 7 * s, rnd), Math.max(1.5, 4.2 * m), under ? 'hatch' : 'sun'),
-    stroke(zigzag(cx, cy, r - 9 * s - 0.8, 17 * m, 28, 6 * s, rnd), 2.6 * m, under ? 'hatchDeep' : 'deep', 0.6),
+    stroke(zigzag(cx, cy, r - 4 * s - 0.8, 9 * m, -42, 7 * s, rnd), Math.max(1.5, 4.2 * m), 'hatch'),
+    stroke(zigzag(cx, cy, r - 9 * s - 0.8, 17 * m, 28, 6 * s, rnd), 2.6 * m, 'hatchDeep', 0.6),
   ];
 };
 

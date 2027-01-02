@@ -23,7 +23,7 @@ const STIL = `
 .ayarSatir .kisaAd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ayarSatir > .ik { flex: none; margin-right: -7px; }
 .anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: var(--g-kutu); position: relative; transition: background-color .2s; }
-.anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
+.anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--g-template); transition: transform .2s; }
 /* Hesaptaki kayıt beklenirken (kapi.js) */
 .bekleLogo { width: 92px; height: 92px; }
 .bekleLogo svg { display: block; width: 100%; height: 100%; }

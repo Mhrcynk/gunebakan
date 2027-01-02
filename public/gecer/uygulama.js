@@ -317,7 +317,7 @@
   const kare = (baslik, yazi, on, ad) => el('button', { type: 'button', class: 'kare', on }, el('span', { html: Dock.simge(ad, 38) }), el('b', {}, baslik), el('span', {}, yazi));
   /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, 0 noktalı, null ince çizgi. sirada: sıradaki parça, renkli */
   const halka = (parca, sayi, alt, { sirada = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
-    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { sirada, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, !sinif && [el('div', { class: 'gok', html: Dock.gokSvg() }), el('i')], el('div', { html: Dock.halkaSvg(parca, { sirada, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   /** Tek seçimli ya da çok seçimli etiketler */
   const cipler = (secili, degisti, cok = false) => {
     const kutu = el('div', { class: 'cipler', role: cok ? 'group' : 'radiogroup', 'aria-label': iki('Ne çektirdi', 'What triggered it') });

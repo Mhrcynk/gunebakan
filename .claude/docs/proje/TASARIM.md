@@ -69,8 +69,8 @@ Bugün'ün başı renklidir, öteki ekranların başı beyaz kalır. Dört renk 
 
 Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnız iş yapan halka" seçildi.
 
-- Halka bir iş yapar, yalın ok gezdirir. Çizgi logodaki gibi dört parçadır.
-- Dolu, taranmış halka: ekranın ana işi (`Button look="solid"`), seçili olan (`Chips`) ve ekleme tuşu (`IconButton ring="full"`). Bir ekranda tek ana iş olur.
+- Halka bir iş yapar, yalın ok gezdirir. Kenar tek parçadır, zemin düzdür (2 Ocak 2027: dört parçalı kenar ve tarama küçük düğmede gürültü yapıyordu, kaldırıldı). Basılan düğmenin altında kalın bir kenar (`lip`) vardır, seçenekte yoktur.
+- Dolu (`dolgu`): ekranın ana işi (`Button look="solid"`), seçili olan (`Chips`) ve ekleme tuşu (`IconButton ring="full"`). Bir ekranda tek ana iş olur.
 - Boş halka: ikinci iş (`outline`), silme (`danger`, kırmızı çizgi), sayıyı azaltıp artıran tuşlar (`ring="empty"`).
 - Halkasız: geri, kapat, hafta, ay ve yıl okları, sıralama okları. Yalnızca yazı: vazgeçme ve az kullanılan işler (`text`).
 - Gün sayısı, takvim günü ve kişi seçiminde seçilen yer düz turuncu dolar, kenarı kalındır. Taranmaz ki işaretli günle karışmasın.
@@ -93,10 +93,10 @@ Beş düğme biçiminden "Halka", simge tuşları için üç seçenekten "Yalnı
 
 ## Simgeler (31 Aralık 2026)
 
-Üç takım çizildi, "Boyalı çizim" seçildi. Logonun dilidir: kalın, yuvarlak uçlu, hafif titrek çizgi ve güneş gibi taranan bir yer.
+Üç takım çizildi, "Boyalı çizim" seçildi. Logonun dilidir: kalın, yuvarlak uçlu, hafif titrek çizgi ve düz boyalı bir yer. Tarama yalnızca logoda, kapanan halkada ve boyalı günde, boyasından bir ton koyu kalem izi olarak durur.
 
 - Biçimleri `araclar/simgeler.mjs` tutar, `npm run build:dock` ile `ortak/boyali.js` yazılır. Üretilen dosya elle değiştirilmez. Yeni simge biçim listesine eklenir.
-- Günebakan `Simge` (`ui.tsx`), yan uygulamalar `Dock.im` (satır başı, 38) ve `Dock.simge(ad, boy)` ile kullanır. Boya yan uygulamada o uygulamanın rengidir. 24'ten küçük kullanılmaz, tarama seçilmez olur.
+- Günebakan `Simge` (`ui.tsx`), yan uygulamalar `Dock.im` (satır başı, 38) ve `Dock.simge(ad, boy)` ile kullanır. Boya yan uygulamada o uygulamanın rengidir. 24'ten küçük kullanılmaz.
 - Yalın kalanlar yol ve iş işaretleridir: geri, ileri, kapat, artı, eksi, tik, oklar, oynat, dur ve yuvarlak kayıt düğmesindeki mikrofon. Alttaki çubuğun simgeleri ve logolar ayrıdır, değişmedi.
 
 ## Zincir ekranı (31 Aralık 2026)
@@ -121,3 +121,8 @@ Kapanışta çıkan eski söz ayın sayfasındaki kutuyla aynıdır: `sand` zemi
 - Sayı kelimesinden, "ve" bağladığı kelimeden ayrılmaz (`ortak/metin.js`, `Txt` ve `el()` kendiliğinden uygular). Son satırda tek kelime kalmasın diye `text-wrap: pretty`, başlıklarda `balance`; iPhone'da `lineBreakStrategyIOS`.
 - Kurulum dili (Firebase, kural dosyası) kullanıcıya gösterilmez. Kesme işareti her yerde ’ biçimindedir.
 - Testi `metin.test.ts` içinde.
+
+## Gökyüzü ve boş ekranlar (2 Ocak 2027)
+- Yan uygulamaların ana ekranında halkanın arkasında o uygulamanın renginde gök ve ufuk çizgisi vardır (`gokSvg`), Bugün'ün göğüyle aynı el. İç ekranlar aynı rengin yukarıdan sönen ışığıyla başlar (`Glow.tsx`, `dugme.mjs`).
+- Boş ekranın resmi ufkun ardındaki güneştir (`Dawn.tsx`); arkadaş ekranlarında güneşin yerinde boş yer durur.
+- Yazı alanı kutudur, altı çizgili alan yoktur. Alt alta satırlar tek kutudadır (`Box`).

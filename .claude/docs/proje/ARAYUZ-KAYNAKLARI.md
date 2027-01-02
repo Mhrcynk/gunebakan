@@ -438,3 +438,7 @@ Ekranlar önce çizildi, kullanıcı onayladı. On sitenin ana sayfasına bakıl
 | evilcharts.com, horizonx.so, libraries.dev, beui.dev | Bakıldı | Uygun parça yok |
 
 Vücut çizimi bu sitelerde yok, uygulamanın kalın çizgisiyle çizildi.
+
+## Cila: düğme, kutu, gökyüzü, boş ekran (2 Ocak 2027)
+
+Yeni ekran eklenmedi, var olanlar düzeltildi. On site bu turda yeniden gezilmedi.

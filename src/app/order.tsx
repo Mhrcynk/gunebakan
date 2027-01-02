@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Box } from '@/components/Box';
 
 import { Empty } from '@/components/Gone';
 import { Ring } from '@/components/Ring';
@@ -25,6 +26,7 @@ export default function Order() {
       ) : (
         <>
           <Txt style={{ marginTop: 6, marginBottom: 14 }}>{iki('Zincirlerin Bugün ekranında bu sırayla durur. Sağdaki çizgilerden tutup sürükle.', 'Your chains appear in this order on the Today screen. Hold the lines on the right and drag.')}</Txt>
+          <Box style={{ paddingHorizontal: 14, overflow: 'visible' }}>
           <Sorter
             items={live.map((c) => ({ id: c.id, name: c.name }))}
             onOrder={(ids) => dispatch({ type: 'order', ids })}
@@ -38,6 +40,7 @@ export default function Order() {
               ) : null;
             }}
           />
+          </Box>
         </>
       )}
     </Screen>

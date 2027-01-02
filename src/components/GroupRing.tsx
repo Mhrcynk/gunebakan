@@ -23,7 +23,7 @@ export function GroupShape({ cx, cy, r, slices, seed = 4, play }: ShapeProps) {
   return (
     <G>
       <Circle cx={cx} cy={cy} r={r} fill={color.kutu} fillOpacity={full ? 0 : 1} />
-      {full && !play && <Circle cx={cx} cy={cy} r={r} fill={color.tint} />}
+      {full && !play && <Circle cx={cx} cy={cy} r={r} fill={color.dolgu} />}
       {full && hatchStrokes(cx, cy, r, seed).map((h, i) => (play ? <Fresh key={i} stroke={h} delay={after + i * 700} duration={i ? 500 : 800} /> : <Path key={i} d={h.d} fill="none" stroke={color[h.color]} strokeWidth={h.width} strokeOpacity={h.opacity} strokeLinecap="round" strokeLinejoin="round" />))}
       {slices.map((s, k) => {
         const end = s.q > 0 ? Math.max(s.q, 0.12) : 0;

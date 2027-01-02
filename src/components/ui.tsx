@@ -14,8 +14,8 @@ export { Chips } from './Chips';
 
 type Kind = 'display' | 'title' | 'body' | 'label' | 'strong' | 'note';
 const kinds: Record<Kind, TextStyle> = {
-  display: { fontFamily: font.heavy, fontSize: 37, lineHeight: 45 },
-  title: { fontFamily: font.heavy, fontSize: 29, lineHeight: 36 },
+  display: { fontFamily: font.heavy, fontSize: 37, lineHeight: 45, letterSpacing: -0.6 },
+  title: { fontFamily: font.heavy, fontSize: 29, lineHeight: 36, letterSpacing: -0.4 },
   body: { fontFamily: font.regular, fontSize: 16, lineHeight: 23 },
   label: { fontFamily: font.heavy, fontSize: 16, lineHeight: 23 },
   strong: { fontFamily: font.heavy, fontSize: 17.5, lineHeight: 24 },
@@ -65,11 +65,11 @@ export const sized = (say: (short: boolean) => string, width: number, size = 14)
   return long.length * size * 0.52 * textScale() > width ? say(true) : long;
 };
 
-const SUN: Hue = { boya: color.tint, tara: color.dugmeTara };
+const SUN: Hue = { boya: color.dolgu };
 type IconName = keyof typeof ICONS;
 const isMark = (n: string): n is IconName => n in ICONS;
 type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName | SimgeName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; /** Yazının rengi, yalnızca yazı düğmesinde */ tint?: string; /** Yan uygulamanın rengi, yalnızca dolu düğmede */ hue?: Hue; accessibilityRole?: 'button' | 'link' };
-/** solid: ekranın ana işi, dolu halka. outline ve danger: ikinci iş, boş halka. text: yalnızca yazı */
+/** solid: ekranın ana işi, dolu. outline ve danger: ikinci iş, boş. text: yalnızca yazı */
 export function Button({ title, onPress, look = 'solid', small, icon, iconAfter, accessibilityLabel, style, disabled, tint: own, hue, accessibilityRole = 'button' }: ButtonProps) {
   const tint = own ?? (look === 'danger' ? color.danger : look === 'solid' ? color.on : color.ink);
   const { scale } = useLook();
@@ -84,7 +84,7 @@ export function Button({ title, onPress, look = 'solid', small, icon, iconAfter,
       style={[styles.button, look === 'text' && styles.text, small && styles.small, small && look === 'text' && { paddingHorizontal: 8 }, disabled && { opacity: KAPALI }, style]}
       hoverStyle={look === 'text' ? { backgroundColor: color.sand } : styles.over}
     >
-      {look !== 'text' && <HalkaBack full={look === 'solid'} red={look === 'danger'} hue={hue} stroke={(small ? 3 : 4) - (look === 'solid' ? 0 : 0.8)} gap={small ? 2.6 : 3.4} />}
+      {look !== 'text' && <HalkaBack full={look === 'solid'} red={look === 'danger'} hue={hue} stroke={look === 'solid' ? 2.5 : 2} lip={small ? 2.5 : 3.5} />}
       {!iconAfter && mark}
       <Text maxFontSizeMultiplier={1.25} style={grow({ fontFamily: font.heavy, fontSize: small ? 14.5 : look === 'text' ? 15.5 : 17, color: tint, textAlign: 'center' }, scale, small ? 1.12 : 1.25)}>
         {birarada(title)}
@@ -113,16 +113,14 @@ export function Icon({ name, size = 24, tint = color.ink }: { name: IconName; si
   );
 }
 export type SimgeName = keyof typeof BOYALI;
-/** Dört uygulamanın boyalı simgesi: kalın çizgi, güneş gibi taranan bir yer. Yalın işaretler (geri, artı, tik) Icon'dadır */
+/** Dört uygulamanın boyalı simgesi: kalın çizgi, düz boyalı bir yer. Yalın işaretler (geri, artı, tik) Icon'dadır */
 export function Simge({ name, size = 38, tint = color.ink, hue }: { name: SimgeName; size?: number; tint?: string; /** Dolu düğmenin üstünde düğmenin kendi rengi */ hue?: Hue }) {
-  const b: { boya: string; tara: string; es?: string; esTara?: string; cizgi: string } = BOYALI[name];
+  const b: { boya: string; es?: string; cizgi: string } = BOYALI[name];
   return (
     <Svg width={size} height={size} viewBox="0 0 480 480">
       <G fill="none" strokeLinecap="round" strokeLinejoin="round">
         <Path d={b.boya} fill={hue?.boya ?? color.simgeBoya} />
-        <Path d={b.tara} stroke={hue?.tara ?? color.simgeTara} strokeWidth={25} />
         {!!b.es && <Path d={b.es} fill={color.es} />}
-        {!!b.esTara && <Path d={b.esTara} stroke={color.esKoyu} strokeWidth={25} />}
         <Path d={b.cizgi} stroke={tint} strokeWidth={35} />
       </G>
     </Svg>
@@ -132,7 +130,7 @@ export function Simge({ name, size = 38, tint = color.ink, hue }: { name: SimgeN
 export function IconButton({ icon, label, onPress, style, disabled, ring, size = 40, tint }: { /** Renkli zeminde yalın tuşun rengi */ tint?: string; icon: IconName | SimgeName; label: string; onPress: () => void; disabled?: boolean; ring?: 'full' | 'empty'; /** Halkanın boyu */ size?: number; style?: StyleProp<ViewStyle> }) {
   return (
     <Press accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, size > 48 && { width: size, height: size, borderRadius: size / 2 }, disabled && { opacity: KAPALI_OK }, style]} hoverStyle={ring ? styles.over : { backgroundColor: color.press }}>
-      {ring && <View pointerEvents="none" style={{ position: 'absolute', zIndex: -1 }}><Halka w={size} h={size} full={ring === 'full'} stroke={ring === 'full' ? 3 : 2.6} gap={2.4} /></View>}
+      {ring && <View pointerEvents="none" style={{ position: 'absolute', zIndex: -1 }}><Halka w={size} h={size} full={ring === 'full'} stroke={ring === 'full' ? 2.5 : 2} lip={2.5} /></View>}
       {isMark(icon) ? <Icon name={icon} size={ring ? size / 2 : 26} tint={ring === 'full' ? color.on : tint ?? color.ink} /> : <Simge name={icon} size={30} />}
     </Press>
   );
@@ -158,6 +156,6 @@ const styles = StyleSheet.create({
   small: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 6, gap: 5 },
   over: { opacity: 0.78 },
   icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  input: { minHeight: 46, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.regular, fontSize: 17.5, color: color.ink, paddingVertical: 8 },
+  input: { minHeight: 54, marginTop: 8, borderWidth: 2, borderColor: color.faint, borderRadius: 18, backgroundColor: color.kutu, fontFamily: font.regular, fontSize: 17.5, color: color.ink, paddingVertical: 13, paddingHorizontal: 16 },
   card: { backgroundColor: color.sand, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 18 },
 });

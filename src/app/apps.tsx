@@ -68,7 +68,7 @@ export default function Apps() {
                 <Txt kind="strong" accessibilityRole="header" aria-level={2} style={{ fontSize: 17 }}>{s.name}</Txt>
                 <Txt kind="note">{s.about}</Txt>
               </View>
-              <Button small accessibilityRole="link" title={begun ? iki('Devam et', 'Continue') : iki('Başla', 'Start')} accessibilityLabel={`${s.name}: ${begun ? iki('devam et', 'continue') : iki('başla', 'start')}`} hue={{ boya: color[`${s.id}Boya`], tara: color[`${s.id}Tara`] }} onPress={() => openSister(s)} style={slim && { flexGrow: 1 }} />
+              <Button small accessibilityRole="link" title={begun ? iki('Devam et', 'Continue') : iki('Başla', 'Start')} accessibilityLabel={`${s.name}: ${begun ? iki('devam et', 'continue') : iki('başla', 'start')}`} hue={{ boya: color[`${s.id}Boya`] }} onPress={() => openSister(s)} style={slim && { flexGrow: 1 }} />
             </View>
             {begun && Platform.OS === 'web' && (
               <View style={{ borderTopWidth: 1, borderColor: color.line }}>

@@ -7,6 +7,7 @@ import { Avatar } from '@/components/Avatar';
 import { Brand } from '@/components/Brand';
 import { Chips } from '@/components/Chips';
 import { EmptySeat } from '@/components/Duo';
+import { Dawn } from '@/components/Dawn';
 import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
 import { HalkaBack } from '@/components/Halka';
@@ -51,8 +52,8 @@ function FromCall({ kod }: { kod: string }) {
   if (!call)
     return (
       <Screen footer={<Button title={iki('Günebakan’a geç', 'Go to Günebakan')} onPress={() => router.replace('/')} />}>
-        <View style={{ alignItems: 'center', paddingTop: 48 }}>
-          <EmptySeat size={150} />
+        <View style={{ alignItems: 'center', paddingTop: 20 }}>
+          <Dawn><EmptySeat size={116} /></Dawn>
           <Txt accessibilityLiveRegion="polite" style={{ textAlign: 'center', marginTop: 16 }}>{together.friends ? iki('Bu çağrı artık açık değil.', 'This invitation is no longer open.') : iki('Çağrın geliyor…', 'Your invitation is loading…')}</Txt>
         </View>
       </Screen>
@@ -134,8 +135,8 @@ function FromLink() {
         : [iki('Bu bağlantı artık açık değil', 'This link is no longer open'), iki('Geri çekilmiş, süresi dolmuş ya da başka biri kabul etmiş olabilir. Arkadaşından yeni bir bağlantı iste.', 'It may have been withdrawn, expired, or accepted by someone else. Ask your friend for a new link.')];
     return (
       <Screen footer={<>{offline && <Button title={iki('Yeniden dene', 'Try again')} onPress={() => setAgain(again + 1)} />}<Button title={iki('Günebakan’a geç', 'Go to Günebakan')} look={offline ? 'text' : 'solid'} onPress={leave} /></>}>
-        <View style={{ alignItems: 'center', paddingTop: 48 }}>
-          <EmptySeat size={150} />
+        <View style={{ alignItems: 'center', paddingTop: 20 }}>
+          <Dawn><EmptySeat size={116} /></Dawn>
           <Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 16 }}>{title}</Txt>
           <Txt style={{ textAlign: 'center', marginTop: 8 }}>{text}</Txt>
         </View>
@@ -145,8 +146,8 @@ function FromLink() {
   if (!it || !card)
     return (
       <Screen>
-        <View style={{ alignItems: 'center', paddingTop: 48 }}>
-          <EmptySeat size={150} />
+        <View style={{ alignItems: 'center', paddingTop: 20 }}>
+          <Dawn><EmptySeat size={116} /></Dawn>
           <Txt accessibilityLiveRegion="polite" style={{ textAlign: 'center', marginTop: 16, color: color.mute }}>{iki('Bağlantın açılıyor…', 'Your link is opening…')}</Txt>
         </View>
       </Screen>

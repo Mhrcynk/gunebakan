@@ -1,9 +1,9 @@
 @font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(../ortak/nunito-600.woff2?v=1) format('woff2'); }
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(../ortak/nunito-900.woff2?v=1) format('woff2'); }
-:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #2f7f9e; --deep: #236a86; --tint: #bfdde8; --tarama: #2f7f9e; --pale: var(--g-ingilizce); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --dolu: var(--tint); --dsea: var(--sea); --on: var(--g-on); }
+:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #2f7f9e; --deep: #236a86; --tint: #bfdde8; --tarama: #2f7f9e; --pale: var(--g-ingilizce); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --simgeBoya: var(--dolu); --dolu: var(--g-ingilizceBoya); --dsea: var(--sea); --on: var(--g-on); }
 /* Koyu görünüm. Ortak renkler ortak/renk.js içinde, buradakiler uygulamanın kendi renkleri.
    --dolu ve --dsea: dolu düğme, onay ve biten adım (üstündeki yazı --on). --tint: üstünde uzun yazı duran yüzey. --simge: simgenin taraması */
-:root[data-gorunum=koyu] { --sea: #5AAAC8; --deep: #97D1E5; --tint: #22566B; --tarama: #2A6480; --simge: #3F839D; --dolu: #A9D3E2; --dsea: #2F7F9E; --sand: var(--g-sand); }
+:root[data-gorunum=koyu] { --simgeBoya: var(--tint); --sea: #5AAAC8; --deep: #97D1E5; --tint: #22566B; --tarama: #2A6480; --simge: #3F839D; --dolu: #A9D3E2; --dsea: #2F7F9E; --sand: var(--g-sand); }
 .logo [stroke="#2A2418"] { stroke: var(--ink); }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html { background: var(--g-white); color: var(--ink); font: 600 calc(16px * var(--g-y1, 1))/1.45 Nunito, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
@@ -303,6 +303,6 @@ a.dugme.bos { color: var(--ink); }
 /* Halkanın altındaki söz yalnızca bir boş gün kaldığında ya da hiç kalmadığında çıkar (ortak/bosgun.js) */
 .bosGun { margin: 10px 0 0; text-align: center; font-size: calc(16px * var(--g-y1, 1)); font-weight: 900; color: var(--g-ink); }
 /* Halka kapanınca arada bir çıkan eski sözü (ortak/soz.js), Günebakan'ın kapanış ekranındakiyle aynı kutu */
-.eskiSoz { width: 100%; max-width: 330px; margin-top: 14px; padding: 12px 18px 13px; border-radius: 20px; background: var(--g-sand); text-align: left; overflow-wrap: anywhere; }
+.eskiSoz { width: 100%; max-width: 330px; margin-top: 14px; padding: 12px 18px 13px; border-radius: 20px; background: var(--pale); text-align: left; overflow-wrap: anywhere; }
 .eskiSoz span { display: block; color: var(--g-mute); font-size: calc(14px * var(--g-y1, 1)); line-height: 1.4; }
 .eskiSoz b { display: block; margin-top: 2px; font-size: calc(17px * var(--g-y1, 1)); line-height: 1.4; }

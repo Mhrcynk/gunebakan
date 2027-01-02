@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Box } from '@/components/Box';
 import { Press } from '@/components/motion';
 import { Ring } from '@/components/Ring';
 import { Empty } from '@/components/Gone';
@@ -104,14 +105,14 @@ export default function Book() {
       {weekly.length > 0 && (
         <View style={{ marginBottom: 6 }}>
           <Txt kind="title">{iki('Haftaların', 'Your weeks')}</Txt>
-          {weekly.map((w) => <WeekLine key={w.week} {...w} />)}
+          <Box style={{ paddingHorizontal: 14, paddingVertical: 4, marginTop: 8 }}>{weekly.map((w) => <WeekLine key={w.week} {...w} />)}</Box>
         </View>
       )}
       {!books.length && !weekly.length && <Empty title={iki('Henüz cümle yok', 'No sentences yet')} body={iki('Pazar akşamı haftanı kapatırken aklında kalanı yazarsın, burada birikir.', 'On Sunday evening you close your week with a sentence, and it collects here.')} />}
       {books.map(({ c, pages }) => (
         <View key={c.id}>
           {!only && <Txt kind="title" style={{ marginTop: 18 }}>{c.name}</Txt>}
-          {pages.map((p) => <Week key={p.week} chain={c} page={p} mark={markIn(marksOf(cloud.sisters, c), p.week)} />)}
+          <Box style={{ paddingHorizontal: 14, paddingVertical: 4, marginTop: 8 }}>{pages.map((p) => <Week key={p.week} chain={c} page={p} mark={markIn(marksOf(cloud.sisters, c), p.week)} />)}</Box>
         </View>
       ))}
     </Screen>

@@ -421,6 +421,7 @@
     const son = h.dolu - 1;
     const sirada = Kayit.pazartesi(g) === Kayit.pazartesi(bugun()) && Kayit.basladi(S, g) ? Dock.siradaki(h, (new Date(`${bugun()}T00:00:00Z`).getUTCDay() + 6) % 7) : -1;
     return el('div', { class: h.hedef && h.dolu === h.hedef ? 'halka tam' : 'halka', role: 'img', 'aria-label': iki(`Toplam ${t} gün. Bu hafta ${h.n} gün çalıştın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `${cogul(t, 'day')} in total. You studied on ${cogul(h.n, 'day')} this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`) },
+      g === bugun() && !yeni && [el('div', { class: 'gok', html: Dock.gokSvg() }), el('i')],
       el('div', { html: Dock.halkaSvg(parca, { sirada, yeni: yeni && h.sayilan <= h.hedef ? son : -1, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }),
       el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, t ? String(t) : iki('İlk', 'First')), el('span', {}, t ? iki('gün çalıştın', t === 1 ? 'day studied' : 'days studied') : iki('dersin', 'lesson'))));
   };

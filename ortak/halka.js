@@ -37,3 +37,5 @@ export const halkaSvg = (parca, { sirada = -1, yeni = -1, renk, acik, tarama = r
   });
   return `<svg viewBox="14 14 332 332" aria-hidden="true">${o}</svg>`;
 };
+/** Ana ekrandaki halkanın ardındaki gök ve ufuk: halka ufuktan doğan güneştir. Günebakan'daki eşi Sky.tsx */
+export const gokSvg = () => '<svg viewBox="0 0 390 18" preserveAspectRatio="none"><path d="M0 9C50 3 90 14 150 9S250 2 300 8S360 13 390 7V18H0Z"/><path d="M0 9C50 3 90 14 150 9S250 2 300 8S360 13 390 7"/></svg>';

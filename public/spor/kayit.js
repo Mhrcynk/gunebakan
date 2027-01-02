@@ -30,11 +30,11 @@
     hareket: {},
     /** Kimlik -> { ad, h, s, spor, sporAd, sil }: programın bir günü. h hareketlerin sırası "squat kurek", s kaçıncı olduğu, ad yalnızca değiştirildiyse, spor hareket yerine konan spor */
     plan: {},
-    /** Kimlik -> { g, dk, p, h, not, sil } salon, { g, dk, spor, ad, p, sil } başka spor. p programdaki günü. h yapılan setler: "squat:60x8,60x8;plank:0x45" */
+    /** Kimlik -> { g, dk, p, h, not, sil } salon, { g, dk, spor, ad, p, sil } başka spor. p programdaki günü. h yapılan setler: "squat:60x8,60x8;plank:0x45", is aynı biçimde ısınma setleri */
     seans: {},
     /** Günebakan'da elle yapılan değişiklik: gün -> { d }. 1 kayıt olmadan işaretlendi, 0 oradan kaldırıldı */
     gun: {},
-    /** Yalnızca bu cihazda: süren antrenman { p, g, b, son, h: [{ k, s: [{ kg, n, y }] }], din, say }, Günebakan'a gidecek günler, orada bilinen günler */
+    /** Yalnızca bu cihazda: süren antrenman { p, g, b, son, h: [{ k, s: [{ kg, n, y, i }] }], din, say }, Günebakan'a gidecek günler, orada bilinen günler */
     acik: null,
     bekleyen: {},
     bilinen: null,
@@ -176,14 +176,27 @@
     const kg = l[0].s[0].kg;
     return l.every((x) => x.s.length >= h.set && x.s.every((y) => (h.tur === 'a' ? y.n >= h.hedef : y.n === h.hedef) && y.kg === kg));
   };
-  /** Yapılacak setler: geçen sefer ne yapıldıysa o hazır gelir, eksik set sonuncusu gibidir */
+  /** Isınma setleri ayrı yazılır (seans.is), h gibidir: gelişime, set sayısına ve en iyiye girmez */
+  const isinma = (x, k) => (yapilan(x && x.is).find((h) => h.k === k) || { s: [] }).s;
+  /** Yapılacak setler: geçen sefer ne yapıldıysa o hazır gelir, eksik set sonuncusu gibidir. Geçen seferki ısınma başta durur */
   const hazirla = (s, k) => {
     const h = hareket(s, k);
     const son = gecmis(s, k).pop();
-    return Array.from({ length: h.set }, (_, i) => {
-      const o = son && (son.s[i] || son.s[son.s.length - 1]);
-      return { kg: o ? o.kg : 0, n: o ? o.n : h.hedef, y: 0 };
-    });
+    return [
+      ...(son ? isinma(s.seans[son.id], k).map((o) => ({ kg: o.kg, n: o.n, y: 0, i: 1 })) : []),
+      ...Array.from({ length: Math.max(h.set, son ? son.s.length : 0) }, (_, i) => {
+        const o = son && (son.s[i] || son.s[son.s.length - 1]);
+        return { kg: o ? o.kg : 0, n: o ? o.n : h.hedef, y: 0 };
+      }),
+    ];
+  };
+  /** Süren antrenmanda şimdiye kadarkilerin hepsini geçen set: sırası, yoksa -1. Hareket ilk kez yapılıyorsa söylenmez */
+  const rekor = (s, h) => {
+    const l = gecmis(s, h.k);
+    const olan = h.s.filter((x) => x.y && !x.i);
+    if (!l.length || !olan.length) return -1;
+    const [a, b] = [enIyi(l.flatMap((x) => x.s)), enIyi(olan)];
+    return b.kg > a.kg || (b.kg === a.kg && b.n > a.n) ? h.s.findIndex((x) => x.y && !x.i && x.kg === b.kg && x.n === b.n) : -1;
   };
   /** Bu seansta artanlar: geçen seferle karşılaştırılır. tur: kg ya da n */
   const artanlar = (s, id) =>
@@ -228,8 +241,6 @@
   };
   /** Bundan çok artan hareket "çok güçlendi" sayılır: dörtte bir */
   const COK_ARTIS = 1.25;
-  /** Haftada bu kadar set "çok çalıştı" sayılır. Yardımcı çalışan yerde set yarım sayılır */
-  const COK_SET = 6;
   /**
    * Hareketin ilk gününden bugüne artışı. Bugün, son üç seferin en iyisidir: hafif geçen bir gün çizimi soldurmaz.
    * Ağırlık ve tekrar birlikte ölçülür (ağırlık x (1 + tekrar / 30)), yalnızca ağırlığı artırıp tekrarı yarıya indirmek "çok" sayılmaz.
@@ -258,18 +269,36 @@
     for (const x of seanslar(s)) if (x.spor) Hareketler.sporKas(x.spor).forEach((k) => enCok(d, k, 1));
     return d;
   };
-  const haftaSeanslari = (s, bugun) => seanslar(s).filter((x) => pazartesi(x.g) === pazartesi(bugun));
-  /** Bu hafta: 2 çalıştı, 3 çok çalıştı, yoksa sırası gelmedi */
-  const haftaKaslari = (s, bugun) => {
+  /**
+   * Haftada iki gün kuralı (ACSM 2026, Dünya Sağlık Örgütü): her büyük bölge haftada en az iki gün çalışır.
+   * Asıl çalıştığı gün bir, yalnızca yardımcı çalıştığı gün yarım sayılır. Başka spor da yarımdır: kuvvet çalışması yerine geçmez.
+   */
+  const SIK = 2;
+  const sikligi = (s, gunler) => {
     const t = {};
-    const d = {};
-    for (const x of haftaSeanslari(s, bugun)) {
-      if (x.spor) Hareketler.sporKas(x.spor).forEach((k) => enCok(d, k, 2));
-      for (const h of x.h) { const { ana, yan } = kaslari(s, h.k); ana.forEach((k) => { t[k] = (t[k] || 0) + h.s.length; }); yan.forEach((k) => { t[k] = (t[k] || 0) + h.s.length / 2; }); }
+    for (const l of gunler) {
+      const d = {};
+      for (const x of l) {
+        if (x.spor) Hareketler.sporKas(x.spor).forEach((y) => enCok(d, y, 0.5));
+        else for (const id of x.h) { const { ana, yan } = kaslari(s, id); ana.forEach((y) => enCok(d, y, 1)); yan.forEach((y) => enCok(d, y, 0.5)); }
+      }
+      for (const y of Object.keys(d)) t[y] = (t[y] || 0) + d[y];
     }
-    for (const k of Object.keys(t)) enCok(d, k, t[k] >= COK_SET ? 3 : 2);
-    return d;
+    return t;
   };
+  /** Bölge -> bu hafta kaç gün çalıştı */
+  const haftaSikligi = (s, bugun) => {
+    const g = {};
+    for (const x of haftaSeanslari(s, bugun)) (g[x.g] = g[x.g] || []).push({ spor: x.spor, h: x.h.map((h) => h.k) });
+    return sikligi(s, Object.values(g));
+  };
+  /** Bölge -> program bir hafta yapılınca kaç gün çalışır */
+  const programSikligi = (s) => sikligi(s, program(s).map((p) => [p]));
+  /** Vücudun boyası: iki gün ve üstü tam renk, altı açık */
+  const sikDuzey = (t) => Object.fromEntries(Object.keys(t).map((k) => [k, t[k] >= SIK ? 3 : t[k] >= 1 ? 2 : 1]));
+  /** İki günü bulmayan büyük bölgeler, en az çalışan önde */
+  const eksikler = (t) => Hareketler.BUYUK.filter((k) => !(t[k] >= SIK)).sort((a, b) => (t[a] || 0) - (t[b] || 0));
+  const haftaSeanslari = (s, bugun) => seanslar(s).filter((x) => pazartesi(x.g) === pazartesi(bugun));
   /** Biten antrenman: 1 yardımcı çalıştı, 2 çalıştı, 3 geçen sefere göre güçlendi */
   const seansKaslari = (s, id) => {
     const d = {};
@@ -381,10 +410,14 @@
   const acikSay = (a) => a.h.reduce((t, h) => ({ n: t.n + h.s.length, y: t.y + h.s.filter((x) => x.y).length }), { n: 0, y: 0 });
   /** Süren antrenmanın dakikası. Bitirmesi unutulduysa son setin olduğu an sayılır */
   const gecenDk = (a, an) => Math.max(1, Math.round((((a.son && an - a.son > 30 * 6e4) ? a.son : an) - a.b) / 6e4));
-  /** Biten antrenmanın kaydı: yalnızca yapılan setler */
-  const bitir = (a, an) => ({ g: a.g, dk: Math.min(600, gecenDk(a, an)), p: a.p, h: yapilanYaz(a.h.map((h) => ({ k: h.k, s: h.s.filter((x) => x.y) })).filter((h) => h.s.length)) });
+  /** Biten antrenmanın kaydı: yalnızca yapılan setler, ısınmalar ayrı */
+  const bitir = (a, an) => {
+    const al = (i) => yapilanYaz(a.h.map((h) => ({ k: h.k, s: h.s.filter((x) => x.y && !!x.i === i) })).filter((h) => h.s.length));
+    const is = al(true);
+    return { g: a.g, dk: Math.min(600, gecenDk(a, an)), p: a.p, h: al(false), ...(is && { is }) };
+  };
 
-  const Kayit = { HAFTA, DINLEN, SPORLAR, bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, birim, goster, kiloYap, sayiYaz, agirlik, saat, sureYazi, hareket, olcu, planlar, planAdi, gunNo, gunSayisi, kurulu, gun, program, kenarda, acilacak, haftaProgrami, sporGunu, kaslari, planKaslari, artis, artisYazi, gucKaslari, haftaKaslari, seansKaslari, kasSatirlari, onde, yapilan, yapilanYaz, seanslar, setSayisi, sonSeans, siradaki, gecmis, enIyi, tutturdu, hazirla, artanlar, gidis, yapilanHareketler, seansYazi, sporAdi, sporlar, gunDurumu, isaretliGunler, halka, basladi, islenir, haftalar, aylar, acikSay, gecenDk, bitir };
+  const Kayit = { isinma, rekor, SIK, haftaSikligi, programSikligi, sikDuzey, eksikler, HAFTA, DINLEN, SPORLAR, bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, birim, goster, kiloYap, sayiYaz, agirlik, saat, sureYazi, hareket, olcu, planlar, planAdi, gunNo, gunSayisi, kurulu, gun, program, kenarda, acilacak, haftaProgrami, sporGunu, kaslari, planKaslari, artis, artisYazi, gucKaslari, seansKaslari, kasSatirlari, onde, yapilan, yapilanYaz, seanslar, setSayisi, sonSeans, siradaki, gecmis, enIyi, tutturdu, hazirla, artanlar, gidis, yapilanHareketler, seansYazi, sporAdi, sporlar, gunDurumu, isaretliGunler, halka, basladi, islenir, haftalar, aylar, acikSay, gecenDk, bitir };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

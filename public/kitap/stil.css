@@ -1,9 +1,9 @@
 @font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(../ortak/nunito-600.woff2?v=1) format('woff2'); }
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(../ortak/nunito-900.woff2?v=1) format('woff2'); }
-:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #a24b5c; --deep: #7d3042; --tint: #f0c7cc; --tarama: #a24b5c; --pale: var(--g-kitap); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --dolu: var(--tint); --dsea: var(--sea); --on: var(--g-on); --satir: #e9cfd3; --raf1: #ffffff; --raf2: #f8d9b4; --raf3: #e9e2d2; }
+:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #a24b5c; --deep: #7d3042; --tint: #f0c7cc; --tarama: #a24b5c; --pale: var(--g-kitap); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --simgeBoya: var(--dolu); --dolu: var(--g-kitapBoya); --dsea: var(--sea); --on: var(--g-on); --satir: #e9cfd3; --raf1: #ffffff; --raf2: #f8d9b4; --raf3: #e9e2d2; }
 /* Koyu görünüm. Ortak renkler ortak/renk.js içinde, buradakiler uygulamanın kendi renkleri.
    --dolu ve --dsea: dolu düğme, onay ve biten adım (üstündeki yazı --on). --tint: üstünde uzun yazı duran yüzey. --simge: simgenin taraması */
-:root[data-gorunum=koyu] { --sea: #D58696; --deep: #EDB3BF; --tint: #713644; --tarama: #8A4354; --simge: #A25B6B; --dolu: #EDB9C1; --dsea: #A24B5C; --sand: var(--g-sand); --satir: #4a2a32; --raf1: #343a41; --raf2: #6b4418; --raf3: #454c55; }
+:root[data-gorunum=koyu] { --simgeBoya: var(--tint); --sea: #D58696; --deep: #EDB3BF; --tint: #713644; --tarama: #8A4354; --simge: #A25B6B; --dolu: #EDB9C1; --dsea: #A24B5C; --sand: var(--g-sand); --satir: #4a2a32; --raf1: #343a41; --raf2: #6b4418; --raf3: #454c55; }
 .logo [stroke="#2A2418"] { stroke: var(--ink); }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html { background: var(--g-white); color: var(--ink); font: 600 calc(16px * var(--g-y1, 1))/1.45 Nunito, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
@@ -253,6 +253,6 @@ a.gizlilik { align-self: center; display: flex; align-items: center; justify-con
 /* Halkanın altındaki söz yalnızca bir boş gün kaldığında ya da hiç kalmadığında çıkar (ortak/bosgun.js) */
 .bosGun { margin: 10px 0 0; text-align: center; font-size: calc(16px * var(--g-y1, 1)); font-weight: 900; color: var(--g-ink); }
 /* Halka kapanınca arada bir çıkan eski sözü (ortak/soz.js), Günebakan'ın kapanış ekranındakiyle aynı kutu */
-.eskiSoz { width: 100%; max-width: 330px; margin-top: 14px; padding: 12px 18px 13px; border-radius: 20px; background: var(--g-sand); text-align: left; overflow-wrap: anywhere; }
+.eskiSoz { width: 100%; max-width: 330px; margin-top: 14px; padding: 12px 18px 13px; border-radius: 20px; background: var(--pale); text-align: left; overflow-wrap: anywhere; }
 .eskiSoz span { display: block; color: var(--g-mute); font-size: calc(14px * var(--g-y1, 1)); line-height: 1.4; }
 .eskiSoz b { display: block; margin-top: 2px; font-size: calc(17px * var(--g-y1, 1)); line-height: 1.4; }

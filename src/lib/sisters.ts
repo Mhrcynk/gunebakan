@@ -21,16 +21,9 @@ export const SISTERS: Sister[] = [
 export type SisterNote = { zincir?: string; haftalar?: Record<ISODate, string>; /** Ay -> o ay yapılan iş: '2027-03' (month.ts) */ aylar?: Record<string, string>; /** Pazartesi -> o hafta biten kitap ya da ders (marks.ts) */ izler?: Record<ISODate, string>; /** Aynı özetlerin İngilizcesi. Eski kayıtta yoktur, o zaman Türkçesi görünür */ en?: { haftalar?: Record<ISODate, string>; aylar?: Record<string, string>; izler?: Record<ISODate, string> }; /** Kitap Oku'nun alıntıları (ortak/soz.js): gün, cümle, kitabın adı */ sozler?: { g: ISODate; m: string; ad: string }[]; z?: number; istek?: { zincir: string; z: number } };
 export type SisterNotes = Partial<Record<SisterId, SisterNote>>;
 
-/** Adın içinde geçen sözcükler, iki dilde */
-const ADAY = { gecer: /sigara|tütün|smok|cigar/, kitap: /kitap|oku|roman|sayfa|read|book|page/, ingilizce: /ingilizce|english|ıngilizce/, spor: /spor|antrenman|gym|fitness|egzersiz|ağırlık|workout|exercise|training/ };
-/** Yazılan addan hangi yardımcının uyduğu: öneri değil, adı geçen iş için var olan uygulama. Uymuyorsa null */
-export const sisterFor = (name: string, quit: boolean): SisterId | null => {
-  const t = name.toLocaleLowerCase('tr');
-  return (Object.keys(ADAY) as SisterId[]).find((id) => (id === 'gecer') === quit && ADAY[id].test(t)) ?? null;
-};
-/** Zincire seçilebilecek yardımcılar: türü uyan ve başka süren zincire bağlı olmayan */
-export const freeSisters = (notes: SisterNotes, chains: { id: string; archived?: boolean }[], quit: boolean, own?: string): Sister[] =>
-  SISTERS.filter((s) => !!s.chain.quit === quit && (!notes[s.id]?.zincir || notes[s.id]!.zincir === own || !chains.some((c) => c.id === notes[s.id]!.zincir && !c.archived)));
+/** Zincirin bağlanabileceği yardımcılar: türü uyanların hepsi, hep aynı sırada. busy: şu anda bağlı olduğu öteki süren zincir, seçilirse bağ oradan buraya geçer */
+export const keepers = (notes: SisterNotes, chains: { id: string; name: string; archived?: boolean }[], quit: boolean, own?: string): { sister: Sister; busy?: string }[] =>
+  SISTERS.filter((s) => !!s.chain.quit === quit).map((sister) => ({ sister, busy: chains.find((c) => c.id === notes[sister.id]?.zincir && c.id !== own && !c.archived)?.name }));
 /** Yan uygulama için açılan zincirin kimliği. Eskisi biten zincirlerde duruyorsa üstüne yazılmaz (ortak/yerel.js, yeniKimlik) */
 export const freshId = (s: Sister, chains: { id: string }[]): string => (chains.some((c) => c.id === `yan-${s.id}`) ? `yan-${s.id}-${Date.now().toString(36)}` : `yan-${s.id}`);
 /** Anahtarla yapılan seçim yan uygulama açılana kadar bekler, o arada da görünen odur */

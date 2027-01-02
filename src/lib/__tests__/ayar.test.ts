@@ -26,7 +26,7 @@ test('kullanılan her simge ortak takımda var', () => {
 });
 test('anlamı olan simge boyalıdır, yalın kalan yalnızca işaretlerdir', () => {
   // Boyalı simgenin üç katı vardır: boya, tarama ve kalın çizgi
-  for (const [ad, b] of Object.entries(BOYALI)) expect([ad, !!b.boya && !!b.tara && !!b.cizgi]).toEqual([ad, true]);
+  for (const [ad, b] of Object.entries(BOYALI)) expect([ad, !!b.boya && !!b.cizgi]).toEqual([ad, true]);
   expect(Object.keys(SIMGELER).filter((ad) => ad in BOYALI)).toEqual([]);
   // Yan uygulamaların kendi çizimi yalnızca geri, kapat, artı, oynat gibi işaretlerdir. Boyalı takımdaki bir ad orada ikinci kez çizilmez (mikrofon yuvarlak kayıt düğmesinde yalındır)
   for (const a of YAN) {

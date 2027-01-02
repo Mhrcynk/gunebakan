@@ -33,7 +33,7 @@ function Week({ w, h }: Art) {
               <View key={name} style={{ width: cell }}>
                 <Txt maxFontSizeMultiplier={1} style={{ textAlign: 'center', fontSize: 12.5, lineHeight: 20, ...(on ? { fontFamily: font.heavy } : { color: color.mute }) }}>{name}</Txt>
                 <Svg width={cell} height={34}>
-                  <Circle cx={cell / 2} cy={17} r={14} fill={on ? color.tint : color.kutu} stroke={on ? color.ink : color.faint} strokeWidth={on ? 2.2 : 1.8} />
+                  <Circle cx={cell / 2} cy={17} r={14} fill={on ? color.dolgu : color.kutu} stroke={on ? color.ink : color.faint} strokeWidth={on ? 2.2 : 1.8} />
                   {on && <Path d={scribbled(cell / 2, 17, 11.5, i + 2).d} fill="none" stroke={color.hatch} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />}
                 </Svg>
               </View>

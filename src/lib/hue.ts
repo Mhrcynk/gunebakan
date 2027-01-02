@@ -9,6 +9,6 @@ import type { SisterId } from './sisters';
  */
 export const hueOf = (id?: SisterId): object | undefined =>
   Platform.OS !== 'web' || !id ? undefined : {
-    '--g-tint': color[`${id}Boya`], '--g-simgeBoya': color[`${id}Boya`],
-    '--g-sun': color[`${id}Tara`], '--g-hatch': color[`${id}Tara`], '--g-hatchDeep': color[`${id}Tara`], '--g-dugmeTara': color[`${id}Tara`], '--g-simgeTara': color[`${id}Tara`],
+    '--g-tint': color[`${id}Boya`], '--g-dolgu': color[`${id}Boya`], '--g-simgeBoya': color[`${id}Boya`],
+    '--g-sun': color[`${id}Tara`], '--g-hatch': `color-mix(in srgb, ${color[`${id}Tara`]} 28%, ${color[`${id}Boya`]})`, '--g-hatchDeep': `color-mix(in srgb, ${color[`${id}Tara`]} 45%, ${color[`${id}Boya`]})`,
   };

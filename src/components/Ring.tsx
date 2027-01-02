@@ -56,7 +56,7 @@ export const RingShape = memo(function RingShape({ cx, cy, r, n, goal, num, dir 
   return (
     <G>
       {halo && <Circle cx={cx} cy={cy} r={r + Math.max(4, r * 0.14)} fill={color.tint} />}
-      <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.tint : num === undefined ? color.kutu : color.white} />
+      <Circle cx={cx} cy={cy} r={r} fill={n >= goal ? color.dolgu : num === undefined ? color.kutu : color.white} />
       {art.hatch.map((s) => (under ? { ...s, color: s.color === 'sun' ? ('hatch' as const) : ('hatchDeep' as const) } : s)).map((h, i) =>
         closes ? (
           <Fresh key={`f${n}-${i}`} stroke={h} delay={i ? 1500 : 650} duration={i ? 600 : 850} />

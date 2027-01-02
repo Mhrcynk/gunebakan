@@ -1,6 +1,6 @@
 /**
  * Dört uygulamanın boyalı simgelerini çizer, ortak/boyali.js içine yazar: node araclar/simgeler.mjs (npm run build:dock).
- * Dil logonunkidir: kalın, yuvarlak uçlu, elle çizilmiş gibi hafif titrek çizgi ve güneş gibi taranan bir yer. Çevresinde halka yoktur (kullanıcı seçti, 31 Aralık 2026, "Boyalı çizim").
+ * Dil logonunkidir: kalın, yuvarlak uçlu, elle çizilmiş gibi hafif titrek çizgi ve düz boyalı bir yer. Çevresinde halka yoktur (kullanıcı seçti, 31 Aralık 2026, "Boyalı çizim").
  * Yeni simge buraya biçimiyle eklenir. Bir simge tek anlam taşır.
  */
 import { writeFileSync } from 'node:fs';
@@ -138,23 +138,6 @@ const yaz = ({ n, kapali }) => {
   });
   return d + (kapali ? 'z' : n.length < 2 || !/l/.test(d) ? 'l0 0' : '');
 };
-/** Biçimin içini dolduran eğik tarama. Çizgiler kenarda biter, kırpma gerekmez */
-const ARA = 4.92;
-const tara = ({ n }) => {
-  const EGIM = 43 / 48, len = Math.hypot(EGIM, 1), [ux, uy] = [EGIM / len, -1 / len], [vx, vy] = [-uy, ux];
-  const v = n.map(([x, y]) => x * vx + y * vy), u = n.map(([x, y]) => x * ux + y * uy);
-  let d = '';
-  for (let k = Math.ceil(Math.min(...v) / ARA) * ARA; k < Math.max(...v); k += ARA) {
-    const kes = [];
-    for (let i = 0; i < n.length; i++) {
-      const j = (i + 1) % n.length;
-      if (v[i] < k !== v[j] < k) kes.push(u[i] + ((k - v[i]) / (v[j] - v[i])) * (u[j] - u[i]));
-    }
-    kes.sort((a, b) => a - b);
-    for (let i = 0; i + 1 < kes.length; i += 2) if (kes[i + 1] - kes[i] > 1.5) d += [kes[i], kes[i + 1]].map((q, z) => `${z ? 'L' : 'M'}${Math.round((q * ux + k * vx) * 10)} ${Math.round((q * uy + k * vy) * 10)}`).join('');
-  }
-  return d;
-};
 
 const cikti = Object.fromEntries(
   Object.entries(BICIM).map(([ad, g]) => {
@@ -162,7 +145,7 @@ const cikti = Object.fromEntries(
     const cevir = (l = [], genlik = 0.3, ek = 0) => l.flatMap(oku).map((p) => titret(p, tohum + ek, genlik));
     const [f, y] = [cevir(g.f), cevir(g.g, 0.3, 2)];
     const cizgi = [...f, ...y, ...cevir(g.b, 0.3, 1), ...cevir(g.i, 0.2), ...cevir(g.o, 0.2)];
-    return [ad, { boya: f.map(yaz).join(''), tara: f.map(tara).join(''), ...(y.length && { es: y.map(yaz).join(''), esTara: y.map(tara).join('') }), cizgi: cizgi.map(yaz).join('') }];
+    return [ad, { boya: f.map(yaz).join(''), ...(y.length && { es: y.map(yaz).join('') }), cizgi: cizgi.map(yaz).join('') }];
   }),
 );
-writeFileSync(new URL('../ortak/boyali.js', import.meta.url), `/** Boyalı simgeler, 480 birimlik karede. Elle değiştirilmez, araclar/simgeler.mjs yazar. boya: turuncu yer, tara: taraması, es: arkadaşın yeşil yeri, cizgi: koyu çizgi */\nexport const BOYALI = ${JSON.stringify(cikti, null, 2)};\n`);
+writeFileSync(new URL('../ortak/boyali.js', import.meta.url), `/** Boyalı simgeler, 480 birimlik karede. Elle değiştirilmez, araclar/simgeler.mjs yazar. boya: turuncu yer, es: arkadaşın yeşil yeri, cizgi: koyu çizgi */\nexport const BOYALI = ${JSON.stringify(cikti, null, 2)};\n`);

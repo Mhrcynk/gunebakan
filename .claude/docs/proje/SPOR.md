@@ -6,7 +6,8 @@ Antrenman takibi. `public/spor/`, yayında `/gunebakan/spor/`. Çatı kullanmaz.
 - **Program, zincirdeki gün sayısı kadardır** (`program`, `gunSayisi`; 2 Ocak 2027, kullanıcı kararı). Haftada 3 gün seçildiyse üç gün kurulur, zincir yoksa üçtür. Gün artınca boş gün açılır, azalınca fazlası silinmez, Programın'da "Kenarda duranlar" altında durur (`kenarda`).
 - **Programı kişi kurar.** Hazır program ve hareket önerisi yok. Kurulum zorunlu değildir: boş günün hareketleri yaparken de eklenir, sonraki sefer aynısı hazır gelir. Bir güne hareket yerine spor da konur (halı saha gibi).
 - **Geçen sefer ne yapıldıysa o yazar** (`hazirla`). Değişiklik yoksa her set tek dokunuştur. Hiç yapılmamış harekette hedef tekrar yazar, ağırlık boştur ve kutusu açık gelir.
-- **Tek sayfa:** bütün hareketler alt alta, sıra serbesttir. Yuvarlağa dokununca set yapılmış olur, yapılmış sete dokununca sayısı düzeltilir ya da geri alınır. Ağırlığa dokununca kutu yerinde açılır; değişen ağırlık kalan setlere de geçer.
+- **Hareket adları İngilizcedir**, Türkçe ekranda da (2 Ocak 2027, kullanıcı istedi). Türkçe karşılığı aramada durur: "şınav" yazınca Push-up bulunur (`hareketler.js`, beşinci alan). Bölge adları ekranın dilindedir.
+- **Tek sayfa:** bakılan hareket açık, ötekiler tek satırdır; sıra serbesttir. Açık harekette her set kendi satırında ağırlığı, tekrarı ve geçen seferi gösterir. Yuvarlağa dokununca set yapılmış olur, yeniden dokununca geri alınır. Satıra dokununca sayıları yerinde açılır. Isınma seti sayılmaz, `is` alanında durur.
 - **Dinlenme** setten sonra kendiliğinden başlar, altta dolar, bitince kısa bir çan çalar. Son setten sonra başlamaz. Süresi ayarlardan, hareketin kendi ayarından da değişir.
 - **Süreli hareket** (plank) yuvarlağa dokununca sayar, hedefte kendiliğinden biter.
 - **"Hedefini iki kez üst üste tutturdun."** (`tutturdu`): son iki seferde aynı ağırlıkla bütün setler hedefe ulaştıysa. Ağırlığı uygulama artırmaz, kişi artırır.
@@ -19,8 +20,9 @@ Antrenman takibi. `public/spor/`, yayında `/gunebakan/spor/`. Çatı kullanmaz.
 ## Vücutta gelişim
 Çizim `vucut.js` (önden, arkadan), hareketin çalıştırdığı yerler `hareketler.js` içindeki `KAS`: asıl|yardımcı. Yeni hareket eklenince oraya da yazılır, test denetler.
 - **Kas büyüklüğünü değil güç artışını gösterir.** Yazıda da öyle söylenir: "güçlendi".
-- **Baştan beri** (`gucKaslari`): boyalı çalıştı, taranmış güçlendi, sık taranmış çok güçlendi. Bugün, son üç seferin en iyisidir; hafif geçen gün çizimi soldurmaz. "Çok" sınırı dörtte bir artış (`COK_ARTIS`), ağırlık ve tekrar birlikte ölçülür. Sınırlar başlangıç değeridir, denenince ayarlanır.
-- **Bu hafta** (`haftaKaslari`): çalıştı, 6 set ve üstü çok çalıştı (`COK_SET`), yardımcı yerde set yarım sayılır. Boş yer "sırası gelmedi"dir, eksik diye söylenmez.
+- **Baştan beri** (`gucKaslari`): açık çalıştı, orta güçlendi, koyu çok güçlendi. Bugün, son üç seferin en iyisidir; hafif geçen gün çizimi soldurmaz. "Çok" sınırı dörtte bir artış (`COK_ARTIS`), ağırlık ve tekrar birlikte ölçülür. Sınırlar başlangıç değeridir, denenince ayarlanır.
+- **Bu hafta** ilk açılandır ve haftada iki gün kuralını gösterir (`haftaSikligi`, `SIK`; 2 Ocak 2027, kullanıcı istedi). On büyük bölge (`BUYUK`) haftada en az iki ayrı gün çalışmalıdır. Asıl çalıştığı gün bir, yalnızca yardımcı olduğu gün ve başka spor yarım sayılır. Boya: yok, az, 1 gün, 2 gün ve üstü. Altında kaç bölgenin tamam olduğu ve eksik kalanlar yazar. Kaynak: ACSM 2026 kuvvet çalışması bildirisi (büyük kas gruplarının hepsi haftada en az iki gün).
+- **Programın** aynı kuralla boyanır (`programSikligi`): program bir hafta yapılınca hangi bölge kaç gün çalışır. Eksik bölgeye dokununca gün sorulur, o bölgenin hareketleri açılır. Hareketi kişi seçer, uygulama seçmez.
 - Yardımcı çalışan yer yalnızca çalışmış sayılır. Spor da çalışmış sayılır, adı elle yazılan spor boyamaz.
 - Kişinin eklediği harekette neresini çalıştırdığı bir kez sorulur, boş bırakılabilir; ayarından değişir.
 
@@ -35,4 +37,4 @@ Antrenman takibi. `public/spor/`, yayında `/gunebakan/spor/`. Çatı kullanmaz.
 - Günebakan'a giden özet: "2 antrenman, 1 halı saha" (`haftalar`, `aylar`). Kaydı silinen haftanın özeti boş yazıyla gider, çünkü hesaptaki özet birleştirilir. Halkaya takılan iz ve eski söz yoktur, karar verilmedi.
 
 ## Arayüz
-Vurgu mor (`#6A58AB`, koyu yazı `#4B3C84`), logo halkanın içinde halter. Kutu, düğme ve tuşlar ortak takımdandır (`ortak/dugme.css`), setin yuvarlağı Bugün'deki gün yuvarlağı gibi karalanır. Yeni simgeler: `halter`, `saat`.
+Vurgu mor (`#6A58AB`, koyu yazı `#4B3C84`), logo halkanın içinde halter. Kutu, düğme ve tuşlar ortak takımdandır (`ortak/dugme.css`). Vücut çizgisiz ve taramasızdır, yalnızca üç tonla boyanır (`Vucut.renk`). Yeni simgeler: `halter`, `saat`.

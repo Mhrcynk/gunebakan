@@ -109,7 +109,7 @@ export default function NewChain() {
       </Shake>
       <Txt kind="label" style={[styles.gap, { marginBottom: 6 }]}>{quit ? iki('Haftada kaç gün direneceksin?', 'How many days a week will you resist?') : iki('Haftada kaç gün?', 'How many days a week?')}</Txt>
       <GoalPicker work={work} value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
-      <Keeper name={d.name} quit={quit} value={keeper} onChange={setKeeper} />
+      <Keeper quit={quit} value={keeper} onChange={setKeeper} />
       <Box rows style={{ marginTop: 18 }}>
         <Row title={iki('Yalnızca iş günleri', 'Workdays only')} note={iki('Hafta sonu, tatil ve izin sayılmaz', 'Skips weekends and days off')} on={work} onPress={turnWork} />
         <LeaveRow open={work} />
@@ -149,6 +149,6 @@ export default function NewChain() {
 }
 const styles = StyleSheet.create({
   gap: { marginTop: 24, marginBottom: 10 },
-  input: { minHeight: 52, borderBottomWidth: 2, borderColor: color.ink, fontFamily: font.heavy, fontSize: 22.5, color: color.ink, paddingVertical: 8 },
+  input: { minHeight: 60, borderWidth: 2, borderColor: color.faint, borderRadius: 20, backgroundColor: color.kutu, fontFamily: font.heavy, fontSize: 21, color: color.ink, paddingVertical: 14, paddingHorizontal: 18 },
   stepper: { marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: color.sand, borderRadius: 14, paddingHorizontal: 4, minHeight: 52 },
 });

@@ -2,6 +2,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { withChain } from '@/components/Gone';
+import { Dawn } from '@/components/Dawn';
 import { AimCard, DoneList } from '@/components/Aim';
 import { Screen } from '@/components/Screen';
 import { PageHead } from '@/components/Head';
@@ -27,7 +28,8 @@ function AimScreen() {
       {s && <AimCard chain={chain} g={g} s={s} />}
       {!s && !waiting && !chain.archived && (
         <View>
-          <Txt>{iki('Halkaların kapanınca yapacağın bir şey yaz. Kaçan hafta onu silmez, bir hafta ileri kaydırır.', 'Write something you’ll do when your rings close. A missed week doesn’t erase it, it moves it one week ahead.')}</Txt>
+          <Dawn />
+          <Txt style={{ marginTop: 18, textAlign: 'center' }}>{iki('Halkaların kapanınca yapacağın bir şey yaz. Kaçan hafta onu silmez, bir hafta ileri kaydırır.', 'Write something you’ll do when your rings close. A missed week doesn’t erase it, it moves it one week ahead.')}</Txt>
           <Button title={iki('Zincirin ucuna yaz', 'Write at the end of the chain')} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id } })} style={{ marginTop: 18 }} />
         </View>
       )}

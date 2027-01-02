@@ -74,6 +74,7 @@
     geri: '<path d="M14.500 5.500L8 12l6.500 6.500"/>',
     ileri: '<path d="M9.500 5.500L16 12l-6.500 6.500"/>',
     kapat: '<path d="M6 6l12 12M18 6L6 18"/>',
+    oynat: '<path d="M8 5.500v13l10-6.500z" fill="currentColor"/>',
     tik: '<path class="tik" pathLength="1" d="M5.500 12.500l4.200 4.200L18.500 7.500"/>',
     arti: '<path d="M12 5.500v13M5.500 12h13"/>',
     eksi: '<path d="M5.500 12h13"/>',
@@ -175,7 +176,7 @@
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, null ince çizgi. sirada: sıradaki parça, renkli */
   const halka = (parca, sayi, alt, { sirada = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
-    el('div', { class: `halka ${sinif}${parca.length && parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { sirada, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+    el('div', { class: `halka ${sinif}${parca.length && parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, !sinif && [el('div', { class: 'gok', html: Dock.gokSvg() }), el('i')], el('div', { html: Dock.halkaSvg(parca, { sirada, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   let no = 0;
   /** Eksi, yazılabilen sayı ve artı. adim, az ve cok ekrandaki birimdedir */
   const adimla = ({ ad, birim, adim = 1, az = 1, cok = 999, ondalik = false, yaz: yazi = Kayit.sayiYaz, oku: okunan = null, sinif = 'sy' }, deger, degisti) => {
@@ -394,9 +395,9 @@
     return `<svg viewBox="0 0 ${en} ${boy}" ${dolu ? '' : `width="${en}" height="${boy}" `}fill="none" aria-hidden="true">${dolu && l.length > 1 ? `<path d="M${n[0][0]} ${boy}L${yol}L${son[0]} ${boy}Z" fill="var(--tint)" opacity=".55"/>` : ''}<path d="M${yol}" stroke="var(--ink)" stroke-width="${dolu ? 4.5 : 4}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${son[0]}" cy="${son[1]}" r="${dolu ? 7.5 : 6}" fill="var(--sea)"/></svg>`;
   };
   /** Önden ve arkadan vücut (vucut.js). Ekran okuyucuya çalışan yerler söylenir */
-  const vucut = (duzey, sinif, { kalem, canli, sec, dokun, etiket } = {}) => {
+  const vucut = (duzey, sinif, { canli, sec, dokun, etiket } = {}) => {
     const l = Hareketler.KASLAR.filter((k) => duzey[k]).map(Hareketler.kasAdi);
-    const kutu = el('div', { class: `vucut ${sinif}`, role: dokun ? 'group' : 'img', 'aria-label': l.length ? iki(`Çalışan yerler: ${l.join(', ')}`, `Muscles worked: ${l.join(', ')}`) : iki('Vücutta boyalı yer yok', 'Nothing painted on the body yet') }, ['on', 'arka'].map((t) => el('div', { 'data-yuz': t, html: Vucut.ciz(t, duzey, { kalem, canli, sec, etiket }) })));
+    const kutu = el('div', { class: `vucut ${sinif}`, role: dokun ? 'group' : 'img', 'aria-label': l.length ? iki(`Çalışan yerler: ${l.join(', ')}`, `Muscles worked: ${l.join(', ')}`) : iki('Vücutta boyalı yer yok', 'Nothing painted on the body yet') }, ['on', 'arka'].map((t) => el('div', { 'data-yuz': t, html: Vucut.ciz(t, duzey, { canli, sec, etiket }) })));
     if (!dokun) return kutu;
     kutu.addEventListener('click', (e) => {
       const yuz = e.target.closest('[data-yuz]');
@@ -498,7 +499,7 @@
     goster(yon, bas, halkaCiz(), dinlen ? el('p', { class: 'bosGun', role: 'status' }, iki('Dün yaptın, bugün dinlenebilirsin.', 'You worked out yesterday, you can rest today.')) : bosSatir(),
       gunCipleri(gun),
       el('div', { class: 'sirada' }, el('h2', {}, dinlen || oldu ? iki(`Sırada ${ad}`, `Next: ${ad}`) : ad), dugme(iki('Programın', 'Your program'), () => programSayfasi(), 'yazi')),
-      el('p', { class: 'sola' }, ne),
+      !say && !bos && !gun.spor ? el('ol', { class: 'kutuListe' }, gun.h.map((k, i) => el('li', {}, el('i', {}, String(i + 1)), el('span', {}, el('b', {}, Kayit.hareket(S, k).ad), el('span', {}, [setMetni(Kayit.hareket(S, k).set), kasYazi(k).toLocaleLowerCase(iki('tr', 'en'))].filter(Boolean).join(', ')))))) : el('p', { class: 'sola' }, ne),
       not && not.not && el('p', { class: 'gecen' }, iki('Geçen sefer: ', 'Last time:\u00a0'), el('b', {}, not.not)),
       el('div', { class: 'yigin', style: 'margin-top:18px' }, asil, !S.acik && baska),
       son);
@@ -528,7 +529,9 @@
     return Kayit.gun(S, no).id;
   };
   /** gun: programın hangi günü { id, no }. sonra(hareket, günün kimliği) */
-  function hareketEkle(gun, { don, sonra }) {
+  /** Hareketin çalıştırdığı yerler: önce asıl, sonra yardımcı */
+  const kasYazi = (id) => { const { ana, yan } = Kayit.kaslari(S, id); return [...ana, ...yan].slice(0, 3).map((k, i) => (i ? Hareketler.kasAdi(k).toLocaleLowerCase(iki('tr', 'en')) : Hareketler.kasAdi(k))).join(', '); };
+  function hareketEkle(gun, { don, sonra, kas = null }) {
     const p = gun.id;
     const plan = p && Kayit.planlar(S).find((x) => x.id === p);
     const var_ = new Set([...(plan ? plan.h : []), ...(S.acik && S.acik.p === p ? S.acik.h.map((x) => x.k) : [])]);
@@ -543,8 +546,9 @@
     };
     const satir = (h) => {
       const oldu = var_.has(h.id);
-      return el('button', { type: 'button', class: 'serit', disabled: oldu, on: () => ekle(h.id) }, Dock.im(TUR_IM[h.tur]), el('span', {}, el('b', {}, h.ad), el('span', {}, oldu ? iki('Bu günde var', 'Already in this day') : TUR[h.tur])), el('span', { html: ikon(oldu ? 'tik' : 'arti', 22) }));
+      return el('button', { type: 'button', class: 'serit', disabled: oldu, on: () => ekle(h.id) }, Dock.im(TUR_IM[h.tur]), el('span', {}, el('b', {}, h.ad), el('span', {}, oldu ? iki('Bu günde var', 'Already in this day') : kasYazi(h.id) || TUR[h.tur])), el('span', { html: ikon(oldu ? 'tik' : 'arti', 22) }));
     };
+    const suz = el('div', { class: 'cipler kaydirC', role: 'group', 'aria-label': iki('Bölge', 'Area') }, Hareketler.BUYUK.map((k) => dugme(Hareketler.kasAdi(k), (e) => { kas = kas === k ? null : k; kutu.value = ''; [...suz.children].forEach((c) => c.setAttribute('aria-pressed', String(c === e.currentTarget && !!kas))); ciz(); }, 'cip', { 'aria-pressed': String(k === kas) })));
     const turSor = (ad) => {
       const kapat = sayfa(ad, el('h2', {}, ad), el('p', { class: 'sola' }, iki('Bu harekette ne yazacaksın?', 'What will you write down for this exercise?')), el('div', { class: 'yigin' }, Object.entries(TUR).map(([t, y]) => dugme(y, () => {
         kapat();
@@ -560,14 +564,16 @@
       // Kendi eklediği hareketler de bulunur
       const kendi = Object.entries(S.hareket).filter(([id, h]) => h.ad && !h.sil && !Hareketler.hazir(id)).map(([id]) => Kayit.hareket(S, id));
       const s = Hareketler.sade(q);
-      const l = q ? [...kendi.filter((h) => ` ${Hareketler.sade(h.ad)}`.includes(` ${s}`)), ...Hareketler.ara(q)].slice(0, 20) : [...kendi, ...COK.map(Hareketler.hazir)];
+      const l = q ? [...kendi.filter((h) => ` ${Hareketler.sade(h.ad)}`.includes(` ${s}`)), ...Hareketler.ara(q)].slice(0, 20) : kas ? [...kendi.filter((h) => Kayit.kaslari(S, h.id).ana.includes(kas)), ...Hareketler.kasinkiler(kas)] : [...kendi, ...COK.map(Hareketler.hazir)];
       sonuc.replaceChildren(...l.map(satir));
       const tam = l.some((h) => Hareketler.sade(h.ad) === s);
       elle.replaceChildren(...(q.length > 1 && !tam ? [el('h2', {}, iki('Listede yoksa', 'Not in the list?')), el('button', { type: 'button', class: 'serit', on: () => turSor(Dock.basHarf(q)) }, Dock.im('duzenle'), el('span', {}, el('b', {}, iki(`“${q}” adıyla ekle`, `Add as “${q}”`)), el('span', {}, iki('Ağırlık, tekrar ya da süre', 'Weight, reps or time'))), el('span', { html: ikon('arti', 22) }))] : []));
     };
-    kutu.addEventListener('input', ciz);
+    kutu.addEventListener('input', () => { if (kas) { kas = null; [...suz.children].forEach((c) => c.setAttribute('aria-pressed', 'false')); } ciz(); });
     ciz();
-    iceri(ust(iki('Hareket ekle', 'Add an exercise'), null, don), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: Dock.simge('ara', 30) }), kutu), sonuc, elle));
+    iceri(ust(iki('Hareket ekle', 'Add an exercise'), null, don), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: Dock.simge('ara', 30) }), kutu), suz, sonuc, elle));
+    const s = suz.querySelector('[aria-pressed=true]');
+    if (s) s.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
 
   // ---- antrenman ----
@@ -612,19 +618,21 @@
   };
   const uyu = () => { if (uyanik) uyanik.release().catch(() => {}); uyanik = null; };
 
+  /** Tek sayfa: bakılan hareket açık durur, ötekiler birer satırdır. Her set bir satır: ağırlık, tekrar, tik */
   function antrenman(yon = 'ileri', acilan = null) {
     const A = S.acik;
     if (!A) return ana('geri');
-    /** Açık kutu: kaçıncı hareket, kaçıncı set */
-    let ac = acilan ? { i: A.h.findIndex((x) => x.k === acilan), j: 0 } : null;
     const sonraki = (h) => h.s.findIndex((x) => !x.y);
+    const ilkEksik = (l) => l.find((i) => sonraki(A.h[i]) >= 0);
+    const sirali = A.h.map((_, i) => i);
+    /** Açık hareket ve düzeltilen seti */
+    let bak = acilan ? Math.max(0, A.h.findIndex((x) => x.k === acilan)) : A.say ? A.say.i : ilkEksik(sirali.filter((i) => A.h[i].s.some((x) => x.y))) ?? ilkEksik(sirali) ?? 0;
+    let duz = -1;
     const sayi = el('span', {});
     const liste = el('div', { class: 'hkler' });
     const cubuk = el('div', { class: 'cubuk' });
     const sakla = () => yaz(true);
     const geri = () => antrenman('geri');
-
-    const kgYazi = (h, t, j) => (t.tur === 'a' ? (h.s[j].kg > 0 ? Kayit.agirlik(S, h.s[j].kg) : iki('Ağırlık yaz', 'Add weight')) : t.tur === 's' ? iki('saniye', 'seconds') : iki('tekrar', 'reps'));
     const yapti = (i, j, n = null) => {
       const h = A.h[i];
       h.s[j].y = 1;
@@ -633,29 +641,21 @@
       const { n: hepsi, y } = Kayit.acikSay(A);
       const sn = Kayit.hareket(S, h.k).dinlen;
       A.din = y < hepsi && sn > 0 ? { b: Date.now(), sn } : null;
-      if (ac && ac.i === i) { const k = sonraki(h); ac = k < 0 ? null : { i, j: k }; }
+      duz = -1;
       sakla();
-      kutuCiz(i, j);
+      listeCiz();
       cubukCiz();
     };
     const dokun = (i, j) => {
       sesAc();
-      const h = A.h[i];
-      const t = Kayit.hareket(S, h.k);
-      // Yapılmış sete dokununca sayısı düzeltilir ya da geri alınır
-      if (h.s[j].y) {
-        const eski = ac;
-        ac = ac && ac.i === i && ac.j === j ? null : { i, j };
-        if (eski && eski.i !== i) kutuCiz(eski.i);
-        return kutuCiz(i);
-      }
-      if (t.tur !== 's') return yapti(i, j);
-      const once = A.say;
+      const x = A.h[i].s[j];
+      // Yapılmış sete dokununca geri alınır
+      if (x.y) { x.y = 0; A.din = null; sakla(); listeCiz(); return cubukCiz(); }
+      if (Kayit.hareket(S, A.h[i].k).tur !== 's') return yapti(i, j);
       A.say = { i, j, b: Date.now() };
       A.din = null;
       sakla();
-      if (once) kutuCiz(once.i);
-      kutuCiz(i);
+      listeCiz();
       cubukCiz();
     };
     const sayBitir = (n) => {
@@ -663,63 +663,86 @@
       A.say = null;
       yapti(i, j, Math.max(1, n));
     };
-    /** yeniSet: karalaması o an çizilen set */
-    const setler = (i, yeniSet) => {
-      const h = A.h[i];
-      const t = Kayit.hareket(S, h.k);
-      const sira = sonraki(h);
-      // Kalın çizgi yalnızca başlanan hareketin sıradaki setindedir; hiç başlanmadıysa ilk hareketin
-      const simdi = A.say ? A.say.i : ac ? ac.i : A.h.findIndex((x) => x.s.some((y) => y.y) && x.s.some((y) => !y.y));
-      const benim = simdi < 0 ? A.h.findIndex((x) => x.s.some((y) => !y.y)) === i : simdi === i;
-      return el('div', { class: 'setler' }, h.s.map((x, j) => el('button', { type: 'button', class: `set${x.y ? ' oldu' : benim && j === sira ? ' simdi' : ''}${ac && ac.i === i && ac.j === j && x.y ? ' secili' : ''}`, 'data-set': `${i}-${j}`, 'aria-label': iki(`${t.ad}, ${j + 1}. set, ${Kayit.olcu(t.tur, x.n)}${x.y ? ', yapıldı, düzelt' : t.tur === 's' ? ', süreyi başlat' : ', yaptım'}`, `${t.ad}, set ${j + 1}, ${Kayit.olcu(t.tur, x.n)}${x.y ? ', done, edit' : t.tur === 's' ? ', start the timer' : ', I did it'}`), on: () => dokun(i, j) }, !!x.y && el('i', { html: KARALAMA.replace('KLAS', j === yeniSet ? 'ciz' : '') }), el('span', {}, String(x.n)))));
+    const ac = (i) => {
+      bak = i;
+      duz = -1;
+      listeCiz();
+      liste.children[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      cubukCiz();
     };
-    const kutu = (i, yeniSet = -1) => {
+    const b = agirlikBirimi();
+    const kisaSet = (t, x) => (t.tur === 'a' && x.kg > 0 ? `${Kayit.sayiYaz(Kayit.goster(x.kg, b))} × ${x.n}` : t.tur === 's' ? iki(`${x.n} sn`, `${x.n} s`) : iki(`${x.n} tekrar`, cogul(x.n, 'rep')));
+    const setSatiri = (i, j, t, gecen, rek) => {
       const h = A.h[i];
-      const t = Kayit.hareket(S, h.k);
-      const acik = ac && ac.i === i ? ac.j : -1;
-      const sira = sonraki(h);
-      const j = acik >= 0 ? acik : sira < 0 ? h.s.length - 1 : sira;
-      const gecen = Kayit.gecmis(S, h.k).pop();
-      const g = gecen && gecen.s[j];
-      const kg = el('button', { type: 'button', class: 'kg', 'data-kg': String(i), 'aria-expanded': String(acik >= 0), 'aria-label': iki(`${t.ad}, ${kgYazi(h, t, j)}, değiştir`, `${t.ad}, ${kgYazi(h, t, j)}, change`), on: () => {
-        const eski = ac;
-        ac = acik >= 0 ? null : { i, j };
-        if (eski && eski.i !== i) kutuCiz(eski.i);
-        kutuCiz(i);
-      } }, kgYazi(h, t, j));
-      const sonKg = gecen ? gecen.s[0].kg : 0;
-      const tuttu = h.s.every((x) => !x.y && x.kg === sonKg) && Kayit.tutturdu(S, h.k);
-      const e = el('section', { class: acik >= 0 || (A.say && A.say.i === i) ? 'hk acik' : 'hk', 'aria-label': t.ad }, el('div', { class: 'hkUst' }, el('b', {}, t.ad), kg));
-      let s = setler(i, yeniSet);
-      e.append(s);
-      if (tuttu) e.append(el('p', { class: 'ip' }, iki('Hedefini iki kez üst üste tutturdun.', 'You hit your goal twice in a row.')));
-      if (acik < 0) return e;
-      const tazele = () => {
-        sakla();
-        const y = setler(i);
-        s.replaceWith(y);
-        s = y;
-        kg.textContent = kgYazi(h, t, j);
-      };
-      const b = agirlikBirimi();
-      e.append(...el('div', {},
-        el('p', { class: 'ayr' }, `${iki(`${j + 1}. set`, `Set ${j + 1}`)}${g ? iki(`, geçen sefer ${g.kg > 0 ? `${Kayit.agirlik(S, g.kg)}, ` : ''}${Kayit.olcu(t.tur, g.n)}`, `, last time ${g.kg > 0 ? `${Kayit.agirlik(S, g.kg)}, ` : ''}${Kayit.olcu(t.tur, g.n)}`) : ''}`),
-        t.not && el('p', { class: 'nt' }, el('span', { html: Dock.simge('duzenle', 24) }), t.not),
-        t.tur === 'a' && adimla({ ad: iki('Ağırlık', 'Weight'), birim: b, adim: Kayit.goster(t.artis, b), az: 0, cok: b === 'lb' ? 1500 : 700, ondalik: true }, Kayit.goster(h.s[j].kg, b), (v) => {
-          // Değişen ağırlık kalan setlere de geçer, yapılmış set yalnızca kendisi düzelir
-          for (let x = j; x < (h.s[j].y ? j + 1 : h.s.length); x++) if (x === j || !h.s[x].y) h.s[x].kg = Kayit.kiloYap(v, b);
-          tazele();
+      const x = h.s[j];
+      // Isınma kendi arasında, asıl setler kendi arasında sayılır
+      const no = h.s.slice(0, j + 1).filter((y) => !!y.i === !!x.i).length;
+      const once = gecen && (x.i ? gecen.is : gecen.s)[no - 1];
+      const ad = x.i ? iki(`${no}. ısınma`, `Warm-up ${no}`) : iki(`${no}. set`, `Set ${no}`);
+      const simdi = !x.y && sonraki(h) === j;
+      const sayac = A.say && A.say.i === i && A.say.j === j;
+      return el('div', { class: `setS${x.y ? ' oldu' : simdi ? ' simdi' : ''}${duz === j ? ' acik' : ''}` },
+        el('button', { type: 'button', class: 'setD', 'data-duz': `${i}-${j}`, 'aria-expanded': String(duz === j), 'aria-label': iki(`${ad}, ${kisaSet(t, x)}, değiştir`, `${ad}, ${kisaSet(t, x)}, change`), on: () => { duz = duz === j ? -1 : j; listeCiz(); } },
+          el('i', {}, x.i ? iki('Isın', 'Warm') : String(no)),
+          el('span', {},
+            el('span', { class: 'setN' }, t.tur === 'a' && el('span', {}, el('b', {}, x.kg > 0 ? Kayit.sayiYaz(Kayit.goster(x.kg, b)) : '–'), ` ${b}`), el('span', {}, el('b', {}, String(x.n)), ` ${t.tur === 's' ? iki('saniye', 'sec') : iki('tekrar', 'reps')}`)),
+            el('span', { class: 'setG' }, rek === j ? el('b', {}, iki('En iyin', 'Your best')) : once ? iki(`Geçen sefer ${kisaSet(t, once)}`, `Last time ${kisaSet(t, once)}`) : ''))),
+        el('button', { type: 'button', class: 'setT', 'data-set': `${i}-${j}`, 'aria-pressed': String(!!x.y), 'aria-label': iki(`${ad}, ${x.y ? 'yapıldı, geri al' : t.tur === 's' ? 'süreyi başlat' : 'yaptım'}`, `${ad}, ${x.y ? 'done, undo' : t.tur === 's' ? 'start the timer' : 'done'}`), on: () => dokun(i, j), html: ikon(t.tur === 's' && !x.y && !sayac ? 'oynat' : 'tik', 26) }));
+    };
+    const duzelt = (i, j, t) => {
+      const h = A.h[i];
+      const x = h.s[j];
+      const tazele = () => { sakla(); listeCiz(); };
+      return el('div', { class: 'setA' },
+        t.tur === 'a' && adimla({ ad: iki('Ağırlık', 'Weight'), birim: b, adim: Kayit.goster(t.artis, b), az: 0, cok: b === 'lb' ? 1500 : 700, ondalik: true }, Kayit.goster(x.kg, b), (v) => {
+          // Değişen ağırlık kalan setlere de geçer, yapılmış set ve ısınma yalnızca kendisi düzelir
+          for (let y = j; y < (x.y || x.i ? j + 1 : h.s.length); y++) if (y === j || !h.s[y].y) h.s[y].kg = Kayit.kiloYap(v, b);
+          yaziTazele(i);
         }),
-        adimla({ ad: t.tur === 's' ? iki('Süre', 'Time') : iki('Tekrar', 'Reps'), birim: t.tur === 's' ? iki('saniye', 'sec') : iki('tekrar', 'reps'), adim: t.tur === 's' ? 5 : 1, cok: t.tur === 's' ? 3600 : 500 }, h.s[j].n, (v) => { h.s[j].n = v; tazele(); }),
-        !!h.s[j].y && dugme(iki('Bu seti geri al', 'Undo this set'), () => { h.s[j].y = 0; A.din = null; ac = null; sakla(); kutuCiz(i); cubukCiz(); }, 'yazi ortaYazi'),
-        el('button', { type: 'button', class: 'gc', on: () => hareketGecmisi(h.k, { don: geri, p: A.p }) }, iki('Geçmişi ve ayarı', 'History and settings'), el('span', { html: ikon('ileri', 22) }))).childNodes);
-      return e;
+        adimla({ ad: t.tur === 's' ? iki('Süre', 'Time') : iki('Tekrar', 'Reps'), birim: t.tur === 's' ? iki('saniye', 'sec') : iki('tekrar', 'reps'), adim: t.tur === 's' ? 5 : 1, cok: t.tur === 's' ? 3600 : 500 }, x.n, (v) => { x.n = v; yaziTazele(i); }),
+        el('div', { class: 'setIs' },
+          t.tur === 'a' && dugme(iki('Isınma seti', 'Warm-up set'), () => {
+            // Isınmalar başta toplanır
+            if (x.i) delete x.i; else x.i = 1;
+            h.s.splice(j, 1);
+            const son = h.s.filter((y) => y.i).length;
+            h.s.splice(x.i ? son : son, 0, x);
+            duz = h.s.indexOf(x);
+            tazele();
+          }, 'cip', { 'aria-pressed': String(!!x.i) }),
+          h.s.length > 1 && dugme(iki('Seti sil', 'Delete set'), () => { h.s.splice(j, 1); if (A.say && A.say.i === i) A.say = null; duz = -1; tazele(); cubukCiz(); }, 'cip')));
     };
-    function kutuCiz(i, yeniSet = -1) {
-      const odak = document.activeElement && liste.contains(document.activeElement) ? document.activeElement.dataset : null;
-      // Kalın çizgi başka kutuya geçebilir, öteki kutuların yalnızca yuvarlakları tazelenir
-      A.h.forEach((_, x) => { if (x === i) liste.children[x].replaceWith(kutu(x, yeniSet)); else liste.children[x].querySelector('.setler').replaceWith(setler(x)); });
-      const yer = odak && (odak.set ? `[data-set="${odak.set}"]` : odak.kg ? `[data-kg="${odak.kg}"]` : null);
+    /** Sayı değişirken düzeltme kutusu yerinde kalır, yalnızca satırlar yenilenir */
+    const yaziTazele = (i) => {
+      sakla();
+      const t = Kayit.hareket(S, A.h[i].k);
+      const g = gecenler(A.h[i].k);
+      const rek = Kayit.rekor(S, A.h[i]);
+      [...liste.children[i].querySelectorAll('.setS')].forEach((e, j) => e.replaceWith(setSatiri(i, j, t, g, rek)));
+    };
+    const gecenler = (k) => { const g = Kayit.gecmis(S, k).pop(); return g && { s: g.s, is: Kayit.isinma(S.seans[g.id], k) }; };
+    const kutu = (i) => {
+      const h = A.h[i];
+      const t = Kayit.hareket(S, h.k);
+      const y = h.s.filter((x) => x.y).length;
+      const bitti = y === h.s.length;
+      if (i !== bak) return el('button', { type: 'button', class: bitti ? 'hkS oldu' : 'hkS', 'aria-label': iki(`${t.ad}, ${h.s.length} setin ${y} tanesi yapıldı, aç`, `${t.ad}, ${y} of ${h.s.length} sets done, open`), on: () => ac(i) }, el('i', { html: bitti ? ikon('tik', 20) : String(i + 1) }), el('span', {}, el('b', {}, t.ad), el('span', {}, y && !bitti ? iki(`${h.s.length} setin ${y} tanesi yapıldı`, `${y} of ${h.s.length} sets done`) : `${setMetni(h.s.length)}, ${t.tur === 'a' && h.s[h.s.length - 1].kg > 0 ? Kayit.agirlik(S, h.s[h.s.length - 1].kg) : Kayit.olcu(t.tur, h.s[h.s.length - 1].n)}`)));
+      const g = gecenler(h.k);
+      const rek = Kayit.rekor(S, h);
+      const tuttu = !y && Kayit.tutturdu(S, h.k);
+      return el('section', { class: 'hk', 'aria-label': t.ad },
+        el('h2', {}, t.ad),
+        t.not && el('p', { class: 'nt' }, t.not),
+        tuttu && el('p', { class: 'ip' }, iki('Hedefini iki kez üst üste tutturdun.', 'You hit your goal twice in a row.')),
+        el('div', { class: 'setler2' }, h.s.map((_, j) => [setSatiri(i, j, t, g, rek), duz === j && duzelt(i, j, t)]).flat()),
+        el('div', { class: 'iki' },
+          dugme(iki('Set ekle', 'Add a set'), () => { const s = h.s[h.s.length - 1]; h.s.push({ kg: s.i ? 0 : s.kg, n: s.n, y: 0 }); duz = -1; sakla(); listeCiz(); cubukCiz(); }, 'dugme bos kisaD'),
+          dugme(iki('Geçmişi', 'History'), () => hareketGecmisi(h.k, { don: geri, p: A.p }), 'dugme bos kisaD')));
+    };
+    function listeCiz() {
+      const o = document.activeElement && liste.contains(document.activeElement) ? document.activeElement.dataset : null;
+      liste.replaceChildren(...sirali.map(kutu));
+      const yer = o && (o.set ? `[data-set="${o.set}"]` : o.duz ? `[data-duz="${o.duz}"]` : null);
       const e = yer && liste.querySelector(yer);
       if (e) e.focus({ preventScroll: true });
       const t = Kayit.acikSay(A);
@@ -752,14 +775,20 @@
         const dolu = el('i', {});
         const yazi = el('span', { class: 'sn' });
         cizim = { ...kalip, dolu, yazi };
-        return el('div', { class: 'din' }, el('span', { class: 'dinAd' }, ad), el('span', { class: 'dinYol', 'aria-hidden': 'true' }, dolu), yazi);
+        const gec = () => { A.din = null; sakla(); cubukCiz(); };
+        return el('div', { class: 'din' }, el('div', {}, el('span', { class: 'dinAd' }, ad), yazi, el('span', { class: 'dinYol', 'aria-hidden': 'true' }, dolu)), kalip.tur === 'din' && dugme(iki('Geç', 'Skip'), gec, 'gec'));
       };
       cizim = null;
+      // Bakılan hareketin setleri bitince sıradaki eksik hareket, hepsi bitince antrenmanın sonu
+      const siradakiD = () => {
+        const s = sonraki(A.h[bak]) < 0 ? ilkEksik([...sirali.slice(bak + 1), ...sirali.slice(0, bak)]) : undefined;
+        return s !== undefined ? dugme(iki('Sıradaki hareket', 'Next exercise'), () => ac(s)) : t.y < t.n && bitirD('dugme bos');
+      };
       const bitirD = (sinif) => dugme(iki('Antrenmanı bitir', 'End workout'), bitirSor, sinif, { disabled: !t.y });
       if (A.say) {
         const h = A.h[A.say.i];
         cubuk.replaceChildren(satir(Kayit.hareket(S, h.k).ad, { tur: 'say', b: A.say.b, sn: h.s[A.say.j].n }), el('div', { class: 'iki' }, dugme(iki('Baştan başla', 'Start over'), () => { A.say.b = Date.now(); sakla(); cubukCiz(); }, 'dugme bos'), dugme(iki('Bitir', 'Done'), () => sayBitir(Math.round((Date.now() - A.say.b) / 1000)))));
-      } else cubuk.replaceChildren(...[A.din ? satir(iki('Dinlen', 'Rest'), { tur: 'din', ...A.din }) : soz && el('p', { class: 'dinBitti', role: 'status' }, soz), bitirD(t.y === t.n ? 'dugme' : 'dugme bos')].filter(Boolean));
+      } else cubuk.replaceChildren(...[A.din ? satir(iki('Dinlen', 'Rest'), { tur: 'din', ...A.din }) : soz && el('p', { class: 'dinBitti', role: 'status' }, soz), siradakiD() || bitirD('dugme')].filter(Boolean));
       isle();
     }
     const bitirSor = () => {
@@ -782,7 +811,7 @@
     };
     const bas = ust(Kayit.planAdi(S, A.p), sayi, cik, iki('Kapat', 'Close'));
     bas.dataset.antrenman = '1';
-    A.h.forEach((_, i) => liste.append(kutu(i)));
+    listeCiz();
     const govde = [bas, liste, dugme(iki('Hareket ekle', 'Add an exercise'), () => hareketEkle({ id: A.p }, { don: geri, sonra: (k) => {
       if (!A.h.some((x) => x.k === k)) A.h.push({ k, s: Kayit.hazirla(S, k) });
       sakla();
@@ -797,7 +826,7 @@
     const saat = setInterval(isle, 250);
     uyanikKal();
     birakirken = () => { clearInterval(saat); cizim = null; ekran.classList.remove('an'); setTimeout(() => { if (!ekran.querySelector('[data-antrenman]')) uyu(); }, 0); };
-    if (ac) { const e = liste.children[ac.i]; if (e) e.scrollIntoView({ block: 'center' }); }
+    if (acilan) liste.children[bak].scrollIntoView({ block: 'center' });
   }
 
   // ---- bitiş ----
@@ -901,30 +930,40 @@
     return iki(`${Dock.aylar()[ay]}${['tan', 'tan', 'tan', 'dan', 'tan', 'dan', 'dan', 'tan', 'den', 'den', 'dan', 'tan'][ay]} bugüne ${bu.length} gün yaptın.`, `${cogul(bu.length, 'day')} since ${Dock.aylar()[ay]}.`);
   };
   /** Gelişim'de bakılan: bütün zaman ya da bu hafta, ve dokunulan yer */
-  let bakis = { hafta: false, kas: null };
-  const leke = (z, yazi) => {
-    const id = `leke${++no}`;
-    const d = 'M5 2h14a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z';
-    const t = z > 1 ? `<clipPath id="${id}"><path d="${d}"/></clipPath><path clip-path="url(#${id})" d="${Array.from({ length: z === 2 ? 8 : 12 }, (_, i) => `M${(i - 1) * (z === 2 ? 6 : 4) + 2} 0L${(i - 1) * (z === 2 ? 6 : 4) - 20} 22`).join('')}" stroke="var(--dsea)" stroke-width="${z === 2 ? 1.8 : 2.2}"/>` : '';
-    return el('span', {}, el('i', { html: `<svg width="24" height="22" viewBox="0 0 24 22" fill="none" aria-hidden="true"><path d="${d}" fill="var(${z ? '--dolu' : '--g-kutu'})"/>${t}<path d="${d}" stroke="var(${z ? '--ink' : '--g-faint'})" stroke-width="1.8"/></svg>` }), yazi);
+  let bakis = { hafta: true, kas: null };
+  const leke = (z, yazi) => el('span', {}, el('i', { style: `background:${Vucut.renk(z)}` }), yazi);
+  /** Yalnızca yardımcı çalışan gün tam sayılmaz */
+  const kacKez = (n = 0) => (n > 0 && n < 1 ? iki('Az', 'Some') : iki(`${Math.floor(n)} gün`, cogul(Math.floor(n), 'day')));
+  /** Haftada iki gün kuralının durumu: kaç bölge tamam ve kural */
+  const sikYazi = (eksik) => {
+    const n = Hareketler.BUYUK.length;
+    return [el('b', {}, iki(`${n} bölgeden ${n - eksik.length} tanesi tamam`, `${n - eksik.length} of ${n} areas done`)), iki('Her bölge haftada en az 2 gün çalışmalı.', 'Work each area at least 2 days a week.')];
   };
+  /** Bölge adı ve kaç gün çalıştığı, yan yana */
+  const kasCipleri = (l, t, secili, on) => el('div', { class: 'cipler kasCip', role: 'group', 'aria-label': iki('Bölgeler', 'Areas') }, l.map((k) => el('button', { type: 'button', class: 'cip', ...(secili !== undefined && { 'aria-pressed': String(k === secili) }), on: () => on(k) }, Hareketler.kasAdi(k), el('span', {}, kacKez(t[k])))));
   /** Vücut, ne anlama geldiği ve dokunulan yerin rakamları */
   const vucuttaGelisim = () => {
     const yer = el('div', { class: 'gelisen' });
     const ciz = (odak = null) => {
       const b = bakis.hafta ? bugun() : null;
-      const d = b ? Kayit.haftaKaslari(S, b) : Kayit.gucKaslari(S);
+      const t = b && Kayit.haftaSikligi(S, b);
+      const d = b ? Kayit.sikDuzey(t) : Kayit.gucKaslari(S);
+      const eksik = b ? Kayit.eksikler(t) : [];
       const kas = bakis.kas || Kayit.onde(S, d, b);
-      const DUZEY = b ? [iki('Sırası gelmedi', 'Not yet'), '', iki('Çalıştı', 'Worked'), iki('Çok çalıştı', 'Worked a lot')] : ['', iki('Çalıştı', 'Worked'), iki('Güçlendi', 'Stronger'), iki('Çok güçlendi', 'Much stronger')];
+      const DUZEY = b ? [iki('Yok', 'None'), iki('Az', 'Some'), iki('1 gün', '1 day'), iki('2 gün ve üstü', '2 days or more')] : ['', iki('Çalıştı', 'Worked'), iki('Güçlendi', 'Stronger'), iki('Çok güçlendi', 'Much stronger')];
       const l = kas ? Kayit.kasSatirlari(S, kas, b).slice(0, 4) : [];
       const gunler = kas ? Kayit.program(S).filter((p) => Kayit.planKaslari(S, [p])[kas]).map((p) => p.no) : [];
       const yok = !kas ? iki('Bu hafta daha antrenman yapmadın.', 'No workouts yet this week.')
-        : gunler.length ? iki(`Daha çalışmadı. Programında ${gunler.map((n) => `${n}.`).join(' ve ')} günde var.`, `Not worked yet. It’s in your program on day ${gunler.join(' and ')}.`) : iki('Programında burayı çalıştıran hareket yok.', 'Nothing in your program works this yet.');
-      yer.replaceChildren(
-        secenek(iki('Zaman', 'Time range'), bakis.hafta, [[false, iki('Baştan beri', 'All time')], [true, iki('Bu hafta', 'This week')]], (v) => { bakis = { hafta: v, kas: null }; ciz(); yer.querySelector('.cip[aria-checked=true]').focus({ preventScroll: true }); }),
+        : gunler.length ? iki(`Programında ${gunler.map((n) => `${n}.`).join(' ve ')} günde var.`, `It’s in your program on day ${gunler.join(' and ')}.`) : iki('Programında burayı çalıştıran hareket yok.', 'Nothing in your program works this yet.');
+      const sec = (k) => { bakis.kas = k; ciz(); };
+      yer.replaceChildren(...[
+        secenek(iki('Zaman', 'Time range'), bakis.hafta, [[true, iki('Bu hafta', 'This week')], [false, iki('Baştan beri', 'All time')]], (v) => { bakis = { hafta: v, kas: null }; ciz(); yer.querySelector('.cip[aria-checked=true]').focus({ preventScroll: true }); }),
+        el('p', { class: 'sikYazi' }, b ? sikYazi(eksik) : iki('Gücünün arttığı yer koyulaşır.', 'Areas where you got stronger turn darker.')),
         vucut(d, 'buyuk', { sec: kas, dokun: (k, yuz) => { bakis.kas = k; ciz(yuz); }, etiket: (k) => `${Hareketler.kasAdi(k)}${DUZEY[d[k] || 0] ? `, ${DUZEY[d[k] || 0].toLocaleLowerCase(iki('tr', 'en'))}` : ''}` }),
         el('div', { class: 'lekeler', 'aria-hidden': 'true' }, DUZEY.map((y, i) => y && leke(i, y))),
-        el('div', { class: 'kasKutu', role: 'status' }, kas && el('b', {}, Hareketler.kasAdi(kas)), l.length ? l.map(([a, y]) => el('div', {}, el('span', {}, a), el('span', {}, y))) : el('p', { class: 'sola' }, yok)));
+        el('div', { class: 'kasKutu', role: 'status' }, kas && el('b', {}, Hareketler.kasAdi(kas), b && el('span', {}, kacKez(t[kas]))), l.length ? l.map(([a, y]) => el('div', {}, el('span', {}, a), el('span', {}, y))) : el('p', { class: 'sola' }, yok)),
+        b && eksik.length > 0 && el('h2', {}, iki('Eksik kalanlar', 'Falling short')),
+        b && eksik.length > 0 && kasCipleri(eksik, t, kas, sec)].filter(Boolean));
       yer.firstChild.classList.add('esit');
       const e = odak && yer.querySelector(`[data-yuz="${odak}"] [data-kas="${kas}"]`);
       if (e) e.focus({ preventScroll: true });
@@ -933,7 +972,7 @@
     return yer;
   };
   function gelisim(yon = 'ileri') {
-    if (yon === 'ileri') bakis = { hafta: false, kas: null };
+    if (yon === 'ileri') bakis = { hafta: true, kas: null };
     const l = Kayit.yapilanHareketler(S);
     const spor = Kayit.sporlar(S);
     const govde = [docklu(ust(iki('Gelişim', 'Progress'))), el('div', { class: 'orta' }, el('p', { class: 'sola altYazi' }, toplamYazi()),
@@ -1069,19 +1108,41 @@
   // ---- program ----
   const kacGun = (n) => (n === 7 ? iki('her gün', 'every day') : iki(`haftada ${n} gün`, `${cogul(n, 'day')} a week`));
   /** Programın bütün günleri. Kaç gün olduğu zincirden gelir */
+  /** Programın haftalık dengesi: iki gün çalışan bölge koyu. Eksik bölgeye dokununca hangi güne ekleneceği sorulur, o bölgenin hareketleri açılır */
+  const programDenge = (yine) => {
+    const t = Kayit.programSikligi(S);
+    if (!Object.keys(t).length) return vucut({}, 'orta1');
+    const eksik = Kayit.eksikler(t);
+    const ekle = (k) => {
+      const gunler = Kayit.program(S).filter((p) => !p.spor);
+      const ac = (p) => hareketEkle(p, { kas: k, don: () => yine(), sonra: () => yine() });
+      if (gunler.length === 1) return ac(gunler[0]);
+      const kapat = sayfa(Hareketler.kasAdi(k), el('h2', {}, iki(`${Hareketler.kasAdi(k)} hangi güne eklensin?`, `Add ${Hareketler.kasAdi(k).toLowerCase()} to which day?`)), el('div', { class: 'yigin' }, gunler.map((p) => {
+        const n = Kayit.planKaslari(S, [p])[k];
+        return serit(p.ad ? `${p.no}. ${p.ad}` : Kayit.gunNo(p.no), n === 2 ? iki('Bu gün zaten çalışıyor', 'Already works this day') : n ? iki('Bu gün yardımcı çalışıyor', 'Assists on this day') : iki('Bu gün çalışmıyor', 'Not worked this day'), () => { kapat(); ac(p); });
+      })));
+    };
+    return el('div', { class: 'denge' }, vucut(Kayit.sikDuzey(t), 'orta2'),
+      el('div', { class: 'lekeler', 'aria-hidden': 'true' }, leke(1, iki('Az', 'Some')), leke(2, iki('1 gün', '1 day')), leke(3, iki('2 gün ve üstü', '2 days or more'))),
+      el('p', { class: 'sikYazi' }, sikYazi(eksik)),
+      eksik.length > 0 && el('h2', {}, iki('Eksik kalanlar', 'Falling short')),
+      eksik.length > 0 && el('p', { class: 'sola' }, iki('Dokun, hangi güne ekleneceğini seç.', 'Tap one and choose which day to add it to.')),
+      eksik.length > 0 && kasCipleri(eksik, t, undefined, ekle),
+      el('h2', {}, iki('Günlerin', 'Your days')));
+  };
   function programSayfasi(yon = 'ileri', silinen = null) {
     const l = Kayit.program(S);
     const n = l.length;
     const yine = (y = 'geri') => programSayfasi(y);
     const kart = (p) => {
       const ne = p.spor ? gunSporu(p) : p.h.map((k) => Kayit.hareket(S, k).ad).join(', ');
-      return el('div', { class: 'gunKart' }, el('button', { type: 'button', on: () => gunSayfasi(p.no) }, vucut(Kayit.planKaslari(S, [p]), 'minik', { kalem: 7 }), el('span', {}, el('b', {}, p.ad ? `${p.no}. ${p.ad}` : Kayit.gunNo(p.no)), ne && el('span', { class: 'sola' }, ne)), ne && el('span', { html: ikon('ileri', 22) })),
+      return el('div', { class: 'gunKart' }, el('button', { type: 'button', on: () => gunSayfasi(p.no) }, vucut(Kayit.planKaslari(S, [p]), 'minik'), el('span', {}, el('b', {}, p.ad ? `${p.no}. ${p.ad}` : Kayit.gunNo(p.no)), ne && el('span', { class: 'sola' }, ne)), ne && el('span', { html: ikon('ileri', 22) })),
         !ne && dugme(iki('Hareket ekle', 'Add exercise'), () => hareketEkle(p, { don: () => yine(), sonra: () => gunSayfasi(p.no) }), 'kucuk'));
     };
     const dis = Kayit.kenarda(S);
     const z = zincir();
     const govde = [docklu(ust(iki('Programın', 'Your program'))), el('div', { class: 'orta' }, el('p', { class: 'sola altYazi' }, z ? iki(`“${z.ad}” zincirin ${kacGun(n)}`, `Your “${z.ad}” chain is ${kacGun(n)}`) : iki(`Haftada ${n} gün`, `${cogul(n, 'day')} a week`)), silinen,
-      vucut(Kayit.planKaslari(S, l), 'orta1'), el('div', { class: 'gunKartlar' }, l.map(kart)),
+      programDenge(yine), el('div', { class: 'gunKartlar' }, l.map(kart)),
       dis.length > 0 && el('h2', {}, iki('Kenarda duranlar', 'Set aside')),
       dis.length > 0 && el('p', { class: 'sola' }, iki('Zincirinin günü artınca yerlerine dönerler.', 'They return when your chain has more days.')),
       dis.length > 0 && el('div', { class: 'gunKartlar' }, dis.map(kart)),

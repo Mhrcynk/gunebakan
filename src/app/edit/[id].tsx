@@ -89,7 +89,7 @@ function Edit() {
       <Field label={d.quit ? iki('Neyi bırakıyorsun?', 'What are you quitting?') : iki('Ne yapıyorsun?', 'What are you doing?')} value={d.name} onChangeText={(name) => set({ name })} maxLength={40} style={{ marginTop: 20 }} />
       <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{d.quit ? iki('Haftada kaç gün direneceksin?', 'How many days a week will you resist?') : iki('Haftada kaç gün?', 'How many days a week?')}</Txt>
       <GoalPicker work={work} value={goal} onChange={setGoal} />
-      {!chain.archived && <Keeper name={d.name} quit={d.quit} value={keeper} onChange={setKeeper} own={chain.id} />}
+      {!chain.archived && <Keeper quit={d.quit} value={keeper} onChange={setKeeper} own={chain.id} />}
       {!chain.archived && (
         <Box rows style={{ marginTop: 14 }}>
           {settled && <Row title={iki('Pazarları sorulsun', 'Ask on Sundays')} note={iki('Oturan zincir, her gün sorulmaz', 'A settled chain isn’t asked daily')} on={calm} onPress={() => setCalm(!calm)} />}

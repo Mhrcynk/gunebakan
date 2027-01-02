@@ -26,7 +26,7 @@ describe.each([['açık', ACIK], ['koyu', KOYU]] as const)('%s görünümde yaz�
 });
 test('koyuda yazı olmayan parçalar da seçilir', () => {
   const k = KOYU;
-  for (const [ad, a, b] of [['boş günün kenarı', k.faint, k.kutu], ['anahtarın topuzu', k.topuz, k.sun], ['kapalı anahtarın kenarı', k.faint, k.white], ['simgenin taraması', k.simgeTara, k.kutu], ['bugünün kenarı', k.ink, k.kutu]] as const)
+  for (const [ad, a, b] of [['boş günün kenarı', k.faint, k.kutu], ['anahtarın topuzu', k.topuz, k.deep], ['kapalı anahtarın kenarı', k.faint, k.white], ['bugünün kenarı', k.ink, k.kutu]] as const)
     expect([ad, contrast(a, b) >= 3]).toEqual([ad, true]);
 });
 test('yan uygulamaların kendi renkleri gecede de okunur', () => {

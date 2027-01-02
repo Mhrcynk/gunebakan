@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { Box } from '@/components/Box';
 import { EmptySeat } from '@/components/Duo';
+import { Dawn } from '@/components/Dawn';
 import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
 import { Press } from '@/components/motion';
@@ -34,8 +35,8 @@ export default function Friends() {
     <Screen>
       <Top />
       <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-        <EmptySeat size={150} />
-        <Txt style={{ textAlign: 'center', marginTop: 10 }}>{iki('Bir zinciri en çok dört kişi yan yana yürütür, herkes kendi halkasını kapatır. Birbirinizi görebilmeniz için ikinizin de Google ile girmesi gerekir.', 'Up to four people run a chain side by side, and everyone closes their own ring. You both need to sign in with Google to see each other.')}</Txt>
+        <Dawn><EmptySeat size={116} /></Dawn>
+        <Txt style={{ textAlign: 'center', marginTop: 16 }}>{iki('Bir zinciri en çok dört kişi yan yana yürütür, herkes kendi halkasını kapatır. Birbirinizi görebilmeniz için ikinizin de Google ile girmesi gerekir.', 'Up to four people run a chain side by side, and everyone closes their own ring. You both need to sign in with Google to see each other.')}</Txt>
       </View>
       {cloud.status !== 'none' && <Button title={iki('Google ile giriş yap', 'Sign in with Google')} onPress={cloud.signIn} disabled={cloud.status === 'loading'} style={{ marginTop: 20 }} />}
       {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 14 }}>{cloud.error}</Txt>}
@@ -68,8 +69,8 @@ function List() {
       <Top add={!!friends && !none} />
       {none && (
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-          <EmptySeat size={150} />
-          <Txt style={{ textAlign: 'center', marginTop: 10 }}>{iki('Arkadaşına bir bağlantı gönder. Kabul edince burada görünür, sonra istediğin zincirine çağırırsın.', 'Send a friend a link. Once they accept, they appear here and you can invite them to any of your chains.')}</Txt>
+          <Dawn><EmptySeat size={116} /></Dawn>
+          <Txt style={{ textAlign: 'center', marginTop: 16 }}>{iki('Arkadaşına bir bağlantı gönder. Kabul edince burada görünür, sonra istediğin zincirine çağırırsın.', 'Send a friend a link. Once they accept, they appear here and you can invite them to any of your chains.')}</Txt>
           {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{error}</Txt>}
           <Button title={busy ? iki('Bağlantı hazırlanıyor', 'Preparing the link') : iki('Bağlantı gönder', 'Send a link')} disabled={busy} onPress={() => send(true)} style={{ alignSelf: 'stretch', marginTop: 20, marginBottom: 12 }} />
           <Box rows style={{ alignSelf: 'stretch' }}><Fold icon="kilit" title={iki('Neleri görür?', 'What do they see?')} note={iki('Yalnızca adın ve resmin', 'Only your name and picture')}><WhatTheySee friend /></Fold></Box>

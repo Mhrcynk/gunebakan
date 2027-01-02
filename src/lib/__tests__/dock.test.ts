@@ -25,8 +25,8 @@ test('her yerin boş ve boyalı simgesi vardır, seçili olan koyudur', () => {
     const [bos, dolu] = [yerSvg(y.id, false), yerSvg(y.id, true)];
     for (const x of [bos, dolu]) expect(x).not.toMatch(/RENK|NaN|undefined/);
     expect(bos).toContain('#6B6250');
-    expect(bos).not.toMatch(/fill="#(F8D3A2|CFE3C0|BFDCE8|F0C6CD)"/);
-    expect(dolu).toMatch(/fill="#(F8D3A2|CFE3C0|BFDCE8|F0C6CD)"/);
+    expect(bos).not.toMatch(/fill="#(F8D3A2|F8C583|CFE3C0|BFDCE8|F0C6CD)"/);
+    expect(dolu).toMatch(/fill="#(F8D3A2|F8C583|CFE3C0|BFDCE8|F0C6CD)"/);
   }
 });
 test('dört yer sekmelerde tek tek yazılıdır, yazılmayan boş açılır', () => {

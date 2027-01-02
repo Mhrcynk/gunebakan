@@ -8,7 +8,7 @@ import { monthPage } from '../month';
 import { ownWord } from '../ownWord';
 import { planReminders } from '../reminders';
 import { ringCard } from '../ringCard';
-import { freeSisters, sisterFor } from '../sisters';
+import { keepers } from '../sisters';
 import { sozListesi } from '../../../ortak/soz';
 
 const MON = toDay('2027-04-05');
@@ -94,14 +94,13 @@ test('haftanın cümlesi yedekte, ay sayfasında, zor anda ve eski sözlerde bul
   expect(restore(JSON.stringify({ ...s, cumleler: { x: 'a', '2027-03-22': 3, '2027-03-29': 'Tamam' } }), MON).cumleler).toEqual({ '2027-03-29': 'Tamam' });
 });
 
-test('yazılan ada uyan yardımcı bulunur, bağlı olan başka zincire önerilmez', () => {
-  expect(['10 sayfa kitap', 'İngilizce çalış', 'Spor Yapıyorum', 'Gym', 'Gitar', 'Erken kalk'].map((n) => sisterFor(n, false))).toEqual(['kitap', 'ingilizce', 'spor', 'spor', null, null]);
-  expect([sisterFor('Sigara', true), sisterFor('Şeker', true), sisterFor('Sigara', false)]).toEqual(['gecer', null, null]);
+test('yardımcıların hepsi görünür, başka zincire bağlı olanın yanında o zincirin adı yazar', () => {
   const notes = { kitap: { zincir: 'k' }, spor: { zincir: 'eski' } };
   const l = [chain(), chain({ id: 'eski', archived: true })];
-  expect(freeSisters(notes, l, false).map((s) => s.id)).toEqual(['ingilizce', 'spor']);
-  expect(freeSisters(notes, l, false, 'k').map((s) => s.id)).toEqual(['ingilizce', 'kitap', 'spor']);
-  expect(freeSisters(notes, l, true).map((s) => s.id)).toEqual(['gecer']);
+  const list = (quit: boolean, own?: string) => keepers(notes, l, quit, own).map((x) => [x.sister.id, x.busy]);
+  expect(list(false)).toEqual([['ingilizce', undefined], ['kitap', l[0].name], ['spor', undefined]]);
+  expect(list(false, 'k')).toEqual([['ingilizce', undefined], ['kitap', undefined], ['spor', undefined]]);
+  expect(list(true)).toEqual([['gecer', undefined]]);
 });
 
 test('paylaşılan görselde yalnızca zincir, hafta ve toplam vardır, özel işaretler bozmaz', () => {

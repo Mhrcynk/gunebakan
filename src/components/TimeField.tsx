@@ -55,5 +55,5 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 6}%`, height: 44, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  on: { borderWidth: 3, borderColor: color.ink, backgroundColor: color.tint },
+  on: { borderWidth: 3, borderColor: color.ink, backgroundColor: color.dolgu },
 });

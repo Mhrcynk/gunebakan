@@ -18,7 +18,7 @@ export function GoalPicker({ value, onChange, work = false }: { /** Yalnızca i�
       <View style={[styles.row, work && { justifyContent: 'flex-start', gap: 12 }]} accessibilityRole="radiogroup" accessibilityLabel={iki('Haftada kaç gün?', 'How many days a week?')}>
         {(work ? WORK_GOALS : GOALS).map((g) => (
           <Press key={g} to={0.88} hitSlop={{ left: 3, right: 3 }} accessibilityRole="radio" accessibilityState={{ checked: g === value }} accessibilityLabel={goalText(g, work)} onPress={() => onChange(g)} style={styles.cell}>
-            <View style={[styles.dot, g === value && { backgroundColor: color.tint, borderColor: color.ink, borderWidth: 3 }]}>
+            <View style={[styles.dot, g === value && { backgroundColor: color.dolgu, borderColor: color.ink, borderWidth: 3 }]}>
               <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 24, ...(g === value && { color: color.on }) }}>{g}</Txt>
             </View>
           </Press>

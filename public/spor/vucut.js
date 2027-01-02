@@ -28,7 +28,6 @@
     },
   };
   /** Ön yüzde kaval çizgisi: boyanmaz, dokunulmaz */
-  const SUS = { on: [[[19, 330], [28, 326], [34, 344], [33, 366], [27, 392], [20, 390], [16, 360]]], arka: [] };
   const egri = (p, t) => {
     const n = p.length;
     let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
@@ -39,39 +38,25 @@
     return `${d}Z`;
   };
   const yan = (p, s) => p.map(([x, y]) => [M + s * x, y]);
-  const titre = (i) => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
-  /** Karalama: elle çizilmiş gibi aralıkları oynayan çapraz çizgiler */
-  const tara = (ara, ters, tohum) => {
-    let d = '';
-    for (let x = -460, i = 0; x < 460; x += ara, i++) {
-      const [a, b] = [(titre(i + tohum) - 0.5) * ara * 0.6, (titre(i + tohum + 50) - 0.5) * ara * 0.6].map((v) => v + x);
-      d += ters ? `M${(a + 460).toFixed(1)} 0L${b.toFixed(1)} 460` : `M${a.toFixed(1)} 0L${(b + 460).toFixed(1)} 460`;
-    }
-    return d;
-  };
-  const TARAMA = { 2: tara(10, true, 2), 3: tara(6.6, true, 3), c: tara(13, false, 9) };
   const SINIR = egri([...yan(DIS, 1), ...yan(DIS, -1).reverse()], 0.9);
   const YOL = Object.fromEntries(Object.entries(YUZ).map(([t, l]) => [t, Object.entries(l).map(([kas, p]) => [kas, p.flatMap((x) => [1, -1].map((s) => egri(yan(x, s), 0.72))).join('')])]));
-  const SUSYOL = Object.fromEntries(Object.entries(SUS).map(([t, l]) => [t, l.flatMap((x) => [1, -1].map((s) => egri(yan(x, s), 0.72))).join('')]));
+  /** Çalışan yer koyulaşır: 1 açık, 2 orta, 3 tam renk */
+  const KOYU = { 1: 34, 2: 66, 3: 100 };
+  const renk = (z) => (z ? `color-mix(in srgb, var(--sea) ${KOYU[z]}%, var(--g-kutu))` : 'var(--g-vucutBos)');
   let no = 0;
   /**
-   * taraf: 'on' ya da 'arka'. duzey: yer -> 1 boyalı, 2 taranmış, 3 sık taranmış. sec: seçili yer, kalın çizgili.
-   * kalem: dış çizginin kalınlığı, küçük çizimde artar. canli: karalama sonradan belirir. etiket: yer -> okunacak ad, verilirse yerler düğme olur
+   * taraf: 'on' ya da 'arka'. duzey: yer -> 1 açık, 2 orta, 3 koyu. sec: seçili yer, çevresi çizgili.
+   * canli: boyası sonradan belirir. etiket: yer -> okunacak ad, verilirse yerler düğme olur
    */
-  const ciz = (taraf, duzey = {}, { sec = null, kalem = 4.4, canli = false, etiket = null } = {}) => {
+  const ciz = (taraf, duzey = {}, { sec = null, canli = false, etiket = null } = {}) => {
     const id = `v${++no}`;
     const L = YOL[taraf];
     const d = (kas) => duzey[kas] || 0;
-    let o = `<path d="${SINIR}" fill="var(--g-kutu)"/><clipPath id="${id}"><path d="${SINIR}"/></clipPath><g clip-path="url(#${id})">`;
-    o += L.filter(([k]) => d(k)).map(([, y]) => `<path d="${y}" fill="var(--dolu)"/>`).join('');
-    for (const z of [2, 3]) {
-      const y = L.filter(([k]) => d(k) === z).map(([, x]) => x).join('');
-      if (y) o += `<clipPath id="${id}-${z}"><path d="${y}"/></clipPath><g clip-path="url(#${id}-${z})" fill="none" stroke="var(--dsea)"${canli ? ' class="bel" style="animation-delay:.5s"' : ''}><path d="${TARAMA[z]}" stroke-width="${z === 2 ? 2.3 : 2.9}"/>${z === 3 ? `<path d="${TARAMA.c}" stroke-width="1.7" opacity=".75"/>` : ''}</g>`;
-    }
-    if (SUSYOL[taraf]) o += `<path d="${SUSYOL[taraf]}" fill="none" stroke="var(--g-faint)" stroke-width="1.5"/>`;
-    // Boyalılar sonra çizilir, çizgileri boyasız komşunun altında kalmaz. Seçili en üsttedir
-    o += [...L].sort((a, b) => (a[0] === sec) - (b[0] === sec) || !!d(a[0]) - !!d(b[0])).map(([k, y]) => `<path data-kas="${k}" d="${y}" fill="transparent" stroke="${d(k) || sec === k ? 'var(--ink)' : 'var(--g-faint)'}" stroke-width="${sec === k ? 3.8 : d(k) ? 1.9 : 1.5}" stroke-linejoin="round"${etiket ? ` role="button" tabindex="0" aria-pressed="${sec === k}" aria-label="${etiket(k)}"` : ''}/>`).join('');
-    o += `</g><path d="${SINIR}" fill="none" stroke="var(--ink)" stroke-width="${kalem}" stroke-linejoin="round"/><circle cx="100" cy="28" r="20" fill="var(--g-kutu)" stroke="var(--ink)" stroke-width="${kalem}"/>`;
+    const boya = (k) => renk(d(k));
+    let o = `<circle cx="100" cy="28" r="21" fill="var(--g-vucut)"/><path d="${SINIR}" fill="var(--g-vucut)"/><clipPath id="${id}"><path d="${SINIR}"/></clipPath><g clip-path="url(#${id})"${canli ? ' class="bel" style="animation-delay:.35s"' : ''}>`;
+    // Seçili yer en üsttedir, çevresi belirgindir
+    o += [...L].sort((a, b) => (a[0] === sec) - (b[0] === sec) || !!d(a[0]) - !!d(b[0])).map(([k, y]) => `<path data-kas="${k}" d="${y}" fill="${boya(k)}"${d(k) ? '' : ''} stroke="${sec === k ? 'var(--ink)' : 'var(--g-kutu)'}" stroke-width="${sec === k ? 3.6 : 1.8}" stroke-linejoin="round"${etiket ? ` role="button" tabindex="0" aria-pressed="${sec === k}" aria-label="${etiket(k)}"` : ''}/>`).join('');
+    o += '</g>';
     return `<svg viewBox="12 0 176 436"${etiket ? '' : ' aria-hidden="true"'}>${o}</svg>`;
   };
   const icinde = (p, x, y) => p.reduce((v, [ax, ay], i) => { const [bx, by] = p[(i + p.length - 1) % p.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !v : v; }, false);
@@ -82,7 +67,7 @@
     const l = Object.entries(YUZ[taraf]).map(([kas, p]) => [kas, Math.min(...p.map((q) => (icinde(q, ic, y) ? 0 : uzak(q, ic, y))))]).sort((a, b) => a[1] - b[1]);
     return l[0][1] <= 16 ? l[0][0] : null;
   };
-  const Vucut = { YUZ, ciz, bul, TARAMA };
+  const Vucut = { YUZ, ciz, renk, bul };
   if (typeof module !== 'undefined' && module.exports) module.exports = Vucut;
   else kok.Vucut = Vucut;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

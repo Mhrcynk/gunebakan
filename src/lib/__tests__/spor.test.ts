@@ -83,12 +83,16 @@ test('vücut güç artışını gösterir: çalıştı, güçlendi, çok güçle
   const t = { ...s, seans: { a: seans('2027-03-01', 'bench:40x8'), b: seans('2027-04-05', 'bench:40x10') } };
   expect([K.artis(t, 'bench').duzey, K.artisYazi(t, 'bench')]).toEqual([2, '8 tekrardan 10 tekrara']);
 });
-test('bu hafta: çalışan yerler, yardımcı yerde set yarım, spor da sayılır', () => {
+test('haftada iki gün: asıl çalıştığı gün bir, yardımcı olduğu gün yarım sayılır, aynı gün iki kez sayılmaz', () => {
   const s = kur({ seans: { a: seans('2027-04-01', 'baldir:20x15'), b: seans('2027-04-06', 'bench:40x8,40x8,40x8;egikdambil:12x10,12x10,12x10'), c: { g: '2027-04-07', spor: 'yuzme', dk: 40 } } });
-  expect(K.haftaKaslari(s, T)).toEqual({ gogus: 3, omuz: 2, arkakol: 2, sirt: 2 });
-  expect(K.kasSatirlari(s, 'gogus', T)).toEqual([['Bench pres', '3 set'], ['Eğik sehpada dambıl pres', '3 set']]);
+  const t = K.haftaSikligi(s, T);
+  expect(t).toMatchObject({ gogus: 1, omuz: 1, arkakol: 1, sirt: 0.5 });
+  expect(t.baldir).toBeUndefined();
+  expect(K.sikDuzey({ gogus: 2, omuz: 1.5, sirt: 1, pazi: 0.5 })).toEqual({ gogus: 3, omuz: 2, sirt: 2, pazi: 1 });
+  expect(K.eksikler({ ...Object.fromEntries(H.BUYUK.map((k: string) => [k, 2])), pazi: 1, baldir: 0.5 })).toEqual(['baldir', 'pazi']);
+  expect(K.kasSatirlari(s, 'gogus', T)).toEqual([['Bench press', '3 set'], [H.ad('egikdambil'), '3 set']]);
   expect(K.kasSatirlari(s, 'sirt', T)).toEqual([['Yüzme', '1 kez']]);
-  expect([K.onde(s, K.haftaKaslari(s, T), T), K.onde(K.bos(), {})]).toEqual(['gogus', null]);
+  expect([K.onde(s, K.sikDuzey(t), T), K.onde(K.bos(), {})]).toEqual(['gogus', null]);
   const d = { ...s, seans: { ...s.seans, d: seans(T, 'bench:42.5x8;plank:0x30') } };
   expect(K.seansKaslari(d, 'd')).toMatchObject({ gogus: 3, omuz: 1, karin: 2 });
 });
@@ -167,16 +171,18 @@ test('iki cihaz hangi sırayla birleşirse birleşsin aynı kaydı bulur', () =>
   expect(K.birlestir(a, K.agac(b)).hareket.squat.hedef).toBe(10);
   expect(K.seanslar({ ...a, ...K.birlestir(a, K.agac(b)) }).map((x: { id: string }) => x.id)).toEqual(['b', 'c']);
 });
-test('hazır liste yazdıkça bulur, adlar iki dilde tek ve kimlikler kayda uygundur', () => {
+test('hazır liste yazdıkça bulur, adlar İngilizce ve tektir, Türkçe sözle de bulunur, kimlikler kayda uygundur', () => {
   const bul = (q: string) => H.ara(q).map((x: { ad: string }) => x.ad);
-  expect(bul('çekiş').slice(0, 1)).toEqual(['Kürek çekiş']);
+  expect(bul('çekiş').slice(0, 1)).toEqual(['Seated row']);
   expect(bul('cekis')).toEqual(bul('ÇEKİŞ'));
-  expect(bul('bench press')).toContain('Bench pres');
-  expect(bul('sinav')[0]).toBe('Şınav');
+  expect(bul('bench press')).toContain('Bench press');
+  expect(bul('sinav')[0]).toBe('Push-up');
   expect(bul('zzz')).toEqual([]);
   expect(dilIle('en', () => bul('row')[0])).toBe('Seated row');
   const ids = Object.keys(H.L);
   expect(ids.filter((i) => !/^[a-z]+$/.test(i))).toEqual([]);
-  for (const d of ['tr', 'en'] as const) expect(new Set(dilIle(d, () => ids.map((i) => H.ad(i)))).size).toBe(ids.length);
+  expect(dilIle('tr', () => ids.map((i) => H.ad(i)))).toEqual(dilIle('en', () => ids.map((i) => H.ad(i))));
+  expect(new Set(ids.map((i) => H.ad(i))).size).toBe(ids.length);
+  expect(H.BUYUK.filter((k: string) => H.kasinkiler(k).length < 2)).toEqual([]);
   expect(ids.filter((i) => !['a', 't', 's'].includes(H.L[i][0]))).toEqual([]);
 });

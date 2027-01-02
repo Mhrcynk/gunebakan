@@ -78,7 +78,7 @@ function Spot({ name, day, today, cell, marked, inside, need, locked, seed, labe
             <Circle cx={c} cy={y} r={2.6} fill={color.faint} />
           ) : (
             <>
-              <Circle cx={c} cy={y} r={r} fill={marked ? color.tint : color.kutu} stroke={marked || now || need ? color.ink : color.faint} strokeWidth={now ? 2.6 : marked || need ? 2 : 1.6} />
+              <Circle cx={c} cy={y} r={r} fill={marked ? color.dolgu : color.kutu} stroke={marked || now || need ? color.ink : color.faint} strokeWidth={now ? 2.6 : marked || need ? 2 : 1.6} />
               {marked && (fresh ? <Fresh key={fresh} stroke={{ ...art, width: 2, color: 'hatch' }} duration={420} /> : <Path d={art.d} fill="none" stroke={color.hatch} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />)}
               {marked && now && <Path transform={`translate(${c - 9.6} ${y - 9.6}) scale(0.8)`} d="M5.5 12.5l4.2 4.2L18.5 7.5" fill="none" stroke={color.on} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />}
             </>
