@@ -491,6 +491,8 @@
         sesSil();
       }
       S.uid = h.uid;
+      // Yedek sayfasından bu hesap için bırakılan dosya varsa şimdi alınır
+      Dock.yedekAl(KEY, S, Kayit);
       yaz(true);
       if (evdeMi()) ana(null);
     }
@@ -502,7 +504,7 @@
       window.GecerBulut.dinle(hesabaBaglan);
       window.GecerBulut.donus.then((d) => d && donusBitti(), donusBitti);
     }, { once: true });
-    const s = el('script', { src: '../ortak/bulut.js?v=8', async: true });
+    const s = el('script', { src: '../ortak/bulut.js?v=9', async: true });
     s.onerror = () => {
       s.remove();
       if (donuyor) donusBitti({ code: 'unavailable' });

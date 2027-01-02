@@ -467,7 +467,7 @@ export const weekLine = (c: Chain, week: Day, today: Day, /** Daha hiçbir gün 
     return back > week + WEEK ? iki(`${restWord(c, week + WEEK)}, ${formatDayIn(back)} devam`, `${restWord(c, week + WEEK)}, back ${formatDayIn(back)}`) : iki(`${had}, pazartesi yenisi`, `${had}, new ring on Monday`);
   }
   // İlk gün: halkanın nasıl kapandığı söylenir, neye dokunulacağını kutunun altındaki açıklama anlatır (ChainCard)
-  if (first) return iki(`${left} gün dolunca halka kapanır`, `${cogul(left, 'day')} closes the ring`);
+  if (first && !slips(c, week, today)) return iki(`${left} gün dolunca halka kapanır`, `${cogul(left, 'day')} closes the ring`);
   // Kalan gün yetmiyorsa sayı söz vermez, bugünün yine de sayıldığı söylenir
   if (slips(c, week, today)) return c.days[toISO(today)] ? iki(`Bu hafta ${n} gün`, `${cogul(n, 'day')} this week`) : n ? iki(`${n} gün oldu, bugün de sayılır`, `${cogul(n, 'day')} done, today counts too`) : iki('Bugün de sayılır', 'Today still counts');
   // Dönüş halkası kalan günlerin hepsini ister, "boş günün yok" diye sıkıştırılmaz

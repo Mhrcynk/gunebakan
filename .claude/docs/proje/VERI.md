@@ -76,3 +76,12 @@ Yıl sayfası kayıt tutmaz: `yearPage.ts` var olan kayıttan hesaplar, görsel 
 - Yedek dosyasında `izin` bir kez durur.
 
 `bag/v1` (yalnızca cihazda): hesaptan en son gelen yan uygulama bağları, hesabın kimliğiyle. Hesap açılana kadar gösterilir, çıkınca ve hesap silinince silinir.
+
+## Denetim düzeltmeleri (2 Ocak 2027)
+Testleri `denetim.test.ts`.
+- Yedek dosyasına yalnızca açık hesabın (girişsizde sahipsiz) yan uygulama kaydı girer. Geri yüklenen kayıt `<uygulama>/v1/yedek` içinde sıraya girer: `[{ kime, kayit }]`. Art arda yüklenen dosyalar birbirini silmez, başka hesap için bırakılan o hesabı bekler.
+- Sunucunun reddettiği yazma kaybolmaz: `flying` onay gelene kadar durur, `rejected` değişikliği yeniden bekleyene çevirir, bir dakika sonra yeniden denenir.
+- Yan uygulamadan çıkışta `cikis/v1` izi kalır, Günebakan onu görünce kendi kaydını da bu cihazdan kaldırır. Gönderilmemiş değişiklik varsa kayıt durur.
+- Hesap silinirken arkadaş kayıtlarından biri bile silinemezse hesap silinmez (`eraseTies.ts`), kişi yeniden dener.
+- Dosyadan gelen zincirin her alanı türüne göre süzülür (`model.ts`, `whole`).
+

@@ -2,6 +2,7 @@ import { dil } from '../../ortak/dil';
 import type { Cloud } from './cloud';
 import { cloudConfig } from './cloudConfig';
 import { GONE, ownPart, Tree } from './cloudDoc';
+import { eraseTies } from './eraseTies';
 import type { SisterNotes } from './sisters';
 import type { Bond, GroupDoc } from './together';
 
@@ -120,20 +121,22 @@ export const openCloud = async (): Promise<Cloud | null> => {
     erase: async (uid, groups) => {
       const now = () => user.currentUser;
       // İnternet yokken silme sıraya girip sonradan kendiliğinden çalışmasın
-      await fs.getDocFromServer(doc(uid));
+      const mine = (await fs.getDocFromServer(doc(uid))).data() as { chains?: Record<string, { ortak?: { kod?: string } }> } | undefined;
       if (Date.now() - Date.parse(now()?.metadata.lastSignInTime ?? '') > FRESH) await entry.girisYap(user, 'gunebakan');
       if (now()?.uid !== uid) throw Object.assign(new Error('baska hesap'), { code: 'giris/baska-hesap' });
       // Arkadaşlarda ad ve resim kalmasın
-      const all = async (name: string, field: string) => (await fs.getDocsFromServer(own(name, field, uid)).catch(() => null))?.docs ?? [];
-      const [bonds, calls] = await Promise.all([all('arkadaslik', 'kisiler'), all('birlikte', 'cagrilan')]);
-      await Promise.all([
-        ...bonds.map((d) => fs.deleteDoc(d.ref)),
-        ...calls.map((d) => fs.updateDoc(d.ref, { cagrilan: fs.arrayRemove(uid) })),
-        ...groups.map(async (kod) => {
-          const d = (await fs.getDocFromServer(group(kod))).data() as GroupDoc | undefined;
-          if (d) await (d.kisiler.length > 2 ? leave(kod, uid, d.acan === uid ? d.kisiler.find((k) => k !== uid) : undefined) : fs.deleteDoc(group(kod)));
-        }),
-      ].map((job) => job.catch(() => {})));
+      const codes = async (name: string, field: string) => (await fs.getDocsFromServer(own(name, field, uid))).docs.map((d) => d.id);
+      // Bu cihazda olmayan zincirlerin ortak kaydı da hesaptan okunur
+      const inAccount = Object.values(mine?.chains ?? {}).flatMap((c) => c?.ortak?.kod ?? []);
+      await eraseTies(uid, [...groups, ...inAccount], {
+        bonds: () => codes('arkadaslik', 'kisiler'),
+        calls: () => codes('birlikte', 'cagrilan'),
+        removeBond: (kod) => fs.deleteDoc(bond(kod)),
+        refuse: (kod) => fs.updateDoc(group(kod), { cagrilan: fs.arrayRemove(uid) }),
+        group: async (kod) => ((await fs.getDocFromServer(group(kod))).data() as GroupDoc | undefined) ?? null,
+        leave: (kod, next) => leave(kod, uid, next),
+        removeGroup: (kod) => fs.deleteDoc(group(kod)),
+      });
       await fs.deleteDoc(doc(uid));
       await auth.deleteUser(now()!);
       await fs.terminate(db).then(() => fs.clearIndexedDbPersistence(db)).catch(() => {});

@@ -12,7 +12,7 @@ const T = toDay('2027-03-18');
 const chain = (over: Partial<Chain> = {}): Chain => ({ ...BLANK, id: 'a', name: 'Yürüyüş', time: '20:00', start: '2027-03-01', days: { '2027-03-02': 1 }, ...over });
 
 test('dosyaya hesap kimliği ve arkadaş bağı yazılmaz', () => {
-  const b = makeBackup([chain({ ortak: { kod: 'gizli', kisi: { u2: 'Elif' } } })], { gecer: JSON.stringify({ uid: 'kimlik', girdi: true, gun: { '2027-03-01': { d: 1 } } }), kitap: null, ingilizce: '{bozuk' }, T);
+  const b = makeBackup([chain({ ortak: { kod: 'gizli', kisi: { u2: 'Elif' } } })], { gecer: JSON.stringify({ uid: 'kimlik', girdi: true, gun: { '2027-03-01': { d: 1 } } }), kitap: null, ingilizce: '{bozuk' }, T, {}, {}, 'kimlik');
   expect(JSON.stringify(b)).not.toMatch(/gizli|Elif|kimlik/);
   expect(Object.keys(b.yan)).toEqual(['gecer']);
 });

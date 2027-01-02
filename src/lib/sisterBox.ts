@@ -9,3 +9,4 @@ export const peekBox = (): SisterNotes => ({});
 export const lastNotes = (_uid: string | null): SisterNotes => ({});
 export const keepNotes = (_uid: string, _yan: SisterNotes): void => {};
 export const dropNotes = (): void => {};
+export const leftWith = (): string | null => null;

@@ -145,3 +145,6 @@ Tarihte gezilen her ekran yalnızca o yıla ve haftaya ait olanı gösterir.
 - Gün sayısı sonradan değiştiyse eski yılda o yılınki yazar (`askedIn`)
 - Defter cümlenin yılına göre ayrılır (`pageYear`), süreli zincirinki de; Yıl'dan bütün yıllar gezilir
 - Ortak hedefte sayım, ikinci kişinin de başladığı ilk haftayla başlar
+- Pazar 20.00'de günlük hatırlatma ile özet tek bildirimdir: bekleyen zinciri özet söyler (`planAll`; 2 Ocak 2027).
+- Ödül hedefi, süreli zincirin kapanabilecek son halkasını aşamaz. Halka kalmadıysa önce zinciri uzatma önerilir (`mostFor`).
+

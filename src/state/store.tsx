@@ -10,7 +10,7 @@ import { useLook } from '@/lib/look';
 import { openCloud, type Account, type Cloud, type Extra } from '@/lib/cloud';
 import { cloudConfig } from '@/lib/cloudConfig';
 import { deviceId, clearDevice, stopPush } from '@/lib/push';
-import { askBox, dropAsk, dropNotes, keepNotes, lastNotes, peekBox, watchBox } from '@/lib/sisterBox';
+import { askBox, dropAsk, dropNotes, keepNotes, lastNotes, leftWith, peekBox, watchBox } from '@/lib/sisterBox';
 import { settled, type SisterId, type SisterNotes } from '@/lib/sisters';
 import { emptyState, Action, AppState, restore } from './model';
 import { type Together, useTogether } from './together';
@@ -20,6 +20,8 @@ import { dil, iki } from '../../ortak/dil';
 const KEY = 'zincir/v1';
 /** Buluttaki kaydın bu cihazda bilinen son hâli */
 const CLOUD_KEY = 'zincir/v1/bulut';
+/** Sunucunun reddettiği kayıt ne kadar sonra yeniden denenir */
+const RETRY = 60_000;
 
 export type CloudState = {
   /** loading: hesabın açık olup olmadığı henüz bilinmiyor */
@@ -38,6 +40,8 @@ export type CloudState = {
   /** Bildirim göndericisinin açık anahtarı, gönderici hiç çalışmadıysa boş */
   pushKey: string;
   devices: string[];
+  /** Bu cihazdaki kaydın hesabı, girişsizde null */
+  owner: string | null;
   /** Yan uygulamaların bağlı zincirleri ve haftaları */
   sisters: SisterNotes;
   /** Yan uygulamayı zincire bağlar, boş kimlik bağı kaldırır. Hesapta da girişsizde de çalışır */
@@ -90,6 +94,7 @@ const why = (): Record<string, string> => ({
   'auth/unauthorized-domain': iki('Google ile giriş bu adreste çalışmıyor. Uygulamayı mhrcynk.github.io/gunebakan adresinden aç.', 'Google sign-in doesn’t work at this address. Open the app at mhrcynk.github.io/gunebakan.'),
   'auth/network-request-failed': iki('İnternet bağlantısı yok. Bağlanınca yeniden dene.', 'There’s no internet connection. Try again when you’re connected.'),
   unavailable: iki('İnternet bağlantısı yok. Hiçbir şey silinmedi, bağlanınca yeniden dene.', 'There’s no internet connection. Nothing was deleted, try again when you’re connected.'),
+  'silme/yarim': iki('Arkadaşlarındaki bazı kayıtlar silinemedi, hesabın bu yüzden duruyor. Biraz sonra yeniden dene.', 'Some records shared with your friends couldn’t be deleted, so your account is still here. Try again in a while.'),
   'giris/baska-hesap': iki('Başka bir hesapla girdin. Hiçbir şey silinmedi.', 'You signed in with a different account. Nothing was deleted.'),
   'permission-denied': iki('Google hesabına şu an kaydedilemiyor. Kayıtların bu cihazda duruyor, biraz sonra yeniden denenir.', 'Your record can’t be saved to your Google account right now. It stays on this device and will be tried again in a while.'),
 });
@@ -114,8 +119,13 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
   const [error, setError] = useState('');
   /** Silinirken eşitleme durur, yoksa kayıt yeniden yazılır */
   const [erasing, setErasing] = useState(false);
-  const had = useRef(false);
-  had.current = !!synced.uid;
+  const had = useRef<string | null>(null);
+  had.current = synced.uid;
+  const waiting = useRef(false);
+  waiting.current = !!pending(synced);
+  /** Reddedilen yazma bu ana kadar yeniden denenmez */
+  const hold = useRef(0);
+  const [turn, setTurn] = useState(0);
 
   useEffect(() => {
     if (!ready) return;
@@ -133,6 +143,8 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
           else if (had.current) {
             dropNotes();
             stopPush().catch(() => {});
+            // Yan uygulamadan bilerek çıkıldıysa kayıt bu cihazdan da kalkar, Ben'deki çıkışla aynı. Gönderilmemiş bir şey varsa durur
+            if (leftWith() === had.current && !waiting.current) act({ type: 'signedOut', today: localToday() });
           }
           setAccount(a);
           setStatus(a ? 'in' : 'out');
@@ -188,10 +200,19 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
   useEffect(() => {
     if (!uid || erasing || synced.uid !== uid) return;
     const patch = pending(synced);
-    if (!patch) return;
-    cloud.current?.send(uid, patch).then(() => setError(''), (e) => setError(explain(e)));
+    // Sunucu reddettiyse hemen yeniden denenmez, kayıt bu cihazda bekler
+    if (!patch || !cloud.current || Date.now() < hold.current) return;
     act({ type: 'sent', patch });
-  }, [uid, erasing, synced, act]);
+    cloud.current.send(uid, patch).then(
+      () => (act({ type: 'landed', patch }), setError('')),
+      (e) => {
+        hold.current = Date.now() + RETRY;
+        setTimeout(() => setTurn((n) => n + 1), RETRY + 50);
+        act({ type: 'rejected', patch });
+        setError(explain(e));
+      },
+    );
+  }, [uid, erasing, synced, act, turn]);
 
   const latest = useRef(synced);
   latest.current = synced;
@@ -199,6 +220,7 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
     () => ({
       status,
       fetching: status === 'in' && !synced.base && !error,
+      owner: synced.uid,
       pushKey: extra.key,
       devices: extra.devices,
       sisters: settled(uid ? { ...box, ...(came ? extra.sisters : last) } : status === 'loading' ? { ...box, ...last } : box),
@@ -239,7 +261,7 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
         cloud.current?.signOut().then(() => act({ type: 'signedOut', today: localToday() }), (e) => setError(explain(e)));
       },
     }),
-    [status, account, uid, error, act, extra, box, synced.base],
+    [status, account, uid, error, act, extra, box, synced.base, synced.uid, came, last],
   );
   return { state, uid, erasing, ref: cloud };
 }

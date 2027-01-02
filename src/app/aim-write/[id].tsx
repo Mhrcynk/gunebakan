@@ -37,12 +37,20 @@ function AimWrite({ id }: { id: string }) {
   const old = chain ? aimOf(chain, g) : null;
   const [ad, setAd] = useState(old?.ad ?? '');
   const most = chain ? mostFor(chain, g, today, old) : 1;
-  const [n, setN] = useState(old?.n ?? Math.min(4, most));
+  const [n, setN] = useState(old?.n ?? Math.max(1, Math.min(4, most)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [miss, setMiss] = useState(0);
   const key = useRef(old?.id ?? newId());
   if (!chain) return null;
+  // Süreli zincirin son haftası: konacak hedefin halkası yok, önce zincir uzar
+  if (!most && !old)
+    return (
+      <Screen footer={<Button title={iki('Zinciri uzat', 'Extend the chain')} onPress={() => router.replace({ pathname: '/finish/[id]', params: { id } })} />}>
+        <PageHead title={iki('Zincirin ucunda', 'At the end of the chain')} note={chain.name} icon="close" label={iki('Vazgeç', 'Cancel')} onBack={back} />
+        <Txt style={{ marginTop: 10 }}>{iki('Bu zincir bu hafta bitiyor, kapanacak halkası kalmadı. Uzatırsan ucuna bir şey yazabilirsin.', 'This chain ends this week and has no ring left to close. Extend it and you can write something at its end.')}</Txt>
+      </Screen>
+    );
   const many = !!g?.mates.length;
   const done = old ? closedFor(old, chain, g, today) : 0;
   const least = Math.max(1, Math.min(done, most));

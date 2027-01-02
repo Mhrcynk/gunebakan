@@ -1,4 +1,4 @@
-import { kayip } from '../../ortak/kayit';
+import { bekleyenYedek, kayip } from '../../ortak/kayit';
 import { Backup, SISTER_KEYS } from './backup';
 import type { SisterId } from './sisters';
 
@@ -50,13 +50,14 @@ export const pickFile = (): Promise<string | null> =>
     document.body.append(input);
     input.click();
   });
-/** Yan uygulama kendi kaydını kendisi birleştirir: buraya bırakılanı ilk açılışında alır. Kaç uygulamaya bırakıldığını döndürür */
-export const leaveSisters = (yan: Backup['yan']): number => {
+/** Yan uygulama kendi kaydını kendisi birleştirir: buraya bırakılanı ilk açılışında alır (ortak/kayit.js). Alınmamış eski dosya durur, yenisi yanına eklenir. kime: açık hesap. Kaç uygulamaya bırakıldığını döndürür */
+export const leaveSisters = (yan: Backup['yan'], kime: string | null): number => {
   let n = 0;
   for (const id of IDS) {
     if (!yan[id]) continue;
     try {
-      localStorage.setItem(`${SISTER_KEYS[id]}/yedek`, JSON.stringify(yan[id]));
+      const yer = `${SISTER_KEYS[id]}/yedek`;
+      localStorage.setItem(yer, JSON.stringify([...bekleyenYedek(localStorage.getItem(yer)), { kime, kayit: yan[id] }]));
       n++;
     } catch {
       // Yer yoksa öteki kayıtlar yine yüklenir

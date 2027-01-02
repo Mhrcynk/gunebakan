@@ -324,7 +324,7 @@ describe('kayıt ve eski sürüm', () => {
   });
   test('iki cihazdan girilen izinler birleşir, girişten önceki izin hesaba taşınır', () => {
     let cloud: Tree = {};
-    const put = (s: Synced): Synced => { const p = pending(s); if (!p) return s; cloud = apply(cloud, p); return reduceSynced(s, { type: 'sent', patch: p }); };
+    const put = (s: Synced): Synced => { const p = pending(s); if (!p) return s; cloud = apply(cloud, p); return reduceSynced(reduceSynced(s, { type: 'sent', patch: p }), { type: 'landed', patch: p }); };
     const open = (app: AppState): Synced => put(reduceSynced(reduceSynced({ app, uid: null, base: null }, { type: 'account', uid: 'ben', today }), { type: 'remote', tree: cloud, today }));
     let a = open(filled());
     let b = open(emptyState(today));

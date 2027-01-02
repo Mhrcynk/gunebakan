@@ -13,7 +13,7 @@ import { Ring } from './Ring';
 import { Icon, Txt } from './ui';
 import { iki } from '../../ortak/dil';
 
-const how = (s: Sister) => ({ kitap: iki('Sayfanı yaz, gün işaretlenir', 'Write your page, the day is marked'), ingilizce: iki('Dersini bitir, gün işaretlenir', 'Finish a lesson, the day is marked'), spor: iki('Antrenmanı bitir, gün işaretlenir', 'Finish a workout, the day is marked'), gecer: iki('Canın çekince yanında durur', 'Stays by you through a craving') })[s.id];
+const how = (s: Sister) => ({ kitap: iki('Sayfanı yaz, gün işaretlenir', 'A page marks the day'), ingilizce: iki('Dersini bitir, gün işaretlenir', 'A lesson marks the day'), spor: iki('Antrenmanı bitir, gün işaretlenir', 'A workout marks the day'), gecer: iki('Canın çekince yanında durur', 'Stays by you through a craving') })[s.id];
 
 function Choice({ on, title, note, pic, ground, dot, onPress, last }: { on: boolean; title: string; note: string; pic: ReactNode; ground: string; dot: string; onPress: () => void; last: boolean }) {
   return (

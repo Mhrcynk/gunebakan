@@ -22,7 +22,7 @@ const world = () => {
       const p = pending(this.s);
       if (!p || !this.online) return;
       doc = apply(doc, p);
-      this.s = reduceSynced(this.s, { type: 'sent', patch: p });
+      this.s = reduceSynced(reduceSynced(this.s, { type: 'sent', patch: p }), { type: 'landed', patch: p });
       devices.forEach((d) => d !== this && d.pull());
     }
     connect() { this.online = true; this.pull(); this.flush(); return this; }

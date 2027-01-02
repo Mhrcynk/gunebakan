@@ -23,14 +23,14 @@ const Result = ({ note }: { note: Note }) =>
 
 /** Kayıtları dosyaya alma ve dosyadan geri yükleme. Geri yüklemek hiçbir şeyi silmez */
 export default function BackupPage() {
-  const { state, today, dispatch } = useStore();
+  const { state, today, dispatch, cloud } = useStore();
   const [saved, setSaved] = useState<Note>(null);
   const [loaded, setLoaded] = useState<Note>(null);
   // Zinciri olmayan ama yan uygulama kullanan da kaydını alabilir
-  const any = state.chains.length > 0 || Object.keys(makeBackup([], readSisters(), today).yan).length > 0;
+  const any = state.chains.length > 0 || Object.keys(makeBackup([], readSisters(), today, {}, {}, cloud.owner).yan).length > 0;
   if (!canBackup) return <Redirect href="/settings" />;
   const save = async () => {
-    const ok = await saveFile(backupName(today), JSON.stringify(makeBackup(state.chains, readSisters(), today, state.izin, state.cumleler), null, 1));
+    const ok = await saveFile(backupName(today), JSON.stringify(makeBackup(state.chains, readSisters(), today, state.izin, state.cumleler, cloud.owner), null, 1));
     setSaved(ok ? { ok: true, text: iki('Dosya hazır. Telefonun ya da bilgisayarın değişirse buradan geri yüklersin.', 'The file is ready. If you change your phone or computer, you can restore it here.') } : null);
   };
   const load = async () => {
@@ -43,7 +43,7 @@ export default function BackupPage() {
     const after = mergeChains(state.chains, chains);
     const { chains: c, days: d } = gained(state.chains, after);
     dispatch({ type: 'restore', chains, izin: b.izin, cumleler: b.cumleler });
-    const sisters = leaveSisters(b.yan);
+    const sisters = leaveSisters(b.yan, cloud.owner);
     const got = [c ? iki(`${c} zincir`, cogul(c, 'chain')) : '', d ? iki(`${d} gün`, cogul(d, 'day')) : ''].filter(Boolean).join(iki(' ve ', ' and '));
     setLoaded({ ok: true, text: `${got ? `${got} eklendi.` : iki('Zincirlerin zaten tamdı.', 'Your chains were already complete.')}${sisters ? iki(' Yan uygulamaların kaydı, onları açınca gelir.', ' The side apps’ records arrive when you open them.') : ''}` });
   };

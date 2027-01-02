@@ -2,7 +2,7 @@ import { iki } from '../../ortak/dil';
 import { donusOku, isaretle } from '../../ortak/donus';
 import { chainYear, DAY, Day, ISODate, mondayOf, toISO, WEEK } from '@/lib/calendar';
 import { ALL_ON, Notify } from '@/lib/reminders';
-import type { Aim, Done } from '@/lib/aim';
+import { type Aim, type Done, readAim, readDone } from '@/lib/aim';
 import { mergeChains } from '@/lib/backup';
 import type { Tie } from '@/lib/together';
 import { addLeave, ALWAYS, dropLeave, type Leave, readLeave, setWorking, withWork } from '@/lib/workdays';
@@ -216,21 +216,35 @@ const step = (s: AppState, a: Action): AppState => {
 const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 /** Haftanın cümleleri. Bozuk olan atlanır */
 export const readLines = (v: unknown): Record<ISODate, string> => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([k, t]) => isDay(k) && typeof t === 'string' && !!t));
-/** Eksik ya da bozuk alanı tamamlar ki tek bozuk zincir uygulamayı açılmaz hâle getirmesin. Sağlam zincir olduğu gibi döner */
+/** Günü ya da yılı anahtar, yazısı değer olan alan. Yazı olmayan değer ekranı düşürürdü, atlanır */
+const texts = (v: unknown, key: (k: string) => boolean): Record<string, string> => Object.fromEntries(Object.entries(v && typeof v === 'object' && !Array.isArray(v) ? v : {}).filter(([k, t]) => key(k) && typeof t === 'string' && !!t));
+const isYear = (k: string) => /^\d{4}$/.test(k);
+const isGoal = (v: unknown): v is Goal => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 7;
+/** Eksik ya da bozuk alanı tamamlar ki tek bozuk zincir uygulamayı açılmaz hâle getirmesin */
 const whole = (c: Chain, today: Day): Chain => {
   const days = c.days && typeof c.days === 'object' ? c.days : {};
   const kept = Object.keys(days).filter(isDay).sort();
-  const good = typeof c.name === 'string' && isDay(c.start) && c.goal >= 1 && c.goal <= 7 && typeof c.time === 'string' && typeof c.why === 'string' && (c.weeks == null || c.weeks > 0) && kept.length === Object.keys(days).length;
-  if (good) return c;
+  const past = Object.fromEntries(Object.entries(c.past && typeof c.past === 'object' ? c.past : {}).filter(([k, v]) => isDay(k) && isGoal(v))) as Record<ISODate, Goal>;
+  const { past: _past, uc: _uc, yapilan: _did, ...rest } = c;
+  const uc = readAim(c.uc);
+  const did = readDone(c.yapilan);
   return {
-    ...c,
-    name: typeof c.name === 'string' && c.name ? c.name : iki('Zincirim', 'My chain'),
+    ...rest,
+    name: typeof c.name === 'string' && c.name.trim() ? c.name : iki('Zincirim', 'My chain'),
     start: isDay(c.start) ? c.start : (kept[0] ?? toISO(today)),
-    goal: c.goal >= 1 && c.goal <= 7 ? c.goal : 4,
-    time: typeof c.time === 'string' ? c.time : '20:00',
+    goal: isGoal(c.goal) ? c.goal : 4,
+    time: typeof c.time === 'string' && /^([01]?\d|2[0-3]):[0-5]\d$/.test(c.time) ? c.time : '20:00',
     why: typeof c.why === 'string' ? c.why : '',
-    weeks: typeof c.weeks === 'number' && c.weeks > 0 ? c.weeks : null,
+    weeks: Number.isInteger(c.weeks) && c.weeks! > 0 ? c.weeks : null,
+    archived: c.archived === true,
     days: Object.fromEntries(kept.map((k) => [k, days[k]])),
+    notes: texts(c.notes, isDay),
+    next: texts(c.next, isDay),
+    lines: texts(c.lines, isDay),
+    titles: texts(c.titles, isYear),
+    ...(Object.keys(past).length ? { past } : null),
+    ...(uc ? { uc } : null),
+    ...(Object.keys(did).length ? { yapilan: did } : null),
   };
 };
 

@@ -81,13 +81,14 @@ export const firstCounted = (c: Chain, g: Group | null, today: Day): Day => {
   while (g && notYet(c, g, week)) week += WEEK;
   return counts(c, g, week) ? week + WEEK : week;
 };
+/** Halkası hâlâ kapanabilecek ilk hafta: bu haftaya yetişilemiyorsa sıradaki */
+const firstOpen = (c: Chain, g: Group | null, today: Day, from: Day): Day => (from === mondayOf(today) && !(g ? walkers(c, g, from) : [c]).every((x) => canClose(x, today)) ? from + WEEK : from);
 /** Hiç aksamazsa son halkanın haftası. Kapandıysa kapandığı hafta */
 export const aimWeek = (a: Aim, c: Chain, g: Group | null, today: Day): Day => {
   const weeks = closedWeeks(a, c, g, today);
   const left = a.n - (a.on ?? 0) - weeks.length;
   if (left <= 0) return weeks[a.n - (a.on ?? 0) - 1] ?? toDay(a.bas);
-  let w = Math.max(firstCounted(c, g, today), toDay(a.bas));
-  if (w === mondayOf(today) && !(g ? walkers(c, g, w) : [c]).every((x) => canClose(x, today))) w += WEEK;
+  let w = firstOpen(c, g, today, Math.max(firstCounted(c, g, today), toDay(a.bas)));
   // İki yıldan uzun izin olmaz, yine de döngü biter
   for (let more = left - 1, most = 110; (more > 0 || noRing(c, g, w)) && most > 0; most--) {
     if (!noRing(c, g, w)) more--;
@@ -95,12 +96,12 @@ export const aimWeek = (a: Aim, c: Chain, g: Group | null, today: Day): Day => {
   }
   return w;
 };
-/** Süreli zincirde hedef zincirden uzun olamaz */
+/** Süreli zincirde hedef zincirden uzun olamaz. Kapanacak halka kalmadıysa 0 */
 export const mostFor = (c: Chain, g: Group | null, today: Day, a?: Aim | null): number => {
   if (!c.weeks) return AIM_MAX;
   let n = a ? closedFor(a, c, g, today) : 0;
-  for (let w = firstCounted(c, g, today); w < endOf(c); w += WEEK) if (!noRing(c, g, w)) n++;
-  return Math.max(1, n);
+  for (let w = firstOpen(c, g, today, firstCounted(c, g, today)); w < endOf(c); w += WEEK) if (!noRing(c, g, w)) n++;
+  return Math.min(AIM_MAX, n);
 };
 
 export type AimState = { aim: Aim; done: number; left: number; /** Seçilen gün */ day: Day | null; kind: 'going' | 'ready' | 'set' | 'today' | 'past' };

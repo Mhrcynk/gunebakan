@@ -95,3 +95,13 @@ export const dropAsk = (id: SisterId): void => {
   const { istek: _gone, ...rest } = box[id] ?? {};
   write({ ...box, [id]: rest });
 };
+/** Yan uygulamadan çıkış yapan hesap (ortak/bulut.mjs, cikis). Okununca silinir */
+export const leftWith = (): string | null => {
+  try {
+    const uid = localStorage.getItem('cikis/v1');
+    localStorage.removeItem('cikis/v1');
+    return uid;
+  } catch {
+    return null;
+  }
+};

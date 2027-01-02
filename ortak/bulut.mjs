@@ -64,7 +64,15 @@ export const kur = (uygulama, eskiAd) => {
     /** Ana ekran simgesinden yapılan girişte Google'dan dönüş */
     donus,
     cikis: async () => {
-      await signOut(auth);
+      // Günebakan bunu görünce kendi kaydını da bu cihazdan kaldırır (sisterBox.web.ts, leftWith)
+      const uid = auth.currentUser && auth.currentUser.uid;
+      if (uid) localStorage.setItem('cikis/v1', uid);
+      try {
+        await signOut(auth);
+      } catch (e) {
+        localStorage.removeItem('cikis/v1');
+        throw e;
+      }
       Dock.dockSakla(null);
     },
     oku: async (uid) => {
