@@ -1,6 +1,6 @@
 @font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(../ortak/nunito-600.woff2?v=1) format('woff2'); }
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(../ortak/nunito-900.woff2?v=1) format('woff2'); }
-:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #6a58ab; --deep: #4b3c84; --tint: #d6cdee; --tarama: #6a58ab; --pale: var(--g-spor); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --simgeBoya: var(--dolu); --dolu: var(--g-sporBoya); --dsea: var(--sea); --on: var(--g-on); }
+:root { --gok: var(--g-sporGok); --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #6a58ab; --deep: #4b3c84; --tint: #d6cdee; --tarama: #6a58ab; --pale: var(--g-spor); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --simgeBoya: var(--dolu); --dolu: var(--g-sporBoya); --dsea: var(--sea); --on: var(--g-on); }
 /* Koyu görünüm. Ortak renkler ortak/renk.js içinde, buradakiler uygulamanın kendi renkleri.
    --dolu ve --dsea: dolu düğme, onay ve biten adım (üstündeki yazı --on). --tint: üstünde uzun yazı duran yüzey. --simge: simgenin taraması */
 :root[data-gorunum=koyu] { --simgeBoya: var(--tint); --sea: #AB97D9; --deep: #CBBDF0; --tint: #4A3F78; --tarama: #6A58AB; --simge: #7B68B8; --dolu: #C9BBEA; --dsea: #6A58AB; --sand: var(--g-sand); }
@@ -29,7 +29,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 /* Üst satır dört uygulamada aynı yerde ve 48 boyundadır, simgeler kenar çizgisinde başlar ve biter */
 .bas { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 0 -14px 0 0; }
 .marka { display: flex; align-items: center; gap: .32em; line-height: 1.15; letter-spacing: -.01em; }
-h1.marka { font-size: 21px; white-space: nowrap; }
+h1.marka { font-size: 21px; white-space: nowrap; color: var(--deep); }
 .marka .logo { width: 1.5em; height: 1.5em; }
 /* Ad uzun, yandaki düğmelerle tek satırda kalır. Üç yan uygulamada aynı boy */
 @media (max-width: 429px) { h1.marka { font-size: 20px; } }

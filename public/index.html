@@ -21,7 +21,7 @@
     <link rel="manifest" href="/gunebakan/manifest.json" />
     <link rel="apple-touch-icon" href="/gunebakan/icon-180.png?v=3" />
     <!-- Görünüm ve yazı boyu ilk çizimden önce belli olur (ortak/gorunum.js) -->
-    <script src="/gunebakan/ortak/gorunum.js?v=8"></script>
+    <script src="/gunebakan/ortak/gorunum.js?v=9"></script>
     <style id="expo-reset">
       html, body { height: 100%; }
       body { overflow: hidden; background: var(--g-white); text-wrap-style: pretty; }
@@ -35,6 +35,9 @@
       #acilis [stroke="#2A2418"] { stroke: var(--g-ink); }
       #acilis i { display: none; }
       #acilis.donus svg { display: none; }
+      /* Dönülen ekranın tepesi beklerken de kendi renginde: Bugün'de göğün rengi (saati sky.ts ile aynı), ötekilerde kum ışığı */
+      #acilis.donus { background: linear-gradient(var(--g-sand), transparent 240px) 50% 0 / min(100%, 460px) 100% no-repeat var(--g-white); }
+      #acilis.donus.bugun { --ufuk: calc(162px + max(16px, env(safe-area-inset-top) + 4px)); background: linear-gradient(var(--gok) var(--ufuk), var(--cizgi) var(--ufuk) calc(var(--ufuk) + 4px), transparent calc(var(--ufuk) + 4px)) 50% 0 / min(100%, 460px) 100% no-repeat var(--g-white); }
       #acilis.donus i { display: block; position: absolute; left: 50%; bottom: 0; width: min(100%, 460px); height: calc(56px + var(--dkAlt, max(8px, env(safe-area-inset-bottom)))); transform: translateX(-50%); box-sizing: border-box; border-top: 1px solid var(--g-line); view-transition-name: cubuk; }
       @view-transition { navigation: auto; }
       @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
@@ -50,7 +53,12 @@
     <script>
       // Çubuk hangi yükseklikteyse açılıştaki yeri de odur (ortak/dock.js, kur)
       if (navigator.standalone === true && Math.max(screen.width, screen.height) >= 812) document.documentElement.style.setProperty('--dkAlt', 'max(30px, env(safe-area-inset-bottom))');
-      if (document.referrer.indexOf(location.origin + '/gunebakan/') === 0 && innerWidth < 1040) document.getElementById('acilis').className = 'donus';
+      if (document.referrer.indexOf(location.origin + '/gunebakan/') === 0 && innerWidth < 1040) {
+        var acilis = document.getElementById('acilis'), saat = new Date().getHours(), vakit = saat < 5 || saat >= 21 ? 'Gece' : saat < 10 ? 'Sabah' : saat < 17 ? 'Ogle' : 'Aksam';
+        acilis.className = location.pathname === '/gunebakan/' ? 'donus bugun' : 'donus';
+        acilis.style.setProperty('--gok', 'var(--g-gok' + vakit + ')');
+        acilis.style.setProperty('--cizgi', 'var(--g-ink)');
+      }
     </script>
     <script>
       // İnternet yokken de açılsın

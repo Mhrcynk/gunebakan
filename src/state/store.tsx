@@ -10,7 +10,7 @@ import { useLook } from '@/lib/look';
 import { openCloud, type Account, type Cloud, type Extra } from '@/lib/cloud';
 import { cloudConfig } from '@/lib/cloudConfig';
 import { deviceId, clearDevice, stopPush } from '@/lib/push';
-import { askBox, dropAsk, watchBox } from '@/lib/sisterBox';
+import { askBox, dropAsk, dropNotes, keepNotes, lastNotes, peekBox, watchBox } from '@/lib/sisterBox';
 import { settled, type SisterId, type SisterNotes } from '@/lib/sisters';
 import { emptyState, Action, AppState, restore } from './model';
 import { type Together, useTogether } from './together';
@@ -107,7 +107,10 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
   const [status, setStatus] = useState<CloudState['status']>(Platform.OS === 'web' && cloudConfig ? 'loading' : 'none');
   const [extra, setExtra] = useState<Extra>({ key: '', devices: [], english: [], sisters: {} });
   /** Girişsiz kullanılan yan uygulamaların bağı bu cihazdadır */
-  const [box, setBox] = useState<SisterNotes>({});
+  const [box, setBox] = useState<SisterNotes>(peekBox);
+  /** Hesaptan bu açılışta gelen var mı. Yokken geçen seferki bağlar görünür */
+  const [came, setCame] = useState(false);
+  const last = useMemo(() => lastNotes(synced.uid), [synced.uid]);
   const [error, setError] = useState('');
   /** Silinirken eşitleme durur, yoksa kayıt yeniden yazılır */
   const [erasing, setErasing] = useState(false);
@@ -127,7 +130,10 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
         stop = c.onAccount((a) => {
           if (a) act({ type: 'account', uid: a.uid, today: localToday() });
           // Yan uygulamadan çıkıldıysa bu cihaza eski hesabın hatırlatmaları gelmesin
-          else if (had.current) stopPush().catch(() => {});
+          else if (had.current) {
+            dropNotes();
+            stopPush().catch(() => {});
+          }
           setAccount(a);
           setStatus(a ? 'in' : 'out');
           setError(first && !a && c.failed ? explain(c.failed) : '');
@@ -164,7 +170,11 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
       uid,
       (tree) => act({ type: 'remote', tree, today: localToday() }),
       (code) => setError(explain(code)),
-      setExtra,
+      (x) => {
+        setExtra(x);
+        setCame(true);
+        keepNotes(uid, x.sisters);
+      },
     );
   }, [uid, erasing, act]);
 
@@ -191,7 +201,7 @@ function useCloud(synced: Synced, act: (a: SyncAction | Action) => void, ready: 
       fetching: status === 'in' && !synced.base && !error,
       pushKey: extra.key,
       devices: extra.devices,
-      sisters: settled(uid ? { ...box, ...extra.sisters } : box),
+      sisters: settled(uid ? { ...box, ...(came ? extra.sisters : last) } : status === 'loading' ? { ...box, ...last } : box),
       linkSister: (id, chain) => {
         const ask = { zincir: chain, z: Date.now() };
         if (uid) return void cloud.current?.askSister(uid, id, ask).catch((e) => setError(explain(e)));

@@ -128,3 +128,5 @@ Kapanışta çıkan eski söz ayın sayfasındaki kutuyla aynıdır: `sand` zemi
 - Yazı alanı kutudur, altı çizgili alan yoktur. Alt alta satırlar tek kutudadır (`Box`).
 - Büyük halkanın çizgisi Bugün'deki güneşinkinden kalın olmaz (`penWidth`, yan uygulamada `halka.js` `KALEM`; 2 Ocak 2027, kullanıcı istedi).
 - Yan uygulamada gök halkanın kutusundadır; üstündeki satır `z-index` ile önde tutulur, yoksa geri dönüş hareketinden sonra üst simgeleri örter.
+- Yan uygulamada adın, boş düğmenin kenarının ve gölgesinin rengi uygulamanın koyu tonudur (`--deep`, koyuda `--dsea`; `dugme.mjs` `--kenar`; 2 Ocak 2027, kullanıcı istedi).
+- Renk sonradan gelmez: hesaptaki bağlar `bag/v1` kaydında hatırlanır (`sisterBox.web.ts`), Bugün'e dönerken bekleme ekranının tepesi göğün rengindedir (`public/index.html`), telefonun üst şeridi ekranın tepesiyle aynı renktir (`topStrip.ts`, `data-zemin`).

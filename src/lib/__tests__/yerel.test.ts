@@ -4,7 +4,7 @@ import { bagKarari, kendiZinciri, ozetGuncel, yeniKimlik, yerel } from '../../..
 import { yeniZincir } from '../../../ortak/bag';
 import { emptyState, reduce, type AppState } from '@/state/model';
 import { toDay } from '../calendar';
-import { askBox, watchBox } from '../sisterBox.web';
+import { askBox, dropNotes, keepNotes, lastNotes, watchBox } from '../sisterBox.web';
 import { freshId, settled, SISTERS } from '../sisters';
 
 const today = toDay('2027-01-07');
@@ -124,4 +124,11 @@ test('Günebakan’dan açılan zincir, yan uygulamanın açacağıyla aynıdır
     const [, tr, en, birakma, hafta, saat] = new RegExp(`yeniZincir\\(\\{ uygulama: '${s.id}', ad: iki\\('([^']+)', '([^']+)'\\), birakma: (\\w+), hafta: (\\d), saat: '([\\d:]+)'`).exec(kod)!;
     for (const [d, ad] of [['tr', tr], ['en', en]]) expect(oradan(d)).toEqual(yeniZincir({ uygulama: s.id, ad, birakma: birakma === 'true', hafta: Number(hafta), saat, bas: '2027-01-07' }));
   }
+});
+test('hesaptan gelen bağ hatırlanır: bağlı zincir açılışta kendi renginde gelir, başka hesaba görünmez', () => {
+  keepNotes('u1', { spor: { zincir: 'a' } });
+  expect(lastNotes('u1')).toEqual({ spor: { zincir: 'a' } });
+  expect([lastNotes('u2'), lastNotes(null)]).toEqual([{}, {}]);
+  dropNotes();
+  expect(lastNotes('u1')).toEqual({});
 });

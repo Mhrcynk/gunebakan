@@ -74,3 +74,5 @@ Yıl sayfası kayıt tutmaz: `yearPage.ts` var olan kayıttan hesaplar, görsel 
 - Açık kalmış eski sürüm `izin` alanına dokunmaz, `is` alanını olduğu gibi geri yazar. Ortak kayda yazarken `is` ve `kisa`yı siler; yeni sürüm bunu bir kez düzeltir, karşılıklı yazışma olmaz (`onlyWork`).
 - Yan uygulamadaki zincir bilgisi (`zincirBilgisi`): iş günü zincirinde `kapali`, istenmeyen günler: 1, zincirde yine de işaretliyse 2. Sekiz hafta ilerisine kadar.
 - Yedek dosyasında `izin` bir kez durur.
+
+`bag/v1` (yalnızca cihazda): hesaptan en son gelen yan uygulama bağları, hesabın kimliğiyle. Hesap açılana kadar gösterilir, çıkınca ve hesap silinince silinir.

@@ -38,6 +38,32 @@ const take = (): { notes: SisterNotes; work: Work[] } => {
   return { notes, work };
 };
 
+/** Kutudaki bağlar, işlere dokunmadan: ilk çizimde zincirler kendi renginde gelsin */
+export const peekBox = (): SisterNotes => Object.fromEntries(Object.entries(read()).map(([id, { ac: _a, bas: _b, giden: _g, satir: _s, ...note }]) => [id, note]));
+/** Hesaptan en son gelen bağlar. Hesap açılana kadar bunlar görünür, yoksa bağlı zincir her açılışta önce turuncu sonra kendi renginde gelirdi */
+const LAST = 'bag/v1';
+export const lastNotes = (uid: string | null): SisterNotes => {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST) ?? 'null') as { uid?: string; yan?: SisterNotes } | null;
+    return uid && v?.uid === uid && v.yan && typeof v.yan === 'object' ? v.yan : {};
+  } catch {
+    return {};
+  }
+};
+export const keepNotes = (uid: string, yan: SisterNotes): void => {
+  try {
+    localStorage.setItem(LAST, JSON.stringify({ uid, yan }));
+  } catch {
+    // Yazılamazsa yalnızca renk sonradan gelir
+  }
+};
+export const dropNotes = (): void => {
+  try {
+    localStorage.removeItem(LAST);
+  } catch {
+    // Kayıt tutulamayan sekmede silinecek bir şey de yoktur
+  }
+};
 /** Açılışta ve yan uygulamadan her dönüşte kutuya bakar */
 export const watchBox = (on: (notes: SisterNotes, work: Work[]) => void): (() => void) => {
   const look = () => {

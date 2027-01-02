@@ -29,9 +29,9 @@ ${is(SECENEK)} { border-radius: 99px; background: var(--g-kutu); box-shadow: ins
 ${is(KUTU)} { border-radius: 26px; background: var(--g-kutu); box-shadow: inset 0 0 0 1.5px var(--g-line), 0 8px 20px -12px var(--g-golge); color: var(--ink); }
 .serit.renk { border-radius: 26px; }
 ${is(ALAN)} { border-radius: 18px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-faint); }
-/* Uygulamanın göğü: soluk renginden bir ton doygun */
-:root { --gok: color-mix(in srgb, var(--dolu) 40%, var(--g-white)); }
-:root[data-gorunum=koyu] { --gok: color-mix(in srgb, var(--dolu) 24%, var(--g-white)); }
+/* Boş düğmenin kenarı ve gölgesi uygulamanın koyu tonudur (kullanıcı istedi, 2 Ocak 2027). Uygulama dışındaki sayfalarda nötr kalır */
+:root { --kenar: var(--deep, var(--g-template)); }
+:root[data-gorunum=koyu] { --kenar: var(--dsea, var(--g-template)); }
 /* Ekranın başındaki ışık: uygulamanın soluk renginden zemine söner. Ana ekranda halka ufuktan doğar */
 #ekran { position: relative; isolation: isolate; }
 #ekran::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -600px; height: 830px; background: linear-gradient(var(--gok) 600px, transparent); pointer-events: none; }
@@ -47,12 +47,12 @@ ${is(ALAN)} { border-radius: 18px; background: var(--g-kutu); box-shadow: inset 
 .gok + i { position: absolute; z-index: -1; inset: 8%; border-radius: 50%; background: var(--g-white); }
 ${is(ALAN)}:focus { outline: none; box-shadow: inset 0 0 0 2.5px var(--ink); }
 ${is(BOS, DOLU)} { position: relative; border-radius: 99px; color: var(--ink); }
-${is(BOS)} { background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-template); }
+${is(BOS)} { background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--kenar); }
 ${is(DOLU)} { box-shadow: inset 0 0 0 2.5px var(--ink); }
 ${is(YUV_BOS, YUV_DOLU)} { position: relative; border-radius: 50%; color: var(--ink); }
-${is(YUV_BOS)} { background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-template), 0 2.5px 0 var(--g-template); }
+${is(YUV_BOS)} { background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--kenar), 0 2.5px 0 var(--kenar); }
 ${is(YUV_DOLU)} { box-shadow: inset 0 0 0 2.5px var(--ink), 0 2.5px 0 var(--ink); }
-${is(TUS)}:is(${BOS.join(', ')}) { box-shadow: inset 0 0 0 2px var(--g-template), 0 2.5px 0 var(--g-template); }
+${is(TUS)}:is(${BOS.join(', ')}) { box-shadow: inset 0 0 0 2px var(--kenar), 0 2.5px 0 var(--kenar); }
 ${is(TUS)}:is(${DOLU.join(', ')}) { box-shadow: inset 0 0 0 2.5px var(--ink), 0 3.5px 0 var(--ink); }
 ${is(TUS, YUV_BOS, YUV_DOLU)}:active:not(:disabled) { transform: translateY(2px); }
 .im { color: var(--ink); }

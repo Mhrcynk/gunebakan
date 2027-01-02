@@ -69,6 +69,11 @@ export const ACIK = {
   kitapTara: '#A24B5C',
   sporBoya: '#B9A7EA',
   sporTara: '#6A58AB',
+  /** Yan uygulamanın göğü: boyasının açık tonu. Telefonun üst şeridi de bu renktir */
+  gecerGok: '#DBEDCF',
+  ingilizceGok: '#D1EAF3',
+  kitapGok: '#FADBE0',
+  sporGok: '#E3DCF7',
   /** Bugün'ün göğü saate göre (src/components/Sky.tsx). gokYazi, gokIsik: gecede yazı, yıldız ve güneşin çizgisi */
   gokSabah: '#FCE9D4',
   gokOgle: '#FDF1CF',
@@ -127,6 +132,10 @@ export const KOYU = {
   kitapTara: '#A24B5C',
   sporBoya: '#C9BBEA',
   sporTara: '#6A58AB',
+  gecerGok: '#3D463C',
+  ingilizceGok: '#39444A',
+  kitapGok: '#493E42',
+  sporGok: '#403E4C',
   gokSabah: '#4A3B33',
   gokOgle: '#464029',
   gokAksam: '#573A30',

@@ -1,6 +1,6 @@
 @font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(../ortak/nunito-600.woff2?v=1) format('woff2'); }
 @font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(../ortak/nunito-900.woff2?v=1) format('woff2'); }
-:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #a24b5c; --deep: #7d3042; --tint: #f0c7cc; --tarama: #a24b5c; --pale: var(--g-kitap); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --simgeBoya: var(--dolu); --dolu: var(--g-kitapBoya); --dsea: var(--sea); --on: var(--g-on); --satir: #e9cfd3; --raf1: #ffffff; --raf2: #f8d9b4; --raf3: #e9e2d2; }
+:root { --gok: var(--g-kitapGok); --ease: cubic-bezier(.22, 1, .36, 1); --ink: var(--g-ink); --sea: #a24b5c; --deep: #7d3042; --tint: #f0c7cc; --tarama: #a24b5c; --pale: var(--g-kitap); --line: var(--g-template); --mute: var(--g-mute); --sand: #f4f1ea; --simge: var(--sea); --simgeBoya: var(--dolu); --dolu: var(--g-kitapBoya); --dsea: var(--sea); --on: var(--g-on); --satir: #e9cfd3; --raf1: #ffffff; --raf2: #f8d9b4; --raf3: #e9e2d2; }
 /* Koyu görünüm. Ortak renkler ortak/renk.js içinde, buradakiler uygulamanın kendi renkleri.
    --dolu ve --dsea: dolu düğme, onay ve biten adım (üstündeki yazı --on). --tint: üstünde uzun yazı duran yüzey. --simge: simgenin taraması */
 :root[data-gorunum=koyu] { --simgeBoya: var(--tint); --sea: #D58696; --deep: #EDB3BF; --tint: #713644; --tarama: #8A4354; --simge: #A25B6B; --dolu: #EDB9C1; --dsea: #A24B5C; --sand: var(--g-sand); --satir: #4a2a32; --raf1: #343a41; --raf2: #6b4418; --raf3: #454c55; }
@@ -29,7 +29,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 /* Üst satır dört uygulamada aynı yerde ve 48 boyundadır, simgeler kenar çizgisinde başlar ve biter */
 .bas { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 0 -14px 0 0; }
 .marka { display: flex; align-items: center; gap: .32em; line-height: 1.15; letter-spacing: -.01em; }
-h1.marka { font-size: 21px; white-space: nowrap; }
+h1.marka { font-size: 21px; white-space: nowrap; color: var(--deep); }
 .marka .logo { width: 1.5em; height: 1.5em; }
 /* Ad uzun, yandaki düğmelerle tek satırda kalır. Üç yan uygulamada aynı boy */
 @media (max-width: 429px) { h1.marka { font-size: 20px; } }

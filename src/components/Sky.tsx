@@ -1,15 +1,14 @@
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { Easing, SharedValue, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import { useLook } from '@/lib/look';
 import { type Hour, pairsOf } from '@/lib/sky';
 import { color } from '@/theme';
+import { useTopStrip } from '@/lib/topStrip';
 import { RingShape } from './Ring';
 import { iki } from '../../ortak/dil';
-import { ACIK, KOYU } from '../../ortak/renk';
 
 const ALine = Animated.createAnimatedComponent(Line);
 /** Zeminin altında kalan pay ve aşağı çekince üstte görünen gök */
@@ -50,15 +49,8 @@ export function Sky({ width, horizon, hour, done, total, rest }: Props) {
     up.value = withTiming(shown, how);
     rays.value = withTiming(pairsOf(shown), how);
   }, [shown, still, up, rays]);
-  // Telefonun üst şeridi de göğün rengini alır, başka ekrana geçince zemine döner (ortak/gorunum.js)
-  const { dark } = useLook();
-  useEffect(() => {
-    const m = Platform.OS === 'web' && focused ? document.querySelector<HTMLMetaElement>('meta[name=theme-color]') : null;
-    if (!m) return;
-    const paint = (k: keyof typeof ACIK) => ((m.dataset.zemin = k), (m.content = (dark ? KOYU : ACIK)[k]));
-    paint(TOP[hour]);
-    return () => void paint('white');
-  }, [focused, dark, hour]);
+  // Telefonun üst şeridi de göğün rengini alır
+  useTopStrip(TOP[hour]);
   const r = width < 350 ? 36 : 42;
   const c = r * 1.8;
   const pen = hour === 'gece' ? color.gokIsik : color.ink;
