@@ -514,9 +514,11 @@
     goster(yon, bas, haftaVucudu(gun), dinlen ? el('p', { class: 'bosGun', role: 'status' }, iki('Dün yaptın, bugün dinlenebilirsin.', 'You worked out yesterday, you can rest today.')) : bosSatir(),
       gunCipleri(gun),
       el('div', { class: 'sirada' }, el('h2', {}, dinlen || oldu ? iki(`Sırada ${ad}`, `Next: ${ad}`) : ad), dugme(iki('Programın', 'Your program'), () => programSayfasi(), 'yazi')),
-      !say && !bos && !gun.spor ? el('ol', { class: 'kutuListe' }, gun.h.map((k, i) => el('li', {}, el('i', {}, String(i + 1)), el('span', {}, el('b', {}, Kayit.hareket(S, k).ad), el('span', {}, [setMetni(Kayit.hareket(S, k).set), kasYazi(k).toLocaleLowerCase(iki('tr', 'en'))].filter(Boolean).join(', ')))))) : el('p', { class: 'sola' }, ne),
+      (say || bos || gun.spor) && el('p', { class: 'sola' }, ne),
       not && not.not && el('p', { class: 'gecen' }, iki('Geçen sefer: ', 'Last time:\u00a0'), el('b', {}, not.not)),
-      el('div', { class: 'yigin', style: 'margin-top:18px' }, asil, !S.acik && baska),
+      el('div', { class: 'yigin', style: 'margin-top:14px' }, asil, !S.acik && baska),
+      // Hareketler düğmenin altındadır: Başla kaydırmadan görünsün
+      !say && !bos && !gun.spor && el('ol', { class: 'kutuListe' }, gun.h.map((k, i) => el('li', {}, el('i', {}, String(i + 1)), el('span', {}, el('b', {}, Kayit.hareket(S, k).ad), el('span', {}, [setMetni(Kayit.hareket(S, k).set), kasYazi(k).toLocaleLowerCase(iki('tr', 'en'))].filter(Boolean).join(', ')))))),
       son);
   }
   const gunSporu = (p) => Kayit.sporAdi({ spor: p.spor, ad: p.sporAd });
@@ -896,7 +898,7 @@
   // ---- başka spor ----
   /** Sporun adı: hazır beşi, olmazsa yazılan. o: { spor, ad } yerinde değişir */
   const sporSecimi = (o, degisti) => {
-    const ad = el('input', { type: 'text', class: 'alan tekSatir', maxlength: '30', placeholder: iki('Örneğin: pilates', 'For example: pilates'), 'aria-label': iki('Sporun adı', 'Name of the sport'), autocomplete: 'off', value: o.ad });
+    const ad = el('input', { type: 'text', class: 'alan', maxlength: '30', placeholder: iki('Örneğin: pilates', 'For example: pilates'), 'aria-label': iki('Sporun adı', 'Name of the sport'), autocomplete: 'off', value: o.ad });
     const bak = () => { ad.hidden = o.spor !== 'baska'; degisti(o.spor === 'baska' && !o.ad); };
     ad.addEventListener('input', () => { o.ad = ad.value.trim().replace(/\s+/g, ' '); bak(); });
     setTimeout(bak, 0);
@@ -1203,7 +1205,7 @@
     }
     const adi = plan.ad || Kayit.gunNo(no);
     const adD = el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Adını değiştir', 'Rename'), html: Dock.simge('duzenle', 30), on: () => {
-      const a = el('input', { type: 'text', class: 'alan tekSatir', maxlength: '30', placeholder: Kayit.gunNo(no), 'aria-label': iki('Günün adı', 'Name of the day'), autocomplete: 'off', value: plan.ad || '' });
+      const a = el('input', { type: 'text', class: 'alan', maxlength: '30', placeholder: Kayit.gunNo(no), 'aria-label': iki('Günün adı', 'Name of the day'), autocomplete: 'off', value: plan.ad || '' });
       const kapat = sayfa(iki('Günün adı', 'Name of the day'), el('h2', {}, iki('Günün adı', 'Name of the day')), a, el('div', { class: 'yigin' }, dugme(iki('Kaydet', 'Save'), () => { degistir('plan', gunAc(no), { ad: a.value.trim().replace(/\s+/g, ' ') }); kapat(); yine(); })));
       a.focus();
     } });

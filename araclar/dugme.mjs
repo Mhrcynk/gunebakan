@@ -42,6 +42,8 @@ ${is(KUTU)} { border-radius: 24px; background: var(--g-kutu); color: var(--ink);
 .serit.renk { border-radius: 24px; background: var(--g-template); }
 ${is(ALAN)} { border-radius: 20px; background: var(--g-kutu); }
 ${is(ALAN)}:focus { outline: none; box-shadow: inset 0 0 0 2px var(--g-own); }
+/* Tek satırlık alan altı çizgilidir, Günebakan'daki gibi (src/components/ui.tsx, input) */
+input.alan, input.alan:focus { min-height: 54px; margin-top: 4px; padding: 10px 2px; border-radius: 0; background: none; box-shadow: inset 0 -2px 0 var(--g-own); font-size: calc(21px * var(--g-y1, 1)); font-weight: 500; }
 ${is(BOS)} { border-radius: 99px; background: var(--g-kutu); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--g-own); }
 .dugme.bos.sakin { box-shadow: none; }
 ${is(DOLU, YUV_DOLU)} { border-radius: 99px; background: var(--g-bas); color: var(--g-onBas); --ink: var(--g-onBas); --mute: color-mix(in srgb, var(--g-onBas) 74%, var(--g-bas)); }

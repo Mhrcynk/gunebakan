@@ -33,7 +33,7 @@ export function Dock({ width, middle, tab: own, onAgain }: DockProps) {
   useEffect(() => {
     if (!focused) return;
     clearTimeout(leaving);
-    dockKoy({ aktif: tab, cagri: calls, git: (id: TabId) => go.current(id), en: `${width}px`, x: middle === undefined ? undefined : `${middle}px`});
+    dockKoy({ aktif: tab, cagri: calls, git: (id: TabId) => go.current(id), en: `${Math.min(width, 460)}px`, x: middle === undefined ? undefined : `${middle}px`});
     return () => {
       clearTimeout(leaving);
       leaving = setTimeout(() => dockKoy(null), 60);

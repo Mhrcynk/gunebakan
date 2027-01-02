@@ -113,7 +113,7 @@ export default function Settings() {
           </Collapse>
           <Collapse open={asking}>
             <Txt kind="strong">{iki('Çıkış yapılsın mı?', 'Sign out?')}</Txt>
-              <Txt style={{ marginTop: 4 }}>{iki('Yan uygulamalardan da çıkılır. Zincirlerin Google hesabında kalır, bu cihazdan kaldırılır.', 'You’ll be signed out of the side apps too. Your chains stay in your Google account and are removed from this device.')}</Txt>
+              <Txt style={{ marginTop: 4 }}>{iki('Zincirlerin Google hesabında kalır, bu cihazdan kaldırılır. Yan uygulamalardan da çıkılır, oradaki kayıtların bu cihazda durur.', 'Your chains stay in your Google account and are removed from this device. You’ll be signed out of the side apps too, but their records stay on this device.')}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
               <Button small title={iki('Evet, çık', 'Yes, sign out')} onPress={leave} />
               <Button small title={iki('Vazgeç', 'Cancel')} look="text" onPress={() => setAsking(false)} />

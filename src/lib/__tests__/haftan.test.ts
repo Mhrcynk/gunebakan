@@ -104,8 +104,8 @@ test('yardımcıların hepsi görünür, başka zincire bağlı olanın yanında
 });
 
 test('paylaşılan görselde yalnızca zincir, hafta ve toplam vardır, özel işaretler bozmaz', () => {
-  const svg = ringCard({ name: 'A & B <kitap>', week: '5 – 11 Nisan', title: 'halka kapandı', sum: 'Şimdiye kadar 44 gün', days: 4, goal: 4, nth: 12, lit: 'ışık yandı' });
+  const svg = ringCard({ name: 'A & B <kitap>', week: '5 – 11 Nisan', title: 'halka kapandı', sum: 'Şimdiye kadar 44 gün', days: 4, goal: 4, nth: '12.', lit: 'ışık yandı' });
   expect(svg).toContain('A &amp; B &lt;kitap&gt;');
   expect(svg).not.toMatch(/undefined|NaN|var\(/);
-  expect(svg).toContain('>12<');
+  expect(svg).toContain('>12.<');
 });

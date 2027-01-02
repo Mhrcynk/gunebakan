@@ -49,6 +49,7 @@
 .dock a:active span { opacity: .7; }
 .dock i { position: absolute; z-index: 0; left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / 4); border-radius: 24px; background: var(--g-bas); transform: translateX(calc(var(--dkYer, 0) * 100%)); transition: transform .28s cubic-bezier(.22, 1, .36, 1); }
 .dock b { position: absolute; top: 9px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--g-dolgu); }
+@media (max-width: 350px) { .dock a { font-size: 14px; } }
 #ekran.dockta { padding-bottom: calc(${R.boy+24}px + var(--dkAlt)) !important; }
 ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(cubuk), ::view-transition-new(cubuk) { animation-duration: .2s; }
 @media (prefers-reduced-motion: reduce) { .dock, .dock * { transition: none !important; } }

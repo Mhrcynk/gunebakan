@@ -33,7 +33,7 @@ function ChainYear() {
   return (
     <View style={{ flex: 1, backgroundColor: color.white }}>
       <ScrollView contentContainerStyle={{ paddingBottom: dockRoom(insets.bottom) }}>{panel(height)}</ScrollView>
-      <Dock width={full} bottom={insets.bottom} tab={chain.archived ? 'ben' : undefined} />
+      <Dock width={full} bottom={insets.bottom} tab={chain.archived ? 'yil' : undefined} />
     </View>
   );
 }

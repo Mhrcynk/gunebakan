@@ -38,7 +38,7 @@ Metin değişmeden önce kaynağa yeniden bakılır. Kaynaklar ayrılırsa aral�
 - Dosya değişince `index.html` içindeki `?v=` sayısı artırılır. Kendi `sw.js` dosyası var, Günebakan'ınki bu klasörü atlar.
 
 ## Arayüz
-Günebakan'ın çizgisi ve Nunito, vurgu yaprak yeşili. Alttan sayfa ve sayı hareketi transitions.dev'den, saat haritası ve hedef halkası evilcharts.com'dan, hazırlık listesi affectui.com'dan esinlendi, elle yazıldı. Kriz ekranı en küçük telefonda da kaydırma istemez.
+Günebakan'ın "Işık" görünümü yeşil tonda. Ana ekranın başında gün sayısı ve son yedi günde direndiğin anların dalgası durur. Alttan sayfa ve sayı hareketi transitions.dev'den, saat haritası ve hedef halkası evilcharts.com'dan, hazırlık listesi affectui.com'dan esinlendi, elle yazıldı. Kriz ekranı en küçük telefonda da kaydırma istemez.
 
 Henüz yok: gerçek bildirim, ruh hâli ya da kilo takibi (istenmedi).
 

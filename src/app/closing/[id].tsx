@@ -81,7 +81,7 @@ function Closing() {
     else router.back();
   };
   /** Görselde zincirin adı, hafta ve toplam yer alır. Arkadaşlar ve yazdıkların yer almaz */
-  const picture = () => cardFiles(ringCard({ name: chain.name, week: formatWeek(week), title: iki('halka kapandı', 'ring closed'), sum: iki(`Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}`, `${totalText(totalOf(chain, yearAt(chain, week)))} so far`), days: countIn(chain, week), goal: goalOf(chain, week), nth: sun.n, lit: iki('ışık yandı', sun.n === 1 ? 'light' : 'lights') }), `gunebakan-${toISO(week)}`);
+  const picture = () => cardFiles(ringCard({ name: chain.name, week: formatWeek(week), title: iki('halka kapandı', 'ring closed'), sum: iki(`Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}`, `${totalText(totalOf(chain, yearAt(chain, week)))} so far`), days: countIn(chain, week), goal: goalOf(chain, week), nth: iki(`${sun.n}.`, String(sun.n)), lit: iki('ışık yandı', sun.n === 1 ? 'light' : 'lights') }), `gunebakan-${toISO(week)}`);
   make.current = () => {
     if (!way || ready.current) return;
     ready.current = picture();

@@ -37,4 +37,4 @@ Antrenman takibi. `public/spor/`, yayında `/gunebakan/spor/`. Çatı kullanmaz.
 - Günebakan'a giden özet: "2 antrenman, 1 halı saha" (`haftalar`, `aylar`). Kaydı silinen haftanın özeti boş yazıyla gider, çünkü hesaptaki özet birleştirilir. Halkaya takılan iz ve eski söz yoktur, karar verilmedi.
 
 ## Arayüz
-Vurgu mor (`#6A58AB`, koyu yazı `#4B3C84`), logo halkanın içinde halter. Kutu, düğme ve tuşlar ortak takımdandır (`ortak/dugme.css`). Vücut çizgisiz ve taramasızdır, yalnızca üç tonla boyanır (`Vucut.renk`). Yeni simgeler: `halter`, `saat`.
+"Işık" görünümü mor tonda. Ana ekranın başında vücut durur: bu hafta çalışan yerler yanar, sıradaki günün çalıştıracakları kor durur. Kutu, düğme ve tuşlar ortak takımdandır (`ortak/dugme.css`). Vücut üç parlaklıkta yanar (`Vucut.renk`). Yeni simgeler: `halter`, `saat`.

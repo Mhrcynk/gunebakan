@@ -1,6 +1,6 @@
 # Mimari
 
-`src/lib` ekran bilmez, testlidir: calendar (tarih), chains (kurallar), layout (şekil), pencil (kalem çizgileri), reminders (bildirim planı), measure (ölçü).
+`src/lib` ekran bilmez, testlidir: calendar (tarih), chains (kurallar), layout (şekil), arcs (halkanın yayları), reminders (bildirim planı), measure (ölçü).
 `src/state/model.ts` değişiklikleri uygular, `store.tsx` kaydeder.
 `src/components` çizer, `src/app` ekranlardır, `widgets` iPhone widget'ıdır.
 

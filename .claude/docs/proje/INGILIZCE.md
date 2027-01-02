@@ -29,7 +29,7 @@
 - `../ortak/bulut.js` derlenmiş dosyadır: `ortak/bulut*.mjs` değişince `npm run build:bulut`.
 
 ## Arayüz
-- Günebakan'ın çizgisi, mürekkebi ve Nunito; vurgu deniz mavisi. Puan, rozet, seri yok.
+- Günebakan'ın "Işık" görünümü mavi tonda. Ana ekranın başında dersin konuşması durur; adımlar bittikçe senin cümlelerin yanar, ilk adım (dinleme) bitene kadar yazı görünmez. Puan, rozet, seri yok.
 - Hareketler transitions.dev ve beUI'daki kalıplardan elle yazıldı: yana kayan ekran, çizilen onay, sallanan yanlış, kayan seçim, alttan açılan sayfa, çalarken oynayan çubuklar, kayıt süresini gösteren çizgi. Kod kopyalanmadı. Hareketi azalt açıksa hepsi durur.
 - Ana ekranda tek öneri satırı durur: önce seviye, sonra kelime testi, hafta bitince bir üst seviye. Yedi gün ara verilmişse ve ilk hikâye kaydı bu cihazda duruyorsa onun yerine "İlk anlatışını dinle" çıkar (`sesimSatiri`).
 - Ana ekrandaki sıradaki adım düğmesi günün dersini başlatır, sonraki adımlar kapalıdır.

@@ -605,7 +605,7 @@
   }
   const yaziKutusu = (etiket, deger, attrs = {}) => {
     const id = `y${++no}`;
-    const i = el('input', { id, type: 'text', class: 'alan tekSatir', maxlength: '120', autocomplete: 'off', value: deger || '', ...attrs });
+    const i = el('input', { id, type: 'text', class: 'alan', maxlength: '120', autocomplete: 'off', value: deger || '', ...attrs });
     return [i, el('div', {}, el('label', { class: 'etiket', for: id }, etiket), i)];
   };
   const secenek = (ad, secili, l, degisti) => {

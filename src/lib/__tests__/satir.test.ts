@@ -4,9 +4,9 @@ import { SISTERS } from '../sisters';
 const { readdirSync, readFileSync } = jest.requireActual('fs') as { readdirSync: (d: string, o: { withFileTypes: true }) => { name: string; isDirectory: () => boolean }[]; readFileSync: (f: string, e: 'utf8') => string };
 
 /** Kullanıcı kuralı (31 Aralık 2026): yan yana ya da alt alta duran aynı türden öğelerin açıklaması aynı satır sayısındadır.
- *  Nunito 600 harf enleri, yüz birimde. Yazının eni ekran açmadan hesaplanır. */
+ *  Outfit 400 harf enleri, yüz birimde. Yazının eni ekran açmadan hesaplanır. */
 const HARF = " abcçdefgğhıijklmnoöprsştuüvyzABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ0123456789.,:;?!’“”'()-–/wxqWâîû\u00a0";
-const EN = [26, 54, 59, 47, 47, 59, 54, 35, 59, 59, 58, 24, 24, 25, 52, 31, 87, 58, 56, 56, 59, 37, 48, 48, 36, 57, 57, 52, 52, 47, 74, 68, 68, 68, 75, 59, 55, 73, 73, 77, 27, 27, 34, 64, 55, 86, 74, 78, 78, 64, 68, 62, 62, 61, 73, 73, 70, 61, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 24, 24, 24, 24, 45, 24, 24, 42, 42, 23, 34, 34, 43, 50, 30, 85, 53, 59, 111, 54, 24, 57, 26];
+const EN = [21, 58, 58, 49, 49, 58, 54, 40, 58, 58, 55, 22, 22, 23, 50, 22, 86, 55, 57, 57, 58, 42, 43, 43, 37, 52, 52, 51, 51, 45, 70, 62, 69, 69, 74, 59, 57, 77, 77, 71, 26, 26, 50, 67, 55, 84, 71, 79, 79, 61, 63, 56, 56, 62, 68, 68, 69, 66, 58, 66, 35, 54, 54, 60, 54, 56, 52, 55, 56, 29, 28, 27, 27, 50, 26, 25, 43, 43, 24, 30, 30, 46, 55, 39, 75, 50, 58, 98, 58, 22, 52, 21];
 const en = (yazi: string, boy: number) => ([...yazi].reduce((t, h) => t + (EN[HARF.indexOf(h)] ?? 70), 0) * boy) / 100;
 
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.name === '__tests__' ? [] : f.isDirectory() ? files(`${dir}/${f.name}`) : [`${dir}/${f.name}`]));

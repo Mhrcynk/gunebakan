@@ -455,3 +455,18 @@ Kullanıcı gönderdiği öneride öne çıkan tek işi beğendi, çizimi onayla
 | bencho.dev, beui.dev | Swipe row, Swipeable List | Alınmadı: kaydırma görünmez, düğme açıkta durur |
 | boardui.com | Task List | Alınmadı: gösterge tablosu için |
 | uiarc.dev, evilcharts.com, horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |
+
+## "Işık" görünümü: bütün ekranlar (2 Ocak 2027)
+
+On sitenin ana sayfasına bakıldı, parçalar tek tek açılmadı. evilcharts.com açılmadı (site otomatik okumaya yanıt vermedi). Hiçbirinden kod alınmadı.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| uiarc.dev, transitions.dev | Tabs, Tabs sliding | Aynı fikir: çubukta seçim kayarak yer değiştirir |
+| uiarc.dev | Activity rings | Alınmadı: iç içe halka yerine tek halka, kişi sayısı kadar pay |
+| kobra.systems, affectui.com | Conversation, Message | Aynı fikir: İngilizce Öğren'in başında dersin konuşması |
+| libraries.dev | Voice, Border beam | Alınmadı: ışık yalnızca yapılanı anlatır, düğme kenarında gezinmez |
+| horizonx.so | HorizonX Glow | Alınmadı: süs ışığı |
+| beui.dev | Bookshelf, Arc Dock | Alınmadı: kitapta açık sayfa kaldığın yeri anlatıyor, çubuk yazılı |
+| bencho.dev, boardui.com | Progress tracker, Agent progress | Alınmadı: ilerleme halkanın parçalarıyla görünür |
+| evilcharts.com | | Açılmadı |

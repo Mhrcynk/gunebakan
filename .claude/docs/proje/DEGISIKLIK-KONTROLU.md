@@ -12,7 +12,7 @@ Yeni düğme biçimi yan uygulamaların bir kısmında eski kalmıştı, kullan�
 ## Dolu ve uzun veriyle bakma (31 Aralık 2026)
 Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek satırdı; kullanıcı "bu tarz arayüz kusurları olmasın" dedi. Boş ve kısa örnekle bakınca görünmüyordu. Her değişiklikten sonra:
 - Ekran dolu ve uzun veriyle açılır: "Her sabah işe başlamadan on dakika yürü" uzunluğunda zincir adı, uzun ad soyad, uzun kitap adı ve yazar, dört haneli sayı, biten kitap ve ders, bağlı ve bağlı olmayan yan uygulama, dört arkadaş.
-- Yan yana ya da alt alta duran aynı türden öğelere (kutu, satır, düğme, etiket) birlikte bakılır: satır sayısı, yükseklik, hiza, boşluk ve noktalama aynı mı? 320, 375, 393 ve 440 genişlik, açık ve koyu.
+- Yan yana ya da alt alta duran aynı türden öğelere (kutu, satır, düğme, etiket) birlikte bakılır: satır sayısı, yükseklik, hiza, boşluk ve noktalama aynı mı? 320, 375, 393 ve 440 genişlik.
 - Sabit açıklama 375 genişlikte tek satıra sığacak kadar kısa yazılır (`satir.test.ts`). Kullanıcının yazdığı ad listede tek satırdır, sığmazsa üç noktayla biter (`oneLine`, yan uygulamada `kisa`), bütünü kendi ekranında okunur.
 - Yan uygulamaya yeni sınıf adı eklenirken üç `stil.css` içinde aynı ad var mı diye aranır.
 
@@ -79,7 +79,7 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 ## Halka çizimi
 - Zincirin sekizi iki yerdedir: ekranda sade (`Figure`), kâğıtta parçalı (`YearPaper`). Ayrıca karşılamada, boş geniş ekranda ve bitişte görünür
 - Sıradaki parça (`nextIn`, yan uygulamada `Dock.siradaki`): Bugün, zincir ekranı, gün sayfası, kapanış, son düzlük, zincirin ucu, Birlikte ve grup halkası, sıralama, defter, ay, gün seçici, karşılama, Nasıl çalışır, widget, dört yan uygulama. Hâlleri: başlamamış (iş günü zinciri de), hiç yapılmamış, yarım, son parça, kapanmış, günü kalmamış hafta
-- `src/lib/pencil.ts` değişirse `npm run build:dock` da çalışır: Sigarayı Bırak ve Kitap Oku halkası aynı dosyadan gelir (`ortak/halka.js`)
+- `src/lib/arcs.ts` değişirse `npm run build:dock` da çalışır: yan uygulamaların halkası aynı dosyadan gelir (`ortak/halka.js`)
 
 ## Ayarlar ve simgeler
 - Ayar satırı, başlık ya da kart değişince Günebakan'daki `Row` ile `ortak/ayar.js` birlikte değişir, dört ayar ekranına bakılır
@@ -99,9 +99,9 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 - Nerede görünür: zincir ekranı (alt göz, yatık şekil, süreli zincirin ortası, ışınlı halka, alttaki satır), birlikte, `aim`, `aim-write`, `aim-day`, `aim-ready`, bitiş, biten zincirler, gün seçildi haberi (`News`), karşılamadaki slogan, Nasıl çalışır, gizlilik sayfası, bildirimler
 - Hâlleri: yazılmadı, sayılıyor, zamanı geldi, gün seçildi, bugün, günü geçti. Tek başına, yalnızca çağrı bekleyen ve dört kişiyle
 
-## Güneşler ve kendi sözü
-- Günün güneşi: Bugün'ün göğü ve dört yan uygulamanın bitiş kutusu (`Sky.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). Dört saatte, açık ve koyu; iş yokken, bir, iki ve dokuz işle; izinli, tatilli, oturmuş ve halkası kapanmış zincirle (`gunes.test.ts`, `haftan.test.ts`)
-- Yılın güneşi: Yıl, yıl sayfası, yeni yıl, kapanış, paylaşılan görsel, Nasıl çalışır
+## Işıklar ve kendi sözü
+- Günün ışığı: Bugün'ün aydınlığı ve dört yan uygulamanın bitiş kutusu (`Aura.tsx`, `ortak/gunes.js`, `Dock.web.tsx` kaydı). İş yokken, bir, iki ve dokuz işle; izinli, tatilli, oturmuş ve halkası kapanmış zincirle (`gunes.test.ts`, `haftan.test.ts`)
+- Yılın ışıkları: Yıl, yıl sayfası, yeni yıl, kapanış, paylaşılan görsel, Nasıl çalışır
 - Kendi sözü (`ownWord.ts`): zincir kutusu, dönüş kartı, dalga, hatırlatma; Sigarayı Bırak dalgası, Kitap Oku ana ekranı, İngilizce Öğren ana ekranı
 
 ## Haftan ve oturan zincir (`week.tsx`)
@@ -152,11 +152,11 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 1. Hem yapma hem bırakma zincirinde doğru mu?
 2. Haftada 1, 4 ve 7 günde doğru mu? Hafta ortasında başlayanda?
 3. Tek zincirde ve dört zincirde, küçük telefonda (320), tarayıcı çubukları açıkken (375x553), bilgisayarda düzgün mü?
-4. Logo ile aynı dilde mi?
+4. Renkler anlamında mı: krem dokunulacak, yanan yapılmış, kor sıradaki? Ekranın kendi baş öğesi var mı?
 5. Yeni ekransa `ARAYUZ-KAYNAKLARI.md` içindeki sitelere bakıldı mı? Sonuç oraya ekran adıyla yazıldı mı?
 6. Bir şey siliniyorsa ya sorulur ya da yerinde "Geri al" durur mu?
 7. Yazı ile zemin farkı 4,5'in, dokunma yeri 44 px'in altında kalan var mı?
-- Her ekran koyu görünümde ve büyük yazıyla da bakılır (320 ve 390 genişlik)
+- Her ekrana büyük yazıyla da bakılır (320 ve 390 genişlik)
 - Tarihin değiştiği ekranda (yıl oku, hafta seçme, defter, geçen hafta) her yıl ve hafta tek tek gezilir: zincir başlamadan önce, arkadaş gelmeden önce, bittikten sonra, gelecek yıl. Dört ayrı bugün ile denenir: yıl sonu, yılın ilk haftası, yıl ortası, sonraki yıl. Her yazı için sorulur: bu cümle o tarihte doğru muydu? Kurallar `zaman.test.ts` içinde
 - Hiza ölçülür, gözle bakılmaz: başlığın, geri okunun, artının ve satır sonundaki okların yeri bütün ekranlarda aynı mı (TASARIM.md, Hiza)
 - Ekran açık dururken gece yarısı geçerse yazılanlar açıldığı güne ve haftaya yazılır
