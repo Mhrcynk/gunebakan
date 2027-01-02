@@ -35,3 +35,7 @@ test('Günebakan: satırlar kutunun içinde', () => {
   const open = [...files('src/app'), ...files('src/components')].filter((f) => /<(Row|PersonRow|LeaveRow)\b/.test(read(f)) && !/<Box rows/.test(read(f)) && !/components\/(Row|Person|LeaveRow)\.tsx$/.test(f));
   expect(open).toEqual([]);
 });
+test('yan uygulamada iç ekrandan dönünce halkanın göğü üst satırı örtmez', () => {
+  expect(css).toMatch(/#ekran:has\(\.gok\) > :not\(:has\(> \.gok\)\) \{ position: relative; z-index: 1; \}/);
+  expect(css).toMatch(/#ekran > :has\(> \.gok\) \{ position: relative; z-index: 0; \}/);
+});

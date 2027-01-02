@@ -40,6 +40,10 @@ ${is(ALAN)} { border-radius: 18px; background: var(--g-kutu); box-shadow: inset 
 .gok path:first-child { fill: var(--g-white); }
 .gok path:last-child { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 #ekran:has(.gok)::before { content: none; }
+/* Ekran değişirken halka kendi katmanını açar, göğü de öne gelirdi: üstündeki satır gökten önde durur. Gök kaymaz, yalnızca belirir */
+#ekran > :has(> .gok) { position: relative; z-index: 0; }
+#ekran:has(.gok) > :not(:has(> .gok)) { position: relative; z-index: 1; }
+#ekran:is(.ileri, .geri) > :has(> .gok) { animation-name: bel; }
 .gok + i { position: absolute; z-index: -1; inset: 8%; border-radius: 50%; background: var(--g-white); }
 ${is(ALAN)}:focus { outline: none; box-shadow: inset 0 0 0 2.5px var(--ink); }
 ${is(BOS, DOLU)} { position: relative; border-radius: 99px; color: var(--ink); }

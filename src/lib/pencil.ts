@@ -64,9 +64,9 @@ const zigzag = (cx: number, cy: number, r: number, gap: number, deg: number, jit
   return out;
 };
 
-export const penWidth = (r: number) => (r < 16 ? 1.4 : r < 34 ? 2.3 : r * 0.13);
-/** Büyük halkanın parçası logodaki gibi kalın ve yuvarlak uçludur */
-const spread = (r: number) => (r < 34 ? Math.max(0.55, 2.8 * (r / 92)) : r * 0.026);
+/** Büyük halkanın kalemi Bugün'deki güneşinkini geçmez: halka büyüdükçe çizgi kalınlaşmaz (2 Ocak 2027, kullanıcı istedi) */
+export const penWidth = (r: number) => (r < 16 ? 1.4 : r < 34 ? 2.3 : Math.min(r * 0.13, 5.8));
+const spread = (r: number) => (r < 34 ? Math.max(0.55, 2.8 * (r / 92)) : Math.min(r * 0.026, 1.2));
 const rayFrom = (r: number) => r + 22 * Math.max(r / 92, 0.18);
 const rayTo = (r: number) => r + 40 * Math.max(r / 92, 0.23);
 
@@ -82,7 +82,7 @@ export const dayStroke = (cx: number, cy: number, r: number, k: number, dir: num
   const s = r / 92;
   const rnd = rng(seed * 97 + k * 13 + 6);
   const off = spread(r);
-  const amp = Math.max(0.35, 1.9 * s);
+  const amp = Math.min(Math.max(0.35, 1.9 * s), 0.9);
   if (k < arcs) {
     const pts = arc(cx, cy, r, k, arcs, 5, amp, 0, rnd).concat(arc(cx, cy, r, k, arcs, 7, amp, off, rnd).reverse(), arc(cx, cy, r, k, arcs, 6, amp, -off, rnd));
     return stroke(pts, k < arcs ? penWidth(r) : Math.min(penWidth(r), 3.8), 'ink', r < 34 ? 0.92 : 1);
@@ -112,7 +112,7 @@ const shareSpan = (r: number, k: number, parts: number, trim = 0): [number, numb
 export const shareStroke = (cx: number, cy: number, r: number, k: number, parts: number, a: number, b: number, seed: number, next = false): Stroke => {
   const rnd = rng(seed * 97 + k * 13 + 6);
   const off = spread(r);
-  const amp = Math.max(0.35, 1.9 * (r / 92));
+  const amp = Math.min(Math.max(0.35, 1.9 * (r / 92)), 0.9);
   const [start, end] = shareSpan(r, k, parts);
   const q = b - a;
   const from = start + (end - start) * a;

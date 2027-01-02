@@ -126,3 +126,5 @@ Kapanışta çıkan eski söz ayın sayfasındaki kutuyla aynıdır: `sand` zemi
 - Yan uygulamaların ana ekranında halkanın arkasında o uygulamanın renginde gök ve ufuk çizgisi vardır (`gokSvg`), Bugün'ün göğüyle aynı el. İç ekranlar aynı rengin yukarıdan sönen ışığıyla başlar (`Glow.tsx`, `dugme.mjs`).
 - Boş ekranın resmi ufkun ardındaki güneştir (`Dawn.tsx`); arkadaş ekranlarında güneşin yerinde boş yer durur.
 - Yazı alanı kutudur, altı çizgili alan yoktur. Alt alta satırlar tek kutudadır (`Box`).
+- Büyük halkanın çizgisi Bugün'deki güneşinkinden kalın olmaz (`penWidth`, yan uygulamada `halka.js` `KALEM`; 2 Ocak 2027, kullanıcı istedi).
+- Yan uygulamada gök halkanın kutusundadır; üstündeki satır `z-index` ile önde tutulur, yoksa geri dönüş hareketinden sonra üst simgeleri örter.

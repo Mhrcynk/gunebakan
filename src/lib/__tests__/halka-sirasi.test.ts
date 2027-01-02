@@ -75,7 +75,7 @@ test('yan uygulamada sıradaki parça aynı kuralla bulunur, yapılan hep koyudu
   expect(siradaki({ gunler, hedef: 5, dolu: 3 }, 4)).toBe(3);
   expect(siradaki({ gunler: [1, 1, 1, 1, null, null, null], hedef: 4, dolu: 4 }, 3)).toBe(-1);
   expect(siradaki({ gunler: [0, 0, 0, 0, 0, 0, 1], hedef: 4, dolu: 1 }, 6)).toBe(-1);
-  const renk = (parca: (number | null)[], o: object) => [...halkaSvg(parca, { renk: 'R', acik: 'A', ...o }).matchAll(/stroke="(R|var\(--g-ink\))" stroke-width="20"/g)].map((m) => (m[1] === 'R' ? 't' : 'k')).join('');
+  const renk = (parca: (number | null)[], o: object) => [...halkaSvg(parca, { renk: 'R', acik: 'A', ...o }).matchAll(/stroke="(R|var\(--g-ink\))" stroke-width="11"/g)].map((m) => (m[1] === 'R' ? 't' : 'k')).join('');
   expect(renk([1, 1, 1, null, null], { sirada: 3 })).toBe('kkkt');
   expect(renk([1, 1, 1, 1, null], { sirada: 4, yeni: 3 })).toBe('kkktkt');
   expect(renk([1, 1, 1], {})).toBe('kkk');
