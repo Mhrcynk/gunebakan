@@ -219,7 +219,7 @@ function FromLink() {
       <Screen warm footer={footer}>
         <Yes when={yes && inside && !to && settle && where === 'open' && !error} run={accept} />
         <Brand size={26} />
-        <Card style={{ backgroundColor: color.kutu, marginTop: 14, paddingTop: 14, paddingBottom: 0 }}>
+        <Card style={{ backgroundColor: color.kutu, marginTop: 16, paddingTop: 12, paddingBottom: 0 }}>
           <View accessible accessibilityRole="header" accessibilityLabel={`${who.ad} ${to ? iki('seni zincirine çağırıyor', 'is inviting you to their chain') : iki('arkadaşın olmak istiyor', 'wants to be your friend')}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Avatar pic={who.resim} size={58} />
@@ -227,14 +227,14 @@ function FromLink() {
             </View>
             <View style={{ flex: 1 }}>
               <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 23 }}>{who.ad}</Txt>
-              <Txt style={{ fontSize: 15.5, lineHeight: 21 }}>{to ? iki('seni zincirine çağırıyor', 'is inviting you to their chain') : iki('arkadaşın olmak istiyor', 'wants to be your friend')}</Txt>
+              <Txt style={{ fontSize: 15, lineHeight: 21 }}>{to ? iki('seni zincirine çağırıyor', 'is inviting you to their chain') : iki('arkadaşın olmak istiyor', 'wants to be your friend')}</Txt>
             </View>
           </View>
           {to && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: color.template, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 14, marginTop: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: color.template, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 12, marginTop: 12 }}>
               <Ring size={46} n={0} goal={to.hedef} />
               <View style={{ flex: 1 }}>
-                <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 16.5, lineHeight: 22 }}>{to.ad}</Txt>
+                <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 22 }}>{to.ad}</Txt>
                 <Txt kind="note">{to.birakma ? iki('Bırakma zinciri, ', 'A quitting chain, ') : ''}{kucult(goalText(to.hedef))}</Txt>
               </View>
             </View>
@@ -251,7 +251,7 @@ function FromLink() {
     <Screen warm footer={footer}>
       <Yes when={yes && inside && !to && settle && where === 'open' && !error} run={accept} />
       <Brand size={26} />
-      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingTop: late ? 14 : 34 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingTop: late ? 12 : 32 }}>
         <Enter x={-14}><View style={{ borderRadius: 70, borderWidth: 4, borderColor: color.white }}><Avatar pic={who.resim} size={116} /></View></Enter>
         <Enter x={14} delay={120} style={{ marginLeft: -18 }}>{inside ? <View style={{ borderRadius: 70, borderWidth: 4, borderColor: color.white }}><Avatar pic={together.me.resim} size={116} /></View> : <EmptySeat size={140} />}</Enter>
       </View>
@@ -304,7 +304,7 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
     }
   };
   const option = (id: string, title: string, note?: string) => (
-    <Press key={id || 'new'} to={0.985} accessibilityRole="radio" accessibilityState={{ checked: pick === id }} onPress={() => setPick(id)} style={[{ minHeight: 56, borderRadius: 30, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 22, paddingVertical: 10, backgroundColor: pick === id ? color.bas : color.kutu }]}>
+    <Press key={id || 'new'} to={0.985} accessibilityRole="radio" accessibilityState={{ checked: pick === id }} onPress={() => setPick(id)} style={[{ minHeight: 56, borderRadius: 28, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 8, backgroundColor: pick === id ? color.bas : color.kutu }]}>
       <View style={{ flex: 1 }}>
         <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 24, ...(pick === id && { color: color.onBas }) }}>{title}</Txt>
         {!!note && <Txt kind="note" style={pick === id && { color: color.onBas }}>{note}</Txt>}
@@ -324,20 +324,20 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
       <PageHead title={iki('Hangi zincirinle?', 'With which chain?')} onBack={onBack} />
       {ring && <View style={{ alignItems: 'center', marginTop: 6 }}>{ring}</View>}
       <Txt style={{ marginTop: 6 }}><Txt style={{ fontFamily: font.heavy }}>{andList([from, ...shortNames(names)])}</Txt> {iki('ile', 'and you will run')} <Txt style={{ fontFamily: font.heavy }}>{theirs.name}</Txt> {iki('zincirini yürüteceksin. Adı ve gün sayısı aynı olmak zorunda değil.', 'together. The name and the number of days don’t have to match.')}</Txt>
-      {free.length > 0 && <View accessibilityRole="radiogroup" accessibilityLabel={iki('Zincir', 'Chain')} style={{ gap: 8, marginTop: 18 }}>{option('', iki('Yeni zincir aç', 'Start a new chain'))}{free.map((c) => option(c.id, c.name, ruleOf(c, today)))}</View>}
+      {free.length > 0 && <View accessibilityRole="radiogroup" accessibilityLabel={iki('Zincir', 'Chain')} style={{ gap: 8, marginTop: 20 }}>{option('', iki('Yeni zincir aç', 'Start a new chain'))}{free.map((c) => option(c.id, c.name, ruleOf(c, today)))}</View>}
       {!pick && (
         <Enter y={8}>
-          <View style={{ marginTop: 22 }}><Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => setQuit(v === 'quit')} options={[{ value: 'do', label: iki('Yapacağım', 'I’ll do it') }, { value: 'quit', label: iki('Bırakacağım', 'I’ll quit it') }]} /></View>
+          <View style={{ marginTop: 24 }}><Chips<string> value={quit ? 'quit' : 'do'} onChange={(v) => setQuit(v === 'quit')} options={[{ value: 'do', label: iki('Yapacağım', 'I’ll do it') }, { value: 'quit', label: iki('Bırakacağım', 'I’ll quit it') }]} /></View>
           <Shake times={missing}>
             <Field label={quit ? iki('Neyi bırakıyorsun?', 'What are you quitting?') : iki('Neyi yapacaksın?', 'What will you do?')} value={text} onChangeText={(v) => (setText(v), setMissing(0))} maxLength={40} style={{ marginTop: 20 }} />
             {missing > 0 && <Txt kind="note" style={{ marginTop: 6, color: color.danger }}>{quit ? iki('Önce neyi bıraktığını yaz.', 'First write what you’re quitting.') : iki('Önce ne yapacağını yaz.', 'First write what you’ll do.')}</Txt>}
           </Shake>
-          <Txt kind="label" style={{ marginTop: 22, marginBottom: 6 }}>{quit ? iki('Haftada kaç gün direneceksin?', 'How many days a week will you resist?') : iki('Haftada kaç gün?', 'How many days a week?')}</Txt>
+          <Txt kind="label" style={{ marginTop: 24, marginBottom: 6 }}>{quit ? iki('Haftada kaç gün direneceksin?', 'How many days a week will you resist?') : iki('Haftada kaç gün?', 'How many days a week?')}</Txt>
           <GoalPicker value={goal} onChange={setGoal} />
           <Txt kind="note" style={{ marginTop: 8 }}>{iki('Bugün başlar. Hatırlatma saatini ve nedenini sonra Düzenle’den yazabilirsin.', 'It starts today. You can set the reminder time and your reason later in Edit.')}</Txt>
         </Enter>
       )}
-      <Txt kind="label" style={{ marginTop: 24, marginBottom: 10 }}>{ring ? iki('Seni böyle görecekler', 'They’ll see you like this') : iki('Seni böyle görecek', 'They’ll see you like this')}</Txt>
+      <Txt kind="label" style={{ marginTop: 24, marginBottom: 12 }}>{ring ? iki('Seni böyle görecekler', 'They’ll see you like this') : iki('Seni böyle görecek', 'They’ll see you like this')}</Txt>
       <Person pic={together.me.resim} name={together.me.ad} right={<Button small look="outline" title={iki('Değiştir', 'Change')} accessibilityLabel={iki('Adını ve resmini değiştir', 'Change your name and picture')} onPress={() => router.push('/profile')} />} />
       {ring && <><Txt kind="label" style={{ marginTop: 24 }}>{iki('Neleri görecekler?', 'What will they see?')}</Txt><WhatTheySee /></>}
     </Screen>

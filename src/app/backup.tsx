@@ -51,14 +51,14 @@ export default function BackupPage() {
     <Screen>
       <PageHead title={iki('Yedek', 'Backup')} onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
       <Txt>{iki('Zincirlerin, yazdığın cümleler ve yan uygulamalardaki kayıtların tek dosyada durur. Özel notların da içindedir, dosyayı kendine sakla.', 'Your chains, the sentences you wrote and your records in the side apps go into one file. Your private notes are in it too, so keep the file to yourself.')}</Txt>
-      <Button title={iki('Dosyaya kaydet', 'Save to a file')} disabled={!any} onPress={save} style={{ marginTop: 18 }} />
+      <Button title={iki('Dosyaya kaydet', 'Save to a file')} disabled={!any} onPress={save} style={{ marginTop: 20 }} />
       <Result note={saved} />
-      <Txt kind="label" accessibilityRole="header" style={{ marginTop: 30 }}>{iki('Geri yükle', 'Restore')}</Txt>
+      <Txt kind="label" accessibilityRole="header" style={{ marginTop: 32 }}>{iki('Geri yükle', 'Restore')}</Txt>
       <Txt style={{ marginTop: 4 }}>{iki('Eksik olanlar eklenir, şimdiki kayıtların silinmez.', 'What’s missing is added, your current record isn’t deleted.')}</Txt>
-      <Button title={iki('Dosya seç', 'Choose a file')} look="outline" onPress={load} style={{ marginTop: 14 }} />
+      <Button title={iki('Dosya seç', 'Choose a file')} look="outline" onPress={load} style={{ marginTop: 16 }} />
       <Result note={loaded} />
       <View style={{ flex: 1 }} />
-      <Txt kind="note" style={{ marginTop: 26 }}>{iki('İngilizce Öğren ve Sigarayı Bırak’taki ses kayıtların dosyaya girmez. Arkadaşların da girmez, onlar hesabında durur.', 'Your voice recordings in Learn English and Quit Smoking don’t go into the file. Neither do your friends, they stay in your account.')}</Txt>
+      <Txt kind="note" style={{ marginTop: 28 }}>{iki('İngilizce Öğren ve Sigarayı Bırak’taki ses kayıtların dosyaya girmez. Arkadaşların da girmez, onlar hesabında durur.', 'Your voice recordings in Learn English and Quit Smoking don’t go into the file. Neither do your friends, they stay in your account.')}</Txt>
     </Screen>
   );
 }

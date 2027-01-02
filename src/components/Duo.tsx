@@ -53,7 +53,7 @@ export function EmptySeat({ size, label }: { size: number; label?: string }) {
           </>
         )}
       </Svg>
-      {!!label && <Txt style={{ fontFamily: font.heavy, fontSize: 19 }}>{label}</Txt>}
+      {!!label && <Txt style={{ fontFamily: font.heavy, fontSize: 18 }}>{label}</Txt>}
     </View>
   );
 }

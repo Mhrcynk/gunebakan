@@ -29,8 +29,8 @@ function AimScreen() {
       {!s && !waiting && !chain.archived && (
         <View>
           <View style={{ alignItems: 'center', marginTop: 20 }}><Spark /></View>
-          <Txt style={{ marginTop: 18, textAlign: 'center' }}>{iki('Halkaların kapanınca yapacağın bir şey yaz. Kaçan hafta onu silmez, bir hafta ileri kaydırır.', 'Write something you’ll do when your rings close. A missed week doesn’t erase it, it moves it one week ahead.')}</Txt>
-          <Button title={iki('Zincirin ucuna yaz', 'Write at the end of the chain')} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id } })} style={{ marginTop: 18 }} />
+          <Txt style={{ marginTop: 20, textAlign: 'center' }}>{iki('Halkaların kapanınca yapacağın bir şey yaz. Kaçan hafta onu silmez, bir hafta ileri kaydırır.', 'Write something you’ll do when your rings close. A missed week doesn’t erase it, it moves it one week ahead.')}</Txt>
+          <Button title={iki('Zincirin ucuna yaz', 'Write at the end of the chain')} onPress={() => router.push({ pathname: '/aim-write/[id]', params: { id } })} style={{ marginTop: 20 }} />
         </View>
       )}
       <DoneList chain={chain} />

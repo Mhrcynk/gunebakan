@@ -14,10 +14,10 @@ export { Chips } from './Chips';
 type Kind = 'display' | 'title' | 'body' | 'label' | 'strong' | 'note';
 const kinds: Record<Kind, TextStyle> = {
   display: { fontFamily: font.heavy, fontSize: 38, lineHeight: 46, letterSpacing: -0.6 },
-  title: { fontFamily: font.heavy, fontSize: 28, lineHeight: 35, letterSpacing: -0.3 },
+  title: { fontFamily: font.heavy, fontSize: 28, lineHeight: 35 },
   body: { fontFamily: font.regular, fontSize: 17, lineHeight: 25 },
   label: { fontFamily: font.regular, fontSize: 17, lineHeight: 24, color: color.mute },
-  strong: { fontFamily: font.heavy, fontSize: 19, lineHeight: 25 },
+  strong: { fontFamily: font.heavy, fontSize: 18, lineHeight: 25 },
   note: { fontFamily: font.regular, fontSize: 15, lineHeight: 21, color: color.mute },
 };
 const TITLE_CAP = 1.15;
@@ -55,7 +55,7 @@ export const fit = (text: string, width: number, size: number, lines = 1): TextS
   // Büyük yazıda başlık ayrıca büyür (Txt), sığacağı yer ona göre hesaplanır
   const fontSize = Math.min(size, Math.floor(width / (perLine * 0.55) / Math.min(textScale(), TITLE_CAP)));
   // Büyük İ, Ö ve Ü'nün noktası satırın üstüne değer, kesilmesin. Yazının yeri değişmez
-  return { fontSize, lineHeight: Math.round(fontSize * 1.22), paddingTop: 3, marginTop: -3 };
+  return { fontSize, lineHeight: Math.round(fontSize * 1.22), paddingTop: 4, marginTop: -4 };
 };
 
 /** Tek satırda durması gereken not: sığmayacaksa kısası yazar. Eni harf sayısından hesaplanır, tarayıcıda yazı ölçülmeden önce de doğrudur */
@@ -66,8 +66,8 @@ export const sized = (say: (short: boolean) => string, width: number, size = 15)
 
 type IconName = keyof typeof ICONS;
 const isMark = (n: string): n is IconName => n in ICONS;
-/** Yapılmış olanın zemini: yanan renk ve çevresine vuran ışık */
-export const LIT: ViewStyle = { backgroundColor: color.dolgu, ...(Platform.OS === 'web' && ({ backgroundImage: `linear-gradient(140deg, ${color.acik}, ${color.dolgu})`, boxShadow: `0 0 22px color-mix(in srgb, ${color.dolgu} 42%, transparent)` } as object)) };
+/** Yapılmış olanın zemini: düz yanan renk. Işık ve geçiş yalnızca ekranın baş öğesinde olur (halka, kapanış) */
+export const LIT: ViewStyle = { backgroundColor: color.dolgu };
 type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName | SimgeName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; /** Yazının rengi, yalnızca yazı düğmesinde */ tint?: string; accessibilityRole?: 'button' | 'link' };
 /** solid: ekranın ana işi, krem. outline ve danger: ikinci iş, kenarlı. text: yalnızca yazı. Yanan renk düğmede kullanılmaz, o yapılmış demektir (DoneButton) */
 export function Button({ title, onPress, look = 'solid', small, icon, iconAfter, accessibilityLabel, style, disabled, tint: own, accessibilityRole = 'button' }: ButtonProps) {
@@ -85,7 +85,7 @@ export function Button({ title, onPress, look = 'solid', small, icon, iconAfter,
       hoverStyle={look === 'solid' ? { backgroundColor: color.hover } : { backgroundColor: color.press }}
     >
       {!iconAfter && mark}
-      <Text maxFontSizeMultiplier={1.25} style={grow({ fontFamily: look === 'text' ? font.heavy : font.bold, fontSize: small ? 16 : look === 'text' ? 17 : 19, color: tint, textAlign: 'center' }, scale, small ? 1.12 : 1.2)}>
+      <Text maxFontSizeMultiplier={1.25} style={grow({ fontFamily: look === 'text' ? font.heavy : font.bold, fontSize: small ? 16 : look === 'text' ? 17 : 18, color: tint, textAlign: 'center' }, scale, small ? 1.12 : 1.2)}>
         {birarada(title)}
       </Text>
       {iconAfter && mark}
@@ -146,14 +146,14 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 58, borderRadius: 30, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10 },
+  button: { minHeight: 56, borderRadius: 28, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 8 },
   solid: { backgroundColor: color.bas },
   outline: { backgroundColor: color.kutu, borderWidth: 1.5, borderColor: color.own },
   danger: { backgroundColor: color.kutu, borderWidth: 1.5, borderColor: color.danger },
-  text: { minHeight: 46, borderRadius: 23 },
-  small: { minHeight: 44, borderRadius: 22, paddingHorizontal: 17, paddingVertical: 6, gap: 6 },
+  text: { minHeight: 48, borderRadius: 24 },
+  small: { minHeight: 44, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 6, gap: 6 },
   icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  input: { minHeight: 54, marginTop: 4, borderBottomWidth: 2, borderColor: color.own, borderRadius: 0, backgroundColor: 'transparent', fontFamily: font.heavy, fontSize: 21, color: color.ink, paddingVertical: 10, paddingHorizontal: 0 },
-  area: { marginTop: 8, borderBottomWidth: 0, borderRadius: 20, backgroundColor: color.kutu, fontFamily: font.regular, fontSize: 18, lineHeight: 26, paddingVertical: 15, paddingHorizontal: 18, minHeight: 88, textAlignVertical: 'top' },
-  card: { backgroundColor: color.kutu, borderRadius: 24, paddingHorizontal: 20, paddingVertical: 18 },
+  input: { minHeight: 56, marginTop: 4, borderBottomWidth: 2, borderColor: color.own, borderRadius: 0, backgroundColor: 'transparent', fontFamily: font.heavy, fontSize: 20, color: color.ink, paddingVertical: 8, paddingHorizontal: 0 },
+  area: { marginTop: 8, borderBottomWidth: 0, borderRadius: 20, backgroundColor: color.kutu, fontFamily: font.regular, fontSize: 18, lineHeight: 26, paddingVertical: 16, paddingHorizontal: 16, minHeight: 88, textAlignVertical: 'top' },
+  card: { backgroundColor: color.kutu, borderRadius: 24, paddingHorizontal: 20, paddingVertical: 16 },
 });

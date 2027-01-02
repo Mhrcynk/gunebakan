@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { LOGO_HALKA, LOGO_ISIK, LOGO_KALIN, LOGO_KARE } from '../../ortak/logo';
 import { color } from '@/theme';
@@ -10,9 +10,8 @@ export const APP_NAME = 'Günebakan';
 /** Uygulamanın işareti: kapanmış halka ve ortasındaki ışık (ortak/logo.js) */
 export const Logo = ({ size }: { size: number }) => (
   <Svg width={size} height={size} viewBox={`${LOGO_KARE.x} ${LOGO_KARE.y} ${LOGO_KARE.en} ${LOGO_KARE.boy}`}>
-    <Defs><LinearGradient id="logo" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={color.acik} /><Stop offset="1" stopColor={color.dolgu} /></LinearGradient></Defs>
     <Path d={LOGO_HALKA} fill="none" stroke={color.dolgu} strokeWidth={LOGO_KALIN} strokeLinecap="round" />
-    <Circle {...LOGO_ISIK} fill="url(#logo)" />
+    <Circle {...LOGO_ISIK} fill={color.acik} />
   </Svg>
 );
 

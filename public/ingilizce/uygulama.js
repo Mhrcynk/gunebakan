@@ -338,6 +338,7 @@
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
     // Alttaki çubuk ana ekranda, kayıt beklenirken ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
     const evde = !!ekran.querySelector('[data-ev]');
+    ekran.classList.toggle('isikli', evde);
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-bekle]') && Dock.dockVar());
     Dock.dockKoy(dockta ? { aktif: 'bugun', uygulama: 'ingilizce' } : null);
@@ -732,7 +733,7 @@
       : tam && ust1 && !hafta(ust1).adim.length ? [iki(`${ust1} seviyesine bak`, `Look at level ${ust1}`), C.seviyeler[ust1].haftalar[0].ad, seviyeSec]
       : olc && n > 0 ? [olc, iki('3-4 dakikalık test', 'A 3 to 4 minute test'), olcumBasla] : null;
     goster(yon,
-      el('div', { class: 'bas', 'data-ev': '1' }, marka(kucukHalka()), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu basSeviye', 'aria-label': iki(`Seviyen ${seviye()}, değiştir`, `Your level is ${seviye()}, change it`), on: seviyeSec }, seviye()), el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Kelimelerim', 'My words'), on: () => kelimelerim(), html: `<i>${Dock.simge('kelime', 25)}</i><span>${iki('Kelimeler', 'Words')}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 27) }))),
+      el('div', { class: 'bas', 'data-ev': '1' }, marka(kucukHalka()), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu basSeviye', 'aria-label': iki(`Seviyen ${seviye()}, değiştir`, `Your level is ${seviye()}, change it`), on: seviyeSec }, seviye()), el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Kelimelerim', 'My words'), on: () => kelimelerim(), html: `<i>${Dock.simge('kelime', 28)}</i><span>${iki('Kelimeler', 'Words')}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 28) }))),
       el('div', { class: 'haftaBas' }, el('b', {}, H.ad), el('span', {}, tam ? iki('Ders bitti', 'Lesson finished') : bugunBitti() ? iki(`Sırada ${n + 1}. adım`, `Step ${n + 1} is next`) : iki(`${n + 1}. adım, 12 dakika`, `Step ${n + 1}, 12 minutes`))),
       konusma(n),
       el('div', { class: 'adimlar' }, adimlar),
@@ -937,7 +938,7 @@
     const orta = el('div', { class: 'kelime' }, el('p', { class: 'soru' }, iki('İngilizcesi neydi? Sesli söyle.', 'Which word is it? Say it out loud.')), el('div', { class: iki('buyuk', 'cumle orta27') }, k.tr));
     const alt = el('div', { class: 'alt' }, dugme(iki('Göster', 'Show'), () => {
       const dinlet = () => dizi(() => soyle(w, 0.8), () => soyle(k.en));
-      const o = el('button', { type: 'button', class: 'ornek belir' }, el('b', { lang: 'en', style: 'font-size:calc(30px * var(--g-y2, 1))' }, w), el('b', { lang: 'en', style: 'margin-top:6px' }, k.en), k.trc && el('span', {}, k.trc));
+      const o = el('button', { type: 'button', class: 'ornek belir' }, el('b', { lang: 'en', style: 'font-size:calc(28px * var(--g-y2, 1))' }, w), el('b', { lang: 'en', style: 'margin-top:6px' }, k.en), k.trc && el('span', {}, k.trc));
       o.addEventListener('click', () => calarken(o, dinlet));
       orta.append(o);
       alt.replaceChildren(el('div', { class: 'iki' }, dugme(iki('Unutmuşum', 'I forgot'), () => cevap(false), 'dugme bos'), dugme(iki('Hatırladım', 'I remembered'), () => cevap(true))));
@@ -1074,7 +1075,7 @@
       docklu(ust(iki('Seviyen', 'Your level'))),
       el('div', { class: 'orta' },
         el('p', { class: 'giris' }, iki('Cümlelere bak: rahat anladığın ama kendin kuramadığın seviye sana uygundur.', 'The right level: sentences you understand easily but can’t build yet.')),
-        el('div', { class: 'yigin', style: 'margin-top:14px' }, Kayit.SEVIYELER.map((s) => {
+        el('div', { class: 'yigin', style: 'margin-top:16px' }, Kayit.SEVIYELER.map((s) => {
           const x = C.seviyeler[s];
           const biten = hafta(s).adim.length;
           return el('button', { type: 'button', class: s === simdi ? 'seviyeK sec' : 'seviyeK', 'aria-pressed': String(s === simdi), on: () => seviyeyeGec(s) },
@@ -1084,7 +1085,7 @@
               el('span', {}, x.ne), el('span', { class: 'seviyeOrnek', lang: 'en' }, x.haftalar[0].kalip.en),
               biten > 0 && el('span', { class: 'seviyeNot' }, biten >= 5 ? iki('İlk dersi bitti', 'First lesson finished') : iki(`İlk dersin ${biten} adımı bitti`, `${biten} of 5 steps done in the first lesson`))));
         })),
-        el('p', { class: 'sessiz', style: 'margin-top:14px' }, iki('Değiştirince kelimelerin ve bitirdiğin adımlar kaybolmaz.', 'Your words and finished steps stay when you change it.'))),
+        el('p', { class: 'sessiz', style: 'margin-top:16px' }, iki('Değiştirince kelimelerin ve bitirdiğin adımlar kaybolmaz.', 'Your words and finished steps stay when you change it.'))),
       el('div', { class: 'alt' }, dugme(l ? iki('Testi yeniden çöz', 'Take the test again') : iki('Testle bul', 'Find it with a test'), sinavBasla, 'dugme bos')),
     );
   }
@@ -1246,7 +1247,7 @@
         docklu(Dock.ayarBasi(eve)),
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
-            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, iki('Kelimelerin ve derslerin hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.', 'Your words and lessons are kept in your account. Your voice recordings stay only on this device. You can change your name and picture in Günebakan.')), dugme(iki('Çıkış yap', 'Sign out'), cikis, 'kucuk')]
+            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:12px' }, iki('Kelimelerin ve derslerin hesabında durur. Ses kayıtların yalnızca bu cihazda kalır. Adını ve resmini Günebakan’dan değiştirirsin.', 'Your words and lessons are kept in your account. Your voice recordings stay only on this device. You can change your name and picture in Günebakan.')), dugme(iki('Çıkış yap', 'Sign out'), cikis, 'kucuk')]
             : [el('b', {}, S.uid ? iki('Oturumun kapandı', 'You’ve been signed out') : iki('Kaydın yalnızca bu cihazda', 'Your data is only on this device')), el('p', {}, S.uid ? iki('Girince buradaki kaydın hesabına gider.', 'When you sign in, the data here goes to your account.') : iki(`${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`, `${Dock.kayip()} If you sign in with the account you use in Günebakan, it’s kept there too.`)), giris], hata),
           Dock.ayarSatiri({ ad: 'zincir', baslik: iki('Günebakan zinciri', 'Günebakan chain'), not: S.ayar.zincir ? S.ayar.zincir.ad : iki('Bağlı değil, dokunup seç', 'Not linked, tap to choose'), kisa: true, on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
           Dock.ayarSatiri({ ad: 'seviye', baslik: iki('Seviye', 'Level'), not: `${seviye()}, ${C.seviyeler[seviye()].ad}`, on: seviyeSec }),
@@ -1398,7 +1399,7 @@
       })();
       const yuva = el('div', { class: parca.length > 7 ? 'yuva sik' : 'yuva', role: 'group', 'aria-label': iki('Kurduğun cümle', 'The sentence you built') });
       const havuz = el('div', { class: parca.length > 7 ? 'taslar sik' : 'taslar' }, taslar);
-      const not = el('p', { class: 'sessiz', 'aria-live': 'polite', style: 'min-height:22px' }, iki('Kelimelere sırayla dokun.', 'Tap the words in order.'));
+      const not = el('p', { class: 'sessiz', 'aria-live': 'polite', style: 'min-height:24px' }, iki('Kelimelere sırayla dokun.', 'Tap the words in order.'));
       const alt = el('div', { class: 'alt' }, not, dugme(iki('Kalıba bak', 'See the pattern'), () => sayfa(iki('Dersin kalıbı', 'The pattern'), kalipKarti()), 'yazi'));
       const tasi = (t) => {
         if (bitti) return;
@@ -1448,7 +1449,7 @@
     const ac = () => {
       if (!gizli) return;
       gizli = false;
-      cevap.replaceChildren(...[el('div', { class: 'cumle orta27 belir', lang: 'en', style: 'margin-top:14px' }, en), oku && el('div', {}, oku), dinlet].filter(Boolean));
+      cevap.replaceChildren(...[el('div', { class: 'cumle orta27 belir', lang: 'en', style: 'margin-top:16px' }, en), oku && el('div', {}, oku), dinlet].filter(Boolean));
     };
     const mik = mikDugme((blob) => {
       ses = blob;
@@ -1471,7 +1472,7 @@
       yer.koy(i);
       if (i >= H.soyle.length) return son();
       const s = H.soyle[i];
-      soylet({ gun, oran: i / H.soyle.length, en: s.en, okunus: s.ok, gizli: true, sn: 12, govde: [el('p', { class: 'soru', style: 'margin-top:18px' }, iki('İngilizcesini söyle', 'Say it in English')), el('div', { class: 'cumle orta27', style: 'margin-top:4px' }, s.tr)], son: () => { i++; kart(); } });
+      soylet({ gun, oran: i / H.soyle.length, en: s.en, okunus: s.ok, gizli: true, sn: 12, govde: [el('p', { class: 'soru', style: 'margin-top:20px' }, iki('İngilizcesini söyle', 'Say it in English')), el('div', { class: 'cumle orta27', style: 'margin-top:4px' }, s.tr)], son: () => { i++; kart(); } });
     };
     kart();
   }
@@ -1512,7 +1513,7 @@
     let ses = null;
     const ornek = el('div', { class: 'cevapK' });
     const ornekB = dugme(iki('Örneği göster', 'Show an example'), () => {
-      const o = el('button', { type: 'button', class: 'ornek belir', style: 'margin-top:14px' }, el('b', { lang: 'en' }, K.ornek));
+      const o = el('button', { type: 'button', class: 'ornek belir', style: 'margin-top:16px' }, el('b', { lang: 'en' }, K.ornek));
       o.addEventListener('click', () => calarken(o, () => de(K.ornek, 0.65)));
       ornek.replaceChildren(o);
       calarken(o, () => de(K.ornek));
@@ -1540,7 +1541,7 @@
     const turkce = ([b, i, e]) => `${buyut(bul(D.boy, b))} boy ${e ? bul(D.ek, e) + ' ' : ''}bir ${bul(D.icecek, i)}`;
     const ingilizce = ([b, i, e]) => `Can I have a ${b} ${i}${e ? ' ' + e : ''}, please?`;
     const sec = ['small', 'tea', null];
-    const cumle = el('div', { class: 'cumle', lang: 'en', style: 'margin-top:14px', 'aria-live': 'polite' });
+    const cumle = el('div', { class: 'cumle', lang: 'en', style: 'margin-top:16px', 'aria-live': 'polite' });
     const tr = iki(el('p', { class: 'tr' }), null);
     const ekler = el('div', { class: 'grup' });
     const gruplar = [el('div', { class: 'grup' }), el('div', { class: 'grup' }), ekler];

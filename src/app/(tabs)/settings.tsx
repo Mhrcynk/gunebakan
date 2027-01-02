@@ -53,13 +53,13 @@ export default function Settings() {
   return (
     <Screen>
       {word ? (
-        <Press to={0.99} accessibilityRole="button" accessibilityLabel={iki(`Yazmıştın: ${word}. Defterini aç`, `You wrote: ${word}. Open your notebook`)} onPress={() => router.push('/book')} style={{ paddingTop: 10, paddingBottom: 14 }}>
+        <Press to={0.99} accessibilityRole="button" accessibilityLabel={iki(`Yazmıştın: ${word}. Defterini aç`, `You wrote: ${word}. Open your notebook`)} onPress={() => router.push('/book')} style={{ paddingTop: 8, paddingBottom: 12 }}>
           <Txt style={{ color: color.mute }}>{iki('Yazmıştın', 'You wrote')}</Txt>
-          <Txt kind="title" numberOfLines={4} style={{ marginTop: 4, ...(word.length > 60 && { fontSize: 23, lineHeight: 30 }) }}>{word}</Txt>
+          <Txt kind="title" numberOfLines={4} style={{ marginTop: 4, ...(word.length > 60 && { fontSize: 24, lineHeight: 30 }) }}>{word}</Txt>
         </Press>
       ) : <TabHead title={iki('Ben', 'Me')} />}
       {cloud.status === 'in' && (
-        <Box rows><Press to={0.985} accessibilityRole="button" accessibilityLabel={iki(`${together.me.ad}, adını ve resmini değiştir`, `${together.me.ad}, change your name and picture`)} onPress={() => router.push('/profile')} style={{ paddingVertical: 14 }}>
+        <Box rows><Press to={0.985} accessibilityRole="button" accessibilityLabel={iki(`${together.me.ad}, adını ve resmini değiştir`, `${together.me.ad}, change your name and picture`)} onPress={() => router.push('/profile')} style={{ paddingVertical: 12 }}>
           <Person pic={together.me.resim} name={together.me.ad} note={cloud.email} noteLines={1} right={<Chevron />} />
         </Press></Box>
       )}
@@ -67,16 +67,16 @@ export default function Settings() {
         <Card style={{ marginTop: 12 }}>
           <Txt kind="strong">{iki('Kayıtların yalnızca bu cihazda', 'Your record is only on this device')}</Txt>
           <Txt style={{ marginTop: 2 }}>{iki(`${state.chains.length ? `${loss()} ` : ''}Giriş yaparsan zincirlerin hesabında saklanır, her cihazda açılır.`, `${state.chains.length ? `${loss()} ` : ''}If you sign in, your chains are kept in your account and open on every device.`)}</Txt>
-          <Button title={iki('Google ile giriş yap', 'Sign in with Google')} onPress={cloud.signIn} disabled={cloud.status === 'loading'} style={{ marginTop: 14 }} />
+          <Button title={iki('Google ile giriş yap', 'Sign in with Google')} onPress={cloud.signIn} disabled={cloud.status === 'loading'} style={{ marginTop: 16 }} />
         </Card>
       )}
-      {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
-      <View style={{ flexDirection: 'row', marginTop: 22, marginHorizontal: -6 }}>
+      {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 12 }}>{cloud.error}</Txt></Enter>}
+      <View style={{ flexDirection: 'row', marginTop: 24, marginHorizontal: -6 }}>
         {SISTERS.map((s) => {
           // Dört adın dördü de iki satırdır, daireler aynı hizada kalır
           const [first, ...rest] = s.name.split(' ');
           return (
-            <Press key={s.id} to={0.92} accessibilityRole="link" accessibilityLabel={`${s.name}. ${s.about}`} onPress={() => openSister(s)} style={{ flex: 1, alignItems: 'center', gap: 9 }}>
+            <Press key={s.id} to={0.92} accessibilityRole="link" accessibilityLabel={`${s.name}. ${s.about}`} onPress={() => openSister(s)} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
               <SvgXml xml={logoSvg(s.id)} width={62} height={62} />
               <Txt maxFontSizeMultiplier={1.15} style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 19, textAlign: 'center' }}>{`${first}\n${rest.join(' ')}`}</Txt>
             </Press>
@@ -96,7 +96,7 @@ export default function Settings() {
       <Row title={iki('Gizlilik', 'Privacy')} note={iki('Ne nerede durur', 'What’s kept where')} onPress={openPrivacy} />
       </Box>
       {cloud.status === 'in' && (
-        <View style={{ marginTop: 18 }}>
+        <View style={{ marginTop: 20 }}>
           <Collapse open={!asking && !erase}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <Button small title={iki('Çıkış yap', 'Sign out')} look="outline" onPress={() => setAsking(true)} style={{ flexGrow: 1, flexBasis: 140 }} />
@@ -106,7 +106,7 @@ export default function Settings() {
           <Collapse open={!!erase}>
             <Txt kind="strong">{iki('Hesabın silinsin mi?', 'Delete your account?')}</Txt>
             <Txt style={{ marginTop: 2 }}>{iki(`Zincirlerin, notların ve yan uygulamalardaki kayıtların Google’dan ve bu cihazdan silinir.${mates.length || friends.length ? ' Arkadaşların artık seni göremez, listelerinden çıkarsın.' : ''} Geri alınamaz. Google ile bir kez daha girmen istenebilir.`, `Your chains, your notes and your records in the side apps are deleted from Google and from this device.${mates.length || friends.length ? ' Your friends can no longer see you, and you leave their lists.' : ''} This can’t be undone. You may be asked to sign in with Google once more.`)}</Txt>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
               <Button small title={erase === 'busy' ? iki('Siliniyor', 'Deleting') : iki('Evet, hepsini sil', 'Yes, delete everything')} look="danger" disabled={erase === 'busy'} onPress={() => { setErase('busy'); cloud.erase().then((ok) => !ok && setErase('ask')); }} />
               <Button small title={iki('Vazgeç', 'Cancel')} look="text" disabled={erase === 'busy'} onPress={() => setErase('')} />
             </View>
@@ -114,7 +114,7 @@ export default function Settings() {
           <Collapse open={asking}>
             <Txt kind="strong">{iki('Çıkış yapılsın mı?', 'Sign out?')}</Txt>
               <Txt style={{ marginTop: 4 }}>{iki('Zincirlerin Google hesabında kalır, bu cihazdan kaldırılır. Yan uygulamalardan da çıkılır, oradaki kayıtların bu cihazda durur.', 'Your chains stay in your Google account and are removed from this device. You’ll be signed out of the side apps too, but their records stay on this device.')}</Txt>
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
               <Button small title={iki('Evet, çık', 'Yes, sign out')} onPress={leave} />
               <Button small title={iki('Vazgeç', 'Cancel')} look="text" onPress={() => setAsking(false)} />
             </View>

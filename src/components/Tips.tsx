@@ -24,7 +24,7 @@ export const useHomeTip = (): { tip: HomeTip | null; close: () => void } => {
 function TipCard({ title, body, children }: { title: string; body: string; children: ReactNode }) {
   return (
     <Enter y={10} style={{ paddingHorizontal: 24 }}>
-      <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
+      <Card style={{ marginTop: 16, paddingHorizontal: 16, paddingVertical: 12 }}>
         <View accessibilityLiveRegion="polite">
           <Txt kind="strong">{title}</Txt>
           <Txt style={{ marginTop: 4, color: color.soft }}>{body}</Txt>
@@ -76,7 +76,7 @@ export const useChainTip = (): { on: boolean; close: () => void } => {
 export function LineTip({ onClose }: { onClose: () => void }) {
   return (
     <Enter y={6}>
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 12 }}>
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 }}>
         <Txt style={{ flex: 1, fontSize: 16, lineHeight: 22 }}>{iki('Her halka bir hafta. İçindeki tarih, o haftanın pazartesisi.', 'Each ring is one week. The date inside is that week’s Monday.')}</Txt>
         <Button small look="outline" title={iki('Tamam', 'OK')} accessibilityLabel={iki('İpucunu kapat', 'Close the tip')} onPress={onClose} />
       </Card>

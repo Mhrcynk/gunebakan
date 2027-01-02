@@ -29,7 +29,7 @@ export default function LeaveScreen() {
       <Txt>{iki('Bu günlerde iş günü zincirlerin senden bir şey beklemez, hatırlatma da gelmez.', 'On these days your workday chains expect nothing from you, and no reminders come.')}</Txt>
       <Button title={iki('İzin ekle', 'Add days off')} icon="plus" onPress={() => router.push('/leave-add')} style={{ marginTop: 16 }} />
       {all.length + working.length > 0 && (
-        <Box rows style={{ marginTop: 18 }}>
+        <Box rows style={{ marginTop: 20 }}>
           {working.map((d) => <Row key={`w${d}`} title={formatDayLong(d)} note={iki(`${holidayOf(d) ?? 'Tatil'}, çalışıyorsun`, `${holidayOf(d) ?? 'Holiday'}, you’re working`)} right={<Button small look="outline" title={iki('Kaldır', 'Remove')} accessibilityLabel={iki(`${formatDayLong(d)}: yeniden tatil olsun`, `${formatDayLong(d)}: make it a holiday again`)} onPress={() => dispatch({ type: 'working', day: d, on: false })} />} />)}
           {all.map((l) => {
             const now = l.from <= today && l.to >= today;
@@ -37,10 +37,10 @@ export default function LeaveScreen() {
           })}
         </Box>
       )}
-      <Box rows style={{ marginTop: 14 }}>
+      <Box rows style={{ marginTop: 16 }}>
         <Fold title={iki(`${year} resmi tatilleri`, `${year} holidays in Türkiye`)} note={iki('Kendiliğinden işlenir', 'Applied automatically')}>
           {holidaysOf(year).map((h) => (
-            <View key={h.from} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingVertical: 5 }}>
+            <View key={h.from} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 4 }}>
               <Txt style={{ flex: 1, fontFamily: font.heavy, fontSize: 15 }}>{h.name}</Txt>
               <Txt kind="note">{`${spanText(h)}, ${daysShort()[weekday(h.from)]}${h.from === h.to ? '' : ` – ${daysShort()[weekday(h.to)]}`}`}</Txt>
             </View>

@@ -30,7 +30,7 @@ export function Chips<T extends string | number | null>({ options, value, onChan
   const pill = useAnimatedStyle(() => ({ opacity: seen.value, transform: [{ translateX: x.value }, { translateY: y.value }] }));
   return (
     <View style={styles.track} accessibilityRole="radiogroup">
-      <Animated.View pointerEvents="none" style={[styles.pill, pill]}>{at && <View style={{ width: at.width, height: at.height, borderRadius: 25, backgroundColor: color.bas }} />}</Animated.View>
+      <Animated.View pointerEvents="none" style={[styles.pill, pill]}>{at && <View style={{ width: at.width, height: at.height, borderRadius: 24, backgroundColor: color.bas }} />}</Animated.View>
       {options.map((o) => (
         <Pressable
           key={String(o.value)}
@@ -51,7 +51,7 @@ export function Chips<T extends string | number | null>({ options, value, onChan
   );
 }
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: color.kutu, borderRadius: 29, padding: 4 },
-  cell: { flexGrow: 1, flexBasis: '49%', minHeight: 50, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8 },
+  track: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: color.kutu, borderRadius: 28, padding: 4 },
+  cell: { flexGrow: 1, flexBasis: '49%', minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8 },
   pill: { position: 'absolute', left: 0, top: 0 },
 });

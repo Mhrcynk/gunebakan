@@ -37,19 +37,19 @@ export default function Notifications() {
         <Card>
           <Txt kind="strong">{block.title}</Txt>
           <Txt style={{ marginTop: 4 }}>{block.body}</Txt>
-          {web && cloud.status === 'out' && mode !== 'install' && mode !== 'none' && mode !== 'denied' && <Button title={iki('Google ile giriş yap', 'Sign in with Google')} onPress={cloud.signIn} style={{ marginTop: 14 }} />}
+          {web && cloud.status === 'out' && mode !== 'install' && mode !== 'none' && mode !== 'denied' && <Button title={iki('Google ile giriş yap', 'Sign in with Google')} onPress={cloud.signIn} style={{ marginTop: 16 }} />}
         </Card>
       ) : (
         <Box rows><Row title={iki('Bu cihazda bildirim al', 'Notify this device')} note={on ? iki('Açık', 'On') : iki('Kapalı', 'Off')} on={on} disabled={busy || mode === null} onPress={toggle} /></Box>
       )}
-      {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{error}</Txt>}
+      {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 12 }}>{error}</Txt>}
       <Txt kind="label" style={{ marginTop: 24, marginBottom: 2 }}>{iki('Neler haber verilsin?', 'What should you hear about?')}</Txt>
       <Box rows>
         {kinds().filter((k) => web || k.kind !== 'friends').map((k) => (
           <Row key={k.kind} title={k.title} note={k.note} on={state.notify[k.kind]} onPress={() => dispatch({ type: 'notify', kind: k.kind, on: !state.notify[k.kind] })} />
         ))}
       </Box>
-      <Txt kind="note" style={{ marginTop: 14 }}>{iki(`Her zincir kendi saatinde hatırlatır, aynı saattekiler tek bildirimde gelir. Saati zincirin içinde, Düzenle’den değiştirirsin.${web ? ' Arkadaş haberleri gece 23.00 ile 08.00 arasında bekletilir.' : ''}${web && cloud.sisters.gecer ? ' Sigarada zor saatinden önce haber istersen Sigarayı Bırak’ta, Zor anların’dan aç.' : ''}`, `Every chain reminds you at its own time, and those at the same time come in one notification. You change the time in the chain, under Edit.${web ? ' News from friends is held between 23:00 and 08:00.' : ''}${web && cloud.sisters.gecer ? ' If you want a warning before your hard hour with smoking, turn it on in Quit Smoking, under Your hard moments.' : ''}`)}</Txt>
+      <Txt kind="note" style={{ marginTop: 16 }}>{iki(`Her zincir kendi saatinde hatırlatır, aynı saattekiler tek bildirimde gelir. Saati zincirin içinde, Düzenle’den değiştirirsin.${web ? ' Arkadaş haberleri gece 23.00 ile 08.00 arasında bekletilir.' : ''}${web && cloud.sisters.gecer ? ' Sigarada zor saatinden önce haber istersen Sigarayı Bırak’ta, Zor anların’dan aç.' : ''}`, `Every chain reminds you at its own time, and those at the same time come in one notification. You change the time in the chain, under Edit.${web ? ' News from friends is held between 23:00 and 08:00.' : ''}${web && cloud.sisters.gecer ? ' If you want a warning before your hard hour with smoking, turn it on in Quit Smoking, under Your hard moments.' : ''}`)}</Txt>
     </Screen>
   );
 }

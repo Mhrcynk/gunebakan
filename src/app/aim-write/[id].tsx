@@ -48,7 +48,7 @@ function AimWrite({ id }: { id: string }) {
     return (
       <Screen footer={<Button title={iki('Zinciri uzat', 'Extend the chain')} onPress={() => router.replace({ pathname: '/finish/[id]', params: { id } })} />}>
         <PageHead title={iki('Zincirin ucunda', 'At the end of the chain')} note={chain.name} icon="close" label={iki('Vazgeç', 'Cancel')} onBack={back} />
-        <Txt style={{ marginTop: 10 }}>{iki('Bu zincir bu hafta bitiyor, kapanacak halkası kalmadı. Uzatırsan ucuna bir şey yazabilirsin.', 'This chain ends this week and has no ring left to close. Extend it and you can write something at its end.')}</Txt>
+        <Txt style={{ marginTop: 12 }}>{iki('Bu zincir bu hafta bitiyor, kapanacak halkası kalmadı. Uzatırsan ucuna bir şey yazabilirsin.', 'This chain ends this week and has no ring left to close. Extend it and you can write something at its end.')}</Txt>
       </Screen>
     );
   const many = !!g?.mates.length;
@@ -85,22 +85,22 @@ function AimWrite({ id }: { id: string }) {
     >
       <PageHead title={iki('Zincirin ucunda', 'At the end of the chain')} note={many ? iki(`${chain.name}, ${g!.mates.length + 1} kişi birlikte`, `${chain.name}, ${g!.mates.length + 1} people together`) : chain.name} icon="close" label={iki('Vazgeç', 'Cancel')} onBack={back} />
       <Shake times={miss}>
-        <Field label={many ? iki('Halkalarınız kapanınca ne yapacaksınız?', 'What will you do together when your rings close?') : iki('Halkaların kapanınca ne yapacaksın?', 'What will you do when your rings close?')} value={ad} onChangeText={setAd} maxLength={NAME_MAX} style={{ marginTop: 10 }} />
+        <Field label={many ? iki('Halkalarınız kapanınca ne yapacaksınız?', 'What will you do together when your rings close?') : iki('Halkaların kapanınca ne yapacaksın?', 'What will you do when your rings close?')} value={ad} onChangeText={setAd} maxLength={NAME_MAX} style={{ marginTop: 12 }} />
       </Shake>
       {miss > 0 && !ad.trim() && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 6 }}>{iki('Önce ne yapacağını yaz.', 'First write what you’ll do.')}</Txt>}
       {!fixed && (
         <>
-          <Txt kind="label" style={{ marginTop: 30 }}>{iki('Kaç halka sonra?', 'After how many rings?')}</Txt>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
+          <Txt kind="label" style={{ marginTop: 32 }}>{iki('Kaç halka sonra?', 'After how many rings?')}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 }}>
             {step('minus', -1, n <= least)}
             <View accessible accessibilityLiveRegion="polite" accessibilityLabel={iki(`${n} halka`, cogul(n, 'ring'))} style={{ alignItems: 'center' }}>
-              <Swap value={String(n)}>{(t) => <Txt style={{ fontFamily: font.heavy, fontSize: 50, lineHeight: 58, minWidth: 70, textAlign: 'center' }}>{t}</Txt>}</Swap>
+              <Swap value={String(n)}>{(t) => <Txt style={{ fontFamily: font.heavy, fontSize: 44, lineHeight: 56, minWidth: 72, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{t}</Txt>}</Swap>
               <Txt kind="note">{iki('halka', n === 1 ? 'ring' : 'rings')}</Txt>
             </View>
             {step('plus', 1, n >= most)}
           </View>
           <View style={{ marginTop: 16 }}><AimRings width={Math.min(width, 430) - 48} n={n} done={done} chain={chain} g={g} /></View>
-          <Txt style={{ textAlign: 'center', marginTop: 10 }}>{left > 0 ? <>{iki('Hiç aksamazsa', 'If nothing slips, the evening of')} <Txt style={{ fontFamily: font.heavy }}>{formatDay(lastDayOfWeek(aimWeek(next, chain, g, today)))}</Txt>{iki(' akşamı', '')}</> : iki('Bu kadar halka kapandı, zamanı geldi.', 'That many rings are closed, it’s time.')}</Txt>
+          <Txt style={{ textAlign: 'center', marginTop: 12 }}>{left > 0 ? <>{iki('Hiç aksamazsa', 'If nothing slips, the evening of')} <Txt style={{ fontFamily: font.heavy }}>{formatDay(lastDayOfWeek(aimWeek(next, chain, g, today)))}</Txt>{iki(' akşamı', '')}</> : iki('Bu kadar halka kapandı, zamanı geldi.', 'That many rings are closed, it’s time.')}</Txt>
           <Txt kind="note" style={{ textAlign: 'center', marginTop: 4 }}>{iki('Kaçan hafta sayımı sıfırlamaz, bir hafta ileri kaydırır.', 'A missed week doesn’t reset the count, it moves it one week ahead.')}</Txt>
           {!!chain.weeks && n >= most && <Txt kind="note" style={{ textAlign: 'center', marginTop: 4 }}>{iki('Zincirin bu kadar sürüyor.', 'Your chain runs this long.')}</Txt>}
           {many && <Txt kind="note" style={{ textAlign: 'center', marginTop: 4 }}>{iki('Hepiniz görür ve değiştirebilirsiniz.', 'You can all see it and change it.')}</Txt>}

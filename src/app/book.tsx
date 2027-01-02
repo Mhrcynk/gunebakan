@@ -30,9 +30,9 @@ function Week({ chain, page, mark }: { chain: Chain; page: Page; /** O hafta bit
   const date = formatWeek(page.week);
   if (open)
     return (
-      <View style={{ paddingVertical: 14 }}>
+      <View style={{ paddingVertical: 12 }}>
         <Field label={date} value={text} onChangeText={setText} maxLength={LINE_MAX} autoFocus onSubmitEditing={save} />
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 6, marginTop: 10 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 6, marginTop: 12 }}>
           <Button small look="text" title={iki('Vazgeç', 'Cancel')} onPress={() => (setText(page.line), setOpen(false))} />
           <Button small title={text.trim() ? iki('Kaydet', 'Save') : iki('Sil', 'Delete')} onPress={save} />
         </View>
@@ -44,7 +44,7 @@ function Week({ chain, page, mark }: { chain: Chain; page: Page; /** O hafta bit
       accessibilityRole={page.line ? 'button' : 'text'}
       accessibilityLabel={`${date}: ${[page.line, ...page.old, mark].filter(Boolean).join(', ')}${page.line ? iki('. Düzeltmek için dokun', '. Tap to edit') : ''}`}
       onPress={() => (setText(page.line), setOpen(true))}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 84, paddingVertical: 10 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 84, paddingVertical: 8 }}
     >
       <Ring size={58} n={countIn(chain, page.week)} goal={goalOf(chain, page.week)} next={nextIn(chain, page.week, today)} />
       <View style={{ flex: 1 }}>
@@ -66,16 +66,16 @@ function WeekLine({ week, line }: { week: Day; line: string }) {
   const save = () => (dispatch({ type: 'weekLine', week: toISO(week), text }), setOpen(false));
   if (open)
     return (
-      <View style={{ paddingVertical: 14 }}>
+      <View style={{ paddingVertical: 12 }}>
         <Field label={date} value={text} onChangeText={setText} maxLength={LINE_MAX} autoFocus onSubmitEditing={save} />
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 6, marginTop: 10 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 6, marginTop: 12 }}>
           <Button small look="text" title={iki('Vazgeç', 'Cancel')} onPress={() => (setText(line), setOpen(false))} />
           <Button small title={text.trim() ? iki('Kaydet', 'Save') : iki('Sil', 'Delete')} onPress={save} />
         </View>
       </View>
     );
   return (
-    <Press accessibilityRole="button" accessibilityLabel={`${date}: ${line}${iki('. Düzeltmek için dokun', '. Tap to edit')}`} onPress={() => (setText(line), setOpen(true))} style={{ minHeight: 56, paddingVertical: 9 }}>
+    <Press accessibilityRole="button" accessibilityLabel={`${date}: ${line}${iki('. Düzeltmek için dokun', '. Tap to edit')}`} onPress={() => (setText(line), setOpen(true))} style={{ minHeight: 56, paddingVertical: 8 }}>
       <Txt kind="note">{date}</Txt>
       <Txt style={{ fontFamily: font.heavy, fontSize: 18 }}>{line}</Txt>
     </Press>
@@ -112,7 +112,7 @@ export default function Book() {
       {!books.length && !weekly.length && <Empty title={iki('Henüz cümle yok', 'No sentences yet')} body={iki('Pazar akşamı haftanı kapatırken aklında kalanı yazarsın, burada birikir.', 'On Sunday evening you close your week with a sentence, and it collects here.')} />}
       {books.map(({ c, pages }) => (
         <View key={c.id}>
-          {!only && <Txt kind="title" style={{ marginTop: 18 }}>{c.name}</Txt>}
+          {!only && <Txt kind="title" style={{ marginTop: 20 }}>{c.name}</Txt>}
           <Box style={{ marginTop: 4 }}>{pages.map((p) => <Week key={p.week} chain={c} page={p} mark={markIn(marksOf(cloud.sisters, c), p.week)} />)}</Box>
         </View>
       ))}

@@ -11,7 +11,7 @@ logo = ic('assets/logo.svg')
 isik = f'<radialGradient id="i"><stop offset="0" stop-color="{renk["dolgu"]}" stop-opacity=".5"/><stop offset=".55" stop-color="{renk["dolgu"]}" stop-opacity=".16"/><stop offset="1" stop-color="{renk["dolgu"]}" stop-opacity="0"/></radialGradient>'
 
 
-def ana(oran, zemin=True, parla=True):
+def ana(oran, zemin=True, parla=False):
     k = 512 * oran / 432
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>{isik}</defs>{f'<rect width="512" height="512" fill="{renk["white"]}"/>' if zemin else ''}{f'<circle cx="256" cy="256" r="{330 * oran + 60}" fill="url(#i)"/>' if parla else ''}<g transform="translate(256 256) scale({k}) translate(-256 -256)">{logo}</g></svg>'''
 

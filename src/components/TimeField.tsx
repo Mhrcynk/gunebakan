@@ -48,10 +48,10 @@ export function TimeField({ value, onChange }: { value: string; onChange: (v: st
 }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
-  box: { minHeight: 46, width: 92, borderRadius: 23, backgroundColor: color.template, justifyContent: 'center', alignItems: 'center' },
+  box: { minHeight: 48, width: 92, borderRadius: 24, backgroundColor: color.template, justifyContent: 'center', alignItems: 'center' },
   text: { fontFamily: font.heavy, fontSize: 18, color: color.ink, textAlign: 'center' },
-  sheet: { marginTop: 10, backgroundColor: color.kutu, borderRadius: 24, padding: 8, paddingBottom: 10 },
-  title: { marginTop: 4, marginLeft: 10 },
+  sheet: { marginTop: 12, backgroundColor: color.kutu, borderRadius: 24, padding: 8, paddingBottom: 8 },
+  title: { marginTop: 4, marginLeft: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 6}%`, height: 44, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },

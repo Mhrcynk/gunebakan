@@ -53,7 +53,7 @@ export default function FriendScreen() {
       <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>{iki('Birlikte zincirleriniz', 'Your chains together')}</Txt>
       {!shared.length && !waiting.length && <Txt style={{ marginTop: 6 }}>{iki(`Daha yok. ${f.ad.split(' ')[0]} çağrını kabul edince burada belirir.`, `None yet. When ${f.ad.split(' ')[0]} accepts your invitation, it appears here.`)}</Txt>}
       <Box rows>{shared.map(({ c, g, m }) => (
-        <Press key={c.id} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
+        <Press key={c.id} to={0.985} accessibilityRole="button" onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
           <View style={{ margin: -2.25 }}><GroupRing r={19} slices={seatsOf(c, together.me, g, week, today)} /></View>
           <View style={{ flex: 1 }}>
             <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 23 }}>{c.name}</Txt>
@@ -67,8 +67,8 @@ export default function FriendScreen() {
       ))}
       </Box>
       {!f.kod && <Box rows><Row title={iki('Listende kalsın', 'Keep them on your list')} note={iki('Ona bir bağlantı gönder', 'Send them a link')} onPress={() => router.push('/invite')} /></Box>}
-      {shared.length > 0 && <Txt kind="note" style={{ marginTop: 14 }}>{iki(`${f.ad.split(' ')[0]} yalnızca bu zincirleri görür, ötekiler sende kalır.`, `${f.ad.split(' ')[0]} only sees these chains, the others stay yours.`)}</Txt>}
-      <View style={{ marginTop: 22 }}>
+      {shared.length > 0 && <Txt kind="note" style={{ marginTop: 16 }}>{iki(`${f.ad.split(' ')[0]} yalnızca bu zincirleri görür, ötekiler sende kalır.`, `${f.ad.split(' ')[0]} only sees these chains, the others stay yours.`)}</Txt>}
+      <View style={{ marginTop: 24 }}>
           <Collapse open={!picking}><Button title={iki('Bir zincirine çağır', 'Invite to one of your chains')} onPress={() => setPicking(true)} /></Collapse>
           <Collapse open={picking}>
             <Txt kind="label" accessibilityRole="header">{iki('Hangi zincirine çağıracaksın?', 'Which chain will you invite them to?')}</Txt>
@@ -77,7 +77,7 @@ export default function FriendScreen() {
             <Row title={iki('Yeni zincir ekle', 'Add a new chain')} note={iki('Sonra buradan çağırırsın', 'Then invite them from here')} onPress={() => router.push('/new')} /></Box>
           </Collapse>
       </View>
-      <View style={{ marginTop: 10 }}>
+      <View style={{ marginTop: 12 }}>
         <Collapse open={!asking}><Button title={iki('Arkadaşlıktan çıkar', 'Remove friend')} look="text" onPress={() => setAsking(true)} /></Collapse>
         <Collapse open={asking}>
           <Card>
@@ -85,7 +85,7 @@ export default function FriendScreen() {
             <Txt style={{ marginTop: 4 }}>
               {iki(`Sen de onun listesinden çıkarsın.${pair.length ? ` İkinizin yürüttüğü ${pair.length > 1 ? 'zincirlerde' : `${pair[0].c.name} zincirinde`} birlikte yapmanız da biter, zincirin ve günlerin sende kalır.` : ''}${crowd ? ' Kalabalık zincirlerde ikiniz de kalırsınız, istersen zincirin birlikte ekranından ayrılırsın.' : ''}`, `You leave their list too.${pair.length ? ` Doing ${pair.length > 1 ? 'the chains you two share' : pair[0].c.name} together ends as well, your chain and your days stay with you.` : ''}${crowd ? ' In group chains you both stay, you can leave from the chain’s Together screen if you like.' : ''}`)}
             </Txt>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
               <Button small title={iki('Evet, çıkar', 'Yes, remove')} onPress={leave} />
               <Button small title={iki('Vazgeç', 'Cancel')} look="text" onPress={() => setAsking(false)} />
             </View>

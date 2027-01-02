@@ -41,7 +41,7 @@ export const yerAdi = (y, cagri) => (y.id === 'birlikte' && cagri ? iki(`${y.ad}
 /** Yan uygulamanın kendi logosu */
 export const logoSvg = (id) => LOGOLAR[id];
 /** boy: çubuğun boyu. alt: ekranın altından uzaklığı, telefonun alt boşluğu büyükse o geçerlidir */
-export const OLCU = { boy: 58, alt: 18 };
+export const OLCU = { boy: 56, alt: 16 };
 
 // ---- sayfadaki çubuk ----
 const YER = 'dock/v1';
@@ -113,14 +113,14 @@ export const kapi = (o) => kapiKarari({ veri: !!oku().veri, hesapli: !!oku().hes
 /** Hareketin kuralı: yalnızca yer, boy ve saydamlık değişir, sayfa yeniden dizilmez */
 const STIL = `
 :root { --dkAlt: max(${OLCU.alt}px, env(safe-area-inset-bottom)); }
-.dockAlt { position: fixed; z-index: 3; left: var(--dkX, 50%); bottom: 0; width: min(100%, var(--dkEn, 460px)); height: calc(${OLCU.boy + 26}px + var(--dkAlt)); transform: translateX(-50%); background: linear-gradient(transparent, var(--dkZemin, var(--g-white)) 58%); pointer-events: none; transition: opacity .16s; }
-.dock { position: fixed; z-index: 4; left: var(--dkX, 50%); bottom: var(--dkAlt); width: calc(min(100%, var(--dkEn, 460px)) - 32px); height: ${OLCU.boy}px; transform: translateX(-50%); box-sizing: border-box; padding: 5px; display: flex; border-radius: ${OLCU.boy / 2}px; background: var(--dkKutu, var(--g-kutu)); view-transition-name: cubuk; transition: opacity .16s, visibility 0s; }
-.dock.yok, .dock.yok + .dockAlt { opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
-.dock a { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; font-family: Outfit, Outfit_500Medium, sans-serif; font-synthesis: none; font-size: 16px; line-height: 21px; font-weight: 500; color: var(--g-mute); text-decoration: none; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: color .16s; }
+.dockAlt { position: fixed; z-index: 3; left: var(--dkX, 50%); bottom: 0; width: min(100%, var(--dkEn, 460px)); height: calc(${OLCU.boy + 24}px + var(--dkAlt)); transform: translateX(-50%); background: linear-gradient(transparent, var(--dkZemin, var(--g-white)) 58%); pointer-events: none; transition: opacity .15s; }
+.dock { position: fixed; z-index: 4; left: var(--dkX, 50%); bottom: var(--dkAlt); width: calc(min(100%, var(--dkEn, 460px)) - 32px); height: ${OLCU.boy}px; transform: translateX(-50%); box-sizing: border-box; padding: 4px; display: flex; border-radius: ${OLCU.boy / 2}px; background: var(--dkKutu, var(--g-kutu)); view-transition-name: cubuk; transition: opacity .15s, visibility 0s; }
+.dock.yok, .dock.yok + .dockAlt { opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+.dock a { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; font-family: Outfit, Outfit_500Medium, sans-serif; font-synthesis: none; font-size: 16px; line-height: 21px; font-weight: 500; color: var(--g-mute); text-decoration: none; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: color .15s; }
 .dock a[aria-current] { font-family: Outfit, Outfit_600SemiBold, sans-serif; font-weight: 600; color: var(--g-onBas); }
 .dock a:active span { opacity: .7; }
-.dock i { position: absolute; z-index: 0; left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / 4); border-radius: 24px; background: var(--g-bas); transform: translateX(calc(var(--dkYer, 0) * 100%)); transition: transform .28s cubic-bezier(.22, 1, .36, 1); }
-.dock b { position: absolute; top: 9px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--g-dolgu); }
+.dock i { position: absolute; z-index: 0; left: 4px; top: 4px; bottom: 4px; width: calc((100% - 8px) / 4); border-radius: 24px; background: var(--g-bas); transform: translateX(calc(var(--dkYer, 0) * 100%)); transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+.dock b { position: absolute; top: 8px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--g-dolgu); }
 @media (max-width: 350px) { .dock a { font-size: 14px; } }
 #ekran.dockta { padding-bottom: calc(${OLCU.boy + 24}px + var(--dkAlt)) !important; }
 ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(cubuk), ::view-transition-new(cubuk) { animation-duration: .2s; }

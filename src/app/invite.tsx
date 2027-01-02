@@ -38,7 +38,7 @@ export default function Invite() {
     <Screen>
       <PageHead title={iki('Bağlantı', 'Link')} onBack={back} />
       <Txt>{together.friends ? iki('Bu bağlantı kabul edilmiş ya da geri çekilmiş.', 'This link has been accepted or withdrawn.') : iki('Bağlantın geliyor…', 'Your link is loading…')}</Txt>
-      {!!together.friends && <Button title={iki('Arkadaşlarına bak', 'See your friends')} look="outline" onPress={() => router.dismissTo('/friends')} style={{ marginTop: 18 }} />}
+      {!!together.friends && <Button title={iki('Arkadaşlarına bak', 'See your friends')} look="outline" onPress={() => router.dismissTo('/friends')} style={{ marginTop: 20 }} />}
     </Screen>
   );
 }
@@ -57,19 +57,19 @@ function Ready() {
       }
     >
       <PageHead title={iki('Arkadaş ekle', 'Add a friend')} icon="close" onBack={back} />
-      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 14 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 16 }}>
         <Avatar pic={together.me.resim} size={92} />
         <View style={{ marginLeft: -14 }}><EmptySeat size={114} /></View>
       </View>
       {[iki('Bağlantıyı arkadaşına gönder.', 'Send the link to your friend.'), iki('Bağlantıyı açıp giriş yapınca listene gelir.', 'When they open it and sign in, they join your list.'), iki('Onu istediğin zincirine çağır.', 'Invite them to any of your chains.')].map((t, i) => (
         <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 }}>
-          <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: color.sand, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 20 }}>{i + 1}</Txt></View>
+          <View style={{ width: 30, height: 32, borderRadius: 16, backgroundColor: color.sand, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 20 }}>{i + 1}</Txt></View>
           <Txt style={{ flex: 1 }}>{t}</Txt>
         </View>
       ))}
-      <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>{iki('Seni böyle görecek', 'They’ll see you like this')}</Txt>
+      <Txt kind="label" style={{ marginTop: 20, marginBottom: 12 }}>{iki('Seni böyle görecek', 'They’ll see you like this')}</Txt>
       <Person pic={together.me.resim} name={together.me.ad} note={google ? iki('Google adın ve resmin', 'Your Google profile') : iki('Seçtiğin ad ve resim', 'The name and picture you chose')} right={<Button small look="outline" title={iki('Değiştir', 'Change')} accessibilityLabel={iki('Adını ve resmini değiştir', 'Change your name and picture')} onPress={() => router.push('/profile')} />} />
-      <Box rows style={{ marginTop: 14 }}><Fold title={iki('Neleri görür?', 'What do they see?')} note={iki('Yalnızca adın ve resmin', 'Only your name and picture')}><WhatTheySee friend /></Fold></Box>
+      <Box rows style={{ marginTop: 16 }}><Fold title={iki('Neleri görür?', 'What do they see?')} note={iki('Yalnızca adın ve resmin', 'Only your name and picture')}><WhatTheySee friend /></Fold></Box>
     </Screen>
   );
 }
@@ -126,7 +126,7 @@ function Waiting({ link, chain }: { link: Link; chain?: Chain }) {
           <Avatar pic={together.me.resim} size={104} />
           <EmptySeat size={130} />
         </View>
-        <Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 18 }}>{late ? iki('Bağlantının süresi doldu', 'Your link has expired') : sent ? iki('Bağlantın yolda', 'Your link is on its way') : iki('Bağlantın hazır', 'Your link is ready')}</Txt>
+        <Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 20 }}>{late ? iki('Bağlantının süresi doldu', 'Your link has expired') : sent ? iki('Bağlantın yolda', 'Your link is on its way') : iki('Bağlantın hazır', 'Your link is ready')}</Txt>
         <Txt style={{ textAlign: 'center', marginTop: 8 }}>
           {late
             ? iki('Bağlantı 7 gün açık kaldı, kabul eden olmadı. Yenisini hazırlayabilirsin.', 'The link was open for 7 days and nobody accepted it. You can prepare a new one.')
@@ -134,7 +134,7 @@ function Waiting({ link, chain }: { link: Link; chain?: Chain }) {
         </Txt>
       </View>
       {!late && !asking && <Haber />}
-      <View style={{ marginTop: 14 }}>{!asking && <Button title={late ? iki('Bağlantıyı sil', 'Delete the link') : iki('Bağlantıyı geri çek', 'Withdraw the link')} look="text" onPress={() => setAsking(true)} />}</View>
+      <View style={{ marginTop: 16 }}>{!asking && <Button title={late ? iki('Bağlantıyı sil', 'Delete the link') : iki('Bağlantıyı geri çek', 'Withdraw the link')} look="text" onPress={() => setAsking(true)} />}</View>
     </Screen>
   );
 }

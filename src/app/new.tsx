@@ -110,11 +110,11 @@ export default function NewChain() {
       <Txt kind="label" style={[styles.gap, { marginBottom: 6 }]}>{quit ? iki('Haftada kaç gün direneceksin?', 'How many days a week will you resist?') : iki('Haftada kaç gün?', 'How many days a week?')}</Txt>
       <GoalPicker work={work} value={d.goal} onChange={(goal) => (setOwn({ ...own, goal: true }), set({ goal }))} />
       <Keeper quit={quit} value={keeper} onChange={setKeeper} />
-      <Box rows style={{ marginTop: 18 }}>
+      <Box rows style={{ marginTop: 20 }}>
         <Row title={iki('Yalnızca iş günleri', 'Workdays only')} note={iki('Hafta sonu, tatil ve izin sayılmaz', 'Skips weekends and days off')} on={work} onPress={turnWork} />
         <LeaveRow open={work} />
         <Fold title={summary} note={iki(`Hatırlatma saati ${d.time}`, `Reminder time ${d.time}`)}>
-          <Txt kind="label" style={{ marginTop: 4, marginBottom: 10 }}>{iki('Ne kadar sürsün?', 'How long should it run?')}</Txt>
+          <Txt kind="label" style={{ marginTop: 4, marginBottom: 12 }}>{iki('Ne kadar sürsün?', 'How long should it run?')}</Txt>
           <Chips<Length>
             value={length}
             onChange={setLength}
@@ -127,7 +127,7 @@ export default function NewChain() {
               <IconButton ring icon="plus" label={iki('Bir hafta artır', 'One week more')} onPress={() => setCustom(Math.min(MAX_WEEKS, custom + 1))} />
             </View>
           </Collapse>
-          <Txt kind="label" style={[styles.gap, { marginBottom: 10 }]}>{iki('Ne zaman başlasın?', 'When should it start?')}</Txt>
+          <Txt kind="label" style={[styles.gap, { marginBottom: 12 }]}>{iki('Ne zaman başlasın?', 'When should it start?')}</Txt>
           <Chips<Begin>
             value={chosen}
             onChange={(b) => (b === 'pick' && begin !== 'pick' && setDay(start), setBegin(b))}
@@ -135,11 +135,11 @@ export default function NewChain() {
           />
           <Collapse open={chosen === 'pick'}><Calendar value={start} min={limits.min} max={limits.max} today={today} onChange={setDay} /></Collapse>
           <Swap value={span}>{(t) => <Txt kind="note" style={{ marginTop: 8 }}>{t}</Txt>}</Swap>
-          <View style={{ marginTop: 18 }}>
+          <View style={{ marginTop: 20 }}>
             <TimeField value={d.time} onChange={(time) => (setOwn({ ...own, time: true }), set({ time }))} />
             <ReminderNote later={remind} onLater={setRemind} />
           </View>
-          <Field label={iki('Neden?', 'Why?')} value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder={iki('Kendi cümlenle yaz', 'Write it in your own words')} style={{ marginTop: 22 }} />
+          <Field label={iki('Neden?', 'Why?')} value={d.why} onChangeText={(why) => set({ why })} maxLength={140} multiline placeholder={iki('Kendi cümlenle yaz', 'Write it in your own words')} style={{ marginTop: 24 }} />
           <Txt kind="note" style={{ marginTop: 6 }}>{iki('Boş bırakabilirsin. Yazarsan, ara verip döndüğünde karşına çıkar.', 'You can leave it empty. If you write it, you’ll see it when you come back after a break.')}</Txt>
         </Fold>
       </Box>
@@ -148,7 +148,7 @@ export default function NewChain() {
   );
 }
 const styles = StyleSheet.create({
-  gap: { marginTop: 26, marginBottom: 2 },
-  input: { minHeight: 56, borderBottomWidth: 2, borderColor: color.own, borderRadius: 0, backgroundColor: 'transparent', fontFamily: font.heavy, fontSize: 25, color: color.ink, paddingVertical: 8, paddingHorizontal: 0 },
+  gap: { marginTop: 28, marginBottom: 2 },
+  input: { minHeight: 56, borderBottomWidth: 2, borderColor: color.own, borderRadius: 0, backgroundColor: 'transparent', fontFamily: font.heavy, fontSize: 24, color: color.ink, paddingVertical: 8, paddingHorizontal: 0 },
   stepper: { marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: color.kutu, borderRadius: 28, paddingHorizontal: 6, minHeight: 56 },
 });

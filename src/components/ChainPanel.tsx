@@ -152,7 +152,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
       <View style={{ width: lane, alignSelf: 'center', paddingHorizontal: EDGE }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: BAR }}>
           {onClose ? <Back label={iki('Bugüne dön', 'Back to today')} onPress={onClose} /> : <View />}
-          <Button small title={iki('Düzenle', 'Edit')} look="text" accessibilityLabel={iki('Zinciri düzenle', 'Edit the chain')} onPress={() => router.push({ pathname: '/edit/[id]', params: { id: chain.id } })} style={{ backgroundColor: color.template, paddingHorizontal: 17 }} tint={color.ink} />
+          <Button small title={iki('Düzenle', 'Edit')} look="text" accessibilityLabel={iki('Zinciri düzenle', 'Edit the chain')} onPress={() => router.push({ pathname: '/edit/[id]', params: { id: chain.id } })} style={{ backgroundColor: color.template, paddingHorizontal: 16 }} tint={color.ink} />
         </View>
         <Txt kind="display" accessibilityRole="header" numberOfLines={2} style={[{ marginTop: 2 }, fit(chain.name, room, 38, chain.name.length > 20 ? 2 : 1)]}>{chain.name}</Txt>
         <Txt style={{ color: color.mute }}>{head}</Txt>
@@ -165,13 +165,13 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
           </View>
         )}
         {guide.on && <View style={{ marginTop: 12 }}><LineTip onClose={guide.close} /></View>}
-        <Enter key={`${chain.id}-${year}${stretch ? '-son' : ''}`} y={8} style={{ marginTop: 18 }}>
+        <Enter key={`${chain.id}-${year}${stretch ? '-son' : ''}`} y={8} style={{ marginTop: 20 }}>
           {stretch ? (
             <View style={{ alignItems: 'center', marginHorizontal: -EDGE }}>
               <LastStretch chain={chain} stops={near} tip={tip!} scale={Math.min(lane / STRETCH.width, (height - 250) / STRETCH.height, 1.25)} today={today} selected={selected} weeks={weeks} onSelect={pick} onTip={toTip} note={total.days ? `${days} ${did}` : rule} shared={shared} marks={marks} />
             </View>
           ) : weeks.length === 1 ? (
-            <View style={{ alignItems: 'center', paddingVertical: 14 }}><Ring rays size={250} n={countIn(chain, weeks[0])} goal={goalOf(chain, weeks[0])} next={nextIn(chain, weeks[0], today)} /></View>
+            <View style={{ alignItems: 'center', paddingVertical: 12 }}><Ring rays size={250} n={countIn(chain, weeks[0])} goal={goalOf(chain, weeks[0])} next={nextIn(chain, weeks[0], today)} /></View>
           ) : (
             <RingGrid chain={chain} weeks={part} today={today} width={room} edge={EDGE} selected={week} onSelect={pick} shared={shared} tip={tipWeek} marks={marks} before={from > 0} after={from + shownRows < rows} />
           )}
@@ -182,7 +182,7 @@ export function ChainPanel({ chain, width, height, insets, bare, onClose }: Prop
             {(rows > ROWS || !!near) && <Button small look="text" title={near ? (whole ? iki('Son halkalar', 'Last rings') : iki('Bütün yıl', 'Whole year')) : whole ? iki('Son haftalar', 'Recent weeks') : iki('Bütün yıl', 'Whole year')} onPress={() => { setPicked(null); setWhole(!whole); }} style={{ marginRight: -8 }} tint={color.own} />}
           </View>
         )}
-        <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', marginTop: 10 }}>
+        <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', marginTop: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, gap: 12 }}>
             <View style={{ flex: 1 }}>
               <Swap value={week === current ? iki('Bu hafta', 'This week') : formatWeek(week)}>{(t) => <Txt kind="strong">{t}</Txt>}</Swap>

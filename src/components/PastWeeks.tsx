@@ -37,7 +37,7 @@ export function PastWeeks({ chain, g }: { chain: Chain; g: Group }) {
   const line = Array.from({ length: rows }, (_, row) => `M${row || every.length > weeks.length ? 0 : spots[0].x} ${tall * row + r + 8}H${row < rows - 1 ? w : last.x}`).join('');
   if (!every.length) return null;
   return (
-    <View style={{ marginTop: 26 }}>
+    <View style={{ marginTop: 28 }}>
       <Txt kind="label" accessibilityRole="header">{iki('Geçen haftalarınız', 'Your past weeks')}</Txt>
       <Txt kind="note" style={{ marginBottom: 12 }}>{done.length ? iki(`${done.length} haftayı hep birlikte kapattınız`, `You closed ${cogul(done.length, 'week')} all together`) : iki('Hepiniz aynı hafta kapatınca halka bütünüyle yanar', 'The whole ring lights up when you all close the same week')}</Txt>
       {every.length > weeks.length && <Button small look="text" title={iki(`Önceki ${every.length - weeks.length} haftayı göster`, `Show the previous ${cogul(every.length - weeks.length, 'week')}`)} onPress={() => setAll(true)} style={{ alignSelf: 'center', marginBottom: 8 }} />}
@@ -51,8 +51,8 @@ export function PastWeeks({ chain, g }: { chain: Chain; g: Group }) {
           const parts = partsOf(chain, together.me, g, week);
           const n = parts.filter((p) => p.q >= 1).length;
           return (
-            <View key={week} accessible accessibilityLabel={`${formatWeek(week)}: ${!parts.length ? iki('hepiniz izinliydiniz', 'you were all off') : n === parts.length ? iki('hepiniz kapattınız', 'you all closed it') : iki(`${parts.length} kişiden ${n} kişi kapattı`, `${n} of ${parts.length} people closed it`)}`} style={{ position: 'absolute', left: spots[i].x - cell / 2, top: spots[i].y - r, width: cell, height: r * 2 + 34, justifyContent: 'flex-end', alignItems: 'center' }}>
-              <Txt style={{ fontSize: 14, lineHeight: 20, backgroundColor: color.white, paddingHorizontal: 5, ...(week === current ? { fontFamily: font.heavy } : { color: color.mute }) }}>{week === current ? iki('Bu hafta', 'This week') : `${formatDayShort(week)}${yearOf(week) === yearOf(today) ? '' : ` ’${String(yearOf(week)).slice(2)}`}`}</Txt>
+            <View key={week} accessible accessibilityLabel={`${formatWeek(week)}: ${!parts.length ? iki('hepiniz izinliydiniz', 'you were all off') : n === parts.length ? iki('hepiniz kapattınız', 'you all closed it') : iki(`${parts.length} kişiden ${n} kişi kapattı`, `${n} of ${parts.length} people closed it`)}`} style={{ position: 'absolute', left: spots[i].x - cell / 2, top: spots[i].y - r, width: cell, height: r * 2 + 36, justifyContent: 'flex-end', alignItems: 'center' }}>
+              <Txt style={{ fontSize: 14, lineHeight: 20, backgroundColor: color.white, paddingHorizontal: 4, ...(week === current ? { fontFamily: font.heavy } : { color: color.mute }) }}>{week === current ? iki('Bu hafta', 'This week') : `${formatDayShort(week)}${yearOf(week) === yearOf(today) ? '' : ` ’${String(yearOf(week)).slice(2)}`}`}</Txt>
             </View>
           );
         })}

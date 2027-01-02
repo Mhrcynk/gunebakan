@@ -12,10 +12,10 @@ import { iki } from '../../ortak/dil';
 /** Resim, ad soyad ve altında tek satır bilgi */
 export function Person({ pic, name, note, size = 52, right, noteLines, big, lines = big ? 2 : 1 }: { pic: string; name: string; note?: string; noteLines?: number; /** Adın satırı: listede bir, kendi sayfasında iki */ lines?: number; size?: number; right?: ReactNode; /** Kişinin kendi sayfasında başlık gibi */ big?: boolean }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <Avatar pic={pic} size={size} />
       <View style={{ flex: 1 }}>
-        <Txt numberOfLines={lines} style={{ fontFamily: font.heavy, fontSize: big ? 26 : 17.5, lineHeight: big ? 32 : 23 }}>{name}</Txt>
+        <Txt numberOfLines={lines} style={{ fontFamily: font.heavy, fontSize: big ? 24 : 17, lineHeight: big ? 32 : 23 }}>{name}</Txt>
         {!!note && <Txt kind="note" numberOfLines={noteLines}>{note}</Txt>}
       </View>
       {right}
@@ -32,7 +32,7 @@ const FRIEND_HIDDEN = () => [iki('Günlerin. Yalnızca birlikte yürüttüğün�
 export function WhatTheySee({ friend }: { friend?: boolean }) {
   const [sees, hidden] = friend ? [FRIEND_SEES(), FRIEND_HIDDEN()] : [SEES(), HIDDEN()];
   const line = (t: string, on: boolean, last: boolean) => (
-    <View key={t} accessible accessibilityLabel={`${on ? iki('Görür', 'Sees') : iki('Görmez', 'Doesn’t see')}: ${t}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderColor: color.line }}>
+    <View key={t} accessible accessibilityLabel={`${on ? iki('Görür', 'Sees') : iki('Görmez', 'Doesn’t see')}: ${t}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: last ? 0 : 1, borderColor: color.line }}>
       <Icon name={on ? 'check' : 'close'} size={22} tint={on ? color.ink : color.mute} />
       <Txt style={{ flex: 1 }}>{t}</Txt>
     </View>
@@ -56,12 +56,12 @@ export function PersonRow({ pic, name, note, onPress, on, disabled, right, label
       ))}
     </>
   );
-  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14, minHeight: tight ? 60 : 68, paddingVertical: tight ? 4 : 8, borderBottomWidth: 1, borderColor: color.line };
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: tight ? 60 : 68, paddingVertical: tight ? 4 : 8, borderBottomWidth: 1, borderColor: color.line };
   // Dar ekranda ve büyük yazıda düğme alta iner
   if (action)
     return (
       <View style={[row, { flexWrap: 'wrap', rowGap: 6 }]}>
-        <Press to={0.985} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={label} onPress={onPress} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150, minWidth: 150, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52 }}>{body}</Press>
+        <Press to={0.985} disabled={!onPress} accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={label} onPress={onPress} style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150, minWidth: 150, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 }}>{body}</Press>
         <View style={{ marginLeft: 'auto' }}>{action}</View>
       </View>
     );

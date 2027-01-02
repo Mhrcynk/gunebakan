@@ -28,13 +28,13 @@ export default function LookPage() {
       <Chips options={LANGS} value={language()} onChange={setLanguage} />
       {canGrow ? (
         <>
-          <Txt kind="label" accessibilityRole="header" style={{ marginTop: 26, marginBottom: 8 }}>{iki('Yazı boyu', 'Text size')}</Txt>
+          <Txt kind="label" accessibilityRole="header" style={{ marginTop: 28, marginBottom: 8 }}>{iki('Yazı boyu', 'Text size')}</Txt>
           <Chips options={sizes()} value={look.y} onChange={(y) => setLook({ y })} />
         </>
       ) : (
-        Platform.OS === 'ios' && <Txt kind="note" style={{ marginTop: 26 }}>{iki('Yazı boyu, telefonunun yazı ayarına uyar.', 'Text size follows your phone’s text setting.')}</Txt>
+        Platform.OS === 'ios' && <Txt kind="note" style={{ marginTop: 28 }}>{iki('Yazı boyu, telefonunun yazı ayarına uyar.', 'Text size follows your phone’s text setting.')}</Txt>
       )}
-      <Txt kind="note" style={{ marginTop: 14 }}>{iki(`Bu seçimler yalnızca bu cihazda geçerlidir${canGrow ? '. Yan uygulamalar da buna uyar' : ''}.`, `These choices apply only to this device${canGrow ? '. The side apps follow them too' : ''}.`)}</Txt>
+      <Txt kind="note" style={{ marginTop: 16 }}>{iki(`Bu seçimler yalnızca bu cihazda geçerlidir${canGrow ? '. Yan uygulamalar da buna uyar' : ''}.`, `These choices apply only to this device${canGrow ? '. The side apps follow them too' : ''}.`)}</Txt>
     </Screen>
   );
 }

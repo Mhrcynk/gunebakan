@@ -38,4 +38,4 @@ export function Row({ title, pic, note, onPress, on, right, disabled, bare, unde
     </Press>
   );
 }
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 11, borderBottomWidth: 1, borderColor: color.line }, pic: { minWidth: 42, alignItems: 'center', marginRight: 14 } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 12, borderBottomWidth: 1, borderColor: color.line }, pic: { minWidth: 42, alignItems: 'center', marginRight: 16 } });

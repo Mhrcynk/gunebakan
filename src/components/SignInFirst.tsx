@@ -17,7 +17,7 @@ export function SignInFirst({ body, onBack }: { body: string; onBack: () => void
       <PageHead title={iki('Birlikte', 'Together')} icon="close" onBack={onBack} />
       <View style={{ alignItems: 'center' }}><Spark><EmptySeat size={92} /></Spark></View>
       <Txt style={{ marginTop: 16, textAlign: 'center' }}>{iki(`${body} Birbirinizi görebilmeniz için ikinizin de Google ile girmesi gerekir.`, `${body} You both need to sign in with Google to see each other.`)}</Txt>
-      {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 14 }}>{cloud.error}</Txt>}
+      {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 16 }}>{cloud.error}</Txt>}
     </Screen>
   );
 }

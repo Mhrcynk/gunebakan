@@ -24,7 +24,7 @@ function Links({ w, h }: Art) {
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         {weeks.map((week, i) => (
           <View key={week} style={{ width: cell, alignItems: 'center' }}>
-            {i > 0 && <View style={{ position: 'absolute', left: -(cell - size) / 2 + 2, top: size / 2 - 3, width: cell - size - 4, height: 6, borderRadius: 3, backgroundColor: color.kor }} />}
+            {i > 0 && <View style={{ position: 'absolute', left: -(cell - size) / 2 + 2, top: size / 2 - 3, width: cell - size - 4, height: 6, borderRadius: 4, backgroundColor: color.kor }} />}
             <Ring size={size} n={i === 2 ? 2 : 4} goal={4} past={i === 2} />
             <Txt maxFontSizeMultiplier={1} style={{ textAlign: 'center', fontSize: 14, lineHeight: 20, marginTop: 8, color: color.mute }}>{formatDay(week)}</Txt>
           </View>
@@ -35,14 +35,14 @@ function Links({ w, h }: Art) {
 }
 /** Uygulamanın ne işe yaradığını anlatan iki sayfa: bir hafta, sonra bütün yıl. Birlikte ve Uygulamalar kendi ekranlarında anlatılır */
 export const slides = (): { title: string; body: string; art: (a: Art) => ReactNode }[] => [
-  { title: iki('Bir alışkanlık seç, her hafta bir halka yak.', 'Pick a habit and light one ring every week.'), body: iki('Haftada kaç gün olacağına sen karar ver. Yaptığın her gün halkanın bir parçası yanar, hepsi yanınca o haftanın halkası kapanır.', 'You decide how many days a week. Every day you do it lights a piece of the ring, and when all of them are lit, that week’s ring closes.'), art: (a) => <Week {...a} /> },
-  { title: iki('Halkalar birleşir, yıl boyu bir zincir olur.', 'The rings link up into a chain that runs all year.'), body: iki('Boş gün zinciri bozmaz. Yetişemediğin hafta yarım kalır, pazartesi yeni halka başlar.', 'An empty day doesn’t break the chain. A week you can’t finish stays as it is, and a new ring starts on Monday.'), art: (a) => <Links {...a} /> },
+  { title: iki('Bir alışkanlık seç, her hafta bir halka yak', 'Pick a habit and light one ring every week'), body: iki('Haftada kaç gün olacağına sen karar ver. Yaptığın her gün halkanın bir parçası yanar, hepsi yanınca o haftanın halkası kapanır.', 'You decide how many days a week. Every day you do it lights a piece of the ring, and when all of them are lit, that week’s ring closes.'), art: (a) => <Week {...a} /> },
+  { title: iki('Halkalar birleşir, yıl boyu bir zincir olur', 'The rings link up into a chain that runs all year'), body: iki('Boş gün zinciri bozmaz. Yetişemediğin hafta yarım kalır, pazartesi yeni halka başlar.', 'An empty day doesn’t break the chain. A week you can’t finish stays as it is, and a new ring starts on Monday.'), art: (a) => <Links {...a} /> },
 ];
 function Dot({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   const look = useAnimatedStyle(() => ({ width: withTiming(on ? 26 : 9, TIME.fast), backgroundColor: on ? color.ink : color.faint }));
   return (
-    <Press to={0.9} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress} style={{ height: 44, paddingHorizontal: 5, justifyContent: 'center' }}>
-      <Animated.View style={[{ height: 9, borderRadius: 5 }, look]} />
+    <Press to={0.9} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress} style={{ height: 44, paddingHorizontal: 4, justifyContent: 'center' }}>
+      <Animated.View style={[{ height: 9, borderRadius: 4 }, look]} />
     </Press>
   );
 }
@@ -73,14 +73,14 @@ export function Slides({ width, art, small = false }: { width: number; /** Çizi
               {s.art({ w: width - 32, h: art })}
               </Animated.View>
             </Animated.View>
-            <View style={{ paddingHorizontal: 24, paddingTop: 18, minHeight: 196 }}>
-              <Txt accessibilityRole="header" style={{ fontFamily: font.heavy, fontSize: width < 350 ? 25 : 31, lineHeight: width < 350 ? 31 : 39, letterSpacing: -0.4 }}>{s.title}</Txt>
-              <Txt style={{ marginTop: 10, color: color.mute }}>{s.body}</Txt>
+            <View style={{ paddingHorizontal: 24, paddingTop: 16, minHeight: 196 }}>
+              <Txt accessibilityRole="header" style={{ fontFamily: font.heavy, fontSize: width < 350 ? 24 : 32, lineHeight: width < 350 ? 31 : 39 }}>{s.title}</Txt>
+              <Txt style={{ marginTop: 12, color: color.mute }}>{s.body}</Txt>
             </View>
           </View>
         ))}
       </ScrollView>
-      <View style={{ flexDirection: 'row', paddingHorizontal: 19 }}>
+      <View style={{ flexDirection: 'row', paddingHorizontal: 20 }}>
         {pages.map((s, i) => <Dot key={s.title} on={i === at} label={`${i + 1}. ${s.title}`} onPress={() => go(i)} />)}
       </View>
     </View>

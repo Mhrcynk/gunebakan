@@ -19,7 +19,7 @@ const SPOT = 34;
 export const STRIP = NAME + SPOT;
 /** Yapılan yanar, bugün açık bir halkadır, geçmiş ve gelecek ince halka, zincirin dışı küçük bir noktadır */
 function Dot({ marked, now, off, need, out }: { marked: boolean; now: boolean; off: boolean; /** Halka için bu gün de gerek */ need: boolean; out: boolean }) {
-  if (out) return <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: color.template }} />;
+  if (out) return <View style={{ width: 5, height: 5, borderRadius: 4, backgroundColor: color.template }} />;
   const size = now ? 18 : 15;
   if (marked) return <View style={[LIT, { width: size, height: size, borderRadius: size / 2 }]} />;
   return <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: now ? 3 : 2, borderColor: now ? color.ink : need ? color.own : off ? color.template : color.faint }} />;
@@ -57,7 +57,7 @@ export function WeekStrip({ chain, week, today, onToggle, onOff, plain }: Props)
         const off = day > today || out;
         const no = marked || day >= endOf(chain) ? null : offOf(chain, day);
         const word = !plain && (
-          <Txt numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ textAlign: 'center', fontFamily: now ? font.bold : font.regular, fontSize: cell < 44 ? 13.5 : 14.5, lineHeight: NAME, color: now ? color.ink : color.mute }}>{name}</Txt>
+          <Txt numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ textAlign: 'center', fontFamily: now ? font.bold : font.regular, fontSize: cell < 44 ? 13 : 14, lineHeight: NAME, color: now ? color.ink : color.mute }}>{name}</Txt>
         );
         const flex = { flex: 1, minWidth: 0 } as const;
         // Hafta sonunun yeri boş durur ki günler öteki zincirlerle alt alta gelsin

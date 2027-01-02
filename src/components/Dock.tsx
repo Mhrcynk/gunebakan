@@ -34,7 +34,7 @@ export function Dock({ bottom, tab: own, onAgain }: DockProps) {
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 16, right: 16, height: OLCU.boy, borderRadius: OLCU.boy / 2, padding: 5, flexDirection: 'row', backgroundColor: color.kutu },
+  bar: { position: 'absolute', left: 16, right: 16, height: OLCU.boy, borderRadius: OLCU.boy / 2, padding: 4, flexDirection: 'row', backgroundColor: color.kutu },
   tab: { flex: 1, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', top: 9, right: 12, width: 8, height: 8, borderRadius: 4, backgroundColor: color.dolgu },
+  dot: { position: 'absolute', top: 8, right: 12, width: 8, height: 8, borderRadius: 4, backgroundColor: color.dolgu },
 });

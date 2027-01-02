@@ -25,6 +25,6 @@ export const TIME = {
   close: { duration: 220, easing: EASE, reduceMotion },
   slow: { duration: 500, easing: EASE, reduceMotion },
   /** Halkadan fırlayan ışıklar */
-  burst: { duration: 900, easing: Easing.out(Easing.quad), reduceMotion },
+  burst: { duration: 900, easing: EASE, reduceMotion },
   leave: { duration: 220, easing: Easing.bezier(0.32, 0, 0.67, 0), reduceMotion },
 } as const;

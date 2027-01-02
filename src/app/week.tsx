@@ -46,20 +46,20 @@ function Line({ chain, week, goal, onGoal, offer }: { chain: Chain; week: Day; g
   const most = worksIn(chain, week + WEEK) ? 5 : 7;
   const goes = endOf(chain) > week + WEEK;
   return (
-    <View style={{ borderBottomWidth: 1, borderColor: color.line, paddingVertical: 11 }}>
-      <View style={{ flexDirection: 'row', flexWrap: slim ? 'wrap' : 'nowrap', alignItems: 'center', gap: 14 }}>
+    <View style={{ borderBottomWidth: 1, borderColor: color.line, paddingVertical: 12 }}>
+      <View style={{ flexDirection: 'row', flexWrap: slim ? 'wrap' : 'nowrap', alignItems: 'center', gap: 12 }}>
         <View><Ring size={50} n={countIn(chain, week)} goal={goalOf(chain, week)} next={nextIn(chain, week, today)} /></View>
         <Name chain={chain} week={week} />
         {goes ? (
           <View accessibilityRole="none" style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginRight: -2 }, slim && { width: '100%', marginTop: -6 }]}>
             <IconButton ring size={44} icon="minus" label={iki(`${chain.name}: bir gün azalt`, `${chain.name}: one day less`)} disabled={goal <= 1} onPress={() => onGoal((goal - 1) as Goal)} style={{ width: 48 }} />
-            <Txt accessibilityLiveRegion="polite" accessibilityLabel={iki(`${goal} gün`, cogul(goal, 'day'))} style={{ fontFamily: font.heavy, fontSize: 19, width: 20, textAlign: 'center' }}>{goal}</Txt>
+            <Txt accessibilityLiveRegion="polite" accessibilityLabel={iki(`${goal} gün`, cogul(goal, 'day'))} style={{ fontFamily: font.heavy, fontSize: 18, width: 20, textAlign: 'center' }}>{goal}</Txt>
             <IconButton ring size={44} icon="plus" label={iki(`${chain.name}: bir gün artır`, `${chain.name}: one day more`)} disabled={goal >= most} onPress={() => onGoal((goal + 1) as Goal)} style={{ width: 48 }} />
           </View>
         ) : <Txt kind="note">{iki('Son haftasıydı', 'It was the last week')}</Txt>}
       </View>
       <Collapse open={!!offer && goal > offer.goal}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6, paddingBottom: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 6, paddingBottom: 4 }}>
           <Txt kind="note" style={{ flex: 1 }}>{iki(`Üç haftadır ${offer && didText(offer.did)} yapıyorsun`, `For three weeks you’ve done ${offer && didText(offer.did)}`)}</Txt>
           <Button small look="outline" title={iki(`${offer?.goal} gün olsun`, `Make it ${offer && cogul(offer.goal, 'day')}`)} onPress={() => offer && onGoal(offer.goal)} />
         </View>
@@ -72,8 +72,8 @@ function Settled({ chain, week }: { chain: Chain; week: Day }) {
   const { today, dispatch, markDay } = useStore();
   const [back] = useState(unsettles(chain, week));
   return (
-    <View style={{ borderBottomWidth: 1, borderColor: color.line, paddingTop: 10, paddingBottom: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+    <View style={{ borderBottomWidth: 1, borderColor: color.line, paddingTop: 8, paddingBottom: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <View><Ring size={50} n={countIn(chain, week)} goal={goalOf(chain, week)} next={nextIn(chain, week, today)} /></View>
         <View style={{ flex: 1 }}>
           <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 24 }}>{chain.name}</Txt>
@@ -127,7 +127,7 @@ export default function Week() {
       )}
       {settled.length > 0 && (
         <>
-          <Txt kind="label" style={{ marginTop: daily.length ? 22 : 2 }}>{iki('Oturan zincirlerin', 'Your settled chains')}</Txt>
+          <Txt kind="label" style={{ marginTop: daily.length ? 24 : 2 }}>{iki('Oturan zincirlerin', 'Your settled chains')}</Txt>
           <Box rows>{settled.map((c) => <Settled key={c.id} chain={c} week={week} />)}</Box>
         </>
       )}

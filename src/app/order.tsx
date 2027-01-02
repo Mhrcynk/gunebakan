@@ -25,7 +25,7 @@ export default function Order() {
         <Empty title={iki('Henüz zincir yok', 'No chains yet')} body={iki('İki zincirin olunca sıralarını burada değiştirirsin.', 'Once you have two chains, you change their order here.')} />
       ) : (
         <>
-          <Txt style={{ marginTop: 6, marginBottom: 14 }}>{iki('Zincirlerin Bugün ekranında bu sırayla durur. Sağdaki çizgilerden tutup sürükle.', 'Your chains appear in this order on the Today screen. Hold the lines on the right and drag.')}</Txt>
+          <Txt style={{ marginTop: 6, marginBottom: 16 }}>{iki('Zincirlerin Bugün ekranında bu sırayla durur. Sağdaki çizgilerden tutup sürükle.', 'Your chains appear in this order on the Today screen. Hold the lines on the right and drag.')}</Txt>
           <Box style={{ overflow: 'visible' }}>
           <Sorter
             items={live.map((c) => ({ id: c.id, name: c.name }))}

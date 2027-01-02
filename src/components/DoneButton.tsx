@@ -35,9 +35,9 @@ export const DoneButton = ({ chain, done, onPress, wide, big, work, style }: { b
   return (
     <Press accessibilityRole="button" accessibilityLabel={iki(`${say(didToday(chain))}, günün sayfasını aç`, `${say(didToday(chain))}, open the day’s page`)} hitSlop={4} onPress={onPress} style={[LIT, ...place, { paddingHorizontal: 0, alignItems: 'center', justifyContent: 'center' }]}>
       <Enter>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: big ? 10 : 5, marginLeft: -4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: big ? 8 : 4, marginLeft: -4 }}>
           <Icon name="check" size={big ? 22 : 17} tint={color.on} />
-          <Txt numberOfLines={1} maxFontSizeMultiplier={1.12} style={{ fontFamily: font.bold, fontSize: big ? 19 : 16, lineHeight: big ? 26 : 21, color: color.on }}>{didLabel(chain)}</Txt>
+          <Txt numberOfLines={1} maxFontSizeMultiplier={1.12} style={{ fontFamily: font.bold, fontSize: big ? 18 : 16, lineHeight: big ? 26 : 21, color: color.on }}>{didLabel(chain)}</Txt>
         </View>
       </Enter>
     </Press>

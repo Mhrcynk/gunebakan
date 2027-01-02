@@ -62,7 +62,7 @@ function AimDay({ id }: { id: string }) {
     >
       <PageHead title={iki('Hangi gün?', 'Which day?')} note={aim.ad} onBack={back} />
       <Calendar value={day} min={today} max={today + 365 * DAY} today={today} onChange={setDay} />
-      <Txt kind="note" style={{ marginTop: 14 }}>{many ? iki('Seçtiğin günü hepiniz görürsünüz, bildirimi açık olana haber gider. O sabah bir kez de hatırlatılır. Günü herkes değiştirebilir.', 'You’ll all see the day you pick, and those with notifications on will be told. There’s one more reminder that morning. Anyone can change the day.') : iki('Bildirimin açıksa o sabah bir kez hatırlatılır.', 'If your notifications are on, you’ll get one reminder that morning.')}</Txt>
+      <Txt kind="note" style={{ marginTop: 16 }}>{many ? iki('Seçtiğin günü hepiniz görürsünüz, bildirimi açık olana haber gider. O sabah bir kez de hatırlatılır. Günü herkes değiştirebilir.', 'You’ll all see the day you pick, and those with notifications on will be told. There’s one more reminder that morning. Anyone can change the day.') : iki('Bildirimin açıksa o sabah bir kez hatırlatılır.', 'If your notifications are on, you’ll get one reminder that morning.')}</Txt>
     </Screen>
   );
 }

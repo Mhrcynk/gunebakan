@@ -95,30 +95,30 @@ export default function Year() {
       </Enter>
       {!eight && <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', marginTop: 8 }}><Txt kind="strong">{week === current ? iki('Bu hafta', 'This week') : formatWeek(week)}</Txt><Txt kind="note" style={lit && { color: color.own }}>{statusText(chain, week, today)}</Txt></View>}
       {every.length > 1 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -EDGE, marginTop: 14 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 6, paddingHorizontal: EDGE - 8, paddingVertical: 4 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -EDGE, marginTop: 16 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 6, paddingHorizontal: EDGE - 8, paddingVertical: 4 }}>
           {every.map((c) => {
             const on = c.id === chain.id;
             const runs = list.includes(c);
             return (
-              <Press key={c.id} to={0.94} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={iki(`${c.name} zincirinin yılı`, `The year of ${c.name}`)} onPress={() => setAsked(c.id)} style={{ width: 84, alignItems: 'center', gap: 7 }}>
+              <Press key={c.id} to={0.94} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={iki(`${c.name} zincirinin yılı`, `The year of ${c.name}`)} onPress={() => setAsked(c.id)} style={{ width: 84, alignItems: 'center', gap: 8 }}>
                 <Ring size={58} n={runs ? countIn(c, week) : 0} goal={goalOf(c, week) || c.goal} next={runs && nextIn(c, week, today)} light={on} past={week < current && countIn(c, week) < goalOf(c, week)} />
-                <Txt kind="note" numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ width: 88, textAlign: 'center', fontSize: 14, letterSpacing: -0.1, ...(on && { fontFamily: font.bold, color: color.ink }) }}>{c.name}</Txt>
+                <Txt kind="note" numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ width: 88, textAlign: 'center', fontSize: 14, ...(on && { fontFamily: font.bold, color: color.ink }) }}>{c.name}</Txt>
               </Press>
             );
           })}
         </ScrollView>
       )}
       {(words.length > 0 || work.length > 0) && (
-        <View style={{ marginTop: 18, gap: 4 }}>
-          {words.map((t) => <Txt key={t} style={{ fontFamily: font.heavy, fontSize: 19, lineHeight: 27, color: color.own }}>“{t}”</Txt>)}
+        <View style={{ marginTop: 20, gap: 4 }}>
+          {words.map((t) => <Txt key={t} style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 27, color: color.own }}>“{t}”</Txt>)}
           {work.map(({ s, t }) => <Txt key={s.id} kind="note">{s.name}: {t}</Txt>)}
         </View>
       )}
-      <Box rows style={{ marginTop: 18 }}>
+      <Box rows style={{ marginTop: 20 }}>
         <Row title={iki('Zincire git', 'Go to the chain')} note={chain.name} oneLine onPress={() => router.push({ pathname: '/chain/[id]', params: { id: chain.id } })} />
         {months.length > 0 && (
           <Fold title={iki('Ayların', 'Your months')} note={months.length > 3 ? iki(`${monthName(months[0])} ile ${monthName(months[months.length - 1])} arası`, `${monthName(months[0])} to ${monthName(months[months.length - 1])}`) : months.map(monthName).join(', ')}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 14 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 12 }}>
               {months.map((m) => <Button key={m} small look="outline" title={monthName(m)} accessibilityLabel={iki(`${monthName(m)} ${year} sayfası`, `${monthName(m)} ${year} page`)} onPress={() => router.push({ pathname: '/month/[ay]', params: { ay: m } })} />)}
             </View>
           </Fold>

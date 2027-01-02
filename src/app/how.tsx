@@ -15,7 +15,7 @@ import { iki } from '../../ortak/dil';
 
 /** Kısa maddeler: kalın kısım tek başına da anlaşılır, göz ona tutunur */
 const Points = ({ items }: { items: [string, string][] }) => (
-  <View style={{ gap: 10 }}>{items.map(([lead, rest]) => <Txt key={lead} style={{ color: color.soft }}><Txt style={{ fontFamily: font.heavy, color: color.ink }}>{lead}</Txt> {rest}</Txt>)}</View>
+  <View style={{ gap: 8 }}>{items.map(([lead, rest]) => <Txt key={lead} style={{ color: color.soft }}><Txt style={{ fontFamily: font.heavy, color: color.ink }}>{lead}</Txt> {rest}</Txt>)}</View>
 );
 const ART = 88;
 const steps = (): { art: ReactNode; title: string; body: string }[] => [
@@ -34,11 +34,11 @@ export default function How() {
           {s.art}
           <View style={{ flex: 1 }}>
             <Txt kind="strong">{s.title}</Txt>
-            <Txt style={{ marginTop: 3, fontSize: 16, lineHeight: 23, color: color.soft }}>{s.body}</Txt>
+            <Txt style={{ marginTop: 4, fontSize: 16, lineHeight: 23, color: color.soft }}>{s.body}</Txt>
           </View>
         </View>
       ))}
-      <Box rows style={{ marginTop: 14 }}>
+      <Box rows style={{ marginTop: 16 }}>
         <Fold title={iki('Unuttuğun günü işaretlemek', 'Marking a day you forgot')}>
           <Points items={[
             [iki('O günün noktasına dokun.', 'Tap that day’s dot.'), iki('Bir daha dokununca işaret kalkar.', 'Tap again and the mark goes away.')],
@@ -88,7 +88,7 @@ export default function How() {
           ]} />
         </Fold>
       </Box>
-      <Txt kind="note" style={{ marginTop: 22 }}>{iki('Uygulama, Barış Özcan’ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.', 'The app is inspired by Barış Özcan’s Don’t Break the Chain method. It has no official connection to him.')}</Txt>
+      <Txt kind="note" style={{ marginTop: 24 }}>{iki('Uygulama, Barış Özcan’ın Zinciri Kırma yönteminden esinlenir. Onunla resmi bir bağı yoktur.', 'The app is inspired by Barış Özcan’s Don’t Break the Chain method. It has no official connection to him.')}</Txt>
       <Button title={iki('Anladım', 'Got it')} onPress={back} style={{ marginTop: 20 }} />
     </Screen>
   );

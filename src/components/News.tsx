@@ -19,7 +19,7 @@ function Say({ pic, title, note, children, below, mark }: News & { /** Kişi res
   const narrow = useStage().width < 375 || below;
   return (
     <Enter y={10}>
-      <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 12, gap: 10, ...(!narrow && { flexDirection: 'row', alignItems: 'center' }) }}>
+      <Card style={{ marginTop: 16, paddingHorizontal: 16, paddingVertical: 12, gap: 8, ...(!narrow && { flexDirection: 'row', alignItems: 'center' }) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, ...(!narrow && { flex: 1 }) }}>
           {pic === undefined ? mark ?? <Simge name="kisiler" size={42} /> : <Avatar pic={pic} size={48} />}
           <View style={{ flex: 1 }} accessibilityLiveRegion="polite">

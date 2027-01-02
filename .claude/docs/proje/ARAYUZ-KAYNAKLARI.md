@@ -470,3 +470,18 @@ On sitenin ana sayfasına bakıldı, parçalar tek tek açılmadı. evilcharts.c
 | beui.dev | Bookshelf, Arc Dock | Alınmadı: kitapta açık sayfa kaldığın yeri anlatıyor, çubuk yazılı |
 | bencho.dev, boardui.com | Progress tracker, Agent progress | Alınmadı: ilerleme halkanın parçalarıyla görünür |
 | evilcharts.com | | Açılmadı |
+
+## unslop (2 Ocak 2027)
+
+github.com/heydamir/unslop, Damir Sokolovsky (@heydamir), CC BY 4.0. Hazır parça değil, gözden geçirme yöntemi. Kod alınmadı; ölçütleri uygulandı, sonuç TASARIM.md "Ölçüler" ve "Toparlama" bölümlerinde.
+
+| Ölçüt | Sonuç |
+|---|---|
+| 4'lük ızgara | Uygulandı: 700'den fazla boşluk ve boy ölçeğe çekildi |
+| Parıltı ve renk geçişi kalksın | Kısmen: ışık ürünün kendisi olduğu için baş öğede kaldı, düğme, etiket, nokta, logo ve iç sayfalardan kalktı |
+| Tek yazı ölçeği, küçük yazıda eksi harf arası yok | Uygulandı |
+| Başlıkta nokta, ünlem yok | Uygulandı |
+| Köşe ölçeği, "her şey hap olmasın" | Ölçek uygulandı; düğmeler hap kaldı, ürünün dünyası yuvarlak |
+| Tek eğri, en ve boy oynatılmaz | Uygulandı |
+| Yüzeyler gri kalsın | Alınmadı: her yan uygulamanın kendi koyu tonu kullanıcı onaylı |
+| Uygulama bilgisayarda dar sütun olmasın | Alınmadı: telefon uygulaması, bilgisayarda Bugün ikiye bölünür |

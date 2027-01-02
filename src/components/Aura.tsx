@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { EASE } from '../lib/motion';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { color } from '@/theme';
@@ -13,7 +14,7 @@ export function Aura({ id, top, power = 0.35, size = 760 }: { id: string; /** IÅ
   const still = useReducedMotion();
   const p = useSharedValue(power);
   useEffect(() => {
-    p.value = withTiming(power, { duration: still ? 0 : 900, easing: Easing.out(Easing.cubic) });
+    p.value = withTiming(power, { duration: still ? 0 : 900, easing: EASE });
   }, [power, p, still]);
   const look = useAnimatedStyle(() => ({ opacity: p.value }));
   return (

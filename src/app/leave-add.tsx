@@ -35,10 +35,10 @@ export default function LeaveAdd() {
   return (
     <Screen footer={<Button title={iki('İzni ekle', 'Add days off')} disabled={!days.length} onPress={save} />}>
       <PageHead title={iki('İzin ekle', 'Add days off')} icon="close" label={iki('Vazgeç', 'Cancel')} onBack={close} />
-      <Txt style={{ marginBottom: 14 }}>{iki('Bir kez eklemen yeter, bütün iş günü zincirlerine işlenir. Ben’den kaldırabilirsin.', 'You only add it once, it applies to all your workday chains. You can remove it from Me.')}</Txt>
+      <Txt style={{ marginBottom: 16 }}>{iki('Bir kez eklemen yeter, bütün iş günü zincirlerine işlenir. Ben’den kaldırabilirsin.', 'You only add it once, it applies to all your workday chains. You can remove it from Me.')}</Txt>
       <Chips<Which> columns={late ? 2 : 3} value={which} onChange={setWhich} options={[...(late ? [] : [{ value: 'bu' as const, label: iki('Bu hafta', 'This week') }]), { value: 'gelecek', label: iki('Haftaya', 'Next week') }, { value: 'sec', label: iki('Gün seç', 'Pick days') }]} />
       <Collapse open={which === 'sec'}>
-        <Txt kind="note" style={{ marginTop: 14 }}>{iki('İzninin önce ilk, sonra son gününe dokun.', 'Tap the first day of your leave, then the last.')}</Txt>
+        <Txt kind="note" style={{ marginTop: 16 }}>{iki('İzninin önce ilk, sonra son gününe dokun.', 'Tap the first day of your leave, then the last.')}</Txt>
         <Calendar value={span?.from ?? 0} to={span?.to ?? 0} soft={isFree} min={today - 52 * WEEK} max={today + 53 * WEEK} today={today} onChange={tap} />
       </Collapse>
       {picked && returns && (

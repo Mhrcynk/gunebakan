@@ -26,13 +26,13 @@ function Line({ row }: { row: MonthRow }) {
   const closed = weeks.filter((w) => isClosed(chain, w)).length;
   return (
     <View accessible accessibilityLabel={iki(`${chain.name}: ${weeks.length} halka, ${closed ? `${closed} tanesi kapandı` : 'kapanan yok'}. ${sister ? `${SISTERS.find((s) => s.id === sister)!.name}: ` : ''}${note}`, `${chain.name}: ${cogul(weeks.length, 'ring')}, ${closed ? `${closed} closed` : 'none closed'}. ${sister ? `${SISTERS.find((s) => s.id === sister)!.name}: ` : ''}${note}`)}>
-      <Box style={{ paddingTop: 16, paddingBottom: 14, marginTop: 2, borderTopWidth: 1, borderColor: color.line }}>
+      <Box style={{ paddingTop: 16, paddingBottom: 12, marginTop: 2, borderTopWidth: 1, borderColor: color.line }}>
         {/* Ad, halkalar ve iş alt alta: kısa ve uzun adlı kutular aynı boyda durur, halkalar aynı yerde başlar */}
         <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 20, lineHeight: 26 }}>{chain.name}</Txt>
-        <View style={{ flexDirection: 'row', marginTop: 10, gap: STEP - 36 }}>
+        <View style={{ flexDirection: 'row', marginTop: 12, gap: STEP - 36 }}>
           {weeks.map((w) => <Ring key={w} size={36} n={countIn(chain, w)} goal={goalOf(chain, w)} next={nextIn(chain, w, today)} past={w < today && !isClosed(chain, w)} />)}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24, marginTop: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24, marginTop: 12 }}>
           {sister && <SvgXml xml={logoSvg(sister)} width={24} height={24} />}
           <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{note}</Txt>
         </View>
@@ -66,7 +66,7 @@ export default function MonthScreen() {
       {!!page.line && (
         <View accessible style={{ paddingVertical: 16, marginTop: 2, borderTopWidth: 1, borderColor: color.line }}>
           <Txt kind="note">{iki(`${inMonth(ay)} yazmıştın`, `You wrote this ${kucult(inMonth(ay).charAt(0))}${inMonth(ay).slice(1)}`)}</Txt>
-          <Txt style={{ fontFamily: font.heavy, fontSize: 21, lineHeight: 29, color: color.own, marginTop: 4 }}>“{page.line}”</Txt>
+          <Txt style={{ fontFamily: font.heavy, fontSize: 20, lineHeight: 29, color: color.own, marginTop: 4 }}>“{page.line}”</Txt>
         </View>
       )}
     </Screen>

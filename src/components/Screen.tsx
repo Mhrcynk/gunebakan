@@ -29,7 +29,7 @@ export function Screen({ children, footer, top, style, scroll, warm, light }: { 
         {/* iPhone’da sayfa geçişini sistem yapar, tarayıcıda içerik yerine oturur */}
         {Platform.OS === 'web' ? <Enter y={10}>{children}</Enter> : children}
       </ScrollView>
-      {footer && <View style={{ paddingHorizontal: EDGE, paddingTop: 10, paddingBottom: Math.max(16, insets.bottom), gap: 8 }}>{footer}</View>}
+      {footer && <View style={{ paddingHorizontal: EDGE, paddingTop: 8, paddingBottom: Math.max(16, insets.bottom), gap: 8 }}>{footer}</View>}
       {!footer && <Dock width={width} bottom={insets.bottom} />}
     </KeyboardAvoidingView>
     </Frame>

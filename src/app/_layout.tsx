@@ -79,7 +79,7 @@ function Screens() {
     return saveFailed ? (
       <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: color.white }}>
         <Txt kind="title">{iki('Kayıtların okunamadı', 'Your record couldn’t be read')}</Txt>
-        <Txt style={{ marginTop: 10 }}>{iki('Silinmediler. Uygulamayı kapatıp yeniden aç. Sorun sürerse telefonu yeniden başlat.', 'It wasn’t deleted. Close the app and open it again. If it keeps happening, restart your phone.')}</Txt>
+        <Txt style={{ marginTop: 12 }}>{iki('Silinmediler. Uygulamayı kapatıp yeniden aç. Sorun sürerse telefonu yeniden başlat.', 'It wasn’t deleted. Close the app and open it again. If it keeps happening, restart your phone.')}</Txt>
       </View>
     ) : null;
   }

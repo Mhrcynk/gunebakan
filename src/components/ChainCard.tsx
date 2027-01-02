@@ -30,7 +30,7 @@ function Mates({ chain, group, week, today, onPress }: { chain: Chain; group: Gr
   return (
     <Press to={0.92} hitSlop={{ top: 8, bottom: 8, left: 4, right: 6 }} accessibilityRole="button" accessibilityLabel={iki(`${one ? one.ad : `${group.mates.length + 1} kişi birlikte`}${line && `: ${line}`}. Birlikte ekranını aç`, `${one ? one.ad : `${group.mates.length + 1} people together`}${line && `: ${line}`}. Open the Together screen`)} onPress={onPress} style={{ flexDirection: 'row', minHeight: 32, alignItems: 'center' }}>
       {group.mates.map((m, i) => (
-        <View key={m.uid} style={{ marginLeft: i ? -7 : 0, padding: 2, borderRadius: 17, borderWidth: 2.5, borderColor: m.chain.days[toISO(today)] ? color.dolgu : color.white, backgroundColor: color.white }}><Avatar pic={m.resim} size={23} /></View>
+        <View key={m.uid} style={{ marginLeft: i ? -7 : 0, padding: 2, borderRadius: 16, borderWidth: 2.5, borderColor: m.chain.days[toISO(today)] ? color.dolgu : color.white, backgroundColor: color.white }}><Avatar pic={m.resim} size={23} /></View>
       ))}
     </Press>
   );
@@ -73,7 +73,7 @@ export function ChainCard({ chain, look, tidy, arrow, sister, weekLines, last, w
   const lit = !!ray && goal > 0 && n >= goal;
   // Adın altındaki satıra kalan yer: halka, ok ve varsa arkadaşların resimleri dışında. Uzun söz sığmazsa kısası yazar, ikinci satıra inmez
   const lineRoom = width - (big ? hero + gap : 68) - (row ? (tight ? 0 : doneWidth + 10) : big ? 0 : 40) - (big ? 0 : group ? 40 + (group.mates.length - 1) * 25 : invited ? 40 : 0);
-  const status = cheer.on ? iki(`Oldu! ${n >= goal ? 'Bir gün daha' : slips(chain, week, today) ? `Bu hafta ${n} gün` : `${goal - n} gün kaldı`}`, `Nice! ${n >= goal ? 'One more day' : slips(chain, week, today) ? `${cogul(n, 'day')} this week` : `${cogul(goal - n, 'day')} to go`}`) : ray || sized((short) => weekLine(chain, week, today, first, short), lineRoom);
+  const status = cheer.on ? iki(`Oldu, ${n >= goal ? 'bir gün daha' : slips(chain, week, today) ? `bu hafta ${n} gün` : `${goal - n} gün kaldı`}`, `Done, ${n >= goal ? 'one more day' : slips(chain, week, today) ? `${cogul(n, 'day')} this week` : `${cogul(goal - n, 'day')} to go`}`) : ray || sized((short) => weekLine(chain, week, today, first, short), lineRoom);
   // Kendine bıraktığın satır bugün yapılana kadar durur
   const { [toISO(today)]: _today, ...before } = chain.days;
   const own = past || (done && tidy) ? '' : lineFor({ ...chain, days: before }, today);
@@ -106,7 +106,7 @@ export function ChainCard({ chain, look, tidy, arrow, sister, weekLines, last, w
   const why = done ? didToday(chain) : status.startsWith(must) ? must : asks && !off && closes ? (chain.quit ? iki('Bugün direnirsen halka kapanır', 'Resist today and the ring closes') : iki('Bugün yaparsan halka kapanır', 'Do it today and the ring closes')) : asks && !off && !settled ? iki('Sıradaki', 'Up next') : '';
   const line = big && status.startsWith(must) ? (n ? iki(`${n} gün oldu, ${goal - n} kaldı`, `${cogul(n, 'day')} done, ${goal - n} to go`) : iki(`${goal - n} gün kaldı`, `${cogul(goal - n, 'day')} to go`)) : status;
   // Satırda arkadaşların resimleri varken uzun söz sığmaz: kalan tek sayıyla yazar
-  const brief = !row || !group || ray ? line : sized((short) => (!short ? line : cheer.on ? iki('Oldu!', 'Nice!') : line.startsWith(must) ? must : !asks || off ? line : n >= goal ? iki('Kapandı', 'Closed') : iki(`${goal - n} kaldı`, `${goal - n} to go`)), lineRoom);
+  const brief = !row || !group || ray ? line : sized((short) => (!short ? line : cheer.on ? iki('Oldu', 'Done') : line.startsWith(must) ? must : !asks || off ? line : n >= goal ? iki('Kapandı', 'Closed') : iki(`${goal - n} kaldı`, `${goal - n} to go`)), lineRoom);
   const loud = (t: string) => t.startsWith(iki('Oldu', 'Nice')) || t === iki('Halka kapandı', 'Ring closed') || t === iki('Kapandı', 'Closed') || t === ray;
   // Yarına satır, kalan günün yerinde sorulur: kutu uzamaz, alttaki düğmeler parmağın altından kaymaz
   const says1 = ask ? (
@@ -130,11 +130,11 @@ export function ChainCard({ chain, look, tidy, arrow, sister, weekLines, last, w
   const more = (
     <>
       {first && asks && !off && !done && (
-        <Txt style={{ marginTop: 14, color: color.soft }}>{work ? iki(`${work.title}, ${work.app} uygulamasını açar. Orada bitirince gün kendiliğinden işaretlenir, halkaya bir parça eklenir.`, `${work.title} opens ${work.app}. When you finish there, the day is marked and the ring gets a piece.`) : chain.quit ? iki('Direndiğin günün sonunda Direndim’e dokun: günün noktası yanar, halkaya bir parça eklenir.', 'At the end of a day you resisted, tap I resisted: the day’s dot lights up and the ring gets a piece.') : iki('Yaptığın gün Yaptım’a dokun: günün noktası yanar, halkaya bir parça eklenir.', 'On a day you do it, tap I did it: the day’s dot lights up and the ring gets a piece.')}</Txt>
+        <Txt style={{ marginTop: 16, color: color.soft }}>{work ? iki(`${work.title}, ${work.app} uygulamasını açar. Orada bitirince gün kendiliğinden işaretlenir, halkaya bir parça eklenir.`, `${work.title} opens ${work.app}. When you finish there, the day is marked and the ring gets a piece.`) : chain.quit ? iki('Direndiğin günün sonunda Direndim’e dokun: günün noktası yanar, halkaya bir parça eklenir.', 'At the end of a day you resisted, tap I resisted: the day’s dot lights up and the ring gets a piece.') : iki('Yaptığın gün Yaptım’a dokun: günün noktası yanar, halkaya bir parça eklenir.', 'On a day you do it, tap I did it: the day’s dot lights up and the ring gets a piece.')}</Txt>
       )}
-      {!!own && <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 24, color: color.own, marginTop: big ? 14 : 6 }}>{own}</Txt>}
+      {!!own && <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 24, color: color.own, marginTop: big ? 16 : 6 }}>{own}</Txt>}
       {!!word && (
-        <View accessible style={{ marginTop: big ? 14 : 7 }}>
+        <View accessible style={{ marginTop: big ? 16 : 8 }}>
           <Txt numberOfLines={3} style={{ fontFamily: font.heavy, fontSize: 17, lineHeight: 24, color: color.own }}>“{word.text}”</Txt>
           <Txt kind="note">{word.from}</Txt>
         </View>
@@ -152,7 +152,7 @@ export function ChainCard({ chain, look, tidy, arrow, sister, weekLines, last, w
   if (big) {
     const room = width - hero - gap;
     return (
-      <View style={{ paddingBottom: 26 }}>
+      <View style={{ paddingBottom: 24 }}>
         {shine}
         <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44 }}>
           <View style={{ flex: 1 }}>{!!why && <Swap value={why}>{(t) => <Txt numberOfLines={1} style={{ fontSize: 18, lineHeight: 24, color: color.own }}>{t}</Txt>}</Swap>}</View>
@@ -161,12 +161,12 @@ export function ChainCard({ chain, look, tidy, arrow, sister, weekLines, last, w
         <View style={{ flexDirection: 'row', alignItems: 'center', gap, marginTop: 4 }}>
           {ring}
           <View style={{ flex: 1, gap: 4 }}>
-            <Txt accessibilityRole="header" numberOfLines={3} style={[{ fontFamily: font.heavy, letterSpacing: -0.5 }, fit(chain.name, room, 32, chain.name.length > 14 ? (chain.name.length > 24 ? 3 : 2) : 1)]}>{chain.name}</Txt>
+            <Txt accessibilityRole="header" numberOfLines={3} style={[{ fontFamily: font.heavy }, fit(chain.name, room, 32, chain.name.length > 14 ? (chain.name.length > 24 ? 3 : 2) : 1)]}>{chain.name}</Txt>
             {says1}
             {mates && <View style={{ flexDirection: 'row', marginTop: 4, marginLeft: -4 }}>{mates}</View>}
           </View>
         </View>
-        <View style={{ marginTop: 18, marginBottom: 14, marginHorizontal: -10 }}>{week7}</View>
+        <View style={{ marginTop: 20, marginBottom: 16, marginHorizontal: -10 }}>{week7}</View>
         {says && off ? <OffWord big kind={off} /> : daily && !off && <DoneButton big chain={chain} done={done} work={work} onPress={() => onDay(today)} />}
         {more}
       </View>
@@ -174,13 +174,13 @@ export function ChainCard({ chain, look, tidy, arrow, sister, weekLines, last, w
   }
   if (row)
     return (
-      <View style={{ paddingVertical: 17, borderTopWidth: 1, borderColor: color.line }}>
+      <View style={{ paddingVertical: 16, borderTopWidth: 1, borderColor: color.line }}>
         {(fresh || on) && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { marginHorizontal: -12, borderRadius: 24 }, on && { backgroundColor: color.kutu }]} />}
         {shine}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {ring}
-          <View style={{ flex: 1, minHeight: 54, justifyContent: 'center' }}>
-            <Press to={0.99} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${chain.name}, ${status}. ${open ? iki('Günlerini kapat', 'Hide its days') : iki('Günlerini göster', 'Show its days')}`} onPress={() => setOpen(!open)} style={{ minHeight: mates || ask ? 25 : 54, justifyContent: 'center' }}>
+          <View style={{ flex: 1, minHeight: 56, justifyContent: 'center' }}>
+            <Press to={0.99} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${chain.name}, ${status}. ${open ? iki('Günlerini kapat', 'Hide its days') : iki('Günlerini göster', 'Show its days')}`} onPress={() => setOpen(!open)} style={{ minHeight: mates || ask ? 24 : 56, justifyContent: 'center' }}>
               <Txt numberOfLines={open ? 3 : 1} style={{ fontFamily: font.heavy, fontSize: 20, lineHeight: 25 }}>{chain.name}</Txt>
               {!mates && !ask && says1}
             </Press>
@@ -191,7 +191,7 @@ export function ChainCard({ chain, look, tidy, arrow, sister, weekLines, last, w
           {!tight && button}
           {arrow && go}
         </View>
-        {tight && !!button && <View style={{ marginTop: says && off ? 0 : 10, alignItems: says && off ? 'flex-start' : undefined, marginLeft: says && off ? 68 : 0 }}>{says && off ? <OffWord kind={off} /> : <DoneButton wide chain={chain} done={done} work={work} onPress={() => onDay(today)} />}</View>}
+        {tight && !!button && <View style={{ marginTop: says && off ? 0 : 12, alignItems: says && off ? 'flex-start' : undefined, marginLeft: says && off ? 68 : 0 }}>{says && off ? <OffWord kind={off} /> : <DoneButton wide chain={chain} done={done} work={work} onPress={() => onDay(today)} />}</View>}
         <Tuck open={open} tall={STRIP + 12 + (arrow ? 0 : 44)}>
           <View style={{ marginTop: 12, marginHorizontal: -10 }}>{week7}</View>
           {!arrow && <Button small look="text" icon="next" iconAfter title={iki('Zincire git', 'Go to the chain')} accessibilityLabel={iki(`${chain.name} zincirine git`, `Go to the ${chain.name} chain`)} onPress={onOpen} style={{ alignSelf: 'flex-end', marginRight: -8 }} />}
@@ -202,15 +202,15 @@ export function ChainCard({ chain, look, tidy, arrow, sister, weekLines, last, w
   return (
     <View style={{ paddingVertical: 16, borderTopWidth: 1, borderColor: color.line }}>
       {on && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { marginHorizontal: -12, borderRadius: 24, backgroundColor: color.kutu }]} />}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {ring}
-        <View style={{ flex: 1, minHeight: 54, justifyContent: 'center' }}>
+        <View style={{ flex: 1, minHeight: 56, justifyContent: 'center' }}>
           <Txt accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 20, lineHeight: 25 }}>{chain.name}</Txt>
           {says1}
         </View>
         {go}
       </View>
-      <View style={{ marginTop: 10, marginHorizontal: -10 }}>{week7}</View>
+      <View style={{ marginTop: 12, marginHorizontal: -10 }}>{week7}</View>
     </View>
   );
 }

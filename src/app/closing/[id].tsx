@@ -108,7 +108,7 @@ function Closing() {
           <Txt maxFontSizeMultiplier={1} style={{ fontFamily: font.heavy, fontSize: size * 0.062, lineHeight: size * 0.08, color: color.on }}>{iki('ışık yandı', sun.n === 1 ? 'light' : 'lights')}</Txt>
         </LiveRing>
       </View>
-      <View style={{ flexGrow: 1, paddingHorizontal: 24, paddingBottom: 14, alignItems: 'center' }}>
+      <View style={{ flexGrow: 1, paddingHorizontal: 24, paddingBottom: 12, alignItems: 'center' }}>
         <Enter y={12} slow delay={at}><Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={[{ textAlign: 'center' }, fit(title, Math.min(width, COLUMN) - 48, 42)]}>
           {title}
         </Txt></Enter>
@@ -117,12 +117,12 @@ function Closing() {
           <Enter y={12} slow delay={at + 160} style={{ alignSelf: 'stretch' }}>
             <View accessible style={{ width: '100%', maxWidth: COLUMN - 48, alignSelf: 'center', alignItems: 'center', marginTop: 16 }}>
               <Txt kind="note">{sozYeri(old)}</Txt>
-              <Txt style={{ fontFamily: font.heavy, fontSize: 19, lineHeight: 27, color: color.own, marginTop: 2, textAlign: 'center' }}>“{old.m}”</Txt>
+              <Txt style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 27, color: color.own, marginTop: 2, textAlign: 'center' }}>“{old.m}”</Txt>
             </View>
           </Enter>
         )}
         {!old && <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 4, color: color.own }}>{iki(`Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}`, `${totalText(totalOf(chain, yearAt(chain, week)))} so far`)}</Txt></Enter>}
-        {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? iki(`${too(friend.ad)} kapattı`, 'closed it too') : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
+        {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? iki(`${too(friend.ad)} kapattı`, 'closed it too') : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
         {group && !friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 }}><GroupRing r={16} slices={partsOf(chain, together.me, group, week, today)} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{iki(`${group.mates.length + 1} kişi${width < 360 ? '' : ' birlikte'}`, `${group.mates.length + 1} people${width < 360 ? '' : ' together'}`)}</Txt>, {groupSay(chain, together.me, group, week, today)}</Txt></View></Enter>}
       </View>
       <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>

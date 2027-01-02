@@ -97,6 +97,7 @@
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
     // Alttaki çubuk ana ekranda, kayıt beklenirken ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
     const evde = !!ekran.querySelector('[data-ev]');
+    ekran.classList.toggle('isikli', evde);
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-bekle]') && Dock.dockVar());
     Dock.dockKoy(dockta ? { aktif: 'bugun', uygulama: 'kitap' } : null);
@@ -507,7 +508,7 @@
     if (acikSayfa) acikSayfa();
     if (!S.girdi) return ilkAcilis(yon);
     const b = bugun();
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(haftaHalka()), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Raf', 'Shelf'), on: () => raf() }, iki('Raf', 'Shelf')), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 27) })));
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(haftaHalka()), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Raf', 'Shelf'), on: () => raf() }, iki('Raf', 'Shelf')), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 28) })));
     const kapali = S.uid && oturumBelli && !hesap && serit(iki('Oturumun kapandı', 'You’ve been signed out'), iki('Kaydın yalnızca bu cihazda', 'Kept only on this device'), ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, iki('Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.', 'This browser doesn’t allow saving data. If you’re in a private tab, open it in a normal one.'));
     const okuyor = Kayit.kitaplar(S, 'okuyorum');
@@ -518,7 +519,7 @@
     if (!id) {
       const bekleyen = Kayit.kitaplar(S, 'sirada').slice(0, 3);
       return goster(yon, bas, ((t) => acikKitap({ sol: t ? String(t) : iki('İlk', 'First'), solAlt: t ? iki('gün okudun', t === 1 ? 'day read' : 'days read') : iki('kitabın', 'book'), etiket: t ? iki(`${t} gün okudun`, `${cogul(t, 'day')} read`) : iki('İlk kitabın', 'Your first book') }))(Kayit.isaretliGunler(S).length), bosSatir(),
-        el('div', { class: 'ortali', style: 'margin-top:22px' }, el('b', { style: 'font-size:calc(22px * var(--g-y2, 1))' }, Kayit.kitaplar(S).length ? iki('Sırada ne var?', 'What’s next?') : iki('Hangi kitabı okuyorsun?', 'Which book are you reading?')), el('p', { style: 'margin-top:6px' }, bekleyen.length ? iki('Sıradakilerden birini aç ya da yenisini ekle.', 'Open one from your Next shelf or add a new one.') : iki('Kitabı ekle, kaldığın sayfayı burada tut.', 'Add the book and keep your page here.'))),
+        el('div', { class: 'ortali', style: 'margin-top:24px' }, el('b', { style: 'font-size:calc(20px * var(--g-y2, 1))' }, Kayit.kitaplar(S).length ? iki('Sırada ne var?', 'What’s next?') : iki('Hangi kitabı okuyorsun?', 'Which book are you reading?')), el('p', { style: 'margin-top:6px' }, bekleyen.length ? iki('Sıradakilerden birini aç ya da yenisini ekle.', 'Open one from your Next shelf or add a new one.') : iki('Kitabı ekle, kaldığın sayfayı burada tut.', 'Add the book and keep your page here.'))),
         bekleyen.map((x) => serit(x.ad, [iki(`${x.sayfa} sayfa`, cogul(x.sayfa, 'page')), x.yazar].filter(Boolean).join(', '), () => kitapSayfasi(x.id), 'serit kisa', 'kitap')),
         el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme(iki('Kitap ekle', 'Add a book'), () => kitapAra())), uyari, kapali, cumle);
     }
@@ -547,8 +548,8 @@
 
   // ---- kitap ekleme ----
   function kitapAra(ilk = '') {
-    const sonuc = el('div', { class: 'yigin', style: 'margin-top:14px' });
-    const durum = el('p', { class: 'sola', role: 'status', style: 'margin-top:10px' }, iki('Adını ya da arkasındaki ISBN numarasını yaz.', 'Type its title or the ISBN on the back.'));
+    const sonuc = el('div', { class: 'yigin', style: 'margin-top:16px' });
+    const durum = el('p', { class: 'sola', role: 'status', style: 'margin-top:12px' }, iki('Adını ya da arkasındaki ISBN numarasını yaz.', 'Type its title or the ISBN on the back.'));
     const kutu = el('input', { type: 'search', class: 'araKutu', placeholder: iki('Kitap adı, yazar ya da ISBN', 'Title, author or ISBN'), 'aria-label': iki('Kitap ara', 'Search for a book'), autocomplete: 'off', enterkeyhint: 'search', maxlength: '120', value: ilk });
     let sira = 0;
     let bekle = 0;
@@ -598,7 +599,7 @@
     kutu.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(bekle); kutu.blur(); ara(); } });
     birakirken = () => { clearTimeout(bekle); sira++; if (kesici) kesici.abort(); };
     const cik = birakirken;
-    iceri(ust(iki('Kitap ekle', 'Add a book')), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: Dock.simge('ara', 30) }), kutu), durum, sonuc),
+    iceri(ust(iki('Kitap ekle', 'Add a book')), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: Dock.simge('ara', 28) }), kutu), durum, sonuc),
       el('div', { class: 'alt' }, dugme(iki('Listede yok, elle ekle', 'Not in the list, add by hand'), () => baski({ ad: Arama.isbn(kutu.value) ? '' : kutu.value.trim(), yazar: '', sayfa: 0 }), 'dugme bos')));
     birakirken = cik;
     if (!ilk) kutu.focus({ preventScroll: true });
@@ -706,7 +707,7 @@
       return ondan.length ? ondan[ondan.length - 1].s : k.ilk || 0;
     };
     o.s = eski ? eski.s : once();
-    const bilgi = el('p', { role: 'status', style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:14px' });
+    const bilgi = el('p', { role: 'status', style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:16px' });
     const kaydetD = dugme(iki('Kaydet', 'Save'), () => kaydet());
     const kutu = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '4', 'aria-label': iki('Kaçıncı sayfadasın', 'Which page are you on'), value: String(o.s) });
     const eksi = el('button', { type: 'button', 'aria-label': iki('Bir sayfa azalt', 'One page less'), html: ikon('eksi', 26) });
@@ -718,7 +719,7 @@
       eksi.disabled = o.s <= 0;
       arti.disabled = o.s >= k.sayfa;
       const fazla = o.s > k.sayfa;
-      bilgi.replaceChildren(...(fazla ? [iki(`Kitap ${k.sayfa} sayfa.`, `The book has ${k.sayfa} pages.`)] : o.s === k.sayfa ? [el('b', {}, iki('Kitap bitti!', 'You finished the book!'))] : n > 0 ? [el('b', {}, iki(`${n} sayfa`, cogul(n, 'page'))), iki(' okudun', ' read')] : n < 0 ? [iki(`Geçen sefer ${once()}. sayfadaydın`, `Last time you were on page ${once()}`)] : [iki(`${once()}. sayfadaydın`, `You were on page ${once()}`)]));
+      bilgi.replaceChildren(...(fazla ? [iki(`Kitap ${k.sayfa} sayfa.`, `The book has ${k.sayfa} pages.`)] : o.s === k.sayfa ? [el('b', {}, iki('Kitap bitti', 'You finished the book'))] : n > 0 ? [el('b', {}, iki(`${n} sayfa`, cogul(n, 'page'))), iki(' okudun', ' read')] : n < 0 ? [iki(`Geçen sefer ${once()}. sayfadaydın`, `Last time you were on page ${once()}`)] : [iki(`${once()}. sayfadaydın`, `You were on page ${once()}`)]));
       kaydetD.disabled = fazla || (n === 0 && !(o.dk > 0) && !duzelt);
     };
     eksi.addEventListener('click', () => { o.s = Math.min(k.sayfa, o.s) - 1; ciz(); });
@@ -782,9 +783,9 @@
   }
   /** Günebakan'a işaretin gidip gitmediğini söyleyen kutu */
   const isaretKutusu = (g) => {
-    if (!zincir()) return bagSor() && dugme(iki('Zincirine de işlensin', 'Mark my chain too'), () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
+    if (!zincir()) return bagSor() && dugme(iki('Zincirine de işlensin', 'Mark my chain too'), () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:16px' });
     // İş günü zincirine hafta sonu, tatil ve izin günü yazılmaz; okuma burada durur
-    if (!Kayit.islenir(S, g)) return el('p', { class: 'sola', role: 'status', style: 'margin-top:14px' }, iki(`${g === bugun() ? 'Bugün' : 'O gün'} iş günü değil, “${zincir().ad}” zinciri değişmedi.`, `${g === bugun() ? 'Today' : 'That day'} isn’t a workday, so the “${zincir().ad}” chain didn’t change.`));
+    if (!Kayit.islenir(S, g)) return el('p', { class: 'sola', role: 'status', style: 'margin-top:16px' }, iki(`${g === bugun() ? 'Bugün' : 'O gün'} iş günü değil, “${zincir().ad}” zinciri değişmedi.`, `${g === bugun() ? 'Today' : 'That day'} isn’t a workday, so the “${zincir().ad}” chain didn’t change.`));
     const yazi = el('span', {}, iki('İşaretleniyor', 'Marking'));
     clearTimeout(bekleyenEsitleme);
     Promise.resolve(esitliyor).then(() => esitle()).then((oldu) => { yazi.textContent = oldu && !(g in S.bekleyen) ? iki('Günebakan’da işaretlendi', 'Marked in Günebakan') : iki('İnternet gelince Günebakan’da işaretlenecek', 'Will be marked in Günebakan once you’re online'); });
@@ -802,7 +803,7 @@
     const kapandi = ilkMi && h.sayilan === h.hedef;
     iceri(el('div', { class: 'bitti' },
       halkaCiz(n > 0 ? String(n) : dk > 0 ? String(dk) : iki(`${Kayit.yer(S, id)}.`, String(Kayit.yer(S, id))), n > 0 ? iki('sayfa', n === 1 ? 'page' : 'pages') : dk > 0 ? iki('dakika', dk === 1 ? 'minute' : 'minutes') : iki('sayfa', 'your page'), { yeni: ilkMi && h.sayilan <= h.hedef ? h.sayilan - 1 : -1, sinif: 'genis' }),
-      el('h1', {}, kapandi ? iki('Halkan kapandı.', 'Your ring is closed.') : n > 0 || dk > 0 ? iki(`${Kayit.yer(S, id)}. sayfadasın.`, `You’re on page ${Kayit.yer(S, id)}.`) : iki('Kaldığın yer düzeldi.', 'Your page is corrected.')),
+      el('h1', {}, kapandi ? iki('Halkan kapandı', 'Your ring is closed') : n > 0 || dk > 0 ? iki(`${Kayit.yer(S, id)}. sayfadasın`, `You’re on page ${Kayit.yer(S, id)}`) : iki('Kaldığın yer düzeldi', 'Your page is corrected')),
       (kapandi && eskiSoz(g)) || el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, `${kapandi ? iki(`${Kayit.yer(S, id)}. sayfadasın, `, `You’re on page ${Kayit.yer(S, id)},\u00a0`) : ''}${kalanYazi(id)}.`),
       isaretKutusu(g)),
       el('div', { class: 'alt' }, dugme(...Dock.bitince([iki('Tamam', 'OK'), eve], () => Promise.resolve(esitliyor).then(() => Object.keys(S.bekleyen).length && esitle()))), dugme(iki('Alıntı ekle', 'Add a quote'), () => alintiEkle(id), 'yazi')));
@@ -905,7 +906,7 @@
     bak();
     iceri(ust(iki('Alıntı', 'Quote'), null, () => (kim || Kayit.alintilar(S, id).length ? alintiListesi(id) : kitapSayfasi(id))), el('div', { class: 'orta' }, el('p', { class: 'sola', style: 'margin-top:8px' }, S.kitap[id].ad), el('label', { class: 'etiket', for: 'cumle' }, iki('Altını çizdiğin cümle', 'The line you underlined')), m,
       sayac(iki('Sayfa', 'Page'), '', o.s, { az: 0, cok: S.kitap[id].sayfa }, (v) => { o.s = v; }),
-      el('p', { class: 'sola', style: 'margin-top:14px' }, iki('Kitap bitince bir hafta ve bir ay sonra bir kez daha karşına çıkar.', 'Once you finish the book, you’ll see it again after a week and after a month.'))),
+      el('p', { class: 'sola', style: 'margin-top:16px' }, iki('Kitap bitince bir hafta ve bir ay sonra bir kez daha karşına çıkar.', 'Once you finish the book, you’ll see it again after a week and after a month.'))),
       el('div', { class: 'alt' }, d, kim && dugme(iki('Sil', 'Delete'), () => {
         degistir('alinti', kim, { sil: true });
         (Kayit.alintilar(S, id).length ? alintiListesi : kitapSayfasi)(id, geriAl(iki('Alıntı silindi', 'Quote deleted'), () => { degistir('alinti', kim, { sil: false }); alintiListesi(id); }));
@@ -913,7 +914,7 @@
   }
   function alintiListesi(id, silinen = null) {
     iceri(docklu(ust(iki('Alıntılar', 'Quotes'), null, () => kitapSayfasi(id))), el('div', { class: 'orta' }, silinen, el('p', { class: 'sola', style: 'margin-top:8px' }, S.kitap[id].ad),
-      el('div', { class: 'yigin', style: 'margin-top:14px' }, Kayit.alintilar(S, id).map((a) => el('button', { type: 'button', class: 'alinti', on: () => alintiEkle(id, a.id) }, el('span', {}, a.m), el('b', {}, a.s > 0 ? iki(`${a.s}. sayfa`, `page ${a.s}`) : iki('Senden kalan', 'What stayed with you')))))),
+      el('div', { class: 'yigin', style: 'margin-top:16px' }, Kayit.alintilar(S, id).map((a) => el('button', { type: 'button', class: 'alinti', on: () => alintiEkle(id, a.id) }, el('span', {}, a.m), el('b', {}, a.s > 0 ? iki(`${a.s}. sayfa`, `page ${a.s}`) : iki('Senden kalan', 'What stayed with you')))))),
       el('div', { class: 'alt' }, dugme(iki('Alıntı ekle', 'Add a quote'), () => alintiEkle(id))));
   }
 
@@ -931,7 +932,7 @@
       eve();
     };
     const bugunMu = k.son === bugun() && l.some((o) => o.g === bugun());
-    iceri(el('div', { class: 'bitti' }, rafCizim(yilinda(yil).slice(-6), id), el('h1', {}, iki('Kitabın bitti.', 'You finished your book.')), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, `${[iki(`${k.sayfa} sayfa`, cogul(k.sayfa, 'page')), gun > 0 && iki(`${gun} gün`, cogul(gun, 'day')), dk > 0 && Kayit.sureYazi(dk)].filter(Boolean).join(', ')}.`, el('br'), iki(`${yil} rafına kondu.`, `It’s on your ${yil} shelf.`)), bugunMu && isaretKutusu(bugun())),
+    iceri(el('div', { class: 'bitti' }, rafCizim(yilinda(yil).slice(-6), id), el('h1', {}, iki('Kitabın bitti', 'You finished your book')), el('p', { style: 'font-size:calc(18px * var(--g-y1, 1));margin-top:8px' }, `${[iki(`${k.sayfa} sayfa`, cogul(k.sayfa, 'page')), gun > 0 && iki(`${gun} gün`, cogul(gun, 'day')), dk > 0 && Kayit.sureYazi(dk)].filter(Boolean).join(', ')}.`, el('br'), iki(`${yil} rafına kondu.`, `It’s on your ${yil} shelf.`)), bugunMu && isaretKutusu(bugun())),
       el('label', { class: 'etiket', for: 'kalan' }, iki('Bu kitaptan kalan bir cümle', 'One line that stays with you')), cumle, el('div', { class: 'alt' }, dugme(iki('Tamam', 'OK'), bitir)));
     ekran.classList.add('renkli');
   }
@@ -953,7 +954,7 @@
       !l.length && el('p', { class: 'ortali', style: 'margin-top:40px' }, BOS[rafta]),
       yillar.map((y) => {
         const yl = yilinda(y);
-        return [el('h2', { class: 'buyukBaslik' }, iki(`${y} rafın`, `Your ${y} shelf`)), el('p', { class: 'ana', style: 'margin-top:0' }, iki(`${yl.length} kitap, ${yl.reduce((t, k) => t + k.sayfa, 0).toLocaleString('tr-TR')} sayfa`, `${cogul(yl.length, 'book')}, ${cogul(yl.reduce((t, k) => t + k.sayfa, 0), 'page')}`)), rafCizim(yl, null, y === bugun().slice(0, 4)), el('div', { style: 'margin-top:18px' }, yl.slice().reverse().map(satir))];
+        return [el('h2', { class: 'buyukBaslik' }, iki(`${y} rafın`, `Your ${y} shelf`)), el('p', { class: 'ana', style: 'margin-top:0' }, iki(`${yl.length} kitap, ${yl.reduce((t, k) => t + k.sayfa, 0).toLocaleString('tr-TR')} sayfa`, `${cogul(yl.length, 'book')}, ${cogul(yl.reduce((t, k) => t + k.sayfa, 0), 'page')}`)), rafCizim(yl, null, y === bugun().slice(0, 4)), el('div', { style: 'margin-top:20px' }, yl.slice().reverse().map(satir))];
       }),
       rafta !== 'bitti' && el('div', { style: 'margin-top:6px' }, l.map(satir))),
       el('div', { class: 'alt' }, dugme(iki('Kitap ekle', 'Add a book'), () => kitapAra())));
@@ -1029,7 +1030,7 @@
         docklu(Dock.ayarBasi(eve)),
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
-            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, iki('Kitapların hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.', 'Your books are kept in your account and open on every device. You can change your name and picture in Günebakan.')), dugme(iki('Çıkış yap', 'Sign out'), cikis, 'kucuk')]
+            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:12px' }, iki('Kitapların hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.', 'Your books are kept in your account and open on every device. You can change your name and picture in Günebakan.')), dugme(iki('Çıkış yap', 'Sign out'), cikis, 'kucuk')]
             : [el('b', {}, S.uid ? iki('Oturumun kapandı', 'You’ve been signed out') : iki('Kaydın yalnızca bu cihazda', 'Your data is only on this device')), el('p', {}, S.uid ? iki('Girince buradaki kaydın hesabına gider.', 'When you sign in, the data here goes to your account.') : iki(`${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`, `${Dock.kayip()} If you sign in with the account you use in Günebakan, it’s kept there too.`)), giris], hata),
           Dock.ayarSatiri({ ad: 'zincir', baslik: iki('Günebakan zinciri', 'Günebakan chain'), not: zincir() ? zincir().ad : iki('Bağlı değil, dokunup seç', 'Not linked, tap to choose'), kisa: true, on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
           Dock.ayarSatiri({ ad: 'ara', baslik: iki('Kitap araması', 'Book search'), not: iki('Kitaplar nereden geliyor?', 'Where books come from'), on: () => sayfa(iki('Kitap araması', 'Book search'), el('h2', {}, iki('Kitap araması', 'Book search')), el('p', { class: 'sola' }, iki('Aradığın ad, herkese açık iki kitap kaynağına sorulur: Open Library ve Inventaire. ISBN yalnızca Open Library’ye gider. Adın ve hesabın gönderilmez.', 'The title you search for is sent to two public book sources: Open Library and Inventaire. An ISBN only goes to Open Library. Your name and account aren’t sent.'))) }),

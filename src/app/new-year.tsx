@@ -40,7 +40,7 @@ export default function NewYear() {
   return (
     <Screen
       top={
-        <View style={{ paddingTop: topRoom(insets.top), paddingHorizontal: 24, paddingBottom: 18 }}>
+        <View style={{ paddingTop: topRoom(insets.top), paddingHorizontal: 24, paddingBottom: 16 }}>
           <Aura id="yeniyil" top={80} power={0.75} />
           <Txt>{formatDayLong(today)}</Txt>
           <Title>{iki(`${year} zinciri hazır`, `Your ${year} chain is ready`)}</Title>
@@ -50,12 +50,12 @@ export default function NewYear() {
       footer={<Button title={iki(`${year} zincirine başla`, `Start the ${year} chain`)} onPress={start} />}
     >
       {whole.some((w) => w.n) && (
-        <View accessible accessibilityLabel={iki(`${past} yılın: ${whole.filter((w) => w.n).length} haftada halka kapattın`, `Your ${past}: you closed a ring in ${cogul(whole.filter((w) => w.n).length, 'week')}`)} style={{ alignItems: 'center', marginBottom: 18 }}>
+        <View accessible accessibilityLabel={iki(`${past} yılın: ${whole.filter((w) => w.n).length} haftada halka kapattın`, `Your ${past}: you closed a ring in ${cogul(whole.filter((w) => w.n).length, 'week')}`)} style={{ alignItems: 'center', marginBottom: 20 }}>
           <YearLights size={196} weeks={whole}>
-            <Txt style={{ fontFamily: font.heavy, fontSize: 34, lineHeight: 40 }}>{whole.reduce((n, w) => n + w.n, 0)}</Txt>
+            <Txt style={{ fontFamily: font.heavy, fontSize: 32, lineHeight: 40 }}>{whole.reduce((n, w) => n + w.n, 0)}</Txt>
             <Txt kind="note">{iki('halka kapandı', 'rings closed')}</Txt>
           </YearLights>
-          <Txt kind="note" style={{ textAlign: 'center', marginTop: 10 }}>{iki(`Bütün zincirlerinin ${past} yılı`, `All your chains in ${past}`)}</Txt>
+          <Txt kind="note" style={{ textAlign: 'center', marginTop: 12 }}>{iki(`Bütün zincirlerinin ${past} yılı`, `All your chains in ${past}`)}</Txt>
         </View>
       )}
       {old.length > 0 && <Txt kind="label">{iki('Hangileri devam etsin?', 'Which ones should continue?')}</Txt>}
@@ -80,9 +80,9 @@ export default function NewYear() {
           </Press>
         );
       })}</Box>
-      {old.length > 0 && <Button title={iki(`${past} sayfasını aç`, `Open the ${past} page`)} look="outline" onPress={() => router.push({ pathname: '/year', params: { year: String(past) } })} style={{ marginTop: 18 }} />}
-      {state.chains.some((c) => !c.weeks && pagesOf(c, past).length > 0) && <Button title={iki(`${past} defterini oku`, `Read your ${past} notebook`)} look="outline" onPress={() => router.push({ pathname: '/book', params: { year: String(past) } })} style={{ marginTop: 10 }} />}
-      <Field label={iki('Bu yılı hangi adla anmak istersin?', 'What name would you give this year?')} value={title} onChangeText={setTitle} maxLength={24} placeholder={iki('Derinleşme yılı', 'The year of going deeper')} style={{ marginTop: 22 }} />
+      {old.length > 0 && <Button title={iki(`${past} sayfasını aç`, `Open the ${past} page`)} look="outline" onPress={() => router.push({ pathname: '/year', params: { year: String(past) } })} style={{ marginTop: 20 }} />}
+      {state.chains.some((c) => !c.weeks && pagesOf(c, past).length > 0) && <Button title={iki(`${past} defterini oku`, `Read your ${past} notebook`)} look="outline" onPress={() => router.push({ pathname: '/book', params: { year: String(past) } })} style={{ marginTop: 12 }} />}
+      <Field label={iki('Bu yılı hangi adla anmak istersin?', 'What name would you give this year?')} value={title} onChangeText={setTitle} maxLength={24} placeholder={iki('Derinleşme yılı', 'The year of going deeper')} style={{ marginTop: 24 }} />
     </Screen>
   );
 }

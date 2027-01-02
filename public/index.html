@@ -37,7 +37,7 @@
       #acilis svg { position: relative; }
       #acilis i { display: none; }
       #acilis.donus svg, #acilis.donus::before { display: none; }
-      #acilis.donus i { display: block; position: absolute; left: 50%; bottom: var(--dkAlt, max(18px, env(safe-area-inset-bottom))); width: min(calc(100% - 28px), 400px); height: 58px; transform: translateX(-50%); border-radius: 29px; background: var(--g-kutu); view-transition-name: cubuk; }
+      #acilis.donus i { display: block; position: absolute; left: 50%; bottom: var(--dkAlt, max(16px, env(safe-area-inset-bottom))); width: calc(min(100%, 460px) - 32px); height: 56px; transform: translateX(-50%); border-radius: 28px; background: var(--g-kutu); view-transition-name: cubuk; }
       @view-transition { navigation: auto; }
       @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
       :focus-visible { outline: 3px solid var(--g-own); outline-offset: 2px; }
@@ -48,7 +48,7 @@
     <noscript>Günebakan'ı açmak için tarayıcıda JavaScript açık olmalı. <span lang="en">Turn on JavaScript in your browser to open Günebakan.</span></noscript>
     <div id="root"></div>
     <!-- Program okunurken boş beyaz ekran yerine uygulamanın işareti durur, _layout.tsx kaldırır. Çizim assets/logo.svg -->
-    <div id="acilis" aria-hidden="true"><svg width="116" height="116" viewBox="36 36 440 440"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9B8"/><stop offset="1" stop-color="#FF9A2A"/></linearGradient></defs><path d="M307.8 77.4A186 186 0 0 1 434.6 204.2M434.6 307.8A186 186 0 0 1 307.8 434.6M204.2 434.6A186 186 0 0 1 77.4 307.8M77.4 204.2A186 186 0 0 1 204.2 77.4" fill="none" stroke="#FF9A2A" stroke-width="60" stroke-linecap="round"/><circle cx="256" cy="256" r="92" fill="url(#g)"/></svg><i></i></div>
+    <div id="acilis" aria-hidden="true"><svg width="116" height="116" viewBox="36 36 440 440"><path d="M307.8 77.4A186 186 0 0 1 434.6 204.2M434.6 307.8A186 186 0 0 1 307.8 434.6M204.2 434.6A186 186 0 0 1 77.4 307.8M77.4 204.2A186 186 0 0 1 204.2 77.4" fill="none" stroke="#FF9A2A" stroke-width="60" stroke-linecap="round"/><circle cx="256" cy="256" r="92" fill="#FFE9B8"/></svg><i></i></div>
     <script>
       // Çubuk hangi yükseklikteyse açılıştaki yeri de odur (ortak/dock.js, kur)
       if (navigator.standalone === true && Math.max(screen.width, screen.height) >= 812) document.documentElement.style.setProperty('--dkAlt', 'max(30px, env(safe-area-inset-bottom))');

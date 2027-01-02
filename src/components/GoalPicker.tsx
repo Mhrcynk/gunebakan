@@ -18,18 +18,18 @@ export function GoalPicker({ value, onChange, work = false }: { /** Yalnızca i�
       <View style={styles.show}>
         <View style={{ alignItems: 'center', justifyContent: 'center' }}>
           <Ring size={104} n={value} goal={value} />
-          <Txt maxFontSizeMultiplier={1} style={{ position: 'absolute', fontFamily: font.heavy, fontSize: 40, lineHeight: 48 }}>{value}</Txt>
+          <Txt maxFontSizeMultiplier={1} style={{ position: 'absolute', fontFamily: font.heavy, fontSize: 38, lineHeight: 48 }}>{value}</Txt>
         </View>
         <View style={{ flex: 1 }}>
-          <Txt kind="strong" style={{ fontSize: 21, lineHeight: 27 }}>{goalText(value, work)}</Txt>
-          <Txt kind="note" style={{ marginTop: 3 }}>{work ? explainWork(value) : explain(value)}</Txt>
+          <Txt kind="strong" style={{ fontSize: 20, lineHeight: 27 }}>{goalText(value, work)}</Txt>
+          <Txt kind="note" style={{ marginTop: 4 }}>{work ? explainWork(value) : explain(value)}</Txt>
         </View>
       </View>
       <View style={[styles.row, work && { justifyContent: 'flex-start', gap: 12 }]} accessibilityRole="radiogroup" accessibilityLabel={iki('Haftada kaç gün?', 'How many days a week?')}>
         {(work ? WORK_GOALS : GOALS).map((g) => (
           <Press key={g} to={0.88} hitSlop={{ left: 3, right: 3 }} accessibilityRole="radio" accessibilityState={{ checked: g === value }} accessibilityLabel={goalText(g, work)} onPress={() => onChange(g)} style={styles.cell}>
             <View style={[styles.dot, g === value && { backgroundColor: color.bas }]}>
-              <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: g === value ? font.bold : font.heavy, fontSize: 19, lineHeight: 26, ...(g === value && { color: color.onBas }) }}>{g}</Txt>
+              <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: g === value ? font.bold : font.heavy, fontSize: 18, lineHeight: 26, ...(g === value && { color: color.onBas }) }}>{g}</Txt>
             </View>
           </Press>
         ))}
@@ -39,7 +39,7 @@ export function GoalPicker({ value, onChange, work = false }: { /** Yalnızca i�
 }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
-  cell: { flexShrink: 1, width: 46, minHeight: 50, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: '100%', aspectRatio: 1, borderRadius: 23, backgroundColor: color.template, alignItems: 'center', justifyContent: 'center' },
-  show: { flexDirection: 'row', alignItems: 'center', gap: 20, marginTop: 8, marginBottom: 14 },
+  cell: { flexShrink: 1, width: 46, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: '100%', aspectRatio: 1, borderRadius: 24, backgroundColor: color.template, alignItems: 'center', justifyContent: 'center' },
+  show: { flexDirection: 'row', alignItems: 'center', gap: 20, marginTop: 8, marginBottom: 16 },
 });

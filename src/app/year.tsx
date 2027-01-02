@@ -20,7 +20,7 @@ function YearName({ year }: { year: number }) {
   const { state, dispatch } = useStore();
   const [title, setTitle] = useState(yearNameOf(state.chains, year));
   return (
-    <View style={{ marginTop: 22 }}>
+    <View style={{ marginTop: 24 }}>
       <Field label={iki(`${year} yılının adı`, `The name of ${year}`)} value={title} maxLength={24} placeholder={iki('Bu yıla bir ad ver', 'Give this year a name')} onChangeText={(t) => { setTitle(t); dispatch({ type: 'yearName', year, title: t }); }} />
       <Txt kind="note" style={{ marginTop: 6 }}>{iki('Bir kez yazarsın, bütün yıllık zincirlerinde görünür.', 'You write it once, and it shows in all your yearly chains.')}</Txt>
     </View>
@@ -73,18 +73,18 @@ export default function YearPage() {
       <PageHead title={iki('Yıl sayfası', 'Year page')} onBack={() => router.back()} />
       {!papers.length && <Empty title={iki('Henüz zincir yok', 'No chains yet')} body={iki('İlk zincirini başlatınca yılı burada tek kâğıtta görünür.', 'When you start your first chain, its year appears here on one sheet.')} />}
       {years.length > 1 && <YearTurner years={years} at={at} onTurn={(y) => { setNote(''); setPicked(y); }} />}
-      <View style={{ alignItems: 'center', gap: 18 }}>
+      <View style={{ alignItems: 'center', gap: 16 }}>
         {papers.map((list, i) => <YearPaper key={list[0].id} sisters={cloud.sisters} chains={list} every={every} year={year!} today={today} width={w} title={yearNameOf(state.chains, year!)} page={papers.length > 1 ? `${i + 1}/${papers.length}` : undefined} />)}
       </View>
       {papers.some((l) => l.some((c) => !c.weeks)) && <YearName key={year} year={year!} />}
       {papers.length > 0 && way && (
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 20 }}>
           <Button title={way === 'share' ? iki('Paylaş', 'Share') : iki('İndir', 'Download')} onPress={send} style={{ flex: 1 }} />
           {canPrint() && <Button title={iki('Yazdır', 'Print')} look="outline" onPress={() => { printPapers(); }} style={{ flex: 1 }} />}
         </View>
       )}
-      {!!papers.length && way === 'share' && !canPrint() && !note && <Txt kind="note" style={{ textAlign: 'center', marginTop: 10 }}>{iki('Yazdırmak için Paylaş’a dokunup listeden Yazdır’ı seç.', 'To print, tap Share and choose Print from the list.')}</Txt>}
-      <Txt kind="note" accessibilityLiveRegion="polite" style={{ textAlign: 'center', marginTop: 10 }}>{note}</Txt>
+      {!!papers.length && way === 'share' && !canPrint() && !note && <Txt kind="note" style={{ textAlign: 'center', marginTop: 12 }}>{iki('Yazdırmak için Paylaş’a dokunup listeden Yazdır’ı seç.', 'To print, tap Share and choose Print from the list.')}</Txt>}
+      <Txt kind="note" accessibilityLiveRegion="polite" style={{ textAlign: 'center', marginTop: 12 }}>{note}</Txt>
     </Screen>
   );
 }

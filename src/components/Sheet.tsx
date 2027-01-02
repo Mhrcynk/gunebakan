@@ -59,7 +59,7 @@ export function Sheet({ head, children, onClosed }: { head: ReactNode; children:
               {head}
             </View>
           </Pull>
-          <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 14, paddingBottom: Math.max(18, insets.bottom) }}>
+          <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: Math.max(18, insets.bottom) }}>
             {children(close)}
           </ScrollView>
           {/* Yay geri gelirken altta boşluk görünmesin */}
@@ -74,6 +74,6 @@ const styles = StyleSheet.create({
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   sheet: { backgroundColor: color.kutu, borderTopLeftRadius: 32, borderTopRightRadius: 32, flexShrink: 1, borderWidth: 1, borderBottomWidth: 0, borderColor: color.edge },
   card: { width: COLUMN, maxHeight: '100%', borderRadius: 28, borderBottomWidth: 1, overflow: 'hidden' },
-  grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: color.template, marginBottom: 6 },
+  grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 4, backgroundColor: color.template, marginBottom: 6 },
   under: { position: 'absolute', left: 0, right: 0, bottom: -80, height: 80, backgroundColor: color.kutu },
 });

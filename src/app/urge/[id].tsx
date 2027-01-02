@@ -54,12 +54,12 @@ function Urge() {
     return (
       <Screen warm footer={<Button title={iki('Tamam', 'OK')} onPress={leave} />}>
         <View accessibilityLiveRegion="polite">
-          <Title style={{ marginTop: BAR }}>{iki('Geçti.', 'It passed.')}</Title>
+          <Title style={{ marginTop: BAR }}>{iki('Geçti', 'It passed')}</Title>
           <Txt style={{ fontSize: 18, lineHeight: 26, marginTop: 4 }}>{took < 1 ? iki('Bir dakikadan kısa sürdü.', 'It took less than a minute.') : iki(`${took} dakika sürdü.`, `It took ${cogul(took, 'minute')}.`)}</Txt>
         </View>
         {/* Tek haftanın tepesi bir şey anlatmaz */}
         {weeks.length > 1 && <View style={{ marginTop: 32 }}><WeekWaves width={width - EDGE * 2} weeks={weeks} /></View>}
-        <Txt kind="strong" style={{ marginTop: weeks.length > 1 ? 18 : 28 }}>{total === 1 ? iki('İlk dalgan geçti.', 'Your first wave passed.') : iki(`Şimdiye kadar ${total} dalga geçti.`, `${cogul(total, 'wave')} passed so far.`)}</Txt>
+        <Txt kind="strong" style={{ marginTop: weeks.length > 1 ? 20 : 28 }}>{total === 1 ? iki('İlk dalgan geçti.', 'Your first wave passed.') : iki(`Şimdiye kadar ${total} dalga geçti.`, `${cogul(total, 'wave')} passed so far.`)}</Txt>
         {!!less && <Txt style={{ marginTop: 2 }}>{less}</Txt>}
       </Screen>
     );
@@ -89,11 +89,11 @@ function Urge() {
         <Corner><Back icon="close" onPress={() => { endWave(); leave(); }} style={{ marginLeft: 0 }} /></Corner>
       </View>
       <View accessibilityLiveRegion="polite" style={{ minHeight: 110 }}>
-        <Txt kind="display" accessibilityRole="header" style={{ marginTop: 10 }}>{title}</Txt>
+        <Txt kind="display" accessibilityRole="header" style={{ marginTop: 12 }}>{title}</Txt>
         <Txt style={{ marginTop: 4, color: color.mute }}>{body}</Txt>
       </View>
       {word && (
-        <View accessible style={{ marginTop: 10 }}>
+        <View accessible style={{ marginTop: 12 }}>
           <Txt numberOfLines={5} style={{ fontFamily: font.heavy, fontSize: 24, lineHeight: 32, color: color.own }}>“{word.text}”</Txt>
           <Txt kind="note" style={{ marginTop: 2 }}>{word.from}</Txt>
         </View>
@@ -107,7 +107,7 @@ function Urge() {
           <Circle cx={x} cy={dalgaTepe(x, h)} r={15} fill={color.acik} />
         </Svg>
       </View>
-      <Txt style={{ textAlign: 'center', marginTop: 10, color: color.soft }}>{minutes < 1 ? iki('Az önce başladı', 'It just started') : iki(`${minutes} dakikadır buradasın`, `You’ve been here for ${cogul(minutes, 'minute')}`)}</Txt>
+      <Txt style={{ textAlign: 'center', marginTop: 12, color: color.soft }}>{minutes < 1 ? iki('Az önce başladı', 'It just started') : iki(`${minutes} dakikadır buradasın`, `You’ve been here for ${cogul(minutes, 'minute')}`)}</Txt>
     </Screen>
   );
 }

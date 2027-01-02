@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { EASE } from '../lib/motion';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import { arcsOf, dayStroke, penWidth, ringArt, type Stroke } from '@/lib/arcs';
@@ -12,7 +13,7 @@ const APath = Animated.createAnimatedComponent(Path);
 export function Fresh({ stroke, tint = color.dolgu, delay = 0, duration }: { stroke: Stroke; tint?: string; delay?: number; duration: number }) {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withDelay(delay, withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }));
+    p.value = withDelay(delay, withTiming(1, { duration, easing: EASE }));
   }, [p, delay, duration]);
   const props = useAnimatedProps(() => ({ strokeDashoffset: stroke.length * (1 - p.value), strokeOpacity: p.value > 0 ? 1 : 0 }));
   return <APath d={stroke.d} fill="none" stroke={tint} strokeWidth={stroke.width} strokeLinecap="round" strokeDasharray={[stroke.length, stroke.length + 20]} animatedProps={props} />;

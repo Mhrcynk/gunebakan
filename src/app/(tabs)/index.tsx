@@ -193,7 +193,7 @@ function Today() {
       <Corner ring>{top}</Corner>
     </View>
   ) : (
-    <TabHead title={title} note={note} room={buttons * 48} ring={!past} style={{ paddingHorizontal: EDGE, marginBottom: 14 }}>{top}</TabHead>
+    <TabHead title={title} note={note} room={buttons * 48} ring={!past} style={{ paddingHorizontal: EDGE, marginBottom: 16 }}>{top}</TabHead>
   );
   const card = (c: Chain, look: CardLook) => (
     <ChainCard

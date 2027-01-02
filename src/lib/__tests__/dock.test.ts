@@ -68,7 +68,8 @@ test('yan uygulamanın logosu her yerde kendi logosudur', () => {
     const asil = readFileSync(`public/${id}/logo.svg`, 'utf8').trim();
     expect(logoSvg(id as 'gecer')).toBe(asil);
     expect(readFileSync(`public/${id}/index.html`, 'utf8')).toContain(`<template id="logo">${asil}</template>`);
-    expect(readFileSync(`public/${id}/stil.css`, 'utf8')).toMatch(/\.marka \{[^}]*letter-spacing: -\.01em/);
+    // Küçük yazıda harf arası daraltılmaz (TASARIM.md, biçim)
+    expect(readFileSync(`public/${id}/stil.css`, 'utf8')).toMatch(/\.marka \{(?![^}]*letter-spacing)[^}]*\}/);
   }
 });
 test('yan uygulamanın ayrı giriş ekranı yoktur', () => {

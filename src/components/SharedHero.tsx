@@ -39,12 +39,12 @@ export function SharedHero({ chain, g }: { chain: Chain; g: Group }) {
   const line = s ? basHarf(s.kind === 'going' ? iki(`${s.left} halka daha kapatın`, `Close ${cogul(s.left, 'more ring')}`) : aimLine(s)) : basHarf(startsLine(chain, g, week) || (g.mates.length === 1 ? friendLine(g.mates[0].chain, week, today) : groupSay(chain, together.me, g, week, today)));
   const title = s ? s.aim.ad : chain.name;
   return (
-    <View style={{ marginBottom: 18 }}>
+    <View style={{ marginBottom: 20 }}>
       <Press to={0.99} accessibilityRole="button" accessibilityLabel={`${chain.name}. ${s ? `${iki('Zincirinizin ucunda', 'At the end of your chain')}: ${s.aim.ad}, ${line}` : line}. ${iki('Aç', 'Open')}`} onPress={open}>
         <Txt style={{ color: color.mute }}>{s ? iki('Zincirinizin ucunda', 'At the end of your chain') : iki('Birlikte', 'Together')}</Txt>
         <Txt kind="display" numberOfLines={2} style={fit(title, room, 38, title.length > 18 ? 2 : 1)}>{title}</Txt>
         <Txt style={{ color: color.own, marginTop: 1 }}>{line}</Txt>
-        <View style={{ alignItems: 'center', marginTop: 14 }}>
+        <View style={{ alignItems: 'center', marginTop: 16 }}>
           <GroupRing r={r} slices={seatsOf(chain, together.me, g, week, today)}>
             <View style={{ width: pad, alignItems: 'center' }}>
               <Txt numberOfLines={2} style={[{ fontFamily: font.heavy, textAlign: 'center' }, fit(s ? chain.name : iki('Bu hafta', 'This week'), pad * 0.8, 27, 2)]}>{s ? chain.name : iki('Bu hafta', 'This week')}</Txt>
@@ -77,7 +77,7 @@ export function SharedHero({ chain, g }: { chain: Chain; g: Group }) {
           ) : <View key={p.uid} accessible accessibilityLabel={`${p.ad}: ${say}`} style={cell}>{body}</View>;
         })}
       </View>
-      {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{error}</Txt>}
+      {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 12 }}>{error}</Txt>}
     </View>
   );
 }

@@ -2,12 +2,22 @@
 
 Yön: **Işık** (2 Ocak 2027, kullanıcı onayladı). Ekranın ışığını halkan verir: zemin koyudur, yapılan yanar, günün işleri bittikçe ekran aydınlanır. Şimdilik tek ton vardır, açık görünüm yoktur (kullanıcı istedi). Çizimleri: claude.ai tasarım sayfası, 16 ekran.
 
+## Yön
+
+Beş satır, ürünün kendisinden çıkar. Yeni ekran ve değişiklik bunlara bakarak yapılır (yöntem: unslop, aşağıda "Toparlama").
+
+- **Ürün:** Haftada kaç gün yapacağını seçtiğin alışkanlığı, her hafta bir halka olarak kapatırsın.
+- **Karakter:** sakin, sıcak, kararlı.
+- **Dünya:** gece ve ışık. Karanlık bir odada yanan lamba, kor, şafak.
+- **Anlar:** her ekranda tek parlak öğe vardır, o ekranın baş öğesi (halka, yılın ışıkları, dalga, konuşma, kitap, vücut). Renk geçişi ve parıltı yalnızca ondadır.
+- **İmza:** yanan halka parçası. Yapılan şey yanar, başka hiçbir şey yanmaz.
+
 ## Renk
 
 Bütün renkler `ortak/renk.js` içinde (`RENK`). Ekrana ve stile renk kodu yazılmaz, `gorunum.test.ts` bunu ve okunurluğu (yazıda en az 4,5) denetler. Her rengin tek anlamı vardır:
 
 - **Krem** (`bas`, yazısı `onBas`): dokunulacak yer ve seçili olan. Ana düğme, seçili gün sayısı, çubukta bulunulan yer, açık anahtar. Bir ekranda tek krem ana düğme olur.
-- **Yanan** (`dolgu`, parlak ucu `acik`, yazısı `on`): yapılmış olan. Halkanın parçası, günün noktası, "Yaptın". Yanan renk seçim ya da süs için kullanılmaz.
+- **Yanan** (`dolgu`, parlak ucu `acik`, yazısı `on`): yapılmış olan. Halkanın parçası, günün noktası, "Yaptın". Yanan renk seçim ya da süs için kullanılmaz. Düğme, etiket ve noktada düz renktir (`LIT`, `YANAN`); `acik`'tan `dolgu`'ya geçiş ve parıltı yalnızca baş öğede olur.
 - **Kor** (`kor`): sıradaki parça.
 - **Sönük** (`template`): daha yapılmamış parça, sakin yuvarlak tuş.
 - `own`: ikinci düğmenin ince kenarı ve öne çıkan söz. `kutu`: karar isteyen kartın içi. `line`: satır çizgisi.
@@ -17,7 +27,7 @@ Bütün renkler `ortak/renk.js` içinde (`RENK`). Ekrana ve stile renk kodu yaz�
 
 ## Işık
 
-- Ekrana vuran ışık `Aura`'dır (yan uygulamada `#ekran::before`). Gücü yapılanla artar. Ekran `Screen` ise `light` ile verilir, ayrıca konmaz.
+- Ekrana vuran ışık `Aura`'dır (yan uygulamada `#ekran::before`). Gücü yapılanla artar. Ekran `Screen` ise `light` ile verilir, ayrıca konmaz. Yalnızca baş öğenin durduğu ekranda yanar: yan uygulamada ana ekran (`.isikli`) ve bitiş ekranı (`.renkli`). Ayar, form ve liste sayfaları sade kalır.
 - Yanan parçanın parıltısı `Light`'tır: aynı çizimin bulanık eşi. Safari çizimin içindeki parçayı bulandırmadığı için ayrı katmandır. Yan uygulamada `svg.isik`.
 
 ## Her ekranın kendi baş öğesi
@@ -49,11 +59,25 @@ Yan uygulamada haftanın küçük halkası adın yanında durur.
 - Halka (`arcs.ts`): uçları yuvarlak düz yaylar. Kapanan halkada ortada bir ışık yanar, yalnızca kapanma anında ve gün sayfasında.
 - Alttaki çubuk (`ortak/dock.js`) yazılıdır, seçili yer kremdir.
 - Simgeler tek çizgidir. Biçimleri `araclar/simgeler.mjs` tutar, `npm run build:dock` ile `ortak/boyali.js` yazılır.
-- Logo: kapanmış halka ve ortasında yanan ışık (`ortak/logo.js`, `assets/logo.svg`). Uygulama simgelerini `python3 araclar/simgeler-resim.py` üretir.
+- Logo: kapanmış halka ve ortasında ışık, düz iki renk (`ortak/logo.js`, `assets/logo.svg`). Geçiş ve parıltı yoktur, uygulama simgesinde de. Uygulama simgelerini `python3 araclar/simgeler-resim.py` üretir.
 - Sesler yumuşak tel sesidir, `python3 araclar/sesler.py` üretir. Süreleri `drawing.ts` ile aynıdır.
 - Bilgisayarda ana ekran ikiye bölünür: solda liste, sağda seçilen zincir. Öbür ekranlar ortada telefon eninde durur (`Frame`, `src/lib/stage.ts`).
 - Yazı boyu cihazda durur (`gorunum/v1`): normal, büyük. Büyük yazı 1,2 kat, başlıklar 1,1 kat. Yeni yazı `Txt` ile yazılır, yan uygulamada `calc(17px * var(--g-y1, 1))`. Değişince sayfalardaki `?v=` artırılır.
 - Yan uygulamada dokunulan parçanın biçimi `araclar/dugme.mjs` içindeki listelerden gelir, `stil.css` kenar ve zemin yazmaz. `bicim.test.ts` listede olmayanı bulur.
+
+## Ölçüler
+
+Testi `izgara.test.ts`. Ölçek dışı değer yazılmaz.
+
+- Boşluk 4'ün katıdır: 4, 8, 12, 16, 20, 24, 32... Küçük parçanın içinde 2 ve 6 olur. Eksi kenar boşluğu göz hizasıdır (simgeyi kenar çizgisine oturtur), ölçeğe bağlı değildir.
+- Öbeğin içi aralarından dardır: satır arası 8 ya da 12, öbekler arası 16 ya da 20, bölümler arası 24 ve üstü.
+- Yazı boyu: 12, 13, 14, 15, 16, 17, 18, 20, 24, 28, 32, 38, 44, 56, 72. Yarım boy yoktur. Okunan cümle 17, not 15, ad 18, başlık 28 ve 38.
+- Harf arası yalnızca 38 ve üstü başlıkta daralır.
+- Köşe: 4, 8, 12, 16, 20, 24, 28. Düğme ve seçenek hap biçimindedir, çünkü ürünün dünyası yuvarlaktır; kart 24, çok satırlı alan 20.
+- Alttaki çubuk 56 yüksekliğinde, alttan 16 yukarıdadır (`OLCU`).
+- Dokunulan her şey en az 44'tür.
+- Parmağın altında değişen ve alt alta duran sayılar sabit enlidir (`tabular-nums`): artır azalt, süre, tablo.
+- Simge yan uygulamada iki boydadır: gezinme 24, içerik 28. Kutu içindeki büyük simge 32.
 
 ## Denenip bırakılanlar
 
@@ -66,6 +90,8 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Ses dosyaları `drawing.ts` içindeki sürelere göre üretildi. Süre değişirse ses de yeniden üretilmeli.
 - `Burst` halka kapanışının karşılığıdır.
 - Hareketi azalt açıksa halka beklemeden yanmış görünür.
+- Tek eğri: `EASE` (0.22, 1, 0.36, 1), yan uygulamada `var(--ease)`. Dokunuşun karşılığı 150 ms, açılan şey 200 ile 300 ms, ekrana giren 400 ile 500 ms. Süren işin çubuğu düz akar (`linear`).
+- Yalnızca yer, boy (`transform`), saydamlık ve renk oynar; en, boy, kenar boşluğu oynatılmaz.
 
 ## Davet bağlantısı (30 Aralık 2026)
 - Günebakan'ı ilk kez gören: logo, istek kartı, açılış ekranının tanıtımı (`Slides`, aynı dosya), "Google ile gir ve kabul et". Tanıtım değişirse davet de değişir.
@@ -105,4 +131,18 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Dört satırdan uzun açıklama maddelere bölünür (`Points`, how.tsx), kalın baş tek başına da bir şey söyler.
 - Sayı kelimesinden, "ve" bağladığı kelimeden ayrılmaz (`ortak/metin.js`, `Txt` ve `el()` kendiliğinden uygular). Son satırda tek kelime kalmasın diye `text-wrap: pretty`, başlıklarda `balance`; iPhone'da `lineBreakStrategyIOS`.
 - Kurulum dili (Firebase, kural dosyası) kullanıcıya gösterilmez. Kesme işareti her yerde ’ biçimindedir.
-- Testi `metin.test.ts` içinde.
+- Başlık, düğme ve etiket noktayla bitmez, ünlem hiçbir yerde yoktur. Açıklama cümlesi noktasını korur. Sıra sayısının noktası kalır ("12. gün").
+- Testi `metin.test.ts` ve `karsilama.test.ts` içinde.
+
+## Toparlama (2 Ocak 2027)
+
+Arayüz, unslop yöntemiyle baştan sona gözden geçirildi (Damir Sokolovsky, @heydamir, CC BY 4.0, github.com/heydamir/unslop). Yöntem dokuz adımdır: boşluk, renk, simge, metin, yazı, yerleşim, ayrıntı, görsel, hareket. Yeni ekran yapılırken aynı sırayla bakılır:
+
+1. Boşluk ve boylar ölçekte mi, aynı şey aynı boyda mı?
+2. Ekranda tek parlak öğe mi var, gerisi sakin mi? Krem yalnızca ana işte, yanan renk yalnızca yapılmışta mı?
+3. Simgeler tek takım, iki boy mu?
+4. Başlık ürünün kendi sözüyle mi, nokta ve ünlem yok mu?
+5. Yazı boyu ölçekten, ağırlık 400, 500, 600 mü?
+6. Köşeler ölçekten mi, sayılar sabit enli mi?
+7. Hareket bir dokunuşun karşılığı mı, tek eğriyle mi?
+8. Ürünün adı değişse ekran başka ürüne uyar mıydı? Uyuyorsa baş öğe ve söz yeterince bu ürüne ait değildir.

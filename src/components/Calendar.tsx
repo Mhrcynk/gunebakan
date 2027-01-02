@@ -75,7 +75,7 @@ export function Calendar({ value, to, soft, min, max, today, onChange }: Props) 
           const off = day < min || day > max;
           return (
             <Pressable key={i} disabled={off} accessibilityRole="button" accessibilityLabel={formatDayLong(day)} accessibilityState={{ selected: on || inside, disabled: off }} {...aria({ selected: on || inside }, 'button')} onPress={() => onChange(day)} style={styles.cell}>
-              {inside && <View style={[styles.band, starts ? { left: day === value ? 4 : 0, borderTopLeftRadius: 18, borderBottomLeftRadius: 18 } : null, ends ? { right: day === to ? 4 : 0, borderTopRightRadius: 18, borderBottomRightRadius: 18 } : null]} />}
+              {inside && <View style={[styles.band, starts ? { left: day === value ? 4 : 0, borderTopLeftRadius: 16, borderBottomLeftRadius: 16 } : null, ends ? { right: day === to ? 4 : 0, borderTopRightRadius: 16, borderBottomRightRadius: 16 } : null]} />}
               <View style={[styles.day, day === today && { borderColor: color.ink }, range && on && { borderColor: color.bas, backgroundColor: color.bas }]}>
                 <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, opacity: off ? KAPALI : 1, ...(on ? { color: color.onBas } : soft?.(day) ? { color: color.mute } : null) }}>{i + 1}</Txt>
               </View>
@@ -87,7 +87,7 @@ export function Calendar({ value, to, soft, min, max, today, onChange }: Props) 
   );
 }
 const styles = StyleSheet.create({
-  box: { marginTop: 10, backgroundColor: color.kutu, borderRadius: 24, padding: 8 },
+  box: { marginTop: 12, backgroundColor: color.kutu, borderRadius: 24, padding: 8 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   ball: { position: 'absolute', left: 0, top: 0, width: 40, height: 40, borderRadius: 20, backgroundColor: color.bas },

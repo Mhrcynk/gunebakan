@@ -89,10 +89,10 @@ export function AimCard({ chain, g, s }: { chain: Chain; g: Group | null; s: Aim
   return (
     <Card style={{ paddingVertical: 16 }}>
       <Txt kind="note" style={{ color: color.ink }}>{head}</Txt>
-      <Txt style={{ fontFamily: font.heavy, fontSize: 22, lineHeight: 28, marginTop: 1 }}>{aim.ad}</Txt>
-      {kind === 'going' && <View style={{ marginTop: 10 }}><AimRings live width={Math.min(width, 430) - 88} n={aim.n} done={s.done} chain={chain} g={g} /></View>}
+      <Txt style={{ fontFamily: font.heavy, fontSize: 20, lineHeight: 28, marginTop: 1 }}>{aim.ad}</Txt>
+      {kind === 'going' && <View style={{ marginTop: 12 }}><AimRings live width={Math.min(width, 430) - 88} n={aim.n} done={s.done} chain={chain} g={g} /></View>}
       {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 8 }}>{error}</Txt>}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
         {due && <Button small title={many ? iki('Yaptık', 'We did it') : iki('Yaptım', 'I did it')} onPress={did} style={{ flexGrow: 1 }} />}
         {kind === 'ready' && <Button small title={iki('Gününü seç', 'Pick your day')} onPress={to('/aim-day/[id]')} style={{ flexGrow: 1 }} />}
         {!!s.day && <Button small look="outline" title={due ? iki('Başka gün', 'Another day') : iki('Günü değiştir', 'Change the day')} onPress={to('/aim-day/[id]')} style={{ flexGrow: 1 }} />}
@@ -107,7 +107,7 @@ export function AimCard({ chain, g, s }: { chain: Chain; g: Group | null; s: Aim
 export function AimRow({ chain, g, s, onPress }: { chain: Chain; g: Group; s: AimState; onPress: () => void }) {
   const { width } = useStage();
   return (
-    <Press to={0.985} accessibilityRole="button" accessibilityLabel={iki(`Zincirin ucunda: ${s.aim.ad}, ${aimLine(s)}`, `At the end of the chain: ${s.aim.ad}, ${aimLine(s)}`)} onPress={onPress} style={{ paddingTop: 12, paddingBottom: 10, borderBottomWidth: 1, borderColor: color.line }}>
+    <Press to={0.985} accessibilityRole="button" accessibilityLabel={iki(`Zincirin ucunda: ${s.aim.ad}, ${aimLine(s)}`, `At the end of the chain: ${s.aim.ad}, ${aimLine(s)}`)} onPress={onPress} style={{ paddingTop: 12, paddingBottom: 8, borderBottomWidth: 1, borderColor: color.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Txt numberOfLines={2} style={{ flex: 1, fontFamily: font.heavy, fontSize: 16 }}>{s.aim.ad}</Txt>
         <Txt kind="note">{aimLine(s)}</Txt>
@@ -124,7 +124,7 @@ export function DoneList({ chain, many }: { chain: Chain; many?: boolean }) {
   const list = doneList(chain);
   if (!list.length) return null;
   return (
-    <View style={{ marginTop: 22 }}>
+    <View style={{ marginTop: 24 }}>
       <Txt kind="label">{many ? iki('Birlikte yaptıklarınız', 'What you did together') : iki('Yaptıkların', 'What you did')}</Txt>
       <Box rows>{list.map((d) => <Row key={d.id} oneLine title={d.ad} note={doneNote(d, today)} />)}</Box>
     </View>

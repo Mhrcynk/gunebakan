@@ -14,11 +14,11 @@
 @font-face { font-family: Outfit; font-weight: 600; font-display: swap; src: url(/gunebakan/ortak/outfit-600.woff2?v=1) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
 body { position: relative; font: 400 calc(17px * var(--g-y1, 1))/1.5 Outfit, system-ui, sans-serif; color: var(--g-ink); background: var(--g-white); }
-main { max-width: 560px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom)); }
+main { max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom)); }
 h1, h2, b { font-weight: 500; }
-h1 { font-size: calc(38px * var(--g-y2, 1)); line-height: 1.18; letter-spacing: -.02em; margin: 6px 0 10px; }
-h2 { font-size: calc(20px * var(--g-y1, 1)); line-height: 1.3; margin: 30px 0 6px; }
-p + p, ul + p { margin-top: 10px; }
+h1 { font-size: calc(38px * var(--g-y2, 1)); line-height: 1.18; letter-spacing: -.02em; margin: 6px 0 12px; }
+h2 { font-size: calc(20px * var(--g-y1, 1)); line-height: 1.3; margin: 32px 0 6px; }
+p + p, ul + p { margin-top: 12px; }
 ul { margin-top: 6px; padding: 0; list-style: none; }
 li { padding: 12px 0; color: var(--g-soft); border-bottom: 1px solid var(--g-line); }
 li:last-child { border: 0; }
@@ -28,8 +28,8 @@ li b { color: var(--g-ink); }
 a { color: var(--g-own); font-weight: 500; }
 .geri { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-left: -18px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .geri:hover { background: var(--g-sand); }
-:focus-visible { outline: 3px solid var(--g-own); outline-offset: 3px; border-radius: 6px; }
-.not { background: var(--g-kutu); border-radius: 24px; padding: 16px 18px; margin-top: 18px; }
+:focus-visible { outline: 3px solid var(--g-own); outline-offset: 3px; border-radius: 8px; }
+.not { background: var(--g-kutu); border-radius: 24px; padding: 16px 16px; margin-top: 20px; }
 /* Dili gorunum.js belirler */
 :root:not([lang=en]) [data-dil=en], :root[lang=en] [data-dil=tr] { display: none; }
 </style>
@@ -101,7 +101,7 @@ a { color: var(--g-own); font-weight: 500; }
 
 <h2>Soru sormak için</h2>
 <p><a href="https://github.com/mhrcynk/gunebakan/issues">Projenin sayfasından</a> yazabilirsin. Orası herkese açıktır, kişisel bilgi yazma.</p>
-<p style="margin-top:30px;color:var(--g-mute)">Son değişiklik: 1 Ocak 2027</p>
+<p style="margin-top:32px;color:var(--g-mute)">Son değişiklik: 1 Ocak 2027</p>
 </div>
 <div data-dil="en" lang="en">
 <h1>Privacy</h1>
@@ -167,7 +167,7 @@ a { color: var(--g-own); font-weight: 500; }
 
 <h2>Questions</h2>
 <p>You can write on <a href="https://github.com/mhrcynk/gunebakan/issues">the project’s page</a>. It’s public, so don’t write personal information.</p>
-<p style="margin-top:30px;color:var(--g-mute)">Last changed: January 1, 2027</p>
+<p style="margin-top:32px;color:var(--g-mute)">Last changed: January 1, 2027</p>
 </div>
 </main>
 <script>

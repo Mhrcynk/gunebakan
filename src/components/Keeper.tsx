@@ -36,17 +36,17 @@ export function Keeper({ quit, value, onChange, own }: { quit: boolean; value: S
   const mine = quit ? iki('Direndiğin gün Direndim’e sen dokunursun.', 'You tap I resisted on the day yourself.') : iki('Yaptığın gün Yaptım’a sen dokunursun.', 'You tap I did it on the day yourself.');
   const note = !at ? mine : at.busy ? iki(`“${at.busy}” zincirinden buraya geçer.`, `It moves here from “${at.busy}”.`) : how(at.sister);
   return (
-    <View style={{ marginTop: 26 }}>
+    <View style={{ marginTop: 28 }}>
       <Txt kind="label">{title}</Txt>
-      <View accessibilityRole="radiogroup" accessibilityLabel={title} style={{ flexDirection: 'row', marginTop: 10, marginHorizontal: -6 }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={title} style={{ flexDirection: 'row', marginTop: 12, marginHorizontal: -6 }}>
         <Choice on={!value} word={iki('Kendim', 'Myself')} label={`${iki('Kendim işaretlerim', 'I’ll mark it myself')}. ${mine}`} pic={<View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: color.template, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={23} /></View>} onPress={() => onChange(null)} />
         {list.map(({ sister: s, busy }) => <Choice key={s.id} on={value === s.id} word={short(s)} label={`${s.name}. ${how(s)}${busy ? iki(` Şimdi ${busy} zincirine bağlı.`, ` Now linked to ${busy}.`) : ''}`} pic={<SvgXml xml={logoSvg(s.id)} width={48} height={48} />} onPress={() => onChange(s.id)} />)}
       </View>
-      <Txt kind="note" accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>{note}</Txt>
+      <Txt kind="note" accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{note}</Txt>
     </View>
   );
 }
 const styles = StyleSheet.create({
   cell: { flex: 1, alignItems: 'center', gap: 4 },
-  pic: { borderWidth: 2.5, borderRadius: 32, padding: 3 },
+  pic: { borderWidth: 2.5, borderRadius: 32, padding: 4 },
 });

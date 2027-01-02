@@ -73,14 +73,14 @@ function CallFriends() {
     >
       <PageHead title={iki(`${chain.name}, kiminle?`, `${chain.name}: with whom?`)} lines={2} onBack={back} />
       <Txt>{iki(`Herkes kendi halkasını kapatır. En çok ${MOST} kişi.`, `Everyone closes their own ring. Up to ${MOST} people.`)}</Txt>
-      <View style={{ alignItems: 'center', marginTop: 10, marginBottom: 4 }}><GroupRing r={small ? 42 : 50} face={small ? 34 : 38} slices={slices} label={iki(`${slices.filter((s) => !('empty' in s)).length} kişilik halka`, `A ring for ${cogul(slices.filter((s) => !('empty' in s)).length, 'person', 'people')}`)} /></View>
+      <View style={{ alignItems: 'center', marginTop: 12, marginBottom: 4 }}><GroupRing r={small ? 42 : 50} face={small ? 34 : 38} slices={slices} label={iki(`${slices.filter((s) => !('empty' in s)).length} kişilik halka`, `A ring for ${cogul(slices.filter((s) => !('empty' in s)).length, 'person', 'people')}`)} /></View>
       {!together.friends && <Txt style={{ color: color.mute }}>{iki('Arkadaşların geliyor…', 'Your friends are loading…')}</Txt>}
       <Box rows>{list.map((f) => {
         const on = picked.includes(f.uid);
         return <PersonRow key={f.uid} pic={f.resim} name={f.ad} note={on ? iki('Kendi halkasını kapatır', 'Closes their own ring') : undefined} on={on} disabled={!on && chosen.length >= room} onPress={() => setPicked(on ? picked.filter((x) => x !== f.uid) : [...picked, f.uid])} />;
       })}</Box>
       {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? iki('Listendeki herkes zaten burada. Başka birini bağlantıyla çağırabilirsin.', 'Everyone on your list is already here. You can invite someone else with a link.') : iki('Listende henüz arkadaşın yok. Bağlantıyı açan hem arkadaşın olur hem bu zincire katılır.', 'You have no friends on your list yet. Whoever opens the link becomes your friend and joins this chain.')}</Txt>}
-      {list.length > 0 && chosen.length >= room && <Txt kind="note" style={{ marginTop: 10 }}>{iki(`Bir zinciri en çok ${MOST} kişi yürütür.`, `Up to ${MOST} people can run a chain.`)}</Txt>}
+      {list.length > 0 && chosen.length >= room && <Txt kind="note" style={{ marginTop: 12 }}>{iki(`Bir zinciri en çok ${MOST} kişi yürütür.`, `Up to ${MOST} people can run a chain.`)}</Txt>}
       <Box rows>
       {list.length > 0 && room > 0 && <Row title={iki('Listende olmayan biri', 'Someone not on your list')} note={link.error || (link.busy ? iki('Bağlantı hazırlanıyor', 'Preparing the link') : iki('Ona bir bağlantı gönder', 'Send them a link'))} disabled={link.busy} onPress={() => link.send()} />}
       <Fold title={iki('Neleri görürler?', 'What do they see?')} note={iki('Adın, resmin, zincirin günleri', 'Name, picture, chain days')}><WhatTheySee /></Fold>

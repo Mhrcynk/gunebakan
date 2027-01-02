@@ -20,7 +20,7 @@ function WeekCard({ week }: { week: Day }) {
   const last = week !== mondayOf(today);
   return (
     <Enter y={10} style={{ paddingHorizontal: 24 }}>
-      <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
+      <Card style={{ marginTop: 16, paddingHorizontal: 16, paddingVertical: 12 }}>
         <View accessibilityLiveRegion="polite">
           <Txt kind="strong">{last ? iki('Geçen haftan bitti', 'Last week is over') : iki('Haftan bitiyor', 'Your week is ending')}</Txt>
           <Txt style={{ marginTop: 2 }}>{closed ? iki(`${closed} halkan kapandı.`, `${cogul(closed, 'ring')} closed.`) : iki(`${days ? `${days} gün yaptın` : 'Boş kaldı, öyle kalsın'}.`, `${days ? `${cogul(days, 'day')} done` : 'It stayed empty, and that’s fine'}.`)} {last ? iki('Bu haftanın günlerini seç, bir cümle bırak.', 'Choose this week’s days and leave a sentence.') : iki('Gelecek haftanın günlerini seç, bir cümle bırak.', 'Choose next week’s days and leave a sentence.')}</Txt>
@@ -39,7 +39,7 @@ function SettleCard({ chain, closed, of }: { chain: Chain; closed: number; of: n
   const answer = (on: boolean) => dispatch({ type: 'settle', id: chain.id, on, today });
   return (
     <Enter y={10} style={{ paddingHorizontal: 24 }}>
-      <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
+      <Card style={{ marginTop: 16, paddingHorizontal: 16, paddingVertical: 12 }}>
         <View accessibilityLiveRegion="polite">
           <Txt kind="strong">{iki(`${chain.name} oturdu`, `${chain.name} has settled`)}</Txt>
           <Txt style={{ marginTop: 2 }}>{iki(`Son ${of} haftanın ${closed} tanesinde halkanı kapattın. Artık her gün sormayayım, pazarları bakalım mı?`, `You closed your ring in ${closed} of the last ${of} weeks. Shall I stop asking every day and check on Sundays instead?`)}</Txt>
@@ -68,13 +68,13 @@ export function MomentCard({ nudge }: { nudge: Nudge | null }) {
   const word = ownWord(chain, today, state.cumleler);
   return (
     <Enter y={10} style={{ paddingHorizontal: 24 }}>
-      <Card style={{ marginTop: 14, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 }}>
+      <Card style={{ marginTop: 16, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 }}>
         <View accessibilityLiveRegion="polite">
           <Txt kind="strong">{iki(`${chain.name} seni bekliyor`, `${chain.name} is waiting for you`)}</Txt>
           <Txt style={{ marginTop: 2 }}>{body}</Txt>
           {!!word && (
             <>
-              <Txt kind="note" style={{ marginTop: 10 }}>{word.from}</Txt>
+              <Txt kind="note" style={{ marginTop: 12 }}>{word.from}</Txt>
               <Txt style={{ fontFamily: font.heavy, color: color.own }}>“{word.text}”</Txt>
             </>
           )}

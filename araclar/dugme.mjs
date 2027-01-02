@@ -24,9 +24,10 @@ const is = (...l) => `:is(${l.flat().join(', ')})`;
 writeFileSync(
   new URL('../public/ortak/dugme.css', import.meta.url),
   `/* araclar/dugme.mjs yazar, elle değiştirme */
-/* Ekranın ışığı: uygulamanın renginde, üstten vurur. Bitiş ekranında (.renkli) güçlenir */
+/* Ekranın ışığı: uygulamanın renginde, üstten vurur. Yalnızca baş öğenin durduğu ana ekranda (.isikli) ve bitiş ekranında (.renkli) yanar, iç sayfalar sade kalır */
 #ekran { position: relative; isolation: isolate; }
-#ekran::before { content: ''; position: absolute; z-index: -1; left: 50%; top: -160px; width: min(100vw, 800px); height: 800px; transform: translateX(-50%); background: radial-gradient(400px at center, color-mix(in srgb, var(--g-dolgu) 62%, transparent), color-mix(in srgb, var(--g-dolgu) 20%, transparent) 42%, transparent); opacity: .3; pointer-events: none; transition: opacity .9s; }
+#ekran::before { content: ''; position: absolute; z-index: -1; left: 50%; top: -160px; width: min(100vw, 800px); height: 800px; transform: translateX(-50%); background: radial-gradient(400px at center, color-mix(in srgb, var(--g-dolgu) 62%, transparent), color-mix(in srgb, var(--g-dolgu) 20%, transparent) 42%, transparent); opacity: 0; pointer-events: none; transition: opacity .5s; }
+#ekran.isikli::before { opacity: .3; }
 #ekran.renkli::before { opacity: .72; }
 /* Halka (ortak/halka.js). Yanan parçaların bulanık eşi ışığıdır */
 .halka > div, .kHalka { position: relative; }
@@ -35,20 +36,22 @@ writeFileSync(
 svg.isik ~ svg, svg.isik ~ i { position: relative; }
 .dalga svg.isik ~ i { position: absolute; }
 svg.isik { position: absolute; inset: 0; filter: blur(10px); opacity: .62; pointer-events: none; }
-.kHalka { flex: none; width: 30px; height: 30px; }
+.kHalka { flex: none; width: 30px; height: 32px; }
 ${is(SECENEK)} { border-radius: 99px; background: var(--g-kutu); color: var(--ink); }
 .cip { background: var(--g-template); }
 ${is(KUTU)} { border-radius: 24px; background: var(--g-kutu); color: var(--ink); }
 .serit.renk { border-radius: 24px; background: var(--g-template); }
 ${is(ALAN)} { border-radius: 20px; background: var(--g-kutu); }
 ${is(ALAN)}:focus { outline: none; box-shadow: inset 0 0 0 2px var(--g-own); }
+/* Parmağın altında değişen ve alt alta duran sayılar sabit enlidir, rakam değişince yer oynamaz */
+input, .say, .sy, .tablo, .okumalar, .sayac { font-variant-numeric: tabular-nums; }
 /* Tek satırlık alan altı çizgilidir, Günebakan'daki gibi (src/components/ui.tsx, input) */
-input.alan, input.alan:focus { min-height: 54px; margin-top: 4px; padding: 10px 2px; border-radius: 0; background: none; box-shadow: inset 0 -2px 0 var(--g-own); font-size: calc(21px * var(--g-y1, 1)); font-weight: 500; }
+input.alan, input.alan:focus { min-height: 56px; margin-top: 4px; padding: 8px 2px; border-radius: 0; background: none; box-shadow: inset 0 -2px 0 var(--g-own); font-size: calc(20px * var(--g-y1, 1)); font-weight: 500; }
 ${is(BOS)} { border-radius: 99px; background: var(--g-kutu); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--g-own); }
 .dugme.bos.sakin { box-shadow: none; }
 ${is(DOLU, YUV_DOLU)} { border-radius: 99px; background: var(--g-bas); color: var(--g-onBas); --ink: var(--g-onBas); --mute: color-mix(in srgb, var(--g-onBas) 74%, var(--g-bas)); }
-.yol.one { border-radius: 26px; } .yol:not(.one) { border-radius: 26px; }
-${is(YANAN)} { background: linear-gradient(140deg, var(--g-acik), var(--g-dolgu)); color: var(--on); --ink: var(--on); --mute: var(--on); }
+.yol.one { border-radius: 24px; } .yol:not(.one) { border-radius: 24px; }
+${is(YANAN)} { background: var(--g-dolgu); color: var(--on); --ink: var(--on); --mute: var(--on); }
 ${is(YUV_BOS)} { border-radius: 99px; background: var(--g-template); color: var(--ink); }
 /* Kullanıcının yazdığı ad listede tek satırdır, bütünü kendi ekranında okunur */
 .serit.kisa :is(b, span span), .sira > span:first-child, .kayitlar .kisaAd { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

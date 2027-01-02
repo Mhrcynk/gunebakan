@@ -95,6 +95,7 @@
     ekran.replaceChildren(...cocuk.flat(2).filter(Boolean));
     // Alttaki çubuk ana ekranda, kayıt beklenirken ve bakılan iç ekranlarda (docklu) durur. Bir işin ortasında başka uygulamaya geçilmez
     const evde = !!ekran.querySelector('[data-ev]');
+    ekran.classList.toggle('isikli', evde);
     const icte = !!ekran.querySelector('[data-dock]');
     const dockta = evde || icte || (!!ekran.querySelector('[data-bekle]') && Dock.dockVar());
     Dock.dockKoy(dockta ? { aktif: 'bugun', uygulama: 'spor' } : null);
@@ -491,7 +492,7 @@
     if (acikSayfa) acikSayfa();
     if (!S.girdi) return ilkAcilis(yon);
     const b = bugun();
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(haftaHalka()), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Gelişim', 'Progress'), on: () => gelisim() }, iki('Gelişim', 'Progress')), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 27) })));
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(haftaHalka()), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Gelişim', 'Progress'), on: () => gelisim() }, iki('Gelişim', 'Progress')), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 28) })));
     const kapali = S.uid && oturumBelli && !hesap && serit(iki('Oturumun kapandı', 'You’ve been signed out'), iki('Kaydın yalnızca bu cihazda', 'Kept only on this device'), ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, iki('Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.', 'This browser doesn’t allow saving data. If you’re in a private tab, open it in a normal one.'));
     const baska = dugme(iki('Başka bir spor yaptım', 'I did another sport'), () => baskaSpor(), 'dugme bos');
@@ -516,7 +517,7 @@
       el('div', { class: 'sirada' }, el('h2', {}, dinlen || oldu ? iki(`Sırada ${ad}`, `Next: ${ad}`) : ad), dugme(iki('Programın', 'Your program'), () => programSayfasi(), 'yazi')),
       (say || bos || gun.spor) && el('p', { class: 'sola' }, ne),
       not && not.not && el('p', { class: 'gecen' }, iki('Geçen sefer: ', 'Last time:\u00a0'), el('b', {}, not.not)),
-      el('div', { class: 'yigin', style: 'margin-top:14px' }, asil, !S.acik && baska),
+      el('div', { class: 'yigin', style: 'margin-top:16px' }, asil, !S.acik && baska),
       // Hareketler düğmenin altındadır: Başla kaydırmadan görünsün
       !say && !bos && !gun.spor && el('ol', { class: 'kutuListe' }, gun.h.map((k, i) => el('li', {}, el('i', {}, String(i + 1)), el('span', {}, el('b', {}, Kayit.hareket(S, k).ad), el('span', {}, [setMetni(Kayit.hareket(S, k).set), kasYazi(k).toLocaleLowerCase(iki('tr', 'en'))].filter(Boolean).join(', ')))))),
       son);
@@ -588,7 +589,7 @@
     };
     kutu.addEventListener('input', () => { if (kas) { kas = null; [...suz.children].forEach((c) => c.setAttribute('aria-pressed', 'false')); } ciz(); });
     ciz();
-    iceri(ust(iki('Hareket ekle', 'Add an exercise'), null, don), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: Dock.simge('ara', 30) }), kutu), suz, sonuc, elle));
+    iceri(ust(iki('Hareket ekle', 'Add an exercise'), null, don), el('div', { class: 'orta' }, el('label', { class: 'araSatir' }, el('span', { html: Dock.simge('ara', 28) }), kutu), suz, sonuc, elle));
     const s = suz.querySelector('[aria-pressed=true]');
     if (s) s.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
@@ -772,7 +773,7 @@
       if (!S.acik || !cizim) return;
       const sn = (Date.now() - cizim.b) / 1000;
       const oran = Math.min(1, Math.max(0, sn / cizim.sn));
-      cizim.dolu.style.width = `${(oran * 100).toFixed(1)}%`;
+      cizim.dolu.style.transform = `scaleX(${oran.toFixed(3)})`;
       if (cizim.tur === 'say') {
         cizim.yazi.textContent = Kayit.saat(Math.min(sn, cizim.sn));
         if (sn >= cizim.sn) { can(); sayBitir(cizim.sn); }
@@ -849,9 +850,9 @@
   // ---- bitiş ----
   /** Günebakan'a işaretin gidip gitmediğini söyleyen kutu */
   const isaretKutusu = (g) => {
-    if (!zincir()) return bagSor() && dugme(iki('Zincirine de işlensin', 'Mark my chain too'), () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
+    if (!zincir()) return bagSor() && dugme(iki('Zincirine de işlensin', 'Mark my chain too'), () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:16px' });
     // İş günü zincirine hafta sonu, tatil ve izin günü yazılmaz; kayıt burada durur
-    if (!Kayit.islenir(S, g)) return el('p', { class: 'sola', role: 'status', style: 'margin-top:14px' }, iki(`${g === bugun() ? 'Bugün' : 'O gün'} iş günü değil, “${zincir().ad}” zinciri değişmedi.`, `${g === bugun() ? 'Today' : 'That day'} isn’t a workday, so the “${zincir().ad}” chain didn’t change.`));
+    if (!Kayit.islenir(S, g)) return el('p', { class: 'sola', role: 'status', style: 'margin-top:16px' }, iki(`${g === bugun() ? 'Bugün' : 'O gün'} iş günü değil, “${zincir().ad}” zinciri değişmedi.`, `${g === bugun() ? 'Today' : 'That day'} isn’t a workday, so the “${zincir().ad}” chain didn’t change.`));
     const yazi = el('span', {}, iki('İşaretleniyor', 'Marking'));
     clearTimeout(bekleyenEsitleme);
     Promise.resolve(esitliyor).then(() => esitle()).then((oldu) => { yazi.textContent = oldu && !(g in S.bekleyen) ? iki('Günebakan’da işaretlendi', 'Marked in Günebakan') : iki('İnternet gelince Günebakan’da işaretlenecek', 'Will be marked in Günebakan once you’re online'); });
@@ -881,7 +882,7 @@
     iceri(el('div', { class: cizili ? 'bitti vucutlu' : 'bitti' },
       halkaCiz({ yeni: ilkMi && h.sayilan <= h.hedef ? h.sayilan - 1 : -1, sinif: 'genis' }),
       cizili && vucut(kaslar, 'biten', { canli: true }),
-      el('h1', {}, kapandi ? iki('Halkan kapandı.', 'Your ring is closed.') : x.spor ? Kayit.sporAdi(x) : gunu ? iki(`${gunu.ad || Kayit.gunNo(gunu.no)} bitti.`, `${gunu.ad || Kayit.gunNo(gunu.no)} done.`) : iki('Antrenman bitti.', 'Workout done.')),
+      el('h1', {}, kapandi ? iki('Halkan kapandı', 'Your ring is closed') : x.spor ? Kayit.sporAdi(x) : gunu ? iki(`${gunu.ad || Kayit.gunNo(gunu.no)} bitti`, `${gunu.ad || Kayit.gunNo(gunu.no)} done`) : iki('Antrenman bitti', 'Workout done')),
       el('p', { class: 'bittiOzet' }, `${kapandi && x.spor ? `${Kayit.sporAdi(x)}, ` : ''}${ozet}.`),
       artan.length > 0 && el('div', { class: 'artan' }, el('h2', {}, iki('Bugün güçlenenler', 'Stronger today')), artan.map((a) => el('div', {}, el('span', {}, Kayit.hareket(S, a.k).ad), el('span', {}, yaz1(a, a.a), el('span', { class: 'ok', html: ikon('ileri', 16) }), el('b', {}, yaz1(a, a.b)))))),
       kapandi && eskiSoz(x.g),
@@ -1017,7 +1018,7 @@
     const l = Kayit.gecmis(S, k).reverse();
     const g = Kayit.gidis(S, k).l;
     const yine = () => hareketGecmisi(k, ctx, null);
-    const ayarD = el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Hareketin ayarı', 'Exercise settings'), on: () => hareketAyari(k, { don: () => hareketGecmisi(k, ctx, 'geri'), p: ctx.p, cikinca: ctx.don }), html: Dock.simge('ayar', 27) });
+    const ayarD = el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Hareketin ayarı', 'Exercise settings'), on: () => hareketAyari(k, { don: () => hareketGecmisi(k, ctx, 'geri'), p: ctx.p, cikinca: ctx.don }), html: Dock.simge('ayar', 28) });
     const govde = [docklu(ust(h.ad, ayarD, ctx.don)), el('div', { class: 'orta' },
       l.length > 0 ? el('div', { class: 'gidis' }, el('div', {}, el('b', {}, Kayit.artisYazi(S, k)), el('span', { class: 'sola' }, iki(`${l.length} antrenman`, cogul(l.length, 'workout')))), g.length > 1 && el('div', { html: cizgi(g, 300, 110, true) })) : el('p', { class: 'sola altYazi' }, iki('Yaptıkça gelişimin burada çizilir.', 'Your progress is drawn here as you do it.')),
       serit(iki('Notun', 'Your note'), h.not || iki('Alet ayarı, tutuş gibi bir şey yaz', 'Write a machine setting or a grip'), () => notSayfasi(h.ad, iki('Antrenmanda bu hareketin kutusunda görünür.', 'You’ll see it in this exercise’s box while working out.'), h.not, (m) => { degistir('hareket', k, { not: m }); yine(); }), 'serit', 'duzenle'),
@@ -1204,7 +1205,7 @@
       liste.append(satir);
     }
     const adi = plan.ad || Kayit.gunNo(no);
-    const adD = el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Adını değiştir', 'Rename'), html: Dock.simge('duzenle', 30), on: () => {
+    const adD = el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Adını değiştir', 'Rename'), html: Dock.simge('duzenle', 28), on: () => {
       const a = el('input', { type: 'text', class: 'alan', maxlength: '30', placeholder: Kayit.gunNo(no), 'aria-label': iki('Günün adı', 'Name of the day'), autocomplete: 'off', value: plan.ad || '' });
       const kapat = sayfa(iki('Günün adı', 'Name of the day'), el('h2', {}, iki('Günün adı', 'Name of the day')), a, el('div', { class: 'yigin' }, dugme(iki('Kaydet', 'Save'), () => { degistir('plan', gunAc(no), { ad: a.value.trim().replace(/\s+/g, ' ') }); kapat(); yine(); })));
       a.focus();
@@ -1227,7 +1228,7 @@
     const kurulu = Kayit.kurulu(plan);
     const govde = [docklu(ust(adi, adD, geri)), el('div', { class: 'orta' }, silinen, vucut(Kayit.planKaslari(S, [plan]), 'orta1'),
       plan.spor ? serit(gunSporu(plan), iki('Dokunup değiştir', 'Tap to change'), sporKoy) : plan.h.length > 0 ? liste : el('p', { class: 'ortali sola' }, iki('Hareket ekledikçe çalışan yerler boyanır.', 'As you add exercises, the muscles they work get painted.')),
-      el('div', { class: 'yigin', style: 'margin-top:14px' }, ekle(kurulu ? 'dugme bos' : 'dugme'), !plan.spor && dugme(iki('Yerine başka bir spor koy', 'Use another sport instead'), sporKoy, 'yazi ortaYazi'),
+      el('div', { class: 'yigin', style: 'margin-top:16px' }, ekle(kurulu ? 'dugme bos' : 'dugme'), !plan.spor && dugme(iki('Yerine başka bir spor koy', 'Use another sport instead'), sporKoy, 'yazi ortaYazi'),
         disarida && kurulu && !S.acik && dugme(iki('Sırada bu olsun', 'Do this one next'), () => { koy('tek', 'secili', { id: p }); eve(); }, 'yazi ortaYazi'),
         kurulu && !(S.acik && S.acik.p === p) && dugme(disarida ? iki('Bu günü sil', 'Delete this day') : iki('Bu günü boşalt', 'Clear this day'), bosalt, 'yazi tehlike ortaYazi')))];
     if (yon === 'ileri') iceri(...govde);
@@ -1304,7 +1305,7 @@
         docklu(Dock.ayarBasi(eve)),
         el('div', { class: 'orta', 'data-ayar': '1' },
           Dock.ayarKarti(S.uid && (hesap || !oturumBelli)
-            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:10px' }, iki('Antrenmanların hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.', 'Your workouts are kept in your account and open on every device. You can change your name and picture in Günebakan.')), dugme(iki('Çıkış yap', 'Sign out'), cikis, 'kucuk')]
+            ? [kisiKarti(), el('p', { class: 'sola', style: 'margin-top:12px' }, iki('Antrenmanların hesabında durur, her cihazda açılır. Adını ve resmini Günebakan’dan değiştirirsin.', 'Your workouts are kept in your account and open on every device. You can change your name and picture in Günebakan.')), dugme(iki('Çıkış yap', 'Sign out'), cikis, 'kucuk')]
             : [el('b', {}, S.uid ? iki('Oturumun kapandı', 'You’ve been signed out') : iki('Kaydın yalnızca bu cihazda', 'Your data is only on this device')), el('p', {}, S.uid ? iki('Girince buradaki kaydın hesabına gider.', 'When you sign in, the data here goes to your account.') : iki(`${Dock.kayip()} Günebakan’da kullandığın hesapla girersen hesabında da durur.`, `${Dock.kayip()} If you sign in with the account you use in Günebakan, it’s kept there too.`)), giris], hata),
           Dock.ayarSatiri({ ad: 'zincir', baslik: iki('Günebakan zinciri', 'Günebakan chain'), not: zincir() ? zincir().ad : iki('Bağlı değil, dokunup seç', 'Not linked, tap to choose'), kisa: true, on: () => zincirSec(() => ekran.querySelector('[data-ayar]') && ciz(null)) }),
           Dock.ayarSatiri({ ad: 'saat', baslik: iki('Dinlenme süresi', 'Rest time'), not: iki(`Setler arasında ${sureMetni(ayar().dinlen)}`, `${sureMetni(ayar().dinlen)} between sets`), on: () => {

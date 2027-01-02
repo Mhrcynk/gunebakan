@@ -45,7 +45,7 @@ function Linked() {
     <Screen warm style={{ flexGrow: 1, justifyContent: 'center' }} footer={<Button title={iki('Tamam', 'OK')} onPress={next} />}>
       <View style={{ alignItems: 'center' }}>
         <GroupRing r={r} face={face} slices={parts} play label={iki(`${parts.length} kişilik halka kapandı`, `The ring for ${parts.length} people closed`)} />
-        <Enter y={12} slow delay={after}><Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 14 }}>{iki('Halkanız kapandı', 'Your shared ring closed')}</Txt></Enter>
+        <Enter y={12} slow delay={after}><Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 16 }}>{iki('Halkanız kapandı', 'Your shared ring closed')}</Txt></Enter>
         <Enter y={12} slow delay={after + 80}>
           <Txt style={{ textAlign: 'center', marginTop: 8 }}>{parts.length > 2 ? iki(`${andList(['Sen', ...names])}\nbu haftayı kapattınız`, `${andList(['You', ...names])}\nclosed this week`) : iki(`Sen ${countIn(chain, week)}\u00A0gün\n${parts[1]?.ad} ${parts[1] ? countIn(parts[1].chain, week) : 0}\u00A0gün`, `You: ${cogul(countIn(chain, week), 'day')}\n${parts[1]?.ad}: ${cogul(parts[1] ? countIn(parts[1].chain, week) : 0, 'day')}`)}</Txt>
         </Enter>

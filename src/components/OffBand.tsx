@@ -13,5 +13,5 @@ export const OffBand = ({ band, left, width, top, height }: { band: Band; left: 
 );
 /** Bugün iş günü değilse düğmenin yerinde durur. big: öne çıkan zincirde, tam boy */
 export const OffWord = ({ kind, width, big }: { kind: OffKind; width?: number; big?: boolean }) => (
-  <View style={{ width, minHeight: big ? 62 : 46, borderRadius: 31, alignItems: 'center', justifyContent: 'center', ...(big && { backgroundColor: color.kutu }) }}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: big ? 18 : 16, lineHeight: 22, color: color.mute }}>{offWord(kind)}</Txt></View>
+  <View style={{ width, minHeight: big ? 64 : 48, borderRadius: 32, alignItems: 'center', justifyContent: 'center', ...(big && { backgroundColor: color.kutu }) }}><Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: font.heavy, fontSize: big ? 18 : 16, lineHeight: 22, color: color.mute }}>{offWord(kind)}</Txt></View>
 );

@@ -101,7 +101,7 @@ function DaySheet() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, paddingTop: 12 }}>
           <LiveRing id="gun" size={100} n={n} goal={goal} next={nextIn(chain, week, today)} play={play} />
           <View style={{ flex: 1 }}>
-            <Swap value={title}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ fontSize: 27, lineHeight: 33 }}>{t}</Txt>}</Swap>
+            <Swap value={title}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ fontSize: 28, lineHeight: 33 }}>{t}</Txt>}</Swap>
             <Txt numberOfLines={1} style={{ fontFamily: font.heavy, marginTop: 4 }}>{chain.name}</Txt>
             <Swap value={body}>{(t) => <Txt style={{ color: color.soft }}>{t}</Txt>}</Swap>
           </View>
@@ -111,33 +111,33 @@ function DaySheet() {
       {(close) => (
         <>
           {friend && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 }}>
               <Avatar pic={friend.resim} size={28} />
               <Txt numberOfLines={1} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {friendLine(friend.chain, week, today)}</Txt>
             </View>
           )}
           {group && !friend && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 }}>
               <GroupRing r={17} slices={seatsOf(chain, together.me, group, week, today)} />
               <Txt numberOfLines={2} style={{ flex: 1 }}><Txt style={{ fontFamily: font.heavy }}>{iki(`${group.mates.length + 1} kişi birlikte`, `${group.mates.length + 1} people together`)}</Txt>, {startsLine(chain, group, week) || groupSay(chain, together.me, group, week, today)}</Txt>
             </View>
           )}
           {asking ? (
-            <View style={{ gap: 10, marginTop: 20 }}>
+            <View style={{ gap: 8, marginTop: 20 }}>
               <Button title={iki(`Dün, ${formatDayLong(now - DAY)}`, `Yesterday, ${formatDayLong(now - DAY)}`)} onPress={() => pick(true)} />
               <Button title={iki(`Bugün, ${formatDayLong(now)}`, `Today, ${formatDayLong(now)}`)} look="outline" onPress={() => pick(false)} />
             </View>
           ) : marked && !late && endOf(chain) > today + DAY ? (
-            <Field key="next" label={ASK.next(chain).label} value={next} onChangeText={setNext} maxLength={NEXT_MAX} placeholder={ASK.next(chain).hint} style={{ marginTop: 18 }} />
+            <Field key="next" label={ASK.next(chain).label} value={next} onChangeText={setNext} maxLength={NEXT_MAX} placeholder={ASK.next(chain).hint} style={{ marginTop: 20 }} />
           ) : (
-            <OwnLine text={lineFor(chain, today)} style={{ marginTop: 18 }} />
+            <OwnLine text={lineFor(chain, today)} style={{ marginTop: 20 }} />
           )}
           {asking ? null : marked ? (
             <>
               <Button title={!seen ? iki('Tamam', 'OK') : newNext ? iki('Kaydet', 'Save') : iki('Kapat', 'Close')} look={seen && !newNext ? 'outline' : 'solid'} onPress={close} style={{ marginTop: 20 }} />
               <View style={{ flexDirection: 'row', justifyContent: zincir ? 'center' : 'space-between', marginTop: 4, marginHorizontal: -10 }}>
-                <Button title={late ? iki('Geri al', 'Undo') : iki('Bugünü geri al', 'Undo today')} icon="undo" look="text" onPress={() => toggle(true)} style={{ paddingHorizontal: 10 }} />
-                {!zincir && !split && <Button icon="next" iconAfter title={iki('Zincire git', 'Go to the chain')} accessibilityLabel={iki(`${chain.name} zincirine git`, `Go to the chain ${chain.name}`)} look="text" onPress={() => { save(); router.replace({ pathname: '/chain/[id]', params: { id: chain.id } }); }} style={{ paddingHorizontal: 10 }} />}
+                <Button title={late ? iki('Geri al', 'Undo') : iki('Bugünü geri al', 'Undo today')} icon="undo" look="text" onPress={() => toggle(true)} style={{ paddingHorizontal: 8 }} />
+                {!zincir && !split && <Button icon="next" iconAfter title={iki('Zincire git', 'Go to the chain')} accessibilityLabel={iki(`${chain.name} zincirine git`, `Go to the chain ${chain.name}`)} look="text" onPress={() => { save(); router.replace({ pathname: '/chain/[id]', params: { id: chain.id } }); }} style={{ paddingHorizontal: 8 }} />}
               </View>
             </>
           ) : (

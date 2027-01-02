@@ -33,7 +33,7 @@ Kullanıcı istedi: iş hayatına uyan zincir, hafta sonu yok, resmi tatil yok, 
 - Hesap `src/lib/workdays.ts`, testi `isgunu.test.ts`.
 
 ## Kutlama
-- Işık patlaması: gün işaretlenince halkadan, halka kapanınca daha çok ışık fırlar; ana ekranda kısa süre "Oldu! 1 gün kaldı" yazar.
+- Işık patlaması: gün işaretlenince halkadan, halka kapanınca daha çok ışık fırlar; ana ekranda kısa süre "Oldu, 1 gün kaldı" yazar.
 - Yılın ışıkları: kapanan her halka bir ışık. Kapanış ekranında halkanın ortası yanar ve "12. ışık yandı" yazar. Yıl dönümünde bütün zincirlerin yılı bir çemberde görünür (`YearLights`).
 - Kazanılan geri alınmaz: boş hafta ışın eklemez, silmez de. Yapma ve bırakma zincirinde aynıdır.
 

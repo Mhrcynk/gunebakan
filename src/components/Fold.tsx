@@ -36,4 +36,4 @@ export function Fold({ title, note, bare, onOpen, children }: { title: string; n
     </View>
   );
 }
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 11 } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 12 } });

@@ -37,21 +37,21 @@ function Profile() {
   return (
     <Screen footer={<Button title={iki('Kaydet', 'Save')} onPress={save} />}>
       <PageHead title={iki('Profilin', 'Your profile')} onBack={back} />
-      <View style={{ alignItems: 'center', marginTop: 6, marginBottom: 18 }}>
+      <View style={{ alignItems: 'center', marginTop: 6, marginBottom: 20 }}>
         <Enter key={resim} y={6}><Avatar pic={resim} size={112} label={iki('Seçili resmin', 'Your selected picture')} /></Enter>
       </View>
       <Field label={iki('Ad soyad', 'Full name')} value={ad} onChangeText={setAd} maxLength={AD_SINIRI} placeholder={google.ad} autoComplete="name" />
       <Txt kind="label" style={{ marginTop: 24, marginBottom: 8 }}>{iki('Resmin', 'Your picture')}</Txt>
-      <View accessibilityRole="radiogroup" accessibilityLabel={iki('Resmin', 'Your picture')} style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={iki('Resmin', 'Your picture')} style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 }}>
         {pics.map(({ pic, label }) => (
           <View key={pic} style={{ width: '25%', alignItems: 'center' }}>
-            <Press to={0.92} accessibilityRole="radio" accessibilityState={{ checked: pic === resim }} accessibilityLabel={label} onPress={() => setResim(pic)} style={{ padding: 3, borderRadius: 40, borderWidth: 3, borderColor: pic === resim ? color.ink : 'transparent' }}>
+            <Press to={0.92} accessibilityRole="radio" accessibilityState={{ checked: pic === resim }} accessibilityLabel={label} onPress={() => setResim(pic)} style={{ padding: 4, borderRadius: 40, borderWidth: 3, borderColor: pic === resim ? color.ink : 'transparent' }}>
               <Avatar pic={pic} size={54} />
             </Press>
           </View>
         ))}
       </View>
-      <Txt kind="note" style={{ marginTop: 14 }}>{iki(`${hasPhoto ? 'İlki Google’daki resmin. ' : ''}Adını ve resmini yalnızca birlikte zincir yürüttüğün arkadaşların ve davet ettiğin kişi görür. Bütün uygulamalarda aynıdır.`, `${hasPhoto ? 'The first one is your picture on Google. ' : ''}Only friends you share a chain with and people you invite see your name and picture. They’re the same in all the apps.`)}</Txt>
+      <Txt kind="note" style={{ marginTop: 16 }}>{iki(`${hasPhoto ? 'İlki Google’daki resmin. ' : ''}Adını ve resmini yalnızca birlikte zincir yürüttüğün arkadaşların ve davet ettiğin kişi görür. Bütün uygulamalarda aynıdır.`, `${hasPhoto ? 'The first one is your picture on Google. ' : ''}Only friends you share a chain with and people you invite see your name and picture. They’re the same in all the apps.`)}</Txt>
     </Screen>
   );
 }

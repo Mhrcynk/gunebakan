@@ -62,7 +62,7 @@ export default function Apps() {
         const free = state.chains.filter((c) => !c.archived && !!c.quit === !!s.chain.quit && !taken.includes(c.id));
         return (
           <Box rows key={s.id} style={{ marginTop: 8, borderTopWidth: 1, borderColor: color.line }}>
-            <View style={{ flexDirection: 'row', flexWrap: slim ? 'wrap' : 'nowrap', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
+            <View style={{ flexDirection: 'row', flexWrap: slim ? 'wrap' : 'nowrap', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
               <SvgXml xml={logoSvg(s.id)} width={50} height={50} />
               <View style={{ flex: 1, minWidth: slim ? 120 : 0 }}>
                 <Txt kind="strong" accessibilityRole="header" aria-level={2} style={{ fontSize: 18 }}>{s.name}</Txt>
@@ -81,7 +81,7 @@ export default function Apps() {
                   onPress={() => (chain ? pick(s, '') : setAsking(asking === s.id ? null : s.id))}
                 />
                 <Collapse open={!chain && asking === s.id}>
-                  <View style={{ gap: 8, paddingBottom: 14 }}>
+                  <View style={{ gap: 8, paddingBottom: 12 }}>
                     {free.map((c) => <Button key={c.id} small look="outline" title={c.name} accessibilityLabel={iki(`${c.name} zincirine işlensin`, `Count it in the chain ${c.name}`)} onPress={() => pick(s, c.id)} />)}
                     <Button small look="text" title={iki(`Yeni ${s.chain.name} zinciri aç`, `Start a new “${s.chain.name}” chain`)} onPress={() => open(s)} />
                   </View>
