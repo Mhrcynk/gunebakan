@@ -57,7 +57,7 @@ export function AimRings({ width, n, done = 0, chain, g, live }: RingsProps) {
   };
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={iki(`${n} halkadan ${done} tanesi kapandı`, `${done} of ${n} rings closed`)}>
-      <Svg width={width} height={top + tall * rows}>
+      <Svg aria-hidden width={width} height={top + tall * rows}>
         {Array.from({ length: rows }, (_, k) => {
           const last = Math.min(n, (k + 1) * cols) - k * cols - 1;
           return last > 0 ? <Path key={k} d={`M${left + step * 0.5} ${top + r + 2 + tall * k}H${left + step * (last + 0.5)}`} stroke={color.template} strokeWidth={4} /> : null;

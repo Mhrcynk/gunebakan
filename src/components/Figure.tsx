@@ -193,7 +193,7 @@ export function Figure({ scale, onSelect, crop, ...art }: Props) {
   return (
     <View style={{ width: box.width * scale, height: height * scale }}>
       {l.kind === 'eight' && <Light width={box.width * scale} height={height * scale} blur={7 * scale} strength={0.7}><G scale={scale}><FigureArt {...art} glow /></G></Light>}
-      <Svg width={box.width * scale} height={height * scale} viewBox={`0 ${top} ${box.width} ${height}`}>
+      <Svg aria-hidden width={box.width * scale} height={height * scale} viewBox={`0 ${top} ${box.width} ${height}`}>
         <FigureArt {...art} />
       </Svg>
       {onSelect &&

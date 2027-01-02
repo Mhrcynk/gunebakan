@@ -46,7 +46,7 @@ export function RingGrid({ chain, weeks, today, width, edge, selected, onSelect,
   return (
     <View style={{ width: wide, height, marginLeft: -edge }}>
       {lit !== '' && <Light width={wide} height={height} blur={8} strength={0.5}><Path d={lit} stroke={color.dolgu} fill="none" strokeWidth={pen} strokeLinecap="round" /></Light>}
-      <Svg width={wide} height={height} style={{ position: 'absolute' }}>
+      <Svg aria-hidden width={wide} height={height} style={{ position: 'absolute' }}>
         <Path d={links((i) => weeks[i] < current && livedIn(chain, weeks[i]))} stroke={color.kor} {...line} />
         <Path d={links((i) => !(weeks[i] < current && livedIn(chain, weeks[i])))} stroke={color.template} {...line} />
         {weeks.map((w, i) => {
@@ -79,7 +79,7 @@ export function RingGrid({ chain, weeks, today, width, edge, selected, onSelect,
           </Pressable>
         );
       })}
-      <Svg pointerEvents="none" width={wide} height={height} style={{ position: 'absolute' }}>
+      <Svg aria-hidden pointerEvents="none" width={wide} height={height} style={{ position: 'absolute' }}>
         {weeks.map((w, i) => {
           const [x, y] = at(i);
           const q = r * 0.72;

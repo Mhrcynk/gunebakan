@@ -58,7 +58,7 @@ export function Ring({ size, n, goal, next, rays, light = true, past, pen }: Pro
   return (
     <View style={{ width: size, height: size }}>
       {light && lit !== '' && <Light size={size} blur={Math.max(4, size * 0.09)}><Path d={lit} fill="none" stroke={color.dolgu} strokeWidth={width} strokeLinecap="round" /></Light>}
-      <Svg width={size} height={size}>
+      <Svg aria-hidden width={size} height={size}>
         <RingShape bare={!rays} cx={c} cy={c} r={r} n={n} goal={goal} next={next} pen={width} past={past} />
       </Svg>
     </View>

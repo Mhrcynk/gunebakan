@@ -33,7 +33,7 @@ function Line({ row }: { row: MonthRow }) {
           {weeks.map((w) => <Ring key={w} size={36} n={countIn(chain, w)} goal={goalOf(chain, w)} next={nextIn(chain, w, today)} past={w < today && !isClosed(chain, w)} />)}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24, marginTop: 12 }}>
-          {sister && <SvgXml xml={logoSvg(sister)} width={24} height={24} />}
+          {sister && <SvgXml aria-hidden xml={logoSvg(sister)} width={24} height={24} />}
           <Txt kind="note" numberOfLines={1} style={{ flex: 1 }}>{note}</Txt>
         </View>
       </Box>

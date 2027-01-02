@@ -63,7 +63,7 @@ export function LiveRing({ size, n, goal, next, play, children, room = size * 0.
       {active && <Burst key={active.key} cx={c} cy={c} r={r} big={active.closes} delay={arc * 1000} />}
       <Animated.View style={[{ width: size, height: size }, pop]}>
         <Animated.View style={[{ position: 'absolute' }, glow]}><Light size={size} blur={size * 0.07} strength={0.65}><Path d={art.lit} stroke={color.dolgu} {...line} /></Light></Animated.View>
-        <Svg width={size} height={size} style={{ position: 'absolute' }}>
+        <Svg aria-hidden width={size} height={size} style={{ position: 'absolute' }}>
           {goal === 0 && <Circle cx={c} cy={c} r={r} fill={color.template} fillOpacity={0.6} />}
           {art.rest !== '' && <Path d={art.rest} stroke={color.template} {...line} />}
           {art.next !== '' && <Path d={art.next} stroke={color.kor} {...line} />}
@@ -73,7 +73,7 @@ export function LiveRing({ size, n, goal, next, play, children, room = size * 0.
         {full && (
           <Animated.View style={[{ position: 'absolute', left: c - inner / 2, top: c - inner / 2, width: inner, height: inner, alignItems: 'center', justifyContent: 'center' }, disk]}>
             <Light size={inner} blur={size * 0.09} strength={0.8}><Circle cx={inner / 2} cy={inner / 2} r={inner / 2} fill={color.dolgu} /></Light>
-            <Svg width={inner} height={inner} style={{ position: 'absolute' }}>
+            <Svg aria-hidden width={inner} height={inner} style={{ position: 'absolute' }}>
               <Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={color.acik} /><Stop offset="1" stopColor={color.dolgu} /></LinearGradient></Defs>
               <Circle cx={inner / 2} cy={inner / 2} r={inner / 2} fill={`url(#${id})`} />
             </Svg>

@@ -61,7 +61,7 @@ export function GroupRing({ r, slices, face = 0, children, play, label }: Props)
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessible={!!label} accessibilityRole={label ? 'image' : undefined} accessibilityLabel={label}>
       {painted && <Light size={size} blur={Math.max(4, r * 0.13)}><GroupShape glow cx={c} cy={c} r={r} slices={slices} /></Light>}
-      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+      <Svg aria-hidden width={size} height={size} style={{ position: 'absolute' }}>
         {face > 0 && slices.length > 1 && slices.every((s) => s.q >= 1) && painted && <Circle cx={c} cy={c} r={r - penWidth(r)} fill={color.dolgu} fillOpacity={0.14} />}
         <GroupShape cx={c} cy={c} r={r} slices={slices} play={live && !painted} />
       </Svg>

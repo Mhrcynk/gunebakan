@@ -20,7 +20,7 @@ export function Aura({ id, top, power = 0.35, size = 760 }: { id: string; /** IÅ
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: top + size / 2, overflow: 'hidden' }}>
       <Animated.View style={[{ position: 'absolute', left: '50%', marginLeft: -size / 2, top: top - size / 2 }, look]}>
-        <Svg width={size} height={size}>
+        <Svg aria-hidden width={size} height={size}>
           <Defs>
             <RadialGradient id={id} cx="50%" cy="50%" r="50%">
               <Stop offset="0" stopColor={color.dolgu} stopOpacity={0.5} />

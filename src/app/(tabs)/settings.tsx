@@ -77,7 +77,7 @@ export default function Settings() {
           const [first, ...rest] = s.name.split(' ');
           return (
             <Press key={s.id} to={0.92} accessibilityRole="link" accessibilityLabel={`${s.name}. ${s.about}`} onPress={() => openSister(s)} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-              <SvgXml xml={logoSvg(s.id)} width={62} height={62} />
+              <SvgXml aria-hidden xml={logoSvg(s.id)} width={62} height={62} />
               <Txt maxFontSizeMultiplier={1.15} style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 19, textAlign: 'center' }}>{`${first}\n${rest.join(' ')}`}</Txt>
             </Press>
           );

@@ -39,7 +39,7 @@ export const Burst = memo(function Burst({ cx, cy, r, big, delay = 0 }: Props) {
   if (still) return null;
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: cx - half, top: cy - half, width: half * 2, height: half * 2 }}>
-      <Svg width={half * 2} height={half * 2}>
+      <Svg aria-hidden width={half * 2} height={half * 2}>
         {Array.from({ length: many }, (_, i) => <Ray key={i} i={i} many={many} c={half} from={from} reach={reach} width={Math.max(2.4, Math.min(6, r * 0.055))} p={p} />)}
       </Svg>
     </View>

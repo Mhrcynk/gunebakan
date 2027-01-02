@@ -9,6 +9,6 @@ import Svg from 'react-native-svg';
 export const Light = ({ size, width = size, height = size, blur, strength = 0.55, children }: { size?: number; width?: number; height?: number; blur: number; strength?: number; children: ReactNode }) =>
   Platform.OS !== 'web' ? null : (
     <View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width, height, opacity: strength }, { filter: `blur(${blur}px)` } as object]}>
-      <Svg width={width} height={height} style={{ overflow: 'visible' }}>{children}</Svg>
+      <Svg aria-hidden width={width} height={height} style={{ overflow: 'visible' }}>{children}</Svg>
     </View>
   );

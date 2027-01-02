@@ -29,7 +29,7 @@ export const YearLights = ({ size, weeks, last, children }: { size: number; week
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Light size={size} blur={Math.max(3, size * 0.04)}><YearDots {...at} glow /></Light>
-      <Svg width={size} height={size} style={{ position: 'absolute' }}><YearDots {...at} /></Svg>
+      <Svg aria-hidden width={size} height={size} style={{ position: 'absolute' }}><YearDots {...at} /></Svg>
       {children}
     </View>
   );

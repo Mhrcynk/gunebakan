@@ -24,7 +24,7 @@ export function YearPaper({ chains, every, year, today, width, sisters, title, p
   const height = (width * PAPER.height) / PAPER.width;
   return (
     <Paper width={width} height={height} label={iki(`${year} sayfası${page ? ` ${page}` : ''}. ${chains.map((c) => `${c.name}: ${sumOf(c, year)}`).join('. ')}`, `${year} page${page ? ` ${page}` : ''}. ${chains.map((c) => `${c.name}: ${sumOf(c, year)}`).join('. ')}`)}>
-      <Svg width={width} height={height} viewBox={`0 0 ${PAPER.width} ${PAPER.height}`}>
+      <Svg aria-hidden width={width} height={height} viewBox={`0 0 ${PAPER.width} ${PAPER.height}`}>
         <Rect x={0} y={0} width={PAPER.width} height={PAPER.height} fill={color.white} />
         <SvgText x={sun ? mid - 44 : mid} y={82} textAnchor="middle" fontFamily={font.heavy} fontSize={46} fill={color.own}>{year}</SvgText>
         {sun && <YearDots cx={mid + 62} cy={66} r={31} weeks={sun} />}

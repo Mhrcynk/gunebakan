@@ -106,7 +106,7 @@ const ICONS = {
 } as const;
 export function Icon({ name, size = 24, tint = color.ink }: { name: IconName; size?: number; tint?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Svg aria-hidden width={size} height={size} viewBox="0 0 24 24">
       <Path d={ICONS[name]} fill="none" stroke={tint} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
@@ -115,7 +115,7 @@ export type SimgeName = keyof typeof BOYALI;
 /** Dört uygulamanın çizgi simgesi. Yalın işaretler (geri, artı, tik) Icon'dadır */
 export function Simge({ name, size = 28, tint = color.ink }: { name: SimgeName; size?: number; tint?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 480 480">
+    <Svg aria-hidden width={size} height={size} viewBox="0 0 480 480">
       <Path d={BOYALI[name].cizgi} fill="none" stroke={tint} strokeWidth={size < 24 ? 42 : 36} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );

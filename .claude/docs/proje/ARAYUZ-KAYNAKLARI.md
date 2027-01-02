@@ -485,3 +485,13 @@ github.com/heydamir/unslop, Damir Sokolovsky (@heydamir), CC BY 4.0. Hazır par�
 | Tek eğri, en ve boy oynatılmaz | Uygulandı |
 | Yüzeyler gri kalsın | Alınmadı: her yan uygulamanın kendi koyu tonu kullanıcı onaylı |
 | Uygulama bilgisayarda dar sütun olmasın | Alınmadı: telefon uygulaması, bilgisayarda Bugün ikiye bölünür |
+
+## Beş bağlantı (2 Ocak 2027)
+
+| Kaynak | Ne | Sonuç |
+|---|---|---|
+| Hallmark (github.com/Nutlope/hallmark, Together AI) | Yeni site ve sayfa tasarlatan skill; var olan tasarıma yalnızca adıyla çağrılınca uygulanır | Taban kuralları denetim listesi olarak kullanıldı, kod ve tema alınmadı, betikleri çalıştırılmadı. Bulunup düzeltilenler TASARIM.md "Taban" bölümünde |
+| Astryx (astryx.atmeta.com, Meta, MIT) | React 19 ve StyleX üstünde bileşen takımı | Alınmadı: Günebakan React Native (Expo), yan uygulamalar düz JavaScript; bileşenleri buraya takılmıyor |
+| 21st MCP (21st.dev/mcp) | Kod yazan ajana React bileşeni arayan, tasarım hatası denetleyen bağlantı | Alınmadı: hesapla giriş ister, bileşenleri React (web) içindir |
+| Hairline (hairline.lucasmarkes.com, MIT) | İmlece tepki veren 33 izometrik çizgi figür | Alınmadı: her ekranda tek parlak öğe kuralına ve "üç boyutlu nesne yok" kararına uymuyor |
+| Node.js | Yukarıdaki araçların çalışması için gereken ortam | Çalışma alanında zaten kurulu |

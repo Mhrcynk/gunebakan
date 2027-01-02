@@ -119,7 +119,7 @@ export function ChainCard({ chain, look, tidy, arrow, sister, weekLines, last, w
   const size = big ? hero : 54;
   const ring = (
     <View accessible accessibilityRole="image" accessibilityLabel={iki(`Haftanın halkası: ${!goal ? 'bu hafta dinleniyor' : n >= goal ? 'kapandı' : `${goal} günün ${n} tanesi oldu`}`, `The week’s ring: ${!goal ? 'resting this week' : n >= goal ? 'closed' : `${n} of ${cogul(goal, 'day')} done`}`)} style={{ width: size, height: size }}>
-      {lit && <Svg width={size * 1.5} height={size * 1.5} style={{ position: 'absolute', left: -size * 0.25, top: -size * 0.25 }}><Rays cx={size * 0.75} cy={size * 0.75} r={size * 0.46} /></Svg>}
+      {lit && <Svg aria-hidden width={size * 1.5} height={size * 1.5} style={{ position: 'absolute', left: -size * 0.25, top: -size * 0.25 }}><Rays cx={size * 0.75} cy={size * 0.75} r={size * 0.46} /></Svg>}
       <Ring size={size} n={n} goal={goal} next={nextIn(chain, week, today)} past={past && n < goal} />
     </View>
   );

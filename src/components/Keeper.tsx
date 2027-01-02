@@ -40,7 +40,7 @@ export function Keeper({ quit, value, onChange, own }: { quit: boolean; value: S
       <Txt kind="label">{title}</Txt>
       <View accessibilityRole="radiogroup" accessibilityLabel={title} style={{ flexDirection: 'row', marginTop: 12, marginHorizontal: -6 }}>
         <Choice on={!value} word={iki('Kendim', 'Myself')} label={`${iki('Kendim işaretlerim', 'I’ll mark it myself')}. ${mine}`} pic={<View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: color.template, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={23} /></View>} onPress={() => onChange(null)} />
-        {list.map(({ sister: s, busy }) => <Choice key={s.id} on={value === s.id} word={short(s)} label={`${s.name}. ${how(s)}${busy ? iki(` Şimdi ${busy} zincirine bağlı.`, ` Now linked to ${busy}.`) : ''}`} pic={<SvgXml xml={logoSvg(s.id)} width={48} height={48} />} onPress={() => onChange(s.id)} />)}
+        {list.map(({ sister: s, busy }) => <Choice key={s.id} on={value === s.id} word={short(s)} label={`${s.name}. ${how(s)}${busy ? iki(` Şimdi ${busy} zincirine bağlı.`, ` Now linked to ${busy}.`) : ''}`} pic={<SvgXml aria-hidden xml={logoSvg(s.id)} width={48} height={48} />} onPress={() => onChange(s.id)} />)}
       </View>
       <Txt kind="note" accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>{note}</Txt>
     </View>

@@ -22,7 +22,7 @@ export function FaceRing({ chain, week, today, pic, size, rays, tint = color.dol
   return (
     <View style={{ width: size, height: size }}>
       {goal > 0 && art.lit !== '' && <Light size={size} blur={Math.max(3, size * 0.06)}><Path d={art.lit} stroke={tint} {...line} /></Light>}
-      <Svg width={size} height={size}>
+      <Svg aria-hidden width={size} height={size}>
         {rays && <Rays cx={size / 2} cy={size / 2} r={r} tint={tint} />}
         {goal ? (
           <>
@@ -43,7 +43,7 @@ export function EmptySeat({ size, label }: { size: number; label?: string }) {
   const arm = r * 0.3;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+      <Svg aria-hidden width={size} height={size} style={{ position: 'absolute' }}>
         {label ? (
           <RingShape cx={c} cy={c} r={size * 0.42} n={0} goal={4} />
         ) : (

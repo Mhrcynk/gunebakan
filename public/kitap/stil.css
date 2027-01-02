@@ -4,8 +4,8 @@
 /* Ortak renkler uygulamanın kendi tonuna döner (ortak/renk.js): krem dokunulacak yerdir, --sea yanan yani yapılmış olandır, --deep öne çıkan yazıdır */
 html:root { --ease: cubic-bezier(.22, 1, .36, 1); --g-white: var(--g-kitap); --g-kutu: var(--g-kitapKutu); --g-sand: var(--g-kitapKutu); --g-tint: var(--g-kitapBos); --g-template: var(--g-kitapBos); --g-line: var(--g-kitapBos); --g-edge: var(--g-kitapBos); --g-dolgu: var(--g-kitapBoya); --g-acik: var(--g-kitapAcik); --g-kor: var(--g-kitapKor); --g-own: var(--g-kitapYazi); --g-sun: var(--g-kitapYazi); --g-faint: color-mix(in srgb, var(--g-kitapYazi) 42%, var(--g-kitap)); --ink: var(--g-ink); --mute: var(--g-mute); --sea: var(--g-dolgu); --deep: var(--g-own); --tint: var(--g-template); --pale: var(--g-kutu); --line: var(--g-template); --sand: var(--g-kutu); --dolu: var(--g-dolgu); --on: var(--g-on); --satir: var(--g-template); --raf1: var(--g-kitapAcik); --raf2: var(--g-kitapKor); --raf3: var(--g-kitapBos); }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
-html { background: var(--g-white); color: var(--ink); font: 400 calc(17px * var(--g-y1, 1))/1.42 Outfit, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
-body { min-height: 100dvh; overflow-x: hidden; text-wrap: pretty; }
+html { background: var(--g-white); color: var(--ink); font: 400 calc(17px * var(--g-y1, 1))/1.42 Outfit, system-ui, sans-serif; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { min-height: 100dvh; overflow-x: clip; text-wrap: pretty; }
 h1, h2 { text-wrap: balance; }
 b, h1, h2 { font-weight: 500; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; transition: transform .15s var(--ease), background-color .15s, box-shadow .15s, opacity .15s; }
@@ -189,7 +189,7 @@ a.dugme, a.kose, a.serit { color: var(--ink); text-decoration: none; }
 .yerSor > div { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; }
 .yerSor button { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .yerSor input { font: 500 calc(72px * var(--g-y2, 1))/1.1 Outfit, system-ui, sans-serif; color: inherit; text-align: center; border: 0; border-bottom: 2px solid var(--g-own); border-radius: 0; background: none; padding: 0 2px; min-width: 0; }
-.yerSor input:focus { outline: none; }
+.yerSor input:focus { outline: none; border-bottom-color: var(--g-bas); }
 .gunSatiri { margin-top: 20px; }
 .gunSatiri .cipler { margin: 0; }
 .sureSatiri { border: solid var(--g-line); border-width: 1px 0; padding: 6px 0; margin-top: 16px; }

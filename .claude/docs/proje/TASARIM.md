@@ -134,6 +134,18 @@ Bütün süre ve yaylar `src/lib/motion.ts` içindedir, ekranda elle süre yazı
 - Başlık, düğme ve etiket noktayla bitmez, ünlem hiçbir yerde yoktur. Açıklama cümlesi noktasını korur. Sıra sayısının noktası kalır ("12. gün").
 - Testi `metin.test.ts` ve `karsilama.test.ts` içinde.
 
+## Taban
+
+Hiç bozulmaz, testi `taban.test.ts`. Kaynak: Hallmark'ın taban kuralları (aşağıda "Toparlama").
+
+- Klavyeyle gelinen her yerde odak görünür. Düğmede halka, altı çizgili alanda çizgi kreme döner, kutulu alanda kenar belirir. Kalınlık değişmez, yer oynamaz.
+- Hareketi azalt açıkken hiçbir şey oynamaz.
+- Sayfa yana kaymaz (`overflow-x: clip`), tam ekran boyu `100dvh` ile verilir.
+- Süs çizimi ekran okuyucuya okunmaz (`aria-hidden`); anlam taşıyan çizimin adı, onu saran öğededir.
+- Kapalı düğme üç yoldan belli olur: soluk, imleç, `disabled`.
+- Kutu içine kutu konmaz.
+- Metinde ok, uzun tire, noktayla dizilmiş bilgi ("A · B · C") ve ünlem olmaz.
+
 ## Toparlama (2 Ocak 2027)
 
 Arayüz, unslop yöntemiyle baştan sona gözden geçirildi (Damir Sokolovsky, @heydamir, CC BY 4.0, github.com/heydamir/unslop). Yöntem dokuz adımdır: boşluk, renk, simge, metin, yazı, yerleşim, ayrıntı, görsel, hareket. Yeni ekran yapılırken aynı sırayla bakılır:

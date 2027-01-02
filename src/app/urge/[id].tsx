@@ -100,7 +100,7 @@ function Urge() {
       )}
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ marginHorizontal: -EDGE, marginTop: 24 }}>
         <Light width={width} height={tall} blur={12} strength={0.7}><G scale={width / DALGA_EN}><Path d={`M${dalgaEgrisi(0, Math.max(3, x), h)}`} fill="none" stroke={color.dolgu} strokeWidth={10} strokeLinecap="round" /></G></Light>
-        <Svg width={width} height={tall} viewBox={`0 0 ${DALGA_EN} ${DALGA_BOY}`}>
+        <Svg aria-hidden width={width} height={tall} viewBox={`0 0 ${DALGA_EN} ${DALGA_BOY}`}>
           <Defs><ClipPath id="gelinen"><Rect width={x} height={DALGA_BOY} /></ClipPath></Defs>
           <Path d={`M${line}`} fill="none" stroke={color.template} strokeWidth={9} />
           <G clipPath="url(#gelinen)"><Path d={`M${line}`} fill="none" stroke={color.dolgu} strokeWidth={9} /></G>

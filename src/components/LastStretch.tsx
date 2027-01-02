@@ -42,7 +42,7 @@ export function LastStretch({ chain, stops, tip, scale: k, today, selected, week
   const rows = chain.name.length > (last ? 16 : 11) ? (chain.name.length > 20 && !last ? 3 : 2) : 1;
   return (
     <View style={{ width: STRETCH.width * k, height: STRETCH.height * k }}>
-      <Svg width={STRETCH.width * k} height={STRETCH.height * k} viewBox={`0 0 ${STRETCH.width} ${STRETCH.height}`}>
+      <Svg aria-hidden width={STRETCH.width * k} height={STRETCH.height * k} viewBox={`0 0 ${STRETCH.width} ${STRETCH.height}`}>
         <Path d={rays} stroke={last && countIn(chain, current) ? color.own : color.template} strokeWidth={3.4} strokeLinecap="round" />
         <Path d={wayBetween(way, GAP + RAY + 7)} stroke={color.faint} strokeWidth={3} strokeLinecap="round" strokeDasharray="1 8" />
         {way.map((s) => {

@@ -63,7 +63,7 @@ export default function Apps() {
         return (
           <Box rows key={s.id} style={{ marginTop: 8, borderTopWidth: 1, borderColor: color.line }}>
             <View style={{ flexDirection: 'row', flexWrap: slim ? 'wrap' : 'nowrap', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
-              <SvgXml xml={logoSvg(s.id)} width={50} height={50} />
+              <SvgXml aria-hidden xml={logoSvg(s.id)} width={50} height={50} />
               <View style={{ flex: 1, minWidth: slim ? 120 : 0 }}>
                 <Txt kind="strong" accessibilityRole="header" aria-level={2} style={{ fontSize: 18 }}>{s.name}</Txt>
                 <Txt kind="note">{s.about}</Txt>

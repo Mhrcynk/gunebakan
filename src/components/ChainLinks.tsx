@@ -48,7 +48,7 @@ export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: nu
       {pages > 0 && <Row title={iki('Defter', 'Notebook')} note={iki(`Kapanan haftalardan ${pages} cümle`, `${cogul(pages, 'sentence')} from closed weeks`)} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
       {!past && chain.archived && <Row title={iki('Bu zincir bitti', 'This chain has ended')} note={iki('Yeniden sürdür ya da sil', 'Continue it or delete it')} onPress={() => router.push({ pathname: '/edit/[id]', params })} />}
       {!past && !chain.archived && isWork(chain, today) && <Row title={iki('İzin günlerin', 'Your days off')} note={leaveNote(state.izin, today)} onPress={() => router.push('/leave')} />}
-      {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
+      {link && <Row pic={<SvgXml aria-hidden xml={logoSvg(link.sister.id)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
     </Box>
   );
 }

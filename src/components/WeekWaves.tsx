@@ -20,7 +20,7 @@ export function WeekWaves({ width, weeks }: { width: number; weeks: { hafta: str
       </View>
       <View>
         <Light width={width} height={TALL} blur={9} strength={0.6}><Path d={w.cizgi} fill="none" stroke={color.dolgu} strokeWidth={7} strokeLinejoin="round" /></Light>
-        <Svg width={width} height={TALL}><Path d={w.cizgi} fill="none" stroke={color.dolgu} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+        <Svg aria-hidden width={width} height={TALL}><Path d={w.cizgi} fill="none" stroke={color.dolgu} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
         <Txt kind="note">{iki(`${formatDay(toDay(weeks[0].hafta))} haftası`, `week of ${formatDay(toDay(weeks[0].hafta))}`)}</Txt>

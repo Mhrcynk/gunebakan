@@ -15,7 +15,7 @@ export function Avatar({ pic, size, label }: { pic: string; size: number; label?
   return (
     <View accessible={!!label} accessibilityRole={label ? 'image' : undefined} accessibilityLabel={label} style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: color.sand }}>
       {!photo ? (
-        <SvgXml xml={cizimi(pic.startsWith('https://') ? VARSAYILAN : pic)} width={size} height={size} />
+        <SvgXml aria-hidden xml={cizimi(pic.startsWith('https://') ? VARSAYILAN : pic)} width={size} height={size} />
       ) : Platform.OS === 'web' ? (
         // Google, başka siteden geldiğini görünce resmi vermeyebiliyor
         createElement('img', { src: uri, alt: '', referrerPolicy: 'no-referrer', onError: fail, style: { width: size, height: size, objectFit: 'cover', display: 'block' } })
