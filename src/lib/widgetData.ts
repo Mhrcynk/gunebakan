@@ -2,7 +2,7 @@ import { DAY, Day, formatDayLong, mondayOf, toDay, toISO, weekday } from './cale
 import { Chain, countIn, daysIn, endOf, freeDays, goalOf, lineFor, restsIn, withReturn } from './chains';
 import { shortName } from './measure';
 
-export type WidgetRing = { id: string; name: string; n: number; goal: number; /** O hafta işaretlenebilecek gün */ days: number; marked: boolean; /** Bu hafta daha işaretlenebilecek gün: 0 ise sıradaki parça turuncu değildir */ free: number; /** Kendine bıraktığın satır, yoksa boş */ line: string };
+export type WidgetRing = { id: string; name: string; n: number; goal: number; /** O hafta işaretlenebilecek gün */ days: number; marked: boolean; /** Bu hafta daha işaretlenebilecek gün: 0 ise sıradaki parça kor değildir */ free: number; /** Kendine bıraktığın satır, yoksa boş */ line: string };
 export type WidgetProps = { day: string; title: string; rings: WidgetRing[]; /** Widget'tan işaretlenenler: "zincir|gün" */ marks: string[] };
 
 /** Bugünden sonraki pazartesiye kadar her gün için widget içeriği. En çok ihtiyacı olan zincir öne gelir. */

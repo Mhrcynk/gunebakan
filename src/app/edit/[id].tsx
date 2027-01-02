@@ -4,7 +4,6 @@ import { View } from 'react-native';
 
 import { withChain } from '@/components/Gone';
 import { Calendar } from '@/components/Calendar';
-import { HalkaBack } from '@/components/Halka';
 import { Collapse, Press, Swap } from '@/components/motion';
 import { GoalPicker } from '@/components/GoalPicker';
 import { Keeper } from '@/components/Keeper';
@@ -100,12 +99,11 @@ function Edit() {
       {(goal !== chain.goal || work !== was) && <Txt kind="note" style={{ marginTop: 6 }}>{iki('Bu haftadan geçerli olur, eski halkaların değişmez.', 'It applies from this week, your old rings don’t change.')}</Txt>}
       <Press accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ marginTop: 14, minHeight: 52, flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
-          <Txt kind="label">{iki('Başlangıç', 'Start')}</Txt>
+          <Txt style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 24 }}>{iki('Başlangıç', 'Start')}</Txt>
           <Swap value={formatDayLong(start)}>{(t) => <Txt kind="note">{t}</Txt>}</Swap>
         </View>
-        <View style={{ marginLeft: 12, minHeight: 38, paddingHorizontal: 15, justifyContent: 'center' }}>
-          <HalkaBack stroke={2.2} />
-          <Txt style={{ fontFamily: font.heavy, fontSize: 13.5 }}>{open ? iki('Kapat', 'Close') : iki('Değiştir', 'Change')}</Txt>
+        <View style={{ marginLeft: 12, minHeight: 44, borderRadius: 22, paddingHorizontal: 17, justifyContent: 'center', backgroundColor: color.template }}>
+          <Txt style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 21 }}>{open ? iki('Kapat', 'Close') : iki('Değiştir', 'Change')}</Txt>
         </View>
       </Press>
       <Collapse open={open}>
@@ -122,15 +120,15 @@ function Edit() {
       <View style={{ marginTop: 30, paddingTop: 20, borderTopWidth: 1, borderColor: color.line }}>
         <Collapse open={!asking}>
           <Txt kind="strong" style={{ marginBottom: 12 }}>{chain.archived ? iki('Bu zincir bitti', 'This chain has ended') : iki('Bu zincirle işin bitti mi?', 'Are you done with this chain?')}</Txt>
-          {chain.archived ? <Button title={iki('Zinciri sürdür', 'Continue the chain')} icon="undo" look="outline" onPress={resume} /> : <Button title={iki('Zinciri bitir', 'End the chain')} icon="bayrak" look="outline" onPress={() => setAsking('finish')} />}
-          <Button title={iki('Zinciri sil', 'Delete the chain')} icon="cop" look="danger" onPress={() => setAsking('remove')} style={{ marginTop: 10 }} />
+          {chain.archived ? <Button title={iki('Zinciri sürdür', 'Continue the chain')} look="outline" onPress={resume} /> : <Button title={iki('Zinciri bitir', 'End the chain')} look="outline" onPress={() => setAsking('finish')} />}
+          <Button title={iki('Zinciri sil', 'Delete the chain')} look="danger" onPress={() => setAsking('remove')} style={{ marginTop: 10 }} />
         </Collapse>
         <Collapse open={asking === 'finish'}>
           <Card>
             <Txt kind="strong">{iki(`${chain.name} bitsin mi?`, `End ${chain.name}?`)}</Txt>
             <Txt style={{ marginTop: 2 }}>{iki(`Bugün ekranından kalkar, günlerin silinmez. Yıl’da, Biten zincirler’den yeniden sürdürebilirsin.${mate ? ` ${mate} ile birlikte yapmanız biter, o geri gelmez.` : ''}`, `It leaves the Today screen, your days aren’t deleted. You can continue it from Year, under Ended chains.${mate ? ` Doing it together with ${mate} ends, and that doesn’t come back.` : ''}`)}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-              <Button small title={iki('Evet, bitir', 'Yes, end it')} icon="bayrak" onPress={finish} />
+              <Button small title={iki('Evet, bitir', 'Yes, end it')} onPress={finish} />
               <Button small title={iki('Vazgeç', 'Cancel')} look="text" onPress={() => setAsking(null)} />
             </View>
           </Card>
@@ -140,7 +138,7 @@ function Edit() {
             <Txt kind="strong">{iki(`${chain.name} silinsin mi?`, `Delete ${chain.name}?`)}</Txt>
             <Txt style={{ marginTop: 2 }}>{iki(`Bütün günleri ve notları silinir, geri alınamaz.${mate ? ` ${mate} ile birlikte yapmanız da biter.` : ''}`, `All its days and notes are deleted, and it can’t be undone.${mate ? ` Doing it together with ${mate} ends too.` : ''}`)}</Txt>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-              <Button small title={iki('Evet, sil', 'Yes, delete')} icon="cop" look="danger" onPress={remove} />
+              <Button small title={iki('Evet, sil', 'Yes, delete')} look="danger" onPress={remove} />
               <Button small title={iki('Vazgeç', 'Cancel')} look="text" onPress={() => setAsking(null)} />
             </View>
           </Card>

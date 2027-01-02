@@ -18,15 +18,15 @@ export const ayKay = (ay, kac) => {
   return iso(Date.UTC(y, a - 1 + kac, 1)).slice(0, 7);
 };
 export const TAKVIM_STIL = `
-.takvim { margin-top: 12px; padding: 8px; border-radius: 20px; background: var(--pale); }
-.takvim .tkBas { display: flex; align-items: center; justify-content: space-between; font-weight: 900; }
+.takvim { margin-top: 12px; padding: 8px; border-radius: 24px; background: var(--g-kutu); }
+.takvim .tkBas { display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
 .takvim .tkBas button { width: 44px; height: 44px; display: grid; place-items: center; }
 .takvim .tkBas button:disabled { opacity: .4; }
 .takvim .tkIzgara { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
 .takvim .tkIzgara span { height: 24px; font-size: 13px; color: var(--g-mute); }
 .takvim .tkIzgara button { box-sizing: border-box; width: 40px; max-width: 100%; height: 40px; margin: 2px 0; border-radius: 50%; border: 2px solid transparent; color: var(--g-ink); }
-.takvim .tkIzgara button[data-bugun] { border-color: var(--g-ink); font-weight: 900; }
-.takvim .tkIzgara button[aria-pressed=true] { border: 3px solid var(--g-ink); background: var(--dolu); color: var(--on); font-weight: 900; }
+.takvim .tkIzgara button[data-bugun] { border-color: var(--g-ink); font-weight: 500; }
+.takvim .tkIzgara button[aria-pressed=true] { border-color: var(--g-bas); background: var(--g-bas); color: var(--g-onBas); font-weight: 600; }
 .takvim .tkIzgara button:disabled { opacity: .55; }
 `;
 export const takvim = (ad, bugun) => {

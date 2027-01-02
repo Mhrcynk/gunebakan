@@ -3,11 +3,13 @@ import { Pressable, View } from 'react-native';
 import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
 import { dateOf, Day, formatWeek, mondayOf, monthOf } from '@/lib/calendar';
-import { Chain, countIn, daysIn, goalOf, nextIn, livedIn } from '@/lib/chains';
+import { Chain, countIn, goalOf, nextIn, livedIn } from '@/lib/chains';
+import { penWidth } from '@/lib/arcs';
 import { arrowOf, layoutFor, linksOf, monthLabels, PICKED, PICKED_HALO, screenMonths } from '@/lib/layout';
 import { type Mark, markIn } from '@/lib/marks';
 import { color, font } from '@/theme';
 import { Tip } from './Aim';
+import { Light } from './Light';
 import { RingShape } from './Ring';
 import { cogul, iki } from '../../ortak/dil';
 
@@ -17,23 +19,38 @@ export const WIDE = { width: 844, height: 390 };
 /** Süreli zincirin çemberi için daha alçak kadraj */
 export const CROP = { top: 122, height: 404 };
 
-type ArtProps = Omit<Props, 'scale' | 'onSelect' | 'crop'> & { /** Kâğıtta: bu hafta öne çıkmaz, çok küçükse tarih yazmaz, ay adları okunacak boyda kalır */ paper?: { nums: boolean; month: number } };
+type ArtProps = Omit<Props, 'scale' | 'onSelect' | 'crop'> & { /** Yalnızca yananlar: ışık katmanı */ glow?: boolean; /** Kâğıtta: bu hafta öne çıkmaz, çok küçükse tarih yazmaz, ay adları okunacak boyda kalır */ paper?: { nums: boolean; month: number } };
 const centre = (wide: boolean) => (wide ? { cx: 422, cy: 200 } : { cx: 195, cy: 324 });
 
-/** Yaşanmamış hafta: tarihi içinde, ince bir daire */
-export const Later = memo(function Later({ cx, cy, r, date }: { cx: number; cy: number; r: number; date: number }) {
-  const size = r < 20 ? r * 0.95 : r * 0.8;
+/** Ekranda bir hafta tek ışıktır: kapanan yanar, kapanmayan kor bir halkadır, gelmeyen sönük durur. now: bu hafta, sel: seçili hafta */
+export function WeekLight({ cx, cy, r, state, now, sel, glow }: { cx: number; cy: number; r: number; state: 'lit' | 'part' | 'ahead' | 'rest'; now?: boolean; sel?: boolean; glow?: boolean }) {
+  const big = now || sel;
+  const lit = state === 'lit';
+  if (glow) return lit ? <Circle cx={cx} cy={cy} r={r * (big ? 1.15 : 0.92)} fill={color.dolgu} /> : null;
   return (
     <G>
-      <Circle cx={cx} cy={cy} r={r} fill={color.white} stroke={color.faint} strokeWidth={r < 20 ? 1.5 : 2} />
-      <SvgText x={cx} y={cy + size * 0.353} textAnchor="middle" fontFamily={font.heavy} fontSize={size} fill={color.mute}>{date}</SvgText>
+      {big && <Circle cx={cx} cy={cy} r={r * 1.42} fill={color.white} stroke={color.ink} strokeWidth={r * (sel ? 0.3 : 0.2)} strokeOpacity={sel ? 1 : 0.55} />}
+      {lit ? <Circle cx={cx} cy={cy} r={r * (big ? 1.05 : 0.92)} fill={color.dolgu} />
+        : state === 'rest' ? <Circle cx={cx} cy={cy} r={r * 0.62} fill={color.template} />
+          : <Circle cx={cx} cy={cy} r={r * 0.66} fill={color.white} stroke={state === 'part' ? color.kor : color.faint} strokeOpacity={state === 'part' ? 1 : 0.75} strokeWidth={r * (state === 'part' ? 0.26 : 0.19)} />}
     </G>
   );
-});
+}
+/** Kâğıtta ve süreli zincirin çemberinde halka parçalarıyla durur, pazartesinin tarihi ortasındadır */
+const Dated = ({ cx, cy, r, num, dim, ...ring }: { cx: number; cy: number; r: number; n: number; goal: number; next?: boolean; num?: number; dim?: boolean; dir?: number; bare?: boolean; past?: boolean }) => {
+  const pen = penWidth(r) * 0.82;
+  const size = r * (r < 16 ? 0.9 : 0.72);
+  return (
+    <G>
+      <RingShape cx={cx} cy={cy} r={r} pen={pen} {...ring} />
+      {num !== undefined && <SvgText x={cx} y={cy + size * 0.35} textAnchor="middle" fontFamily={font.heavy} fontSize={size} fill={dim ? color.mute : color.ink}>{num}</SvgText>}
+    </G>
+  );
+};
 
 /** Halkaya takılan iz. r: yarı boyu */
 export const MarkShape = memo(function MarkShape({ cx, cy, r, kind }: { cx: number; cy: number; r: number; kind: Mark['kind'] }) {
-  const line = { stroke: color.ink, strokeWidth: 1.7, strokeLinejoin: 'round' as const };
+  const line = { stroke: color.white, strokeWidth: 1.7, strokeLinejoin: 'round' as const };
   return (
     <G transform={`translate(${cx} ${cy}) scale(${r / 7})`}>
       {kind === 'kitap' ? (
@@ -46,13 +63,13 @@ export const MarkShape = memo(function MarkShape({ cx, cy, r, kind }: { cx: numb
 });
 
 /** Çizimin kendisi. Ekranda Figure, yıl sayfasında YearPaper kullanır */
-export function FigureArt({ chain, weeks, today, wide = false, selected, shared, tip, marks, paper }: ArtProps) {
+export function FigureArt({ chain, weeks, today, wide = false, selected, shared, tip, marks, paper, glow }: ArtProps) {
   const { cx, cy } = centre(wide);
   const l = layoutFor(weeks.length, wide);
-  const month = paper?.month ?? 12;
+  const month = paper?.month ?? 13;
   const current = mondayOf(today);
   const at = weeks.indexOf(current);
-  // Ekrandaki sekiz sadedir: yaşanmamış hafta ince bir daire, büyüyüp boyanan tek halka seçili olandır (kullanıcı seçti, 31 Aralık 2026). Kâğıtta parçalar durur, orada kalemle doldurulur
+  // Ekrandaki sekizde her hafta tek ışıktır (WeekLight). Kâğıtta ve kısa zincirde halkalar parçalarıyla durur
   const calm = l.kind === 'eight' && !paper;
   // Seçilmediyse yatık şekilde bu hafta. Yıl daha başlamadıysa ilk halka
   const first = at < 0 && weeks[0] > current ? 0 : at;
@@ -68,47 +85,53 @@ export function FigureArt({ chain, weeks, today, wide = false, selected, shared,
     [l, weeks, cx, cy, wide, month, calm, at, sel, busy],
   );
   const k = Math.min(1.7, l.radius / 12.5);
-  const clean = l.kind !== 'one';
   const lived = (w: Day) => w <= current && livedIn(chain, w);
-  const R = calm ? l.radius * 1.09 : l.radius * (l.kind === 'eight' ? 0.96 : 1);
-  const big = l.radius + PICKED;
-  // Seçili halka komşularının üstüne biner, en son çizilir
-  const order = weeks.map((_, i) => i);
-  if (calm && sel >= 0) order.push(...order.splice(sel, 1));
+  const R = calm ? l.radius * 0.9 : l.radius * (l.kind === 'eight' ? 0.94 : 0.92);
+  const big = R * 1.42;
+  const at2 = (i: number): [number, number] => [Math.round((cx + l.spots[i].x) * 10) / 10, Math.round((cy + l.spots[i].y) * 10) / 10];
+  if (calm) {
+    const order = weeks.map((_, i) => i);
+    // Bu hafta ve seçili hafta komşularının üstüne biner, en son çizilir
+    for (const i of [at, sel]) if (i >= 0) order.push(...order.splice(order.indexOf(i), 1));
+    const dots = order.map((i) => {
+      const w = weeks[i];
+      const [x, y] = at2(i);
+      const goal = goalOf(chain, w);
+      const state = !lived(w) ? 'ahead' : goal === 0 ? 'rest' : countIn(chain, w) >= goal ? 'lit' : w === current ? 'part' : 'part';
+      return <WeekLight key={w} cx={x} cy={y} r={R} state={state} now={w === current && livedIn(chain, w)} sel={selected != null && i === sel && w !== current} glow={glow} />;
+    });
+    if (glow) return <G>{dots}</G>;
+    return (
+      <G>
+        {fixed.later !== '' && <Path d={fixed.later} stroke={color.template} strokeWidth={2} strokeLinecap="round" />}
+        {fixed.links !== '' && <Path d={fixed.links} stroke={color.kor} strokeWidth={2} strokeLinecap="round" />}
+        {dots}
+        {extras()}
+      </G>
+    );
+  }
+  if (glow) return null;
   return (
     <G>
-      {fixed.later !== '' && <Path d={fixed.later} stroke={color.faint} strokeWidth={1.6} strokeLinecap="round" />}
-      {fixed.links !== '' && <Path d={fixed.links} stroke={calm ? color.template : clean ? color.faint : color.template} strokeWidth={l.kind === 'eight' ? 1.8 : 2.4} strokeLinecap="round" />}
-      {fixed.arrow !== '' && <Path d={fixed.arrow} fill={color.ink} />}
-      {order.map((i) => {
-        const w = weeks[i];
+      {fixed.links !== '' && <Path d={fixed.links} stroke={color.template} strokeWidth={l.kind === 'eight' ? 1.8 : 3} strokeLinecap="round" />}
+      {fixed.arrow !== '' && !!paper && <Path d={fixed.arrow} fill={color.ink} />}
+      {weeks.map((w, i) => {
+        const [x, y] = at2(i);
         const s = l.spots[i];
-        const x = Math.round((cx + s.x) * 10) / 10;
-        const y = Math.round((cy + s.y) * 10) / 10;
-        const on = calm && i === sel;
-        if (!paper && l.kind !== 'one' && i !== sel && !lived(w)) return <Later key={w} cx={x} cy={y} r={R - 1.6 * k} date={dateOf(w)} />;
+        const on = !paper && weeks.length > 1 && i === sel;
         return (
           <G key={w}>
-            {on && <Circle cx={x} cy={y} r={big + PICKED_HALO} fill={color.white} />}
-            {on && <Circle cx={x} cy={y} r={big + PICKED_HALO - 2} fill={color.tint} />}
-            <RingShape
-              cx={x}
-              cy={y}
-              r={on ? big : R * (calm && w === current ? 1.1 : 1)}
-              n={countIn(chain, w)}
-              goal={goalOf(chain, w)} days={daysIn(chain, w)}
-              num={paper && !paper.nums ? undefined : dateOf(w)}
-              dir={(Math.atan2(s.ny, s.nx) * 180) / Math.PI + 90}
-              seed={i + 11}
-              bare={!paper && l.kind !== 'one'}
-              dim={!on && !lived(w)}
-              next={!paper && nextIn(chain, w, today)}
-              halo={!paper && !calm && weeks.length > 1 && i === sel}
-              templateWidth={(on ? 1.8 : 1.5) * k}
-            />
+            {on && <Circle cx={x} cy={y} r={R + penWidth(R) + 5} fill={color.kutu} />}
+            <Dated cx={x} cy={y} r={R} n={countIn(chain, w)} goal={goalOf(chain, w)} num={paper && !paper.nums ? undefined : dateOf(w)} dir={(Math.atan2(s.ny, s.nx) * 180) / Math.PI + 90} bare={!paper && l.kind !== 'one'} dim={!on && !lived(w)} next={!paper && nextIn(chain, w, today)} past={w < current && countIn(chain, w) < goalOf(chain, w) && !paper} />
           </G>
         );
       })}
+      {extras()}
+    </G>
+  );
+  /** Arkadaş, kitap ve ders izleri, zincirin ucu ve ay adları */
+  function extras() {
+    return <>
       {shared?.map((w) => {
         const s = l.spots[weeks.indexOf(w)];
         if (!s) return null;
@@ -118,8 +141,7 @@ export function FigureArt({ chain, weeks, today, wide = false, selected, shared,
         const y = cy + s.y + s.ny * (r + q * 0.62);
         return (
           <G key={`b${w}`}>
-            <Circle cx={x} cy={y} r={q} fill={color.white} stroke={color.white} strokeWidth={q * 0.95} />
-            <Circle cx={x} cy={y} r={q} fill="none" stroke={color.sun} strokeWidth={q * 0.42} />
+            <Circle cx={x} cy={y} r={q * 0.9} fill={color.ingilizceBoya} stroke={color.white} strokeWidth={q * 0.5} />
           </G>
         );
       })}
@@ -147,17 +169,16 @@ export function FigureArt({ chain, weeks, today, wide = false, selected, shared,
         return <Tip cx={cx + s.x} cy={cy + s.y} r={out} dir={(Math.atan2(s.ny, s.nx) * 180) / Math.PI + 90} width={2.6 * k} />;
       })()}
       {fixed.months.map((m) => {
-        // Gelecek ayın adı ince, içinde olunan ayınki renkli
-        const ahead = calm && weeks[m.i] > current;
+        // İçinde olunan ayın adı belirgindir
         const now = calm && at >= 0 && monthOf(weeks[m.i]) === monthOf(current);
         return (
-          <SvgText key={m.label} x={m.x} y={m.y + (month - 12) * 0.36} textAnchor="middle" fontFamily={ahead ? font.regular : font.heavy} fontSize={calm ? 12.5 : month} fill={now ? color.own : color.ink}>
+          <SvgText key={m.label} x={m.x} y={m.y + (month - 13) * 0.36} textAnchor="middle" fontFamily={now ? font.bold : font.regular} fontSize={calm ? 14 : month} fill={now || paper ? color.ink : color.mute}>
             {m.label}
           </SvgText>
         );
       })}
-    </G>
-  );
+    </>;
+  }
 }
 
 /** Zincirin tamamı: kum saati, sonsuzluk ya da çember */
@@ -171,6 +192,7 @@ export function Figure({ scale, onSelect, crop, ...art }: Props) {
   const hit = Math.max(17, l.radius);
   return (
     <View style={{ width: box.width * scale, height: height * scale }}>
+      {l.kind === 'eight' && <Light width={box.width * scale} height={height * scale} blur={7 * scale} strength={0.7}><G scale={scale}><FigureArt {...art} glow /></G></Light>}
       <Svg width={box.width * scale} height={height * scale} viewBox={`0 ${top} ${box.width} ${height}`}>
         <FigureArt {...art} />
       </Svg>

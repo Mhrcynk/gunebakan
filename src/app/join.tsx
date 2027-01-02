@@ -7,10 +7,9 @@ import { Avatar } from '@/components/Avatar';
 import { Brand } from '@/components/Brand';
 import { Chips } from '@/components/Chips';
 import { EmptySeat } from '@/components/Duo';
-import { Dawn } from '@/components/Dawn';
+import { Spark } from '@/components/Spark';
 import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
-import { HalkaBack } from '@/components/Halka';
 import { GoalPicker } from '@/components/GoalPicker';
 import { Enter, Press, Shake } from '@/components/motion';
 import { Person, WhatTheySee } from '@/components/Person';
@@ -53,7 +52,7 @@ function FromCall({ kod }: { kod: string }) {
     return (
       <Screen footer={<Button title={iki('Günebakan’a geç', 'Go to Günebakan')} onPress={() => router.replace('/')} />}>
         <View style={{ alignItems: 'center', paddingTop: 20 }}>
-          <Dawn><EmptySeat size={116} /></Dawn>
+          <Spark><EmptySeat size={92} /></Spark>
           <Txt accessibilityLiveRegion="polite" style={{ textAlign: 'center', marginTop: 16 }}>{together.friends ? iki('Bu çağrı artık açık değil.', 'This invitation is no longer open.') : iki('Çağrın geliyor…', 'Your invitation is loading…')}</Txt>
         </View>
       </Screen>
@@ -136,7 +135,7 @@ function FromLink() {
     return (
       <Screen footer={<>{offline && <Button title={iki('Yeniden dene', 'Try again')} onPress={() => setAgain(again + 1)} />}<Button title={iki('Günebakan’a geç', 'Go to Günebakan')} look={offline ? 'text' : 'solid'} onPress={leave} /></>}>
         <View style={{ alignItems: 'center', paddingTop: 20 }}>
-          <Dawn><EmptySeat size={116} /></Dawn>
+          <Spark><EmptySeat size={92} /></Spark>
           <Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 16 }}>{title}</Txt>
           <Txt style={{ textAlign: 'center', marginTop: 8 }}>{text}</Txt>
         </View>
@@ -147,7 +146,7 @@ function FromLink() {
     return (
       <Screen>
         <View style={{ alignItems: 'center', paddingTop: 20 }}>
-          <Dawn><EmptySeat size={116} /></Dawn>
+          <Spark><EmptySeat size={92} /></Spark>
           <Txt accessibilityLiveRegion="polite" style={{ textAlign: 'center', marginTop: 16, color: color.mute }}>{iki('Bağlantın açılıyor…', 'Your link is opening…')}</Txt>
         </View>
       </Screen>
@@ -217,7 +216,7 @@ function FromLink() {
   const sees = <Fold bare title={iki('Neleri görecek?', 'What will they see?')} onOpen={setOpen}><WhatTheySee friend={!to} /></Fold>;
   if (fresh)
     return (
-      <Screen ground={color.sand} footer={footer}>
+      <Screen warm footer={footer}>
         <Yes when={yes && inside && !to && settle && where === 'open' && !error} run={accept} />
         <Brand size={26} />
         <Card style={{ backgroundColor: color.kutu, marginTop: 14, paddingTop: 14, paddingBottom: 0 }}>
@@ -232,8 +231,8 @@ function FromLink() {
             </View>
           </View>
           {to && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: color.sand, borderRadius: 18, paddingVertical: 8, paddingHorizontal: 12, marginTop: 12 }}>
-              <Ring size={46} n={0} goal={to.hedef} seed={3} bare />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: color.template, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 14, marginTop: 12 }}>
+              <Ring size={46} n={0} goal={to.hedef} />
               <View style={{ flex: 1 }}>
                 <Txt numberOfLines={2} style={{ fontFamily: font.heavy, fontSize: 16.5, lineHeight: 22 }}>{to.ad}</Txt>
                 <Txt kind="note">{to.birakma ? iki('Bırakma zinciri, ', 'A quitting chain, ') : ''}{kucult(goalText(to.hedef))}</Txt>
@@ -249,7 +248,7 @@ function FromLink() {
       </Screen>
     );
   return (
-    <Screen ground={color.sand} footer={footer}>
+    <Screen warm footer={footer}>
       <Yes when={yes && inside && !to && settle && where === 'open' && !error} run={accept} />
       <Brand size={26} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingTop: late ? 14 : 34 }}>
@@ -305,13 +304,12 @@ function Pick({ from, names, theirs, onBack, take, ring }: { from: string; /** Z
     }
   };
   const option = (id: string, title: string, note?: string) => (
-    <Press key={id || 'new'} to={0.985} accessibilityRole="radio" accessibilityState={{ checked: pick === id }} onPress={() => setPick(id)} style={[{ minHeight: 56, borderRadius: 40, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 22, paddingVertical: 8 }, pick !== id && { borderWidth: 2, borderColor: color.faint, paddingHorizontal: 20, paddingVertical: 6 }]}>
-      {pick === id && <HalkaBack full />}
+    <Press key={id || 'new'} to={0.985} accessibilityRole="radio" accessibilityState={{ checked: pick === id }} onPress={() => setPick(id)} style={[{ minHeight: 56, borderRadius: 30, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 22, paddingVertical: 10, backgroundColor: pick === id ? color.bas : color.kutu }]}>
       <View style={{ flex: 1 }}>
-        <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 16.5, ...(pick === id && { color: color.on }) }}>{title}</Txt>
-        {!!note && <Txt kind="note" style={pick === id && { color: color.on }}>{note}</Txt>}
+        <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 24, ...(pick === id && { color: color.onBas }) }}>{title}</Txt>
+        {!!note && <Txt kind="note" style={pick === id && { color: color.onBas }}>{note}</Txt>}
       </View>
-      {pick === id && <Icon name="check" tint={color.on} />}
+      {pick === id && <Icon name="check" tint={color.onBas} />}
     </Press>
   );
   return (

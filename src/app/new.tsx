@@ -122,12 +122,12 @@ export default function NewChain() {
           />
           <Collapse open={length === -1}>
             <View style={styles.stepper}>
-              <IconButton ring="empty" icon="minus" label={iki('Bir hafta azalt', 'One week less')} onPress={() => setCustom(Math.max(2, custom - 1))} />
-              <Txt kind="label" accessibilityLiveRegion="polite">{iki(`${custom} hafta`, cogul(custom, 'week'))}</Txt>
-              <IconButton ring="empty" icon="plus" label={iki('Bir hafta artır', 'One week more')} onPress={() => setCustom(Math.min(MAX_WEEKS, custom + 1))} />
+              <IconButton ring icon="minus" label={iki('Bir hafta azalt', 'One week less')} onPress={() => setCustom(Math.max(2, custom - 1))} />
+              <Txt kind="strong" accessibilityLiveRegion="polite">{iki(`${custom} hafta`, cogul(custom, 'week'))}</Txt>
+              <IconButton ring icon="plus" label={iki('Bir hafta artır', 'One week more')} onPress={() => setCustom(Math.min(MAX_WEEKS, custom + 1))} />
             </View>
           </Collapse>
-          <Txt kind="label" style={styles.gap}>{iki('Ne zaman başlasın?', 'When should it start?')}</Txt>
+          <Txt kind="label" style={[styles.gap, { marginBottom: 10 }]}>{iki('Ne zaman başlasın?', 'When should it start?')}</Txt>
           <Chips<Begin>
             value={chosen}
             onChange={(b) => (b === 'pick' && begin !== 'pick' && setDay(start), setBegin(b))}
@@ -148,7 +148,7 @@ export default function NewChain() {
   );
 }
 const styles = StyleSheet.create({
-  gap: { marginTop: 24, marginBottom: 10 },
-  input: { minHeight: 60, borderWidth: 2, borderColor: color.faint, borderRadius: 20, backgroundColor: color.kutu, fontFamily: font.heavy, fontSize: 21, color: color.ink, paddingVertical: 14, paddingHorizontal: 18 },
-  stepper: { marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: color.sand, borderRadius: 14, paddingHorizontal: 4, minHeight: 52 },
+  gap: { marginTop: 26, marginBottom: 2 },
+  input: { minHeight: 56, borderBottomWidth: 2, borderColor: color.own, borderRadius: 0, backgroundColor: 'transparent', fontFamily: font.heavy, fontSize: 25, color: color.ink, paddingVertical: 8, paddingHorizontal: 0 },
+  stepper: { marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: color.kutu, borderRadius: 28, paddingHorizontal: 6, minHeight: 56 },
 });

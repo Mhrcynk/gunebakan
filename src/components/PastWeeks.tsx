@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { formatDayShort, formatWeek, mondayOf, yearOf } from '@/lib/calendar';
 import type { Chain } from '@/lib/chains';
@@ -39,12 +39,13 @@ export function PastWeeks({ chain, g }: { chain: Chain; g: Group }) {
   return (
     <View style={{ marginTop: 26 }}>
       <Txt kind="label" accessibilityRole="header">{iki('Geçen haftalarınız', 'Your past weeks')}</Txt>
-      <Txt kind="note" style={{ marginBottom: 12 }}>{done.length ? iki(`${done.length} haftayı hep birlikte kapattınız`, `You closed ${cogul(done.length, 'week')} all together`) : iki('Hepiniz aynı hafta kapatınca halka boyanır', 'The ring is colored in when you all close the same week')}</Txt>
+      <Txt kind="note" style={{ marginBottom: 12 }}>{done.length ? iki(`${done.length} haftayı hep birlikte kapattınız`, `You closed ${cogul(done.length, 'week')} all together`) : iki('Hepiniz aynı hafta kapatınca halka bütünüyle yanar', 'The whole ring lights up when you all close the same week')}</Txt>
       {every.length > weeks.length && <Button small look="text" title={iki(`Önceki ${every.length - weeks.length} haftayı göster`, `Show the previous ${cogul(every.length - weeks.length, 'week')}`)} onPress={() => setAll(true)} style={{ alignSelf: 'center', marginBottom: 8 }} />}
       <View style={{ width: w, height, alignSelf: 'center' }}>
         <Svg width={w} height={height} style={{ position: 'absolute' }}>
-          <Path d={line} fill="none" stroke={color.ink} strokeWidth={5} strokeLinejoin="round" />
-          {weeks.map((week, i) => <GroupShape key={week} cx={spots[i].x} cy={spots[i].y} r={r} slices={partsOf(chain, together.me, g, week, today)} seed={i + 3} />)}
+          <Path d={line} fill="none" stroke={color.template} strokeWidth={4} strokeLinejoin="round" />
+          {spots.map((p, i) => <Circle key={`z${i}`} cx={p.x} cy={p.y} r={r + 8} fill={color.white} />)}
+          {weeks.map((week, i) => <GroupShape key={week} cx={spots[i].x} cy={spots[i].y} r={r} slices={partsOf(chain, together.me, g, week, today)} />)}
         </Svg>
         {weeks.map((week, i) => {
           const parts = partsOf(chain, together.me, g, week);

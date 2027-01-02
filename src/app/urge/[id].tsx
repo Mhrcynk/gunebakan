@@ -6,6 +6,7 @@ import Svg, { Circle, ClipPath, Defs, G, Path, Rect } from 'react-native-svg';
 import { DALGA, DALGA_BOY, DALGA_EN, dalgaBoyu, dalgaEgrisi, dalgaHaftalari, dalgaNokta, dalgaSozu, dalgaTepe } from '../../../ortak/dalga';
 import { withChain } from '@/components/Gone';
 import { Back, BAR, Corner, EDGE, Title } from '@/components/Head';
+import { Light } from '@/components/Light';
 import { Screen } from '@/components/Screen';
 import { Button, Txt } from '@/components/ui';
 import { WeekWaves } from '@/components/WeekWaves';
@@ -24,8 +25,6 @@ const say = (): [string, string][] => [
   [iki('Geçti mi?', 'Did it pass?'), iki('Geçtiyse dokun, sürüyorsa bir tur daha.', 'If it did, tap. If it’s still here, one more round.')],
 ];
 const again = (): [string, string] => [iki('Yeni bir dalga.', 'A new wave.'), iki('Bu kez yerini değiştir: kalk, su iç, biraz yürü.', 'This time change your place: get up, drink water, walk a little.')];
-const HATCH = Array.from({ length: Math.ceil((DALGA_EN + DALGA_BOY) / 20) }, (_, i) => `M${i * 20 - DALGA_BOY} ${DALGA_BOY}L${i * 20} 0`).join('');
-
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 /** Bırakma zincirinde canı çektiği an: dalga geçene kadar ekranda durur. Sigara zinciri Sigarayı Bırak'a bağlıysa orası açılır (openUrge) */
@@ -53,7 +52,7 @@ function Urge() {
     const total = waveCount(chain);
     const less = dalgaSozu(weeks);
     return (
-      <Screen ground={color.sand} footer={<Button title={iki('Tamam', 'OK')} onPress={leave} />}>
+      <Screen warm footer={<Button title={iki('Tamam', 'OK')} onPress={leave} />}>
         <View accessibilityLiveRegion="polite">
           <Title style={{ marginTop: BAR }}>{iki('Geçti.', 'It passed.')}</Title>
           <Txt style={{ fontSize: 18, lineHeight: 26, marginTop: 4 }}>{took < 1 ? iki('Bir dakikadan kısa sürdü.', 'It took less than a minute.') : iki(`${took} dakika sürdü.`, `It took ${cogul(took, 'minute')}.`)}</Txt>
@@ -73,11 +72,11 @@ function Urge() {
   const h = dalgaBoyu(wave.n);
   const x = dalgaNokta(p);
   const line = dalgaEgrisi(0, DALGA_EN, h);
-  const area = `M0 ${DALGA_BOY}L${line}L${DALGA_EN} ${DALGA_BOY}Z`;
+  const tall = (width * DALGA_BOY) / DALGA_EN;
   const minutes = Math.floor((now - wave.t) / 60000);
   return (
     <Screen
-      ground={color.sand}
+      warm
       footer={
         <>
           <Button title={iki('Geçti', 'It passed')} onPress={passed} />
@@ -89,30 +88,26 @@ function Urge() {
         <Txt kind="strong" numberOfLines={1} style={{ flex: 1 }}>{chain.name}</Txt>
         <Corner><Back icon="close" onPress={() => { endWave(); leave(); }} style={{ marginLeft: 0 }} /></Corner>
       </View>
-      <View accessibilityLiveRegion="polite" style={{ minHeight: 84 }}>
-        <Txt kind="title" accessibilityRole="header" style={{ marginTop: 10 }}>{title}</Txt>
-        <Txt style={{ marginTop: 4 }}>{body}</Txt>
+      <View accessibilityLiveRegion="polite" style={{ minHeight: 110 }}>
+        <Txt kind="display" accessibilityRole="header" style={{ marginTop: 10 }}>{title}</Txt>
+        <Txt style={{ marginTop: 4, color: color.mute }}>{body}</Txt>
       </View>
       {word && (
         <View accessible style={{ marginTop: 10 }}>
-          <Txt numberOfLines={5} style={{ fontFamily: font.heavy, fontSize: 19, lineHeight: 27, color: color.own }}>“{word.text}”</Txt>
+          <Txt numberOfLines={5} style={{ fontFamily: font.heavy, fontSize: 24, lineHeight: 32, color: color.own }}>“{word.text}”</Txt>
           <Txt kind="note" style={{ marginTop: 2 }}>{word.from}</Txt>
         </View>
       )}
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ marginHorizontal: -EDGE, marginTop: 24 }}>
-        <Svg width={width} height={(width * DALGA_BOY) / DALGA_EN} viewBox={`0 0 ${DALGA_EN} ${DALGA_BOY}`}>
-          <Defs>
-            <ClipPath id="dalga"><Path d={area} /></ClipPath>
-            <ClipPath id="gelinen"><Rect width={x} height={DALGA_BOY} /></ClipPath>
-          </Defs>
-          <Path d={area} fill={color.tint} />
-          <G clipPath="url(#gelinen)"><G clipPath="url(#dalga)"><Path d={HATCH} stroke={color.hatch} strokeWidth={8} /></G></G>
-          <Path d={`M${line}`} fill="none" stroke={color.faint} strokeWidth={5} />
-          <G clipPath="url(#gelinen)"><Path d={`M${line}`} fill="none" stroke={color.ink} strokeWidth={7} /></G>
-          <Circle cx={x} cy={dalgaTepe(x, h)} r={13} fill={color.sun} stroke={color.ink} strokeWidth={5} />
+        <Light width={width} height={tall} blur={12} strength={0.7}><G scale={width / DALGA_EN}><Path d={`M${dalgaEgrisi(0, Math.max(3, x), h)}`} fill="none" stroke={color.dolgu} strokeWidth={10} strokeLinecap="round" /></G></Light>
+        <Svg width={width} height={tall} viewBox={`0 0 ${DALGA_EN} ${DALGA_BOY}`}>
+          <Defs><ClipPath id="gelinen"><Rect width={x} height={DALGA_BOY} /></ClipPath></Defs>
+          <Path d={`M${line}`} fill="none" stroke={color.template} strokeWidth={9} />
+          <G clipPath="url(#gelinen)"><Path d={`M${line}`} fill="none" stroke={color.dolgu} strokeWidth={9} /></G>
+          <Circle cx={x} cy={dalgaTepe(x, h)} r={15} fill={color.acik} />
         </Svg>
       </View>
-      <Txt kind="note" style={{ textAlign: 'center', marginTop: 10 }}>{minutes < 1 ? iki('Az önce başladı', 'It just started') : iki(`${minutes} dakikadır buradasın`, `You’ve been here for ${cogul(minutes, 'minute')}`)}</Txt>
+      <Txt style={{ textAlign: 'center', marginTop: 10, color: color.soft }}>{minutes < 1 ? iki('Az önce başladı', 'It just started') : iki(`${minutes} dakikadır buradasın`, `You’ve been here for ${cogul(minutes, 'minute')}`)}</Txt>
     </Screen>
   );
 }

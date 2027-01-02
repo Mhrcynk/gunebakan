@@ -1,7 +1,7 @@
 import { iki } from '../../ortak/dil';
 import { Chain } from './chains';
 
-/** Ana ekranda güneşin altına sığar */
+/** Ana ekranda bir satıra sığar */
 export const NEXT_MAX = 60;
 export const LINE_MAX = 120;
 /** Cümle haftada bir kez, Haftan'da sorulur. Yarına satır gün işaretlenince */

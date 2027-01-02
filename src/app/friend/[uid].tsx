@@ -63,18 +63,18 @@ export default function FriendScreen() {
         </Press>
       ))}
       {waiting.map(({ c }) => (
-        <Row key={c.id} oneLine icon="zincir" title={c.name} note={iki('Çağırdın, yanıtı bekleniyor', 'Invited, waiting for a reply')} onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} />
+        <Row key={c.id} oneLine title={c.name} note={iki('Çağırdın, yanıtı bekleniyor', 'Invited, waiting for a reply')} onPress={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })} />
       ))}
       </Box>
-      {!f.kod && <Box rows><Row icon="kisiEkle" title={iki('Listende kalsın', 'Keep them on your list')} note={iki('Ona bir bağlantı gönder', 'Send them a link')} onPress={() => router.push('/invite')} /></Box>}
+      {!f.kod && <Box rows><Row title={iki('Listende kalsın', 'Keep them on your list')} note={iki('Ona bir bağlantı gönder', 'Send them a link')} onPress={() => router.push('/invite')} /></Box>}
       {shared.length > 0 && <Txt kind="note" style={{ marginTop: 14 }}>{iki(`${f.ad.split(' ')[0]} yalnızca bu zincirleri görür, ötekiler sende kalır.`, `${f.ad.split(' ')[0]} only sees these chains, the others stay yours.`)}</Txt>}
       <View style={{ marginTop: 22 }}>
           <Collapse open={!picking}><Button title={iki('Bir zincirine çağır', 'Invite to one of your chains')} onPress={() => setPicking(true)} /></Collapse>
           <Collapse open={picking}>
             <Txt kind="label" accessibilityRole="header">{iki('Hangi zincirine çağıracaksın?', 'Which chain will you invite them to?')}</Txt>
             {!open.length && <Txt style={{ marginTop: 6 }}>{iki('Çağırabileceğin başka zincir yok.', 'You have no other chain to invite them to.')}</Txt>}
-            <Box rows>{open.map(({ c, g }) => <Row key={c.id} oneLine icon="zincir" title={c.name} note={g?.mates.length ? iki(`${g.mates.length + 1} kişi`, `${g.mates.length + 1} people`) : ruleOf(c, today)} onPress={() => router.push({ pathname: '/call/[id]', params: { id: c.id, kisi: uid } })} />)}
-            <Row icon="zincir" title={iki('Yeni zincir ekle', 'Add a new chain')} note={iki('Sonra buradan çağırırsın', 'Then invite them from here')} onPress={() => router.push('/new')} /></Box>
+            <Box rows>{open.map(({ c, g }) => <Row key={c.id} oneLine title={c.name} note={g?.mates.length ? iki(`${g.mates.length + 1} kişi`, `${g.mates.length + 1} people`) : ruleOf(c, today)} onPress={() => router.push({ pathname: '/call/[id]', params: { id: c.id, kisi: uid } })} />)}
+            <Row title={iki('Yeni zincir ekle', 'Add a new chain')} note={iki('Sonra buradan çağırırsın', 'Then invite them from here')} onPress={() => router.push('/new')} /></Box>
           </Collapse>
       </View>
       <View style={{ marginTop: 10 }}>

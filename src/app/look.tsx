@@ -8,11 +8,6 @@ import { Screen } from '@/components/Screen';
 import { type Lang, language, setLanguage } from '@/lib/language';
 import { canGrow, type Choice, setLook, useLook } from '@/lib/look';
 
-const views = (): { value: Choice['g']; label: string }[] => [
-  { value: 'cihaz', label: iki('Cihaza uy', 'Device') },
-  { value: 'acik', label: iki('Açık', 'Light') },
-  { value: 'koyu', label: iki('Koyu', 'Dark') },
-];
 const sizes = (): { value: Choice['y']; label: string }[] => [
   { value: 'normal', label: 'Normal' },
   { value: 'buyuk', label: iki('Büyük', 'Large') },
@@ -23,17 +18,14 @@ const LANGS: { value: Lang; label: string }[] = [
   { value: 'en', label: 'English' },
 ];
 
-/** Dil, görünüm ve yazı boyu. Örnek gösterilmez: seçim bu sayfada hemen görünür */
+/** Dil ve yazı boyu. Örnek gösterilmez: seçim bu sayfada hemen görünür */
 export default function LookPage() {
   const look = useLook();
   return (
     <Screen>
-      <PageHead title={iki('Görünüm ve dil', 'Look and language')} onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
+      <PageHead title={iki('Dil ve yazı', 'Language and text')} onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
       <Txt kind="label" accessibilityRole="header" style={{ marginBottom: 8 }}>{iki('Dil', 'Language')}</Txt>
       <Chips options={LANGS} value={language()} onChange={setLanguage} />
-      <Txt kind="label" accessibilityRole="header" style={{ marginTop: 26, marginBottom: 8 }}>{iki('Renkler', 'Colors')}</Txt>
-      <Chips columns={3} options={views()} value={look.g} onChange={(g) => setLook({ g })} />
-      <Txt kind="note" style={{ marginTop: 8 }}>{look.g === 'cihaz' ? iki(`Telefonun ya da bilgisayarın hangisini kullanıyorsa o. Şimdi ${look.dark ? 'koyu' : 'açık'}.`, `Whichever your phone or computer uses. Now ${look.dark ? 'dark' : 'light'}.`) : iki(`Cihazının ayarı ne olursa olsun ${look.g === 'koyu' ? 'koyu' : 'açık'} kalır.`, `Stays ${look.g === 'koyu' ? 'dark' : 'light'} whatever your device is set to.`)}</Txt>
       {canGrow ? (
         <>
           <Txt kind="label" accessibilityRole="header" style={{ marginTop: 26, marginBottom: 8 }}>{iki('Yazı boyu', 'Text size')}</Txt>

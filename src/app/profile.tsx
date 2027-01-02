@@ -45,7 +45,7 @@ function Profile() {
       <View accessibilityRole="radiogroup" accessibilityLabel={iki('Resmin', 'Your picture')} style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
         {pics.map(({ pic, label }) => (
           <View key={pic} style={{ width: '25%', alignItems: 'center' }}>
-            <Press to={0.92} accessibilityRole="radio" accessibilityState={{ checked: pic === resim }} accessibilityLabel={label} onPress={() => setResim(pic)} style={{ padding: 3, borderRadius: 40, borderWidth: 3, borderColor: pic === resim ? color.ink : color.white }}>
+            <Press to={0.92} accessibilityRole="radio" accessibilityState={{ checked: pic === resim }} accessibilityLabel={label} onPress={() => setResim(pic)} style={{ padding: 3, borderRadius: 40, borderWidth: 3, borderColor: pic === resim ? color.ink : 'transparent' }}>
               <Avatar pic={pic} size={54} />
             </Press>
           </View>

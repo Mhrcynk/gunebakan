@@ -27,11 +27,11 @@ export function Tip({ cx, cy, r, dir = 0, width = 3 }: { cx: number; cy: number;
     const t = ((a + dir) * Math.PI) / 180;
     return `M${(cx + r * Math.sin(t)).toFixed(1)} ${(cy - r * Math.cos(t)).toFixed(1)}L${(cx + r * 1.3 * Math.sin(t)).toFixed(1)} ${(cy - r * 1.3 * Math.cos(t)).toFixed(1)}`;
   };
-  return <Path d={[-38, 0, 38].map(ray).join('')} fill="none" stroke={color.ink} strokeWidth={width} strokeLinecap="round" />;
+  return <Path d={[-38, 0, 38].map(ray).join('')} fill="none" stroke={color.own} strokeWidth={width} strokeLinecap="round" />;
 }
 
 type RingsProps = { width: number; n: number; done?: number; chain: Chain; g: Group | null; /** Süren haftanın halkası da çizilsin */ live?: boolean };
-/** Hedefe giden halkalar: kapananlar boyalı, sıradaki bu haftanın hâliyle, sonuncusu ışınlı. Çoksa alt satıra iner */
+/** Hedefe giden halkalar: kapananlar yanar, sıradaki bu haftanın hâliyle, sonuncusu ışınlı. Çoksa alt satıra iner */
 export function AimRings({ width, n, done = 0, chain, g, live }: RingsProps) {
   const { today, together } = useStore();
   const cols = Math.min(n, n <= 8 ? 8 : n <= 24 ? 8 : 13);
@@ -50,17 +50,17 @@ export function AimRings({ width, n, done = 0, chain, g, live }: RingsProps) {
     const going = i === done && now;
     if (friends) {
       const seats = seatsOf(chain, together.me, g!, week, today);
-      return <GroupShape cx={cx} cy={cy} r={r} seed={i + 3} slices={closed ? seats.map(() => ({ q: 1 })) : going ? seats : seats.map(() => ({ q: 0 }))} />;
+      return <GroupShape cx={cx} cy={cy} r={r} slices={closed ? seats.map(() => ({ q: 1 })) : going ? seats : seats.map(() => ({ q: 0 }))} />;
     }
     const goal = going ? goalOf(chain, week) : chain.goal;
-    return <RingShape cx={cx} cy={cy} r={r} bare seed={i + 3} goal={goal} n={closed ? goal : going ? countIn(chain, week) : 0} next={going && nextIn(chain, week, today)} />;
+    return <RingShape cx={cx} cy={cy} r={r} bare goal={goal} n={closed ? goal : going ? countIn(chain, week) : 0} next={going && nextIn(chain, week, today)} />;
   };
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={iki(`${n} halkadan ${done} tanesi kapandı`, `${done} of ${n} rings closed`)}>
       <Svg width={width} height={top + tall * rows}>
         {Array.from({ length: rows }, (_, k) => {
           const last = Math.min(n, (k + 1) * cols) - k * cols - 1;
-          return last > 0 ? <Path key={k} d={`M${left + step * 0.5} ${top + r + 2 + tall * k}H${left + step * (last + 0.5)}`} stroke={color.ink} strokeWidth={3} /> : null;
+          return last > 0 ? <Path key={k} d={`M${left + step * 0.5} ${top + r + 2 + tall * k}H${left + step * (last + 0.5)}`} stroke={color.template} strokeWidth={4} /> : null;
         })}
         {Array.from({ length: n }, (_, i) => {
           const cx = left + step * ((i % cols) + 0.5);
@@ -72,7 +72,7 @@ export function AimRings({ width, n, done = 0, chain, g, live }: RingsProps) {
   );
 }
 
-/** Zincirin ucundaki, kum kartta: ne kaldığı, günü geldiyse iki düğme */
+/** Zincirin ucundaki, kartta: ne kaldığı, günü geldiyse iki düğme */
 export function AimCard({ chain, g, s }: { chain: Chain; g: Group | null; s: AimState }) {
   const { today, together } = useStore();
   const { width } = useStage();
@@ -126,7 +126,7 @@ export function DoneList({ chain, many }: { chain: Chain; many?: boolean }) {
   return (
     <View style={{ marginTop: 22 }}>
       <Txt kind="label">{many ? iki('Birlikte yaptıklarınız', 'What you did together') : iki('Yaptıkların', 'What you did')}</Txt>
-      <Box rows>{list.map((d) => <Row key={d.id} oneLine icon="uc" title={d.ad} note={doneNote(d, today)} />)}</Box>
+      <Box rows>{list.map((d) => <Row key={d.id} oneLine title={d.ad} note={doneNote(d, today)} />)}</Box>
     </View>
   );
 }

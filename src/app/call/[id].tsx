@@ -82,8 +82,8 @@ function CallFriends() {
       {!!together.friends && !list.length && <Txt style={{ marginTop: 4 }}>{together.friends.length && inside.length ? iki('Listendeki herkes zaten burada. Başka birini bağlantıyla çağırabilirsin.', 'Everyone on your list is already here. You can invite someone else with a link.') : iki('Listende henüz arkadaşın yok. Bağlantıyı açan hem arkadaşın olur hem bu zincire katılır.', 'You have no friends on your list yet. Whoever opens the link becomes your friend and joins this chain.')}</Txt>}
       {list.length > 0 && chosen.length >= room && <Txt kind="note" style={{ marginTop: 10 }}>{iki(`Bir zinciri en çok ${MOST} kişi yürütür.`, `Up to ${MOST} people can run a chain.`)}</Txt>}
       <Box rows>
-      {list.length > 0 && room > 0 && <Row icon="kisiEkle" title={iki('Listende olmayan biri', 'Someone not on your list')} note={link.error || (link.busy ? iki('Bağlantı hazırlanıyor', 'Preparing the link') : iki('Ona bir bağlantı gönder', 'Send them a link'))} disabled={link.busy} onPress={() => link.send()} />}
-      <Fold icon="kilit" title={iki('Neleri görürler?', 'What do they see?')} note={iki('Adın, resmin, zincirin günleri', 'Name, picture, chain days')}><WhatTheySee /></Fold>
+      {list.length > 0 && room > 0 && <Row title={iki('Listende olmayan biri', 'Someone not on your list')} note={link.error || (link.busy ? iki('Bağlantı hazırlanıyor', 'Preparing the link') : iki('Ona bir bağlantı gönder', 'Send them a link'))} disabled={link.busy} onPress={() => link.send()} />}
+      <Fold title={iki('Neleri görürler?', 'What do they see?')} note={iki('Adın, resmin, zincirin günleri', 'Name, picture, chain days')}><WhatTheySee /></Fold>
       </Box>
     </Screen>
   );

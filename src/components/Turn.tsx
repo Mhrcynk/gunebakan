@@ -7,7 +7,7 @@ const at = (x: number, y: number, c: number) => {
   'worklet';
   return (Math.atan2(y - c, x - c) * 180) / Math.PI;
 };
-/** Parmakla çevrilen çember: güneş parmağın altında kalır. Uçlarda esner */
+/** Parmakla çevrilen çember: tutulan yer parmağın altında kalır. Uçlarda esner */
 export function Turn({ c, angle, min, max, snap, children }: TurnProps) {
   const last = useSharedValue(0);
   const drag = Gesture.Pan()

@@ -7,18 +7,18 @@ import { Avatar } from '@/components/Avatar';
 import { GroupRing } from '@/components/GroupRing';
 import { Swap } from '@/components/motion';
 import { Sheet } from '@/components/Sheet';
-import { Play, SketchRing } from '@/components/SketchRing';
+import { LiveRing, type Play } from '@/components/LiveRing';
 import { Button, Field, Txt } from '@/components/ui';
 import { OwnLine } from '@/components/OwnLine';
 import { DAY, formatDayLong, mondayOf, toISO } from '@/lib/calendar';
-import { countIn, didToday, doneLabel, doneToday, daysIn, endOf, goalOf, nextIn, lineFor, slips, spareLine, totalOf, totalText, yearAt } from '@/lib/chains';
-import { arcsOf } from '@/lib/pencil';
+import { countIn, didToday, doneLabel, doneToday, endOf, goalOf, nextIn, lineFor, slips, spareLine, totalOf, totalText, yearAt } from '@/lib/chains';
+import { arcsOf } from '@/lib/arcs';
 import { ASK, NEXT_MAX } from '@/lib/words';
 import { playDrawing, stopDrawing } from '@/lib/sound';
 import { friendLine, groupSay, seatsOf, startsLine } from '@/lib/together';
 import { useStage } from '@/lib/stage';
 import { useChain, useStore } from '@/state/store';
-import { font } from '@/theme';
+import { color, font } from '@/theme';
 import { cogul, iki } from '../../../ortak/dil';
 
 function DaySheet() {
@@ -98,12 +98,12 @@ function DaySheet() {
     <Sheet
       onClosed={leave}
       head={
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <SketchRing bare width={112} height={116} cx={56} cy={66} r={38} n={n} goal={goal} days={daysIn(chain, week)} next={nextIn(chain, week, today)} play={play} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20, paddingTop: 12 }}>
+          <LiveRing id="gun" size={100} n={n} goal={goal} next={nextIn(chain, week, today)} play={play} />
           <View style={{ flex: 1 }}>
-            <Swap value={title}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ fontSize: 25, lineHeight: 31 }}>{t}</Txt>}</Swap>
+            <Swap value={title}>{(t) => <Txt kind="title" accessibilityRole="header" style={{ fontSize: 27, lineHeight: 33 }}>{t}</Txt>}</Swap>
             <Txt numberOfLines={1} style={{ fontFamily: font.heavy, marginTop: 4 }}>{chain.name}</Txt>
-            <Swap value={body}>{(t) => <Txt>{t}</Txt>}</Swap>
+            <Swap value={body}>{(t) => <Txt style={{ color: color.soft }}>{t}</Txt>}</Swap>
           </View>
         </View>
       }
@@ -137,7 +137,7 @@ function DaySheet() {
               <Button title={!seen ? iki('Tamam', 'OK') : newNext ? iki('Kaydet', 'Save') : iki('Kapat', 'Close')} look={seen && !newNext ? 'outline' : 'solid'} onPress={close} style={{ marginTop: 20 }} />
               <View style={{ flexDirection: 'row', justifyContent: zincir ? 'center' : 'space-between', marginTop: 4, marginHorizontal: -10 }}>
                 <Button title={late ? iki('Geri al', 'Undo') : iki('Bugünü geri al', 'Undo today')} icon="undo" look="text" onPress={() => toggle(true)} style={{ paddingHorizontal: 10 }} />
-                {!zincir && !split && <Button title={iki('Zincire git ›', 'Go to the chain ›')} accessibilityLabel={iki(`${chain.name} zincirine git`, `Go to the chain ${chain.name}`)} look="text" onPress={() => { save(); router.replace({ pathname: '/chain/[id]', params: { id: chain.id } }); }} style={{ paddingHorizontal: 10 }} />}
+                {!zincir && !split && <Button icon="next" iconAfter title={iki('Zincire git', 'Go to the chain')} accessibilityLabel={iki(`${chain.name} zincirine git`, `Go to the chain ${chain.name}`)} look="text" onPress={() => { save(); router.replace({ pathname: '/chain/[id]', params: { id: chain.id } }); }} style={{ paddingHorizontal: 10 }} />}
               </View>
             </>
           ) : (

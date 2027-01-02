@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Press } from '@/components/motion';
 import { Box } from '@/components/Box';
 import { Screen } from '@/components/Screen';
-import { WholeSun, YearSun } from '@/components/YearSun';
+import { Aura } from '@/components/Aura';
+import { lights, YearLights } from '@/components/YearLights';
 import { Switch } from '@/components/Switch';
 import { Title, topRoom } from '@/components/Head';
 import { Button, Field, Txt } from '@/components/ui';
@@ -28,7 +29,7 @@ export default function NewYear() {
   const [drop, setDrop] = useState<string[]>([]);
   const [title, setTitle] = useState(yearNameOf(state.chains, year));
   const weeks = weeksOfYear(year);
-  // Tek zincirde kendi güneşi aşağıda zaten durur
+  // Tek zincirde kendi yılı aşağıda zaten durur
   const kept = chainsIn(state.chains, past, today);
   const whole = kept.length > 1 ? wholeSun(kept, past) : [];
   const start = () => {
@@ -39,7 +40,8 @@ export default function NewYear() {
   return (
     <Screen
       top={
-        <View style={{ backgroundColor: color.sand, paddingTop: topRoom(insets.top), paddingHorizontal: 24, paddingBottom: 18 }}>
+        <View style={{ paddingTop: topRoom(insets.top), paddingHorizontal: 24, paddingBottom: 18 }}>
+          <Aura id="yeniyil" top={80} power={0.75} />
           <Txt>{formatDayLong(today)}</Txt>
           <Title>{iki(`${year} zinciri hazır`, `Your ${year} chain is ready`)}</Title>
           <Txt style={{ marginTop: 6 }}>{iki(`${weeks.length} halka kendiliğinden dizildi. İlki ${formatDay(weeks[0])}, sonuncusu ${formatDay(weeks[weeks.length - 1])} haftası.`, `${cogul(weeks.length, 'ring')} lined up on their own. The first is the week of ${formatDay(weeks[0])}, the last the week of ${formatDay(weeks[weeks.length - 1])}.`)}</Txt>
@@ -48,10 +50,12 @@ export default function NewYear() {
       footer={<Button title={iki(`${year} zincirine başla`, `Start the ${year} chain`)} onPress={start} />}
     >
       {whole.some((w) => w.n) && (
-        <View accessible accessibilityLabel={iki(`${past} güneşin: ${whole.filter((w) => w.n).length} haftada halka kapattın`, `Your ${past} sun: you closed a ring in ${cogul(whole.filter((w) => w.n).length, 'week')}`)} style={{ alignItems: 'center', marginBottom: 18 }}>
-          <WholeSun size={184} weeks={whole} />
-          <Txt kind="strong" style={{ marginTop: 2 }}>{iki(`${past} güneşin`, `Your ${past} sun`)}</Txt>
-          <Txt kind="note" style={{ textAlign: 'center' }}>{iki('Bütün zincirlerinin bir yılı', 'A year of all your chains')}</Txt>
+        <View accessible accessibilityLabel={iki(`${past} yılın: ${whole.filter((w) => w.n).length} haftada halka kapattın`, `Your ${past}: you closed a ring in ${cogul(whole.filter((w) => w.n).length, 'week')}`)} style={{ alignItems: 'center', marginBottom: 18 }}>
+          <YearLights size={196} weeks={whole}>
+            <Txt style={{ fontFamily: font.heavy, fontSize: 34, lineHeight: 40 }}>{whole.reduce((n, w) => n + w.n, 0)}</Txt>
+            <Txt kind="note">{iki('halka kapandı', 'rings closed')}</Txt>
+          </YearLights>
+          <Txt kind="note" style={{ textAlign: 'center', marginTop: 10 }}>{iki(`Bütün zincirlerinin ${past} yılı`, `All your chains in ${past}`)}</Txt>
         </View>
       )}
       {old.length > 0 && <Txt kind="label">{iki('Hangileri devam etsin?', 'Which ones should continue?')}</Txt>}
@@ -66,10 +70,10 @@ export default function NewYear() {
             onPress={() => setDrop(keep ? [...drop, c.id] : drop.filter((x) => x !== c.id))}
             style={{ flexDirection: 'row', alignItems: 'center', minHeight: 84, gap: 12, borderBottomWidth: 1, borderColor: color.line }}
           >
-            <YearSun size={68} n={sun.n} total={sun.total} />
+            <YearLights size={64} weeks={lights(sun.n, sun.total)} />
             <View style={{ flex: 1 }}>
-              <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 16 }}>{c.name}</Txt>
-              <Txt kind="note">{iki(`${past} güneşi: ${sun.n} ışın`, `The ${past} sun: ${cogul(sun.n, 'ray')}`)}</Txt>
+              <Txt numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 18 }}>{c.name}</Txt>
+              <Txt kind="note">{iki(`${past} yılında ${sun.n} halka`, `${cogul(sun.n, 'ring')} in ${past}`)}</Txt>
               {!!withNames(c.ortak) && <Txt kind="note">{keep ? iki(`${withNames(c.ortak)} ile`, `With ${withNames(c.ortak)}`) : iki(`${withNames(c.ortak)} ile birlikte yapmanız da biter`, `Doing it together with ${withNames(c.ortak)} ends too`)}</Txt>}
             </View>
             <Switch on={keep} />

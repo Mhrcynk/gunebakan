@@ -170,7 +170,7 @@ export const isResting = (c: Chain, week: Day): boolean => {
   return false;
 };
 
-/** Grup halkasında bir pay. uid boşsa benimki. q: haftasının dolan kısmı, 1 kapandı. next: sıradaki parçanın payı, turuncu çizilir */
+/** Grup halkasında bir pay. uid boşsa benimki. q: haftasının dolan kısmı, 1 kapandı. next: sıradaki parçanın payı, soluk çizilir */
 export type Part = { uid: string; pic: string; ad: string; chain: Chain; q: number; next: number };
 /** O hafta zincirde olanların payları. İlk pay benim; ara verenin, izinli haftada benim de payım yoktur. day: bugün */
 export const partsOf = (mine: Chain, me: Card, g: Group, week: Day, day?: Day): Part[] =>

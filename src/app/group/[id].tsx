@@ -38,9 +38,9 @@ function GroupSettings() {
     <Screen>
       <PageHead title={iki('Birlikte ayarları', 'Together settings')} onBack={back} />
       <Box rows>
-      {g.mine && spare > 0 && <Row icon="kisiEkle" title={iki('Birini daha çağır', 'Invite someone else')} note={iki(`${spare} kişilik yer var`, `Room for ${cogul(spare, 'more person', 'more people')}`)} onPress={() => router.push({ pathname: '/call/[id]', params: { id } })} />}
+      {g.mine && spare > 0 && <Row title={iki('Birini daha çağır', 'Invite someone else')} note={iki(`${spare} kişilik yer var`, `Room for ${cogul(spare, 'more person', 'more people')}`)} onPress={() => router.push({ pathname: '/call/[id]', params: { id } })} />}
       {g.mine && g.mates.length > 1 && (
-        <Fold icon="kisiler" title={iki('Birini çıkar', 'Remove someone')} note={iki('Ortak halkadaki payı da kalkar', 'Their share of the ring goes too')}>
+        <Fold title={iki('Birini çıkar', 'Remove someone')} note={iki('Ortak halkadaki payı da kalkar', 'Their share of the ring goes too')}>
           <Collapse open={!gone}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{g.mates.map((m) => <Button key={m.uid} small look="outline" title={m.ad} accessibilityLabel={iki(`${m.ad} zincirden çıksın`, `Remove ${m.ad} from the chain`)} onPress={() => setDropping(m.uid)} />)}</View>
           </Collapse>
@@ -54,11 +54,11 @@ function GroupSettings() {
           </Collapse>
         </Fold>
       )}
-      <Fold icon="kilit" title={iki('Neleri görüyorlar?', 'What do they see?')} note={iki('Adın, resmin, zincirin günleri', 'Name, picture, chain days')}>
+      <Fold title={iki('Neleri görüyorlar?', 'What do they see?')} note={iki('Adın, resmin, zincirin günleri', 'Name, picture, chain days')}>
         <Person pic={together.me.resim} name={together.me.ad} note={iki(`${chain.name} zinciri`, `Chain: ${chain.name}`)} right={<Button small look="outline" title={iki('Değiştir', 'Change')} accessibilityLabel={iki('Adını ve resmini değiştir', 'Change your name and picture')} onPress={() => router.push('/profile')} />} />
         <View style={{ marginTop: 6 }}><WhatTheySee /></View>
       </Fold>
-      <Fold icon="cikis" title={alone ? iki('Çağrıyı kapat', 'Close the invitation') : iki('Birlikte yapmayı bırak', 'Stop doing it together')} note={iki('Zincirin ve günlerin sende kalır', 'You keep your chain and days')}>
+      <Fold title={alone ? iki('Çağrıyı kapat', 'Close the invitation') : iki('Birlikte yapmayı bırak', 'Stop doing it together')} note={iki('Zincirin ve günlerin sende kalır', 'You keep your chain and days')}>
         <Txt>
           {alone
             ? iki('Çağırdıkların artık katılamaz. Zincirin olduğu gibi sürer.', 'The people you invited can no longer join. Your chain goes on as it is.')

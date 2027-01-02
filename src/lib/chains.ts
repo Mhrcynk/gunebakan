@@ -79,7 +79,7 @@ export const endOf = (c: Chain): Day => (c.weeks ? firstWeek(c) + c.weeks * WEEK
 
 export const ringsOf = (c: Chain, year: number): Day[] =>
   c.weeks ? Array.from({ length: c.weeks }, (_, i) => firstWeek(c) + i * WEEK) : weeksOfYear(year);
-/** Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır. O haftanın halkası emeğe ve ışına girer, yılın çiziminde yeri yoktur */
+/** Yılın son haftasında başlayan yıllık zincir yeni yıla sayılır. O haftanın halkası emeğe ve ışıklara girer, yılın çiziminde yeri yoktur */
 export const warmWeek = (c: Pick<Chain, 'start' | 'weeks'>): Day | null => {
   const w = mondayOf(toDay(c.start));
   return !c.weeks && chainYear(w + WEEK) > chainYear(w) ? w : null;
@@ -210,7 +210,7 @@ export const isReturn = (c: Chain, week: Day): boolean => !!c.donus?.[toISO(week
 /** Kalan günler yetmiyor: halka yarım kalacak. Unutulan gün işaretlenirse kendiliğinden düzelir */
 export const slips = (c: Chain, week: Day, today: Day): boolean => goalOf(c, week) - countIn(c, week) > freeDays(c, week, today);
 
-/** Halkanın sıradaki parçası turuncudur: bu haftanın halkası açık ve daha işaretlenebilecek gün var. Başlamamış, dinlenen, kapanan ve geçen halkada yoktur */
+/** Halkanın sıradaki parçası kordur: bu haftanın halkası açık ve daha işaretlenebilecek gün var. Başlamamış, dinlenen, kapanan ve geçen halkada yoktur */
 export const nextIn = (c: Chain, week: Day, today: Day): boolean =>
   week === mondayOf(today) && isLive(c, today) && !isWaiting(c, today) && countIn(c, week) < goalOf(c, week) && freeDays(c, week, today) > 0;
 
@@ -271,10 +271,10 @@ export const aheadOf = (c: Chain, today: Day): { done: Total; total: Total; year
 export const closedWeeks = (c: Chain, year: number): Day[] => weeksIn(c, year).filter((w) => w >= firstWeek(c) && isClosed(c, w));
 export const closedCount = (c: Chain, year: number, until: Day = Infinity) => closedWeeks(c, year).filter((w) => w < until).length;
 
-/** Yılın güneşi: kapanan her halka bir ışın. Boş hafta ışın eklemez, var olanı da silmez. total, zincirin başladığı haftadan yılın sonuna, dinlenen haftalar hariç. */
+/** Yılın ışıkları: kapanan her halka bir ışık. Boş hafta ışık eklemez, var olanı da silmez. total, zincirin başladığı haftadan yılın sonuna, dinlenen haftalar hariç. */
 export const raysOf = (c: Chain, year: number): { n: number; total: number } => ({ n: closedCount(c, year), total: weeksIn(c, year).filter((w) => w >= firstWeek(c) && !restsIn(c, w)).length });
 
-/** Bütün zincirlerin tek güneşi: yılın her haftası bir ışın, n o hafta kapanan halka. Yılın önündeki son haftada kapanan varsa o da başa girer */
+/** Bütün zincirlerin yılı: her hafta bir ışık, n o hafta kapanan halka. Yılın önündeki son haftada kapanan varsa o da başa girer */
 export const wholeSun = (chains: Chain[], year: number): { week: Day; n: number }[] => {
   const closed = chains.flatMap((c) => closedWeeks(c, year));
   return [...new Set([...weeksOfYear(year), ...closed])].sort((a, b) => a - b).map((week) => ({ week, n: closed.filter((w) => w === week).length }));
@@ -297,7 +297,7 @@ export const mustParts = (chains: Chain[], today: Day): { all: Chain[]; left: Ch
   return { all, left: all.filter((c) => !c.days[key]) };
 };
 /**
- * Bugün bir şey isteyen zincirler: güneş bunlar bittikçe yükselir (Sky.tsx), "bugün tamam" sözü de buradan çıkar. Başlamamış, oturmuş, bugün izinli ya da tatil olan sayılmaz.
+ * Bugün bir şey isteyen zincirler: ekranın ışığı bunlar bittikçe güçlenir (Aura.tsx), "bugün tamam" sözü de buradan çıkar. Başlamamış, oturmuş, bugün izinli ya da tatil olan sayılmaz.
  * Halkası bu hafta kapanan zincir bugün işaretlenmese de tamamdır: haftada üç gün yapılan bir alışkanlık her gün istenmez
  */
 export const dayParts = (chains: Chain[], today: Day): { all: Chain[]; left: Chain[] } => {
@@ -446,7 +446,7 @@ export const spareLine = (c: Chain, week: Day, today: Day, /** Dar yer */ short 
   const next = today + DAY;
   return bosGun({ kaldi: left, bos: free - left, bugun: !c.days[toISO(today)] && !offOf(c, today), yarin: next < week + WEEK && !offOf(c, next), birakma: c.quit, kisa: short });
 };
-/** Boş gün bitti: kalan günlerin hepsi gerek. Günlerin yuvarlağı belirginleşir */
+/** Boş gün bitti: kalan günlerin hepsi gerek. Günlerin noktası belirginleşir */
 export const needsAll = (c: Chain, week: Day, today: Day): boolean => !!spareLine(c, week, today) && goalOf(c, week) - countIn(c, week) === freeDays(c, week, today);
 
 /** Zincirin bugünkü hâli tek cümle */

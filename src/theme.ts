@@ -1,17 +1,15 @@
-import { type ColorValue, DynamicColorIOS, Platform } from 'react-native';
+import { RENK } from '../ortak/renk';
 
-import { ACIK, KOYU } from '../ortak/renk';
+export type Shade = keyof typeof RENK;
+/** Renkler ortak/renk.js içinde. Tarayıcıdaki karşılığı theme.web.ts */
+export const color = RENK as Record<Shade, string>;
 
-export type Shade = keyof typeof ACIK;
-/** Renkler ortak/renk.js içinde, iki görünümle. iPhone geçerli görünümü kendisi seçer (lib/look.ts). Tarayıcıdaki karşılığı theme.web.ts */
-export const color = Object.fromEntries(
-  (Object.keys(ACIK) as Shade[]).map((k) => [k, Platform.OS === 'ios' ? (DynamicColorIOS({ light: ACIK[k], dark: KOYU[k] }) as ColorValue) : ACIK[k]]),
-) as unknown as Record<Shade, string>;
-
-/** Tek yazı ailesi: düz, okunaklı, uçları logodaki parçalar gibi yuvarlak */
+/** Tek yazı ailesi: Outfit */
 export const font = {
-  /** Ad, başlıklar, düğmeler, zincir adları ve sayılar: logonun kalınlığında */
-  heavy: 'Nunito_900Black',
+  /** Ad, başlık, zincir adları ve sayılar */
+  heavy: 'Outfit_500Medium',
+  /** Düğmeler ve seçili olan */
+  bold: 'Outfit_600SemiBold',
   /** Okunacak cümleler */
-  regular: 'Nunito_600SemiBold',
+  regular: 'Outfit_400Regular',
 } as const;

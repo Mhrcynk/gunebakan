@@ -101,5 +101,5 @@ export function Sorter({ items, onOrder, render }: { items: Item[]; onOrder: (id
 const styles = StyleSheet.create({
   slot: { position: 'absolute', left: -10, right: -10, top: 0, paddingLeft: 10, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
   rest: { borderColor: color.line, zIndex: 0 },
-  held: { backgroundColor: color.sand, borderColor: 'transparent', borderRadius: 20, zIndex: 2, boxShadow: '0 8px 22px rgba(42,36,24,0.18)' },
+  held: { backgroundColor: color.template, borderColor: 'transparent', borderRadius: 22, zIndex: 2, boxShadow: `0 10px 26px ${color.veil}` },
 });

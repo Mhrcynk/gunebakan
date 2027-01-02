@@ -220,7 +220,7 @@
     arti: '<path d="M12 5.500v13M5.500 12h13"/>',
     eksi: '<path d="M5.500 12h13"/>',
   };
-  /** Yalın işaretler. Anlam taşıyan simge boyalıdır, Dock.simge ve Dock.im çizer (ortak/simge.js) */
+  /** Yalın işaretler. Anlam taşıyan simgeyi Dock.simge ve Dock.im çizer (ortak/simge.js) */
   const ikon = (k, z = 24) => `<svg class="ik" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[k]}</svg>`;
   const dugme = (yazi, on, sinif = 'dugme', attrs = {}) => el('button', { class: sinif, type: 'button', on, ...attrs }, yazi);
   const ara171 = (sinif = 'dugme bos') => el('a', { class: sinif, href: 'tel:171', html: sinif.startsWith('kose') ? `${Dock.simge('tel', 28)}<span>${iki('171’i ara', 'Call 171')}</span>` : iki('171’i ara', 'Call 171') });
@@ -309,15 +309,18 @@
 
   // ---- ortak parçalar ----
   const logo = () => el('span', { class: 'logo', html: logoCizim, 'aria-hidden': 'true' });
-  const marka = () => el('h1', { class: 'marka' }, logo(), AD);
+  /** hafta: ana ekranda logonun yerinde haftanın küçük halkası durur */
+  const marka = (hafta) => el('h1', { class: 'marka' }, hafta || logo(), AD);
+  /** Haftanın küçük halkası, ana ekranda uygulamanın adının yanında */
+  const kHalka = (parca, sirada, etiket) => el('span', { class: 'kHalka', role: 'img', 'aria-label': etiket, html: Dock.halkaSvg(parca, { sirada, sade: true }) });
   /** İç ekranın başlığı docklu olursa altında dock durur */
   const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
   const ust = (yazi, sag, geri = eve) => el('div', { class: 'ust' }, el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Geri', 'Back'), on: geri, html: ikon('geri', 26) }), el('h1', {}, yazi), sag && el('span', {}, sag));
   const serit = (baslik, yazi, on, sinif = 'serit', ad = null) => el('button', { type: 'button', class: sinif, on }, ad && Dock.im(ad), el('span', {}, el('b', {}, baslik), el('span', {}, yazi)), el('span', { html: ikon('ileri', 22) }));
   const kare = (baslik, yazi, on, ad) => el('button', { type: 'button', class: 'kare', on }, el('span', { html: Dock.simge(ad, 38) }), el('b', {}, baslik), el('span', {}, yazi));
-  /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 dolu, 0 noktalı, null ince çizgi. sirada: sıradaki parça, renkli */
+  /** Haftanın halkası, çizimi ortak/halka.js. parca: 1 yapıldı. sirada: sıradaki parça, kor durur */
   const halka = (parca, sayi, alt, { sirada = -1, yeni = -1, sinif = '', etiket = '' } = {}) =>
-    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, !sinif && [el('div', { class: 'gok', html: Dock.gokSvg() }), el('i')], el('div', { html: Dock.halkaSvg(parca, { sirada, yeni, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
+    el('div', { class: `halka ${sinif}${parca.every((d) => d === 1) ? ' tam' : ''}`, role: 'img', 'aria-label': etiket || `${sayi} ${alt}` }, el('div', { html: Dock.halkaSvg(parca, { sirada, yeni }) }), el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, sayi), el('span', {}, alt)));
   /** Tek seçimli ya da çok seçimli etiketler */
   const cipler = (secili, degisti, cok = false) => {
     const kutu = el('div', { class: 'cipler', role: cok ? 'group' : 'radiogroup', 'aria-label': iki('Ne çektirdi', 'What triggered it') });
@@ -650,6 +653,24 @@
     s.dataset.bag = '1';
     return s;
   };
+  /** Ana ekranın başı: kaçıncı gün olduğu. Uzun sayı küçülür, tek satırda kalır */
+  const gunSayi = (sayi, alt, etiket) => el('div', { class: 'gunSayi', role: 'img', 'aria-label': etiket }, el('b', { style: `--k:${Math.min(1, 2.7 / (sayi.length * 0.62 + 0.3)).toFixed(2)}` }, sayi), el('span', {}, alt));
+  /** Son yedi günde gelip geçen istekler tek çizgide: her gün bir tepe, boyu o gün direndiğin an kadar. Ucundaki ışık bugündür */
+  const direnc = () => {
+    const h = Kayit.istekGunleri(S);
+    const l = Array.from({ length: 7 }, (_, i) => h[Kayit.ekle(bugun(), i - 6)] || 0);
+    const cok = Math.max(...l);
+    const t = Math.min(20, 104 / Math.max(1, cok));
+    const y = (x) => 150 - l.reduce((s, n, i) => s + n * t * Math.exp(-(((x - 33 - i * 46) / 15) ** 2)), 0);
+    const yol = (a, b) => { let d = ''; for (let x = a; x <= b; x += 3) d += `${d ? 'L' : 'M'}${x} ${y(x).toFixed(1)}`; return d; };
+    const ust = cok ? 26 : 116;
+    const kutu = `viewBox="0 ${ust} 390 ${176 - ust}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+    return [
+      el('div', { class: 'direnc', role: 'img', 'aria-label': cok ? iki(`Son yedi günde direndiğin anlar: ${l.join(', ')}`, `Moments you resisted over the last seven days: ${l.join(', ')}`) : iki('Son yedi günde kayıtlı istek yok', 'No cravings recorded in the last seven days'), html: `<svg class="isik" ${kutu}><path d="${yol(-12, 309)}" stroke="var(--sea)" stroke-width="7"/></svg><svg ${kutu}><path d="${yol(309, 402)}" stroke="var(--g-template)" stroke-width="6"/><path d="${yol(-12, 309)}" stroke="var(--sea)" stroke-width="6"/><circle cx="309" cy="${y(309).toFixed(1)}" r="11" fill="var(--g-acik)" stroke="none"/></svg>` }),
+      el('p', { class: 'sola' }, cok ? iki('Son yedi gün, direndiğin anlar', 'Last seven days, the moments you resisted') : iki('Canın çekip direndiğinde burada bir dalga yükselir.', 'When you resist a craving, a wave rises here.')),
+    ];
+  };
+  const haftaHalka = (b) => { const p = Kayit.halka(S, b); const d = p.filter((x) => x === 1).length; return kHalka(p, Kayit.siradaki(S, b), iki(`Bu hafta ${d} gün direndin`, `${cogul(d, 'day')} resisted this week`)); };
   function ana(yon = 'geri') {
     sus();
     kaydiBirak();
@@ -658,13 +679,13 @@
     if (!S.tek.birak || !Object.keys(S.sigara).length) return kurulum(1, undefined, yon || 'ileri');
     const b = bugun();
     const n = Kayit.kacinci(S, b);
-    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': iki(`Kumbara: ${kumbaraYazi()}`, `Savings: ${kumbaraYazi()}`), on: () => kumbara(), html: `${Dock.simge('kumbara', 30)}<span>${tl(Math.max(0, Kayit.biriken(S)))}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 32) })));
+    const bas = el('div', { class: 'bas', 'data-ev': b }, marka(haftaHalka(b)), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu', 'aria-label': iki(`Kumbara: ${kumbaraYazi()}`, `Savings: ${kumbaraYazi()}`), on: () => kumbara() }, tl(Math.max(0, Kayit.biriken(S)))), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 27) })));
     const kapali = S.uid && oturumBelli && !hesap && serit(iki('Oturumun kapandı', 'You’ve been signed out'), iki('Kaydın yalnızca bu cihazda', 'Kept only on this device'), ayarlar, 'serit renk', 'kilit');
     const uyari = yazamadi && el('p', { class: 'uyari' }, iki('Bu tarayıcı kayıt tutmaya izin vermiyor. Gizli sekmedeysen normal sekmede aç.', 'This browser doesn’t allow saving data. If you’re in a private tab, open it in a normal one.'));
     if (n < 0) {
       const kalanIs = HAZIRLIK.filter(([, bitti]) => !bitti());
       return goster(yon, bas,
-        halka(Kayit.halka(S, b), String(-n), iki('gün kaldı', n === -1 ? 'day left' : 'days left'), { etiket: iki(`Bırakma gününe ${-n} gün kaldı`, `${cogul(-n, 'day')} left until your quit day`) }),
+        gunSayi(String(-n), iki('gün kaldı', n === -1 ? 'day left' : 'days left'), iki(`Bırakma gününe ${-n} gün kaldı`, `${cogul(-n, 'day')} left until your quit day`)),
         el('div', { class: 'basBilgi' }, el('b', {}, iki('Hazırlık', 'Preparation')), el('span', {}, iki(`Bırakma günü ${tarih(S.tek.birak.g)}`, `Quit day: ${tarih(S.tek.birak.g)}`))),
         hazirlikListesi(),
         kalanIs.length ? dugme(kalanIs[0][0], kalanIs[0][2]) : el('p', { class: 'ortali' }, el('b', {}, iki('Hazırsın.', 'You’re ready.'))),
@@ -680,7 +701,8 @@
       : el('button', { type: 'button', class: 'durum', on: () => gunSayfasi(b) }, el('span', { class: d ? 'kutucuk dolu' : 'kutucuk acik', html: d ? ikon('tik', 20) : '' }), el('div', {}, el('b', {}, d ? iki('Bugün direndin', 'You resisted today') : iki('Bugün içtin', 'You smoked today')), el('span', {}, d ? iki('Yarın yine buradayız', 'We’ll be here again tomorrow') : iki('Yarın yeni bir parça', 'Tomorrow is a new piece'))), el('span', {}, iki('Değiştir', 'Change')));
     const sira = bedenSirada();
     goster(yon, bas,
-      halka(Kayit.halka(S, b), iki(`${n}.`, kacinci(n)), iki('gün', 'day'), { sirada: Kayit.siradaki(S, b), etiket: iki(`Bırakalı ${n}. gün`, `Day ${n} since you quit`) }),
+      gunSayi(iki(`${n}.`, kacinci(n)), iki('gün', 'day'), iki(`Bırakalı ${n}. gün`, `Day ${n} since you quit`)),
+      direnc(),
       el('div', { class: 'yigin', style: 'margin-top:20px' }, dugme(iki('Canım çekti', 'I have a craving'), () => dalgaAc(false), 'dugme cekti'), gunSatiri),
       uyari,
       kapali,
@@ -710,7 +732,7 @@
     const yazi = el('span', {}, iki('İşaretleniyor', 'Marking'));
     const gunes = z && Dock.gunesKoy(z.id, g);
     const bagla = z
-      ? el('div', { class: 'gunebakan', role: 'status' }, gunes ? el('i', { html: gunes.svg }) : el('img', { src: '../icon-192.png?v=3', alt: '' }), el('span', {}, el('b', {}, iki('Direndim', 'I resisted')), yazi, gunes && el('span', { class: 'kalan' }, gunes.yazi)))
+      ? el('div', { class: 'gunebakan', role: 'status' }, gunes ? el('i', { html: gunes.svg }) : el('img', { src: '../icon-192.png?v=4', alt: '' }), el('span', {}, el('b', {}, iki('Direndim', 'I resisted')), yazi, gunes && el('span', { class: 'kalan' }, gunes.yazi)))
       : bagSor() && dugme(iki('Zincirine de işlensin', 'Mark my chain too'), () => zincirSec(() => ana(null)), 'yazi', { style: 'margin-top:14px' });
     iceri(el('div', { class: 'bitti' },
       halka(parca, String(toplam), iki('gün direndin', toplam === 1 ? 'day resisted' : 'days resisted'), { sirada: Kayit.siradaki(S, g), yeni: ilk ? Kayit.fark(Kayit.haftaBasi(S, g), g) : -1, sinif: 'genis' }),
@@ -787,9 +809,9 @@
   // ---- canım çekti ----
   const dalgaCizimi = (h) => {
     const G = Dock.DALGA_EN, YUK = Dock.DALGA_BOY, egri = (a, b) => Dock.dalgaEgrisi(a, b, h);
-    let tara = '';
-    for (let x = -260; x < 400; x += 20) tara += `M${x} ${YUK}L${x + YUK} 0`;
-    const kutu = el('div', { class: 'dalga', html: `<svg viewBox="0 0 ${G} ${YUK}" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="dc"><path d="M0 ${YUK}L${egri(0, G)}L${G} ${YUK}Z"/></clipPath><clipPath id="dg"><rect width="0" height="${YUK}"/></clipPath></defs><path d="M0 ${YUK}L${egri(0, G)}L${G} ${YUK}Z" fill="var(--tint)"/><g clip-path="url(#dg)"><g clip-path="url(#dc)"><path d="${tara}" stroke="var(--sea)" stroke-width="8"/></g></g><path d="M${egri(0, G)}" fill="none" stroke="var(--line)" stroke-width="5"/><g clip-path="url(#dg)"><path d="M${egri(0, G)}" fill="none" stroke="var(--ink)" stroke-width="7"/></g></svg><i></i>` });
+    const yol = `<path d="M${egri(0, G)}" fill="none" stroke="var(--sea)" stroke-width="9"/>`;
+    const svg = (ic, ek = '') => `<svg${ek} viewBox="0 0 ${G} ${YUK}" preserveAspectRatio="none" aria-hidden="true">${ic}</svg>`;
+    const kutu = el('div', { class: 'dalga', html: `${svg(`<defs><clipPath id="dg"><rect width="0" height="${YUK}"/></clipPath></defs><g clip-path="url(#dg)">${yol}</g>`, ' class="isik"')}${svg(`<path d="M${egri(0, G)}" fill="none" stroke="var(--g-template)" stroke-width="9"/><g clip-path="url(#dg)">${yol}</g>`)}<i></i>` });
     const kare = kutu.querySelector('#dg rect');
     const nk = kutu.querySelector('i');
     /** p: 0 ile 1 arası, noktanın yolu */
@@ -814,7 +836,7 @@
     const w = Dock.dalgaDizisi(l.map((x) => x.n), 342, 120);
     return el('div', { class: 'haftalar', role: 'img', 'aria-label': iki(`Son ${l.length} haftada gelen dalgalar: ${l.map((x) => x.n).join(', ')}`, `Waves over the last ${l.length} weeks: ${l.map((x) => x.n).join(', ')}`) },
       el('div', { class: 'sayilar' }, l.map((x) => el('b', {}, String(x.n)))),
-      el('div', { html: `<svg viewBox="0 0 342 120" aria-hidden="true"><path d="${w.alan}" fill="var(--tint)"/><path d="${w.tara}" stroke="var(--sea)" stroke-width="3" stroke-linecap="round"/><path d="${w.cizgi}" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/></svg>` }),
+      el('div', { class: 'haftaCizgi', html: ['<svg class="isik"', '<svg'].map((s) => `${s} viewBox="0 0 342 120" aria-hidden="true"><path d="${w.cizgi}" fill="none" stroke="var(--sea)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`).join('') }),
       el('div', { class: 'uclar' }, el('span', { class: 'sola' }, iki(`${tarih(l[0].hafta)} haftası`, `week of ${tarih(l[0].hafta)}`)), el('span', { class: 'sola' }, iki('bu hafta', 'this week'))));
   };
   function dalgaAc(prova) {
@@ -932,7 +954,7 @@
     // Son düzlük: hedefin son onda birinde halkada kalan para yazar, biriken altta durur
     const az = h && !tam && b >= h.tl * 0.9;
     const orta = az ? tl(Math.ceil(h.tl - b)) : tl(b);
-    const halkaSvg = `<svg class="hedef" viewBox="0 0 360 360" role="img" aria-label="${h ? iki(`${tl(b)}, hedefin ${tl(h.tl)}`, `${tl(b)}, your goal is ${tl(h.tl)}`) : iki(`${tl(b)} birikti`, `${tl(b)} saved`)}"><circle cx="180" cy="180" r="135" fill="none" stroke="var(--pale)" stroke-width="22"/>${h ? `<circle class="yol" cx="180" cy="180" r="135" fill="none" stroke="var(--sea)" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 180 180)"${oran > 0 ? '' : ' visibility="hidden"'}/>` : ''}<text x="180" y="${h ? 180 : 192}" text-anchor="middle" font-weight="900" font-size="${orta.length > 9 ? 44 : 54}" fill="var(--ink)">${orta}</text>${h ? `<text x="180" y="218" text-anchor="middle" font-weight="600" font-size="25" fill="var(--mute)">${az ? iki('kaldı', 'to go') : iki(`hedefin ${tl(h.tl)}`, `goal ${tl(h.tl)}`)}</text>` : ''}</svg>`;
+    const halkaSvg = `<svg class="hedef" viewBox="0 0 360 360" role="img" aria-label="${h ? iki(`${tl(b)}, hedefin ${tl(h.tl)}`, `${tl(b)}, your goal is ${tl(h.tl)}`) : iki(`${tl(b)} birikti`, `${tl(b)} saved`)}"><circle cx="180" cy="180" r="135" fill="none" stroke="var(--g-template)" stroke-width="20"/>${h ? `<circle class="yol" cx="180" cy="180" r="135" fill="none" stroke="var(--sea)" stroke-width="20" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 180 180)"${oran > 0 ? '' : ' visibility="hidden"'}/>` : ''}<text x="180" y="${h ? 180 : 192}" text-anchor="middle" font-weight="500" font-size="${orta.length > 9 ? 44 : 54}" fill="var(--ink)">${orta}</text>${h ? `<text x="180" y="218" text-anchor="middle" font-size="25" fill="var(--mute)">${az ? iki('kaldı', 'to go') : iki(`hedefin ${tl(h.tl)}`, `goal ${tl(h.tl)}`)}</text>` : ''}</svg>`;
     const kutu = el('div', { html: halkaSvg });
     const govde = [docklu(ust(iki('Kumbara', 'Savings'))), el('div', { class: 'orta' }, kutu,
       el('p', { class: 'ortali' }, h ? [el('b', {}, h.ad), el('br'), tam ? iki('Hedefin hazır.', 'Your goal is ready.') : az ? iki(`${tl(b)} birikti${v ? `, bu gidişle ${tarihte(v)}` : ''}`, `${tl(b)} saved${v ? `, at this rate by ${tarih(v)}` : ''}`) : v ? iki(`Bu gidişle ${tarihte(v)}`, `At this rate, by ${tarih(v)}`) : ''] : iki('Biriken para neye gitsin?', 'What should the money go to?')),

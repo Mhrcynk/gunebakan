@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { withChain } from '@/components/Gone';
 import { Tip, Waiting } from '@/components/Aim';
+import { Aura } from '@/components/Aura';
 import { Avatar } from '@/components/Avatar';
 import { GroupShape } from '@/components/GroupRing';
 import { Enter } from '@/components/motion';
@@ -60,14 +61,15 @@ function AimReady({ id }: { id: string }) {
   return (
     <Screen
       top={
-        <View style={{ backgroundColor: color.sand, paddingTop: insets.top, borderBottomWidth: 3, borderColor: color.ink, alignItems: 'center' }}>
+        <View style={{ paddingTop: insets.top, alignItems: 'center' }}>
+          <Aura id="uc" top={insets.top + sky / 2} power={0.85} />
           <Enter y={8} slow>
             <View style={{ width: sky, height: sky, alignItems: 'center', justifyContent: 'center' }} accessible accessibilityRole="image" accessibilityLabel={iki(`${n} halka da kapandı`, `All ${cogul(n, 'ring')} closed`)}>
               <Svg width={sky} height={sky} viewBox={`0 0 ${box} ${box}`} style={{ position: 'absolute' }}>
-                <Path d={linksOf(l, c, c + 14)} stroke={color.ink} strokeWidth={l.kind === 'eight' ? 3 : 5} strokeLinecap="round" />
+                <Path d={linksOf(l, c, c + 14)} stroke={color.kor} strokeWidth={l.kind === 'eight' ? 3 : 5} strokeLinecap="round" />
                 {l.spots.map((p, i) => (
                   <G key={i}>
-                    {people.length > 1 ? <GroupShape cx={c + p.x} cy={c + 14 + p.y} r={l.radius} seed={i + 3} slices={people.map(() => ({ q: 1 }))} /> : <RingShape cx={c + p.x} cy={c + 14 + p.y} r={l.radius} n={chain.goal} goal={chain.goal} seed={i + 3} bare />}
+                    {people.length > 1 ? <GroupShape cx={c + p.x} cy={c + 14 + p.y} r={l.radius} slices={people.map(() => ({ q: 1 }))} /> : <RingShape cx={c + p.x} cy={c + 14 + p.y} r={l.radius} n={chain.goal} goal={chain.goal} bare />}
                   </G>
                 ))}
                 <Tip cx={c + tip.x} cy={c + 14 + tip.y} r={l.radius * 1.32} width={Math.max(3, l.radius * 0.17)} />

@@ -28,13 +28,13 @@ const here = (s: Sister) => {
 };
 
 /**
- * Dört yan uygulama, Ben'den açılır. Zincire bağlı olanın asıl yeri Bugün'deki kutusudur, burada bağı görülür ve değişir. Bugün'deki zincirler gibi kendi kutusunda: ne işe yaradığı, kendi renginde düğmesi.
- * Dört kutu hep aynı yükseklikte durur: metin uygulamaya ve haftaya göre değişmez, zincirin adı tek satırda kalır (31 Aralık 2026). Haftada yapılan iş zincirin ekranındadır.
+ * Dört yan uygulama, Ben'den açılır. Zincire bağlı olanın asıl yeri Bugün'deki kutusudur, burada bağı görülür ve değişir. Her biri kendi satırında: ne işe yaradığı ve düğmesi.
+ * Dört satır hep aynı yükseklikte durur: metin uygulamaya ve haftaya göre değişmez, zincirin adı tek satırda kalır (31 Aralık 2026). Haftada yapılan iş zincirin ekranındadır.
  * Zincire kendiliğinden bağlanmaz: başlanmış uygulamanın altındaki anahtarla kişi açar, hangi zincir olduğunu seçer (31 Aralık 2026)
  */
 export default function Apps() {
   const { state, today, cloud, dispatch } = useStore();
-  const { dark, scale } = useLook();
+  const { scale } = useLook();
   // Dar ekranda ya da büyük yazıda düğme adın yanına sığmaz, altına iner
   const slim = useWindowDimensions().width < 370 || scale > 1.1;
   /** Hangi uygulama için zincir seçiliyor */
@@ -61,17 +61,17 @@ export default function Apps() {
         const taken = SISTERS.map((o) => (o.id === s.id ? '' : cloud.sisters[o.id]?.zincir));
         const free = state.chains.filter((c) => !c.archived && !!c.quit === !!s.chain.quit && !taken.includes(c.id));
         return (
-          <Box rows key={s.id} style={{ marginTop: 12 }}>
+          <Box rows key={s.id} style={{ marginTop: 8, borderTopWidth: 1, borderColor: color.line }}>
             <View style={{ flexDirection: 'row', flexWrap: slim ? 'wrap' : 'nowrap', alignItems: 'center', gap: 12, paddingVertical: 14 }}>
-              <SvgXml xml={logoSvg(s.id, dark)} width={44} height={44} />
+              <SvgXml xml={logoSvg(s.id)} width={50} height={50} />
               <View style={{ flex: 1, minWidth: slim ? 120 : 0 }}>
-                <Txt kind="strong" accessibilityRole="header" aria-level={2} style={{ fontSize: 17 }}>{s.name}</Txt>
+                <Txt kind="strong" accessibilityRole="header" aria-level={2} style={{ fontSize: 18 }}>{s.name}</Txt>
                 <Txt kind="note">{s.about}</Txt>
               </View>
-              <Button small accessibilityRole="link" title={begun ? iki('Devam et', 'Continue') : iki('Başla', 'Start')} accessibilityLabel={`${s.name}: ${begun ? iki('devam et', 'continue') : iki('başla', 'start')}`} hue={{ boya: color[`${s.id}Boya`] }} onPress={() => openSister(s)} style={slim && { flexGrow: 1 }} />
+              <Button small look="outline" accessibilityRole="link" title={begun ? iki('Devam et', 'Continue') : iki('Başla', 'Start')} accessibilityLabel={`${s.name}: ${begun ? iki('devam et', 'continue') : iki('başla', 'start')}`} onPress={() => openSister(s)} style={slim && { flexGrow: 1 }} />
             </View>
             {begun && Platform.OS === 'web' && (
-              <View style={{ borderTopWidth: 1, borderColor: color.line }}>
+              <View>
                 <Row
                   bare
                   on={!!chain || asking === s.id}

@@ -69,7 +69,7 @@ function Ready() {
       ))}
       <Txt kind="label" style={{ marginTop: 20, marginBottom: 10 }}>{iki('Seni böyle görecek', 'They’ll see you like this')}</Txt>
       <Person pic={together.me.resim} name={together.me.ad} note={google ? iki('Google adın ve resmin', 'Your Google profile') : iki('Seçtiğin ad ve resim', 'The name and picture you chose')} right={<Button small look="outline" title={iki('Değiştir', 'Change')} accessibilityLabel={iki('Adını ve resmini değiştir', 'Change your name and picture')} onPress={() => router.push('/profile')} />} />
-      <Box rows style={{ marginTop: 14 }}><Fold icon="kilit" title={iki('Neleri görür?', 'What do they see?')} note={iki('Yalnızca adın ve resmin', 'Only your name and picture')}><WhatTheySee friend /></Fold></Box>
+      <Box rows style={{ marginTop: 14 }}><Fold title={iki('Neleri görür?', 'What do they see?')} note={iki('Yalnızca adın ve resmin', 'Only your name and picture')}><WhatTheySee friend /></Fold></Box>
     </Screen>
   );
 }

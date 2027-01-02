@@ -4,17 +4,18 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { withChain } from '@/components/Gone';
+import { topRoom } from '@/components/Head';
 import { Enter } from '@/components/motion';
 import { Avatar } from '@/components/Avatar';
 import { GroupRing } from '@/components/GroupRing';
-import { SketchRing } from '@/components/SketchRing';
-import { YearRays } from '@/components/YearSun';
+import { Aura } from '@/components/Aura';
+import { LiveRing } from '@/components/LiveRing';
 import { Button, fit, Txt } from '@/components/ui';
 import { aimState, isNewlyReady } from '@/lib/aim';
 import { formatWeek, mondayOf, toDay, toISO } from '@/lib/calendar';
-import { countIn, daysIn, goalOf, isReturn, raysOf, totalOf, totalText, yearAt } from '@/lib/chains';
+import { countIn, goalOf, isReturn, raysOf, totalOf, totalText, yearAt } from '@/lib/chains';
 import { drawingPlan } from '@/lib/drawing';
-import { arcsOf } from '@/lib/pencil';
+import { arcsOf } from '@/lib/arcs';
 import { celebrate, playDrawing, stopDrawing } from '@/lib/sound';
 import { cardFiles, paperWay, sendPapers } from '@/lib/paperFile';
 import { ringCard } from '@/lib/ringCard';
@@ -22,10 +23,10 @@ import { friendLine, groupSay, partsOf, tieNames, toCelebrate, too } from '@/lib
 import { useChain, useStore } from '@/state/store';
 import { COLUMN, useStage } from '@/lib/stage';
 import { color, font } from '@/theme';
-import { iki, kacinci } from '../../../ortak/dil';
+import { iki } from '../../../ortak/dil';
 import { eskiSoz, sozListesi, sozYeri } from '../../../ortak/soz';
 
-/** Haftanın en güzel anı: son çizgi, doğan güneş ve tarama */
+/** Haftanın en güzel anı: son parça yanar, ışık halkanın ortasına dolar ve ekrana yayılır */
 function Closing() {
   const { id, play, comeback, gun } = useLocalSearchParams<{ id: string; play?: string; comeback?: string; /** Bugün değil, geçmiş bir gün kapattıysa */ gun?: string }>();
   const { state, today: now, together, cloud } = useStore();
@@ -40,6 +41,12 @@ function Closing() {
   const [show] = useState({ key: 1, index, closes: true });
   const way = paperWay();
   const [sent, setSent] = useState('');
+  // Son parça yanınca ekran aydınlanır
+  const [lit, setLit] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLit(true), 550);
+    return () => clearTimeout(t);
+  }, []);
   // Paylaşma penceresi dokunuştan hemen sonra açılmak ister, görsel önceden hazırlanır
   const ready = useRef<Promise<File[]> | null>(null);
   const make = useRef(() => {});
@@ -54,15 +61,15 @@ function Closing() {
   }, []);
   if (!chain) return null;
   const week = mondayOf(today);
-  // Kısa ekranda çizim küçülür, yazılara yer kalır
-  const sky = Math.round(Math.max(180, Math.min(height * 0.6, height - insets.bottom - (tieNames(chain.ortak).length ? 358 : 320) - (old ? 6 + 24 * Math.min(4, Math.ceil(old.m.length / 34)) : 0))));
-  const r = Math.min(96, sky * 0.2);
-  const cy = Math.round(sky * 0.62);
+  // Kısa ekranda halka küçülür, yazılara yer kalır
+  const top = topRoom(insets.top);
+  const room = height - insets.bottom - top - (tieNames(chain.ortak).length ? 350 : 310) - (old ? 30 + 26 * Math.min(4, Math.ceil(old.m.length / 34)) : 0);
+  const size = Math.round(Math.max(150, Math.min(280, room * 0.72, width * 0.72)));
   const title = comeback === '1' || isReturn(chain, week) ? iki('Döndün ve kapattın', 'You came back and closed it') : iki('Halka kapandı', 'Ring closed');
   // Yazılar halka kapandığı anda belirir
   const plan = drawingPlan(index, true, arcsOf(goalOf(chain, week)));
-  const at = plan.arc * 1000;
-  // Güneş dolunca yılın güneşine bir ışın daha
+  const at = plan.fillFrom * 1000;
+  // Yılın kaçıncı ışığı
   const sun = raysOf(chain, yearAt(chain, week));
   // Herkes kapattıysa sıradaki ekran grubun kapanan halkası
   const group = together.withOthers(chain);
@@ -74,7 +81,7 @@ function Closing() {
     else router.back();
   };
   /** Görselde zincirin adı, hafta ve toplam yer alır. Arkadaşlar ve yazdıkların yer almaz */
-  const picture = () => cardFiles(ringCard({ name: chain.name, week: formatWeek(week), title: iki('halka kapandı', 'ring closed'), sum: iki(`Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}`, `${totalText(totalOf(chain, yearAt(chain, week)))} so far`), days: countIn(chain, week), goal: goalOf(chain, week), of: daysIn(chain, week), rays: sun.n, total: sun.total, seed: 5 }), `gunebakan-${toISO(week)}`);
+  const picture = () => cardFiles(ringCard({ name: chain.name, week: formatWeek(week), title: iki('halka kapandı', 'ring closed'), sum: iki(`Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}`, `${totalText(totalOf(chain, yearAt(chain, week)))} so far`), days: countIn(chain, week), goal: goalOf(chain, week), nth: sun.n, lit: iki('ışık yandı', sun.n === 1 ? 'light' : 'lights') }), `gunebakan-${toISO(week)}`);
   make.current = () => {
     if (!way || ready.current) return;
     ready.current = picture();
@@ -94,31 +101,33 @@ function Closing() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'position' : undefined} contentContainerStyle={{ flex: 1 }} style={{ flex: 1, backgroundColor: color.white }}>
       {/* Büyük yazıda ve kısa ekranda sığmazsa sayfa kayar */}
       <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
-      <View style={{ height: sky, backgroundColor: color.sand, overflow: 'hidden', borderBottomWidth: 3, borderColor: color.ink }}>
-        <YearRays width={width} height={sky} cx={width / 2} cy={cy} r={r} n={sun.n} total={sun.total} delay={plan.end * 1000} />
-        <SketchRing bare width={width} height={sky} cx={width / 2} cy={cy} r={r} n={countIn(chain, week)} goal={goalOf(chain, week)} days={daysIn(chain, week)} next play={show} rise={sky - cy + r + 10} onDone={celebrate} />
+      <Aura id="kapanis" top={top + Math.max(size, room) / 2 + 10} power={lit ? 1 : 0.4} size={Math.max(820, width)} />
+      <View style={{ height: top + Math.max(size + 20, room), paddingTop: top, alignItems: 'center', justifyContent: 'center' }}>
+        <LiveRing id="isik" size={size} n={countIn(chain, week)} goal={goalOf(chain, week)} next play={show} onDone={celebrate}>
+          <Txt maxFontSizeMultiplier={1} style={{ fontFamily: font.heavy, fontSize: size * 0.2, lineHeight: size * 0.22, color: color.on }}>{iki(`${sun.n}.`, String(sun.n))}</Txt>
+          <Txt maxFontSizeMultiplier={1} style={{ fontFamily: font.heavy, fontSize: size * 0.062, lineHeight: size * 0.08, color: color.on }}>{iki('ışık yandı', sun.n === 1 ? 'light' : 'lights')}</Txt>
+        </LiveRing>
       </View>
-      <View style={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 18, paddingBottom: 14, alignItems: 'center' }}>
-        <Enter y={12} slow delay={at}><Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={[{ textAlign: 'center' }, fit(title, Math.min(width, COLUMN) - 48, 37)]}>
+      <View style={{ flexGrow: 1, paddingHorizontal: 24, paddingBottom: 14, alignItems: 'center' }}>
+        <Enter y={12} slow delay={at}><Txt kind="display" accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={[{ textAlign: 'center' }, fit(title, Math.min(width, COLUMN) - 48, 42)]}>
           {title}
         </Txt></Enter>
-        <Enter y={12} slow delay={at + 80}><Txt style={{ textAlign: 'center', marginTop: 6 }}>{chain.name}, {formatWeek(week)}</Txt></Enter>
+        <Enter y={12} slow delay={at + 80}><Txt style={{ textAlign: 'center', marginTop: 6, color: color.soft }}>{chain.name}, {formatWeek(week)}</Txt></Enter>
         {old && (
           <Enter y={12} slow delay={at + 160} style={{ alignSelf: 'stretch' }}>
-            <View accessible style={{ width: '100%', maxWidth: COLUMN - 48, alignSelf: 'center', backgroundColor: color.sand, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 12, marginTop: 12 }}>
+            <View accessible style={{ width: '100%', maxWidth: COLUMN - 48, alignSelf: 'center', alignItems: 'center', marginTop: 16 }}>
               <Txt kind="note">{sozYeri(old)}</Txt>
-              <Txt style={{ fontFamily: font.heavy, color: color.own, marginTop: 1 }}>“{old.m}”</Txt>
+              <Txt style={{ fontFamily: font.heavy, fontSize: 19, lineHeight: 27, color: color.own, marginTop: 2, textAlign: 'center' }}>“{old.m}”</Txt>
             </View>
           </Enter>
         )}
-        {!old && <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 2, color: color.mute }}>{iki(`Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}`, `${totalText(totalOf(chain, yearAt(chain, week)))} so far`)}</Txt></Enter>}
-        {!old && sun.n > 0 && <Enter y={12} slow delay={plan.end * 1000}><Txt kind="strong" style={{ textAlign: 'center', marginTop: 10 }}>{iki(`${chain.weeks ? 'Güneşine' : 'Yılın güneşine'} ${sun.n}. ışın`, `${chain.weeks ? 'Your sun’s' : 'This year’s sun:'} ${kacinci(sun.n)} ray`)}</Txt></Enter>}
+        {!old && <Enter y={12} slow delay={at + 160}><Txt style={{ textAlign: 'center', marginTop: 4, color: color.own }}>{iki(`Şimdiye kadar ${totalText(totalOf(chain, yearAt(chain, week)))}`, `${totalText(totalOf(chain, yearAt(chain, week)))} so far`)}</Txt></Enter>}
         {friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 10 }}><Avatar pic={friend.resim} size={28} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{friend.ad}</Txt> {linked ? iki(`${too(friend.ad)} kapattı`, 'closed it too') : friendLine(friend.chain, week, today)}</Txt></View></Enter>}
         {group && !friend && <Enter y={12} slow delay={plan.end * 1000 + 80} style={{ alignSelf: 'stretch' }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 }}><GroupRing r={16} slices={partsOf(chain, together.me, group, week, today)} /><Txt numberOfLines={1} style={{ flexShrink: 1 }}><Txt style={{ fontFamily: font.heavy }}>{iki(`${group.mates.length + 1} kişi${width < 360 ? '' : ' birlikte'}`, `${group.mates.length + 1} people${width < 360 ? '' : ' together'}`)}</Txt>, {groupSay(chain, together.me, group, week, today)}</Txt></View></Enter>}
       </View>
       <View style={{ width: '100%', maxWidth: COLUMN, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: Math.max(14, insets.bottom) }}>
         <Button title={iki('Tamam', 'OK')} onPress={done} style={{ marginTop: 16 }} />
-        {way && <Enter y={12} slow delay={plan.end * 1000}><Button look="text" icon="paylas" title={sent || (way === 'share' ? iki('Halkanı paylaş', 'Share your ring') : iki('Görselini indir', 'Download its picture'))} accessibilityLabel={way === 'share' ? iki('Kapanan halkanın görselini paylaş', 'Share the picture of your closed ring') : iki('Kapanan halkanın görselini indir', 'Download the picture of your closed ring')} onPress={share} style={{ alignSelf: 'center', marginTop: 6 }} /></Enter>}
+        {way && <Enter y={12} slow delay={plan.end * 1000}><Button look="text" title={sent || (way === 'share' ? iki('Halkanı paylaş', 'Share your ring') : iki('Görselini indir', 'Download its picture'))} accessibilityLabel={way === 'share' ? iki('Kapanan halkanın görselini paylaş', 'Share the picture of your closed ring') : iki('Kapanan halkanın görselini indir', 'Download the picture of your closed ring')} onPress={share} style={{ alignSelf: 'center', marginTop: 6 }} /></Enter>}
       </View>
       </ScrollView>
     </KeyboardAvoidingView>

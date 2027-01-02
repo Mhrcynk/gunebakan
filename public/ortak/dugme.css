@@ -1,51 +1,43 @@
 /* araclar/dugme.mjs yazar, elle değiştirme */
-:is(.cip, .sira, .secenek button, .tas) { border-radius: 99px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-faint); color: var(--ink); }
-:is(.serit:not(.renk), .kare, .alinti, .durum, .seviyeK:not(.sec), .ayarKart:has(.kisi)) { border-radius: 26px; background: var(--g-kutu); box-shadow: inset 0 0 0 1.5px var(--g-line), 0 8px 20px -12px var(--g-golge); color: var(--ink); }
-.serit.renk { border-radius: 26px; }
-:is(.alan) { border-radius: 18px; background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--g-faint); }
-/* Boş düğmenin kenarı ve gölgesi uygulamanın koyu tonudur (kullanıcı istedi, 2 Ocak 2027). Uygulama dışındaki sayfalarda nötr kalır */
-:root { --kenar: var(--deep, var(--g-template)); }
-:root[data-gorunum=koyu] { --kenar: var(--dsea, var(--g-template)); }
-/* Ekranın başındaki ışık: uygulamanın soluk renginden zemine söner. Ana ekranda halka ufuktan doğar */
+/* Ekranın ışığı: uygulamanın renginde, üstten vurur. Bitiş ekranında (.renkli) güçlenir */
 #ekran { position: relative; isolation: isolate; }
-#ekran::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -600px; height: 830px; background: linear-gradient(var(--gok) 600px, transparent); pointer-events: none; }
-.gok { position: absolute; z-index: -1; left: 50%; bottom: 30%; width: min(100vw, 460px); height: 1400px; margin-left: calc(min(100vw, 460px) / -2); background: var(--gok); pointer-events: none; }
-.gok svg { position: absolute; left: 0; bottom: -9px; width: 100%; height: 18px; display: block; }
-.gok path:first-child { fill: var(--g-white); }
-.gok path:last-child { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-#ekran:has(.gok)::before { content: none; }
-/* Ekran değişirken halka kendi katmanını açar, göğü de öne gelirdi: üstündeki satır gökten önde durur. Gök kaymaz, yalnızca belirir */
-#ekran > :has(> .gok) { position: relative; z-index: 0; }
-#ekran:has(.gok) > :not(:has(> .gok)) { position: relative; z-index: 1; }
-#ekran:is(.ileri, .geri) > :has(> .gok) { animation-name: bel; }
-.gok + i { position: absolute; z-index: -1; inset: 8%; border-radius: 50%; background: var(--g-white); }
-:is(.alan):focus { outline: none; box-shadow: inset 0 0 0 2.5px var(--ink); }
-:is(.dugme.bos, .dugme[aria-pressed=false], .kucuk, .basKonu, .kose, .dinlet button, .adimlar .simdi, .yol:not(.one), .boya:not(.sol), .dugme:not(.bos, [aria-pressed=false]), .kose.vur, .dinlet .sen, .cip[aria-checked=true], .cip[aria-pressed=true], .cip.sec, .sira.sec, .secenek .dogru, .secenek .secili, .yol.one, .kaydir i) { position: relative; border-radius: 99px; color: var(--ink); }
-:is(.dugme.bos, .dugme[aria-pressed=false], .kucuk, .basKonu, .kose, .dinlet button, .adimlar .simdi, .yol:not(.one), .boya:not(.sol)) { background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--kenar); }
-:is(.dugme:not(.bos, [aria-pressed=false]), .kose.vur, .dinlet .sen, .cip[aria-checked=true], .cip[aria-pressed=true], .cip.sec, .sira.sec, .secenek .dogru, .secenek .secili, .yol.one, .kaydir i) { box-shadow: inset 0 0 0 2.5px var(--ink); }
-:is(.say button, .yerSor button, .sy button, .cal, .mik:not(.acik), .ekle) { position: relative; border-radius: 50%; color: var(--ink); }
-:is(.say button, .yerSor button, .sy button) { background: var(--g-kutu); box-shadow: inset 0 0 0 2px var(--kenar), 0 2.5px 0 var(--kenar); }
-:is(.cal, .mik:not(.acik), .ekle) { box-shadow: inset 0 0 0 2.5px var(--ink), 0 2.5px 0 var(--ink); }
-:is(.dugme, .kucuk, .basKonu, .kose, .dinlet button, .yol):is(.dugme.bos, .dugme[aria-pressed=false], .kucuk, .basKonu, .kose, .dinlet button, .adimlar .simdi, .yol:not(.one), .boya:not(.sol)) { box-shadow: inset 0 0 0 2px var(--kenar), 0 2.5px 0 var(--kenar); }
-:is(.dugme, .kucuk, .basKonu, .kose, .dinlet button, .yol):is(.dugme:not(.bos, [aria-pressed=false]), .kose.vur, .dinlet .sen, .cip[aria-checked=true], .cip[aria-pressed=true], .cip.sec, .sira.sec, .secenek .dogru, .secenek .secili, .yol.one, .kaydir i) { box-shadow: inset 0 0 0 2.5px var(--ink), 0 3.5px 0 var(--ink); }
-:is(.dugme, .kucuk, .basKonu, .kose, .dinlet button, .yol, .say button, .yerSor button, .sy button, .cal, .mik:not(.acik), .ekle):active:not(:disabled) { transform: translateY(2px); }
-.im { color: var(--ink); }
+#ekran::before { content: ''; position: absolute; z-index: -1; left: 50%; top: -160px; width: min(100vw, 800px); height: 800px; transform: translateX(-50%); background: radial-gradient(400px at center, color-mix(in srgb, var(--g-dolgu) 62%, transparent), color-mix(in srgb, var(--g-dolgu) 20%, transparent) 42%, transparent); opacity: .3; pointer-events: none; transition: opacity .9s; }
+#ekran.renkli::before { opacity: .72; }
+/* Halka (ortak/halka.js). Yanan parçaların bulanık eşi ışığıdır */
+.halka > div, .kHalka { position: relative; }
+.halka svg, .kHalka svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Işık hep arkada durur: yanındaki asıl çizim öne alınır */
+svg.isik ~ svg, svg.isik ~ i { position: relative; }
+.dalga svg.isik ~ i { position: absolute; }
+svg.isik { position: absolute; inset: 0; filter: blur(10px); opacity: .62; pointer-events: none; }
+.kHalka { flex: none; width: 30px; height: 30px; }
+:is(.cip, .sira, .secenek button, .tas) { border-radius: 99px; background: var(--g-kutu); color: var(--ink); }
+.cip { background: var(--g-template); }
+:is(.serit:not(.renk), .kare, .alinti, .durum, .seviyeK:not(.sec), .ayarKart:has(.kisi)) { border-radius: 24px; background: var(--g-kutu); color: var(--ink); }
+.serit.renk { border-radius: 24px; background: var(--g-template); }
+:is(.alan) { border-radius: 20px; background: var(--g-kutu); }
+:is(.alan):focus { outline: none; box-shadow: inset 0 0 0 2px var(--g-own); }
+:is(.dugme.bos, .dugme[aria-pressed=false], .kucuk, .kose, .dinlet button, .yol:not(.one)) { border-radius: 99px; background: var(--g-kutu); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--g-own); }
+.dugme.bos.sakin { box-shadow: none; }
+:is(.dugme:not(.bos, [aria-pressed=false]), .kose.vur, .dinlet .sen, .cip[aria-checked=true], .cip[aria-pressed=true], .cip.sec, .sira.sec, .secenek .secili, .yol.one, .kaydir i, .cal, .mik:not(.acik)) { border-radius: 99px; background: var(--g-bas); color: var(--g-onBas); --ink: var(--g-onBas); --mute: color-mix(in srgb, var(--g-onBas) 74%, var(--g-bas)); }
+.yol.one { border-radius: 26px; } .yol:not(.one) { border-radius: 26px; }
+:is(.secenek .dogru, .kutucuk.dolu, .turlar .oldu .turNo, .boya:not(.sol)) { background: linear-gradient(140deg, var(--g-acik), var(--g-dolgu)); color: var(--on); --ink: var(--on); --mute: var(--on); }
+:is(.say button, .yerSor button, .sy button, .ekle, .basKonu) { border-radius: 99px; background: var(--g-template); color: var(--ink); }
 /* Kullanıcının yazdığı ad listede tek satırdır, bütünü kendi ekranında okunur */
 .serit.kisa :is(b, span span), .sira > span:first-child, .kayitlar .kisaAd { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Dolu yerin yazısı ve simgesi kendi boyasına göre: koyuda da parlak zeminde koyu yazı */
-:is(.dugme:not(.bos, [aria-pressed=false]), .kose.vur, .dinlet .sen, .cip[aria-checked=true], .cip[aria-pressed=true], .cip.sec, .sira.sec, .secenek .dogru, .secenek .secili, .yol.one, .kaydir i, .cal, .mik:not(.acik), .ekle) { background: var(--dolu); color: var(--on); --mute: var(--g-onSoft); --simgeBoya: var(--dolu); }
+.im { color: var(--g-own); }
+:is(.dugme:not(.bos, [aria-pressed=false]), .kose.vur, .dinlet .sen, .cip[aria-checked=true], .cip[aria-pressed=true], .cip.sec, .sira.sec, .secenek .secili, .yol.one, .kaydir i) .im { color: var(--ink); }
 .kaydir i { position: absolute; }
-/* Kelime solarken halkası da solar, bitince kesik çizgi olur */
-.boya.sol { position: relative; border-radius: 99px; border: 2px solid var(--g-faint); background: var(--g-kutu); color: var(--ink); }
-.boya.bitik { border-style: dashed; }
-.boya.sol i { inset: 3px; }
+/* Kelime solarken ışığı da söner, bitince kesik çizgi olur */
+.boya { border-radius: 99px; }
+.boya.sol { border: 1.5px solid var(--g-kor); background: var(--g-kutu); color: var(--ink); }
+.boya.bitik { border-style: dashed; border-color: var(--g-faint); color: var(--mute); }
 .ekle { display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
-.tamam .tas { background: var(--tint); box-shadow: none; }
-.secenek .yanlis { background: var(--sand); box-shadow: none; }
+.tamam .tas { background: var(--g-template); }
+.secenek .yanlis { background: var(--g-kutu); color: var(--mute); }
 .yazi { color: var(--ink); }
-/* Onay yeri ve sıra numarası yuvarlaktır, dolunca Günebakan'daki kişi seçimi gibi */
-.kutucuk { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--line); }
-.turlar .oldu .turNo { background: var(--dolu); color: var(--on); box-shadow: inset 0 0 0 2.5px var(--ink); }
-[aria-checked=true] > .anahtar2 { background: var(--dsea); }
-:is(.dugme, .say button, .yerSor button, .sy button, .cal, .dinlet button):disabled { opacity: .55; cursor: default; }
-@media (hover: hover) { :is(.dugme.bos, .dugme[aria-pressed=false], .kucuk, .basKonu, .kose, .dinlet button, .adimlar .simdi, .yol:not(.one), .boya:not(.sol), .dugme, .say button, .yerSor button, .sy button, .cal, .mik, .yol):hover:not(:disabled) { opacity: .78; } :is(.serit:not(.renk), .kare, .alinti, .durum, .seviyeK:not(.sec), .ayarKart:has(.kisi)):not(.ayarKart):hover { background: var(--pale); } :is(.cip, .sira, .secenek button, .tas):not(.sec, .dogru, .secili, .yanlis, [aria-checked=true], [aria-pressed=true]):hover:not(:disabled) { background: var(--pale); } }
+/* Onay yeri yuvarlaktır, dolunca yanar */
+.kutucuk { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--g-faint); }
+.kutucuk.dolu { box-shadow: none; }
+:is(.dugme, .say button, .yerSor button, .sy button, .cal, .dinlet button):disabled { opacity: .5; cursor: default; }
+@media (hover: hover) { :is(.dugme.bos, .dugme[aria-pressed=false], .kucuk, .kose, .dinlet button, .yol:not(.one), .dugme, .say button, .yerSor button, .sy button, .ekle, .basKonu, .cal, .mik, .yol):hover:not(:disabled) { opacity: .84; } :is(.serit:not(.renk), .kare, .alinti, .durum, .seviyeK:not(.sec), .ayarKart:has(.kisi)):not(.ayarKart):hover { background: var(--g-template); } :is(.cip, .sira, .secenek button, .tas):not(.sec, .dogru, .secili, .yanlis, [aria-checked=true], [aria-pressed=true]):hover:not(:disabled) { opacity: .84; } }

@@ -50,8 +50,8 @@ export function PersonRow({ pic, name, note, onPress, on, disabled, right, label
         {!!note && <Txt kind="note" numberOfLines={noteLines}>{note}</Txt>}
       </View>
       {action ? null : right ?? (on === undefined ? onPress && <Chevron /> : (
-        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: on ? color.ink : color.template, backgroundColor: on ? color.tint : color.kutu }}>
-          {on && <Icon name="check" size={20} tint={color.on} />}
+        <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: on ? color.bas : color.faint, backgroundColor: on ? color.bas : 'transparent' }}>
+          {on && <Icon name="check" size={20} tint={color.onBas} />}
         </View>
       ))}
     </>

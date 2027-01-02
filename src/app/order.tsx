@@ -8,7 +8,7 @@ import { Sorter } from '@/components/Sorter';
 import { PageHead } from '@/components/Head';
 import { Txt } from '@/components/ui';
 import { mondayOf } from '@/lib/calendar';
-import { countIn, daysIn, goalOf, nextIn, isLive } from '@/lib/chains';
+import { countIn, goalOf, nextIn, isLive } from '@/lib/chains';
 import { useStore } from '@/state/store';
 import { font } from '@/theme';
 import { iki } from '../../ortak/dil';
@@ -26,7 +26,7 @@ export default function Order() {
       ) : (
         <>
           <Txt style={{ marginTop: 6, marginBottom: 14 }}>{iki('Zincirlerin Bugün ekranında bu sırayla durur. Sağdaki çizgilerden tutup sürükle.', 'Your chains appear in this order on the Today screen. Hold the lines on the right and drag.')}</Txt>
-          <Box style={{ paddingHorizontal: 14, overflow: 'visible' }}>
+          <Box style={{ overflow: 'visible' }}>
           <Sorter
             items={live.map((c) => ({ id: c.id, name: c.name }))}
             onOrder={(ids) => dispatch({ type: 'order', ids })}
@@ -34,7 +34,7 @@ export default function Order() {
               const c = live.find((x) => x.id === id);
               return c ? (
                 <>
-                  <Ring bare size={46} n={countIn(c, week)} goal={goalOf(c, week)} days={daysIn(c, week)} next={nextIn(c, week, today)} />
+                  <Ring size={46} n={countIn(c, week)} goal={goalOf(c, week)} next={nextIn(c, week, today)} />
                   <Txt numberOfLines={1} style={{ flex: 1, fontFamily: font.heavy }}>{c.name}</Txt>
                 </>
               ) : null;

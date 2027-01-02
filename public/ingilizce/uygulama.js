@@ -317,7 +317,7 @@
     ileri: '<path d="M9.500 5.500L16 12l-6.500 6.500"/>',
     tik: '<path class="tik" pathLength="1" d="M5.500 12.500l4.200 4.200L18.500 7.500"/>',
   };
-  /** Yalın işaretler. Anlam taşıyan simge boyalıdır, Dock.simge ve Dock.im çizer (ortak/simge.js) */
+  /** Yalın işaretler. Anlam taşıyan simgeyi Dock.simge ve Dock.im çizer (ortak/simge.js) */
   const ikon = (k, z = 24, renk = 'currentColor') => `<svg class="ik" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color:${renk}" aria-hidden="true">${IKON[k]}</svg>`;
   const cubuk = '<span class="cubuk" aria-hidden="true"><i></i><i></i><i></i></span>';
   const calIkon = (z, renk) => ikon('cal', z, renk) + cubuk;
@@ -411,7 +411,10 @@
   // ---- ortak parçalar ----
   let logoCizim;
   const logo = () => el('span', { class: 'logo', html: logoCizim, 'aria-hidden': 'true' });
-  const marka = () => el('h1', { class: 'marka' }, logo(), AD);
+  /** hafta: ana ekranda logonun yerinde haftanın küçük halkası durur */
+  const marka = (hafta) => el('h1', { class: 'marka' }, hafta || logo(), AD);
+  /** Haftanın küçük halkası, ana ekranda uygulamanın adının yanında */
+  const kHalka = (parca, sirada, etiket) => el('span', { class: 'kHalka', role: 'img', 'aria-label': etiket, html: Dock.halkaSvg(parca, { sirada, sade: true }) });
   /** Haftanın halkası: g gününün haftasında çalışılan her gün bir parça, hedef Günebakan'daki zincirinki. yeni: kendi kendine çizilen parça */
   const haftaHalkasi = (g = bugun(), yeni = false) => {
     const h = Kayit.halka(S, g);
@@ -421,9 +424,25 @@
     const son = h.dolu - 1;
     const sirada = Kayit.pazartesi(g) === Kayit.pazartesi(bugun()) && Kayit.basladi(S, g) ? Dock.siradaki(h, (new Date(`${bugun()}T00:00:00Z`).getUTCDay() + 6) % 7) : -1;
     return el('div', { class: h.hedef && h.dolu === h.hedef ? 'halka tam' : 'halka', role: 'img', 'aria-label': iki(`Toplam ${t} gün. Bu hafta ${h.n} gün çalıştın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `${cogul(t, 'day')} in total. You studied on ${cogul(h.n, 'day')} this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`) },
-      g === bugun() && !yeni && [el('div', { class: 'gok', html: Dock.gokSvg() }), el('i')],
-      el('div', { html: Dock.halkaSvg(parca, { sirada, yeni: yeni && h.sayilan <= h.hedef ? son : -1, renk: 'var(--sea)', acik: 'var(--dolu)', tarama: 'var(--dsea)' }) }),
+      el('div', { html: Dock.halkaSvg(parca, { sirada, yeni: yeni && h.sayilan <= h.hedef ? son : -1 }) }),
       el('div', { class: 'sayi', 'aria-hidden': 'true' }, el('b', {}, t ? String(t) : iki('İlk', 'First')), el('span', {}, t ? iki('gün çalıştın', t === 1 ? 'day studied' : 'days studied') : iki('dersin', 'lesson'))));
+  };
+  /** Haftanın küçük halkası, ana ekranda uygulamanın adının yanında */
+  const kucukHalka = () => {
+    const h = Kayit.halka(S, bugun());
+    return kHalka(Array.from({ length: h.hedef }, (_, i) => (i < h.dolu ? 1 : null)), Kayit.basladi(S, bugun()) ? Dock.siradaki(h, (new Date(`${bugun()}T00:00:00Z`).getUTCDay() + 6) % 7) : -1, iki(`Bu hafta ${h.n} gün çalıştın, ${h.hedef ? `hedefin ${h.hedef} gün` : 'zincirin dinleniyor'}`, `You studied on ${cogul(h.n, 'day')} this week, ${h.hedef ? `your goal is ${cogul(h.hedef, 'day')}` : 'your chain is resting'}`));
+  };
+  /** Ana ekranın başı: dersin konuşması. Adımlar bittikçe senin cümlelerin yanar, sıradaki çerçeveli durur. İlk adım dinlemektir, o bitene kadar yazı görünmez */
+  const konusma = (n) => {
+    const l = H.konusma.slice(0, 6);
+    const benim = l.filter((x) => x.k === 'b').length;
+    const yanik = Math.round((n * benim) / H.gunler.length);
+    let j = 0;
+    return el('div', { class: 'sohbet', lang: n ? 'en' : null, role: 'group', 'aria-label': iki(`${H.ad} konuşması`, `The conversation: ${H.ad}`) }, l.map((x) => {
+      const b = x.k === 'b' ? ++j : 0;
+      const hal = !b ? '' : b <= yanik ? ' yanik' : b === yanik + 1 ? ' sirada' : '';
+      return n ? el('p', { class: `soz${b ? ' benim' : ''}${hal}` }, x.en) : el('p', { class: `soz gizli${b ? ' benim' : ''}${hal}`, 'aria-hidden': 'true' }, el('i', { style: `width:${Math.min(62, 18 + x.en.length * 1.7)}%` }));
+    }));
   };
   /** Halkanın altında yalnızca gerektiği gün duran satır: "2 gün kaldı, 1 boş günün var" (ortak/bosgun.js) */
   const bosSatir = () => {
@@ -433,9 +452,7 @@
   };
   const parcaBoya = (w, on, sira = 0) => {
     const a = tazelik(w);
-    const b = el('i');
-    b.style.opacity = Math.max(0.06, a * a * 0.95).toFixed(2);
-    return el('button', { type: 'button', class: `boya${a <= 0.5 ? ' sol' : ''}${a < 0.2 ? ' bitik' : ''}`, on, style: `--s:${sira}`, 'aria-label': `${w}, ${a <= 0.5 ? iki('solmak üzere', 'fading') : iki('taze', 'fresh')}` }, b, el('b', { lang: 'en' }, w));
+    return el('button', { type: 'button', class: `boya${a <= 0.5 ? ' sol' : ''}${a < 0.2 ? ' bitik' : ''}`, on, style: `--s:${sira}`, 'aria-label': `${w}, ${a <= 0.5 ? iki('solmak üzere', 'fading') : iki('taze', 'fresh')}` }, el('b', { lang: 'en' }, w));
   };
   /** İç ekranın başlığı docklu olursa altında dock durur */
   const docklu = (n) => ([n].flat()[0].setAttribute('data-dock', '1'), n);
@@ -466,7 +483,7 @@
     sayfa(w,
       el('div', { class: 'kelimeBas' }, el('div', {}, el('div', { class: 'buyuk', lang: 'en' }, w), el('div', { class: 'anlam' }, k.tr)), cal1),
       ornekDugme(k),
-      el('p', { class: 'sessiz', style: 'margin-top:12px' }, sonraki <= 0 ? iki('Solmak üzere, bugün boyayabilirsin.', 'It’s about to fade, you can repaint it today.') : sonraki === 1 ? iki('Yarın solmaya başlar.', 'It starts to fade tomorrow.') : iki(`${sonraki} gün sonra solmaya başlar.`, `It starts to fade in ${cogul(sonraki, 'day')}.`)));
+      el('p', { class: 'sessiz', style: 'margin-top:12px' }, sonraki <= 0 ? iki('Solmak üzere, bugün tazeleyebilirsin.', 'It’s about to fade, you can refresh it today.') : sonraki === 1 ? iki('Yarın solmaya başlar.', 'It starts to fade tomorrow.') : iki(`${sonraki} gün sonra solmaya başlar.`, `It starts to fade in ${cogul(sonraki, 'day')}.`)));
     calarken(cal1, () => dizi(() => soyle(w, 0.8), () => soyle(k.en)));
   };
 
@@ -678,7 +695,7 @@
     const solan = solanlar().length;
     const say = (g ? g.kelime : gununKelimeleri(n)).length;
     const l = [];
-    if (solan) l.push([iki(`${solan} solan kelimeyi boya`, `Repaint ${cogul(solan, 'fading word')}`), false]);
+    if (solan) l.push([iki(`${solan} solan kelime`, cogul(solan, 'fading word')), false]);
     if (say) l.push([g && g.kelimeBitti ? iki('Yeni kelimeler', 'New words') : iki(`${say} yeni kelime`, cogul(say, 'new word')), !!(g && g.kelimeBitti)]);
     l.push([`${H.gunler[n].adim}: ${H.gunler[n].ne}`, false]);
     return l;
@@ -698,14 +715,14 @@
     const orta = [];
     if (tam) {
       orta.push(dugme(iki('Hikâyeni yeniden anlat', 'Tell your story again'), () => adimAc(H.gunler.length - 1, eve)));
-      orta.push(el('p', { class: 'sessiz' }, iki(`${seviye()} için ikinci ders henüz hazır değil. Kelimelerin solmaya devam eder, Kelimeler’e girip boyayabilirsin.`, `The second lesson for ${seviye()} isn’t ready yet. Your words keep fading, open Words to repaint them.`)));
+      orta.push(el('p', { class: 'sessiz' }, iki(`${seviye()} için ikinci ders henüz hazır değil. Kelimelerin solmaya devam eder, Kelimeler’e girip tazeleyebilirsin.`, `The second lesson for ${seviye()} isn’t ready yet. Your words keep fading, open Words to refresh them.`)));
     } else if (bugunBitti()) {
       orta.push(el('div', { class: 'tamamlandi' }, el('span', { class: 'kutucuk dolu', html: ikon('tik', 20) }), el('div', {}, el('b', {}, iki('Bugünlük tamam', 'Done for today')), el('span', {}, iki(`Yarın: ${H.gunler[n].adim}`, `Tomorrow: ${H.gunler[n].adim}`)))));
       orta.push(dugme(iki('Sıradakini şimdi yap', 'Do the next one now'), gunBasla, 'dugme bos'));
     } else {
       const y = yarim();
       const surdu = y && (y.i > 0 || y.kuyruk || y.kelimeBitti);
-      orta.push(el('ul', { class: 'bugun' }, maddeler(n).map(([t, bitti]) => el('li', { class: bitti ? 'oldu' : '' }, el('span', { class: bitti ? 'kutucuk dolu' : 'kutucuk', html: bitti ? ikon('tik', 20) : '' }), t, bitti && el('span', { class: 'gizliYazi' }, iki(', bitti', ', done'))))));
+      orta.push(el('p', { class: 'sessiz' }, maddeler(n).filter(([, bitti]) => !bitti).map(([t]) => t).join(', ')));
       orta.push(dugme(surdu ? iki('Kaldığın yerden devam et', 'Carry on where you left off') : iki('Başla', 'Start'), gunBasla));
     }
     // Tek satır önerilir: seviyesini hiç seçmemiş olana önce o, kelime testi ilk dersten sonra
@@ -715,12 +732,12 @@
       : tam && ust1 && !hafta(ust1).adim.length ? [iki(`${ust1} seviyesine bak`, `Look at level ${ust1}`), C.seviyeler[ust1].haftalar[0].ad, seviyeSec]
       : olc && n > 0 ? [olc, iki('3-4 dakikalık test', 'A 3 to 4 minute test'), olcumBasla] : null;
     goster(yon,
-      el('div', { class: 'bas', 'data-ev': '1' }, marka(), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu basSeviye', 'aria-label': iki(`Seviyen ${seviye()}, değiştir`, `Your level is ${seviye()}, change it`), on: seviyeSec }, seviye()), el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Kelimelerim', 'My words'), on: () => kelimelerim(), html: `<i>${Dock.simge('kelime', 30)}</i><span>${iki('Kelimeler', 'Words')}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 32) }))),
-      haftaHalkasi(),
+      el('div', { class: 'bas', 'data-ev': '1' }, marka(kucukHalka()), el('span', { class: 'basSag' }, el('button', { type: 'button', class: 'basKonu basSeviye', 'aria-label': iki(`Seviyen ${seviye()}, değiştir`, `Your level is ${seviye()}, change it`), on: seviyeSec }, seviye()), el('button', { type: 'button', class: 'basKonu', 'aria-label': iki('Kelimelerim', 'My words'), on: () => kelimelerim(), html: `<i>${Dock.simge('kelime', 25)}</i><span>${iki('Kelimeler', 'Words')}</span>` }), el('button', { type: 'button', class: 'yuvarlak', 'aria-label': iki('Ayarlar', 'Settings'), on: ayarlar, html: Dock.simge('ayar', 27) }))),
+      el('div', { class: 'haftaBas' }, el('b', {}, H.ad), el('span', {}, tam ? iki('Ders bitti', 'Lesson finished') : bugunBitti() ? iki(`Sırada ${n + 1}. adım`, `Step ${n + 1} is next`) : iki(`${n + 1}. adım, 12 dakika`, `Step ${n + 1}, 12 minutes`))),
+      konusma(n),
+      el('div', { class: 'adimlar' }, adimlar),
       // Dersler bittiyse bugün yapılacak ders yoktur, söz de çıkmaz
       !tam && bosSatir(),
-      el('div', { class: 'haftaBas' }, el('b', {}, H.ad), el('span', {}, tam ? iki('Ders bitti', 'Lesson finished') : bugunBitti() ? iki(`Sırada ${n + 1}. adım`, `Step ${n + 1} is next`) : iki(`${n + 1}. adım, 12 dakika`, `Step ${n + 1}, 12 minutes`))),
-      el('div', { class: 'adimlar' }, adimlar),
       el('div', { class: 'yigin' }, orta),
       S.uid && oturumBelli && !hesap && el('button', { type: 'button', class: 'serit', on: ayarlar }, Dock.im('kilit'), el('span', {}, el('b', {}, iki('Oturumun kapandı', 'You’ve been signed out')), el('span', {}, iki('Kaydın yalnızca bu cihazda', 'Kept only on this device'))), el('span', { html: ikon('ileri', 22) })),
       bagSor() && el('button', { type: 'button', class: 'serit', 'data-bag': '1', on: () => zincirSec(() => evdeMi() && ana(null)) }, Dock.im('zincir'), el('span', {}, el('b', {}, iki('Zincirine de işlensin mi?', 'Mark your chain too?')), el('span', {}, iki('Zincirini sen seçersin', 'You choose the chain'))), el('span', { html: ikon('ileri', 22) })),
@@ -930,7 +947,7 @@
     iceri(ust(baslik), cizgi(oran), orta, alt);
   }
 
-  // ---- solanları boya ----
+  // ---- solanları tazele ----
   function tekrar(son) {
     const ks = solanlar().slice(0, EN_COK_TEKRAR);
     const kuyruk = ks.map((w) => ({ w, unuttu: false }));
@@ -941,7 +958,7 @@
         sus();
         sonOran = 0;
         return iceri(
-          el('div', { class: 'bitti' }, el('div', { class: 'boyalar sirayla', style: 'justify-content:center' }, ks.map((w, i) => parcaBoya(w, () => de(w), i))), el('h1', {}, ks.length === 1 ? iki('Kelime boyandı', 'Word repainted') : iki(`${ks.length} kelime boyandı`, `${ks.length} words repainted`)), el('p', { class: 'sessiz' }, iki('Hatırladıkların bu kez daha yavaş solacak.', 'The ones you remembered will fade more slowly this time.'))),
+          el('div', { class: 'bitti' }, el('div', { class: 'boyalar sirayla', style: 'justify-content:center' }, ks.map((w, i) => parcaBoya(w, () => de(w), i))), el('h1', {}, ks.length === 1 ? iki('Kelime tazelendi', 'Word refreshed') : iki(`${ks.length} kelime tazelendi`, `${ks.length} words refreshed`)), el('p', { class: 'sessiz' }, iki('Hatırladıkların bu kez daha yavaş solacak.', 'The ones you remembered will fade more slowly this time.'))),
           el('div', { class: 'alt' }, dugme(iki('Devam', 'Continue'), son)),
         );
       }
@@ -965,7 +982,7 @@
     const solan = solanlar();
     const taze = hepsi.filter((w) => !solan.includes(w));
     const grup = (ad, l) => l.length > 0 && [el('h2', {}, ad), el('div', { class: 'boyalar' }, l.map((w, i) => parcaBoya(w, () => kelimeSayfasi(w), i)))];
-    iceri(docklu(ust(iki('Kelimelerim', 'My words'), String(hepsi.length))), el('div', { class: 'orta' }, !hepsi.length && el('p', { style: 'margin-top:8px' }, iki('Henüz kelimen yok. Derste öğrendiklerin burada birikir.', 'No words yet. The ones you learn in lessons collect here.')), grup(iki('Solmak üzere', 'About to fade'), solan), grup(iki('Taze', 'Fresh'), taze)), solan.length > 0 && el('div', { class: 'alt' }, dugme(iki(`${Math.min(solan.length, EN_COK_TEKRAR)} kelimeyi boya`, `Repaint ${cogul(Math.min(solan.length, EN_COK_TEKRAR), 'word')}`), () => tekrar(eve))));
+    iceri(docklu(ust(iki('Kelimelerim', 'My words'), String(hepsi.length))), el('div', { class: 'orta' }, !hepsi.length && el('p', { style: 'margin-top:8px' }, iki('Henüz kelimen yok. Derste öğrendiklerin burada birikir.', 'No words yet. The ones you learn in lessons collect here.')), grup(iki('Solmak üzere', 'About to fade'), solan), grup(iki('Taze', 'Fresh'), taze)), solan.length > 0 && el('div', { class: 'alt' }, dugme(iki(`${Math.min(solan.length, EN_COK_TEKRAR)} kelimeyi tazele`, `Refresh ${cogul(Math.min(solan.length, EN_COK_TEKRAR), 'word')}`), () => tekrar(eve))));
   }
 
   // ---- kelime testi ----
@@ -1602,7 +1619,7 @@
   window.addEventListener('online', () => S && esitle());
   let acilan = bugun();
   window.addEventListener('focus', () => {
-    // Uygulama açık kalıp gün dönerse ana ekrandaki boyalar tazelenir
+    // Uygulama açık kalıp gün dönerse ana ekran tazelenir
     if (S && acilan !== bugun() && evdeMi()) ana(null);
     acilan = bugun();
   });

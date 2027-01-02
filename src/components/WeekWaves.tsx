@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { dalgaDizisi } from '../../ortak/dalga';
 import { formatDay, toDay } from '@/lib/calendar';
 import { color, font } from '@/theme';
+import { Light } from './Light';
 import { Txt } from './ui';
 import { cogul, iki } from '../../ortak/dil';
 
@@ -17,11 +18,10 @@ export function WeekWaves({ width, weeks }: { width: number; weeks: { hafta: str
       <View style={{ flexDirection: 'row' }}>
         {weeks.map((x, i) => <Txt key={x.hafta} maxFontSizeMultiplier={1.1} style={{ width: width / weeks.length, textAlign: 'center', fontFamily: font.heavy, fontSize: 14, lineHeight: 20, color: i === last ? color.ink : color.mute }}>{String(x.n)}</Txt>)}
       </View>
-      <Svg width={width} height={TALL}>
-        <Path d={w.alan} fill={color.tint} />
-        <Path d={w.tara} stroke={color.hatch} strokeWidth={3} strokeLinecap="round" />
-        <Path d={w.cizgi} fill="none" stroke={color.ink} strokeWidth={5} strokeLinejoin="round" />
-      </Svg>
+      <View>
+        <Light width={width} height={TALL} blur={9} strength={0.6}><Path d={w.cizgi} fill="none" stroke={color.dolgu} strokeWidth={7} strokeLinejoin="round" /></Light>
+        <Svg width={width} height={TALL}><Path d={w.cizgi} fill="none" stroke={color.dolgu} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+      </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
         <Txt kind="note">{iki(`${formatDay(toDay(weeks[0].hafta))} haftası`, `week of ${formatDay(toDay(weeks[0].hafta))}`)}</Txt>
         <Txt kind="note">{iki('bu hafta', 'this week')}</Txt>

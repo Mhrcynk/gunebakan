@@ -4,15 +4,15 @@ import { View } from 'react-native';
 
 import { useChain, useStore } from '@/state/store';
 import { color } from '@/theme';
-import { Dawn } from './Dawn';
+import { Spark } from './Spark';
 import { Screen } from './Screen';
 import { Button, Txt } from './ui';
 import { iki } from '../../ortak/dil';
 
-/** Boş yer: ufukta doğmayı bekleyen güneş, ne olduğu ve ne zaman dolacağı. Bütün boş ekranlar böyle görünür */
+/** Boş yer: yanmayı bekleyen halka, ne olduğu ve ne zaman dolacağı. Bütün boş ekranlar böyle görünür */
 export const Empty = ({ title, body, main }: { title: string; body: string; /** Ekranın tek başlığı buysa */ main?: boolean }) => (
   <View style={{ alignItems: 'center', paddingTop: 20 }}>
-    <Dawn />
+    <Spark />
     <Txt kind="title" accessibilityRole={main ? 'header' : undefined} style={{ textAlign: 'center', marginTop: 20 }}>{title}</Txt>
     <Txt style={{ textAlign: 'center', marginTop: 8 }}>{body}</Txt>
   </View>

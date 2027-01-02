@@ -55,7 +55,7 @@ export function Calendar({ value, to, soft, min, max, today, onChange }: Props) 
     <View style={styles.box}>
       <View style={styles.head}>
         <IconButton icon="back" label={iki('Önceki ay', 'Previous month')} onPress={() => first > min && turn(-1)} style={first <= min && { opacity: KAPALI_OK }} />
-        <Swap value={`${months()[monthOf(first)]} ${yearOf(first)}`}>{(t) => <Txt kind="label" accessibilityLiveRegion="polite">{t}</Txt>}</Swap>
+        <Swap value={`${months()[monthOf(first)]} ${yearOf(first)}`}>{(t) => <Txt kind="strong" accessibilityLiveRegion="polite">{t}</Txt>}</Swap>
         <IconButton icon="next" label={iki('Sonraki ay', 'Next month')} onPress={() => month(1) <= max && turn(1)} style={month(1) > max && { opacity: KAPALI_OK }} />
       </View>
       <Animated.View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={[styles.grid, grid]}>
@@ -76,8 +76,8 @@ export function Calendar({ value, to, soft, min, max, today, onChange }: Props) 
           return (
             <Pressable key={i} disabled={off} accessibilityRole="button" accessibilityLabel={formatDayLong(day)} accessibilityState={{ selected: on || inside, disabled: off }} {...aria({ selected: on || inside }, 'button')} onPress={() => onChange(day)} style={styles.cell}>
               {inside && <View style={[styles.band, starts ? { left: day === value ? 4 : 0, borderTopLeftRadius: 18, borderBottomLeftRadius: 18 } : null, ends ? { right: day === to ? 4 : 0, borderTopRightRadius: 18, borderBottomRightRadius: 18 } : null]} />}
-              <View style={[styles.day, day === today && { borderColor: color.ink }, range && on && { borderColor: color.ink, borderWidth: 3, backgroundColor: color.tint }]}>
-                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, opacity: off ? KAPALI : 1, ...(on || inside ? { color: soft?.(day) && !on ? color.onSoft : color.on } : soft?.(day) ? { color: color.mute } : null) }}>{i + 1}</Txt>
+              <View style={[styles.day, day === today && { borderColor: color.ink }, range && on && { borderColor: color.bas, backgroundColor: color.bas }]}>
+                <Txt maxFontSizeMultiplier={1.1} style={{ fontFamily: on || day === today ? font.heavy : font.regular, opacity: off ? KAPALI : 1, ...(on ? { color: color.onBas } : soft?.(day) ? { color: color.mute } : null) }}>{i + 1}</Txt>
               </View>
             </Pressable>
           );
@@ -87,12 +87,12 @@ export function Calendar({ value, to, soft, min, max, today, onChange }: Props) 
   );
 }
 const styles = StyleSheet.create({
-  box: { marginTop: 10, backgroundColor: color.sand, borderRadius: 20, padding: 8 },
+  box: { marginTop: 10, backgroundColor: color.kutu, borderRadius: 24, padding: 8 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  ball: { position: 'absolute', left: 0, top: 0, width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: color.ink, backgroundColor: color.tint },
+  ball: { position: 'absolute', left: 0, top: 0, width: 40, height: 40, borderRadius: 20, backgroundColor: color.bas },
   // Komşu hücreler yarım nokta üst üste biner, aralarında ince çizgi görünmez
-  band: { position: 'absolute', top: 4, height: 36, left: -0.5, right: -0.5, backgroundColor: color.tint },
+  band: { position: 'absolute', top: 4, height: 36, left: -0.5, right: -0.5, backgroundColor: color.template },
   cell: { width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' },
   day: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
 });

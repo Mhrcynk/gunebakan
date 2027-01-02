@@ -4,7 +4,7 @@
  */
 import { cogul, iki } from './dil.js';
 
-/** Bugün boş geçerse halka bu hafta kapanamaz. Bugün'deki kutuda koyu turuncu yazar */
+/** Bugün boş geçerse halka bu hafta kapanamaz. Bugün'deki büyük yerde yazar */
 export const bugunSart = () => iki('Bugün şart', 'Needed today');
 
 /**

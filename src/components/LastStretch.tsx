@@ -1,17 +1,17 @@
 import { Pressable, View } from 'react-native';
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path, Text as SvgText } from 'react-native-svg';
 
-import { Later, MarkShape } from './Figure';
+import { MarkShape } from './Figure';
 import { Press } from './motion';
 import { RingShape } from './Ring';
 import { fit, Txt } from './ui';
 import { type AimState, aimLine } from '@/lib/aim';
 import { dateOf, type Day, formatWeek } from '@/lib/calendar';
-import { type Chain, countIn, daysIn, goalOf, nextIn, livedIn } from '@/lib/chains';
+import { type Chain, countIn, goalOf, nextIn, livedIn } from '@/lib/chains';
 import { BEHIND, type Stop, STRETCH, wayBetween } from '@/lib/lastStretch';
 import { textScale } from '@/lib/look';
 import { type Mark, markIn } from '@/lib/marks';
-import { color } from '@/theme';
+import { color, font } from '@/theme';
 import { cogul, iki } from '../../ortak/dil';
 
 const RAYS = 24;
@@ -43,20 +43,17 @@ export function LastStretch({ chain, stops, tip, scale: k, today, selected, week
   return (
     <View style={{ width: STRETCH.width * k, height: STRETCH.height * k }}>
       <Svg width={STRETCH.width * k} height={STRETCH.height * k} viewBox={`0 0 ${STRETCH.width} ${STRETCH.height}`}>
-        <Path d={rays} stroke={last && countIn(chain, current) ? color.sun : color.faint} strokeWidth={3.4} strokeLinecap="round" />
-        <Path d={wayBetween(way, GAP + RAY + 7)} stroke={color.template} strokeWidth={3} strokeLinecap="round" strokeDasharray="1 8" />
-        {way.map((s, i) => {
-          if (s === end && !last) return <Circle key={s.week} cx={s.x} cy={s.y} r={s.r} fill={color.sand} stroke={color.sun} strokeWidth={3} strokeDasharray="7 9" strokeLinecap="round" />;
+        <Path d={rays} stroke={last && countIn(chain, current) ? color.own : color.template} strokeWidth={3.4} strokeLinecap="round" />
+        <Path d={wayBetween(way, GAP + RAY + 7)} stroke={color.faint} strokeWidth={3} strokeLinecap="round" strokeDasharray="1 8" />
+        {way.map((s) => {
+          if (s === end && !last) return <Circle key={s.week} cx={s.x} cy={s.y} r={s.r} fill={color.kutu} stroke={color.own} strokeWidth={3} strokeDasharray="7 9" strokeLinecap="round" />;
           const mark = marks.find((m) => m.week === s.week);
           return (
             <G key={s.week}>
-              {s.week === selected && !last && <Circle cx={s.x} cy={s.y} r={s.r + 6} fill={color.tint} />}
-              {s.week > current ? (
-                <Later cx={s.x} cy={s.y} r={s.r} date={dateOf(s.week)} />
-              ) : (
-                <RingShape cx={s.x} cy={s.y} r={s.r} n={countIn(chain, s.week)} goal={goalOf(chain, s.week)} days={daysIn(chain, s.week)} num={dateOf(s.week)} seed={i + 4} bare next={nextIn(chain, s.week, today)} />
-              )}
-              {shared?.includes(s.week) && <Circle cx={s.x + s.r * 0.86} cy={s.y - s.r * 0.86} r={6.5} fill={color.white} stroke={color.sun} strokeWidth={3} />}
+              {s.week === selected && !last && <Circle cx={s.x} cy={s.y} r={s.r + 9} fill={color.kutu} />}
+              <RingShape cx={s.x} cy={s.y} r={s.r} n={countIn(chain, s.week)} goal={goalOf(chain, s.week)} bare next={nextIn(chain, s.week, today)} past={s.week < current && countIn(chain, s.week) < goalOf(chain, s.week)} />
+              <SvgText x={s.x} y={s.y + s.r * 0.27} textAnchor="middle" fontFamily={font.heavy} fontSize={s.r * 0.76} fill={s.week > current ? color.mute : color.ink}>{dateOf(s.week)}</SvgText>
+              {shared?.includes(s.week) && <Circle cx={s.x + s.r * 0.86} cy={s.y - s.r * 0.86} r={6.5} fill={color.ingilizceBoya} stroke={color.white} strokeWidth={3} />}
               {mark && <MarkShape cx={s.x - s.r * 0.86} cy={s.y - s.r * 0.86} r={8} kind={mark.kind} />}
             </G>
           );

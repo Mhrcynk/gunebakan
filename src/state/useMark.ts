@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 
 import { mondayOf, toISO } from '@/lib/calendar';
 import { Chain, goalOf, isWaiting, nightAsk } from '@/lib/chains';
-import { arcsOf } from '@/lib/pencil';
+import { arcsOf } from '@/lib/arcs';
 import { playDrawing } from '@/lib/sound';
 import { useStore } from './store';
 
 /**
  * "Yaptım": işaretler, halka kapandıysa kutlamayı, değilse gün sayfasını açar.
- * inPlace: gün sayfası açılmaz, parça olduğu yerde karalanır (ana ekrandaki güneş).
+ * inPlace: gün sayfası açılmaz, parça olduğu yerde yanar (Bugün).
  */
 export const useMark = (inPlace = false) => {
   const { state, today, markDay } = useStore();

@@ -17,7 +17,7 @@ import { useChain, useStore } from '@/state/store';
 import { color } from '@/theme';
 import { cogul, iki, kacinci } from '../../../ortak/dil';
 
-/** Herkes haftayı kapatınca: paylar sırayla çizilir, grup halkası boyanır. Her hafta için bir kez */
+/** Herkes haftayı kapatınca: paylar sırayla yanar, grup halkası kapanır. Her hafta için bir kez */
 function Linked() {
   const { id, week: asked } = useLocalSearchParams<{ id: string; week?: string }>();
   const { today, dispatch, together } = useStore();
@@ -42,9 +42,9 @@ function Linked() {
   const r = Math.min(94, (width - 40 - groupSize(0, face)) / 2);
   const names = shortNames(parts.slice(1).map((p) => p.ad));
   return (
-    <Screen ground={color.sand} style={{ flexGrow: 1, justifyContent: 'center' }} footer={<Button title={iki('Tamam', 'OK')} onPress={next} />}>
+    <Screen warm style={{ flexGrow: 1, justifyContent: 'center' }} footer={<Button title={iki('Tamam', 'OK')} onPress={next} />}>
       <View style={{ alignItems: 'center' }}>
-        <GroupRing r={r} face={face} slices={parts} edged play label={iki(`${parts.length} kişilik halka kapandı`, `The ring for ${parts.length} people closed`)} />
+        <GroupRing r={r} face={face} slices={parts} play label={iki(`${parts.length} kişilik halka kapandı`, `The ring for ${parts.length} people closed`)} />
         <Enter y={12} slow delay={after}><Txt kind="title" accessibilityRole="header" style={{ textAlign: 'center', marginTop: 14 }}>{iki('Halkanız kapandı', 'Your shared ring closed')}</Txt></Enter>
         <Enter y={12} slow delay={after + 80}>
           <Txt style={{ textAlign: 'center', marginTop: 8 }}>{parts.length > 2 ? iki(`${andList(['Sen', ...names])}\nbu haftayı kapattınız`, `${andList(['You', ...names])}\nclosed this week`) : iki(`Sen ${countIn(chain, week)}\u00A0gün\n${parts[1]?.ad} ${parts[1] ? countIn(parts[1].chain, week) : 0}\u00A0gün`, `You: ${cogul(countIn(chain, week), 'day')}\n${parts[1]?.ad}: ${cogul(parts[1] ? countIn(parts[1].chain, week) : 0, 'day')}`)}</Txt>

@@ -12,7 +12,7 @@ type Name = keyof typeof FILES;
 const players: Partial<Record<Name, AudioPlayer>> = {};
 let prepared = false;
 
-/** Kalem sesi telefonun sessiz tuşuna uyar ve çalan müziği kesmez */
+/** Günün sesi (araclar/sesler.py) telefonun sessiz tuşuna uyar ve çalan müziği kesmez */
 export const playDrawing = (index: number, closes: boolean, sound: boolean, arcs = 4) => {
   if (Platform.OS !== 'web') {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -29,7 +29,7 @@ export const playDrawing = (index: number, closes: boolean, sound: boolean, arcs
     Promise.resolve(player.seekTo(0)).catch(() => {});
     player.play();
   } catch {
-    // Ses çalınamazsa çizim yine sürer
+    // Ses çalınamazsa parça yine yanar
   }
 };
 export const stopDrawing = () => Object.values(players).forEach((p) => p?.pause());

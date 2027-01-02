@@ -1,28 +1,25 @@
 import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { LOGO_CIZGI, LOGO_DAIRE, LOGO_KARE } from '../../ortak/logo';
-import { LOGO_ICI } from '../../ortak/renk';
+import { LOGO_HALKA, LOGO_ISIK, LOGO_KALIN, LOGO_KARE } from '../../ortak/logo';
 import { color } from '@/theme';
 import { Txt } from './ui';
 
 export const APP_NAME = 'Günebakan';
 
-/** Uygulama simgesinin zeminsiz hâli. Çizimi ortak/logo.js içinde, dock da onu kullanır */
+/** Uygulamanın işareti: kapanmış halka ve ortasındaki ışık (ortak/logo.js) */
 export const Logo = ({ size }: { size: number }) => (
-  <Svg width={size * 0.82} height={size} viewBox={`${LOGO_KARE.x} ${LOGO_KARE.y} ${LOGO_KARE.en} ${LOGO_KARE.boy}`}>
-    <Path d={LOGO_DAIRE} fill={LOGO_ICI} />
-    {LOGO_CIZGI.map((p) => <Path key={p.kalin} d={p.d} fill="none" stroke={p.renk === '#2A2418' ? color.ink : p.renk} strokeWidth={p.kalin} strokeLinecap="round" strokeLinejoin="round" />)}
+  <Svg width={size} height={size} viewBox={`${LOGO_KARE.x} ${LOGO_KARE.y} ${LOGO_KARE.en} ${LOGO_KARE.boy}`}>
+    <Defs><LinearGradient id="logo" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={color.acik} /><Stop offset="1" stopColor={color.dolgu} /></LinearGradient></Defs>
+    <Path d={LOGO_HALKA} fill="none" stroke={color.dolgu} strokeWidth={LOGO_KALIN} strokeLinecap="round" />
+    <Circle {...LOGO_ISIK} fill="url(#logo)" />
   </Svg>
 );
 
-/** Işınlar yalnızca yukarıda olduğu için halkanın ortası çizimin ortasından aşağıda kalır; o kadar yukarı alınır ki halka ile ad aynı hizada dursun */
-export const HALKA_PAYI = (257 - (LOGO_KARE.y + LOGO_KARE.boy / 2)) / LOGO_KARE.boy;
-
 /** Logo ve hemen yanında uygulamanın adı, tek satır */
 export const Brand = ({ size }: { size: number }) => (
-  <View accessible accessibilityRole="header" accessibilityLabel={APP_NAME} style={{ flexDirection: 'row', alignItems: 'center', gap: Math.round(size * 0.38) }}>
-    <View style={{ top: -HALKA_PAYI * Math.round(size * 1.66) }}><Logo size={Math.round(size * 1.66)} /></View>
-    <Txt kind="display" numberOfLines={1} maxFontSizeMultiplier={1} style={{ flexShrink: 1, fontSize: size, lineHeight: Math.round(size * 1.32) }}>{APP_NAME}</Txt>
+  <View accessible accessibilityRole="header" accessibilityLabel={APP_NAME} style={{ flexDirection: 'row', alignItems: 'center', gap: Math.round(size * 0.45) }}>
+    <Logo size={Math.round(size * 1.45)} />
+    <Txt kind="title" numberOfLines={1} maxFontSizeMultiplier={1} style={{ flexShrink: 1, fontSize: size, lineHeight: Math.round(size * 1.3) }}>{APP_NAME}</Txt>
   </View>
 );

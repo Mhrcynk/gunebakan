@@ -1,64 +1,81 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { bandsOf } from '@/lib/bands';
-import { DAY, Day, dateOf, daysShort, formatDayLong, toDay, toISO } from '@/lib/calendar';
-import { Chain, needsAll } from '@/lib/chains';
-import { scribble } from '@/lib/pencil';
+import { DAY, Day, daysShort, formatDayLong, toDay, toISO } from '@/lib/calendar';
+import { Chain, endOf, needsAll } from '@/lib/chains';
 import { offOf } from '@/lib/workdays';
 import { color, font } from '@/theme';
+import { Burst } from './Burst';
 import { Press } from './motion';
 import { OffBand } from './OffBand';
+import { LIT, Txt } from './ui';
 import { iki } from '../../ortak/dil';
 
-type Props = { chain: Chain; week: Day; today: Day; size?: number; onToggle?: (day: Day, marked: boolean) => void; /** Tatil ya da izin gününe dokunuldu */ onOff?: (day: Day) => void; /** Arkadaşın satırı: gün adları yazmaz, dokunulmaz */ plain?: boolean };
+const NAME = 22;
+const SPOT = 34;
+/** Gün satırının boyu */
+export const STRIP = NAME + SPOT;
+/** Yapılan yanar, bugün açık bir halkadır, geçmiş ve gelecek ince halka, zincirin dışı küçük bir noktadır */
+function Dot({ marked, now, off, need, out }: { marked: boolean; now: boolean; off: boolean; /** Halka için bu gün de gerek */ need: boolean; out: boolean }) {
+  if (out) return <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: color.template }} />;
+  const size = now ? 18 : 15;
+  if (marked) return <View style={[LIT, { width: size, height: size, borderRadius: size / 2 }]} />;
+  return <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: now ? 3 : 2, borderColor: now ? color.ink : need ? color.own : off ? color.template : color.faint }} />;
+}
 
-/** Haftanın yedi günü, adı ve tarihiyle */
-export function WeekStrip({ chain, week, today, size = 40, onToggle, onOff, plain }: Props) {
-  // Şeridin eni günlerin aralığından bulunur
+type Props = { chain: Chain; week: Day; today: Day; /** Dokunulabilen zincir. Yoksa yalnızca bakılır */ onToggle?: (day: Day, marked: boolean) => void; /** Tatil ya da izin gününe dokunuldu */ onOff?: (day: Day) => void; /** Arkadaşın satırı: gün adları yazmaz, dokunulmaz */ plain?: boolean };
+
+/** Haftanın yedi günü. Geçmiş ve bugünkü güne dokununca işaretlenir */
+export function WeekStrip({ chain, week, today, onToggle, onOff, plain }: Props) {
+  const still = useReducedMotion();
   const [wide, setWide] = useState(0);
-  const step = (wide - size) / 6;
-  // Kalan günlerin hepsi gerekiyorsa yuvarlakları belirginleşir. Arkadaşın satırında gösterilmez
+  const cell = wide / 7;
+  // Ekrandayken işaretlenen günden ışık sıçrar
+  const marks = Array.from({ length: 7 }, (_, i) => !!chain.days[toISO(week + i * DAY)]);
+  const key = marks.map(Number).join('');
+  const [was, setWas] = useState({ week, key });
+  const [spark, setSpark] = useState<{ i: number; n: number } | null>(null);
+  if (was.key !== key || was.week !== week) {
+    const i = was.week === week ? marks.findIndex((m, k) => m && was.key[k] === '0') : -1;
+    setWas({ week, key });
+    setSpark(i < 0 || still ? null : { i, n: (spark?.n ?? 0) + 1 });
+  }
+  // Kalan günlerin hepsi gerekiyorsa halkaları belirginleşir. Arkadaşın satırında gösterilmez
   const all = !plain && needsAll(chain, week, today);
+  const top = plain ? 0 : NAME;
   return (
-    <View onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      {wide > 0 && bandsOf(chain, week).map((b) => <OffBand key={`s${b.i}`} band={b} left={b.i * step} width={(b.n - 1) * step + size} top={21 + size / 2 - 15} height={30} />)}
+    <View accessibilityRole="none" onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', height: top + SPOT }}>
+      {wide > 0 && bandsOf(chain, week).map((b) => <OffBand key={`s${b.i}`} band={b} left={b.i * cell + 2} width={b.n * cell - 4} top={top + SPOT / 2 - 13} height={26} />)}
+      {spark && wide > 0 && <Burst key={spark.n} cx={cell * (spark.i + 0.5)} cy={top + SPOT / 2} r={11} />}
       {daysShort().map((name, i) => {
         const day = week + i * DAY;
-        const marked = !!chain.days[toISO(day)];
-        const off = day > today || day < toDay(chain.start);
-        const isToday = day === today;
-        const need = all && day > today && !marked;
-        const no = marked ? null : offOf(chain, day);
-        if (no === 'hafta') return <View key={name} style={{ width: size, minHeight: 58 }} />;
-        if (no) return (
-          <Press key={name} to={0.94} disabled={!onOff} accessibilityRole={onOff ? 'button' : 'text'} accessibilityLabel={`${formatDayLong(day)}, ${no === 'izin' ? iki('izinlisin', 'day off') : iki('resmi tatil', 'public holiday')}`} onPress={() => onOff?.(day)} style={{ width: size, alignItems: 'center', minHeight: 58 }}>
-            <Text maxFontSizeMultiplier={1.1} style={{ width: size + 16, textAlign: 'center', fontFamily: isToday ? font.heavy : font.regular, fontSize: 13, lineHeight: 18, color: isToday ? color.ink : color.mute }}>{isToday && size >= 36 ? iki('Bugün', 'Today') : name}</Text>
-          </Press>
+        const marked = marks[i];
+        const now = day === today;
+        const out = !marked && (day < toDay(chain.start) || day >= endOf(chain));
+        const off = day > today || out;
+        const no = marked || day >= endOf(chain) ? null : offOf(chain, day);
+        const word = !plain && (
+          <Txt numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ textAlign: 'center', fontFamily: now ? font.bold : font.regular, fontSize: cell < 44 ? 13.5 : 14.5, lineHeight: NAME, color: now ? color.ink : color.mute }}>{name}</Txt>
         );
+        const flex = { flex: 1, minWidth: 0 } as const;
+        // Hafta sonunun yeri boş durur ki günler öteki zincirlerle alt alta gelsin
+        if (no === 'hafta') return <View key={name} style={flex} />;
+        if (no) return <Press key={name} to={0.94} disabled={!onOff} accessibilityRole={onOff ? 'button' : 'text'} accessibilityLabel={`${chain.name}, ${formatDayLong(day)}, ${no === 'izin' ? iki('izinlisin', 'day off') : iki('resmi tatil', 'public holiday')}`} onPress={() => onOff?.(day)} style={[flex, { height: top + SPOT }]}>{word}</Press>;
         return (
           <Press
-            to={0.9}
             key={name}
-            hitSlop={{ left: 5, right: 5 }}
-            style={{ width: size, alignItems: 'center', gap: 3, minHeight: plain ? size : 58 }}
+            to={0.88}
             disabled={off || !onToggle}
             onPress={() => onToggle?.(day, marked)}
             accessibilityRole={onToggle ? 'checkbox' : 'text'}
             accessibilityState={{ checked: marked, disabled: off }}
-            accessibilityLabel={`${formatDayLong(day)}${plain ? (marked ? iki(', işaretli', ', marked') : iki(', boş', ', empty')) : ''}`}
+            accessibilityLabel={`${chain.name}, ${formatDayLong(day)}${now ? iki(', bugün', ', today') : out ? iki(', zincirde değil', ', not in the chain') : day > today ? iki(', henüz gelmedi', ', not here yet') : ''}${plain ? (marked ? iki(', işaretli', ', marked') : iki(', boş', ', empty')) : ''}`}
+            style={flex}
           >
-            {!plain && <Text maxFontSizeMultiplier={1.1} style={{ width: size + 16, textAlign: 'center', fontFamily: isToday ? font.heavy : font.regular, fontSize: 13, lineHeight: 18, color: off ? color.mute : color.ink }}>
-              {isToday && size >= 36 ? iki('Bugün', 'Today') : name}
-            </Text>}
-            <Svg width={size} height={size} viewBox="0 0 40 40">
-              <Circle cx={20} cy={20} r={isToday ? 18.4 : 19} fill={marked ? color.dolgu : color.kutu} stroke={isToday || marked || need ? color.ink : color.faint} strokeWidth={isToday ? 2.8 : marked || need ? 2 : 1.6} />
-              {marked && <Path d={scribble(20, 20, 16.5, i + dateOf(week))} fill="none" stroke={color.hatch} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />}
-            </Svg>
-            {size >= 28 && <Text allowFontScaling={false} style={{ position: 'absolute', bottom: 0, height: size, lineHeight: size, fontFamily: font.heavy, fontSize: Math.min(14.5, size * 0.42), color: marked ? color.on : off && !need ? color.mute : color.ink }}>
-              {dateOf(day)}
-            </Text>}
+            {word}
+            <View style={{ height: SPOT, alignItems: 'center', justifyContent: 'center' }}><Dot marked={marked} now={now} off={off} need={all && day > today && !marked} out={out} /></View>
           </Press>
         );
       })}

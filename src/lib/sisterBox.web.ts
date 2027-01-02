@@ -38,9 +38,9 @@ const take = (): { notes: SisterNotes; work: Work[] } => {
   return { notes, work };
 };
 
-/** Kutudaki bağlar, işlere dokunmadan: ilk çizimde zincirler kendi renginde gelsin */
+/** Kutudaki bağlar, işlere dokunmadan: ilk çizimde bağlı zincirler belli olsun */
 export const peekBox = (): SisterNotes => Object.fromEntries(Object.entries(read()).map(([id, { ac: _a, bas: _b, giden: _g, satir: _s, ...note }]) => [id, note]));
-/** Hesaptan en son gelen bağlar. Hesap açılana kadar bunlar görünür, yoksa bağlı zincir her açılışta önce turuncu sonra kendi renginde gelirdi */
+/** Hesaptan en son gelen bağlar. Hesap açılana kadar bunlar görünür, yoksa bağlı zincir her açılışta önce bağsız görünürdü */
 const LAST = 'bag/v1';
 export const lastNotes = (uid: string | null): SisterNotes => {
   try {

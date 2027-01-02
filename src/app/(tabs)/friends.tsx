@@ -1,16 +1,18 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Box } from '@/components/Box';
 import { EmptySeat } from '@/components/Duo';
-import { Dawn } from '@/components/Dawn';
+import { Spark } from '@/components/Spark';
 import { Fold } from '@/components/Fold';
 import { GroupRing } from '@/components/GroupRing';
 import { Press } from '@/components/motion';
 import { Calls } from '@/components/News';
 import { PersonRow, WhatTheySee } from '@/components/Person';
 import { Screen } from '@/components/Screen';
-import { Chevron, TabHead } from '@/components/Head';
+import { SharedHero } from '@/components/SharedHero';
+import { Chevron, Corner, EDGE, TabHead, topRoom } from '@/components/Head';
 import { Button, IconButton, Txt } from '@/components/ui';
 import { DAY, formatDay, localToday, mondayOf } from '@/lib/calendar';
 import { isLive } from '@/lib/chains';
@@ -35,7 +37,7 @@ export default function Friends() {
     <Screen>
       <Top />
       <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-        <Dawn><EmptySeat size={116} /></Dawn>
+        <Spark><EmptySeat size={92} /></Spark>
         <Txt style={{ textAlign: 'center', marginTop: 16 }}>{iki('Bir zinciri en çok dört kişi yan yana yürütür, herkes kendi halkasını kapatır. Birbirinizi görebilmeniz için ikinizin de Google ile girmesi gerekir.', 'Up to four people run a chain side by side, and everyone closes their own ring. You both need to sign in with Google to see each other.')}</Txt>
       </View>
       {cloud.status !== 'none' && <Button title={iki('Google ile giriş yap', 'Sign in with Google')} onPress={cloud.signIn} disabled={cloud.status === 'loading'} style={{ marginTop: 20 }} />}
@@ -44,12 +46,13 @@ export default function Friends() {
   );
 }
 
-const Top = ({ add }: { add?: boolean }) => <TabHead ring title={iki('Birlikte', 'Together')}>{add && <IconButton ring="full" icon="plus" label={iki('Arkadaş ekle', 'Add a friend')} onPress={() => router.push('/invite')} />}</TabHead>;
+const Top = ({ add }: { add?: boolean }) => <TabHead ring title={iki('Birlikte', 'Together')}>{add && <IconButton ring icon="plus" label={iki('Arkadaş ekle', 'Add a friend')} onPress={() => router.push('/invite')} />}</TabHead>;
 
 function List() {
   const { state, today, together } = useStore();
   const { friends, links } = together;
   const { busy, error, send } = useInvite();
+  const insets = useSafeAreaInsets();
   const week = mondayOf(today);
   const none = !!friends && !friends.length && !links.length;
   const shared = state.chains.filter((c) => isLive(c, today)).flatMap((c) => { const g = together.groupOf(c); return g ? [{ c, g }] : []; });
@@ -64,23 +67,31 @@ function List() {
     const names = shared.filter(({ g }) => g.mates.some((m) => m.uid === uid)).map(({ c }) => c.name);
     return names.length ? andList(names) : iki('Ortak zinciriniz yok', 'No shared chain yet');
   };
+  // İlk ortak zincir ekranın başında büyük durur, ötekiler altında satır satır
+  const lead = shared.find(({ g }) => g.mates.length > 0);
+  const others = shared.filter((x) => x !== lead);
   return (
-    <Screen>
-      <Top add={!!friends && !none} />
+    <Screen light={lead && { top: 290, power: 0.34 }}>
+      {lead ? (
+        <>
+          <SharedHero chain={lead.c} g={lead.g} />
+          {!!friends && <View style={{ position: 'absolute', right: EDGE, top: topRoom(insets.top) }}><Corner ring><IconButton ring icon="plus" label={iki('Arkadaş ekle', 'Add a friend')} onPress={() => router.push('/invite')} /></Corner></View>}
+        </>
+      ) : <Top add={!!friends && !none} />}
       {none && (
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-          <Dawn><EmptySeat size={116} /></Dawn>
+          <Spark><EmptySeat size={92} /></Spark>
           <Txt style={{ textAlign: 'center', marginTop: 16 }}>{iki('Arkadaşına bir bağlantı gönder. Kabul edince burada görünür, sonra istediğin zincirine çağırırsın.', 'Send a friend a link. Once they accept, they appear here and you can invite them to any of your chains.')}</Txt>
           {!!error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{error}</Txt>}
           <Button title={busy ? iki('Bağlantı hazırlanıyor', 'Preparing the link') : iki('Bağlantı gönder', 'Send a link')} disabled={busy} onPress={() => send(true)} style={{ alignSelf: 'stretch', marginTop: 20, marginBottom: 12 }} />
-          <Box rows style={{ alignSelf: 'stretch' }}><Fold icon="kilit" title={iki('Neleri görür?', 'What do they see?')} note={iki('Yalnızca adın ve resmin', 'Only your name and picture')}><WhatTheySee friend /></Fold></Box>
+          <Box rows style={{ alignSelf: 'stretch' }}><Fold title={iki('Neleri görür?', 'What do they see?')} note={iki('Yalnızca adın ve resmin', 'Only your name and picture')}><WhatTheySee friend /></Fold></Box>
         </View>
       )}
       {!friends && <Txt accessibilityLiveRegion="polite" style={{ color: color.mute, marginTop: 8 }}>{iki('Arkadaşların geliyor…', 'Your friends are loading…')}</Txt>}
       {together.closed && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginVertical: 6 }}>{iki('Arkadaş listesi şu an açılamıyor. Biraz sonra yeniden dene.', 'The friends list can’t be opened right now. Try again in a while.')}</Txt>}
       <Calls />
-      {shared.length > 0 && <Head>{iki('Zincirleriniz', 'Your shared chains')}</Head>}
-      <Box rows>{shared.map((x) => (
+      {others.length > 0 && <Head>{lead ? iki('Öteki zincirleriniz', 'Your other shared chains') : iki('Zincirleriniz', 'Your shared chains')}</Head>}
+      <Box rows>{others.map((x) => (
         <Press key={x.c.id} to={0.985} accessibilityRole="button" accessibilityLabel={`${x.c.name}: ${chainNote(x)}`} onPress={() => router.push({ pathname: '/together/[id]', params: { id: x.c.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 70, paddingVertical: 8, borderBottomWidth: 1, borderColor: color.line }}>
           <View style={{ margin: -2.25 }}><GroupRing r={19} slices={x.g.mates.length ? seatsOf(x.c, together.me, x.g, week, today) : [...seatsOf(x.c, together.me, x.g, week, today), { q: 0, empty: true }]} /></View>
           <View style={{ flex: 1 }}>

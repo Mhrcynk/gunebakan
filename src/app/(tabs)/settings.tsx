@@ -13,6 +13,7 @@ import { Button, Card, Txt } from '@/components/ui';
 import { canBackup, loss } from '@/lib/backupFile';
 import { canGrow, useLook } from '@/lib/look';
 import { openPrivacy } from '@/lib/openSister';
+import { openSister } from '@/lib/openSister';
 import { SISTERS } from '@/lib/sisters';
 import { isLive } from '@/lib/chains';
 import { deviceId, stopPush } from '@/lib/push';
@@ -25,10 +26,7 @@ import { color, font } from '@/theme';
 import { cogul, iki } from '../../../ortak/dil';
 import { logoSvg } from '../../../ortak/dock';
 
-const looks = () => ({ cihaz: iki('Cihaza uyar', 'Same as device'), acik: iki('Açık', 'Light'), koyu: iki('Koyu', 'Dark') });
-const Head = ({ children }: { children: string }) => <Txt kind="label" accessibilityRole="header" style={{ marginTop: 24 }}>{children}</Txt>;
-
-/** Ben: adın ve resmin, yardımcı uygulamalar, ayarlar. Yılın güneşi ve biten zincirler Yıl'dadır. Hesaptan çıkış en altta durur */
+/** Ben: son cümlen, adın ve resmin, yardımcı uygulamalar, ayarlar. Defter ve biten zincirler Yıl'dadır. Hesaptan çıkış en altta durur */
 export default function Settings() {
   const { state, today, dispatch, cloud, together } = useStore();
   const push = usePush();
@@ -40,6 +38,8 @@ export default function Settings() {
   /** Bilgisayarda bağlantı kopyalanınca satırın altında yazar */
   const [sent, setSent] = useState('');
   const [erase, setErase] = useState<'' | 'ask' | 'busy'>('');
+  /** Haftan'da bıraktığın son cümle: ekranın başında durur, dokununca defter açılır */
+  const word = Object.entries(state.cumleler).filter(([, t]) => t).sort(([a], [b]) => (a < b ? 1 : -1))[0]?.[1];
   const live = state.chains.filter((c) => isLive(c, today)).length;
   const mates = state.chains.filter((c) => c.ortak?.kod);
   const friends = together.friends ?? [];
@@ -52,7 +52,12 @@ export default function Settings() {
   };
   return (
     <Screen>
-      <TabHead title={iki('Ben', 'Me')} />
+      {word ? (
+        <Press to={0.99} accessibilityRole="button" accessibilityLabel={iki(`Yazmıştın: ${word}. Defterini aç`, `You wrote: ${word}. Open your notebook`)} onPress={() => router.push('/book')} style={{ paddingTop: 10, paddingBottom: 14 }}>
+          <Txt style={{ color: color.mute }}>{iki('Yazmıştın', 'You wrote')}</Txt>
+          <Txt kind="title" numberOfLines={4} style={{ marginTop: 4, ...(word.length > 60 && { fontSize: 23, lineHeight: 30 }) }}>{word}</Txt>
+        </Press>
+      ) : <TabHead title={iki('Ben', 'Me')} />}
       {cloud.status === 'in' && (
         <Box rows><Press to={0.985} accessibilityRole="button" accessibilityLabel={iki(`${together.me.ad}, adını ve resmini değiştir`, `${together.me.ad}, change your name and picture`)} onPress={() => router.push('/profile')} style={{ paddingVertical: 14 }}>
           <Person pic={together.me.resim} name={together.me.ad} note={cloud.email} noteLines={1} right={<Chevron />} />
@@ -66,21 +71,29 @@ export default function Settings() {
         </Card>
       )}
       {!!cloud.error && <Enter><Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 10 }}>{cloud.error}</Txt></Enter>}
-      <Head>{iki('Yardımcılar', 'Helpers')}</Head>
-      <Box rows>
-      <Row pic={<View style={{ width: 42, flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}>{SISTERS.map((s) => <SvgXml key={s.id} xml={logoSvg(s.id, look.dark)} width={20} height={20} />)}</View>} title={iki('Uygulamalar', 'Apps')} note={iki('Kitap, İngilizce, spor, sigara', 'Books, English, gym, smoking')} onPress={() => router.push('/apps')} />
-      </Box>
-      <Head>{iki('Uygulama', 'App')}</Head>
-      <Box rows>
-      <Row icon="zil" title={iki('Bildirimler', 'Notifications')} note={bell} onPress={() => router.push('/notifications')} />
-      <Row icon="gorunum" title={iki('Görünüm ve dil', 'Look and language')} note={`${looks()[look.g]}${canGrow ? iki(`, ${look.y === 'buyuk' ? 'büyük' : 'normal'} yazı`, `, ${look.y === 'buyuk' ? 'large' : 'normal'} text`) : ''}`} onPress={() => router.push('/look')} />
-      {showsLeave(state.chains, state.izin, today) && <Row icon="takvim" title={iki('İzin günlerin', 'Your days off')} note={leaveNote(state.izin, today)} onPress={() => router.push('/leave')} />}
-      {live > 1 && <Row icon="sirala" title={iki('Sıralama', 'Order')} note={iki('Zincirlerinin Bugün’deki sırası', 'Chain order in Today')} onPress={() => router.push('/order')} />}
-      <Row icon="ses" title={iki('Çizim sesi', 'Drawing sound')} note={iki('Gün işaretlerken çıkan ses', 'When you mark a day')} on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
-      {canBackup && <Row icon="yedek" title={iki('Yedek', 'Backup')} note={iki('Dosyaya al ya da geri yükle', 'Save to a file or restore')} onPress={() => router.push('/backup')} />}
-      <Row icon="soru" title={iki('Nasıl çalışır?', 'How it works')} note={iki('Halka, zincir ve arkadaşlar', 'Rings, chains and friends')} onPress={() => router.push('/how')} />
-      <Row icon="paylas" title={iki('Uygulamayı paylaş', 'Share the app')} note={sent || iki('Bağlantısını gönder', 'Send its link')} onPress={() => shareApp().then((r) => setSent(r === 'copied' ? iki('Bağlantı kopyalandı', 'Link copied') : ''))} />
-      <Row icon="kilit" title={iki('Gizlilik', 'Privacy')} note={iki('Hangi bilgi nerede durur', 'What is kept where')} onPress={openPrivacy} />
+      <View style={{ flexDirection: 'row', marginTop: 22, marginHorizontal: -6 }}>
+        {SISTERS.map((s) => {
+          // Dört adın dördü de iki satırdır, daireler aynı hizada kalır
+          const [first, ...rest] = s.name.split(' ');
+          return (
+            <Press key={s.id} to={0.92} accessibilityRole="link" accessibilityLabel={`${s.name}. ${s.about}`} onPress={() => openSister(s)} style={{ flex: 1, alignItems: 'center', gap: 9 }}>
+              <SvgXml xml={logoSvg(s.id)} width={62} height={62} />
+              <Txt maxFontSizeMultiplier={1.15} style={{ fontFamily: font.heavy, fontSize: 15, lineHeight: 19, textAlign: 'center' }}>{`${first}\n${rest.join(' ')}`}</Txt>
+            </Press>
+          );
+        })}
+      </View>
+      <Box rows style={{ marginTop: 20 }}>
+      <Row title={iki('Uygulama bağla', 'Link an app')} note={iki('Zincirine işler', 'Counts in a chain')} onPress={() => router.push('/apps')} />
+      <Row title={iki('Bildirimler', 'Notifications')} note={bell} onPress={() => router.push('/notifications')} />
+      <Row title={iki('Dil ve yazı', 'Language and text')} note={canGrow ? iki(`Türkçe, ${look.y === 'buyuk' ? 'büyük' : 'normal'} yazı`, `English, ${look.y === 'buyuk' ? 'large' : 'normal'} text`) : iki('Türkçe', 'English')} onPress={() => router.push('/look')} />
+      {showsLeave(state.chains, state.izin, today) && <Row title={iki('İzin günlerin', 'Your days off')} note={leaveNote(state.izin, today)} onPress={() => router.push('/leave')} />}
+      {live > 1 && <Row title={iki('Sıralama', 'Order')} note={iki('Bugün’deki yerleri', 'Order in Today')} onPress={() => router.push('/order')} />}
+      <Row title={iki('Ses', 'Sound')} note={iki('Gün işaretlerken', 'When you mark a day')} on={state.sound} onPress={() => dispatch({ type: 'sound', on: !state.sound })} />
+      {canBackup && <Row title={iki('Yedek', 'Backup')} note={iki('Al ya da yükle', 'Save or restore')} onPress={() => router.push('/backup')} />}
+      <Row title={iki('Nasıl çalışır?', 'How it works')} note={iki('Halka ve zincir', 'Rings and chains')} onPress={() => router.push('/how')} />
+      <Row title={iki('Uygulamayı paylaş', 'Share the app')} note={sent || iki('Bağlantısını gönder', 'Send its link')} onPress={() => shareApp().then((r) => setSent(r === 'copied' ? iki('Bağlantı kopyalandı', 'Link copied') : ''))} />
+      <Row title={iki('Gizlilik', 'Privacy')} note={iki('Ne nerede durur', 'What’s kept where')} onPress={openPrivacy} />
       </Box>
       {cloud.status === 'in' && (
         <View style={{ marginTop: 18 }}>
@@ -94,7 +107,7 @@ export default function Settings() {
             <Txt kind="strong">{iki('Hesabın silinsin mi?', 'Delete your account?')}</Txt>
             <Txt style={{ marginTop: 2 }}>{iki(`Zincirlerin, notların ve yan uygulamalardaki kayıtların Google’dan ve bu cihazdan silinir.${mates.length || friends.length ? ' Arkadaşların artık seni göremez, listelerinden çıkarsın.' : ''} Geri alınamaz. Google ile bir kez daha girmen istenebilir.`, `Your chains, your notes and your records in the side apps are deleted from Google and from this device.${mates.length || friends.length ? ' Your friends can no longer see you, and you leave their lists.' : ''} This can’t be undone. You may be asked to sign in with Google once more.`)}</Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-              <Button small title={erase === 'busy' ? iki('Siliniyor', 'Deleting') : iki('Evet, hepsini sil', 'Yes, delete everything')} icon="cop" look="danger" disabled={erase === 'busy'} onPress={() => { setErase('busy'); cloud.erase().then((ok) => !ok && setErase('ask')); }} />
+              <Button small title={erase === 'busy' ? iki('Siliniyor', 'Deleting') : iki('Evet, hepsini sil', 'Yes, delete everything')} look="danger" disabled={erase === 'busy'} onPress={() => { setErase('busy'); cloud.erase().then((ok) => !ok && setErase('ask')); }} />
               <Button small title={iki('Vazgeç', 'Cancel')} look="text" disabled={erase === 'busy'} onPress={() => setErase('')} />
             </View>
           </Collapse>

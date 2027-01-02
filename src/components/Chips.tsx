@@ -4,13 +4,12 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { SPRING } from '@/lib/motion';
 import { color, font } from '@/theme';
-import { Halka } from './Halka';
 import { aria } from './motion';
 import { Txt } from './ui';
 
 export type Option<T> = { value: T; label: string };
 
-/** Tek seçimlik düğmeler. Dolu halka seçilenin altına kayar. */
+/** Tek seçimlik düğmeler. Krem zemin seçilenin altına kayar. */
 export function Chips<T extends string | number | null>({ options, value, onChange, columns = 2 }: { options: Option<T>[]; value: T; onChange: (v: T) => void; /** Yan yana kaç düğme */ columns?: number }) {
   const [spots, setSpots] = useState<Record<string, LayoutRectangle>>({});
   const at = spots[String(value)];
@@ -31,7 +30,7 @@ export function Chips<T extends string | number | null>({ options, value, onChan
   const pill = useAnimatedStyle(() => ({ opacity: seen.value, transform: [{ translateX: x.value }, { translateY: y.value }] }));
   return (
     <View style={styles.track} accessibilityRole="radiogroup">
-      <Animated.View pointerEvents="none" style={[styles.pill, pill]}>{at && <Halka w={at.width} h={at.height} full />}</Animated.View>
+      <Animated.View pointerEvents="none" style={[styles.pill, pill]}>{at && <View style={{ width: at.width, height: at.height, borderRadius: 25, backgroundColor: color.bas }} />}</Animated.View>
       {options.map((o) => (
         <Pressable
           key={String(o.value)}
@@ -45,14 +44,14 @@ export function Chips<T extends string | number | null>({ options, value, onChan
           }}
           style={[styles.cell, columns !== 2 && { flexBasis: `${Math.floor(100 / columns) - 1}%` }]}
         >
-          <Txt maxFontSizeMultiplier={1.2} style={{ fontFamily: font.heavy, fontSize: 14.5, lineHeight: 20, textAlign: 'center', ...(at && o.value === value && { color: color.on }) }}>{o.label}</Txt>
+          <Txt maxFontSizeMultiplier={1.2} style={{ fontFamily: font.heavy, fontSize: 16, lineHeight: 21, textAlign: 'center', color: color.soft, ...(at && o.value === value && { fontFamily: font.bold, color: color.onBas }) }}>{o.label}</Txt>
         </Pressable>
       ))}
     </View>
   );
 }
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: color.sand, borderRadius: 27, padding: 4 },
-  cell: { flexGrow: 1, flexBasis: '49%', minHeight: 46, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8 },
+  track: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: color.kutu, borderRadius: 29, padding: 4 },
+  cell: { flexGrow: 1, flexBasis: '49%', minHeight: 50, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 8 },
   pill: { position: 'absolute', left: 0, top: 0 },
 });

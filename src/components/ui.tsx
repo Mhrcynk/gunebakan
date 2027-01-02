@@ -1,25 +1,24 @@
 import { Children, ReactNode } from 'react';
-import { StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextProps, TextStyle, View, ViewStyle } from 'react-native';
-import Svg, { G, Path } from 'react-native-svg';
+import { Platform, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextProps, TextStyle, View, ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { birarada } from '../../ortak/metin';
 import { KAPALI, KAPALI_OK } from '../../ortak/renk';
 import { BOYALI } from '../../ortak/boyali';
 import { textScale, useLook } from '@/lib/look';
 import { color, font } from '@/theme';
-import { Halka, HalkaBack, Hue } from './Halka';
 import { Press } from './motion';
 
 export { Chips } from './Chips';
 
 type Kind = 'display' | 'title' | 'body' | 'label' | 'strong' | 'note';
 const kinds: Record<Kind, TextStyle> = {
-  display: { fontFamily: font.heavy, fontSize: 37, lineHeight: 45, letterSpacing: -0.6 },
-  title: { fontFamily: font.heavy, fontSize: 29, lineHeight: 36, letterSpacing: -0.4 },
-  body: { fontFamily: font.regular, fontSize: 16, lineHeight: 23 },
-  label: { fontFamily: font.heavy, fontSize: 16, lineHeight: 23 },
-  strong: { fontFamily: font.heavy, fontSize: 17.5, lineHeight: 24 },
-  note: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: color.mute },
+  display: { fontFamily: font.heavy, fontSize: 38, lineHeight: 46, letterSpacing: -0.6 },
+  title: { fontFamily: font.heavy, fontSize: 28, lineHeight: 35, letterSpacing: -0.3 },
+  body: { fontFamily: font.regular, fontSize: 17, lineHeight: 25 },
+  label: { fontFamily: font.regular, fontSize: 17, lineHeight: 24, color: color.mute },
+  strong: { fontFamily: font.heavy, fontSize: 19, lineHeight: 25 },
+  note: { fontFamily: font.regular, fontSize: 15, lineHeight: 21, color: color.mute },
 };
 const TITLE_CAP = 1.15;
 /** Tarayıcıda telefonun yazı ayarı yoktur: Görünüm'deki seçim yazıyı büyütür. İç içe yazıda boy vermeyen parça olduğu gibi kalır */
@@ -54,26 +53,27 @@ export function Txt({ kind = 'body', style, children, ...rest }: TextProps & { k
 export const fit = (text: string, width: number, size: number, lines = 1): TextStyle => {
   const perLine = lines === 1 ? text.length : Math.max(...text.split(/\s+/).map((w) => w.length), Math.ceil(text.length / lines) + 3);
   // Büyük yazıda başlık ayrıca büyür (Txt), sığacağı yer ona göre hesaplanır
-  const fontSize = Math.min(size, Math.floor(width / (perLine * 0.58) / Math.min(textScale(), TITLE_CAP)));
+  const fontSize = Math.min(size, Math.floor(width / (perLine * 0.55) / Math.min(textScale(), TITLE_CAP)));
   // Büyük İ, Ö ve Ü'nün noktası satırın üstüne değer, kesilmesin. Yazının yeri değişmez
   return { fontSize, lineHeight: Math.round(fontSize * 1.22), paddingTop: 3, marginTop: -3 };
 };
 
 /** Tek satırda durması gereken not: sığmayacaksa kısası yazar. Eni harf sayısından hesaplanır, tarayıcıda yazı ölçülmeden önce de doğrudur */
-export const sized = (say: (short: boolean) => string, width: number, size = 14): string => {
+export const sized = (say: (short: boolean) => string, width: number, size = 15): string => {
   const long = say(false);
-  return long.length * size * 0.52 * textScale() > width ? say(true) : long;
+  return long.length * size * 0.5 * textScale() > width ? say(true) : long;
 };
 
-const SUN: Hue = { boya: color.dolgu };
 type IconName = keyof typeof ICONS;
 const isMark = (n: string): n is IconName => n in ICONS;
-type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName | SimgeName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; /** Yazının rengi, yalnızca yazı düğmesinde */ tint?: string; /** Yan uygulamanın rengi, yalnızca dolu düğmede */ hue?: Hue; accessibilityRole?: 'button' | 'link' };
-/** solid: ekranın ana işi, dolu. outline ve danger: ikinci iş, boş. text: yalnızca yazı */
-export function Button({ title, onPress, look = 'solid', small, icon, iconAfter, accessibilityLabel, style, disabled, tint: own, hue, accessibilityRole = 'button' }: ButtonProps) {
-  const tint = own ?? (look === 'danger' ? color.danger : look === 'solid' ? color.on : color.ink);
+/** Yapılmış olanın zemini: yanan renk ve çevresine vuran ışık */
+export const LIT: ViewStyle = { backgroundColor: color.dolgu, ...(Platform.OS === 'web' && ({ backgroundImage: `linear-gradient(140deg, ${color.acik}, ${color.dolgu})`, boxShadow: `0 0 22px color-mix(in srgb, ${color.dolgu} 42%, transparent)` } as object)) };
+type ButtonProps = { title: string; onPress: () => void; look?: 'solid' | 'outline' | 'text' | 'danger'; small?: boolean; icon?: IconName | SimgeName; iconAfter?: boolean; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; disabled?: boolean; /** Yazının rengi, yalnızca yazı düğmesinde */ tint?: string; accessibilityRole?: 'button' | 'link' };
+/** solid: ekranın ana işi, krem. outline ve danger: ikinci iş, kenarlı. text: yalnızca yazı. Yanan renk düğmede kullanılmaz, o yapılmış demektir (DoneButton) */
+export function Button({ title, onPress, look = 'solid', small, icon, iconAfter, accessibilityLabel, style, disabled, tint: own, accessibilityRole = 'button' }: ButtonProps) {
+  const tint = own ?? (look === 'danger' ? color.danger : look === 'solid' ? color.onBas : look === 'text' ? color.soft : color.ink);
   const { scale } = useLook();
-  const mark = icon && (isMark(icon) ? <Icon name={icon} size={small ? 18 : 22} tint={tint} /> : <Simge name={icon} size={small ? 25 : 29} tint={tint} hue={look === 'solid' ? hue ?? SUN : undefined} />);
+  const mark = icon && (isMark(icon) ? <Icon name={icon} size={small ? 18 : 22} tint={tint} /> : <Simge name={icon} size={small ? 21 : 24} tint={tint} />);
   return (
     <Press
       accessibilityRole={accessibilityRole}
@@ -81,12 +81,11 @@ export function Button({ title, onPress, look = 'solid', small, icon, iconAfter,
       disabled={disabled}
       onPress={onPress}
       hitSlop={small ? 4 : 0}
-      style={[styles.button, look === 'text' && styles.text, small && styles.small, small && look === 'text' && { paddingHorizontal: 8 }, disabled && { opacity: KAPALI }, style]}
-      hoverStyle={look === 'text' ? { backgroundColor: color.sand } : styles.over}
+      style={[styles.button, look === 'text' ? styles.text : styles[look], small && styles.small, small && look === 'text' && { paddingHorizontal: 8 }, disabled && { opacity: KAPALI }, style]}
+      hoverStyle={look === 'solid' ? { backgroundColor: color.hover } : { backgroundColor: color.press }}
     >
-      {look !== 'text' && <HalkaBack full={look === 'solid'} red={look === 'danger'} hue={hue} stroke={look === 'solid' ? 2.5 : 2} lip={small ? 2.5 : 3.5} />}
       {!iconAfter && mark}
-      <Text maxFontSizeMultiplier={1.25} style={grow({ fontFamily: font.heavy, fontSize: small ? 14.5 : look === 'text' ? 15.5 : 17, color: tint, textAlign: 'center' }, scale, small ? 1.12 : 1.25)}>
+      <Text maxFontSizeMultiplier={1.25} style={grow({ fontFamily: look === 'text' ? font.heavy : font.bold, fontSize: small ? 16 : look === 'text' ? 17 : 19, color: tint, textAlign: 'center' }, scale, small ? 1.12 : 1.2)}>
         {birarada(title)}
       </Text>
       {iconAfter && mark}
@@ -113,25 +112,21 @@ export function Icon({ name, size = 24, tint = color.ink }: { name: IconName; si
   );
 }
 export type SimgeName = keyof typeof BOYALI;
-/** Dört uygulamanın boyalı simgesi: kalın çizgi, düz boyalı bir yer. Yalın işaretler (geri, artı, tik) Icon'dadır */
-export function Simge({ name, size = 38, tint = color.ink, hue }: { name: SimgeName; size?: number; tint?: string; /** Dolu düğmenin üstünde düğmenin kendi rengi */ hue?: Hue }) {
-  const b: { boya: string; es?: string; cizgi: string } = BOYALI[name];
+/** Dört uygulamanın çizgi simgesi. Yalın işaretler (geri, artı, tik) Icon'dadır */
+export function Simge({ name, size = 28, tint = color.ink }: { name: SimgeName; size?: number; tint?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 480 480">
-      <G fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <Path d={b.boya} fill={hue?.boya ?? color.simgeBoya} />
-        {!!b.es && <Path d={b.es} fill={color.es} />}
-        <Path d={b.cizgi} stroke={tint} strokeWidth={35} />
-      </G>
+      <Path d={BOYALI[name].cizgi} fill="none" stroke={tint} strokeWidth={size < 24 ? 42 : 36} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
-/** Gezinme tuşu (geri, kapat, oklar) yalın durur. İş yapan tuş halkadır: full ekler, empty sayıyı değiştirir */
-export function IconButton({ icon, label, onPress, style, disabled, ring, size = 40, tint }: { /** Renkli zeminde yalın tuşun rengi */ tint?: string; icon: IconName | SimgeName; label: string; onPress: () => void; disabled?: boolean; ring?: 'full' | 'empty'; /** Halkanın boyu */ size?: number; style?: StyleProp<ViewStyle> }) {
+/** Gezinme tuşu (geri, kapat, oklar) yalın durur. ring: bir şey ekleyen ya da sayıyı değiştiren tuş, yuvarlak zeminli */
+export function IconButton({ icon, label, onPress, style, disabled, ring, size = 44, tint }: { /** Çizginin rengi */ tint?: string; icon: IconName | SimgeName; label: string; onPress: () => void; disabled?: boolean; ring?: boolean; /** Yuvarlak zeminin boyu */ size?: number; style?: StyleProp<ViewStyle> }) {
   return (
-    <Press accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, size > 48 && { width: size, height: size, borderRadius: size / 2 }, disabled && { opacity: KAPALI_OK }, style]} hoverStyle={ring ? styles.over : { backgroundColor: color.press }}>
-      {ring && <View pointerEvents="none" style={{ position: 'absolute', zIndex: -1 }}><Halka w={size} h={size} full={ring === 'full'} stroke={ring === 'full' ? 2.5 : 2} lip={2.5} /></View>}
-      {isMark(icon) ? <Icon name={icon} size={ring ? size / 2 : 26} tint={ring === 'full' ? color.on : tint ?? color.ink} /> : <Simge name={icon} size={30} />}
+    <Press accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={4} to={0.86} style={[styles.icon, size > 48 && { width: size, height: size, borderRadius: size / 2 }, disabled && { opacity: KAPALI_OK }, style]} hoverStyle={ring ? { opacity: 0.8 } : { backgroundColor: color.press }}>
+      <View pointerEvents="none" style={ring && { width: size, height: size, borderRadius: size / 2, backgroundColor: color.template, alignItems: 'center', justifyContent: 'center' }}>
+        {isMark(icon) ? <Icon name={icon} size={ring ? size / 2 : 26} tint={tint} /> : <Simge name={icon} size={26} tint={tint} />}
+      </View>
     </Press>
   );
 }
@@ -141,7 +136,7 @@ export function Field({ label, style, ...rest }: TextInputProps & { label: strin
   return (
     <View style={style as StyleProp<ViewStyle>}>
       <Txt kind="label">{label}</Txt>
-      <TextInput accessibilityLabel={label} placeholderTextColor={color.hint} maxFontSizeMultiplier={1.3} returnKeyType="done" submitBehavior="blurAndSubmit" style={grow(styles.input, scale, 1.3)} {...rest} />
+      <TextInput accessibilityLabel={label} placeholderTextColor={color.hint} maxFontSizeMultiplier={1.3} returnKeyType="done" submitBehavior="blurAndSubmit" style={grow(rest.multiline ? [styles.input, styles.area] : styles.input, scale, 1.3)} {...rest} />
     </View>
   );
 }
@@ -151,11 +146,14 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 54, borderRadius: 28, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, paddingVertical: 10 },
+  button: { minHeight: 58, borderRadius: 30, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10 },
+  solid: { backgroundColor: color.bas },
+  outline: { backgroundColor: color.kutu, borderWidth: 1.5, borderColor: color.own },
+  danger: { backgroundColor: color.kutu, borderWidth: 1.5, borderColor: color.danger },
   text: { minHeight: 46, borderRadius: 23 },
-  small: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 6, gap: 5 },
-  over: { opacity: 0.78 },
+  small: { minHeight: 44, borderRadius: 22, paddingHorizontal: 17, paddingVertical: 6, gap: 6 },
   icon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  input: { minHeight: 54, marginTop: 8, borderWidth: 2, borderColor: color.faint, borderRadius: 18, backgroundColor: color.kutu, fontFamily: font.regular, fontSize: 17.5, color: color.ink, paddingVertical: 13, paddingHorizontal: 16 },
-  card: { backgroundColor: color.sand, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 18 },
+  input: { minHeight: 54, marginTop: 4, borderBottomWidth: 2, borderColor: color.own, borderRadius: 0, backgroundColor: 'transparent', fontFamily: font.heavy, fontSize: 21, color: color.ink, paddingVertical: 10, paddingHorizontal: 0 },
+  area: { marginTop: 8, borderBottomWidth: 0, borderRadius: 20, backgroundColor: color.kutu, fontFamily: font.regular, fontSize: 18, lineHeight: 26, paddingVertical: 15, paddingHorizontal: 18, minHeight: 88, textAlignVertical: 'top' },
+  card: { backgroundColor: color.kutu, borderRadius: 24, paddingHorizontal: 20, paddingVertical: 18 },
 });

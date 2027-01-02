@@ -417,7 +417,7 @@
     return { g: a.g, dk: Math.min(600, gecenDk(a, an)), p: a.p, h: al(false), ...(is && { is }) };
   };
 
-  const Kayit = { isinma, rekor, SIK, haftaSikligi, programSikligi, sikDuzey, eksikler, HAFTA, DINLEN, SPORLAR, bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, birim, goster, kiloYap, sayiYaz, agirlik, saat, sureYazi, hareket, olcu, planlar, planAdi, gunNo, gunSayisi, kurulu, gun, program, kenarda, acilacak, haftaProgrami, sporGunu, kaslari, planKaslari, artis, artisYazi, gucKaslari, seansKaslari, kasSatirlari, onde, yapilan, yapilanYaz, seanslar, setSayisi, sonSeans, siradaki, gecmis, enIyi, tutturdu, hazirla, artanlar, gidis, yapilanHareketler, seansYazi, sporAdi, sporlar, gunDurumu, isaretliGunler, halka, basladi, islenir, haftalar, aylar, acikSay, gecenDk, bitir };
+  const Kayit = { haftaSeanslari, isinma, rekor, SIK, haftaSikligi, programSikligi, sikDuzey, eksikler, HAFTA, DINLEN, SPORLAR, bos, onar, agac, birlestir, ayni, ekle, fark, pazartesi, birim, goster, kiloYap, sayiYaz, agirlik, saat, sureYazi, hareket, olcu, planlar, planAdi, gunNo, gunSayisi, kurulu, gun, program, kenarda, acilacak, haftaProgrami, sporGunu, kaslari, planKaslari, artis, artisYazi, gucKaslari, seansKaslari, kasSatirlari, onde, yapilan, yapilanYaz, seanslar, setSayisi, sonSeans, siradaki, gecmis, enIyi, tutturdu, hazirla, artanlar, gidis, yapilanHareketler, seansYazi, sporAdi, sporlar, gunDurumu, isaretliGunler, halka, basladi, islenir, haftalar, aylar, acikSay, gecenDk, bitir };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kayit;
   else kok.Kayit = Kayit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

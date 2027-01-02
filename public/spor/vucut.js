@@ -1,4 +1,4 @@
-/* Spor Yap: vücut çizimi, önden ve arkadan. Çalışan yer boyanır, düzeyi arttıkça karalama sıklaşır. Kayıt bilmez.
+/* Spor Yap: vücut çizimi, önden ve arkadan. Çalışan yer yanar, düzeyi arttıkça parlar. Kayıt bilmez.
    Noktalar orta çizgiden uzaklık ve yükseklik: sağ yarı yazılır, sol yarı aynasıdır. */
 (function (kok) {
   'use strict';
@@ -27,7 +27,7 @@
       baldir: [[[23, 326], [34, 326], [37, 344], [35, 366], [28, 384], [23, 366]], [[12, 328], [19, 326], [20, 366], [17, 384], [12, 366], [10, 344]]],
     },
   };
-  /** Ön yüzde kaval çizgisi: boyanmaz, dokunulmaz */
+  /** Noktalardan yumuşak eğri */
   const egri = (p, t) => {
     const n = p.length;
     let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
@@ -40,13 +40,12 @@
   const yan = (p, s) => p.map(([x, y]) => [M + s * x, y]);
   const SINIR = egri([...yan(DIS, 1), ...yan(DIS, -1).reverse()], 0.9);
   const YOL = Object.fromEntries(Object.entries(YUZ).map(([t, l]) => [t, Object.entries(l).map(([kas, p]) => [kas, p.flatMap((x) => [1, -1].map((s) => egri(yan(x, s), 0.72))).join('')])]));
-  /** Çalışan yer koyulaşır: 1 açık, 2 orta, 3 tam renk */
-  const KOYU = { 1: 34, 2: 66, 3: 100 };
-  const renk = (z) => (z ? `color-mix(in srgb, var(--sea) ${KOYU[z]}%, var(--g-kutu))` : 'var(--g-vucutBos)');
+  /** Çalışan yer yanar: 1 kor, 2 orta, 3 tam ışık */
+  const renk = (z) => ['var(--g-vucutBos)', 'var(--g-kor)', 'color-mix(in srgb, var(--g-dolgu) 62%, var(--g-kor))', 'var(--g-dolgu)'][z || 0];
   let no = 0;
   /**
    * taraf: 'on' ya da 'arka'. duzey: yer -> 1 açık, 2 orta, 3 koyu. sec: seçili yer, çevresi çizgili.
-   * canli: boyası sonradan belirir. etiket: yer -> okunacak ad, verilirse yerler düğme olur
+   * canli: ışığı sonradan belirir. etiket: yer -> okunacak ad, verilirse yerler düğme olur
    */
   const ciz = (taraf, duzey = {}, { sec = null, canli = false, etiket = null } = {}) => {
     const id = `v${++no}`;
@@ -55,9 +54,11 @@
     const boya = (k) => renk(d(k));
     let o = `<circle cx="100" cy="28" r="21" fill="var(--g-vucut)"/><path d="${SINIR}" fill="var(--g-vucut)"/><clipPath id="${id}"><path d="${SINIR}"/></clipPath><g clip-path="url(#${id})"${canli ? ' class="bel" style="animation-delay:.35s"' : ''}>`;
     // Seçili yer en üsttedir, çevresi belirgindir
-    o += [...L].sort((a, b) => (a[0] === sec) - (b[0] === sec) || !!d(a[0]) - !!d(b[0])).map(([k, y]) => `<path data-kas="${k}" d="${y}" fill="${boya(k)}"${d(k) ? '' : ''} stroke="${sec === k ? 'var(--ink)' : 'var(--g-kutu)'}" stroke-width="${sec === k ? 3.6 : 1.8}" stroke-linejoin="round"${etiket ? ` role="button" tabindex="0" aria-pressed="${sec === k}" aria-label="${etiket(k)}"` : ''}/>`).join('');
+    o += [...L].sort((a, b) => (a[0] === sec) - (b[0] === sec) || !!d(a[0]) - !!d(b[0])).map(([k, y]) => `<path data-kas="${k}" d="${y}" fill="${boya(k)}" stroke="${sec === k ? 'var(--ink)' : 'var(--g-vucut)'}" stroke-width="${sec === k ? 3.6 : 1.8}" stroke-linejoin="round"${etiket ? ` role="button" tabindex="0" aria-pressed="${sec === k}" aria-label="${etiket(k)}"` : ''}/>`).join('');
     o += '</g>';
-    return `<svg viewBox="12 0 176 436"${etiket ? '' : ' aria-hidden="true"'}>${o}</svg>`;
+    // Yanan yerlerin bulanık eşi vücudun çevresine ışık vurur
+    const isik = L.filter(([k]) => d(k) > 1).map(([k, y]) => `<path d="${y}" fill="${boya(k)}"/>`).join('');
+    return `${isik ? `<svg class="isik" viewBox="12 0 176 436" aria-hidden="true">${isik}</svg>` : ''}<svg class="govde" viewBox="12 0 176 436"${etiket ? '' : ' aria-hidden="true"'}>${o}</svg>`;
   };
   const icinde = (p, x, y) => p.reduce((v, [ax, ay], i) => { const [bx, by] = p[(i + p.length - 1) % p.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !v : v; }, false);
   const uzak = (p, x, y) => Math.min(...p.map(([ax, ay], i) => { const [bx, by] = p[(i + 1) % p.length]; const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); return Math.hypot(ax + t * (bx - ax) - x, ay + t * (by - ay) - y); }));

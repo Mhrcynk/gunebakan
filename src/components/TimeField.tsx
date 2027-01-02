@@ -17,7 +17,7 @@ const Cells = ({ title, items, value, onPick }: { title: string; items: string[]
       {items.map((v) => (
         <Press key={v} to={0.88} accessibilityRole="radio" accessibilityState={{ checked: v === value }} accessibilityLabel={`${title} ${v}`} onPress={() => onPick(v)} style={styles.cell}>
           <View style={[styles.dot, v === value && styles.on]}>
-            <Txt maxFontSizeMultiplier={1.1} style={v === value ? { fontFamily: font.heavy, color: color.on } : { fontFamily: font.regular }}>{v}</Txt>
+            <Txt maxFontSizeMultiplier={1.1} style={v === value ? { fontFamily: font.bold, color: color.onBas } : { fontFamily: font.regular }}>{v}</Txt>
           </View>
         </Press>
       ))}
@@ -32,8 +32,8 @@ export function TimeField({ value, onChange }: { value: string; onChange: (v: st
   return (
     <View>
       <View style={styles.row}>
-        <Txt kind="label" style={{ flex: 1 }}>{iki('Hatırlatma saati', 'Reminder time')}</Txt>
-        <Press accessibilityRole="button" accessibilityLabel={iki(`Hatırlatma saati ${value}, değiştir`, `Reminder time ${value}, change`)} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={[styles.box, open && { borderColor: color.ink }]}>
+        <Txt style={{ flex: 1, fontFamily: font.heavy, fontSize: 18 }}>{iki('Hatırlatma saati', 'Reminder time')}</Txt>
+        <Press accessibilityRole="button" accessibilityLabel={iki(`Hatırlatma saati ${value}, değiştir`, `Reminder time ${value}, change`)} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={[styles.box, open && { backgroundColor: color.line }]}>
           <Txt style={styles.text}>{value}</Txt>
         </Press>
       </View>
@@ -48,12 +48,12 @@ export function TimeField({ value, onChange }: { value: string; onChange: (v: st
 }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
-  box: { minHeight: 48, width: 96, borderWidth: 2, borderColor: color.line, borderRadius: 14, backgroundColor: color.white, justifyContent: 'center', alignItems: 'center' },
-  text: { fontFamily: font.heavy, fontSize: 16, color: color.ink, textAlign: 'center' },
-  sheet: { marginTop: 10, backgroundColor: color.sand, borderRadius: 20, padding: 8, paddingBottom: 10 },
+  box: { minHeight: 46, width: 92, borderRadius: 23, backgroundColor: color.template, justifyContent: 'center', alignItems: 'center' },
+  text: { fontFamily: font.heavy, fontSize: 18, color: color.ink, textAlign: 'center' },
+  sheet: { marginTop: 10, backgroundColor: color.kutu, borderRadius: 24, padding: 8, paddingBottom: 10 },
   title: { marginTop: 4, marginLeft: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 6}%`, height: 44, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  on: { borderWidth: 3, borderColor: color.ink, backgroundColor: color.dolgu },
+  on: { backgroundColor: color.bas, borderColor: color.bas },
 });

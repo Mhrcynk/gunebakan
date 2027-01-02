@@ -3,36 +3,35 @@ import { iki } from './dil.js';
 import { simge } from './simge.js';
 
 const STIL = `
-.im { flex: none; width: 42px; height: 42px; display: grid; place-items: center; }
+.im { flex: none; width: 40px; height: 40px; display: grid; place-items: center; }
 .serit > .im + span { flex: 1; min-width: 0; }
-.ayarBas { font-size: 37px; line-height: 45px; margin: 0 0 12px; }
+.ayarBas { font-size: 38px; line-height: 45px; letter-spacing: -.02em; margin: 0 0 12px; }
 .yuvarlak.ayarGeri { width: 48px; height: 48px; margin: 0 0 0 -19px; }
-.ayarKart { background: var(--pale); border-radius: 20px; padding: 18px 20px; margin-bottom: 8px; }
-.ayarKart > b { display: block; font-size: 17.5px; line-height: 24px; }
+.ayarKart { background: var(--g-kutu); border-radius: 24px; padding: 18px 20px; margin-bottom: 8px; }
+.ayarKart > b { display: block; font-size: 18px; line-height: 24px; }
+.ayarKart > p { color: var(--mute); margin-top: 3px; }
 .ayarKart .dugme { margin-top: 14px; min-height: 54px; }
 .ayarKart .kucuk { margin-top: 12px; }
 .ayarKart .kisi { margin-bottom: 0; }
-.ayarSatir { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 10px 16px 10px 14px; text-align: left; border: 2px solid var(--g-line); border-top: 0; border-bottom-width: 1px; background: var(--g-kutu); color: var(--ink); text-decoration: none; }
-/* Art arda gelen satırlar tek kutudadır (Günebakan'daki Box) */
-.ayarSatir:first-child, :not(.ayarSatir) + .ayarSatir { border-top: 2px solid var(--g-line); border-top-left-radius: 26px; border-top-right-radius: 26px; margin-top: 8px; }
-.ayarSatir:not(:has(+ .ayarSatir)) { border-bottom-width: 2px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; }
-.ayarSatir:focus-visible { outline-offset: -5px; }
+/* Satırlar kutusuz, ince çizgiyle ayrılır (Günebakan'daki Row) */
+.ayarSatir { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 10px 0; text-align: left; border: 0; border-bottom: 1px solid var(--g-line); color: var(--ink); text-decoration: none; }
+.ayarSatir:not(:has(+ .ayarSatir)) { border-bottom: 0; }
 .ayarSatir > span { flex: 1; min-width: 0; }
-.ayarSatir b { display: block; font-size: 16px; line-height: 23px; }
-.ayarSatir > span > span { display: block; font-size: 14px; line-height: 20px; color: var(--mute); }
+.ayarSatir b { display: block; font-size: 18px; line-height: 24px; font-weight: 500; }
+.ayarSatir > span > span { display: block; font-size: 15px; line-height: 20px; color: var(--mute); }
 .ayarSatir .kisaAd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ayarSatir > .ik { flex: none; margin-right: -7px; }
-.anahtar2 { flex: none; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--ink); background: var(--g-kutu); position: relative; transition: background-color .2s; }
-.anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--g-template); transition: transform .2s; }
+.ayarSatir > .ik { flex: none; margin-right: -7px; color: var(--mute); }
+.anahtar2 { flex: none; width: 58px; height: 34px; border-radius: 17px; background: var(--g-template); position: relative; transition: background-color .2s; }
+.anahtar2 u { display: block; position: absolute; left: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--g-mute); transition: transform .2s, background-color .2s; }
+[aria-checked=true] > .anahtar2 { background: var(--g-bas); }
+[aria-checked=true] > .anahtar2 u { transform: translateX(24px); background: var(--g-onBas); }
 /* Hesaptaki kayıt beklenirken (kapi.js) */
 .bekleLogo { width: 92px; height: 92px; }
 .bekleLogo svg { display: block; width: 100%; height: 100%; }
-.bekleLogo [stroke="#2A2418"] { stroke: var(--ink); }
 .bekleYazi { margin-top: 14px; color: var(--g-mute); opacity: 0; animation: bekleYazi .3s .9s forwards; }
 @keyframes bekleYazi { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bekleYazi { opacity: 1; } }
 [data-bekle] .sola { margin-top: 10px; max-width: 320px; }
-[aria-checked=true] > .anahtar2 u { transform: translateX(24px); background: var(--g-topuz); }
 `;
 /** Ortak biçim sayfaya bir kez konur */
 export const stilKoy = () => {
@@ -51,7 +50,7 @@ const dugum = (tag, sinif, html) => {
 /** Satırın başındaki simge */
 export const im = (ad) => {
   stilKoy();
-  const i = dugum('i', 'im', simge(ad, 38));
+  const i = dugum('i', 'im', simge(ad, 30));
   i.setAttribute('aria-hidden', 'true');
   return i;
 };

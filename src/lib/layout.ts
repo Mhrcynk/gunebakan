@@ -125,10 +125,10 @@ export const monthLabels = (l: Layout, weeks: Day[], cx: number, cy: number, wid
   return out;
 };
 
-/** Ekrandaki sekizde seçili halka bu kadar büyür, çevresindeki boya da bu kadar taşar */
+/** Ekrandaki sekizde seçili halka bu kadar büyür, çevresindeki ışık da bu kadar taşar */
 export const PICKED = 6;
 export const PICKED_HALO = 7;
-/** Ay adları, ekrandaki sekizde. Seçili halka büyüyünce yanındaki ad, yazı boyaya değmeyene kadar gözün içine çekilir */
+/** Ay adları, ekrandaki sekizde. Seçili halka büyüyünce yanındaki ad, yazı ışığa değmeyene kadar gözün içine çekilir */
 export const screenMonths = (l: Layout, weeks: Day[], cx: number, cy: number, wide: boolean, sel: number, /** Ortadaki halkalarda arkadaşın küçük halkası var: ilk ayın adı ona değmesin */ busy = false): MonthLabel[] => {
   const k = l.radius / 12.5;
   const at = sel < 0 ? null : l.spots[sel];

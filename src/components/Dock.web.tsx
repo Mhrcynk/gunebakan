@@ -6,7 +6,6 @@ import { toISO } from '@/lib/calendar';
 import { dayParts } from '@/lib/chains';
 import { goTab, TabId, tabOf } from '@/lib/tabs';
 import { useStore } from '@/state/store';
-import { color } from '@/theme';
 import type { DockProps } from './Dock';
 
 export { DOCK_SPACE, dockRoom } from './dockSize';
@@ -15,7 +14,7 @@ export { DOCK_SPACE, dockRoom } from './dockSize';
 let leaving: ReturnType<typeof setTimeout> | undefined;
 
 /** Tarayıcıda yan uygulamalarla aynı çubuk (ortak/dock.js): sayfada bir tane durur, ekran değişince yerinden oynamaz. Telefon uygulamasındaki karşılığı Dock.tsx */
-export function Dock({ width, ground = color.white, middle, tab: own, onAgain }: DockProps) {
+export function Dock({ width, middle, tab: own, onAgain }: DockProps) {
   const { state, today, cloud, together } = useStore();
   const focused = useIsFocused();
   const path = usePathname();
@@ -24,7 +23,7 @@ export function Dock({ width, ground = color.white, middle, tab: own, onAgain }:
   const inside = state.entered || state.chains.length > 0 || cloud.status === 'in';
   const { all, left } = dayParts(state.chains, today);
   const ids = JSON.stringify({ hepsi: all.map((c) => c.id), acik: left.map((c) => c.id) });
-  // Yan uygulamalar buradan Günebakan’ın kullanıldığını, girişi, bekleyen çağrıyı ve günün güneşini öğrenir
+  // Yan uygulamalar buradan Günebakan’ın kullanıldığını, girişi, bekleyen çağrıyı ve günün işlerini öğrenir
   useEffect(() => {
     if (!waiting && inside) dockSakla({ hesap: cloud.status === 'in', cagri: calls, gunes: { g: toISO(today), ...JSON.parse(ids) } });
   }, [waiting, inside, cloud.status, calls, today, ids]);
@@ -34,12 +33,12 @@ export function Dock({ width, ground = color.white, middle, tab: own, onAgain }:
   useEffect(() => {
     if (!focused) return;
     clearTimeout(leaving);
-    dockKoy({ aktif: tab, cagri: calls, git: (id: TabId) => go.current(id), en: `${width}px`, x: middle === undefined ? undefined : `${middle}px`, zemin: ground });
+    dockKoy({ aktif: tab, cagri: calls, git: (id: TabId) => go.current(id), en: `${width}px`, x: middle === undefined ? undefined : `${middle}px`});
     return () => {
       clearTimeout(leaving);
       leaving = setTimeout(() => dockKoy(null), 60);
     };
-  }, [focused, tab, calls, width, middle, ground]);
+  }, [focused, tab, calls, width, middle]);
   useEffect(() => dockHazirla('gunebakan'), []);
   return null;
 }

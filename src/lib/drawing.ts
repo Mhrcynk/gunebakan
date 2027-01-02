@@ -1,8 +1,8 @@
-/** Çizimin zamanları, saniye. Ses dosyaları bu sürelere göre üretildi: değişirse sesler de yeniden üretilmeli. */
+/** Halkanın kapanma anının zamanları, saniye: son parça yanar, sonra ışık halkanın ortasına dolar. Ses dosyaları bu sürelere göre üretildi (araclar/sesler.py), değişirse sesler de yeniden üretilmeli */
 export const drawingPlan = (index: number, closes: boolean, arcs = 4) => {
-  const arc = index < arcs ? 0.62 : 0.4;
-  const hatchFrom = arc + 0.25;
-  const hatch = 1.5;
-  const end = closes ? hatchFrom + hatch : arc;
-  return { arc, hatchFrom, hatch, end, total: end + (closes ? 0.55 : 0.28) };
+  const arc = index < arcs ? 0.6 : 0.4;
+  const fillFrom = arc + 0.05;
+  const fill = 0.9;
+  const end = closes ? fillFrom + fill : arc;
+  return { arc, fillFrom, fill, end, total: end + (closes ? 0.45 : 0.25) };
 };

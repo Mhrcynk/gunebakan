@@ -9,6 +9,7 @@ import { openPrivacy } from '@/lib/openSister';
 import { COLUMN, useStage } from '@/lib/stage';
 import { useStore } from '@/state/store';
 import { color } from '@/theme';
+import { Aura } from './Aura';
 import { Brand } from './Brand';
 import { Figure, WIDE } from './Figure';
 import { Enter } from './motion';
@@ -23,14 +24,15 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
   const { width, height, split, full } = useStage();
   const google = cloud.status === 'out';
   // Kısa ekranda (tarayıcı çubukları açıkken) çizim küçülür ki düğmeler görünsün; yine sığmazsa sayfa kayar
-  const art = Math.max(120, Math.min(250, height - insets.top - 590));
+  const art = Math.max(120, Math.min(252, height - insets.top - 600));
   const left = (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top, paddingBottom: Math.max(18, insets.bottom), justifyContent: 'space-between' }}>
-      <View style={{ paddingHorizontal: 24, paddingTop: 16 }}><Brand size={26} /></View>
+      <Aura id="giris" top={insets.top + 90 + art / 2} power={0.8} />
+      <View style={{ paddingHorizontal: 24, paddingTop: 16 }}><Brand size={22} /></View>
       {!waiting && <Slides width={split ? COLUMN - 3 : width} art={art} />}
       {!waiting && (
         <Enter y={12} slow style={{ paddingHorizontal: 24 }}>
-          <View style={{ marginTop: 6, gap: 8 }}>
+          <View style={{ marginTop: 6, gap: 12 }}>
             {google ? (
               <>
                 <Button title={iki('Google ile giriş yap', 'Sign in with Google')} onPress={cloud.signIn} />
@@ -41,7 +43,7 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
             )}
           </View>
           {!!cloud.error && <Txt accessibilityLiveRegion="polite" style={{ color: color.danger, marginTop: 6 }}>{cloud.error}</Txt>}
-          {google && <Txt kind="note" style={{ marginTop: 8, textAlign: 'center', color: color.mute }}>{iki('Girişsiz kayıtlar yalnızca bu cihazda durur.', 'Without signing in, your record stays only on this device.')}</Txt>}
+          {google && <Txt kind="note" style={{ marginTop: 12, textAlign: 'center' }}>{iki('Girişsiz kayıtlar yalnızca bu cihazda durur.', 'Without signing in, your record stays only on this device.')}</Txt>}
           <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
             <Button small title={iki('Nasıl çalışır?', 'How it works')} look="text" onPress={() => router.push('/how')} />
             {google && <Button small title={iki('Gizlilik', 'Privacy')} look="text" onPress={openPrivacy} />}
@@ -53,7 +55,7 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
     </ScrollView>
   );
   return (
-    <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: color.sand }}>
+    <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', backgroundColor: color.white }}>
       <View style={{ width: split ? COLUMN : width }}>{left}</View>
       {split && (
         <View style={styles.year}>
@@ -63,4 +65,4 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
     </View>
   );
 }
-const styles = StyleSheet.create({ year: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: color.white, borderLeftWidth: 3, borderColor: color.ink } });
+const styles = StyleSheet.create({ year: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: color.white, borderLeftWidth: 1, borderColor: color.line } });

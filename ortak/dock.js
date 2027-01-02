@@ -3,11 +3,9 @@
  * Yan uygulamadayken Bugün seçilidir: orada yapılan, bugünün işidir. Hepsi Günebakan'a götürür. Sayfada tek çubuk vardır, ekran değişince yerinde kalır (dockKoy).
  * Yan uygulamalar bunun kopyasını okur: değişince "npm run build:dock". Testi dock.test.ts içinde.
  */
-import { CUBUK } from './cubuk.js';
 import { iki } from './dil.js';
 import { gunesHesap, gunesSvg, gunesYazi } from './gunes.js';
 import { LOGOLAR } from './logolar.js';
-import { cizgiRengi } from './renk.js';
 import { TAKVIM_STIL } from './takvim.js';
 
 import { kapiKarari } from './kapi.js';
@@ -21,7 +19,7 @@ export { aralik, aylar, basHarf, buyut, cogul, dil, dilIle, dilSec, gunYaz, gund
 export { haftaSozu } from './bosgun.js';
 export { birarada } from './metin.js';
 export { DALGA, DALGA_BEKLER, DALGA_BOY, DALGA_EN, dalgaBoyu, dalgaDizisi, dalgaEgrisi, dalgaHaftalari, dalgaNokta, dalgaSozu, dalgaTepe, seyreldi } from './dalga.js';
-export { gokSvg, halkaSvg, siradaki } from './halka.js';
+export { halkaSvg, siradaki } from './halka.js';
 export { eskiSoz, sozListesi, sozYeri } from './soz.js';
 export { surumIzle } from './surum.js';
 export { geceMi, kayip, yedekAl } from './kayit.js';
@@ -40,16 +38,10 @@ export const YERLER = [
 export const yerAdi = (y, cagri) => (y.id === 'birlikte' && cagri ? iki(`${y.ad}, ${cagri} çağrı bekliyor`, `${y.ad}, ${cagri} waiting`) : y.ad);
 
 // ---- çizim ----
-/** Uygulamanın kendi logosu, ana ekranının başındakiyle aynı çizim. Dock için sadeleştirilmez */
-export const logoSvg = (id, koyu) => cizgiRengi(LOGOLAR[id], koyu);
-/** Çubuktaki yerin simgesi. Seçili olan boyanır, ötekiler yalnızca çizgidir. Çizimi araclar/cubuk.mjs */
-export const yerSvg = (id, secili, koyu) => {
-  const c = CUBUK[id];
-  // Ben'de çizgi doğrudan zeminin üstündedir, zemin de görünüme uyar
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${c.kare}" aria-hidden="true">${cizgiRengi((secili ? c.dolu : c.bos).replaceAll('RENK', secili ? '#2A2418' : '#6B6250'), koyu, id === 'ben')}</svg>`;
-};
-/** boy: çubuğun boyu, ekranın alt boşluğu ayrıca eklenir. simge: çizimin boyu */
-export const OLCU = { boy: 56, alt: 8, simge: 30 };
+/** Yan uygulamanın kendi logosu */
+export const logoSvg = (id) => LOGOLAR[id];
+/** boy: çubuğun boyu. alt: ekranın altından uzaklığı, telefonun alt boşluğu büyükse o geçerlidir */
+export const OLCU = { boy: 58, alt: 18 };
 
 // ---- sayfadaki çubuk ----
 const YER = 'dock/v1';
@@ -76,7 +68,7 @@ export const dockSakla = (v) => {
   }
   if (duran) yenile();
 };
-/** Günün güneşi: bu zincir bugün yapıldı. Kalanı kayda yazar, { svg, yazi } verir; o gün Günebakan açılmadıysa null (gunes.js) */
+/** Günün işleri: bu zincir bugün yapıldı. Kalanı kayda yazar, { svg, yazi } verir; o gün Günebakan açılmadıysa null (gunes.js) */
 export const gunesKoy = (zincir, bugun) => {
   const h = gunesHesap(oku().gunes, zincir, bugun);
   if (!h) return null;
@@ -85,7 +77,7 @@ export const gunesKoy = (zincir, bugun) => {
 };
 /** Bugünün işareti geri alındı: sayı artık doğru değildir, Günebakan açılınca yeniden yazar */
 export const gunesSil = () => oku().gunes && dockSakla({ gunes: null });
-/** Bugün'deki düğmeyle gelindi: iş bitince yine Bugün'e dönülür, güneşin yükselişi orada görülür */
+/** Bugün'deki düğmeyle gelindi: iş bitince yine Bugün'e dönülür, öteki işler oradadır */
 let isten = false;
 /** Günebakan'dan bir işle gelindiyse true: ?dalga=1, ?is=1. Adres temizlenir ki yenileyince yeniden açılmasın */
 export const istek = (ad) => {
@@ -121,19 +113,15 @@ export const kapi = (o) => kapiKarari({ veri: !!oku().veri, hesapli: !!oku().hes
 /** Hareketin kuralı: yalnızca yer, boy ve saydamlık değişir, sayfa yeniden dizilmez */
 const STIL = `
 :root { --dkAlt: max(${OLCU.alt}px, env(safe-area-inset-bottom)); }
-.dock { position: fixed; z-index: 4; left: var(--dkX, 50%); bottom: 0; width: min(100%, var(--dkEn, 460px)); height: calc(${OLCU.boy}px + var(--dkAlt)); transform: translateX(-50%); box-sizing: border-box; padding: 0 6px var(--dkAlt); display: flex; background: var(--dkZemin, var(--g-white)); border-top: 1px solid var(--g-line); view-transition-name: cubuk; transition: opacity .16s, visibility 0s; }
-.dock.yok { opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
-body:has(#ekran.renkli) .dock { --dkZemin: var(--pale); }
-.dock a { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: Nunito, Nunito_600SemiBold, sans-serif; font-synthesis: none; font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--g-mute); text-decoration: none; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.dock a[aria-current] { font-family: Nunito, Nunito_900Black, sans-serif; font-weight: 900; color: var(--g-ink); }
-.dock i { position: relative; display: block; width: ${OLCU.simge}px; height: ${OLCU.simge}px; transition: transform .16s; }
-.dock a:active i { transform: scale(.9); }
-.dock svg { display: block; width: 100%; height: 100%; }
-.dock svg + svg { position: absolute; inset: 0; opacity: 0; transform: scale(.86); transition: opacity .18s, transform .22s cubic-bezier(.22, 1, .36, 1); }
-.dock a[aria-current] svg { opacity: 0; }
-.dock a[aria-current] svg + svg { opacity: 1; transform: none; }
-.dock b { position: absolute; top: -2px; right: -8px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--dkZemin, var(--g-white)); background: var(--g-deep); }
-#ekran.dockta { padding-bottom: calc(${OLCU.boy + 14}px + var(--dkAlt)) !important; }
+.dockAlt { position: fixed; z-index: 3; left: var(--dkX, 50%); bottom: 0; width: min(100%, var(--dkEn, 460px)); height: calc(${OLCU.boy + 26}px + var(--dkAlt)); transform: translateX(-50%); background: linear-gradient(transparent, var(--dkZemin, var(--g-white)) 58%); pointer-events: none; transition: opacity .16s; }
+.dock { position: fixed; z-index: 4; left: var(--dkX, 50%); bottom: var(--dkAlt); width: calc(min(100%, var(--dkEn, 460px)) - 32px); height: ${OLCU.boy}px; transform: translateX(-50%); box-sizing: border-box; padding: 5px; display: flex; border-radius: ${OLCU.boy / 2}px; background: var(--dkKutu, var(--g-kutu)); view-transition-name: cubuk; transition: opacity .16s, visibility 0s; }
+.dock.yok, .dock.yok + .dockAlt { opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
+.dock a { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; font-family: Outfit, Outfit_500Medium, sans-serif; font-synthesis: none; font-size: 16px; line-height: 21px; font-weight: 500; color: var(--g-mute); text-decoration: none; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: color .16s; }
+.dock a[aria-current] { font-family: Outfit, Outfit_600SemiBold, sans-serif; font-weight: 600; color: var(--g-onBas); }
+.dock a:active span { opacity: .7; }
+.dock i { position: absolute; z-index: 0; left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / 4); border-radius: 24px; background: var(--g-bas); transform: translateX(calc(var(--dkYer, 0) * 100%)); transition: transform .28s cubic-bezier(.22, 1, .36, 1); }
+.dock b { position: absolute; top: 9px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--g-dolgu); }
+#ekran.dockta { padding-bottom: calc(${OLCU.boy + 24}px + var(--dkAlt)) !important; }
 ::view-transition-old(root), ::view-transition-new(root), ::view-transition-old(cubuk), ::view-transition-new(cubuk) { animation-duration: .2s; }
 @media (prefers-reduced-motion: reduce) { .dock, .dock * { transition: none !important; } }
 ${TAKVIM_STIL}`;
@@ -142,11 +130,11 @@ const kur = () => {
   s.textContent = STIL;
   document.head.append(s);
   // Ana ekrana eklenmiş iPhone'da tarayıcı alt boşluğu 0 bildirebiliyor, yazılar ana ekran çizgisine yapışıyor
-  if (navigator.standalone === true && Math.max(screen.width, screen.height) >= 812) document.documentElement.style.setProperty('--dkAlt', 'max(30px, env(safe-area-inset-bottom))');
+  if (navigator.standalone === true && Math.max(screen.width, screen.height) >= 812) document.documentElement.style.setProperty('--dkAlt', 'max(28px, env(safe-area-inset-bottom))');
   const n = document.createElement('nav');
   n.className = 'dock';
   n.setAttribute('aria-label', iki('Ana bölümler', 'Main sections'));
-  n.innerHTML = YERLER.map((y) => `<a href="/gunebakan/${y.yol}" data-id="${y.id}"><i>${yerSvg(y.id, false)}${yerSvg(y.id, true)}</i><span>${y.ad}</span></a>`).join('');
+  n.innerHTML = `<i aria-hidden="true"></i>${YERLER.map((y) => `<a href="/gunebakan/${y.yol}" data-id="${y.id}"><span>${y.ad}</span></a>`).join('')}`;
   duran = { n, o: null, secili: null };
   n.addEventListener('click', (e) => {
     const a = e.target.closest('a');
@@ -165,14 +153,18 @@ const kur = () => {
     yenile();
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  document.body.append(n);
+  // Çubuğun ardındaki yazı zemine söner
+  const alt = document.createElement('div');
+  alt.className = 'dockAlt';
+  document.body.append(n, alt);
 };
 let geriAl;
 /** Açılmazsa (internet yok) seçim açık olan yere döner */
 const sec = (id) => {
   clearTimeout(geriAl);
   duran.secili = id;
-  for (const a of duran.n.children) a.dataset.id === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+  duran.n.style.setProperty('--dkYer', Math.max(0, YERLER.findIndex((y) => y.id === id)));
+  for (const a of duran.n.querySelectorAll('a')) a.dataset.id === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
   if (id !== duran.o.aktif) geriAl = setTimeout(() => sec(duran.o.aktif), 6000);
 };
 const yenile = () => {
@@ -181,7 +173,7 @@ const yenile = () => {
   const birlikte = n.querySelector('[data-id=birlikte]');
   birlikte.setAttribute('aria-label', yerAdi(YERLER.find((y) => y.id === 'birlikte'), cagri));
   const nokta = birlikte.querySelector('b');
-  if (cagri && !nokta) birlikte.querySelector('i').append(document.createElement('b'));
+  if (cagri && !nokta) birlikte.append(document.createElement('b'));
   if (!cagri && nokta) nokta.remove();
   sec(o.aktif);
 };
@@ -198,7 +190,7 @@ export const dockKoy = (o) => {
   }
   if (!duran) kur();
   duran.o = o;
-  for (const [ad, v] of [['--dkX', o.x], ['--dkEn', o.en], ['--dkZemin', o.zemin]]) v ? duran.n.style.setProperty(ad, v) : duran.n.style.removeProperty(ad);
+  for (const e of [duran.n, duran.n.nextSibling]) for (const [ad, v] of [['--dkX', o.x], ['--dkEn', o.en], ['--dkZemin', o.zemin], ['--dkKutu', o.kutu]]) v ? e.style.setProperty(ad, v) : e.style.removeProperty(ad);
   duran.n.classList.remove('yok');
   yenile();
   if (!o.git) dockHazirla(o.uygulama);

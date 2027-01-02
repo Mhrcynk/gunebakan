@@ -6,7 +6,6 @@ import { logoSvg } from '../../ortak/dock';
 import { aimLine, aimState, doneList } from '@/lib/aim';
 import { Day, mondayOf, toISO } from '@/lib/calendar';
 import { Chain, isWaiting, pagesOf } from '@/lib/chains';
-import { useLook } from '@/lib/look';
 import { openSister } from '@/lib/openSister';
 import { openUrge, urgeNote } from '@/lib/urge';
 import { sisterOf } from '@/lib/sisters';
@@ -20,7 +19,6 @@ import { basHarf, cogul, iki } from '../../ortak/dil';
 /** Zincirin bağları, haftanın altında sırayla: birlikte, ucundaki, defter, izinler ve bağlı uygulama. week: seçilen halkanın haftası */
 export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: number; week: Day; /** Eski ya da gelecek yılın sayfası: bugünü anlatan satırlar durmaz */ past?: boolean }) {
   const { state, today, cloud, together } = useStore();
-  const { dark } = useLook();
   const params = { id: chain.id };
   const g = together.groupOf(chain);
   const now = mondayOf(today);
@@ -41,16 +39,16 @@ export function ChainLinks({ chain, year, week, past }: { chain: Chain; year: nu
   };
   return (
     <Box rows>
-      {withRow && <Row icon="birlikte" oneLine title={joined ? iki(`${namesOf(g!)} ile birlikte`, `With ${namesOf(g!)}`) : iki('Birlikte', 'Together')} note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
+      {withRow && <Row oneLine title={joined ? iki(`${namesOf(g!)} ile birlikte`, `With ${namesOf(g!)}`) : iki('Birlikte', 'Together')} note={mates()} onPress={() => router.push({ pathname: '/together/[id]', params })} />}
       {/* Tek halkalık zincirin ucu kendisidir */}
       {!past && !joined && (tip || doneList(chain).length > 0 || (!chain.archived && chain.weeks !== 1)) && (
-        <Row icon="uc" title={iki('Zincirin ucunda', 'At the end of the chain')} oneLine note={tipNote || iki('Yapacağın bir şey yaz', 'Write something you’ll do')} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
+        <Row title={iki('Zincirin ucunda', 'At the end of the chain')} oneLine note={tipNote || iki('Yapacağın bir şey yaz', 'Write something you’ll do')} onPress={() => router.push({ pathname: g?.mates.length ? '/together/[id]' : tip || doneList(chain).length ? '/aim/[id]' : '/aim-write/[id]', params })} />
       )}
-      {!past && chain.quit && !chain.archived && !isWaiting(chain, today) && <Row icon="dalga" title={iki('Canım çekti', 'I have a craving')} note={urgeNote(chain, link?.sister.id === 'gecer')} onPress={() => openUrge(chain.id, cloud.sisters)} />}
-      {pages > 0 && <Row icon="defter" title={iki('Defter', 'Notebook')} note={iki(`Kapanan haftalardan ${pages} cümle`, `${cogul(pages, 'sentence')} from closed weeks`)} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
-      {!past && chain.archived && <Row icon="bayrak" title={iki('Bu zincir bitti', 'This chain has ended')} note={iki('Yeniden sürdür ya da sil', 'Continue it or delete it')} onPress={() => router.push({ pathname: '/edit/[id]', params })} />}
-      {!past && !chain.archived && isWork(chain, today) && <Row icon="takvim" title={iki('İzin günlerin', 'Your days off')} note={leaveNote(state.izin, today)} onPress={() => router.push('/leave')} />}
-      {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id, dark)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
+      {!past && chain.quit && !chain.archived && !isWaiting(chain, today) && <Row title={iki('Canım çekti', 'I have a craving')} note={urgeNote(chain, link?.sister.id === 'gecer')} onPress={() => openUrge(chain.id, cloud.sisters)} />}
+      {pages > 0 && <Row title={iki('Defter', 'Notebook')} note={iki(`Kapanan haftalardan ${pages} cümle`, `${cogul(pages, 'sentence')} from closed weeks`)} onPress={() => router.push({ pathname: '/book', params: { ...params, year: String(year) } })} />}
+      {!past && chain.archived && <Row title={iki('Bu zincir bitti', 'This chain has ended')} note={iki('Yeniden sürdür ya da sil', 'Continue it or delete it')} onPress={() => router.push({ pathname: '/edit/[id]', params })} />}
+      {!past && !chain.archived && isWork(chain, today) && <Row title={iki('İzin günlerin', 'Your days off')} note={leaveNote(state.izin, today)} onPress={() => router.push('/leave')} />}
+      {link && <Row pic={<SvgXml xml={logoSvg(link.sister.id)} width={42} height={42} />} title={link.sister.name} note={link.week || link.sister.about} onPress={() => openSister(link.sister)} />}
     </Box>
   );
 }

@@ -1,160 +1,64 @@
 /**
- * Dört uygulamanın ortak renkleri, açık ve koyu. Tarayıcıda ortak/gorunum.js bunları --g-<ad> değişkeni yapar,
- * Günebakan src/theme.web.ts ile, yan uygulamalar stil.css ile bu değişkenleri kullanır. iPhone uygulaması src/theme.ts ile doğrudan okur.
- * Yeni renk buraya iki hâliyle eklenir, ekrana renk kodu yazılmaz. Testi gorunum.test.ts içinde.
+ * Beş uygulamanın ortak renkleri: "ışığını halkan versin" (kullanıcı onayladı, 2 Ocak 2027). Şimdilik yalnızca koyu ton vardır.
+ * Kural: krem (bas) dokunulacak yerdir, yanan renk (dolgu) yapılmış olandır, kor sıradaki parçadır, template daha yapılmamıştır. Yanan renk başka anlamda kullanılmaz.
+ * Tarayıcıda ortak/gorunum.js bunları --g-<ad> değişkeni yapar, Günebakan src/theme.web.ts ile, yan uygulamalar stil.css ile kullanır. iPhone uygulaması src/theme.ts ile doğrudan okur.
+ * Yeni renk buraya eklenir, ekrana renk kodu yazılmaz. Testi gorunum.test.ts içinde.
  */
-export const ACIK = {
-  ink: '#2A2418',
-  /** Dolu düğmenin, seçili yerin ve işaretli günün üstündeki yazı. onSoft: aynı yerde ikinci derece yazı */
-  on: '#2A2418',
-  onSoft: '#4F4839',
-  /** Kutunun ve kutudaki boş yerlerin içi: koyuda zeminden bir ton açık */
-  kutu: '#FFFFFF',
-  /** Açık anahtarın topuzu */
-  topuz: '#FFFFFF',
-  /** Dolu düğmenin ve seçili seçeneğin boyası. tint'ten doygundur: tint yüzeydir, üstü taranır */
-  dolgu: '#F6B565',
-  /** Boyalı simgenin yeri. Çizgisi ink olduğundan koyuda dolu düğme gibi parlamaz */
-  simgeBoya: '#F8C583',
-  sun: '#DD8B3F',
-  /** Turuncunun koyusu: taramanın ikinci katı, bekleyen çağrı noktası */
-  deep: '#C2712A',
-  /** Arkadaşın yeşili: iki kişilik simgenin ikinci halkası */
-  es: '#CFE3C0',
-  esKoyu: '#5E9A52',
-  /** Boyalı günün ve dolu halkanın kalem izi: boyasından (dolgu) bir ton koyu, üstündeki sayı rahat okunur */
-  hatch: '#EBA24E',
-  hatchDeep: '#DD8B3F',
-  /** Kendi yazdığın satır: turuncunun zeminde okunan hâli */
-  own: '#9E5917',
-  tint: '#F8D3A2',
-  sand: '#FCEFDD',
-  template: '#A79B80',
-  danger: '#A3341A',
-  /** Silme düğmesinin üstüne gelince */
-  blush: '#FBEAE5',
-  line: '#E4DFD3',
-  faint: '#CFC7B5',
-  mute: '#6B6250',
+export const RENK = {
+  /** Zemin */
+  white: '#0E1220',
+  /** Yazı */
+  ink: '#F6EEDF',
+  mute: '#A9AEBD',
+  soft: '#CDD1DB',
   /** Boş alandaki örnek yazı */
-  hint: '#7D735F',
-  /** Yan uygulamalarda ikinci derece yazı */
-  soft: '#4F4839',
-  /** Bilgisayarda sütunun iki yanı */
-  side: '#EFE7D6',
-  /** Zemin. Koyu düğmenin yazısı da budur */
-  white: '#FFFFFF',
-  /** Dolu düğmenin üstüne gelince */
-  hover: '#443B28',
-  press: 'rgba(42,36,24,0.07)',
-  /** Kutunun yumuşak gölgesi */
-  golge: 'rgba(122,82,24,0.38)',
-  /** Spor Yap'taki vücut: gövde ve daha çalışmamış yer */
-  vucut: '#E9E3D6',
-  vucutBos: '#D6CEBD',
+  hint: '#9298A9',
+  /** Dokunulacak yer: ana düğme, seçili seçenek, seçili sekme. Yazısı koyudur (onBas) */
+  bas: '#F6EEDF',
+  onBas: '#0E1220',
+  hover: '#FFFFFF',
+  /** Yapılmış olan: halkanın parçası, günün noktası, "Yaptın". Ateşin iki ucu: acik en parlak yeri, dolgu gövdesi */
+  acik: '#FFE9B8',
+  dolgu: '#FF9A2A',
+  /** Yanan yerin üstündeki yazı */
+  on: '#1B1203',
+  onSoft: '#4A3510',
+  /** Sıradaki parça: yanmaya hazır kor */
+  kor: '#8F5D22',
+  /** Daha yapılmamış parça */
+  template: '#2A3149',
+  /** Ikinci düğmenin kenarı, öne çıkan söz */
+  own: '#FFBE63',
+  sun: '#FFBE63',
+  /** Kutunun, alanın ve ikinci düğmenin içi: zeminden bir ton açık */
+  kutu: '#1A2034',
+  sand: '#1A2034',
+  /** Seçili satırın zemini */
+  tint: '#2B2A33',
+  line: '#242B40',
+  /** Boş dairenin ve alanın kenarı */
+  faint: '#66708F',
+  danger: '#FF9C85',
+  blush: '#3A2228',
+  press: 'rgba(246,238,223,0.09)',
   /** Alttan açılan sayfanın arkası ve kenarı */
-  veil: 'rgba(42,36,24,0.45)',
-  edge: 'rgba(255,255,255,0)',
-  /** Yan uygulamaların kart zeminleri */
-  gecer: '#EDF5E6',
-  ingilizce: '#E6F1F5',
-  kitap: '#FBEEF0',
-  spor: '#F2EFFA',
-  /** Uygulamalar ekranında her uygulamanın kendi dolu düğmesi: boyası ve taraması. Yan uygulamanın stil.css'indeki --dolu ve --dsea ile aynıdır */
-  gecerBoya: '#A5D386',
-  gecerTara: '#5B8F47',
-  ingilizceBoya: '#8CCAE2',
-  ingilizceTara: '#2F7F9E',
-  kitapBoya: '#F2A5B1',
-  kitapTara: '#A24B5C',
-  sporBoya: '#B9A7EA',
-  sporTara: '#6A58AB',
-  /** Yan uygulamanın göğü: boyasının açık tonu. Telefonun üst şeridi de bu renktir */
-  gecerGok: '#DBEDCF',
-  ingilizceGok: '#D1EAF3',
-  kitapGok: '#FADBE0',
-  sporGok: '#E3DCF7',
-  /** Bugün'ün göğü saate göre (src/components/Sky.tsx). gokYazi, gokIsik: gecede yazı, yıldız ve güneşin çizgisi */
-  gokSabah: '#FCE9D4',
-  gokOgle: '#FDF1CF',
-  gokAksam: '#F9D2B4',
-  gokGece: '#2D3150',
-  gokYazi: '#FFF6EA',
-  gokIsik: '#F8D3A2',
+  veil: 'rgba(4,6,14,0.76)',
+  edge: '#2A3149',
+  /** Bilgisayarda sütunun iki yanı */
+  side: '#090C17',
+  /** Spor Yap'taki vücut: gövde ve daha çalışmamış yer */
+  vucut: '#3B3561',
+  vucutBos: '#2B2746',
+  /** Yan uygulamaların zemini, yanan rengi, parlak ucu, koru, boş parçası, kutusu, yazısı ve ışığın ana ekrandaki adı */
+  gecer: '#0D1714', gecerBoya: '#5FC98B', gecerAcik: '#CFF7D9', gecerKor: '#39704F', gecerBos: '#22382F', gecerKutu: '#1A2B24', gecerYazi: '#9FE3B8',
+  ingilizce: '#0C1522', ingilizceBoya: '#5BAEF5', ingilizceAcik: '#D3EBFF', ingilizceKor: '#2F628F', ingilizceBos: '#223650', ingilizceKutu: '#19273A', ingilizceYazi: '#A4D3FF',
+  kitap: '#1A0F17', kitapBoya: '#F27F9E', kitapAcik: '#FFDCE5', kitapKor: '#8F4660', kitapBos: '#3F2937', kitapKutu: '#2C1C27', kitapYazi: '#FFBACB',
+  spor: '#12101F', sporBoya: '#9A7BF0', sporAcik: '#E6DCFF', sporKor: '#5E4B9C', sporBos: '#2F2A4E', sporKutu: '#211D38', sporYazi: '#C9B8FF',
 };
-/**
- * "Kömür" (kullanıcı seçti, 31 Aralık 2026, önceki "Gece" kahverengiydi). Zemin gri, kutular bir ton açık,
- * dolu yerler açık görünümdeki gibi parlak ve üstündeki yazı koyudur.
- */
-export const KOYU = {
-  ink: '#F3F1EC',
-  on: '#2A2418',
-  onSoft: '#4F4839',
-  kutu: '#212529',
-  topuz: '#FFFFFF',
-  dolgu: '#F3B368',
-  simgeBoya: '#6B4418',
-  sun: '#E8994C',
-  deep: '#C97A34',
-  es: '#35502B',
-  esKoyu: '#7FB568',
-  hatch: '#E2A055',
-  hatchDeep: '#D08A3E',
-  own: '#F2B36F',
-  tint: '#F3BC7C',
-  sand: '#2B3035',
-  template: '#929BA5',
-  danger: '#F0927A',
-  blush: '#3B2624',
-  line: '#444B53',
-  faint: '#7B848E',
-  mute: '#BAC1C9',
-  hint: '#A3ABB4',
-  soft: '#D3D8DD',
-  side: '#0D0F11',
-  white: '#15171A',
-  hover: '#D3D8DD',
-  press: 'rgba(243,241,236,0.1)',
-  golge: 'rgba(0,0,0,0.5)',
-  vucut: '#363C43',
-  vucutBos: '#4A525B',
-  veil: 'rgba(0,0,0,0.62)',
-  edge: '#444B53',
-  gecer: '#22302A',
-  ingilizce: '#1D303B',
-  kitap: '#35252D',
-  spor: '#272338',
-  gecerBoya: '#BBD9A6',
-  gecerTara: '#5B8F47',
-  ingilizceBoya: '#A9D3E2',
-  ingilizceTara: '#2F7F9E',
-  kitapBoya: '#EDB9C1',
-  kitapTara: '#A24B5C',
-  sporBoya: '#C9BBEA',
-  sporTara: '#6A58AB',
-  gecerGok: '#3D463C',
-  ingilizceGok: '#39444A',
-  kitapGok: '#493E42',
-  sporGok: '#403E4C',
-  gokSabah: '#4A3B33',
-  gokOgle: '#464029',
-  gokAksam: '#573A30',
-  gokGece: '#232743',
-  gokYazi: '#FFF6EA',
-  gokIsik: '#F3BC7C',
-};
+/** Yıl sayfasının kâğıdı: yazıcı için beyaz zemin, koyu çizgi (Paper.web.tsx, paperFile.web.ts) */
+export const KAGIT = { ...RENK, white: '#FFFFFF', ink: '#1C2030', mute: '#5B6072', soft: '#3A3F50', dolgu: '#F08A12', acik: '#FFC978', kor: '#F6C98A', template: '#B9BECC', own: '#A3580A', sun: '#F08A12', kutu: '#FFFFFF', sand: '#F3F1EC', line: '#DDDFE6', faint: '#A7ABBA', on: '#1B1203' };
 /** Kapalı düğme ve satırın, basılamayan okun solukluğu. Yazısı seçilir kalır */
-export const KAPALI = 0.55;
-export const KAPALI_OK = 0.4;
-/** Logoların içi iki görünümde de aynı kalır, yalnızca koyu çizgileri değişir */
-export const LOGO_ICI = '#F8D3A2';
+export const KAPALI = 0.5;
+export const KAPALI_OK = 0.35;
 /** Büyük yazı: küçük yazılar ve başlıklar ayrı büyür ki düzen kırılmasın */
 export const BUYUK = { yazi: 1.2, baslik: 1.1 };
-
-const web = typeof document !== 'undefined';
-const ton = (ad, koyu) => (web ? `var(--g-${ad})` : (koyu ? KOYU : ACIK)[ad]);
-/** Çizim metnindeki koyu çizgi rengini görünüme uydurur. Tarayıcıda değişkenle, telefonda renk koduyla. zemin: çizginin altındaki daire de uyar */
-export const cizgiRengi = (svg, koyu = false, zemin = false) => {
-  const o = svg.replace(/#2A2418/gi, ton('ink', koyu)).replace(/#6B6250/gi, ton('mute', koyu));
-  return zemin ? o.replace(/#F8D3A2|#F8C583/gi, ton('simgeBoya', koyu)) : o;
-};

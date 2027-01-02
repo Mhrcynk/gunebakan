@@ -1,4 +1,4 @@
-import { ACIK } from '../../ortak/renk';
+import { KAGIT } from '../../ortak/renk';
 import type { Way } from './paperFile';
 import { CARD } from './ringCard';
 import { PAPER } from './yearPage';
@@ -15,7 +15,7 @@ export const paperWay = (): Way => {
 /** Ana ekrandan açılan iPhone sayfası yazdırma penceresi açmayabilir; orada paylaşma listesindeki Yazdır kullanılır */
 export const canPrint = () => typeof window.print === 'function' && !(home() && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && phone());
 
-/** Ekrandaki kâğıtların çizimi, renkleri açık hâliyle yazılmış */
+/** Ekrandaki kâğıtların çizimi, renkleri kâğıdın renkleriyle yazılmış */
 const drawings = (): string[] =>
   [...document.querySelectorAll('[data-kagit] svg')].map((el) => {
     const svg = el.cloneNode(true) as SVGElement;
@@ -23,7 +23,7 @@ const drawings = (): string[] =>
     svg.setAttribute('width', String(PAPER.width));
     svg.setAttribute('height', String(PAPER.height));
     svg.removeAttribute('style');
-    return svg.outerHTML.replace(/var\(--g-(\w+)\)/g, (_, k: keyof typeof ACIK) => ACIK[k]);
+    return svg.outerHTML.replace(/var\(--g-(\w+)\)/g, (_, k: keyof typeof KAGIT) => KAGIT[k]);
   });
 
 const asData = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(b); });
@@ -32,7 +32,7 @@ let faces: Promise<string> | null = null;
 const fontFaces = () => (faces ??= Promise.all([...document.querySelectorAll<HTMLLinkElement>('link[rel=preload][as=font]')].map(async (l) => {
   const r = await fetch(l.href);
   if (!r.ok) throw new Error('yazi');
-  return `@font-face{font-family:${/900/.test(l.href) ? 'Nunito_900Black' : 'Nunito_600SemiBold'};src:url(${await asData(await r.blob())}) format('woff2')}`;
+  return `@font-face{font-family:${/600/.test(l.href) ? 'Outfit_600SemiBold' : /500/.test(l.href) ? 'Outfit_500Medium' : 'Outfit_400Regular'};src:url(${await asData(await r.blob())}) format('woff2')}`;
 })).then((l) => l.join(''), (e) => { faces = null; throw e; }));
 
 /** Baskıda net dursun: bir nokta 3 piksel, A4'te yaklaşık 216 dpi */

@@ -72,8 +72,8 @@ export function Sheet({ head, children, onClosed }: { head: ReactNode; children:
 const styles = StyleSheet.create({
   bottom: { flexShrink: 1, maxHeight: '92%', justifyContent: 'flex-end' },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  sheet: { backgroundColor: color.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, flexShrink: 1, borderWidth: 1, borderBottomWidth: 0, borderColor: color.edge },
+  sheet: { backgroundColor: color.kutu, borderTopLeftRadius: 32, borderTopRightRadius: 32, flexShrink: 1, borderWidth: 1, borderBottomWidth: 0, borderColor: color.edge },
   card: { width: COLUMN, maxHeight: '100%', borderRadius: 28, borderBottomWidth: 1, overflow: 'hidden' },
-  grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: color.faint, marginBottom: 6 },
-  under: { position: 'absolute', left: 0, right: 0, bottom: -80, height: 80, backgroundColor: color.white },
+  grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: color.template, marginBottom: 6 },
+  under: { position: 'absolute', left: 0, right: 0, bottom: -80, height: 80, backgroundColor: color.kutu },
 });

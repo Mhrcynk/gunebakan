@@ -71,7 +71,7 @@ function AimWrite({ id }: { id: string }) {
   };
   const save = () => (next.ad ? write(next) : setMiss(miss + 1));
   const step = (icon: 'minus' | 'plus', by: number, off: boolean) => (
-    <IconButton ring="empty" size={56} icon={icon} label={by < 0 ? iki('Bir halka az', 'One ring less') : iki('Bir halka çok', 'One ring more')} disabled={off} onPress={() => setN(n + by)} />
+    <IconButton ring size={56} icon={icon} label={by < 0 ? iki('Bir halka az', 'One ring less') : iki('Bir halka çok', 'One ring more')} disabled={off} onPress={() => setN(n + by)} />
   );
   return (
     <Screen

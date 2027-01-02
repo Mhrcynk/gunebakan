@@ -14,7 +14,7 @@ import { Button, Card, Simge, Txt } from './ui';
 import { iki, kucult } from '../../ortak/dil';
 
 type News = { pic?: string; title: string; note: string };
-/** Kum rengi haber kartı. Dar ekranda düğmeler alta iner ki uzun ad bölünmesin */
+/** Haber kartı. Dar ekranda düğmeler alta iner ki uzun ad bölünmesin */
 function Say({ pic, title, note, children, below, mark }: News & { /** Kişi resmi yerine duran simge */ mark?: ReactNode; children: ReactNode; /** Düğmeler hep altta */ below?: boolean }) {
   const narrow = useStage().width < 375 || below;
   return (
