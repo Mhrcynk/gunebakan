@@ -8,7 +8,8 @@ import { Dock, dockRoom } from '@/components/Dock';
 import { Figure, WIDE } from '@/components/Figure';
 import { Frame } from '@/components/Frame';
 import { Ring } from '@/components/Ring';
-import { ChainCard } from '@/components/ChainCard';
+import { Box } from '@/components/Box';
+import { ChainCard, type CardLook } from '@/components/ChainCard';
 import { Sky, skyInk, skySoft } from '@/components/Sky';
 import { News } from '@/components/News';
 import { MomentCard } from '@/components/Moment';
@@ -18,13 +19,12 @@ import { Button, IconButton, Txt } from '@/components/ui';
 import { Welcome } from '@/components/Welcome';
 import { aimState, isNewlyReady } from '@/lib/aim';
 import { chainYear, DAY, Day, formatDayLong, formatWeek, mondayOf, toDay, toISO, WEEK, weeksOfYear } from '@/lib/calendar';
-import { BLANK, Chain, dayOrder, dayParts, goalOf, isLive, isWaiting, nextMoment, nextNudge, shownIn } from '@/lib/chains';
+import { BLANK, Chain, dayOrder, dayParts, goalOf, mustParts, isLive, isWaiting, nextMoment, nextNudge, shownIn } from '@/lib/chains';
 import { dueMonth } from '@/lib/month';
 import { isSeen } from '@/lib/tips';
 import { openUrge } from '@/lib/urge';
 import { sisterOf } from '@/lib/sisters';
 import { useSkyHour } from '@/lib/sky';
-import { touched } from '@/lib/touch';
 import { arcsOf } from '@/lib/pencil';
 import { pendingInvite } from '@/lib/pendingInvite';
 import { toCelebrate } from '@/lib/together';
@@ -66,13 +66,21 @@ function Today() {
   const ago = back?.day === today ? back.weeks : 0;
   const past = ago > 0;
   const shownWeek = week - ago * WEEK;
-  // Şart olan üstte, yapılan altta. Sıra ekrana her gelişte kurulur, işaretlerken kutular yer değiştirmez
+  // Sırası gelen büyük kutuda, bekleyenler altında satır satır, bugün bir şey istemeyenler ve yapılanlar en altta. Ekrana her gelişte kurulur, işaretlerken hiçbir şey yer değiştirmez
   const [visit, setVisit] = useState(0);
   useFocusEffect(useCallback(() => setVisit((n) => n + 1), []));
-  const order = useRef({ key: '', ids: [] as string[] });
+  const order = useRef({ key: '', big: '', wait: [] as string[], rest: [] as string[], done: [] as string[], must: false });
   const orderKey = `${today}|${visit}|${live.map((c) => c.id).join()}`;
-  if (order.current.key !== orderKey) order.current = { key: orderKey, ids: dayOrder(live, today).map((c) => c.id) };
-  const rows = past ? state.chains.filter((c) => shownIn(c, shownWeek)) : order.current.ids.map((id) => live.find((c) => c.id === id)!);
+  if (order.current.key !== orderKey) {
+    const ids = dayOrder(live, today).map((c) => c.id);
+    const asks = new Set(dayParts(live, today).left.map((c) => c.id));
+    const wait = ids.filter((id) => asks.has(id));
+    // Tek zinciri olanın zinciri hep öndedir
+    const big = wait[0] ?? (ids.length === 1 ? ids[0] : '');
+    order.current = { key: orderKey, big, wait: wait.slice(1), rest: ids.filter((id) => id !== big && !asks.has(id)), done: ids.filter((id) => live.some((c) => c.id === id && !!c.days[toISO(today)])), must: mustParts(live, today).left.some((c) => c.id !== big) };
+  }
+  const pick = (ids: string[]) => ids.flatMap((id) => live.find((c) => c.id === id) ?? []);
+  const rows = past ? state.chains.filter((c) => shownIn(c, shownWeek)) : [];
   const older = state.chains.some((c) => mondayOf(toDay(c.start)) < shownWeek);
   const go = (weeks: number) => setBack(weeks ? { day: today, weeks } : null);
   const { all: due, left } = dayParts(state.chains, today);
@@ -169,7 +177,7 @@ function Today() {
   );
 
   // Eski haftada bitmiş zincire de girilir
-  const shown = (past ? rows : live).find((c) => c.id === open) ?? live[0];
+  const shown = (past ? rows : live).find((c) => c.id === open) ?? live.find((c) => c.id === order.current.big) ?? live[0];
   const title = ago === 1 ? iki('Geçen hafta', 'Last week') : past ? iki(`${ago} hafta önce`, `${ago} weeks ago`) : iki('Bugün', 'Today');
   const note = past ? formatWeek(shownWeek) : formatDayLong(today);
   const buttons = [older, past, !past && (live.length > 0 || together.calls.length > 0)].filter(Boolean).length;
@@ -182,10 +190,46 @@ function Today() {
       {!past && (live.length > 0 || together.calls.length > 0) && <IconButton ring="full" icon="plus" label={iki('Yeni zincir ekle', 'Add a new chain')} onPress={add} />}
     </TabHead>
   );
+  const card = (c: Chain, look: CardLook, top = false) => (
+    <ChainCard
+      key={`${c.id}-${shownWeek}`}
+      chain={c}
+      look={look}
+      top={top}
+      tidy={order.current.done.includes(c.id)}
+      arrow={split}
+      sister={past ? undefined : sisterOf(cloud.sisters, c.id)?.sister}
+      weekLines={state.cumleler}
+      last={open === c.id}
+      week={shownWeek}
+      today={today}
+      width={lane - EDGE * 2}
+      group={past ? null : together.withOthers(c)}
+      invited={!past && !!together.groupOf(c) && !together.withOthers(c)}
+      on={split && c.id === shown?.id}
+      fresh={!known.current.has(c.id)}
+      first={first && look === 'big'}
+      onSeen={() => {
+        if (!known.current.has(c.id)) setOpen(c.id);
+        known.current.add(c.id);
+      }}
+      onDay={(d) => {
+        setOpen(c.id);
+        if (d === today) mark(c);
+        else togglePast(c, d);
+      }}
+      onOff={(d) => router.push({ pathname: '/off/[day]', params: { day: toISO(d) } })}
+      onNote={() => mark(c)}
+      onUrge={() => openUrge(c.id, cloud.sisters)}
+      onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
+      onOpen={() => enter(c)}
+    />
+  );
+  const word = nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />;
   const body = (
     <>
       {!past && <News />}
-      {!past && (nudge ? <MomentCard nudge={nudge} /> : <HomeTipCard tip={tip} onClose={close} />)}
+      {!past && !live.length && word}
       {!past && live.length === 0 && !cloud.fetching && !together.calls.length && (
         <View style={{ paddingTop: 20, paddingHorizontal: 24, alignItems: 'center' }}>
           <Ring bare size={168} n={3} goal={4} next />
@@ -197,39 +241,15 @@ function Today() {
       )}
       {cloud.fetching && live.length === 0 && <Txt style={{ textAlign: 'center', paddingTop: 40, color: color.mute }}>{iki('Zincirlerin geliyor…', 'Your chains are loading…')}</Txt>}
       {past && !rows.length && <Txt style={{ textAlign: 'center', paddingTop: 40, paddingHorizontal: 24, color: color.mute }}>{iki('Bu haftada süren zincirin yoktu.', 'You had no chain running this week.')}</Txt>}
-      {rows.length > 0 && (
+      {past ? (
+        rows.length > 0 && <View style={{ marginHorizontal: EDGE }}>{rows.map((c) => card(c, 'card'))}</View>
+      ) : live.length > 0 && (
         <View style={{ marginHorizontal: EDGE }}>
-            {rows.map((c, i) => (
-              <ChainCard
-                key={`${c.id}-${shownWeek}`}
-                chain={c}
-                sister={past ? undefined : sisterOf(cloud.sisters, c.id)?.sister}
-                weekLines={state.cumleler}
-                last={open === c.id}
-                week={shownWeek}
-                today={today}
-                width={lane - EDGE * 2}
-                group={past ? null : together.withOthers(c)}
-                invited={!past && !!together.groupOf(c) && !together.withOthers(c)}
-                on={split && c.id === shown?.id}
-                fresh={!known.current.has(c.id)}
-                first={first && !i}
-                onSeen={() => {
-                  if (!known.current.has(c.id)) setOpen(c.id);
-                  known.current.add(c.id);
-                }}
-                onDay={(d) => {
-                  setOpen(c.id);
-                  if (d === today) mark(c);
-                  else togglePast(c, d);
-                }}
-                onOff={(d) => router.push({ pathname: '/off/[day]', params: { day: toISO(d) } })}
-                onNote={() => mark(c)}
-                onUrge={() => openUrge(c.id, cloud.sisters)}
-                onFriend={() => router.push({ pathname: '/together/[id]', params: { id: c.id } })}
-                onOpen={() => enter(c)}
-              />
-            ))}
+          {pick([order.current.big]).map((c) => card(c, 'big'))}
+          {/* Öneri ve ipucu öne çıkan zincirin altında durur: ekranda önce bugünün işi görünür */}
+          <View style={{ marginHorizontal: -EDGE }}>{word}</View>
+          {order.current.wait.length > 0 && <Txt kind="label" accessibilityRole="header" style={{ marginTop: 20, marginBottom: 1 }}>{order.current.must ? iki('Ötekiler', 'The others') : iki('Bugün olabilir', 'Also for today')}</Txt>}
+          {[order.current.wait, order.current.rest].map((ids, k) => ids.length > 0 && <Box key={k} style={{ marginTop: k && (order.current.wait.length || order.current.big) ? 14 : 9 }}>{pick(ids).map((c, i) => card(c, 'row', !i))}</Box>)}
         </View>
       )}
       {(saveFailed || !!cloud.error) && (
@@ -240,7 +260,7 @@ function Today() {
   const room = { paddingTop: topRoom(insets.top), paddingBottom: dockRoom(insets.bottom) + 12 };
   const list = (
     <View style={{ flex: 1, backgroundColor: color.white, paddingLeft: insets.left, paddingRight: insets.right }}>
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={room} onTouchStart={touched} onTouchEnd={touched} onScrollBeginDrag={touched}>
+      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={room}>
         {sky && <Sky width={width - insets.left - insets.right} horizon={horizon} hour={hour} done={due.length - left.length} total={due.length} rest={live.some((c) => !isWaiting(c, today))} />}
         <View style={{ width: '100%', maxWidth: lane, alignSelf: 'center' }}>{head}{body}</View>
       </ScrollView>

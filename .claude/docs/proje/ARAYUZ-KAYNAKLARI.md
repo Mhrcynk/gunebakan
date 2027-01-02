@@ -442,3 +442,16 @@ Vücut çizimi bu sitelerde yok, uygulamanın kalın çizgisiyle çizildi.
 ## Cila: düğme, kutu, gökyüzü, boş ekran (2 Ocak 2027)
 
 Yeni ekran eklenmedi, var olanlar düzeltildi. On site bu turda yeniden gezilmedi.
+
+## Bugün: öne çıkan zincir ve satırlar (2 Ocak 2027)
+
+Kullanıcı gönderdiği öneride öne çıkan tek işi beğendi, çizimi onayladı. On sitenin ana sayfasına bakıldı, parçalar tek tek açılmadı.
+
+| Kaynak | Bakılan | Sonuç |
+|---|---|---|
+| transitions.dev | Accordion, Text states swap | Alındı: satırın günlerinin açılması (`Tuck`), kalan günün yerinde "Yarına bir satır bırak" (`Swap`). Kodu alınmadı |
+| kobra.systems | Item, Task List | Aynı fikir: liste satırı. Simge yerine haftanın halkası durur |
+| affectui.com | Agent / Tasks | Aynı fikir: sakin satırlar ve ilerleme halkası |
+| bencho.dev, beui.dev | Swipe row, Swipeable List | Alınmadı: kaydırma görünmez, düğme açıkta durur |
+| boardui.com | Task List | Alınmadı: gösterge tablosu için |
+| uiarc.dev, evilcharts.com, horizonx.so, libraries.dev | Bakıldı | Uygun parça yok |

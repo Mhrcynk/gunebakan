@@ -23,7 +23,7 @@ Uygulamalar'da İngilizce Öğren'in açıklaması iki satır, ötekilerinki tek
 - Yeni zincir ve Düzenle (`new.tsx`, `edit`), gün seçici (`GoalPicker`)
 
 ## Her gün görülenler
-- Bugün: zincir kutuları (`ChainCard`), geçen hafta, bitmiş ve bekleyen zincir
+- Bugün: büyük kutu, satırlar (kapalı ve açık), geçen hafta (`ChainCard`); tek zincir, hepsi yapılmış, iki şart, izinli, başlamamış, oturmuş, arkadaşlı ve ilk gün
 - Gün sayfası (`day`), halka kapanışı (`closing`)
 - Zincir ekranı (`ChainPanel`, `Figure`, `WeekStrip`) ve altındaki satırlar (`ChainLinks`)
 
