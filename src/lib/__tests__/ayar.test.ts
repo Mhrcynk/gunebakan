@@ -24,23 +24,23 @@ test('kullanılan her simge ortak takımda var', () => {
   expect([...adlar].filter((ad) => !(ad in BOYALI) && !(ad in SIMGELER))).toEqual([]);
   expect(simge('zil')).toContain('stroke="currentColor"');
 });
-test('anlamı olan simge boyalıdır, yalın kalan yalnızca işaretlerdir', () => {
-  // Boyalı simgenin üç katı vardır: boya, tarama ve kalın çizgi
-  for (const [ad, b] of Object.entries(BOYALI)) expect([ad, !!b.boya && !!b.cizgi]).toEqual([ad, true]);
+test('her simge tek çizgidir, yan uygulamada yalnızca yol gösteren işaretler ayrı çizilir', () => {
+  for (const [ad, b] of Object.entries(BOYALI)) expect([ad, Object.keys(b), !!b.cizgi]).toEqual([ad, ['cizgi'], true]);
   expect(Object.keys(SIMGELER).filter((ad) => ad in BOYALI)).toEqual([]);
-  // Yan uygulamaların kendi çizimi yalnızca geri, kapat, artı, oynat gibi işaretlerdir. Boyalı takımdaki bir ad orada ikinci kez çizilmez (mikrofon yuvarlak kayıt düğmesinde yalındır)
+  // Yan uygulamaların kendi çizimi yalnızca geri, kapat, artı, oynat gibi işaretlerdir. Ortak takımdaki bir ad orada ikinci kez çizilmez (mikrofon yuvarlak kayıt düğmesinde yalındır)
   for (const a of YAN) {
     const kendi = /const IKON = \{([\s\S]*?)\n  \};/.exec(oku(`public/${a}/uygulama.js`))![1].match(/^ {4}([a-z]+):/gm)!.map((m) => m.trim().slice(0, -1));
     expect([a, kendi.filter((ad) => ad in BOYALI && ad !== 'mik')]).toEqual([a, []]);
   }
 });
-test('Ben ekranındaki her satırın simgesi var', () => {
-  const satir = oku('src/app/(tabs)/settings.tsx').match(/<Row [^>]*?title/g) ?? [];
-  expect(satir.length).toBeGreaterThan(5);
-  expect(satir.filter((s) => !s.includes('icon='))).toEqual([]);
+test('Ben ekranında satırlar simgesizdir, dördünün de yan uygulaması başta kendi renginde durur', () => {
+  const s = oku('src/app/(tabs)/settings.tsx');
+  expect((s.match(/<Row /g) ?? []).length).toBeGreaterThan(5);
+  expect(s).not.toMatch(/<Row [^>]*icon=/);
+  expect(s).toContain('SISTERS.map(');
 });
 test('geri oku olan her ekranın başlığı büyüktür', () => {
-  for (const a of YAN) expect(oku(`public/${a}/stil.css`)).toContain('.ust > .yuvarlak:first-child ~ h1, .altBas { font-size: calc(37px * var(--g-y2, 1)); line-height: calc(45px * var(--g-y2, 1));');
+  for (const a of YAN) expect(oku(`public/${a}/stil.css`)).toContain('.ust > .yuvarlak:first-child ~ h1, .altBas { letter-spacing: -.02em; font-size: calc(38px * var(--g-y2, 1)); line-height: calc(45px * var(--g-y2, 1));');
 });
 test('arkadaş ekleme ve paylaşma yalnızca Günebakan’da durur', () => {
   expect(oku('src/app/(tabs)/friends.tsx')).toContain('Arkadaş ekle');

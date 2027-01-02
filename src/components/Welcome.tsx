@@ -11,6 +11,7 @@ import { useStore } from '@/state/store';
 import { color } from '@/theme';
 import { Aura } from './Aura';
 import { Brand } from './Brand';
+import { topRoom } from './Head';
 import { Figure, WIDE } from './Figure';
 import { Enter } from './motion';
 import { Slides } from './Slides';
@@ -27,7 +28,7 @@ export function Welcome({ today, waiting }: { today: Day; waiting: boolean }) {
   const art = Math.max(120, Math.min(252, height - insets.top - 600));
   const left = (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top, paddingBottom: Math.max(18, insets.bottom), justifyContent: 'space-between' }}>
-      <Aura id="giris" top={insets.top + 90 + art / 2} power={0.8} />
+      <Aura id="giris" top={topRoom(insets.top) + 74 + art / 2} power={0.8} />
       <View style={{ paddingHorizontal: 24, paddingTop: 16 }}><Brand size={22} /></View>
       {!waiting && <Slides width={split ? COLUMN - 3 : width} art={art} />}
       {!waiting && (

@@ -5,29 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gizlilik, Günebakan</title>
 <meta name="description" content="Günebakan ve yan uygulamaları hangi bilgiyi nerede tutar, nasıl silinir.">
-<meta name="theme-color" content="#FFFFFF">
-<link rel="icon" type="image/png" href="/gunebakan/icon-192.png?v=3">
-<script src="/gunebakan/ortak/gorunum.js?v=9"></script>
+<meta name="theme-color" content="#0E1220">
+<link rel="icon" type="image/png" href="/gunebakan/icon-192.png?v=4">
+<script src="/gunebakan/ortak/gorunum.js?v=10"></script>
 <style>
-@font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(/gunebakan/ortak/nunito-600.woff2?v=1) format('woff2'); }
-@font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(/gunebakan/ortak/nunito-900.woff2?v=1) format('woff2'); }
+@font-face { font-family: Outfit; font-weight: 400; font-display: swap; src: url(/gunebakan/ortak/outfit-400.woff2?v=1) format('woff2'); }
+@font-face { font-family: Outfit; font-weight: 500; font-display: swap; src: url(/gunebakan/ortak/outfit-500.woff2?v=1) format('woff2'); }
+@font-face { font-family: Outfit; font-weight: 600; font-display: swap; src: url(/gunebakan/ortak/outfit-600.woff2?v=1) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
-body { font: 600 calc(17px * var(--g-y1, 1))/1.5 Nunito, system-ui, sans-serif; color: var(--g-ink); background: var(--g-white); }
+body { position: relative; font: 400 calc(17px * var(--g-y1, 1))/1.5 Outfit, system-ui, sans-serif; color: var(--g-ink); background: var(--g-white); }
 main { max-width: 560px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom)); }
-h1, h2, b { font-weight: 900; }
-h1 { font-size: calc(34px * var(--g-y2, 1)); line-height: 1.2; margin: 6px 0 10px; }
+h1, h2, b { font-weight: 500; }
+h1 { font-size: calc(38px * var(--g-y2, 1)); line-height: 1.18; letter-spacing: -.02em; margin: 6px 0 10px; }
 h2 { font-size: calc(20px * var(--g-y1, 1)); line-height: 1.3; margin: 30px 0 6px; }
 p + p, ul + p { margin-top: 10px; }
-ul { margin-top: 10px; padding: 0 16px; list-style: none; background: var(--g-kutu); border: 2px solid var(--g-line); border-radius: 26px; }
-li { padding: 11px 0; border-bottom: 1px solid var(--g-line); }
+ul { margin-top: 6px; padding: 0; list-style: none; }
+li { padding: 12px 0; color: var(--g-soft); border-bottom: 1px solid var(--g-line); }
 li:last-child { border: 0; }
 h1, h2 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
-a { color: var(--g-own); font-weight: 900; }
+li b { color: var(--g-ink); }
+a { color: var(--g-own); font-weight: 500; }
 .geri { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-left: -18px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .geri:hover { background: var(--g-sand); }
-:focus-visible { outline: 3px solid var(--g-sun); outline-offset: 3px; border-radius: 6px; }
-.not { background: var(--g-sand); border-radius: 22px; padding: 16px 18px; margin-top: 18px; }
+:focus-visible { outline: 3px solid var(--g-own); outline-offset: 3px; border-radius: 6px; }
+.not { background: var(--g-kutu); border-radius: 24px; padding: 16px 18px; margin-top: 18px; }
 /* Dili gorunum.js belirler */
 :root:not([lang=en]) [data-dil=en], :root[lang=en] [data-dil=tr] { display: none; }
 </style>

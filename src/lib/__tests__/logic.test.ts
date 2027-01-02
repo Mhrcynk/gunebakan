@@ -2,7 +2,7 @@ import { chainYear, dateOf, formatWeek, mondayOf, toDay, toISO, weeksOfYear, DAY
 import { Chain, countIn, durationName, endOf, goalOf, isComeback, isFinished, isLive, isWaiting, nextMoment, nextNudge, ringsOf, startFor, startLimits, statusText, totalOf, totalText, weekLine } from '../chains';
 import { layoutFor, linksOf, monthLabels, PICKED, PICKED_HALO, screenMonths } from '../layout';
 import { parseMeasure, shortName } from '../measure';
-import { ringArt } from '../pencil';
+import { ringArt } from '../arcs';
 import { planReminders } from '../reminders';
 
 const chain = (over: Partial<Chain> = {}): Chain => ({
@@ -198,11 +198,10 @@ describe('çizim', () => {
     expect(count(linksOf(l, 0, 0, (i) => i <= 20)) + count(linksOf(l, 0, 0, (i) => i > 20))).toBe(all);
   });
   test('her ay bir kez yazılır', () => expect(monthLabels(layoutFor(52), weeksOfYear(2027), 0, 0).map((m) => m.label)).toHaveLength(12));
-  test('çizim kararlı, dolunca taranır', () => {
-    expect(ringArt(50, 50, 26, 3, 4, 0, 5).hatch).toHaveLength(0);
-    expect(ringArt(50, 50, 26, 4, 4, 0, 5).hatch).toHaveLength(2);
-    expect(ringArt(50, 50, 26, 4, 7, 0, 5).hatch).toHaveLength(0);
-    expect(ringArt(50, 50, 26, 5, 4, 0, 5).ink).not.toContain('NaN');
+  test('dolan halkada yanmayan parça kalmaz', () => {
+    expect(ringArt(50, 50, 26, 3, 4).rest).not.toBe('');
+    expect(ringArt(50, 50, 26, 4, 4).rest).toBe('');
+    expect(ringArt(50, 50, 26, 5, 4).lit).not.toContain('NaN');
   });
   test('bugünün haftası', () => expect(toISO(mondayOf(toDay('2027-03-21')))).toBe('2027-03-15'));
 });

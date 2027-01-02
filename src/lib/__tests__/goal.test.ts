@@ -1,7 +1,7 @@
 import { DAY, toDay, toISO, WEEK } from '../calendar';
 import { aheadOf, Chain, daysIn, raysOf, Goal, goalOf, isClosed, statusText, totalText, weekLine, withGoal } from '../chains';
 import { parseMeasure } from '../measure';
-import { arcsOf, ringArt, templatePath } from '../pencil';
+import { arcsOf, ringArt } from '../arcs';
 import { emptyState, reduce, restore } from '../../state/model';
 import { apply, diff, fromTree, toTree } from '../cloudDoc';
 
@@ -28,24 +28,24 @@ describe('halka 1-7 günde kapanır', () => {
       expect(statusText(chain({ goal, days: past(7) }), week, today)).toBe('Haftanın her günü tamam');
     }
   });
-  test('çizim gün sayısı kadar yaya bölünür, kalan günler ışındır', () => {
+  test('çizim gün sayısı kadar parçaya bölünür: yapılan, sıradaki ve kalan hep hedefi verir, fazladan gün ışındır', () => {
+    const parts = (d: string) => (d.match(/M/g) ?? []).length;
     for (const goal of [1, 2, 3, 4, 7]) {
-      const arcs = arcsOf(goal);
-      const all = templatePath(50, 50, 26, 0, 0, arcs);
-      expect((all.match(/A/g) ?? []).length).toBe(arcs);
-      // Parçalar ve ışınlar birlikte hep yedi gündür
-      expect((all.match(/M/g) ?? []).length).toBe(7);
-      expect(templatePath(50, 50, 26, 7, 0, arcs)).toBe('');
-      expect(ringArt(50, 50, 26, goal, goal, 0, 5).hatch).toHaveLength(2);
-      expect(ringArt(50, 50, 26, 7, goal, 0, 5).ink).not.toContain('NaN');
+      expect(arcsOf(goal)).toBe(goal);
+      for (let n = 0; n <= goal; n++) {
+        const a = ringArt(50, 50, 26, n, goal, n < goal);
+        expect([parts(a.lit), parts(a.next), parts(a.rest)]).toEqual([n, n < goal ? 1 : 0, Math.max(0, goal - n - 1)]);
+      }
+      const seven = ringArt(50, 50, 26, 7, goal);
+      expect([parts(seven.lit), seven.rest]).toEqual([7, '']);
+      expect(parts(ringArt(50, 50, 26, 7, goal, false, true).lit)).toBe(goal);
+      expect(seven.lit).not.toContain('NaN');
     }
   });
-  test('hafta ortasında başlayan ilk haftada yapılamayacak ışın çizilmez', () => {
+  test('hafta ortasında başlayan ilk haftanın halkası kalan gün kadardır', () => {
     const week = toDay('2027-03-15');
     const c = chain({ start: '2027-03-18', goal: 7 });
     expect([goalOf(c, week), daysIn(c, week), daysIn(c, toDay('2027-03-22'))]).toEqual([4, 4, 7]);
-    const pieces = (g: number, d: number) => (templatePath(50, 50, 26, 0, 0, g, true, d).match(/M/g) ?? []).length;
-    expect([pieces(4, 4), pieces(3, 4), pieces(4, 7)]).toEqual([4, 4, 7]);
   });
   test('değişiklik bu haftadan geçerlidir, eski halkalar bozulmaz', () => {
     const old = chain({ days: past(3, 4) });
@@ -114,13 +114,13 @@ describe('Bugün ekranındaki cümle', () => {
   });
 });
 
-describe('yılın güneşi', () => {
+describe('yılın ışıkları', () => {
   const four = (iso: string) => Object.fromEntries([0, 1, 2, 3].map((i) => [toISO(toDay(iso) + i * DAY), 1 as const]));
-  test('kapanan her halka bir ışın, boş hafta silmez', () => {
+  test('kapanan her halka bir ışık, boş hafta silmez', () => {
     const c = chain({ days: { ...four('2027-01-04'), '2027-01-11': 1, ...four('2027-01-18') } });
     expect(raysOf(c, 2027)).toEqual({ n: 2, total: 52 });
   });
-  test('sonradan başlayan ve süreli zincirin ışını kendi haftası kadardır', () => {
+  test('sonradan başlayan ve süreli zincirin ışığı kendi haftası kadardır', () => {
     expect(raysOf(chain({ start: '2027-12-13' }), 2027).total).toBe(3);
     expect(raysOf(chain({ start: '2027-03-01', weeks: 4 }), 2027).total).toBe(4);
   });

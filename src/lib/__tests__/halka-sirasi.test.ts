@@ -1,4 +1,4 @@
-/** Halkanın renkleri (1 Ocak 2027): yapılan parça koyu, sıradaki turuncu. Başlığın yanındaki halka yalnızca bugün mutlaka yapılması gereken işlerdir */
+/** Halkanın renkleri (1 Ocak 2027): yapılan parça yanar, sıradaki kor durur. Başlığın yanındaki halka yalnızca bugün mutlaka yapılması gereken işlerdir */
 import { halkaSvg, siradaki } from '../../../ortak/halka';
 import { DAY, mondayOf, toDay, toISO } from '../calendar';
 import { BLANK, Chain, daysIn, goalOf, mustParts, nextIn, restsIn, withReturn } from '../chains';
@@ -16,7 +16,7 @@ const CUMA = toDay('2027-01-01');
 const week = mondayOf(CUMA);
 const must = (c: Chain[], day: number) => { const p = mustParts(c, day); return [p.all.map((x) => x.id).join(''), p.left.map((x) => x.id).join('')]; };
 
-test('başlamamış iş günü zinciri dinlenen leke değil, beş boş parçadır', () => {
+test('başlamamış iş günü zinciri dinlenen halka değil, beş boş parçadır', () => {
   expect(goalOf(excel, week)).toBe(5);
   expect([kitap, spor, sigara].map((c) => goalOf(c, week))).toEqual([4, 3, 7]);
   expect(goalOf({ ...excel, goal: 3 }, week)).toBe(3);
@@ -26,7 +26,7 @@ test('başlamamış iş günü zinciri dinlenen leke değil, beş boş parçadı
   expect(restsIn({ ...excel, izin }, toDay('2027-08-02'))).toBe(true);
 });
 
-test('sıradaki parça turuncudur: açık haftada hep var, başlamayan, kapanan, geçen ve günü kalmayan haftada yok', () => {
+test('sıradaki parça kor durur: açık haftada hep var, başlamayan, kapanan, geçen ve günü kalmayan haftada yok', () => {
   expect(nextIn(ing(), week, CUMA)).toBe(true);
   expect(nextIn(ing('2027-01-01'), week, CUMA)).toBe(true);
   expect(nextIn(ing('2027-01-01', '2027-01-02'), week, CUMA + DAY)).toBe(false);
@@ -70,13 +70,16 @@ test('izinli, tatil, hafta sonu, kapanmış ve artık kapanamayacak halka bugün
   expect(must([withReturn({ ...kitap, goal: 5, days: days('2027-01-05') }, t)], t)).toEqual(['k', 'k']);
 });
 
-test('yan uygulamada sıradaki parça aynı kuralla bulunur, yapılan hep koyudur', () => {
+test('yan uygulamada sıradaki parça aynı kuralla bulunur, yapılan hep yanar', () => {
   const gunler = [null, 1, 1, 1, 0, 0, 0];
   expect(siradaki({ gunler, hedef: 5, dolu: 3 }, 4)).toBe(3);
   expect(siradaki({ gunler: [1, 1, 1, 1, null, null, null], hedef: 4, dolu: 4 }, 3)).toBe(-1);
   expect(siradaki({ gunler: [0, 0, 0, 0, 0, 0, 1], hedef: 4, dolu: 1 }, 6)).toBe(-1);
-  const renk = (parca: (number | null)[], o: object) => [...halkaSvg(parca, { renk: 'R', acik: 'A', ...o }).matchAll(/stroke="(R|var\(--g-ink\))" stroke-width="11"/g)].map((m) => (m[1] === 'R' ? 't' : 'k')).join('');
-  expect(renk([1, 1, 1, null, null], { sirada: 3 })).toBe('kkkt');
-  expect(renk([1, 1, 1, 1, null], { sirada: 4, yeni: 3 })).toBe('kkktkt');
-  expect(renk([1, 1, 1], {})).toBe('kkk');
+  const renk = (parca: (number | null)[], o: object) => [...halkaSvg(parca, { sade: true, ...o }).matchAll(/stroke="var\(--g-(dolgu|kor|template)\)"/g)].map((m) => m[1][0]).join('');
+  // Önce yapılmayanlar çizilir, üstlerine yananlar
+  expect(renk([1, 1, 1, null, null], { sirada: 3 })).toBe('ktddd');
+  expect(renk([1, 1, 1, 1, null], { sirada: 4, yeni: 3 })).toBe('kkdddd');
+  expect(renk([1, 1, 1], {})).toBe('ddd');
+  expect(halkaSvg([1, null], {})).toContain('class="isik"');
+  expect(halkaSvg([null, null], {})).not.toContain('class="isik"');
 });

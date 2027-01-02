@@ -7,7 +7,7 @@ const styled = new Set([...css.matchAll(/\.([a-zA-Z][\w-]*)/g)].map((m) => m[1])
 /** Bilerek çerçevesiz ya da içerik olanlar. Yenisi eklenmeden önce Günebakan'daki eşine bakılır */
 const PLAIN = ['yuvarlak', 'yazi', 'calYazi', 'gizlilik', 'kaynak', 'ayarSatir', 'ayarGeri', 'kart', 'kartAd', 'acikKitap', 'vucutD', 'sirt', 'balon', 'ornek', 'kalipK', 'perde', 'setD', 'setT', 'hkS', 'gc', 'tutamac', 'gunD'];
 /** Durum sözcükleri: biçimi birlikte geldikleri sınıf verir */
-const STATE = ['sec', 'renk', 'yeni', 'belir', 'a', 'b', 'kapali', 'acik', 'calan', 'one', 'bos', 'dolu', 'kucuk', 'sonuc', 'yeniMi', 'basSeviye', 's', 'genis', 'buyuk', 'bitti'];
+const STATE = ['simdi', 'sec', 'renk', 'yeni', 'belir', 'a', 'b', 'kapali', 'acik', 'calan', 'one', 'bos', 'dolu', 'kucuk', 'sonuc', 'yeniMi', 'basSeviye', 's', 'genis', 'buyuk', 'bitti'];
 
 const touched = (app: string) => {
   const s = read(`public/${app}/uygulama.js`);
@@ -35,7 +35,6 @@ test('Günebakan: satırlar kutunun içinde', () => {
   const open = [...files('src/app'), ...files('src/components')].filter((f) => /<(Row|PersonRow|LeaveRow)\b/.test(read(f)) && !/<Box rows/.test(read(f)) && !/components\/(Row|Person|LeaveRow)\.tsx$/.test(f));
   expect(open).toEqual([]);
 });
-test('yan uygulamada iç ekrandan dönünce halkanın göğü üst satırı örtmez', () => {
-  expect(css).toMatch(/#ekran:has\(\.gok\) > :not\(:has\(> \.gok\)\) \{ position: relative; z-index: 1; \}/);
-  expect(css).toMatch(/#ekran > :has\(> \.gok\) \{ position: relative; z-index: 0; \}/);
+test('ekranın ışığı ekrandan geniş değildir: sayfa yana kaymaz', () => {
+  expect(css).toMatch(/#ekran::before \{[^}]*width: min\(100vw, 800px\)/);
 });

@@ -88,8 +88,8 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(d.title || 'Günebakan', {
       body: d.body || (/^tr/.test(navigator.language) ? 'Bugünü işaretledin mi?' : 'Have you marked today?'),
       tag: d.tag,
-      icon: '/gunebakan/icon-192.png?v=3',
-      badge: '/gunebakan/icon-192.png?v=3',
+      icon: '/gunebakan/icon-192.png?v=4',
+      badge: '/gunebakan/icon-192.png?v=4',
       lang: d.lang || 'tr',
       data: { url: d.url || '/gunebakan/', actions: d.actions || [] },
       actions: (d.actions || []).map((a) => ({ action: a.action, title: a.title })),

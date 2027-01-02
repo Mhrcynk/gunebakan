@@ -8,18 +8,20 @@ import { cogul, iki } from '../ortak/dil';
 // 'widget' işlevi ayrı çalışır: dışarıdaki sabitlere erişemez, her şey içinde tanımlanır.
 const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
   'widget';
-  const INK = '#2A2418';
-  const SUN = '#DD8B3F';
-  const TAN = '#A79B80';
-  const MUTE = '#6B6250';
+  const GROUND = '#0E1220';
+  const INK = '#F6EEDF';
+  const LIT = '#FF9A2A';
+  const NEXT = '#8F5D22';
+  const REST = '#2A3149';
+  const MUTE = '#A9AEBD';
 
-  // Parçalar: hedef kadar yay. Yapılan koyu, sıradaki turuncu; halka kapanınca hepsi koyudur.
-  const pieces = (r: WidgetRing, size: number, line: number, colors: { ink: string; next: string; empty: string }) => {
+  // Parçalar: hedef kadar yay. Yapılan yanar, sıradaki kordur (ortak/renk.js).
+  const pieces = (r: WidgetRing, size: number, line: number, colors: { lit: string; next: string; empty: string }) => {
     const span = 360 / r.goal;
     const around = Math.PI * (size - line);
     const length = r.goal === 1 ? around : around / r.goal - line * 1.7;
     return Array.from({ length: r.goal }, (_, i) => {
-      const content = i < r.n ? colors.ink : i === r.n && r.free > 0 ? colors.next : colors.empty;
+      const content = i < r.n ? colors.lit : i === r.n && r.free > 0 ? colors.next : colors.empty;
       return (
         <Circle
           key={i}
@@ -40,15 +42,15 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
         {Array.from({ length: extra }, (_, i) => (
           <ZStack key={i} modifiers={[frame({ width: size, height: size * 1.36 }), rotationEffect((i - (extra - 1) / 2) * 38), offset({ y: size * 0.1 })]}>
             <VStack>
-              <VStack modifiers={[frame({ width: 3, height: size * 0.11 }), background(r.n > r.goal + i ? INK : TAN)]}>
+              <VStack modifiers={[frame({ width: 3, height: size * 0.11 }), background(r.n > r.goal + i ? LIT : REST)]}>
                 <Text> </Text>
               </VStack>
               <Spacer />
             </VStack>
           </ZStack>
         ))}
-        <Circle modifiers={[foregroundStyle(r.n >= r.goal ? SUN : '#FFFFFF'), frame({ width: size, height: size }), offset({ y: size * 0.1 })]} />
-        <ZStack modifiers={[frame({ width: size, height: size }), offset({ y: size * 0.1 })]}>{pieces(r, size, Math.max(4, size * 0.11), { ink: INK, next: SUN, empty: '#DDD5C4' })}</ZStack>
+        <Circle modifiers={[foregroundStyle(r.n >= r.goal ? '#3A2A1C' : GROUND), frame({ width: size, height: size }), offset({ y: size * 0.1 })]} />
+        <ZStack modifiers={[frame({ width: size, height: size }), offset({ y: size * 0.1 })]}>{pieces(r, size, Math.max(4, size * 0.11), { lit: LIT, next: NEXT, empty: REST })}</ZStack>
       </ZStack>
     );
   };
@@ -62,7 +64,7 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
   const rings = props.rings;
   if (!rings.length) {
     return (
-      <VStack modifiers={[containerBackground('#FCEFDD', 'widget')]}>
+      <VStack modifiers={[containerBackground(GROUND, 'widget')]}>
         <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(INK)]}>{iki('İlk zincirini ekle', 'Add your first chain')}</Text>
       </VStack>
     );
@@ -71,13 +73,13 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
     const r = rings[0];
     return (
       <ZStack modifiers={[containerBackground('#00000000', 'widget')]}>
-        {pieces(r, 52, 6, { ink: '#FFFFFF', next: '#FFFFFF99', empty: '#FFFFFF44' })}
+        {pieces(r, 52, 6, { lit: '#FFFFFF', next: '#FFFFFF99', empty: '#FFFFFF44' })}
       </ZStack>
     );
   }
   if (env.widgetFamily === 'systemMedium') {
     return (
-      <VStack modifiers={[containerBackground('#FCEFDD', 'widget')]}>
+      <VStack modifiers={[containerBackground(GROUND, 'widget')]}>
         <Text modifiers={[font({ size: 17, weight: 'heavy' }), italic(), foregroundStyle(INK)]}>{props.title}</Text>
         <Spacer />
         <HStack>
@@ -95,7 +97,7 @@ const ZincirWidget = (props: WidgetProps, env: WidgetEnvironment) => {
   }
   const r = rings[0];
   return (
-    <Button target={r.id} onPress={mark(r)} modifiers={[buttonStyle('plain'), containerBackground('#FFFFFF', 'widget')]}>
+    <Button target={r.id} onPress={mark(r)} modifiers={[buttonStyle('plain'), containerBackground(GROUND, 'widget')]}>
       <VStack>
         {ring(r, 66)}
         <Text modifiers={[font({ size: 16, weight: 'bold' }), foregroundStyle(INK), lineLimit(1)]}>{r.name}</Text>

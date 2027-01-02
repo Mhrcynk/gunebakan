@@ -9,8 +9,8 @@ test('geri oku, satır sonu oku ve üst boşluk ortak parçalardan gelir', () =>
   expect(found(/name="next"/, ['Fold.tsx'])).toEqual([]);
   expect(found(/insets\.top \+ \d/)).toEqual([]);
 });
-test('ekran adı ortak başlıkla yazılır; ortalanan kutlama ekranları ayrıdır', () => {
-  expect(found(/kind="display"/, ['closing/', 'aim-ready/', 'Oops.tsx', 'Brand.tsx'])).toEqual([]);
+test('ekran adı ortak başlıkla yazılır; kutlama ekranları ve başında kendi çizimi duranlar ayrıdır', () => {
+  expect(found(/kind="display"/, ['closing/', 'aim-ready/', 'urge/', 'sun.tsx', 'ChainPanel.tsx', 'SharedHero.tsx', 'Oops.tsx', 'Brand.tsx'])).toEqual([]);
 });
 test('yan uygulamaların üst satırı Günebakan ile aynı ölçüdedir', () => {
   ['gecer', 'kitap', 'ingilizce', 'spor'].forEach((a) => {

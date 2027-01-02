@@ -1,6 +1,6 @@
 /**
- * Dört uygulamanın boyalı simgelerini çizer, ortak/boyali.js içine yazar: node araclar/simgeler.mjs (npm run build:dock).
- * Dil logonunkidir: kalın, yuvarlak uçlu, elle çizilmiş gibi hafif titrek çizgi ve düz boyalı bir yer. Çevresinde halka yoktur (kullanıcı seçti, 31 Aralık 2026, "Boyalı çizim").
+ * Beş uygulamanın simgelerini çizer, ortak/boyali.js içine yazar: node araclar/simgeler.mjs (npm run build:dock).
+ * Dil halkanınkidir: yuvarlak uçlu, düz, tek kalınlıkta çizgi. İçi boyanmaz, çevresinde halka yoktur (2 Ocak 2027, "Işık").
  * Yeni simge buraya biçimiyle eklenir. Bir simge tek anlam taşır.
  */
 import { writeFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { writeFileSync } from 'node:fs';
 /** Daire ve köşesi yuvarlak kutu */
 const daire = (x, y, r) => `M${x} ${y - r}a${r} ${r} 0 1 1 0 ${2 * r}a${r} ${r} 0 1 1 0 ${-2 * r}Z`;
 const kutu = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
-/** 48 birimlik kare. f: boyanan yer, g: arkadaşın yeşiliyle boyanan yer, b: boyasız kapalı biçim, i: boyanın üstündeki ayrıntı, o: dışındaki çizgi */
+/** 48 birimlik kare. f, g ve b: kapalı biçimler, i: içindeki ayrıntı, o: dışındaki çizgi */
 const BICIM = {
   yil: { f: ['M24 24C13 19 12 5 24 5S35 19 24 24Z'], b: ['M24 24C12 29 11 43 24 43S36 29 24 24Z'] },
   bayrak: { f: ['M12 9C19 5 27 13 38 8V26C27 31 19 23 12 27Z'], o: ['M12 6V43'] },
@@ -97,25 +97,6 @@ const oku = (d) => {
   }
   return parcalar;
 };
-/** Eşit aralıklı noktalar, köşeler korunur, çizgi boyunca yumuşak sapma */
-const titret = ({ n, kapali }, tohum, genlik) => {
-  const uz = [0];
-  for (let i = 1; i < n.length; i++) uz.push(uz[i - 1] + Math.hypot(n[i][0] - n[i - 1][0], n[i][1] - n[i - 1][1]));
-  const L = uz.at(-1);
-  if (L < 1.5) return { n, kapali };
-  const m = Math.max(1, Math.round(L / 40));
-  const f = (t) => Math.sin(t * m * 6.283 + tohum * 1.7);
-  const out = [];
-  for (let i = 0; i < n.length - 1; i++) {
-    const adim = Math.max(1, Math.round((uz[i + 1] - uz[i]) / 1.2));
-    for (let j = 0; j < adim; j++) {
-      const u = j / adim, t = (uz[i] + (uz[i + 1] - uz[i]) * u) / L;
-      out.push([n[i][0] + (n[i + 1][0] - n[i][0]) * u + genlik * f(t), n[i][1] + (n[i + 1][1] - n[i][1]) * u + genlik * f(t + 0.37)]);
-    }
-  }
-  if (!kapali) out.push([n.at(-1)[0] + genlik * f(1), n.at(-1)[1] + genlik * f(1.37)]);
-  return { n: out, kapali };
-};
 /** Çizgiyi bozmayan noktaları atar */
 const sadele = (n, pay = 0.05) => {
   if (n.length < 3) return n;
@@ -141,11 +122,8 @@ const yaz = ({ n, kapali }) => {
 
 const cikti = Object.fromEntries(
   Object.entries(BICIM).map(([ad, g]) => {
-    const tohum = ad.length + ad.charCodeAt(0);
-    const cevir = (l = [], genlik = 0.3, ek = 0) => l.flatMap(oku).map((p) => titret(p, tohum + ek, genlik));
-    const [f, y] = [cevir(g.f), cevir(g.g, 0.3, 2)];
-    const cizgi = [...f, ...y, ...cevir(g.b, 0.3, 1), ...cevir(g.i, 0.2), ...cevir(g.o, 0.2)];
-    return [ad, { boya: f.map(yaz).join(''), ...(y.length && { es: y.map(yaz).join('') }), cizgi: cizgi.map(yaz).join('') }];
+    const cevir = (l = []) => l.flatMap(oku);
+    return [ad, { cizgi: [...cevir(g.f), ...cevir(g.g), ...cevir(g.b), ...cevir(g.i), ...cevir(g.o)].map(yaz).join('') }];
   }),
 );
-writeFileSync(new URL('../ortak/boyali.js', import.meta.url), `/** Boyalı simgeler, 480 birimlik karede. Elle değiştirilmez, araclar/simgeler.mjs yazar. boya: turuncu yer, es: arkadaşın yeşil yeri, cizgi: koyu çizgi */\nexport const BOYALI = ${JSON.stringify(cikti, null, 2)};\n`);
+writeFileSync(new URL('../ortak/boyali.js', import.meta.url), `/** Simgeler, 480 birimlik karede. Elle değiştirilmez, araclar/simgeler.mjs yazar */\nexport const BOYALI = ${JSON.stringify(cikti, null, 2)};\n`);

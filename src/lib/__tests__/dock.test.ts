@@ -1,6 +1,6 @@
 /** Alttaki çubuk: dört yer, çizimi ve yan uygulamalardaki kopyaları */
-import { ADLAR, logoSvg, OLCU, SIRA, yerAdi, YERLER, yerSvg } from '../../../ortak/dock';
-import { LOGO_CIZGI, LOGO_DAIRE } from '../../../ortak/logo';
+import { ADLAR, logoSvg, OLCU, SIRA, yerAdi, YERLER } from '../../../ortak/dock';
+import { LOGO_HALKA } from '../../../ortak/logo';
 import { emptyState } from '@/state/model';
 import { ownPart, toTree } from '../cloudDoc';
 import { toDay } from '../calendar';
@@ -20,14 +20,11 @@ test('dört yer vardır, her birinin ekranı durur', () => {
   expect(YERLER.map((y) => y.ad)).toEqual(['Bugün', 'Yıl', 'Birlikte', 'Ben']);
   for (const y of YERLER) expect(fs.existsSync(`src/app/(tabs)/${y.yol || 'index'}.tsx`)).toBe(true);
 });
-test('her yerin boş ve boyalı simgesi vardır, seçili olan koyudur', () => {
-  for (const y of YERLER) {
-    const [bos, dolu] = [yerSvg(y.id, false), yerSvg(y.id, true)];
-    for (const x of [bos, dolu]) expect(x).not.toMatch(/RENK|NaN|undefined/);
-    expect(bos).toContain('#6B6250');
-    expect(bos).not.toMatch(/fill="#(F8D3A2|F8C583|CFE3C0|BFDCE8|F0C6CD)"/);
-    expect(dolu).toMatch(/fill="#(F8D3A2|F8C583|CFE3C0|BFDCE8|F0C6CD)"/);
-  }
+test('çubukta yerin adı yazar, seçili olan kremdir ve ekran okuyucuya söylenir', () => {
+  const s = readFileSync('ortak/dock.js', 'utf8');
+  expect(s).toContain('<span>${y.ad}</span>');
+  expect(s).toMatch(/\.dock i \{[^}]*background: var\(--g-bas\)/);
+  expect(s).toMatch(/\.dock a\[aria-current\] \{[^}]*color: var\(--g-onBas\)/);
 });
 test('dört yer sekmelerde tek tek yazılıdır, yazılmayan boş açılır', () => {
   const src = readFileSync('src/app/(tabs)/_layout.tsx', 'utf8');
@@ -82,13 +79,13 @@ test('yan uygulamanın ayrı giriş ekranı yoktur', () => {
     expect(readFileSync(`public/${id}/index.html`, 'utf8')).toContain('"veri":\\{');
   }
 });
-test('çubuğun hareketi yalnızca yer, boy ve saydamlıkla yapılır', () => {
+test('çubuğun hareketi sayfayı yeniden dizmez: yer, saydamlık ve yazı rengi', () => {
   const stil = /const STIL = `([^`]*)`/.exec(readFileSync('ortak/dock.js', 'utf8'))![1];
   const ozellik = [...stil.matchAll(/transition: ([^;]+);/g)].flatMap((m) => m[1].replace(/\([^)]*\)/g, '').split(',').map((x) => x.trim().split(' ')[0]));
-  expect(new Set(ozellik)).toEqual(new Set(['opacity', 'visibility', 'transform', 'none']));
+  expect(new Set(ozellik)).toEqual(new Set(['opacity', 'visibility', 'transform', 'color', 'none']));
   expect(stil).not.toContain('@keyframes');
   // Açılıştaki yer tutucu çubukla aynı boydadır
-  expect(readFileSync('public/index.html', 'utf8')).toContain(`calc(${OLCU.boy}px + var(--dkAlt, max(${OLCU.alt}px,`);
+  expect(readFileSync('public/index.html', 'utf8')).toMatch(new RegExp(`bottom: var\\(--dkAlt, max\\(${OLCU.alt}px,[^;]*;[^}]*height: ${OLCU.boy}px`));
 });
 test("İngilizce Öğren'in sayfayla gelen içeriği günceldir", () => {
   const w: { DileGelVeri?: { icerik: unknown; en: unknown } } = {};
@@ -106,9 +103,8 @@ test('yan uygulamalardaki kopyalar aynıdır ve günceldir', () => {
   // Ölçüler (${OLCU...}) derlemede kısalır, aralarındaki yazılar aynı kalır
   for (const satir of stil) for (const parca of satir.split(/\$\{[^}]*\}/)) expect(l[0]).toContain(parca);
 });
-test('Günebakan her yerde aynı işareti taşır: simge, ana ekran, açılış, çubuk', () => {
+test('Günebakan her yerde aynı işareti taşır: simge, açılış, davet, giriş', () => {
   const logo = readFileSync('assets/logo.svg', 'utf8');
-  const cizgiler = [LOGO_DAIRE, ...LOGO_CIZGI.map((p) => p.d)];
-  for (const d of cizgiler) for (const yer of [logo, yerSvg('bugun', true), readFileSync('public/index.html', 'utf8')]) expect(yer).toContain(d);
+  for (const yer of [logo, readFileSync('public/index.html', 'utf8'), readFileSync('public/davet/index.html', 'utf8')]) expect(yer).toContain(LOGO_HALKA);
   expect(readFileSync('src/components/Brand.tsx', 'utf8')).toContain("from '../../ortak/logo'");
 });

@@ -1,6 +1,5 @@
-/** Günün güneşi (Bugün) ve yılın güneşi (Yıl): bütün zincirler tek çizimde. Yan uygulamalardaki kopyası aynı sayıyı söyler */
-import { gunesHesap, gunesSvg, gunesYazi, isinCifti } from '../../../ortak/gunes';
-import { hourOf, pairsOf } from '../sky';
+/** Bugünün işleri ve yılın ışıkları: bütün zincirler birlikte. Yan uygulamalar aynı sayıyı söyler */
+import { gunesHesap, gunesSvg, gunesYazi } from '../../../ortak/gunes';
 import { DAY, toDay, toISO, WEEK } from '../calendar';
 import { BLANK, Chain, closedCount, closedWeeks, dayParts, wholeSun } from '../chains';
 
@@ -22,7 +21,7 @@ test('izinli gün sayılmaz, izinliyken yapılan gün sayılır', () => {
   expect(left(chain('a', { ...is, days: run('2027-03-18', 1) }), chain('b'))).toEqual([2, 'b']);
 });
 
-test('yılın güneşinde her hafta bir kez durur, sayı o hafta kapanan halkadır', () => {
+test('yılın çemberinde her hafta bir kez durur, sayı o hafta kapanan halkadır', () => {
   const a = chain('a', { goal: 1, days: run('2027-01-05', 1) });
   const b = chain('b', { goal: 1, days: { ...run('2027-01-06', 1), ...run('2027-01-13', 1) } });
   const sun = wholeSun([a, b], 2027);
@@ -38,24 +37,18 @@ test('yan uygulama kendi zincirini düşer, ikinci kez düşmez', () => {
   const bir = gunesHesap(kayit, 'a', '2027-03-18')!;
   expect([bir.n, bir.t, gunesYazi(bir)]).toEqual([2, 3, 'Bugün 1 iş daha var']);
   expect(gunesHesap(bir.gunes, 'a', '2027-03-18')!.n).toBe(2);
-  expect(gunesYazi(gunesHesap(bir.gunes, 'b', '2027-03-18')!)).toBe('Bugünün güneşi doğdu');
+  expect(gunesYazi(gunesHesap(bir.gunes, 'b', '2027-03-18')!)).toBe('Bugünün işleri bitti');
 });
-test('bugün gereken tek iş bitince de güneş doğar', () => {
+test('bugün gereken tek iş bitince de gün biter', () => {
   const bir = gunesHesap({ ...kayit, hepsi: ['a'], acik: ['a'] }, 'a', '2027-03-18')!;
   expect([bir.n, bir.t]).toEqual([1, 1]);
 });
-test('eski gün, bugün gerekmeyen zincir ve bozuk kayıtta güneş yoktur', () => {
+test('eski gün, bugün gerekmeyen zincir ve bozuk kayıtta bir şey çizilmez', () => {
   expect(gunesHesap(kayit, 'a', '2027-03-19')).toBeNull();
   expect(gunesHesap(kayit, 'x', '2027-03-18')).toBeNull();
   for (const b of [undefined, null, {}, { g: '2027-03-18', hepsi: 'a', acik: [] }]) expect(gunesHesap(b as never, 'a', '2027-03-18')).toBeNull();
 });
-test('güneş iş bittikçe ışın açar, hepsi yalnızca gün tamamken açılır', () => {
-  const isin = (n: number, t: number) => gunesSvg({ n, t }).split('<g fill="none"')[1].split('</g>')[0].split('<path').length - 1;
-  expect([isin(0, 3), isin(1, 4), isin(3, 3)]).toEqual([0, 4, 16]);
-  // Dokuz zincirin sekizi bitince güneş daha bütün ışınlarını açmaz
-  expect(isin(8, 9)).toBe(14);
-  for (const p of [0, 0.2, 0.5, 0.89, 1]) expect(isinCifti(p)).toBe(pairsOf(p));
-});
-test('gök saate göre değişir', () => {
-  expect([0, 4, 5, 9, 10, 16, 17, 20, 21, 23].map(hourOf)).toEqual(['gece', 'gece', 'sabah', 'sabah', 'ogle', 'ogle', 'aksam', 'aksam', 'gece', 'gece']);
+test('her iş bir ışıktır, yapılan yanar', () => {
+  const say = (n: number, t: number) => { const s = gunesSvg({ n, t }); return [(s.match(/--g-dolgu/g) ?? []).length, (s.match(/<circle/g) ?? []).length]; };
+  expect([say(0, 3), say(1, 4), say(3, 3)]).toEqual([[0, 3], [1, 4], [3, 3]]);
 });

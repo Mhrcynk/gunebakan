@@ -6,15 +6,18 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Giriş</title>
-<script src="/gunebakan/ortak/gorunum.js?v=9"></script>
+<script src="/gunebakan/ortak/gorunum.js?v=10"></script>
 <style>
-@font-face { font-family: Nunito; font-weight: 600; font-display: swap; src: url(/gunebakan/ortak/nunito-600.woff2?v=1) format('woff2'); }
-@font-face { font-family: Nunito; font-weight: 900; font-display: swap; src: url(/gunebakan/ortak/nunito-900.woff2?v=1) format('woff2'); }
-:root { --ink: var(--g-ink); --sea: var(--g-sun); --dolu: var(--g-dolgu); --dsea: var(--g-dugmeTara); --on: var(--g-on); --pale: var(--g-sand); }
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 600 calc(17px * var(--g-y1, 1))/1.5 Nunito, system-ui, sans-serif; text-wrap: balance; color: var(--g-ink); background: var(--g-white); text-align: center; } p { padding: 0 24px; }
-.dugme { display: grid; place-items: center; min-height: 56px; padding: 0 28px; margin-top: 18px; font-weight: 900; font-size: calc(18px * var(--g-y1, 1)); text-decoration: none; }
+@font-face { font-family: Outfit; font-weight: 400; font-display: swap; src: url(/gunebakan/ortak/outfit-400.woff2?v=1) format('woff2'); }
+@font-face { font-family: Outfit; font-weight: 500; font-display: swap; src: url(/gunebakan/ortak/outfit-500.woff2?v=1) format('woff2'); }
+@font-face { font-family: Outfit; font-weight: 600; font-display: swap; src: url(/gunebakan/ortak/outfit-600.woff2?v=1) format('woff2'); }
+:root { --ink: var(--g-ink); --on: var(--g-on); }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 400 calc(17px * var(--g-y1, 1))/1.5 Outfit, system-ui, sans-serif; text-wrap: balance; color: var(--g-ink); background: var(--g-white); text-align: center; }
+body::before { content: ''; position: fixed; z-index: -1; inset: 0; background: radial-gradient(420px at 50% 30%, color-mix(in srgb, var(--g-dolgu) 30%, transparent), transparent); pointer-events: none; }
+p { padding: 0 24px; }
+.dugme { display: grid; place-items: center; min-height: 56px; padding: 0 28px; margin-top: 18px; font-weight: 600; font-size: calc(18px * var(--g-y1, 1)); text-decoration: none; }
 </style>
-<link rel="stylesheet" href="/gunebakan/ortak/dugme.css?v=11">
+<link rel="stylesheet" href="/gunebakan/ortak/dugme.css?v=12">
 </head>
 <body>
 <p id="yazi">Uygulamaya dönülüyor</p>

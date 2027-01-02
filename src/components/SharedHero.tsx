@@ -40,7 +40,7 @@ export function SharedHero({ chain, g }: { chain: Chain; g: Group }) {
   const title = s ? s.aim.ad : chain.name;
   return (
     <View style={{ marginBottom: 18 }}>
-      <Press to={0.99} accessibilityRole="button" accessibilityLabel={`${chain.name}. ${s ? `${iki('Zincirinizin ucunda', 'At the end of your chain')}: ${s.aim.ad}, ${line}` : line}. ${iki('Birlikte zincirinizi aç', 'Open your shared chain')}`} onPress={open}>
+      <Press to={0.99} accessibilityRole="button" accessibilityLabel={`${chain.name}. ${s ? `${iki('Zincirinizin ucunda', 'At the end of your chain')}: ${s.aim.ad}, ${line}` : line}. ${iki('Aç', 'Open')}`} onPress={open}>
         <Txt style={{ color: color.mute }}>{s ? iki('Zincirinizin ucunda', 'At the end of your chain') : iki('Birlikte', 'Together')}</Txt>
         <Txt kind="display" numberOfLines={2} style={fit(title, room, 38, title.length > 18 ? 2 : 1)}>{title}</Txt>
         <Txt style={{ color: color.own, marginTop: 1 }}>{line}</Txt>

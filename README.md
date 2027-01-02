@@ -2,7 +2,7 @@
 
 Haftada kaç gün seçtiysen o kadar parça, bir halka. Alışkanlık edinme ve bırakma uygulaması. Tarayıcıda ve iPhone'da çalışır.
 
-Çizim, Barış Özcan'ın "Zinciri Kırma" yönteminden esinlenir. Onunla resmi bir bağı yoktur.
+Uygulama, Barış Özcan'ın "Zinciri Kırma" yönteminden esinlenir. Onunla resmi bir bağı yoktur.
 
 ## Tarayıcıda yayınlama
 
@@ -38,7 +38,7 @@ Bilgisayarda hızlı bakmak için: `npm run web`. Tarayıcıda titreşim ve widg
 
 ## Telefonda denenecekler
 
-- Gün ekle: çizim, ses ve titreşim aynı anda mı?
+- Gün ekle: yanan parça, ses ve titreşim aynı anda mı?
 - Bildirimdeki "Yaptım" ya da "Direndim" uygulamayı açmadan işaretliyor mu?
 - Widget'a dokununca gün işaretleniyor, uygulama açılınca orada da görünüyor mu?
 - Zincir ekranında telefonu yatırınca sonsuzluk oluyor mu?
@@ -60,4 +60,4 @@ Yedek: `mhrcynk/zincir` deposundaki `bildirim.yml` (`FIREBASE_SERVICE_ACCOUNT` g
 
 - Yay değerleri: [beUI Native](https://github.com/starc007/beui-native), MIT, © 2026 beUI and Saurabh
 - Geçiş süreleri ve yumuşatmalar: [transitions.dev](https://transitions.dev), © 2026 Jakub Antalik
-- Yazı tipi: Nunito, SIL Open Font License
+- Yazı tipi: Outfit, SIL Open Font License
